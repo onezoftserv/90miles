@@ -1,6 +1,6 @@
 # v2: new content
 
-Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change, to be built when v2 starts (after v1 on Windows and 1.5 on Android). The base and part 1 already have theirs, ready to build: `quien-es-el-ultimo`, `vecinos-de-mar` and `vecinos-que-vuelven`. Where a change and this plan differ, the change is right. What is written and in which order it goes is in `docs/v2/README.md`. The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
+Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change, to be built when v2 starts (after v1 on Windows and 1.5 on Android). The base, part 1 and most of part 2 already have theirs, ready to build: `quien-es-el-ultimo`, `vecinos-de-mar`, `vecinos-que-vuelven`, `y-la-balsa` and `se-vende-balsa`. Where a change and this plan differ, the change is right. What is written and in which order it goes is in `docs/v2/README.md`. The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
 
 **In short.** Somebody with 20 runs behind them does not need more places. They need the places they already cross in a hurry to ask them something. So this plan has six things that change what every run asks, a small piece in front of them that deals what exists so the unseen comes first, and one new island, after the six. On paper, of the next 20 runs of somebody who already has 20, about 18 bring nothing they have not met today; with all of this, 3 or 4 would.
 
@@ -10,14 +10,14 @@ Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change,
 | --- | --- | --- | --- | --- | --- |
 | Base | **¿Quién es el último?** | dealing | What comes out is what you have not seen lately | Every ordinary run | 850 lines |
 | 1 | **Vecinos de mar** | sea events | Somebody going about their day, in the two crossings where nobody is met today | 1 run of 2 | 2,650, in 2 parts |
-| 2 | **¿Y la balsa?** | ways off | Somebody has your raft, and the other ways off are worth using at last | 4 runs of 5, on island 3 or 4 | 5,000, in 3 parts |
+| 2 | **¿Y la balsa?** | ways off | Somebody has your raft, and the other ways off are worth using at last | 1 run of 2, on island 3 or 4; 4 of 5 once all five cards exist | 5,800, in 4 parts |
 | 3 | **Felo y el tareco** | person | A man with a new business each time, and the enormous thing it leaves on your raft | 1 run of 2, on island 1 | 4,700, in 2 parts |
 | 4 | **El amarillo** | person, forks | The arrow at the fork has a price, a vote and, later, a passenger | 2 or 3 times a run | 5,600, in 3 parts |
 | 5 | **¿Dónde caímos?** | endings | Eight places to land, all of them in the middle of somebody else's morning | Every landing | 2,500, in 2 parts |
 | 6 | **Lo guardao** | between runs | You bury one thing for whoever comes next, which is you | Once a run, if you want | 1,000 |
 | After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 6,000, in 3 parts |
 
-The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are about 22,300 lines in 14 pull requests. The first seven of those, 12,350 lines, are already a v2 that can go out: with them alone the 18 become about 5.
+The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 14 pieces, about 23,100 lines in 15 pull requests. The first seven pieces, 13,050 lines, are already a v2 that can go out: with them alone the 18 become about 5.
 
 Words used below: a **run** is a whole trip, landed or not. A **seed** is the number a run's islands are dealt from. A **card** is one of the several ways the same thing can come out. The **host** is the player whose game the others joined; alone, it is you. The **last bar** is the sixth and last island, before the last crossing. The **bot** is a program that plays the game by itself; "careful" and "novice" are two ways it plays. **Lines** are lines added, tests and documents included, compared with pull requests already merged.
 
@@ -39,7 +39,7 @@ Two things follow. One more rare place would be met by few and would thin out th
 
 1. **It asks something, and saying no has a flavour too.** No option means "walk past".
 2. **It is told by the people who are already there.** Ramón, the libreta and the last page each get a line about it, or it does not feel part of the trip.
-3. **The first run has none of it, and after that one new thing starts per run:** Felo on the second, the neighbours on the third, the man in yellow on the fourth, the tin on the sixth, and nobody touches your raft before the fifth. The three lights are there from the second run on, for whoever gets that far. Somebody who comes from v1 gets them in the same order, from their first run in v2, except that a neighbour may come on that first one: the neighbours only wait for a new player to learn the raft.
+3. **The first run has none of it, and after that one new thing starts per run:** Felo on the second, the neighbours on the third, the man in yellow on the fourth, the tin on the sixth, and nobody touches your raft before the fifth (the one you left behind is for sale from the first). The three lights are there from the second run on, for whoever gets that far. Somebody who comes from v1 gets them in the same order, from their first run in v2, except that a neighbour may come on that first one: the neighbours only wait for a new player to learn the raft.
 4. **Never two of these on the same beach at once** (the table below).
 5. **Alone and offline it is whole.** Each one says how one player does it.
 6. **In the daily and with a shared key it is dealt from the seed** and reads nothing from your profile, so everybody gets the same, and rule 3 does not hold there: everything the seed deals may come at once. New content moves what a seed gives, so each release raises the seed's version, as the daily's plan says.
@@ -133,7 +133,7 @@ The first two come to you, because most people never walk away from the raft. Th
 - **Pay.** Quick, and it takes something you will miss: a fitting, goods, or noise. The chain and the shout bring the patrol's boat even to an island that had none.
 - **Leave by the island's other way,** with what you carry, and the raft stays behind. This door is why this is here: it is the only thing in the plan that makes 13 finished ways off worth using. (On about 15 reefs of 100 every way off needs the raft, and there are only two doors.)
 
-And if you left a raft behind, by any way, also in a run where nobody had taken it, on the next island there is a man on the beach with a sign (from the fifth run on, like the rest). He is selling your raft, with your sail.
+And if you left a raft behind, by any way, also in a run where nobody had taken it, on the next island there is a man on the beach with a sign (from the first run on, not the fifth). He is selling your raft, with your sail.
 
 **Alone.** Everything can be done by one person. Three windows and one player is a walk, and has its own line. **With friends**, three people hold three windows, one talks to the seller while another unties, and everybody argues over whether the sail is worth it.
 
@@ -153,7 +153,19 @@ And if you left a raft behind, by any way, also in a run where nobody had taken 
 
 **At run 20** each card has come two or three times, and the answer still moves: whether this island has another boat, what you would lose with the raft, what you carry to pay, who is with you.
 
-**Size.** Three parts. The mechanism with Retenida and En venta: about 2,500 lines, like the living-room raft (#286, 2,406). Your raft for sale on the next island: about 700, like the queue at the well (#351, 730). The other three cards: about 1,800.
+**What writing them settled.** `y-la-balsa` has the first two cards and `se-vende-balsa` the raft you left; every line of both, in both languages, is in their `lines.md`. Read against the code and played on paper, several things above came out differently:
+
+- With two cards it comes in one run of two, not four of five, or the same clerk would be there every other time. The share goes up with the other three cards.
+- Nobody comes for a party that landed without a raft. He says that it came in by sea today, and one built on that beach did not.
+- Three doors turned out to be free, and a card with a free door is a toll. A bare raft now pays with two planks, the chain breaks the tool that cuts it, and untying it behind the seller's back leaves it loose.
+- Waiting does not build the norte. Measured with the bot, it took a third of the landings with it; with the stay's clock stopped the wait costs nothing on island 3 and about 6 landings in 40 on island 4, all of them thirst. That is the price of waiting, and both say so in their first words: the shade is free, the water is not.
+- Cutting the chain brings nobody. A patrol called to the beach would have kept the freed raft there until night, so the quick door would have been the slowest.
+- The seller asks two things and not three: what it last ran into, and how many times it ran into something. Where you built it is island 1 in nearly every run, and who was aboard has one answer for a lone player.
+- He counts his price in coconuts, "the only currency that never drops", and takes it in as many goes as you need.
+- Both bring a beach umbrella, because most reefs have no shade to lie down and wait in.
+- The raft you left behind is for sale from the first run on, because whoever leaves one early needs it most; only after a crossing and never after a capture, or getting caught would be the cheapest way over.
+
+**Size.** The mechanism with Retenida and En venta: about 3,200 lines, in two pull requests, the clerk and then the seller. Your raft for sale on the next island: about 800. The other three cards: about 1,800.
 
 **What it reuses.** One check already refuses a raft whose lashings are loose, and only the raft (`IslandRoutes.raft_refused`), so the other ways off stay open; a held raft is one more reason, told where the loose lashings are told, on the raft's own launch prompt (`InteractPrompt.raft_lines`; the sea closed by the hurricane already speaks there and is the pattern). While it is held on the beach you may mend it and open its box, and not sail it. Also the panel with prices and waits (`SetPieceData`, `la_cola.tres`) and giving a raft back with its fittings (`raft.gd`). **New:** who holds the raft, and telling it to whoever joins late; what the seller asks about (where the raft was built and what it last ran into, which nothing keeps today); remembering the raft you left behind until the next island, in the saved run too; and laying it there beside the raft's place and not on it, so that whoever does not buy can still build.
 
@@ -358,20 +370,20 @@ Here hiding works backwards. Walk upright and slowly, with a towel on your shoul
 | --- | --- | --- |
 | 1 | Base: ¿Quién es el último? (`quien-es-el-ultimo`) | 850 |
 | 2 | Vecinos de mar, the eight on the water (`vecinos-de-mar`) | 1,900 |
-| 3 | ¿Y la balsa?, with Retenida and En venta | 2,500 |
+| 3 | ¿Y la balsa?, with Retenida and En venta (`y-la-balsa`, in 2 pull requests) | 3,200 |
 | 4 | Felo, his eight businesses and the thing on the raft | 2,900 |
 | 5 | El amarillo: the man, the vote, six prices | 1,700 |
 | 6 | ¿Dónde caímos?, with four places | 1,500 |
 | 7 | Lo guardao | 1,000 |
-| | **12,350 lines so far. v2 could go out here** | |
+| | **13,050 lines so far. v2 could go out here** | |
 | 8 | The two neighbours who come back (`vecinos-que-vuelven`) | 750 |
-| 9 | Your raft for sale on the next island | 700 |
+| 9 | Your raft for sale on the next island (`se-vende-balsa`) | 800 |
 | 10 | Who wants Felo's thing, and the last page | 1,800 |
 | 11 | The first three passengers | 2,200 |
 | 12 | Four more places to land | 1,000 |
 | 13 | The other three raft cards | 1,800 |
 | 14 | The other three passengers and six prices | 1,700 |
-| | **22,300 lines: the base and the six, whole** | |
+| | **23,100 lines: the base and the six, whole** | |
 | After | Todo incluido: the place, the staff, passing for a guest (3 pull requests) | 6,000 |
 
 The biggest is Felo's first part, 2,900 lines; the dominoes night had 2,474 (#329).
@@ -387,7 +399,7 @@ The player this plan is for first. Dealing runs 21 to 40 of 3,000 pretend player
 | Built | Careful player | Novice |
 | --- | --- | --- |
 | Today | 18.2 of 20 | 16.4 of 20 |
-| The first seven pull requests | 5.1 | 5.3 |
+| The first seven pieces | 5.1 | 5.3 |
 | The base and the six, whole | 3.3 | 4.0 |
 
 And somebody who starts from nothing, their first 20 runs (6,000 players, and 600 for the last two rows):
@@ -403,7 +415,7 @@ And somebody who starts from nothing, their first 20 runs (6,000 players, and 60
 | All of it, dealt by the base, when a new card waits 3 times in 10 | 1.4 | 1.7 |
 | The same, 5 times in 10 | 0.9 | 1.3 |
 
-The first seven pull requests alone leave 2.8 and 2.5 here. The tin and the hotel are not in the table: the tin brings nothing new by this count, and the hotel leaves the 1.8 and the 2.0 as they are. Waiting has a price: at 3 in 10 a neighbour comes 8 times in 20 runs and not 9, the raft is taken 11 times and not 13, and a passenger rides 8 times and not 10. Each one alone, a careful player's 7.6 goes down to 4.1 with the neighbours, 5.1 with Felo, 5.4 with the places to land, 6.0 with the passengers, 6.6 with the raft and 7.4 with the hotel.
+The first seven pieces alone leave 2.8 and 2.5 here. The tin and the hotel are not in the table: the tin brings nothing new by this count, and the hotel leaves the 1.8 and the 2.0 as they are. Waiting has a price: at 3 in 10 a neighbour comes 8 times in 20 runs and not 9, the raft is taken 11 times and not 13, and a passenger rides 8 times and not 10. Each one alone, a careful player's 7.6 goes down to 4.1 with the neighbours, 5.1 with Felo, 5.4 with the places to land, 6.0 with the passengers, 6.6 with the raft and 7.4 with the hotel.
 
 The last two rows, and the price of waiting, were counted with the first idea for the base, in which a new card sometimes waited for another day. The rule it has now has no wait and was counted apart, for what exists today and with the neighbours (`quien-es-el-ultimo`, `design.md` D8; `vecinos-de-mar`, `design.md` D1).
 
@@ -447,7 +459,7 @@ One thing, and it is on its way (`desde-el-cayo`, #541). The written rule says s
 
 Three, each with what happens if nobody answers.
 
-1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 14 pull requests, about 22,300 lines.* It may go out any time after the seventh, at 12,350.
+1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 14 pieces in 15 pull requests, about 23,100 lines.* It may go out any time after the seventh piece, at 13,050.
 2. **The new island.** Todo incluido laughs at a hotel that everybody on this coast has worked in and hardly anybody can pay for, which is closer to the bone than the rest. *It waits, as the first addition once v2 is out, with the staff on your side and no hotel or chain named.* If v2 needs a new place for its trailer, it is built before Felo, and everything after it waits for 6,000 more lines.
 3. **Loading the dice.** The base makes an ordinary run avoid what you have just seen. *Yes.* Without it the rest still works, and repeats more.
 
