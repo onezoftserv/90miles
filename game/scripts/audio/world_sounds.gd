@@ -11,7 +11,8 @@ extends Node
 ## - la-habladera: whoever calls out over their head (CoopSession.call_shown: a person, a companion, a soldier,
 ##   the patrol boat) or in a bubble (CoopSession.bubble_shown: a player's own line, a quick call) is heard saying
 ##   the start of it and how it ends, on their own instrument (HablaVoice), from where they stand by then.
-## - A boatman's motor catching as it is fixed (BoatmanKeeper.fixed_of turning true).
+## - A boatman's motor catching as it is fixed (BoatmanKeeper.fixed_of turning true); lo-callado: and his going
+##   (BoatmanKeeper.left), on that motor or at the oars, from where he was last seen.
 ## - A rite held at a rite point (its flowers or its planted cross growing).
 ## - The midday smouldering scrub as it starts and as it flares (LightKeeper.smoke).
 ## - This peer's own trade: coins for a deal or a gift taken, the refusal for anything else
@@ -31,7 +32,8 @@ extends Node
 ##   peer holds): a fish taking it, and the line parting or the fish landed as the fight ends.
 ## - el-casco-por-dentro: the wreck's rotten plates (DeckKeeper): a plate taking somebody's weight, and
 ##   one giving, each from its own cell; the plate that drops this peer's own player splashes too.
-## - el-animo-se-oye: ambient animals bolting before a threat (WildlifeView.scattered).
+## - el-animo-se-oye: ambient animals bolting before a threat (WildlifeView.scattered); a-su-tiempo: and landing
+##   again, or digging themselves in (WildlifeView.settled).
 ## - cada-cayo-suena: the places with a voice of their own (PlaceSpeaker): a set piece while it is open,
 ##   a standing POI, and the dominoes table while a game is on. A loop is heard as a generator's hum is;
 ##   a one-shot comes back after a gap drawn by this peer's own dice, which nothing else reads.
@@ -73,6 +75,15 @@ var _bolts: WeakRef = null
 var _talks: Array[Talk] = []
 # Each known boatman body (instance id -> his motor runs).
 var _motors: Dictionary[int, bool] = {}
+# lo-callado: the keeper whose boatmen are followed (held weakly), where each was last seen, by NPC id (his body is
+# gone before anybody hears that he is), and whoever is going: from where, on his motor or not, the pulls he has made
+# at the oars and the seconds to the next sound of him (below 0: nobody).
+var _boatmen: WeakRef = null
+var _moored: Dictionary[StringName, Vector2] = {}
+var _going_from: Vector2 = Vector2.ZERO
+var _on_motor: bool = false
+var _pulls: int = 0
+var _pull_s: float = -1.0
 # Each known rite point (instance id -> [flowers, cross planted]).
 var _rites: Dictionary[int, Array] = {}
 # The smouldering patch last read (its instance id, 0 for none) and whether it had flared.
@@ -125,11 +136,13 @@ func _exit_tree() -> void:
 	if is_instance_valid(session) and session.call_shown.is_connected(_on_call_shown):
 		session.call_shown.disconnect(_on_call_shown)
 		session.bubble_shown.disconnect(_on_bubble_shown)
+		session.island_travel_requested.disconnect(_on_travel)
 	var trade := _trade.get_ref() as TradeKeeper if _trade != null else null
 	if trade != null and trade.answered.is_connected(_on_answered):
 		trade.answered.disconnect(_on_answered)
 	_hear_deck(null)
 	_hear_dive(null)
+	_hear_boatmen(null)
 	_hear_bolts(null)
 
 
@@ -142,6 +155,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	if not session.call_shown.is_connected(_on_call_shown):
 		session.call_shown.connect(_on_call_shown)
 		session.bubble_shown.connect(_on_bubble_shown)
+		session.island_travel_requested.connect(_on_travel)
 	_dice.randomize()
 	_bound = true
 	step()
@@ -155,6 +169,7 @@ func step(delta: float = 0.0) -> void:
 	_step_sail(delta)
 	_step_talks(delta)
 	_step_motors()
+	_step_going(EarClock.s(delta))
 	_step_rites()
 	_step_smoke()
 	_step_tide()
@@ -325,6 +340,7 @@ func _step_talks(delta: float) -> void:
 func _step_motors() -> void:
 	var keeper := NpcKeeper.of(session)
 	var boatmen: BoatmanKeeper = keeper.boatmen if keeper != null else null
+	_hear_boatmen(boatmen)
 	var seen: Dictionary[int, bool] = {}
 	if boatmen != null:
 		for node: Node in session.get_children():
@@ -333,6 +349,7 @@ func _step_motors() -> void:
 				continue
 			var key: int = npc.get_instance_id()
 			seen[key] = true
+			_moored[npc.data.id] = npc.global_position
 			var fixed: bool = boatmen.fixed_of(npc.data.id)
 			var was: Variant = _motors.get(key)
 			_motors[key] = fixed
@@ -341,6 +358,48 @@ func _step_motors() -> void:
 	for key: int in _motors.keys():
 		if not seen.has(key):
 			_motors.erase(key)
+
+
+func _hear_boatmen(keeper: BoatmanKeeper) -> void:
+	var held := _boatmen.get_ref() as BoatmanKeeper if _boatmen != null else null
+	if keeper == held:
+		return
+	if held != null and held.left.is_connected(_on_boatman_left):
+		held.left.disconnect(_on_boatman_left)
+	_moored.clear()
+	_boatmen = weakref(keeper) if keeper != null else null
+	if keeper != null:
+		keeper.left.connect(_on_boatman_left)
+
+
+func _on_boatman_left(npc_id: StringName, fixed: bool) -> void:
+	if not _moored.has(npc_id):
+		return
+	_going_from = _moored[npc_id]
+	_moored.erase(npc_id)
+	_on_motor = fixed
+	_pulls = 0
+	_pull_s = tuning.away_after_s
+
+
+# On the next island nobody hears who was leaving the last.
+func _on_travel(_island_id: StringName, _arrivals: Dictionary, _raft_integrity: float, _index: int, _island_hash: String) -> void:
+	_pull_s = -1.0
+
+
+func _step_going(delta: float) -> void:
+	if _pull_s < 0.0:
+		return
+	_pull_s -= delta
+	if _pull_s > 0.0:
+		return
+	if _on_motor:
+		_pull_s = -1.0
+		_place(tuning.motor_away_id, _going_from)
+		return
+	_place(tuning.row_away_id, _going_from, tuning.row_away_step_db * _pulls)
+	_pulls += 1
+	_pull_s = tuning.row_away_every_s if _pulls < tuning.row_away_pulls else -1.0
 
 
 func _step_rites() -> void:
@@ -404,6 +463,7 @@ func _watch_wildlife() -> void:
 	for node: Node in get_tree().get_nodes_in_group(WildlifeView.GROUP):
 		if node.has_signal(&"scattered") and not node.is_connected(&"scattered", _on_scattered):
 			node.connect(&"scattered", _on_scattered)
+			node.connect(&"settled", _on_scattered)
 
 
 func _on_scattered(at: Vector2, sound_id: StringName) -> void:

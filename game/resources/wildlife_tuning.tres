@@ -37,6 +37,7 @@ flee_lift_px = 44.0
 return_s = 12.0
 shy_tiles = 1.0
 scatter_sound_id = &"wings_up"
+settle_sound_id = &"wings_down"
 
 [sub_resource type="Resource" id="Resource_crab"]
 script = ExtResource("2_kind")
@@ -68,6 +69,7 @@ return_s = 10.0
 fade_in_s = 0.8
 shy_tiles = 1.0
 scatter_sound_id = &"crab_scurry"
+settle_sound_id = &"sand_dig"
 
 [resource]
 script = ExtResource("1_tuning")

@@ -27,6 +27,8 @@ signal lit(at: Vector2, live: bool)
 signal busy_changed(on: bool)
 ## The fire went out before any boat docked for it, on this peer.
 signal unseen()
+## recien-llegao, sound only (GuardWord): this peer's player reads the line `key`.
+signal told(key: StringName)
 
 ## Its node name in the session (LaunchSight.HUMAREDA_NAME reads it).
 const NAME: StringName = &"Humareda"
@@ -397,6 +399,7 @@ func _say(key: StringName) -> void:
 	said.append(key)
 	if _session != null and is_instance_valid(_session) and _session.is_inside_tree():
 		NoteLabel.show_in(_session, words.line(key, "es"), words.line(key, "en"))
+	told.emit(key)
 
 
 # Host: a joiner or a player back in the run hears the fire's state, after the world state that loads

@@ -111,9 +111,10 @@ func test_the_table_is_sound_and_its_sounds_are_in_the_bank() -> void:
 	var hud_text := HudText.load_default()
 	for row: WorkFxRow in tuning.rows:
 		if row.id == &"bench":
-			# las-manos-en-la-obra: a craft at the bench is no prompt's hold and has no sound yet.
+			# las-manos-en-la-obra: a craft at the bench is no prompt's hold.
 			assert_eq(row.prompt_ids, [BodyTask.BENCH] as Array[StringName])
-			assert_eq(row.sound_id, &"", "the bench is silent")
+			assert_not_null(bank.entry(row.sound_id), "a-su-tiempo: the bench is heard")
+			assert_gt(row.phrase.size(), 1, "a mallet and a file by turns")
 			continue
 		if NO_SOUND_YET.has(row.id):
 			assert_eq(row.sound_id, &"", "%s is seen and not heard" % row.id)

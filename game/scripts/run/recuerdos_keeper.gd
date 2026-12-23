@@ -114,6 +114,19 @@ func own_body() -> PlayerBody:
 
 ## la-medalla-avisa: what this peer's player can win in this run, for their libreta page (which asks by name).
 func goal_lines() -> PackedStringArray:
+	return Recuerdos.goal_lines(perfil, _so_far())
+
+
+## recien-llegao: the closed keepsakes whose record this run has completed, for their sound (AlarmSounds).
+func completed() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for keepsake: KeepsakeData in Recuerdos.completed(perfil, _so_far()):
+		ids.append(keepsake.id)
+	return ids
+
+
+# What this run has counted so far, as `Recuerdos.progress` reads it.
+func _so_far() -> Dictionary:
 	var now: Dictionary = {}
 	now.merge(run_counts)
 	if is_instance_valid(session):
@@ -124,7 +137,7 @@ func goal_lines() -> PackedStringArray:
 				now[String(Recuerdos.unlock_flag(keepsake.id))] = 1
 	if is_instance_valid(_body) and not _body.background_id.is_empty():
 		now[Recuerdos.OFICIO_NOW] = String(_body.background_id)
-	return Recuerdos.goal_lines(perfil, now)
+	return now
 
 
 ## Counts one more `key` this run (a test, or the shell).

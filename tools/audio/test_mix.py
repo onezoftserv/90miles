@@ -1,8 +1,12 @@
 """Tests for tools/audio/mix.py (openspec change el-ambiente): every bank sound sits in one tier and
 plays within its tolerance, and --apply moves only the ones out of it."""
 import array
+import contextlib
+import io
+import json
 import math
 import pathlib
+import re
 import sys
 import tempfile
 import unittest
@@ -62,6 +66,7 @@ class MixTest(unittest.TestCase):
     def test_a_sound_with_more_takes_is_moved_too(self):
         """la-balsa-suena: a list of takes stands between an entry's file and its volume."""
         _write_wav(self.game / "b2.wav", 0.5)
+        # 2026-12-23, change que-no-canse: the takes are read out of the bank, so the one named here is there too.
         bank = BANK.replace('file = "res://b.wav"\n', 'file = "res://b.wav"\ntake_files = PackedStringArray("res://b2.wav")\n')
         fixed = mix.apply(MIX, bank, self.game)
         self.assertIn("volume_db = -10.0\n", fixed.split('id = &"b"')[1])
@@ -144,6 +149,93 @@ class SmallSpeakerTest(unittest.TestCase):
         self.assertEqual(mix.lost_on_a_small_speaker(MIX, bank, self.game), [], "no rule, nothing asked")
 
 
+def _with_takes(sid, *names):
+    """BANK, with these files as `sid`'s other takes."""
+    listed = ", ".join(f'"res://{name}"' for name in names)
+    head, tail = BANK.split(f'id = &"{sid}"\n')
+    file, rest = tail.split("\n", 1)
+    return f'{head}id = &"{sid}"\n{file}\ntake_files = PackedStringArray({listed})\n{rest}'
+
+
+class AllTheTimeTest(unittest.TestCase):
+    """que-no-canse: what is heard hundreds of times a run has little hiss, in every take."""
+
+    RULE = {"over_hz": 4000, "max_share": 0.3, "takes": 4, "ids": ["a"]}
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.game = pathlib.Path(self.dir.name)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def named(self, rule=RULE, bank=BANK):
+        return [row[:2] for row in mix.too_sharp({**MIX, "all_the_time": rule}, bank, self.game)]
+
+    def test_the_share_is_what_is_over_the_line(self):
+        _write_tone(self.game / "low.wav", 500)
+        _write_tone(self.game / "high.wav", 9000)
+        self.assertLess(mix.share_over(self.game / "low.wav", 4000), 0.01)
+        self.assertGreater(mix.share_over(self.game / "high.wav", 4000), 0.9)
+
+    def test_a_sound_of_the_list_is_named_and_another_is_not(self):
+        for name in ("a.wav", "b.wav"):
+            _write_tone(self.game / name, 7000)
+        self.assertEqual(self.named(), [("a", "a.wav")], "b may be as sharp as it likes: it is not heard all the time")
+        self.assertEqual(mix.too_sharp(MIX, BANK, self.game), [], "no rule, nothing asked")
+
+    def test_one_sharp_take_is_enough(self):
+        bank = _with_takes("a", "a_2.wav", "a_3.wav")
+        for name in ("a.wav", "a_2.wav", "a_3.wav", "b.wav"):
+            _write_tone(self.game / name, 500)
+        self.assertEqual(self.named(bank=bank), [])
+        _write_tone(self.game / "a_3.wav", 7000)
+        self.assertEqual(self.named(bank=bank), [("a", "a_3.wav")])
+
+    def test_a_sound_with_that_many_takes_is_heard_all_the_time(self):
+        _write_tone(self.game / "a.wav", 500)
+        for name in ("b.wav", "b_2.wav", "b_3.wav", "b_4.wav"):
+            _write_tone(self.game / name, 7000)
+        self.assertEqual(self.named(bank=_with_takes("b", "b_2.wav", "b_3.wav")), [], "three takes, and not on the list")
+        self.assertEqual([row[0] for row in self.named(bank=_with_takes("b", "b_2.wav", "b_3.wav", "b_4.wav"))], ["b"])
+
+    def test_the_takes_are_the_banks_whatever_their_files_are_called(self):
+        """An instrument people talk with has a file a vowel, habla_x_a.wav to habla_x_u.wav."""
+        vowels = ["b_e.wav", "b_i.wav", "b_o.wav"]
+        for name in ("a.wav", "b.wav", *vowels):
+            _write_tone(self.game / name, 500)
+        self.assertEqual(self.named(bank=_with_takes("b", *vowels)), [])
+        _write_tone(self.game / "b_o.wav", 7000)
+        self.assertEqual(self.named(bank=_with_takes("b", *vowels)), [("b", "b_o.wav")])
+
+    def test_a_sound_played_higher_is_measured_as_high_as_it_goes(self):
+        _write_tone(self.game / "a.wav", 2500)
+        _write_tone(self.game / "b.wav", 500)
+        self.assertEqual(self.named(), [], "as the file is")
+        self.assertEqual(self.named({**self.RULE, "raised": {"a": 12}}), [("a", "a.wav")], "an octave up it is at 5000")
+
+    def checked(self):
+        """What `mix.py --check` answers and says of a game folder with this bank."""
+        (self.game / "resources").mkdir(exist_ok=True)
+        (self.game / "resources" / "sound_bank.tres").write_text(_with_takes("a", "a_2.wav", "a_3.wav", "a_4.wav"), encoding="utf-8")
+        tiers = {"t": {"target_db": -16.0, "tolerance_db": 20.0, "ids": ["a", "b"]}}
+        (self.game / "mix.json").write_text(json.dumps({**MIX, "tiers": tiers, "all_the_time": {**self.RULE, "ids": []}}), encoding="utf-8")
+        said = io.StringIO()
+        with contextlib.redirect_stderr(said):
+            code = mix.main(["--check"], self.game, self.game / "mix.json")
+        return code, said.getvalue()
+
+    def test_the_check_fails_and_names_the_sound_and_the_take(self):
+        for name in ("a.wav", "a_2.wav", "a_3.wav", "a_4.wav", "b.wav"):
+            _write_tone(self.game / name, 500)
+        self.assertEqual(self.checked(), (0, ""))
+        _write_tone(self.game / "a_3.wav", 7000)
+        code, said = self.checked()
+        self.assertEqual(code, 1)
+        self.assertRegex(said, r"^a is heard all the time and a_3\.wav has \d+% of its energy over 4000 Hz, above 30%")
+        self.assertEqual(said.count("\n"), 1, "and nothing else")
+
+
 class TrackedMixTest(unittest.TestCase):
     """The tracked bank and files."""
 
@@ -158,6 +250,22 @@ class TrackedMixTest(unittest.TestCase):
 
     def test_a_small_speaker_loses_none(self):
         self.assertEqual(mix.lost_on_a_small_speaker(mix.load_mix(), mix.BANK.read_text(encoding="utf-8")), [])
+
+    def test_what_is_heard_all_the_time_does_not_tire(self):
+        """The limit is 0.3 of a take's energy over 4 kHz, and the sharpest today is a swimming stroke, 0.29. Before
+        que-no-canse five were over it: a page (0.73), a step in the brush (0.36 to 0.52, by take), a tick of
+        harvesting (0.5), the file at the bench (0.37) and a step on the reef flat (0.36). It is a plain measure
+        of hiss, and says nothing of whether a sound is any good."""
+        rule, text = mix.load_mix(), mix.BANK.read_text(encoding="utf-8")
+        self.assertEqual(mix.too_sharp(rule, text), [])
+        self.assertEqual(set(rule["all_the_time"]["ids"]) - set(mix.bank_entries(text)), set(), "each of them is in the bank")
+        for sid in ("footstep", "step_brush", "work_leaf", "page_turn", "pickup", "ui_tick"):
+            self.assertIn(sid, rule["all_the_time"]["ids"])
+        entries = mix.bank_entries(text)
+        files = [1 + len(entry["takes"]) for sid, entry in entries.items() if sid.startswith("habla_")]
+        self.assertGreaterEqual(min(files), rule["all_the_time"]["takes"], "and what people talk with is asked, by its takes")
+        steps = re.search(r"^pickup_steps = PackedFloat32Array\((.*)\)$", text, re.M).group(1).split(", ")
+        self.assertEqual(rule["all_the_time"]["raised"], {"pickup": float(steps[-1])}, "the top of the bank's scale")
 
 
 if __name__ == "__main__":

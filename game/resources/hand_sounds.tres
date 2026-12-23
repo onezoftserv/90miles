@@ -60,9 +60,19 @@ script = ExtResource("2_hold")
 prompt_ids = Array[StringName]([&"catch_creature", &"catch_creature_tool", &"trap_rat", &"nasa_take"])
 done_id = &"caught_small"
 
+[sub_resource type="Resource" id="Hold_put"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"rack_hang", &"pit_put", &"jaba_put", &"nevera_put", &"nasa_bait", &"caldero_set"])
+done_id = &"put_down"
+
+[sub_resource type="Resource" id="Hold_page"]
+script = ExtResource("2_hold")
+prompt_ids = Array[StringName]([&"manual_page"])
+done_id = &"page_turn"
+
 [resource]
 script = ExtResource("1_tuning")
-holds = Array[ExtResource("2_hold")]([SubResource("Hold_bail"), SubResource("Hold_rope"), SubResource("Hold_cast"), SubResource("Hold_line"), SubResource("Hold_spear"), SubResource("Hold_find"), SubResource("Hold_open"), SubResource("Hold_gulp"), SubResource("Hold_pour"), SubResource("Hold_scoop"), SubResource("Hold_caught")])
+holds = Array[ExtResource("2_hold")]([SubResource("Hold_bail"), SubResource("Hold_rope"), SubResource("Hold_cast"), SubResource("Hold_line"), SubResource("Hold_spear"), SubResource("Hold_find"), SubResource("Hold_open"), SubResource("Hold_gulp"), SubResource("Hold_pour"), SubResource("Hold_scoop"), SubResource("Hold_caught"), SubResource("Hold_put"), SubResource("Hold_page")])
 done_within_s = 0.2
 mate_done_within_s = 0.45
 use_ids = Dictionary[int, StringName]({
@@ -77,15 +87,29 @@ use_ids = Dictionary[int, StringName]({
 fishing_prompts = Array[StringName]([&"net_cast", &"net_untangle", &"spear_fish", &"line_fish"])
 landed_id = &"fish_landed"
 nothing_id = &"empty_try"
+dip_id = &"float_dip"
+line_out_id = &"float_plop"
 landed_within_s = 1.5
 broke_id = &"tool_break"
 set_down_id = &"put_down"
 hand_over_id = &"hand_over"
 no_room_id = &"bag_full"
 hat_id = &"hat_off"
+stow_prompts = Array[StringName]([&"pit_put", &"jaba_put", &"nevera_put"])
+fell_db = -3.0
+light_out_id = &"stove_hiss"
+lamp_gone_s = 0.5
 dive_id = &"dive_under"
 surface_id = &"come_up"
 lie_down_id = &"lie_down"
+get_up_id = &"get_up"
+get_up_after_s = 0.15
+struck_within_s = 0.4
+tug_id = &"grip_tug"
+haul_id = &"body_drag"
+haul_step_px = 18.0
+no_rest_id = &"refuse"
+no_rest_notes = Array[int]([1, 2, 3, 4, 5, 6, 13, 15, 16, 17, 18, 19, 25, 28])
 mate_db = -4.0
 lift_id = &"heavy_lift"
 drag_id = &"heavy_drag"

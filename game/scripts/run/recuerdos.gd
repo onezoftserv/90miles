@@ -153,13 +153,23 @@ static func goal_lines(perfil: Perfil, now: Dictionary = {}, catalog: ContentCat
 	var lines := PackedStringArray()
 	if perfil == null or perfil.runs <= 0:
 		return lines
-	for keepsake: KeepsakeData in all(catalog):
-		if not perfil.has_keepsake(keepsake.id) and _done(keepsake, perfil, catalog, now):
-			lines.append(Habla.t(GOAL_DONE) % Habla.field(keepsake, "name"))
+	for keepsake: KeepsakeData in completed(perfil, now, catalog):
+		lines.append(Habla.t(GOAL_DONE) % Habla.field(keepsake, "name"))
 	var next: String = _closest(perfil, catalog, now, GOAL, GOAL_FIRST_ENDING, GOAL_UNREAD_ENDING, GOAL_UNTRIED_WAY)
 	if not next.is_empty():
 		lines.append(next)
 	return lines
+
+
+## The closed keepsakes whose record the run `now` is of has completed (as in `goal_lines`), in `all` order.
+static func completed(perfil: Perfil, now: Dictionary, catalog: ContentCatalog = null) -> Array[KeepsakeData]:
+	var found: Array[KeepsakeData] = []
+	if perfil == null or perfil.runs <= 0:
+		return found
+	for keepsake: KeepsakeData in all(catalog):
+		if not perfil.has_keepsake(keepsake.id) and _done(keepsake, perfil, catalog, now):
+			found.append(keepsake)
+	return found
 
 
 static func _done(keepsake: KeepsakeData, perfil: Perfil, catalog: ContentCatalog, now: Dictionary) -> bool:

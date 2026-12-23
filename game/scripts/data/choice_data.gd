@@ -41,3 +41,6 @@ extends DataPart
 ## The line every player on the island reads when the choice is taken at a set piece.
 @export_multiline var outcome_es: String = ""
 @export_multiline var outcome_en: String = ""
+## lo-callado: the one-shot of the sound bank the place is heard making as this choice is taken at a set
+## piece, from the site (CornerSounds). Empty for a choice whose words, prize or effects are heard already.
+@export var outcome_sound_id: StringName = &""

@@ -979,6 +979,9 @@ func _on_host_away() -> void:
 	var away: bool = session != null and session.host_away and flow in [Flow.RUN, Flow.LOBBY]
 	if away == (away_screen != null):
 		return
+	# recien-llegao: in a run it is a signal that goes and comes back (AlarmSounds). In the lobby nobody listens for one.
+	if flow == Flow.LOBBY:
+		MenuSounds.say(MenuSoundTuning.Said.NO_ANSWER if away else MenuSoundTuning.Said.DONE)
 	if not away:
 		_close_away()
 		return
@@ -1323,6 +1326,7 @@ func _enter_run() -> void:
 	var sounds := RunSounds.new()
 	hud.add_child(sounds)
 	sounds.bind(session, session.multiplayer.get_unique_id(), hud.needle)
+	hud.lure_watch.told.connect(sounds.guard.told)
 	# la-musica: the Músico's song for this peer's player; freed with the HUD.
 	var song_music := SaborMusic.new()
 	hud.add_child(song_music)

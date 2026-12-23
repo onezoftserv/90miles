@@ -25,8 +25,10 @@ enum State {
 
 ## el-animo-se-oye: it bolted from `at` (global pixels); `sound_id` is its kind's sound, empty for none.
 signal scattered(at: Vector2, sound_id: StringName)
-## los-bichos-vivos: a bird came down on its spot; a burrower was all the way in the ground.
+## los-bichos-vivos: a bird came down on its spot; a burrower began to dig (a-su-tiempo), and was all the way in the
+## ground.
 signal landed
+signal digs
 signal dug_in
 ## la-tierra-viva: it fluttered out from under a player's feet.
 signal hopped
@@ -309,6 +311,7 @@ func _flee(delta: float) -> void:
 		else:
 			if _dug <= 0.0:
 				_sand_s = 0.0
+				digs.emit()
 			_dug = clampf((_state_s - dig_from) / maxf(kind.burrow_s, 0.001), 0.001, 1.0)
 		if t < 1.0:
 			return
@@ -336,10 +339,11 @@ func _return() -> void:
 	if left <= 0.0:
 		position = home
 		if at_sea:
+			# Beside the vessel again, in the air: it lands on nothing.
 			_facing = Vector2.UP
 		else:
 			_sand_s = 0.0
-		landed.emit()
+			landed.emit()
 		_enter(State.IDLE)
 
 
