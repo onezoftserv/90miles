@@ -338,6 +338,7 @@ func test_solo_the_last_of_a_kind_is_the_big_prize() -> void:
 	var oficio := GameState.content.get_entry(&"backgrounds", GameState.content.list_ids(&"backgrounds")[0]) as BackgroundData
 	assert_eq(MENUS.sound_of(RunPrize.landed_as(oficio, 1)), &"prize")
 	assert_eq(MENUS.sound_of(RunPrize.landed_as(oficio, 0)), &"prize_big")
+	assert_eq(MENUS.sound_of(RunPrize.landed_as(oficio, 0, true)), &"prize", "a landing they did not live to see")
 
 
 func test_solo_what_nobody_has_read_or_seen_says_no() -> void:

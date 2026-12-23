@@ -82,7 +82,8 @@ static func landed_as(data: BackgroundData, left: int, died: bool = false) -> Ru
 	var words: String = Habla.t(LANDED_LEFT) % left if left > 1 else Habla.t(LANDED_LEFT_ONE if left == 1 else LANDED_LEFT_NONE)
 	var made := _make(Kind.LANDED_AS, data.id, Habla.field(data, "name"), words, data.portrait)
 	made.without = died
-	made.completes = left <= 0
+	# Nobody cheers over a death: the last of its kind is a small prize for whoever did not live to see it.
+	made.completes = left <= 0 and not died
 	return made
 
 

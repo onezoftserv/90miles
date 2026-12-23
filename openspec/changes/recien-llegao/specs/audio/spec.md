@@ -93,7 +93,7 @@ As a raft sails with a heavy find beside it, each peer within hearing SHALL hear
 - **THEN** `heavy_lift` is not heard
 
 ### Requirement: A prize that completes something is the big one
-A prize of the summary that is the last of its kind (every cay, every way off, a landing with every oficio) SHALL be heard with `prize_big_id`. Pressing an ending that nobody has read, or a cay or a way that nobody has seen, SHALL be heard as refused, but not where the press is how a row is read on a touch screen.
+A prize of the summary that is the last of its kind (every cay, every way off, a landing with every oficio) SHALL be heard with `prize_big_id`, except a landing that this peer's player did not live to see. Pressing an ending that nobody has read, or a cay or a way that nobody has seen, SHALL be heard as refused, but not where the press is how a row is read on a touch screen.
 
 #### Scenario: Solo, the last cay
 - **GIVEN** one offline player who has seen every cay but one
