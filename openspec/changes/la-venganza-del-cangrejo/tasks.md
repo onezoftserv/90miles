@@ -15,7 +15,7 @@
 
 ## 3. Tests
 
-- [ ] 3.1 `test_la_cuota.gd`: what is owed by players and nights; each kind of food; bad food; small food by threes; the bait; paid through deaths and landings; a wave in line; the states and their refusals.
+- [ ] 3.1 `test_la_cuota.gd`: what is owed by players and nights; each kind of food; bad food; a plant with no name; small food by threes; the bait; paid through deaths and landings; a wave in line; the states and their refusals.
 - [ ] 3.2 `test_la_venganza_solo.gd` (exactly 1 player, offline, through the shell): the first night on both first islands and each of their variants with nothing left, with one piece, with two; the raft half built; in the shallows, on the raft, by the fire, walking; a night landing at 45 s and its row; put down with one piece in and with the nest kicked in; three nights on one island; the last island standing still; a run without the medida, whose prompts are today's.
 - [ ] 3.3 `test_la_cuota_net.gd`: two pay it between them; a guest's prompt with the wave in line; one who joins at one piece; a death that makes four enough; a dead friend's piece; who kicked it in.
 - [ ] 3.4 `test_las_medidas_hablan.gd`, `test_mijo_y_mija.gd` and the readers of texts with the new ones. `test_raid_director.gd` stays as it is: it speaks of runs with no medida.

@@ -32,7 +32,7 @@ Grade 1, «Aprieta poco». It goes with all of them.
 | Prompt at the nest with food in hand | Dejar la cuota (%d de %d) | Leave his ration (%d of %d) |
 | The same with the wave in line | Dejarla con recargo (%d de %d) | Leave it, plus late fee (%d of %d) |
 | Row, a piece that is not the last | Van %d de %d. El cangrejo lleva la cuenta con las muelas. | %d of %d. The crab is counting on his claws. |
-| Row, the last piece | Cuota completa: esta noche no sale ninguno. A él sí le llega entera. | Ration paid: none of them comes out tonight. His always comes in full. |
+| Row, the last piece | Cuota completa: de ahí no sale ninguno esta noche. A él sí le llega entera. | Ration paid: nobody comes out of there tonight. His always comes in full. |
 | The same, if there was a crab in it, raw or roast | Cuota completa, y con un cangrejo adentro. No dijo na', pero lo apuntó. | Ration paid, and with a crab in it. He didn't say a word, but he wrote it down. |
 | The same, if there was a coconut | Cuota completa. Con ese coco tienen pa' to'a la noche, y sin machete. | Ration paid. That coconut will keep them busy all night. They don't own a machete. |
 | The same, if something in it had gone bad | Cuota completa. Había algo pasao, y se lo llevaron igual: con la cuota no se escoge. | Ration paid. Some of it had gone bad, and they took it anyway. You don't get to pick with rations. |
@@ -41,10 +41,11 @@ Grade 1, «Aprieta poco». It goes with all of them.
 | Refused: kicking one with something already in it | Ya tiene algo adentro. No lo provoques. | There's already something in there. Don't push it. |
 | Row, to the others, when somebody kicks in an empty one | %s le tumbó la oficina al cangrejo. Esta noche vienen a cobrar. | %s wrecked the crab's office. Tonight they're coming to collect. |
 | Row, the first piece of small food in the run; and refused, with fewer than three | Eso es menudo: van tres por una. El cangrejo cobra en billete grande. | That's small change: three of those count as one. The crab doesn't take coins. |
+| Refused: a plant that nobody aboard has named yet | Eso no sabes ni cómo se llama. El cangrejo no lo firma. | You don't even know what that's called. The crab won't sign for it. |
 | Row, a dead friend lays a piece | %s llevó la cuota. Entre cangrejos se entienden. | %s took the ration over. Crabs understand each other. |
 | Refused: paying a nest that was kicked in, to whoever kicked it | Le tumbaste la oficina. Hoy no atienden. | You wrecked his office. They're closed today. |
 | The same, to anybody else | Le tumbaron la oficina. Hoy no atienden. | Somebody wrecked his office. They're closed today. |
-| Libreta, at the end of the first night in which a paid nest sent nobody | Le dejé la cuota al cangrejo y no salió nadie. Cumplió. Ahora, si no duermo, la culpa es mía. | I left the crab his ration and nobody came out. He kept his word. Now if I can't sleep, it's on me. |
+| Libreta, at the end of the first night in which a paid nest sent nobody | Le dejé la cuota al cangrejo y de su hueco no salió nadie. Cumplió. Ahora, si no duermo, la culpa es mía. | I left the crab his ration and nobody came out of his hole. He kept his word. Now if I can't sleep, it's on me. |
 
 One crab, one coconut and something bad in the same ration: the crab's row wins, then what had gone bad.
 

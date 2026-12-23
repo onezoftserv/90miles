@@ -36,7 +36,7 @@ It goes with every other medida. With exactly 1 player, offline, the waves are 4
 - **THEN** 12 raid crabs stand at the nest, three for each
 
 ### Requirement: La cuota
-With this medida a player with food in hand SHALL be able to leave it at the nest, one piece a press, within 1.5 tiles, from dawn until a raid's warning starts. Two pieces for each player alive on the island and one more for each night the nest has grown SHALL pay it: from then until that night is over no wave comes out of it, however many land or die meanwhile. Anything one can eat counts as one piece, raw, cooked or gone bad; the smallest food (sea grapes, ripe or green, and hicacos; data) goes by threes, three in one press for one piece, and with fewer in hand the press is refused. The sleeping bait does what it always did and counts for nothing.
+With this medida a player with food in hand SHALL be able to leave it at the nest, one piece a press, within 1.5 tiles, from dawn until a raid's warning starts. Two pieces for each player alive on the island and one more for each night the nest has grown SHALL pay it: from then until that night is over no wave comes out of it, however many land or die meanwhile. The land crabs that walk the beach by night come from elsewhere and are as they are, so what is said of a paid night speaks of the nest. Anything one can eat counts as one piece, raw, cooked or gone bad; the smallest food (sea grapes, ripe or green, and hicacos; data) goes by threes, three in one press for one piece, and with fewer in hand the press is refused. A plant that the party has not named yet (tag `UNKNOWN`) SHALL be refused, for some lie on every island and nobody would eat them. The sleeping bait does what it always did and counts for nothing.
 
 The pieces may come from anybody and stay counted until the night ends. A dead friend who walks as a crab can lay what they carry at the nest, one piece a press as anybody's (small food by threes, and fewer are refused), and the row names them: it is the exception to "Back as a crab" (`coop-networking`), by which nothing in the world reacts to one. What is owed SHALL be looked at again whenever somebody lands, dies or leaves the island, and as the warning starts: if the pieces left are enough, it is paid at that moment, with the row of the last piece. A friend whose line has dropped counts until they are taken off the run.
 
@@ -53,6 +53,11 @@ It is the exception to "Crab nest" (`creatures-ai`), where a quiet nest can alwa
 - **GIVEN** one offline player with seven sea grapes in hand
 - **WHEN** they press twice, and a third time
 - **THEN** six are gone and the nest is paid; before that, with two in hand, the press is refused with "Eso es menudo: van tres por una. El cangrejo cobra en billete grande."
+
+#### Scenario: Solo, a plant without a name
+- **GIVEN** one offline player with a fruit in hand that nobody aboard has named
+- **WHEN** they press at the nest
+- **THEN** it is refused with "Eso no sabes ni cómo se llama. El cangrejo no lo firma.", and they keep it
 
 #### Scenario: Solo, one short
 - **GIVEN** one offline player who left one piece and has no more
