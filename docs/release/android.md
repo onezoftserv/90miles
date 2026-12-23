@@ -35,14 +35,14 @@ Android has begun to ask that every program come from a [developer Google has ch
 | A phone from the middle of the shop up | 60 pictures a second where it can, and 30 by itself where it cannot | **yes** |
 | 3 GB and eight small cores: Helio G25 (Redmi 9A), Exynos 850 (Galaxy A13) | it opens in half a minute or more, and shows 10 to 15 pictures a second on the first islands. On the last reefs, 5 or 6, and there everything also moves in slow motion | no |
 | A phone of the first line that hosts three friends | 10 to 17 pictures a second at the heaviest place, so whoever has a computer, or the best phone, hosts | no |
-| 2 GB, or Android 7 to 9 | it installs. Nothing more is known | no |
+| 2 GB, or Android 7 to 9 | it installs and opens. An emulated Android 7 with 2 GB takes 420 MB for it, plays every place, and keeps the run while the messages, a web page or the camera are open. How many pictures a real one of that age draws is not known | no |
 | Before Android 7 | it does not install | no |
 
 How it was worked out:
 
 - **Speed.** The released copy was timed at the heaviest places (the last reef at night, the sea in a squall), with 30 pictures and 30 steps a second as on a phone. One picture at the last reef takes that computer 14 to 16 thousandths of a second, a third of them the step, and 17 to 18 while it hosts four. Before this was looked into it took 20, and 28. That computer is about 2.5 times as fast as a Helio G85, 3 times a T606 and 6 times a phone of small cores, by programs whose times on both kinds of processor are published. The pictures an emulated phone draws say nothing, because it draws with the processor. What a real phone's processor spends on handing the drawing over is not in these numbers.
 - **Memory.** Emulated phones of 3 GB, with Android 10 and with Android 14: 400 MB at the title and up to 500 MB on the last islands.
-- **Somebody writes in the middle of a run.** On both, the run was still there after opening the messages, the contacts, the settings, a web page, the calendar and the camera, one after another. Android 10 closed the game only when other programs asked for 1,700 MB more. If Android does close it, "Seguir el viaje" begins the same island again from its shore.
+- **Somebody writes in the middle of a run.** On both, the run was still there after opening the messages, the contacts, the settings, a web page, the calendar and the camera, one after another. Android 10 closed the game only when other programs asked for 1,600 MB more. If Android does close it, "Seguir el viaje" begins the same island again from its shore.
 - **Out of sight** it works 0.2% of one core. Nobody touching it for six seconds, 30 pictures a second and no more.
 
 To measure a real phone, take a copy to try and press the numbers in the corner of the title: a minute and a half later it shows its own table, and has copied it. By cable: `python3 -I tools/build/measure_android.py <the apk>`. On GitHub: Actions, "Android", "Run workflow" with `measure` ticked, for the three emulated phones. With `newest` ticked instead, the usual check is played on Android 16.
