@@ -8,6 +8,8 @@ extends Node2D
 ## from fx/secret_glint.png since art-lo-que-falta: small as it opens, then full). WorldItem sets
 ## both for a concealed item; this is separate from
 ## Interactable.hides_contents, which only words the prompt.
+## la-tierra-viva: in the open it catches the light now and then (ItemSparkle), a small star drawn over the
+## icon; none while concealed, nor with "Reducir destellos".
 
 ## SPD's perspective raise, scaled to 16 px icons.
 const RAISE_PX: float = 3.0
@@ -27,6 +29,8 @@ const SHORT_ICON_PX: int = 8
 		concealed = value
 		_show()
 		queue_redraw()
+## item_sparkle.png, set in world_item.tscn.
+@export var sparkle_art: Texture2D = null
 ## While concealed, draws the shimmer's glint (secret-cay).
 var shimmer: bool = false:
 	set(value):
@@ -41,6 +45,10 @@ var _texture: Texture2D = null
 var _raise: float = RAISE_PX
 ## Seconds the glint has shown (drawing only).
 var _glint_s: float = 0.0
+## la-tierra-viva: this item's own time, and the frame of the star it shows (-1 none).
+var _clock_s: float = 0.0
+var _phase_s: float = 0.0
+var _sparkle: int = -1
 
 @onready var icon: Sprite2D = $Icon
 @onready var shadow: Sprite2D = $Shadow
@@ -57,11 +65,14 @@ static func raise_for(texture: Texture2D) -> float:
 
 
 func _ready() -> void:
+	_phase_s = ItemSparkle.phase_of(String(get_parent().name))
+	icon.draw.connect(_draw_sparkle)
 	_show()
 
 
 func _process(delta: float) -> void:
 	_show()
+	_catch_light(delta)
 	if concealed and shimmer:
 		var was: StringName = glint_look()
 		_glint_s += delta
@@ -81,6 +92,28 @@ func glint_look() -> StringName:
 	return &"small" if _glint_s < GLINT_SMALL_S else &"full"
 
 
+## The frame of the star over the icon now; -1 for none.
+func sparkle_frame() -> int:
+	return _sparkle
+
+
+func _catch_light(delta: float) -> void:
+	_clock_s += delta
+	var now: int = ItemSparkle.frame(_clock_s, _phase_s) if icon.visible and not HurtCues.reduce_flashes else -1
+	if now != _sparkle:
+		_sparkle = now
+		icon.queue_redraw()
+
+
+# Over the icon, in its own drawing (no node of its own): the star's heart on its brightest pixel.
+func _draw_sparkle() -> void:
+	if _sparkle < 0 or sparkle_art == null or _texture == null:
+		return
+	var size := Vector2(ItemSparkle.FRAME_PX)
+	var heart: Vector2 = Vector2(ItemSparkle.bright_px(_texture)) - (_texture.get_size() / 2.0).floor()
+	icon.draw_texture_rect_region(sparkle_art, Rect2(heart - (size / 2.0).floor(), size), Rect2(Vector2(float(_sparkle) * size.x, 0.0), size))
+
+
 func _show() -> void:
 	if not is_node_ready():
 		return
@@ -93,8 +126,9 @@ func _show() -> void:
 	if texture != _texture:
 		_texture = texture
 		_raise = raise_for(texture)
-	icon.texture = _texture
-	icon.position = Vector2(0.0, -_raise)
+		icon.texture = _texture
+		icon.position = Vector2(0.0, -_raise)
 	var shown: bool = _texture != null and not concealed
-	icon.visible = shown
-	shadow.visible = shown
+	if shown != icon.visible or shown != shadow.visible:
+		icon.visible = shown
+		shadow.visible = shown

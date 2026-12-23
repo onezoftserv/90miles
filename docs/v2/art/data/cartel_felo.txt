@@ -1,0 +1,38 @@
+; Felo's six signs, with felo-y-el-tareco.
+; For game/assets/art/structures/structure_art.tres. The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Texture2D" path="res://assets/art/structures/cartel_felo.png" id="cartel_felo"]
+
+; 2. After the last [sub_resource], before [resource]:
+[sub_resource type="AtlasTexture" id="AtlasTexture_cartel_sillon"]
+atlas = ExtResource("cartel_felo")
+region = Rect2(0, 0, 26, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cartel_bicicleta"]
+atlas = ExtResource("cartel_felo")
+region = Rect2(26, 0, 26, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cartel_colchon"]
+atlas = ExtResource("cartel_felo")
+region = Rect2(52, 0, 26, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cartel_taza"]
+atlas = ExtResource("cartel_felo")
+region = Rect2(78, 0, 26, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cartel_telon"]
+atlas = ExtResource("cartel_felo")
+region = Rect2(104, 0, 26, 30)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cartel_busto"]
+atlas = ExtResource("cartel_felo")
+region = Rect2(130, 0, 26, 30)
+
+; 3. Inside sign_looks, among those there in alphabetical order:
+&"cartel_bicicleta": SubResource("AtlasTexture_cartel_bicicleta"),
+&"cartel_busto": SubResource("AtlasTexture_cartel_busto"),
+&"cartel_colchon": SubResource("AtlasTexture_cartel_colchon"),
+&"cartel_sillon": SubResource("AtlasTexture_cartel_sillon"),
+&"cartel_taza": SubResource("AtlasTexture_cartel_taza"),
+&"cartel_telon": SubResource("AtlasTexture_cartel_telon"),

@@ -500,6 +500,8 @@ func _fill(obj: Resource, depth: int, problems: PackedStringArray, label: String
 				obj.set(field, Vector2(2.5, 3.5) if current != Vector2(2.5, 3.5) else Vector2(4.5, 5.5))
 			TYPE_VECTOR2I:
 				obj.set(field, Vector2i(3, 9) if current != Vector2i(3, 9) else Vector2i(4, 11))
+			TYPE_VECTOR3I:
+				obj.set(field, Vector3i(3, 9, 27) if current != Vector3i(3, 9, 27) else Vector3i(4, 11, 29))
 			TYPE_COLOR:
 				obj.set(field, Color(0.25, 0.5, 0.75) if current != Color(0.25, 0.5, 0.75) else Color(0.5, 0.25, 1.0))
 			TYPE_PACKED_STRING_ARRAY:

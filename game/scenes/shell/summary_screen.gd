@@ -30,6 +30,8 @@ extends Control
 ## to something new has a badge.
 ## antes-de-zarpar: it opens with what the next run sets out with, the oficio and the keepsakes. A lone
 ## player's "Otra vez" passes no lobby, so "Tu oficio" and "Tu pinta" open those windows here.
+## cada-cosa-a-su-hora: it tells one thing at a time, once the fade has cleared: a death's bells ring out, a record is
+## cheered, what was won comes out row by row, and when all of it is `told` MenuSounds plays the level and the tune.
 
 signal home_requested
 signal restart_requested
@@ -38,7 +40,12 @@ signal raft_changed
 
 const HOST_LEFT_NOTE: String = "Quien hospeda cerró la partida."
 ## aunque-se-caiga: the notes and the heading of a run that may go on without this peer's player.
-const CUT_NOTE: String = "Si fue tu línea, entra ya. Si se le cerró el juego a quien hospeda, entra cuando lo abra y sigues con lo tuyo."
+const CUT_NOTE: String = "Si fue tu conexión, entra ya. Si se le cerró el juego a quien hospeda, cuando lo abra empiezas en la orilla."
+## a-las-claras: the same when the host left it for later.
+const SAVED_NOTE: String = "Cuando quien hospeda reabra el viaje, empiezas en la orilla, y lo que hiciste en la última isla no vuelve."
+## The same for whoever had died (el-que-vuelve).
+const SAVED_NOTE_DEAD: String = "Cuando quien hospeda reabra el viaje, puedes entrar a mirar."
+const CUT_NOTE_DEAD: String = "Si el viaje sigue, puedes entrar a mirar."
 const LEFT_NOTE: String = "El viaje sigue sin ti. Si te arrepientes, entra otra vez."
 ## irse-tambien-cuenta: the same for the last one alive, whose place is kept for as long as their body waits.
 const LEFT_LAST_NOTE: String = "Sin ti no queda nadie en pie. Si te arrepientes, apúrate."
@@ -46,12 +53,17 @@ const CUT_HEADING: String = "Se cayó la conexión"
 ## irse-tambien-cuenta: the headings of a run its player left on their feet, and of one given up.
 const LEFT_HEADING: String = "Hasta aquí por hoy"
 const GIVEN_UP_HEADING: String = "Aquí lo dejaste"
+## se-acabo-pa-todos: the heading and the note of a run whose host gave it up.
+const CALLED_OFF_HEADING: String = "Hasta aquí llegó el viaje"
+const CALLED_OFF_NOTE: String = "Quien hospeda lo dio por terminado. Lo que ganaste es tuyo."
 ## A co-op client's note: only the host can start again. The same words as the client's lobby.
 const WAITING_NOTE: String = "Esperando a quien hospeda…"
 ## al-bote: the host opened another run while a client was still on its summary: it stays up, says so and has
 ## the way there.
 const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga quien hospeda."
 const BOAT_TEXT: String = "Al bote"
+## de-una-pantalla-a-otra: what moves the focus along the row of buttons, or the list.
+const DIRECTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_down", &"ui_focus_next", &"ui_focus_prev"]
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
@@ -69,6 +81,9 @@ const PRIZES_HEADING: String = "Lo que ganaste"
 ## Seconds before the first prize shows, and between one and the next.
 const PRIZE_FIRST_S: float = 0.5
 const PRIZE_EVERY_S: float = 0.35
+## cada-cosa-a-su-hora: seconds the bells of a death ring, and from a record's cheer to the first prize.
+const BELLS_S: float = 2.4
+const AFTER_CHEER_S: float = 0.6
 ## la-experiencia: what the next run is like: the points, the skills, the world's level.
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
@@ -100,6 +115,8 @@ const POINTS_LEFT: String = "Puntos: te quedan %d."
 const POINTS_SPEND: String = "Gástalos en Recuerdos."
 const POINTS_SAVE: String = "Ve juntando: en Recuerdos lo más barato vale %d."
 const POINTS_RAFT_NAME: String = "Te alcanza pa' ponerle a la balsa «%s», en Recuerdos."
+## a-las-claras: the names stay in Spanish, so English says what they mean, as the raft's own page does.
+const POINTS_RAFT_NAME_GLOSS: String = "Te alcanza pa' ponerle a la balsa «%s» (%s), en Recuerdos."
 const POINTS_RAFT: String = "Ya compraste todo lo que ayuda. Ve juntando: los puntos también sirven pa' ponerle nombre a la balsa, en Recuerdos."
 ## guardado-entero: the profile could not be written.
 const UNSAVED: String = "No se pudo guardar lo de este viaje: mira si queda espacio en el disco."
@@ -110,8 +127,6 @@ const ALBUM_NEW: String = " (+%d)"
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
 const ACCEPT_DELAY_S: float = 0.8
-## Seconds the bells of a death ring before a lost run's tune answers them.
-const LOST_TUNE_AFTER_S: float = 2.4
 ## The list's inset grows with its rows up to this height, then scrolls.
 const INSET_CAP_PX: float = 200.0
 ## con-el-dedo-al-final: a phone's page gives the list all the room there is, and it needs no more than this.
@@ -119,6 +134,9 @@ var inset_cap_px: float = INSET_CAP_PX
 ## siempre-a-la-vista: the most a row of the goal takes; a phone's stands beside the foot's buttons and has less.
 const GOAL_PX: float = 520.0
 var goal_px: float = GOAL_PX
+## a-las-claras: how many rows it may have, here and on a phone.
+const GOAL_ROWS: int = 2
+const GOAL_ROWS_PHONE: int = 3
 ## en-que-paro: what is left between the window and the screen's edge, above and below.
 const EDGE_PX: float = 6.0
 const ART: SummaryArt = preload(SummaryArt.STANDARD_PATH)
@@ -127,10 +145,22 @@ const ART: SummaryArt = preload(SummaryArt.STANDARD_PATH)
 var summary: RunSummary
 ## Seconds now; the shell hands over its own clock, tests a fake one.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
+## de-una-pantalla-a-otra: whether the shell's fade still hides this screen: no button takes a press and
+## the landing card does not begin to read meanwhile. And the page the shell turns between that card and
+## the totals. Neither for a summary with no shell.
+var in_the_dark: Callable = Callable()
+var turn_page: Callable = Callable()
 ## When the summary showed, on `clock`.
 var shown_at_s: float = 0.0
-# Seconds until a lost run's tune, 0 with none to come.
-var _lost_tune_in_s: float = 0.0
+# cada-cosa-a-su-hora: seconds that something else still has the ear: the bells, the cheer just heard, or the button that
+# brought the list back.
+var _ear_taken_s: float = 0.0
+## A press brought the rest of what was won out at once.
+var hurried: bool = false
+# Seconds until the tune of the run's scene, 0 with none to come.
+var _scene_tune_in_s: float = 0.0
+# The falling tune comes no more: it fell over the scene, or its player went on to a page before its hour.
+var _tune_gone: bool = false
 ## lo-ganado: the profile the run was counted in, for the Recuerdos page; null hides the button.
 var perfil: Perfil = null:
 	set(value):
@@ -214,6 +244,7 @@ static func format_texts(found: int) -> String:
 func _ready() -> void:
 	(heading.get_parent().get_node(^"Rule") as Control).add_sibling(strip)
 	strip.visible = false
+	strip.cheered.connect(func() -> void: _ear_taken_s = AFTER_CHEER_S)
 	var totals: Dictionary[StringName, Label] = {
 		&"islands": islands, &"days": days, &"time": run_length, &"company": companions, &"texts": texts, &"album": album,
 	}
@@ -233,22 +264,37 @@ func _ready() -> void:
 
 ## Whether the buttons take presses yet (ACCEPT_DELAY_S after the summary showed).
 func accepts_presses() -> bool:
-	return ending == null and clock.call() - shown_at_s >= ACCEPT_DELAY_S
+	return ending == null and clock.call() - shown_at_s >= ACCEPT_DELAY_S and not (in_the_dark.is_valid() and in_the_dark.call())
+
+
+## de-una-pantalla-a-otra: the game is still in view and the dark closes on it: nothing of this screen shows before
+## `seen` is emitted, and the time before it takes a press begins there.
+func stay_unseen(seen: Signal) -> void:
+	modulate.a = 0.0
+	seen.connect(_on_seen, CONNECT_ONE_SHOT)
+
+
+func _on_seen() -> void:
+	modulate.a = 1.0
+	shown_at_s = clock.call()
+
+
+# de-una-pantalla-a-otra: on a page it is seen from the moment it begins to come up.
+func _is_unseen() -> bool:
+	if in_the_dark.is_valid():
+		return in_the_dark.call()
+	return ScreenFade.hides(self)
 
 
 func _process(delta: float) -> void:
-	# siempre-a-la-vista: under a fade there is nothing to see yet: no prize comes out, and the delay is still whole.
+	# siempre-a-la-vista: under a fade there is nothing to see yet, and the delay is still whole.
 	if _prizes_shown < _prizes.size() or _dark_left_s > 0.0:
-		var fade: ScreenFade = ScreenFade.over(self)
-		if fade != null and fade.is_busy():
-			_dark_left_s = ACCEPT_DELAY_S
-		else:
-			_dark_left_s -= delta
-			step_prizes(delta)
-	if _lost_tune_in_s > 0.0:
-		_lost_tune_in_s -= delta
-		if _lost_tune_in_s <= 0.0:
-			AudioManager.play_sfx(&"lost_tune")
+		_dark_left_s = ACCEPT_DELAY_S if _is_unseen() else _dark_left_s - delta
+	step_prizes(EarClock.s(delta))
+	if _scene_tune_in_s > 0.0:
+		_scene_tune_in_s -= EarClock.s(delta)
+		if _scene_tune_in_s <= 0.0:
+			_play_scene_tune()
 	if home_button.mouse_filter == Control.MOUSE_FILTER_IGNORE and accepts_presses():
 		_hold_buttons(false)
 	# Wrapped one-liners know their height only once laid out at the inset's width.
@@ -266,7 +312,9 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		return
-	if click == null and not event.is_action(&"ui_accept"):
+	# de-una-pantalla-a-otra: whoever dies walking still pushes the stick: that moves nothing nobody can see.
+	var turns: bool = waits and DIRECTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
+	if click == null and not turns and not event.is_action(&"ui_accept"):
 		return
 	var drags: bool = click != null and panel.is_visible_in_tree() and scroll.get_global_rect().has_point(click.position)
 	if not drags:
@@ -290,7 +338,7 @@ func _on_restart() -> void:
 func open_recuerdos() -> void:
 	if not accepts_presses() or perfil == null or recuerdos != null or window != null:
 		return
-	panel.visible = false
+	_cover_list()
 	recuerdos = RECUERDOS_SCENE.instantiate() as RecuerdosScreen
 	add_child(recuerdos)
 	recuerdos.back_requested.connect(_close_recuerdos)
@@ -305,7 +353,7 @@ func _close_recuerdos() -> void:
 		return
 	recuerdos.queue_free()
 	recuerdos = null
-	panel.visible = true
+	_uncover_list()
 	if summary != null:
 		summary.count_points_left(perfil)
 	_retell_keepsakes()
@@ -352,7 +400,7 @@ func open_pinta() -> void:
 
 func _open_window(screen: Control) -> void:
 	window = screen
-	panel.visible = false
+	_cover_list()
 	add_child(screen)
 
 
@@ -361,10 +409,24 @@ func _close_window(focused: Button) -> void:
 		return
 	window.queue_free()
 	window = null
-	panel.visible = true
+	_uncover_list()
 	_show_doors()
 	_refill_experiencia()
 	focused.grab_focus()
+
+
+# cada-cosa-a-su-hora: a page or a window comes over the list. What has a row there waits; the tune of a lost run does
+# not, for whoever opens a page has gone on, and it would answer the button that closes it.
+func _cover_list() -> void:
+	panel.visible = false
+	_tune_gone = true
+
+
+# The button that brings the list back is heard alone, and what was held back comes after it.
+func _uncover_list() -> void:
+	panel.visible = true
+	_ear_taken_s = maxf(_ear_taken_s, PRIZE_FIRST_S)
+	strip.ringing_s = maxf(strip.ringing_s, _ear_taken_s)
 
 
 # The buttons that open a page need what the page is about. siempre-a-la-vista: one with something new behind it
@@ -440,12 +502,19 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	shown_at_s = clock.call()
 	# Until the first frame has looked for a fade.
 	_dark_left_s = 0.001
-	# el-ambiente: the summary opens on a tune, bright for a landing, falling for a lost run.
-	# A lost run's falls after the bells of whoever died last (AlarmSounds), never over them.
+	# el-ambiente: a run's end has its tune, bright for a landing, falling for a lost run. cada-cosa-a-su-hora: a lost
+	# run's comes last of all (`falls`, MenuSounds), or over its scene when it has one, once the ram has died away.
+	_scene_tune_in_s = 0.0
+	hurried = false
+	_tune_gone = false
 	if shown.ending or shown.stayed:
-		AudioManager.play_sfx(&"landing_tune")
-	else:
-		_lost_tune_in_s = LOST_TUNE_AFTER_S
+		# A friend's death may have ended the same run: no feast over their bells.
+		_scene_tune_in_s = shown.bells_s
+		if shown.bells_s <= 0.0:
+			_play_scene_tune()
+	elif shown.plays_ending():
+		_scene_tune_in_s = BELLS_S
+	_ear_taken_s = shown.bells_s
 	# la-musica: then the ending's theme, which fades in under the tune and stays until a menu.
 	if AudioManager.bank != null:
 		AudioManager.set_loop_level(AudioManager.bank.ending_theme(shown.ending_id), 1.0)
@@ -455,6 +524,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	_slot = int(shown.looks.get(local_peer, {}).get("slot", 0))
 	heading.text = Habla.t(LANDED_HEADING if shown.ending else heading_for(shown, local_peer))
 	strip.show_run(shown)
+	strip.ringing_s = _ear_taken_s
 	islands.text = Habla.t("Islas: %d") % shown.islands_reached
 	days.text = Habla.t("Días: %d") % shown.days
 	run_length.text = format_length(shown.length_s)
@@ -480,7 +550,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 		if not is_own(entry, local_peer):
 			_show_entry(entry, tipped, false)
 	_show_libreta(shown)
-	_show_goal(shown.closest)
+	_show_goal(shown.closest, shown.closest_full)
 	_show_doors()
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
@@ -540,19 +610,27 @@ func prize_lines() -> Array[String]:
 
 
 ## The prizes come out one after another while the summary can be seen; all at once under "Reducir
-## destellos". MenuSounds is heard with each. Tests step it by hand.
+## destellos". cada-cosa-a-su-hora: after the bells and the cheer of a record. MenuSounds is heard with each.
+## Tests step it by hand.
 func step_prizes(delta: float) -> void:
-	if _prizes_shown >= _prizes.size() or not panel.is_visible_in_tree():
+	_ear_taken_s = maxf(_ear_taken_s - delta, 0.0)
+	if (_prizes_shown >= _prizes.size() and _prize_left_s <= 0.0) or not _in_sight():
 		return
 	_prize_left_s -= delta
+	if _ear_taken_s > 0.0 or strip.is_cheer_due():
+		# The first one's own wait passes meanwhile.
+		_prize_left_s = maxf(_prize_left_s, 0.0)
+		return
 	while _prizes_shown < _prizes.size() and (_prize_left_s <= 0.0 or HurtCues.reduce_flashes):
 		_prizes[_prizes_shown].modulate.a = 1.0
 		_prizes_shown += 1
 		_prize_left_s += PRIZE_EVERY_S
 
 
-## siempre-a-la-vista: every prize out at once, and the buttons wait ACCEPT_DELAY_S again.
+## siempre-a-la-vista: every prize out at once, and the buttons wait ACCEPT_DELAY_S again. cada-cosa-a-su-hora: one press
+## is heard as one thing (`hurried`), and the level and the tune still wait for the bells and the cheer.
 func show_all_prizes() -> void:
+	hurried = true
 	for row: PrizeRow in _prizes:
 		row.modulate.a = 1.0
 	_prizes_shown = _prizes.size()
@@ -560,7 +638,10 @@ func show_all_prizes() -> void:
 
 
 # siempre-a-la-vista: what is closest to win, on its own plate, as wide as its words; no plate with nothing to say.
-func _show_goal(words: String) -> void:
+# a-las-claras: `full` in its place when that fits too.
+func _show_goal(brief: String, full: String = "") -> void:
+	var fits: bool = not full.is_empty() and HudStyle.rows_in(goal, full, goal_px) <= (GOAL_ROWS if goal_px >= GOAL_PX else GOAL_ROWS_PHONE)
+	var words: String = full if fits else brief
 	goal.text = words
 	# A Label counts the space after a row's last word too. A phone's letters are the large ones.
 	var font: Font = goal.get_theme_font(&"font")
@@ -573,6 +654,33 @@ func _show_goal(words: String) -> void:
 ## How many of the prizes have come out.
 func prizes_shown() -> int:
 	return _prizes_shown
+
+
+## cada-cosa-a-su-hora: whether something of the run may be heard now: it can be seen, and the bells and the cheer of a
+## record are over.
+func can_tell() -> bool:
+	return _in_sight() and _ear_taken_s <= 0.0 and not strip.is_cheer_due()
+
+
+## cada-cosa-a-su-hora: whether nothing more of the run is to come out: every prize is on show too.
+func told() -> bool:
+	return can_tell() and _prizes_shown >= _prizes.size() and (_prize_left_s <= 0.0 or HurtCues.reduce_flashes)
+
+
+## cada-cosa-a-su-hora: whether the run on show closes on the falling tune: a lost one, once. A line that dropped is no
+## loss for whoever was alive, nor is a run they left or gave up: it may go on, or they chose it.
+func falls() -> bool:
+	return summary != null and not summary.ending and not summary.stayed and not _tune_gone and (_died or not summary.cut)
+
+
+func _play_scene_tune() -> void:
+	_tune_gone = true
+	AudioManager.play_sfx(&"landing_tune" if summary.ending or summary.stayed else &"lost_tune")
+
+
+# Whether the list can be seen: no scene, page or window is over it, nor the fade of the run's end.
+func _in_sight() -> bool:
+	return panel.is_visible_in_tree() and not _is_unseen()
 
 
 ## The libreta's lines on show under the rows, top to bottom ("" lines never show).
@@ -639,7 +747,7 @@ static func experiencia_text(shown: RunSummary, died: bool = false) -> String:
 	if shown.experiencia_after > shown.experiencia_before:
 		text = Habla.t(EXPERIENCIA_UP) % [shown.experiencia_after, shown.experiencia_before, line]
 	if shown.experiencia_after > 0:
-		text += " " + (Habla.t(EXPERIENCIA_GUEST) if shown.guest else RecuerdosScreen.short_easing_text(shown.experiencia_after))
+		text += " " + (Habla.t(EXPERIENCIA_GUEST) if shown.guest else RecuerdosScreen.short_easing_text(shown.experiencia_after, shown.experiencia_after == shown.experiencia_before))
 	return text
 
 
@@ -769,7 +877,11 @@ static func points_line(shown: RunSummary) -> String:
 		return bank
 	if not shown.points_open_raft:
 		return bank + " " + (Habla.t(POINTS_SAVE) % shown.points_short_of if shown.points_short_of > 0 else Habla.t(POINTS_SPEND))
-	return bank + " " + (Habla.t(POINTS_RAFT_NAME) % shown.points_raft_name if not shown.points_raft_name.is_empty() else Habla.t(POINTS_RAFT))
+	if shown.points_raft_name.is_empty():
+		return bank + " " + Habla.t(POINTS_RAFT)
+	if Habla.locale.begins_with("en") and not shown.points_raft_gloss.is_empty():
+		return bank + " " + Habla.t(POINTS_RAFT_NAME_GLOSS) % [shown.points_raft_name, shown.points_raft_gloss]
+	return bank + " " + Habla.t(POINTS_RAFT_NAME) % shown.points_raft_name
 
 
 # A heading of the list, and a line to the list's edge.
@@ -802,6 +914,7 @@ func _libreta_label(text: String, variation: StringName = &"PanelLabel") -> Labe
 func _play_ending(shown: RunSummary) -> void:
 	panel.visible = false
 	ending = ENDING_SCENE.instantiate() as LibretaEnding
+	ending.in_the_dark = in_the_dark
 	add_child(ending)
 	ending.finished.connect(_on_ending_finished)
 	# las-estampas: the ending's picture behind its scene, drawn from this peer's own summary.
@@ -832,9 +945,14 @@ static func picture_for(shown: RunSummary) -> EndingPicture:
 func _on_ending_finished() -> void:
 	if ending == null:
 		return
+	if turn_page.is_valid():
+		turn_page.call()
 	ending.queue_free()
 	ending = null
 	panel.visible = true
+	# cada-cosa-a-su-hora: a lost run's scene left before its tune has it at the end, as a run without one.
+	if falls():
+		_scene_tune_in_s = 0.0
 	shown_at_s = clock.call()
 	_hold_buttons(true)
 	_first_button().grab_focus()
@@ -843,12 +961,15 @@ func _on_ending_finished() -> void:
 ## "Llegaste" when `local_peer`'s entry is alive and left by a route, else "Fin del viaje" (also
 ## for a peer with no entry, such as a removed client).
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
-	if shown.cut and not _is_dead(shown, local_peer):
+	# Whoever had died may still go in again: what ends a run is not that.
+	if shown.cut and (shown.goes_on() or not _is_dead(shown, local_peer)):
 		match shown.cut_by:
 			RunSummary.CutBy.LEAVING, RunSummary.CutBy.SAVED:
 				return LEFT_HEADING
 			RunSummary.CutBy.GIVING_UP:
 				return GIVEN_UP_HEADING
+			RunSummary.CutBy.CALLED_OFF:
+				return CALLED_OFF_HEADING
 		return CUT_HEADING
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
 	if shown.ending_id == DataEnums.Ending.DEVUELTO:
@@ -878,7 +999,9 @@ func _fit_inset() -> void:
 	# en-que-paro: and never so tall that the window leaves the screen.
 	var others: float = panel.get_combined_minimum_size().y - inset.get_combined_minimum_size().y
 	var cap: float = minf(inset_cap_px, size.y - EDGE_PX * 2.0 - others)
-	var fitted: float = minf(_rows.get_combined_minimum_size().y, cap - border)
+	# lo-que-quedaba-suelto: the tail of a "g" hangs a pixel under its row, and the list ended with the last one.
+	var under: float = scroll.get_theme_stylebox(&"panel").get_minimum_size().y
+	var fitted: float = minf(_rows.get_combined_minimum_size().y + under, cap - border)
 	if not is_equal_approx(scroll.custom_minimum_size.y, fitted):
 		scroll.custom_minimum_size.y = fitted
 

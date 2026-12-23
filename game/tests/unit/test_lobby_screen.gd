@@ -252,7 +252,7 @@ func test_the_host_is_asked_while_others_are_aboard() -> void:
 	if lobby.confirm == null:
 		return
 	assert_eq(lobby.confirm.question.text, "¿Cerrar la partida?")
-	assert_eq(lobby.confirm.line.text, "Los demás vuelven al inicio.")
+	assert_eq(lobby.confirm.line.text, LobbyScreen.CLOSE_LINE)
 	assert_eq(lobby.confirm.confirm_button.text, "Cerrar")
 	assert_eq(get_viewport().gui_get_focus_owner(), lobby.confirm.cancel_button, "Cancelar focused")
 	assert_eq((lobby.confirm.get_node(^"%Panel") as PanelContainer).theme_type_variation, &"", "on paper")

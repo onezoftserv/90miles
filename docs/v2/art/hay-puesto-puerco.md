@@ -52,12 +52,19 @@ One sheet, `sheets/puerco.png` (320×24, cells of 32×24), which becomes `game/a
 
 **In the sea** the cell brings its own water: foam on the line and his belly under it, with no black line there. Do not put `waterline.gdshader` on him, or he is cut twice.
 
-**The row that copies the sheet**, for `tools/art/creature_sheets.json`, with the sheet as `tools/art/fixes/creatures/puerco.png`. Tried: it gives back the same bytes. It is our own work: say so in the `License.txt` of that folder.
+**The row that copies the sheet**, for `tools/art/creature_sheets.json`, with the sheet as `tools/art/fixes/creatures/puerco.png`. Tried: it gives back the same bytes. Its id goes into the list of `tools/art/test_creatures.py` after `platino`, and `puerco_frames.tres` is what names the sheet. It is our own work: say so in the `License.txt` of `tools/art/fixes/creatures/` and of `game/assets/art/creatures/`.
 
 ```json
 {"id": "puerco", "size": [320, 24], "cell": [32, 24], "layers": [{"hand": "puerco.png"}], "rim": true,
  "outline": "#000000",
  "loose": [{"rows": [17, 21], "colours": ["#ffffff", "#cbdbfc", "#8be8e0", "#45a9cf", "#1f649c"]}]}
+```
+
+And the line for `LOOSE` in `game/tests/unit/test_art_tracked.gd`, for the water he swims in:
+
+```gdscript
+const WATER: PackedStringArray = ["ffffff", "cbdbfc", "8be8e0", "45a9cf", "1f649c"]  # if it is not there yet
+"res://assets/art/creatures/puerco.png": [[17, 21, WATER]],
 ```
 
 He is no creature: no `CreatureData` and no entry in `creature_art.tres`.

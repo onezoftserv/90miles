@@ -248,8 +248,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_health_25_1"), SubRes
 script = ExtResource("3_dl")
 id = &"lema_quick_chat_1"
 speaker_id = &"player"
-text_es = "¡Adelante con la tarea!"
-text_en = "Forward with the task!"
+text_es = "¡Autorizado! ¡Proceda!"
+text_en = "Authorized! Proceed!"
 
 [sub_resource type="Resource" id="Line_lema_quick_chat_2"]
 script = ExtResource("3_dl")
@@ -262,22 +262,22 @@ text_en = "Water is requested through the proper channels!"
 script = ExtResource("3_dl")
 id = &"lema_quick_chat_3"
 speaker_id = &"player"
-text_es = "¡Esa dirección no ha sido orientada!"
-text_en = "That direction has not been authorized!"
+text_es = "¡Alerta máxima! ¡Peligro en la zona!"
+text_en = "Maximum alert! Danger in the area!"
 
 [sub_resource type="Resource" id="Line_lema_quick_chat_4"]
 script = ExtResource("3_dl")
 id = &"lema_quick_chat_4"
 speaker_id = &"player"
-text_es = "¡Se detecta un elemento hostil en el medio acuático!"
-text_en = "A hostile element is detected in the aquatic environment!"
+text_es = "¡Se le cita a presentarse aquí de inmediato!"
+text_en = "You are summoned here at once!"
 
 [sub_resource type="Resource" id="Line_lema_quick_chat_5"]
 script = ExtResource("3_dl")
 id = &"lema_quick_chat_5"
 speaker_id = &"player"
-text_es = "¡Atención: presencia de la autoridad competente!"
-text_en = "Attention: the competent authority is present!"
+text_es = "¡Espere su turno! ¡La cola se respeta!"
+text_en = "Wait your turn! The line is sacred!"
 
 [sub_resource type="Resource" id="Line_lema_quick_chat_6"]
 script = ExtResource("3_dl")
@@ -290,8 +290,8 @@ text_en = "Solidarity assistance is hereby convened!"
 script = ExtResource("3_dl")
 id = &"lema_quick_chat_7"
 speaker_id = &"player"
-text_es = "¡Hay abastecimiento en este punto!"
-text_en = "There are supplies at this point!"
+text_es = "¡Gracias! ¡Se agradece su aporte solidario!"
+text_en = "Thank you! Your solidarity contribution is appreciated!"
 
 [sub_resource type="Resource" id="Line_lema_quick_chat_8"]
 script = ExtResource("3_dl")

@@ -13,7 +13,7 @@ sound_id = &"work_wood"
 [sub_resource type="Resource" id="Row_sand"]
 script = ExtResource("2_row")
 id = &"sand"
-prompt_ids = Array[StringName]([&"dig_cache", &"dig_cache_tool", &"stamp_out", &"put_out", &"dig_pit", &"dig_grave", &"cave_cache", &"kick_nest"])
+prompt_ids = Array[StringName]([&"dig_cache", &"dig_cache_tool", &"stamp_out", &"dig_pit", &"dig_grave", &"cave_cache", &"kick_nest"])
 colours = PackedColorArray(0.964706, 0.862745, 0.705882, 1, 0.560784, 0.337255, 0.231373, 1, 0.752941, 0.541176, 0.352941, 1)
 sound_id = &"work_sand"
 
@@ -75,9 +75,22 @@ colours = PackedColorArray(0.560784, 0.337255, 0.231373, 1, 0.85098, 0.627451, 0
 sound_id = &"bench_tap"
 phrase = Array[StringName]([&"bench_tap", &"bench_tap", &"bench_rasp", &"bench_rasp", &"bench_tap", &"bench_tap", &"bench_tap", &"bench_rasp"])
 
+[sub_resource type="Resource" id="Row_ember"]
+script = ExtResource("2_row")
+id = &"ember"
+prompt_ids = Array[StringName]([&"feed_fire", &"fogon_light"])
+colours = PackedColorArray(0.984314, 0.94902, 0.211765, 1, 0.87451, 0.443137, 0.14902, 1, 0.560784, 0.337255, 0.231373, 1)
+
+[sub_resource type="Resource" id="Row_ash"]
+script = ExtResource("2_row")
+id = &"ash"
+prompt_ids = Array[StringName]([&"put_out"])
+colours = PackedColorArray(0.964706, 0.862745, 0.705882, 1, 0.411765, 0.415686, 0.415686, 1, 0.752941, 0.541176, 0.352941, 1)
+sound_id = &"work_sand"
+
 [resource]
 script = ExtResource("1_tuning")
-rows = Array[ExtResource("2_row")]([SubResource("Row_wood"), SubResource("Row_build"), SubResource("Row_sand"), SubResource("Row_leaf"), SubResource("Row_rag"), SubResource("Row_pot"), SubResource("Row_boil"), SubResource("Row_hammer"), SubResource("Row_saw"), SubResource("Row_bench")])
+rows = Array[ExtResource("2_row")]([SubResource("Row_wood"), SubResource("Row_build"), SubResource("Row_sand"), SubResource("Row_leaf"), SubResource("Row_rag"), SubResource("Row_pot"), SubResource("Row_boil"), SubResource("Row_hammer"), SubResource("Row_saw"), SubResource("Row_bench"), SubResource("Row_ember"), SubResource("Row_ash")])
 first_tick_s = 0.12
 tick_every_s = 0.45
 site_linger_s = 0.3

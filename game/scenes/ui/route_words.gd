@@ -50,7 +50,7 @@ func bind(run_session: CoopSession, row: HudNotice, peer_id: int = 0) -> void:
 
 ## One frame: a player who is away from the island is told no more about it.
 func step() -> void:
-	if notice != null and is_instance_valid(session) and notice.pages.left() > 0 and session.off_island(viewer()):
+	if notice != null and is_instance_valid(session) and notice.pages.busy() and session.off_island(viewer()):
 		notice.pages.clear()
 
 

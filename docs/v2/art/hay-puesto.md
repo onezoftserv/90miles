@@ -32,7 +32,7 @@ Painter: `python3 -I docs/v2/art/painters/pasajeros.py`, before `animales.py`, w
 | The four gestures, below | no sheet: `docs/v2/art/painters/gestures_pasajeros.txt` | pasted at the end of `tools/art/gestures.txt` | `gestures.py` | the body's | 9 in all | the arms over what they wear | below |
 | The party box, in the hand and on the sand | `sheets/cajita.png`: 0, 0, 16, 16 | `game/assets/art/items/cajita.png` | `item_icons.json`, below | as every pickup | 1 | as every pickup | never flip |
 
-**The recipe** is `docs/v2/art/painters/people_pasajeros.json`. Its four "parts" and three "clothes" go into `tools/art/companions.json`, and the new ids into the lists of `tools/art/test_companions.py` and `game/tests/unit/test_look_parts.gd`. Tried joined to the game's own: no id twice, the same bytes.
+**The recipe** is `docs/v2/art/painters/people_pasajeros.json`. Its four "parts" and three "clothes" go into `tools/art/companions.json`, and the new ids into the [closed lists](README.md): `hair_del_puerco`, `hair_que_sabe`, `hair_novio_fugao`, `item_soga_puerco` (`COMPANION_PARTS`), `outfit_del_puerco`, `outfit_que_sabe`, `outfit_traje_fugao` (`CLOTHES`), and all seven in `SHIPPED`. Tried joined to the game's own: no id twice, the same bytes.
 
 **The gestures**, tried with the game's: `gestures.py` takes them, 47 animations and 135 frames, and no other one moves. Each plays round and round at the pace the file gives it.
 
@@ -41,7 +41,7 @@ Painter: `python3 -I docs/v2/art/painters/pasajeros.py`, before `animales.py`, w
 | `arrima_down` | the man with the pig | 2, 1 s each | sits cross-legged with an arm over the pig, and pats him |
 | `catedra_side` | the man who knows | 2, 1 s each | sits with his legs out, leaning back on one hand, and then lifts a finger |
 | `disimula_up` | the groom | 2, 1.7 s each | sits with his back to everybody and looks over one shoulder and the other |
-| `rie_down` | the bride | 3, 0.17 s each | laughs with her mouth open and both eyes shut, her head thrown back and then down over the hand on her side |
+| `rie_down` | the bride | 3, 0.17 s each | laughs with her mouth open, dark with two teeth in it, and both eyes shut, her head thrown back and then down over the hand on her side |
 
 **The box's row** for `tools/art/item_icons.json`, with the sheet in `tools/art/fixes/items/`. Tried: the same bytes, and no other icon has its outline.
 
@@ -49,7 +49,9 @@ Painter: `python3 -I docs/v2/art/painters/pasajeros.py`, before `animales.py`, w
 {"id": "cajita", "hand": "cajita.png"}
 ```
 
-All of it is our own work: say so in the `License.txt` of each folder.
+The row goes in together with `game/resources/items/cajita.tres`, whose `icon` names the sheet, and the two counts of `tools/art/test_items.py` go up by 1.
+
+**Credits.** The box, the heads and the rope are our own work: say so in the `License.txt` of `tools/art/fixes/items/`, `game/assets/art/items/` and `characters/parts/`. The three clothes are cut from the game's `outfit_tee_shorts`, `outfit_uniform` and `outfit_traje`, so in the last one they go in MetroCity's block.
 
 ## At the arrow
 
@@ -119,12 +121,12 @@ From the deck's centre, the point he is drawn from; everything at z −18, as co
 - **His hands are behind his back.** From the front both cuffs are closed, and from behind there is one pair of hands, clasped, and no other skin on the jacket, in the steps too. From the side the far arm swings with the step: nothing in the change makes him walk.
 - **His jacket is open and his trousers are white and short.** Buttoned up he is a captain, and he is not.
 - **His finger goes up beside his face, not in front of it**, and there is one. With the whole hand he waves.
-- **The groom is the man of the wedding on the beach**: the same body, skin and four tones of cloth. What changed is his hair, the red tie hanging, the flower and one white foot. From the front there are 65 px between the two, and that is meant.
+- **The groom is the man of the wedding on the beach**: the same body, skin and four tones of cloth. What changed is his hair, the blue tie of the wedding hanging undone, the flower and one white foot. From the front there are 61 px between the two, and that is meant. **His shirt starts two rows under his eyes, between his lapels, and the tie is never red**: white right under his chin with red at both ends is a painted mouth, most of all with his arms up. His hair stands up only on top, in loose tufts: with spikes out to the sides it is not the hair somebody was combed with for a wedding.
 - **One foot white and one black.** With two white ones he wears trainers.
 - **Each one sits in what he stands in**: grey boots, brown shoes, a shoe and a sock. A bare foot makes shoes come and go with the arrow.
 - **The groom sits with his back to us.** From the front he is somebody resting.
 - **The rope goes over the shoulder and down to the pig's side.** Round the neck it is something else.
-- **The bride's eyes are two arches in the drawing of `rie`**, and its frames do not say `eyes=shut`: a flat lid meets the black of her hair in one bar, and she is asleep or cross. Her teeth are the widest thing in her face.
+- **The bride's eyes are two arches in the drawing of `rie`**, and its frames do not say `eyes=shut`: a flat lid meets the black of her hair in one bar, and she is asleep or cross. Her mouth is the widest thing in her face, dark brown with two teeth: in white from side to side it is a mask.
 - **The arm in `arrima` ends in the air without the pig.** It is never played without him.
 - **The box is open and its lid stands behind.** Shut it is a parcel. The slice of cake is what is seen first, pink on top, its cherry over the edge of the lid. The croquette is straight, golden and blunt at both ends, and leans on the lid with no dark line round it: round and brown in the middle of the white, it is a stone. The macaroni salad is one strip before both. The grease has come through the front, in a stain with no pattern.
 - **Nothing written on the box**, no ribbon and no price.
@@ -143,7 +145,7 @@ From the deck's centre, the point he is drawn from; everything at z −18, as co
 
 ## What of the spec it answers
 
-`art-pass`, "The passengers and the pig": three heads and three outfits nobody else has, and the four poses of each. In pixels that change from the front, the nearest to the man with the pig is 278 away, to the man who knows 321; to the groom, after the groom he is, 164 (the rule asks 60). "Solo, by the arrow": the places above, tried on the maps of 80 real islands, 16 of each kind. "Solo at the paddle": the first picture of `pasajeros_a_bordo.png` and the screens of the pig's page.
+`art-pass`, "The passengers and the pig": three heads and three outfits nobody else has, and the four poses of each. In pixels that change from the front, the nearest to the man with the pig is 282 away, to the man who knows 321; to the groom, after the groom he is, 160 (the rule asks 60). "Solo, by the arrow": the places above, tried on the maps of 80 real islands, 16 of each kind. "Solo at the paddle": the first picture of `pasajeros_a_bordo.png` and the screens of the pig's page.
 
 ## Decided here
 

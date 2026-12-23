@@ -37,6 +37,15 @@ static func check(giver: PlayerBody, slot: int, to: PlayerBody, departed: bool, 
 	var reason: HandOver.Reason = HandOver.check(giver, slot, to, departed, reach_px)
 	if reason == HandOver.Reason.OK and (not _may_leave(giver, slot) or walled(giver, to)):
 		return HandOver.Reason.OUT_OF_REACH
+	# sin-llamada: what only their mouth has room for is no use at the feet of somebody asleep or at a job.
+	if reason == HandOver.Reason.OK and not catches(to):
+		match to.inventory.room_for(giver.inventory.slots[slot].item_id):
+			Inventory.Room.ROOM_OK:
+				pass
+			Inventory.Room.TOO_HEAVY:
+				return HandOver.Reason.TOO_HEAVY
+			_:
+				return HandOver.Reason.FULL
 	return reason
 
 

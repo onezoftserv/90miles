@@ -280,6 +280,41 @@ func place_site(recipe: RecipeData, at: Vector2, parent: Node) -> BuildSite:
 func ground_recipe(spot: Vector2) -> RecipeData:
 	if body == null or body.downed or body.captive or body.left_island or body.meters.dead:
 		return null
+	var ground: Array[RecipeData] = _ground_recipes()
+	var in_hand: ItemData = ToolVerbs.held_item(body)
+	var taken: Array[Vector2] = []
+	var counted: bool = false
+	for recipe: RecipeData in ground:
+		if not _ready_but_for_ground(recipe, in_hand):
+			continue
+		if not counted:
+			taken = _taken_spots()
+			counted = true
+		if SitePlacer.ground_fits(SitePlacer.cell_at(spot), recipe, body.terrain, taken):
+			return recipe
+	return null
+
+
+## aqui-no (crafting-inventory "The ground says why not"): the first ground recipe that this player has everything
+## for, wherever they stand; null with none. The one a refusal names.
+func ground_wish() -> RecipeData:
+	var in_hand: ItemData = ToolVerbs.held_item(body)
+	for recipe: RecipeData in _ground_recipes():
+		if _ready_but_for_ground(recipe, in_hand):
+			return recipe
+	return null
+
+
+## aqui-no: why `ground_wish` cannot go at `spot`, as a HudText refusal key; empty when it can, or with no wish.
+func ground_refusal(spot: Vector2) -> StringName:
+	if body == null or body.downed or body.captive or body.left_island or body.meters.dead or ground_recipe(spot) != null:
+		return &""
+	var recipe: RecipeData = ground_wish()
+	return SitePlacer.ground_refusal(SitePlacer.cell_at(spot), recipe, body.terrain) if recipe != null else &""
+
+
+# The ground recipes this player knows, the ones that ask for an item in hand first; listed once.
+func _ground_recipes() -> Array[RecipeData]:
 	if _ground == null:
 		var found: Array[RecipeData] = []
 		for recipe: RecipeData in known_recipes():
@@ -292,25 +327,16 @@ func ground_recipe(spot: Vector2) -> RecipeData:
 				return _asks_hand(a)
 			return String(a.id) < String(b.id))
 		_ground = found
-	var ground: Array[RecipeData] = _ground
-	var in_hand: ItemData = ToolVerbs.held_item(body)
-	var taken: Array[Vector2] = []
-	var counted: bool = false
-	for recipe: RecipeData in ground:
-		if not recipe.ground_in_hand_ids.is_empty() and (in_hand == null or not recipe.ground_in_hand_ids.has(in_hand.id)):
-			continue
-		if recipe.ground_bare_hands and in_hand != null:
-			continue
-		if not recipe.offered_in(body.climate):
-			continue
-		if not can_craft(recipe):
-			continue
-		if not counted:
-			taken = _taken_spots()
-			counted = true
-		if SitePlacer.ground_fits(SitePlacer.cell_at(spot), recipe, body.terrain, taken):
-			return recipe
-	return null
+	return _ground
+
+
+# Whether this player could make `recipe` now if the ground took it: the hand, the weather and the bag are right.
+func _ready_but_for_ground(recipe: RecipeData, in_hand: ItemData) -> bool:
+	if not recipe.ground_in_hand_ids.is_empty() and (in_hand == null or not recipe.ground_in_hand_ids.has(in_hand.id)):
+		return false
+	if recipe.ground_bare_hands and in_hand != null:
+		return false
+	return recipe.offered_in(body.climate) and can_craft(recipe)
 
 
 # Whether a ground recipe asks something of the player's hand: an item in it, or nothing at all.

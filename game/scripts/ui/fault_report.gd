@@ -9,6 +9,8 @@ const HEADING: String = "90 MILLAS %s, FALLO"
 const ASKS: String = "¿Qué estabas haciendo cuando pasó? Cuando lo mandes, escríbelo aquí:"
 const BEFORE: String = "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE"
 const NOW: String = "ESTA VEZ"
+## lo-que-quedaba-suelto: whoever played, closed the game and read later where to tell a fault.
+const PLAYED: String = "LA ÚLTIMA VEZ QUE JUGASTE"
 const LEFT_OUT: String = "(aquí van %d líneas más)"
 const NO_LOG: String = "(no hay registro)"
 ## The run left halfway, in the file only.
@@ -76,6 +78,14 @@ static func last_crash(where: String = folder()) -> String:
 	return ""
 
 
+## The log of the last session before this one that had a run in it; "" with none.
+static func last_played(where: String = folder()) -> String:
+	for path: String in logs_before(where):
+		if not last_standing(read(path)).is_empty():
+			return path
+	return ""
+
+
 ## Whether the session that wrote the log at `path` died: the trail opened and never closed. A phone's opens and
 ## closes many times: the last of them counts.
 static func crashed(path: String) -> bool:
@@ -104,31 +114,43 @@ static func _words(bytes: PackedByteArray) -> String:
 	return bytes.get_string_from_utf8().replace("\r", "")
 
 
-## The whole text, from the logs in `where`, with none of `names` in it, short enough to paste.
+## The whole text, from the logs in `where`, with none of `names` in it, short enough to paste: this session's,
+## and before it the one that died and, with no run in this one, the last that had it.
 static func compose(names: PackedStringArray, where: String = folder()) -> String:
 	var now: String = read(log_now(where))
-	var old: String = read(last_crash(where))
+	var stood: String = last_standing(now)
+	var crash: String = last_crash(where)
+	var paths: Array[String] = [crash]
+	if stood.is_empty() and last_played(where) != crash:
+		paths.append(last_played(where))
+	paths.sort()
+	# Each [its title, its log], the oldest first.
+	var sessions: Array[PackedStringArray] = []
+	for path: String in paths:
+		var old: String = read(path)
+		if old.is_empty():
+			continue
+		sessions.append(PackedStringArray([BEFORE if path == crash else PLAYED, old]))
+		if last_standing(now).is_empty() and not last_standing(old).is_empty():
+			stood = last_standing(old)
+	sessions.append(PackedStringArray([NOW, now]))
 	var last: int = LAST
-	var text: String = clean(_whole(now, old, last), names)
+	var text: String = clean(_whole(stood, sessions, last), names)
 	while text.length() > LONGEST and last > 1:
 		@warning_ignore("integer_division")
 		last = last * 2 / 3
-		text = clean(_whole(now, old, last), names)
+		text = clean(_whole(stood, sessions, last), names)
 	return text
 
 
-# The text from this session's log and the one that died ("" with none), with `last` entries of the end of each.
-static func _whole(now: String, old: String, last: int) -> String:
+# The text: how the run `stood` on top, and each of the `sessions` with `last` entries of its end.
+static func _whole(stood: String, sessions: Array[PackedStringArray], last: int) -> String:
 	var parts := PackedStringArray([Habla.t(HEADING) % ProjectSettings.get_setting("application/config/version", "")])
-	var stood: String = last_standing(now)
-	if stood.is_empty():
-		stood = last_standing(old)
 	if not stood.is_empty():
 		parts.append(stood)
 	parts.append_array(PackedStringArray(["", Habla.t(ASKS), "", ""]))
-	if not old.is_empty():
-		parts.append_array(PackedStringArray(["== %s ==" % Habla.t(BEFORE), tidy(old, FIRST, last), ""]))
-	parts.append_array(PackedStringArray(["== %s ==" % Habla.t(NOW), tidy(now, FIRST, last) if not now.is_empty() else Habla.t(NO_LOG), ""]))
+	for session: PackedStringArray in sessions:
+		parts.append_array(PackedStringArray(["== %s ==" % Habla.t(session[0]), tidy(session[1], FIRST, last) if not session[1].is_empty() else Habla.t(NO_LOG), ""]))
 	return "\n".join(parts)
 
 
@@ -196,7 +218,7 @@ static func clean(text: String, names: PackedStringArray) -> String:
 
 ## Everything of this install that names somebody.
 static func names_of(settings: GameSettings) -> PackedStringArray:
-	var names := PackedStringArray([settings.player_name, settings.public_address, settings.last_address])
+	var names := PackedStringArray([settings.player_name, settings.public_address, settings.last_address, settings.last_house])
 	if settings.identity != null:
 		names.append_array(PackedStringArray([settings.identity.id, settings.identity.secret]))
 	names.append_array(RunTrail.party_names())

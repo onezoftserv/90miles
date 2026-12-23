@@ -34,6 +34,11 @@ const SIDES: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Ve
 ## Its boards inside the picture for the east, and inside the one for the south (what throws the shadow).
 @export var boards: Rect2 = Rect2()
 @export var boards_across: Rect2 = Rect2()
+## la-tierra-viva: where its piles come out of the water inside each of those pictures (WaterMarks).
+@export var piles: PackedVector2Array = PackedVector2Array()
+@export var piles_west: PackedVector2Array = PackedVector2Array()
+@export var piles_across: PackedVector2Array = PackedVector2Array()
+@export var piles_north: PackedVector2Array = PackedVector2Array()
 
 ## The side it runs out over, and the first tile of water on it, once it is laid.
 var side: Vector2i = Vector2i.RIGHT
@@ -112,6 +117,22 @@ func lay() -> void:
 ## Its boards in the world, from the land end to the last pile.
 func boards_rect() -> Rect2:
 	return Rect2(global_position + _whole.position, _whole.size - Vector2(0.0, float(piles_px)))
+
+
+## la-tierra-viva: where its piles come out of the water, in the world.
+func pile_feet() -> PackedVector2Array:
+	var shown: PackedVector2Array = piles
+	match side:
+		Vector2i.LEFT:
+			shown = piles_west
+		Vector2i.DOWN:
+			shown = piles_across
+		Vector2i.UP:
+			shown = piles_north if north != null else piles_across
+	var found := PackedVector2Array()
+	for foot: Vector2 in shown:
+		found.append(global_position + _whole.position + foot)
+	return found
 
 
 # The shadow of `part`, the boards that stand over the water, on that water: seen under their near edge, past

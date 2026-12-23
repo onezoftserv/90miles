@@ -64,8 +64,9 @@ func _show(file: String, made: RunSummary, solo: bool) -> void:
 	_screen.show_summary(made, Habla.t("Otra vez"), 1)
 	if _screen.ending != null:
 		_screen._on_ending_finished()
-	_screen.step_prizes(30.0)
+	# The raft first: a record is cheered before the prizes come out.
 	_screen.strip.step(30.0)
+	_screen.step_prizes(30.0)
 	await _frames(12)
 	_save(file)
 

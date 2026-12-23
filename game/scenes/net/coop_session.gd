@@ -86,6 +86,8 @@ signal join_state_sent(peer_id: int)
 ## Every peer (coop-hands "Hand-over"): the host moved one unit of `item_id` from `from_peer`'s
 ## player to `to_peer`'s. The HUD floats it over both.
 signal item_handed(from_peer: int, to_peer: int, item_id: StringName)
+## la-cama-de-verdad: every peer: `to_peer`, with a full bag, drank `item_id` from `from_peer`'s hand.
+signal item_sipped(from_peer: int, to_peer: int, item_id: StringName)
 ## Every peer (ahi-te-va): `from_peer` threw one unit of `item_id` to `to_peer`, who caught it or not.
 signal item_tossed(from_peer: int, to_peer: int, item_id: StringName, caught: bool)
 ## This peer's hand-over was refused by the host (a HandOver.Reason), naming `to_peer`'s player.
@@ -301,6 +303,8 @@ var group: Vector3i = Vector3i.ZERO
 var kept_ids: Dictionary[String, bool] = {}
 ## seguir-juntos, client: the host left the run for later before it went away.
 var put_away: bool = false
+## se-acabo-pa-todos, client: the host gave the run up before it went away, so nobody will open it again.
+var called_off: bool = false
 ## Where creature ids are read from (the game's content unless a test sets another).
 var creature_catalog: ContentCatalog = null
 ## Host time in seconds for the rate limits. Tests replace it.
@@ -364,8 +368,8 @@ var _removed: Array[String] = []
 var _removed_causes: Array[StringName] = []
 # seguir-juntos, host: the peers whose player was given back the part the run kept.
 var _returned: Dictionary[int, bool] = {}
-# seguir-juntos, host: the peers who have not said that they heard the run is kept.
-var _unaware: Dictionary[int, bool] = {}
+# seguir-juntos, host: how many of its last words (`tell_put_away`) each peer has not said that it heard.
+var _unaware: Dictionary[int, int] = {}
 var _joined: int = 0
 ## Host: numbers the pick-ups it spawns, so every peer gives a node the same name.
 var _pickup_serial: int = 0
@@ -691,13 +695,14 @@ func _drop_removed(removed_name: String) -> void:
 		_removed_causes.remove_at(at)
 
 
-## seguir-juntos, host: every client hears that the run is kept, before the host goes.
-func tell_put_away() -> void:
+## seguir-juntos, host: every client hears that the run is kept, before the host goes. se-acabo-pa-todos: or, not
+## `kept`, that it is over.
+func tell_put_away(kept: bool = true) -> void:
 	for peer_id: int in multiplayer.get_peers():
-		_unaware[peer_id] = true
+		_unaware[peer_id] = _unaware.get(peer_id, 0) + 1
 	if _unaware.is_empty():
 		return
-	receive_put_away.rpc()
+	receive_put_away.rpc(kept)
 
 
 ## seguir-juntos, host: whether somebody still connected has not heard it yet.
@@ -709,16 +714,20 @@ func waits_to_be_heard() -> bool:
 
 
 @rpc("authority", "call_remote", "reliable")
-func receive_put_away() -> void:
+func receive_put_away(kept: bool) -> void:
 	if _is_from_host():
-		put_away = true
+		put_away = kept
+		called_off = not kept
 		note_put_away.rpc_id(HOST_ID)
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func note_put_away() -> void:
 	if multiplayer.is_server():
-		_unaware.erase(multiplayer.get_remote_sender_id())
+		var peer_id: int = multiplayer.get_remote_sender_id()
+		_unaware[peer_id] = _unaware.get(peer_id, 0) - 1
+		if _unaware[peer_id] <= 0:
+			_unaware.erase(peer_id)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -1331,7 +1340,7 @@ func show_quick_chat(peer_id: int, slot: int) -> void:
 		return
 	# el-recomendado: a background with a voice of its own says its own line for the slot.
 	var own_line: String = Oficio.quick_line(speaker, slot, locale)
-	show_bubble(speaker, own_line if not own_line.is_empty() else phrases.text(slot, locale, speaker.is_woman()), phrases.voice(slot))
+	show_bubble(Cangrejos.figure_of(self, peer_id), own_line if not own_line.is_empty() else phrases.text(slot, locale, speaker.is_woman()), phrases.voice(slot))
 	quick_chat_shown.emit(peer_id, slot)
 
 
@@ -1699,12 +1708,33 @@ func give_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 	var reason: HandOver.Reason = HandOver.check(giver, slot, to, has_left(peer))
 	if reason != HandOver.Reason.OK:
 		return reason
+	if _sip_for(peer, slot, target_peer):
+		return HandOver.Reason.OK
 	var item_id: StringName = HandOver.give(giver, slot, to)
 	if item_id.is_empty():
 		return HandOver.Reason.FULL
 	Fechorias.tally(giver, Fechorias.Deed.GAVE)
 	show_handed.rpc(peer, target_peer, String(item_id))
 	return HandOver.Reason.OK
+
+
+# Host: `target_peer`, whose bag is full, drinks what `peer` holds out (`HandOver.sip`), and every peer is told.
+func _sip_for(peer: int, slot: int, target_peer: int) -> bool:
+	var id: StringName = HandOver.sip(body(peer), slot, body(target_peer))
+	if id.is_empty():
+		return false
+	Fechorias.tally(body(peer), Fechorias.Deed.GAVE)
+	show_sipped.rpc(peer, target_peer, String(id))
+	return true
+
+
+## Every peer: `to_peer` drank one `item_id` out of `from_peer`'s hand.
+@rpc("authority", "call_local", "reliable")
+func show_sipped(from_peer: int, to_peer: int, item_id: String) -> void:
+	if not _is_from_host() or item_id.length() > 64:
+		return
+	item_sipped.emit(from_peer, to_peer, StringName(item_id))
+	TakeFly.hand_over(self, body(from_peer), body(to_peer), StringName(item_id))
 
 
 ## Every peer: the host moved one unit of `item_id` from `from_peer` to `to_peer`.
@@ -1763,6 +1793,8 @@ func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 		Fechorias.tally(giver, Fechorias.Deed.THREW)
 		return HandOver.Reason.OK
 	var caught: bool = Toss.catches(to)
+	if caught and _sip_for(peer, slot, target_peer):
+		return HandOver.Reason.OK
 	if caught:
 		if HandOver.give(giver, slot, to).is_empty():
 			return HandOver.Reason.FULL
@@ -2375,6 +2407,10 @@ func draw_kill(at: Vector2, id: String = "", who: String = "") -> void:
 	puff.quiet = FallenLook.lay(entities, at, StringName(id), who if not _is_unsafe_node_name(who) else "") != null
 	add_child(puff)
 	puff.global_position = at
+	# la-pantalla-responde: the body may go before its last health comes. Its bar knows how it went.
+	var gone := entities.get_node_or_null(NodePath(who)) as Creature if not _is_unsafe_node_name(who) else null
+	if gone != null:
+		gone.slain = true
 	# The host counted it where it died. A client counts only a kind it knows.
 	if not multiplayer.is_server() and not id.is_empty() and _catalog().has_entry(&"creatures", StringName(id)):
 		run_record.count_kill(StringName(id))

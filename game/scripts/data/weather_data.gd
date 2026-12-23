@@ -139,6 +139,9 @@ enum Hazard {
 ## How fast the sea and the foam run while this weather is warned, against calm; 0 leaves them to the
 ## weather that still holds.
 @export var warned_sea_pace: float = 0.0
+## How hard the small puffs of its air stir what grows low on the land, against the trade wind's lean
+## (LandWind, drawing only); 0 is dead air.
+@export var breath: float = 0.0
 
 @export_group("Survival")
 ## Heat-rise factor.

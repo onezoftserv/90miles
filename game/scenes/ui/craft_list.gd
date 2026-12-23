@@ -273,6 +273,9 @@ func _start(row: int = 0) -> void:
 	_first_row = 0
 	_pictures.clear()
 	_hold()
+	# la-pantalla-responde: it comes from the side it hangs on; it closes at once.
+	if not _open:
+		HudPop.play(self, HudPop.SLIDE, Vector2.LEFT)
 	_open = true
 	visible = true
 	_show()

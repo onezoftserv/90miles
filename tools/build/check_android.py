@@ -55,7 +55,8 @@ WALKED = 12
 SCREEN_LINE = re.compile(r"PHONE (\w+) (\w+) · (.*?) @ (-?\d+) · (\d+) fps · ([\d.]+) ms · (\d+)% · (\d+) MB · \((\d+)(?:\.0)?, (\d+)(?:\.0)?\)")
 # What says why a game left for a moment came back to a black screen, or did not come back.
 ABOUT_THE_GAME = re.compile(rf"godot|{re.escape(PACKAGE)}|\bANR\b|lowmemorykiller|am_(?:kill|proc_died|anr)|AndroidRuntime|DEBUG   ", re.I)
-BROKEN = re.compile(r"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in|E[/ ]godot\s*: ERROR")
+# On a slow emulator Android's own windows (the one that shares) stop answering too: only the game's silence counts.
+BROKEN = re.compile(rf"SCRIPT ERROR|FATAL|USER ERROR|Fatal signal|ANR in {re.escape(PACKAGE)}|E[/ ]godot\s*: ERROR")
 # Pictures of what a phone shows before the title, one after another.
 STARTING = 4
 # From the tap on the icon to the title nothing is lighter than this (0 to 255): the game opens on a dark ground.
@@ -69,6 +70,7 @@ IN_FRONT = re.compile(r"mCurrentFocus=.*" + re.escape(PACKAGE))
 # Seconds away from the game, one after another.
 AWAY_S = (0.3, 2.0, 0.8, 5.0, 0.1, 1.2)
 KEY_HOME, KEY_BACK, KEY_WAKE = "3", "4", "224"
+KEY_VOLUME_UP, KEY_VOLUME_DOWN = "24", "25"
 
 
 class CheckError(Exception):
@@ -89,6 +91,10 @@ class Screen(NamedTuple):
 NET_LINE = re.compile(r"PHONE NET (.*)")
 # How it says that the time before ended (PhoneFrame, from the log the game keeps on the phone).
 LAST_LINE = re.compile(r"PHONE LAST (\w+)")
+# con-el-telefono-callao: the media volume, as the game reads it.
+SOUND_LINE = re.compile(r"PHONE SOUND (-?\d+)")
+# What the game writes in its log (RunTrail) once it knows that it was left.
+CLOSED = "[90] closed"
 # The window on top while the phone asks what to send a text with.
 CHOOSER = re.compile(r"(?:ResumedActivity|topResumedActivity).*(?:Chooser|Resolver|intentresolver)", re.IGNORECASE)
 
@@ -228,8 +234,14 @@ class Phone:
         self.shot("icon")
 
     def pid(self) -> str:
-        done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
-        return done.stdout.decode().strip()
+        """The game's process, "" when it has closed. An old Android now and then finds none though it runs."""
+        for _ask in range(3):
+            done = subprocess.run([self.adb, "shell", "pidof", PACKAGE], capture_output=True, check=False, timeout=60)
+            found = done.stdout.decode().strip()
+            if found:
+                return found
+            time.sleep(0.5)
+        return ""
 
     def stacks(self) -> str:
         """What every thread of the game is doing now, to tell a slow picture from one that will never come.
@@ -237,23 +249,38 @@ class Phone:
         pid = self.pid()
         if not pid:
             return "the game is not running"
-        self.run("root")
-        self.run("wait-for-device")
+        self.as_root()
         try:
             return self.run("shell", "debuggerd", "-b", pid, seconds=60)
         finally:
-            self.run("unroot")
-            self.run("wait-for-device")
+            self.as_itself()
+
+    def as_root(self) -> None:
+        self.turn("root")
+
+    def as_itself(self) -> None:
+        self.turn("unroot")
+
+    def turn(self, into: str) -> None:
+        """The phone's own part of adb starts again for this, and at times is not there yet when it is asked."""
+        for last in (False, False, True):
+            try:
+                self.run(into)
+                break
+            except CheckError:
+                if last:
+                    raise
+                time.sleep(3.0)
+                self.run("wait-for-device")
+        self.run("wait-for-device")
 
     def take_keys_away(self) -> None:
         """An emulator always has a keyboard with letters, and Godot brings up a phone's own only without one."""
-        self.run("root")
-        self.run("wait-for-device")
+        self.as_root()
         for path in key_devices(self.shell("dumpsys", "input")):
             self.shell("rm", path)
             print(f"PHONE CHECK took away the emulator's keyboard {path}", flush=True)
-        self.run("unroot")
-        self.run("wait-for-device")
+        self.as_itself()
         time.sleep(2.0)
 
     def keyboard(self, seconds: float) -> bool:
@@ -319,6 +346,16 @@ def edges(phone: Phone) -> None:
         phone.shell("input", "swipe", str(phone.width - 2), str(phone.height // 2), str(phone.width * 4 // 5), str(phone.height // 2), "250")
         time.sleep(0.8)
     phone.until("RUN", "PLAY", "and there the edge is the phone's back", 10)
+
+
+def more_than(count: Callable[[], int], before: int, seconds: float, pause: float = 1.0) -> bool:
+    """Waits up to `seconds` for `count` to pass `before`, and says whether it did."""
+    end = time.monotonic() + seconds
+    while count() <= before:
+        if time.monotonic() >= end:
+            return False
+        time.sleep(pause)
+    return True
 
 
 def last_said(read: Callable[[], str], line: re.Pattern[str], seconds: float, pause: float = 1.0) -> str:
@@ -434,9 +471,11 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     phone.until("RUN", "MENU", "a run that was left waits in the menu", 20)
     phone.shot("back_again")
     (OUT / "memory.txt").write_text(phone.shell("dumpsys", "meminfo", PACKAGE), encoding="utf-8")
-    # The phone may end a game that is out of sight: the run must be there the next time.
+    # The phone may end a game that is out of sight: the run must be there the next time. On a slow emulator the game
+    # hears that it was left only when it has drawn its picture, which takes seconds.
+    closed = phone.log().count(CLOSED)
     phone.shell("input", "keyevent", KEY_HOME)
-    time.sleep(3.0)
+    more_than(lambda: phone.log().count(CLOSED), closed, 30)
     phone.shell("am", "force-stop", PACKAGE)
     phone.start()
     time.sleep(2.0)
@@ -451,7 +490,26 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     if abs(on.x - stood.x) > 200:
         wrong.append(f"the run goes on far from where it was: {on.x} and not about {stood.x}")
     phone.shot("gone_on")
+    wrong += silent(phone)
     return wrong
+
+
+def silent(phone: Phone) -> list[str]:
+    """The phone's volume down to nothing: the game must know, to write what cannot be heard."""
+    before = last_said(phone.log, SOUND_LINE, 30.0)
+    if before in ("", "-1", "0"):
+        return [f"the game does not know the phone's volume: {before or 'it says nothing'}"]
+    # As its owner does it, by the button at the phone's side: one press, one step down.
+    end = time.monotonic() + 60.0
+    while last_said(phone.log, SOUND_LINE, 0.0) != "0" and time.monotonic() < end:
+        phone.shell("input", "keyevent", KEY_VOLUME_DOWN)
+        time.sleep(1.0)
+    time.sleep(4.0)
+    phone.shot("silent")
+    now = last_said(phone.log, SOUND_LINE, 0.0)
+    for _press in range(int(before)):
+        phone.shell("input", "keyevent", KEY_VOLUME_UP)
+    return [] if now == "0" else [f"with the phone's volume at zero the game still reads {now}"]
 
 
 def hosts(phone: Phone) -> list[str]:
@@ -489,11 +547,9 @@ def what_it_does(phone: Phone) -> list[str]:
 
 def dies(phone: Phone) -> list[str]:
     """The game dies in the middle of a run: it knows the next time, from the log it keeps. Only an emulator lets us."""
-    phone.run("root")
-    phone.run("wait-for-device")
+    phone.as_root()
     phone.shell("kill", "-9", phone.pid())
-    phone.run("unroot")
-    phone.run("wait-for-device")
+    phone.as_itself()
     time.sleep(3.0)
     phone.start()
     time.sleep(2.0)
@@ -542,6 +598,7 @@ def main(argv: list[str] | None = None) -> int:
     problem = ""
     log = ""
     doing: list[str] = []
+    wrong: list[str] = []
     try:
         if asked.emulator:
             phone.take_keys_away()
@@ -551,7 +608,7 @@ def main(argv: list[str] | None = None) -> int:
             wrong += new_phone(phone, asked.apk)
         problem = "; ".join(wrong)
     except (CheckError, subprocess.TimeoutExpired) as error:
-        problem = str(error)
+        problem = "; ".join([*wrong, str(error)])
         if asked.emulator:
             doing = what_it_does(phone)
     try:

@@ -19,7 +19,7 @@ Nothing here is published. The accounts and the "Public" button are the owner's.
 | [itch.io](https://itch.io/docs/creators/faq) | nothing; on a sale you choose its share (10% by default) | none by its link; a new account waits days or more to show in search | **yes**: a private draft until the day, no company, any price or none |
 | [GitHub Releases](https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases) | nothing | none | **yes, as the second door**: the same zip, the same day, linked from the page for whoever cannot get it from itch.io |
 | [Microsoft Store](https://learn.microsoft.com/en-us/windows/apps/get-started/sign-up) | nothing | about three business days | later, maybe: it signs the program for free, but wants another package and little swearing |
-| [Steam](https://partner.steamgames.com/doc/gettingstarted/appfee) | $100 a game, back only after $1,000 of sales | 30 days from the payment, the Coming Soon page two weeks, reviews of days to weeks | not yet: its reviewers try online play, and today that needs an open port on the router |
+| [Steam](https://partner.steamgames.com/doc/gettingstarted/appfee) | $100 a game, back only after $1,000 of sales | 30 days from the payment, the Coming Soon page two weeks, reviews of days to weeks | not yet: its reviewers try online play, and today whether two houses reach each other depends on their routers |
 | [Epic](https://store.epicgames.com/distribution/revenue-programs/revenue-share) | $100 a game | not published | no |
 
 - **When.** itch.io holds [its own festival in late February 2027](https://itch.io/jam/new-games-demos-and-more), after Steam cancelled the one it had then. Entries close on February 15, a private draft can enter, and it wants games never released before. So the page is made ready and stays private until about a week before.
@@ -78,7 +78,7 @@ A player's text from "Contar un fallo" (change `contar-un-fallo`) begins with th
 run: solo, seed 1500680607, island 3 mangrove_maze_3 (MANGROVE, rio), day 2 14:05 calm, tile 41,22, ...
 ```
 
-1. The version says which commit it was made of: `python3 -I tools/build/build.py --which 0.1.1499`.
+1. The version says which commit it was made of: `python3 -I tools/build/build.py --which 0.1.1499`. The one on top is the copy that was open when the text was made. When the run comes from an older session (its title says "LA ÚLTIMA VEZ QUE JUGASTE" / "THE LAST TIME YOU PLAYED", or "LA ÚLTIMA VEZ QUE EL JUEGO SE CERRÓ DE GOLPE" / "THE LAST TIME THE GAME CLOSED SUDDENLY"), take the version from the line `[90] opened` under that title: the player may have updated since.
 2. Open the same island in the editor's build, which also shows our own scripts' mistakes (a release build hides them). The island's id is its chain and its number:
    ```
    xvfb-run -a godot --path game --rendering-driver opengl3 --audio-driver Dummy --resolution 640x360 \
@@ -88,7 +88,7 @@ run: solo, seed 1500680607, island 3 mangrove_maze_3 (MANGROVE, rio), day 2 14:0
 
 From a phone (1.5) it is the same text. Its line `[90] computer:` names the phone's model, and an "opened again" after a "closed" is a player who left for another program and came back. Pasted text only: a phone has no "Guardar en un archivo".
 
-An error followed by `(x37)` came 37 times. "Attempt to disconnect a nonexistent connection" at the end of a run is the engine's and means nothing.
+An error followed by `(x37)` came 37 times. "Attempt to disconnect a nonexistent connection" at the end of a run is the engine's and means nothing. So are the same words, or "is already connected to given callable", with `focus_entered` or `tree_exited`: they come when a list in "Ajustes" opens or closes.
 
 A black or broken picture, with the game running behind it, may be the video driver. Ask for one try, and say that we have not made it ourselves: right click on "90 Millas.exe", "Create shortcut", open the shortcut's Properties and at the end of "Target", after the last quote, write a space and `--rendering-driver opengl3_angle`. It draws through Direct3D 11 instead of OpenGL, which Godot already does by itself when the card has no OpenGL 3.3.
 

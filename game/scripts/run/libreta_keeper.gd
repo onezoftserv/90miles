@@ -253,11 +253,11 @@ func party_landed() -> bool:
 
 ## tu-parte-del-viaje: a guest's part of the run goes in their profile, so it is theirs if they come back into
 ## it: as each island is reached, and when they leave the run or lose it. Nothing for solo, the host, a lobby
-## or a run already closed.
+## or a run already closed. se-acabo-pa-todos: a run its host gave up leaves none.
 func put_aside() -> void:
 	if not _guest or not _taken_up or _closed or perfil == null:
 		return
-	perfil.guest_run = GuestBook.take(travel)
+	perfil.guest_run = GuestBook.take(travel) if not session.called_off else {}
 	give_up()
 
 
@@ -323,8 +323,9 @@ func close_run(summary: RunSummary) -> void:
 		if perfil.keep_win():
 			summary.prizes.append_array(_opened_backgrounds())
 	var kept: Libreta = book()
-	# lo-prometido-es-deuda: whoever did not come out of it reads first what they left promised.
-	if _local_dead() and not summary.cut:
+	# lo-prometido-es-deuda: whoever did not come out of it reads first what they left promised. a-las-claras: so does
+	# everybody in a run that was given up; any other run cut short may still go on.
+	if (not summary.goes_on()) if summary.cut else _local_dead():
 		var owed: Dictionary = kept.promise_owed(locale)
 		if not owed.is_empty():
 			summary.libreta.append(owed)
@@ -339,7 +340,7 @@ func close_run(summary: RunSummary) -> void:
 		summary.landing.append(_page(kept.landing, locale))
 		var answer := kept.promise_kept()
 		if answer != null:
-			summary.landing.append({"header": "", "text": DeathLines.text(answer, locale)})
+			summary.landing.append({"header": Libreta.KEPT_EN if locale.begins_with("en") else Libreta.KEPT_ES, "text": DeathLines.text(answer, locale)})
 	# la-misma-piedra, ese-ya-me-lo-se: what the summary says is remembered with the libreta's lines.
 	var before: Dictionary = perfil.run_log[0] if not perfil.run_log.is_empty() else {}
 	var ended_before: String = before.get("end", "")
@@ -485,7 +486,8 @@ func _show_how_to_play() -> void:
 
 ## primera-vez: the "how to play" line with `device`'s keys filled in; walking names the four move
 ## keys run together ("[W][A][S][D]"), or one name when they share it (a stick). con-ojos-frescos: between brackets,
-## so each is drawn as the key it is, as on every sign of the run.
+## so each is drawn as the key it is, as on every sign of the run. On a phone's glass nothing is pressed to run: the
+## thumb goes past the ring.
 static func how_to_play_text(text: HudText, locale: String, device: InputLabels.Device) -> String:
 	var move: PackedStringArray = []
 	for action: StringName in MOVE_ACTIONS:
@@ -493,9 +495,15 @@ static func how_to_play_text(text: HudText, locale: String, device: InputLabels.
 		if not label.is_empty() and not move.has(label):
 			move.append(label)
 	var keys: Array = ["".join(Array(move).map(func(key: String) -> String: return "[%s]" % key)) if move.size() == 4 and move[0].length() == 1 else "[%s]" % "/".join(move)]
+	var on_glass: bool = TouchNames.glass()
 	for action: StringName in HOW_TO_PLAY_ACTIONS:
-		keys.append(InputLabels.label_for(action, device, text, locale))
-	return text.line(&"controls_page", locale) % keys
+		if not (on_glass and action == &"run"):
+			keys.append(InputLabels.label_for(action, device, text, locale))
+	# al-alcance-del-dedo: a phone is set to "one press" from its first launch, and there letting go stops nothing.
+	var page: StringName = &"controls_page"
+	if on_glass:
+		page = &"controls_page_touch_once" if PlayerInput.one_press else &"controls_page_touch"
+	return text.line(page, locale) % keys
 
 
 func _show(entry: Dictionary) -> void:

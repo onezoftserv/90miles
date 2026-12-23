@@ -4,7 +4,7 @@
 
 Design only: nothing here is in the game yet. Painter: `docs/v2/art/painters/balsa.py`. Spec: `openspec/changes/y-la-balsa/`.
 
-`python3 -I docs/v2/art/painters/balsa.py` paints all of it: the sheets, the looks and the boards.
+`python3 -I docs/v2/art/painters/balsa.py` paints all of it: the sheets, the looks, the file that names the sheets and the boards.
 
 | Board | What it shows |
 | --- | --- |
@@ -38,19 +38,20 @@ Design only: nothing here is in the game yet. Painter: `docs/v2/art/painters/bal
 
 ### How they get into the game
 
-- **`sombrilla`, `ventanilla`, `cadena`**: copy them to `tools/art/fixes/structures/` and add these rows to `tools/art/structure_sheets.json`; `structures.py` writes them to `game/assets/art/structures/`. Tried with these very rows: the bytes stay the same. The first one needs its `loose`, or the tool draws a dark line round the heap of sand.
+- **`sombrilla`, `ventanilla`, `cadena`**: copy them to `tools/art/fixes/structures/` and add these rows to `tools/art/structure_sheets.json`; `structures.py` writes them to `game/assets/art/structures/`. Tried with these very rows: the bytes stay the same. The first one needs its `loose`, or the tool draws a dark line round the heap of sand; for the same reason `sombrilla.png` goes into `LOOSE` of `test_art_tracked.gd`.
 
 ```json
-{"out": "structures/sombrilla.png", "frame": [40, 52], "frames": [[{"hand": "sombrilla.png", "rect": [0, 0, 40, 52]}], [{"hand": "sombrilla.png", "rect": [40, 0, 40, 52]}]], "loose": [{"rows": [47, 51], "colours": ["#fae8c4", "#efcf9c", "#e6bf88", "#c08a5a"]}]},
+{"out": "structures/sombrilla.png", "frame": [40, 52], "frames": [[{"hand": "sombrilla.png", "rect": [0, 0, 40, 52]}], [{"hand": "sombrilla.png", "rect": [40, 0, 40, 52]}]], "loose": [{"rows": [47, 51], "colours": ["#fae8c4", "#e6bf88", "#c08a5a"]}]},
 {"out": "structures/ventanilla.png", "frame": [24, 52], "frames": [[{"hand": "ventanilla.png", "rect": [0, 0, 24, 52]}], [{"hand": "ventanilla.png", "rect": [24, 0, 24, 52]}], [{"hand": "ventanilla.png", "rect": [48, 0, 24, 52]}], [{"hand": "ventanilla.png", "rect": [72, 0, 24, 52]}], [{"hand": "ventanilla.png", "rect": [96, 0, 24, 52]}], [{"hand": "ventanilla.png", "rect": [120, 0, 24, 52]}], [{"hand": "ventanilla.png", "rect": [144, 0, 24, 52]}]]},
 {"out": "structures/cadena.png", "frame": [96, 64], "frames": [[{"hand": "cadena.png"}]]}
 ```
 
-- **The shade**: one row in `tools/art/fx.json`, no file to copy (the sheet here is what it gives): `{"name": "shadow_34x12", "folder": "shadows", "kind": "shadow", "size": [34, 12], "colour": "#000000", "alpha": 78}`.
-- **The people**: the entries of `docs/v2/art/painters/people_balsa.json` go into `tools/art/companions.json` ("parts" and "clothes"); `companions.py` makes the eleven files of `sheets/people/` with those names in `game/assets/art/characters/parts/`. Tried with the two recipes joined: no id twice, the same bytes. The new ids go into the lists of `game/tests/unit/test_look_parts.gd`. Each part has its `.tres` beside it, to copy with it.
+- **What names the three**: `data/retenida_frames.tres`, to copy beside them as it is. It is one file for all he brings, with a look for each cell of the table: `pole` and `cloth`; `open_1`, `open_2`, `open_3`; `folded`; `shut_1`, `shut_2`, `shut_3`; `bundle`, the small region he carries, whose texture is the icon of `BalseroMate.walk`; and `chain`. `PropLook.draw` with a foot of 5 puts each one where the table says, the chain with (side * 36, 0) besides.
+- **The shade**: one row in `tools/art/fx.json`, no file to copy (the sheet here is what it gives): `{"name": "shadow_34x12", "folder": "shadows", "kind": "shadow", "size": [34, 12], "colour": "#000000", "alpha": 78}`. What names it is `scenes/art/shadow.tscn`: one texture more at the end of its `textures`, and `UMBRELLA` at the end of `DropShadow.Size`, in `shadow.gd`. A `DropShadow` is centred, so it goes at (2, 2) from the umbrella's place.
+- **The people**: the entries of `docs/v2/art/painters/people_balsa.json` go into `tools/art/companions.json` ("parts" and "clothes"); `companions.py` makes the eleven files of `sheets/people/` with those names in `game/assets/art/characters/parts/`. Tried with the two recipes joined: no id twice, the same bytes. Each part has its `.tres` beside it, to copy with it. The new ids go into the [closed lists](README.md): `hair_funcionario`, `hair_funcionario_visera`, `hair_funcionario_orejeras`, `hair_funcionario_casco`, `item_carpeta_funcionario`, `hair_vendedor`, `hair_cliente`, `item_jaba_cliente` (`COMPANION_PARTS`), `outfit_funcionario`, `outfit_vendedor`, `outfit_cliente` (`CLOTHES`), and all eleven in `SHIPPED`.
 - **The looks**: copy the six files to `game/scenes/npc/looks/`: `data/el_funcionario.tres`, its three `el_funcionario_*.tres`, `data/el_vendedor.tres` and `data/cliente_vendedor.tres`. The last two carry `gestures`, which `NpcLookData` gets first (below).
 - **The gestures**: paste `docs/v2/art/painters/gestures_balsa.txt` at the end of `tools/art/gestures.txt` and run `gestures.py`. Tried: it takes them, and no other gesture moves.
-- All of it is our own work: say so in the `License.txt` of each folder.
+- **Credits.** It is our own work, to name in the `License.txt` of `tools/art/fixes/structures/`, and of `structures/`, `shadows/` and `characters/parts/` in `game/assets/art/`. Only the three clothes are cut from MetroCity's, so in `characters/parts/` they go in its block.
 
 ## What the code has to give
 
@@ -97,7 +98,7 @@ Design only: nothing here is in the game yet. Painter: `docs/v2/art/painters/bal
 - **Nor is it navy.** A blue peaked cap over a white shirt is Garrido.
 - **The four heads share every pixel of the face**, the glasses and the moustache. It is the same man; that is the joke. Never give one another face.
 - **He has the cap on only at the window.** He walks, waits and leaves bareheaded.
-- **The seller's smile is two white teeth under a thin dark moustache.** The moustache keeps them off the whites of his eyes. With no moustache, or with four teeth, his eyes and his mouth are one white band, and that is a beard or a cruel joke.
+- **The seller's smile is two white teeth with skin round them, under a thin brown moustache.** A row with skin at both ends parts the moustache from the whites of his eyes. With the moustache right against them, or with four teeth, his eyes and his mouth are one band, and that is a cruel joke. **The customer's grey moustache** has skin down its middle and a row of skin over it, or it is a white mask.
 - **The 1 on the folded bundle has an edge all round its card and two white columns at each side.** Any nearer the edge, the pieces of white beside it make a letter.
 - **The paper and the lock keep to columns 41 to 55 of the chain.** The box stands in front of columns 16 to 39 or 56 to 79, by the side the raft leans to. That is also why the chain is not mirrored.
 - **The prompt at a window is not over the number.** The player who asks is in the middle of the screen, so it would lie above y 120 (`CallWindows.TOP_BAND_Y`), and from there a call window goes *under* the prompt: his words would fall on the number and the cap.
@@ -128,7 +129,7 @@ Design only: nothing here is in the game yet. Painter: `docs/v2/art/painters/bal
 | "None carries a real badge, flag, brand or name, and no letter" | The only signs are 1, 2 and 3 |
 | "They SHALL not cover the raft's prompt, its box or its stove" | The chain is under both; the prompt is in the HUD |
 
-From the front the people differ from everybody in the game by 218 px or more, and his four heads from one another by 95 or more (the rule asks 60). `kit.problems()` is empty for every sheet and every pose; the only open edge is the heap of sand.
+From the front the people differ from everybody in the game by 220 px or more, and his four heads from one another by 95 or more (the rule asks 60). `kit.problems()` is empty for every sheet and every pose; the only open edge is the heap of sand.
 
 ## Decided here
 

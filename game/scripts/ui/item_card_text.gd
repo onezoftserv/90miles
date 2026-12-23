@@ -189,7 +189,7 @@ static func use_parts(action: ItemUseData, body: PlayerBody, tuning: ItemCardTun
 			var phrase: String = words.tool_phrase(condition.capability, locale)
 			if not phrase.is_empty():
 				parts.append(tuning.word(&"use_needs", locale) % phrase)
-	var verb: String = words.use_verb(action.action, locale)
+	var verb: String = words.slot_use_verb(action, null, locale)
 	if parts.is_empty():
 		return PackedStringArray([verb])
 	parts[0] = tuning.word(&"use", locale) % [verb, parts[0]]

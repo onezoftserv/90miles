@@ -54,12 +54,12 @@ func test_a_client_reads_the_hosts_need_and_is_sent_to_them_when_they_go_down() 
 	var yuni_on_client := client.body(CoopSession.HOST_ID)
 	var look := yuni_on_client.get_node(^"Look") as PlayerLook
 	await wait_process_frames(3)
-	assert_eq(look.need_mark.need, NeedTell.Need.NONE)
+	assert_eq(look.need, NeedTell.Need.NONE)
 	# Thirsty on the host: the client sees the hand at the throat on Yuni's body.
 	yuni_on_host.meters.thirst = 3.0
-	var parched := func() -> bool: return look.need_mark.need == NeedTell.Need.PARCHED
+	var parched := func() -> bool: return look.need == NeedTell.Need.PARCHED
 	assert_true(await wait_until(parched, TIMEOUT_S), "Yuni's thirst reaches Papo's screen as a pose")
-	assert_true(look.need_mark.visible)
+	assert_true(String(look.sprite.animation).begins_with("thirst_"), "with a hand at her throat")
 	# Down on the host: the client's HUD starts the moment and sends Papo to her.
 	var moments: Array = []
 	hud.body_tells.moment_started.connect(func(peer_id: int, dead: bool) -> void: moments.append([peer_id, dead]))
@@ -69,7 +69,7 @@ func test_a_client_reads_the_hosts_need_and_is_sent_to_them_when_they_go_down() 
 	assert_true(await wait_until(cued, TIMEOUT_S), "go get them")
 	assert_eq(moments, [[CoopSession.HOST_ID, false]])
 	assert_true(hud.teammate_pointers.emphasised(CoopSession.HOST_ID))
-	assert_eq(look.need_mark.need, NeedTell.Need.NONE, "a downed body shows no need")
+	assert_eq(look.need, NeedTell.Need.NONE, "a downed body shows no need")
 	assert_true(look.held_still(), "she fell and lies still")
 	assert_lt(MixDuck.bus_db(), 0.0, "the mix ducks on the client")
 	assert_false(hud.body_tells.holds_view(), "Papo's own view is not held")

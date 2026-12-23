@@ -1,7 +1,7 @@
 class_name MetersHud
 extends Control
 ## The local player's survival HUD (survival-meters "HUD bars"): six labelled bars in the top-left
-## corner and a blur over the screen while that player has sunstroke. It only reads one
+## corner and a blur over the screen (SunstrokeSight) while that player has sunstroke. It only reads one
 ## SurvivalMeters node, so it shows the same thing on the host and on a client. No ui-shell owns
 ## the 640x360 layout yet (review item 23); a later layout can move the panel.
 ## damage-feedback (ui-shell "Hit flash at the screen edges", "Changes show on the bars", "Drain
@@ -30,6 +30,8 @@ extends Control
 ## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done,
 ## morale_up, morale_down); tests listen here.
 signal hurt_cued(id: StringName)
+## una-vuelta-mas: the window took a row or lost one, and what stands under it moves in the same picture.
+signal window_resized
 
 ## Ánimo at this or more, and not falling, is at rest: its row hides.
 const MORALE_REST: float = 80.0
@@ -104,7 +106,7 @@ var _morale_rested_s: float = INF
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _bars_box: VBoxContainer = $Panel/Bars
-@onready var _blur: ColorRect = $Blur
+@onready var _blur: SunstrokeSight = $Blur
 @onready var _sun_row: StatusRow = $Panel/Bars/Sunstroke
 @onready var _bleeding_row: StatusRow = $Panel/Bars/Bleeding
 ## empapao: "Mojao", with the synced wetness as its bar.
@@ -123,6 +125,7 @@ func shown() -> SurvivalMeters:
 
 
 func _ready() -> void:
+	_panel.resized.connect(window_resized.emit)
 	_brink.name = &"BrinkEdge"
 	_brink.reach = _tuning.brink_edge_px
 	add_child(_brink)
@@ -163,7 +166,7 @@ func bind(meters: SurvivalMeters) -> void:
 	if _promise != null:
 		_promise.bind(meters)
 	if meters == null:
-		_blur.visible = false
+		_blur.settle(false)
 		_sun_row.set_active(false)
 		_bleeding_row.set_active(false)
 		_soaked_row.set_active(false)
@@ -184,13 +187,15 @@ func bind(meters: SurvivalMeters) -> void:
 	meters.statuses_changed.connect(_on_statuses_changed)
 	for bar: MeterBar in bars():
 		bar.show_value(meters.value(bar.meter))
-	_blur.visible = meters.sunstroke
+	_blur.settle(meters.sunstroke)
 	_sun_row.set_active(meters.sunstroke)
 	_bleeding_row.set_active(meters.has_status(DataEnums.Status.BLEEDING))
 	_soaked_row.set_active(meters.has_status(DataEnums.Status.SOAKED))
 	_stung_row.set_active(meters.has_status(DataEnums.Status.STUNG))
 	_poisoned_row.set_active(meters.has_status(DataEnums.Status.POISON))
 	_burnt_row.set_active(meters.has_status(DataEnums.Status.SUNBURN))
+	for row: StatusRow in [_sun_row, _bleeding_row, _soaked_row, _stung_row, _poisoned_row, _burnt_row]:
+		row.settle()
 	_fill_status_rows()
 	_refresh_rows()
 
@@ -251,7 +256,7 @@ func bar_for(meter: DataEnums.Meter) -> MeterBar:
 
 
 func blurred() -> bool:
-	return _blur.visible
+	return _blur.on
 
 
 ## One frame of the hit, drain and change cues: each bar's meter is sorted, the flash fades and the
@@ -278,6 +283,10 @@ func step(delta: float) -> void:
 	_step_why(shown_meters, delta)
 	_fill_status_rows()
 	_veil.step(delta)
+	# Whoever died sees straight again, as the haze and the veil go.
+	if _blur.on and shown_meters != null and shown_meters.dead:
+		_blur.turn(false)
+	_blur.step(delta)
 	_clear_bubbles()
 	if _promise != null:
 		_promise.step()
@@ -436,6 +445,8 @@ func _step_why(meters: SurvivalMeters, delta: float) -> void:
 	_look_left_s -= delta
 	if _look_left_s > 0.0:
 		return
+	# What really went by since the last look: a slow frame makes it longer.
+	var went_s: float = WHY_LOOK_S - _look_left_s
 	_look_left_s = WHY_LOOK_S
 	var body: PlayerBody = meters.get_parent() as PlayerBody if meters != null else null
 	if meters == null:
@@ -445,7 +456,7 @@ func _step_why(meters: SurvivalMeters, delta: float) -> void:
 	if look.context != null and body.net != null and body.net.role == PlayerNet.Role.REMOTE:
 		look.context.still = look.context.still and body.global_position.distance_to(_last_place) < STILL_PX
 		_last_place = body.global_position
-	_still_s = _still_s + WHY_LOOK_S if look.context != null and look.context.still else 0.0
+	_still_s = _still_s + went_s if look.context != null and look.context.still else 0.0
 	var locale: String = CoopSession.locale_of(CoopSession.of(body)) if body != null else Habla.locale
 	for bar: MeterBar in bars():
 		var trend: MeterTrend = _trends.get(bar.meter)
@@ -453,7 +464,7 @@ func _step_why(meters: SurvivalMeters, delta: float) -> void:
 		var key: StringName = &""
 		if float(_sudden_s.get(bar.meter, 0.0)) <= 0.0:
 			key = look.reason(bar.meter, mark, trend.rate() if trend != null else 0.0, _still_s)
-			_why_since_s[bar.meter] = 0.0 if key != &"" else float(_why_since_s.get(bar.meter, INF)) + WHY_LOOK_S
+			_why_since_s[bar.meter] = 0.0 if key != &"" else float(_why_since_s.get(bar.meter, INF)) + went_s
 			if key == &"" and mark != MeterTrend.Mark.NONE and _why_marks.get(bar.meter) == mark and _why_since_s[bar.meter] <= MeterTrend.WINDOW_S and not (meters.dead or meters.downed or meters.last_stand):
 				key = _why_keys.get(bar.meter, &"")
 		_why_keys[bar.meter] = key
@@ -629,7 +640,7 @@ func _on_meter_changed(meter: DataEnums.Meter, new_value: float) -> void:
 
 
 func _on_sunstroke_changed(active: bool) -> void:
-	_blur.visible = active
+	_blur.turn(active)
 	_sun_row.set_active(active)
 	_fill_status_rows()
 

@@ -1,0 +1,8 @@
+; The second sheet of the neighbours, for game/scenes/crossing/crossing.tscn, over what vecinos-de-mar put in it
+; (crossing_vecino.txt). The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Texture2D" path="res://assets/art/sea/vecinos_dos.png" id="45_vecinos_dos"]
+
+; 2. The last line of the node "Vecino", under its script:
+second_sheet = ExtResource("45_vecinos_dos")

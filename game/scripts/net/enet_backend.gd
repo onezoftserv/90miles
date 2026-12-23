@@ -17,12 +17,25 @@ const THROTTLE_DECELERATION: int = 0
 var _asking: NetRequest
 var _lookup: int = IP.RESOLVER_INVALID_ID
 var _router := RouterPort.new()
+# toc-toc: the join that waits at its door, the houses this host calls at, and the peer it hosts with.
+var _waiting: NetRequest
+var _calls := HostCalls.new()
+var _hosting: WeakRef = null
+# This computer's IPv6 addresses that work outside, as they were when it began to host.
+var _six: PackedStringArray = []
+
+
+func _init() -> void:
+	_calls.send = _send_from_the_game
+	_calls.is_line_held = _is_line_held
 
 
 ## OK for an address target the join screen would accept (not blank, port 1 to 65535).
 func check_target(target: NetJoinTarget) -> Error:
 	if target == null or not target.is_address():
 		return ERR_INVALID_PARAMETER
+	if target.door != null:
+		return OK if target.door.is_open() and target.door.note != null else ERR_INVALID_PARAMETER
 	return OK if NetPeers.is_valid_address(target.address, target.port) else ERR_INVALID_PARAMETER
 
 
@@ -32,6 +45,9 @@ func host(request: NetRequest, port: int) -> void:
 		request.fail(NetFailure.Reason.PORT_UNAVAILABLE, [port])
 		return
 	keep_throttle_open(peer)
+	_hosting = weakref(peer)
+	_six = own_six()
+	(peer as ENetMultiplayerPeer).peer_connected.connect(_on_friend_in)
 	var info := NetHostInfo.new()
 	info.port = NetPeers.bound_port(peer)
 	info.addresses = NetPeers.own_addresses()
@@ -66,6 +82,11 @@ func join(request: NetRequest) -> void:
 	if check_target(request.target) != OK:
 		request.fail(NetFailure.Reason.INVALID_TARGET)
 		return
+	if request.target.by_router:
+		_router.open(request.target.from_port)
+	if request.target.door != null:
+		_waiting = request
+		return
 	var address: String = request.target.address.strip_edges()
 	if NetPeers.is_ip(address):
 		_connect(request, address)
@@ -81,6 +102,11 @@ func join(request: NetRequest) -> void:
 ## la-invitacion: a house's address tried from another network can never answer, and a public one needs the
 ## host's router.
 func silence_reason(target: NetJoinTarget) -> NetFailure.Reason:
+	if target != null and target.door != null:
+		return NetFailure.Reason.NOBODY_CALLED
+	# The way back of who came in by "Toc, toc": they can send another.
+	if target != null and target.from_port > 0:
+		return NetFailure.Reason.NO_ANSWER_OUTSIDE
 	if target == null or not NetPeers.is_ip(target.address) or target.address.contains(":"):
 		return NetFailure.Reason.TIMED_OUT
 	if not NetPeers.is_home_address(target.address):
@@ -88,6 +114,56 @@ func silence_reason(target: NetJoinTarget) -> NetFailure.Reason:
 	if target.address.begins_with("127.") or NetPeers.shares_network(target.address, own_addresses()):
 		return NetFailure.Reason.TIMED_OUT
 	return NetFailure.Reason.HOME_ADDRESS
+
+
+func join_wait_s(target: NetJoinTarget) -> float:
+	return FriendDoor.WAIT_S if target != null and target.door != null else super(target)
+
+
+func host_calls() -> HostCalls:
+	return _calls
+
+
+# The very port the game listens on: the router lets in what comes back to it.
+func _send_from_the_game(address: String, port: int, bytes: PackedByteArray) -> void:
+	var enet: ENetMultiplayerPeer = _hosting.get_ref() as ENetMultiplayerPeer if _hosting != null else null
+	if enet != null and enet.host != null and (not address.contains(":") or not _six.is_empty()):
+		enet.host.socket_send(address, port, bytes)
+
+
+func _is_line_held(address: String, port: int) -> bool:
+	var enet: ENetMultiplayerPeer = _hosting.get_ref() as ENetMultiplayerPeer if _hosting != null else null
+	if enet == null or enet.host == null:
+		return false
+	return enet.host.get_peers().any(func(line: ENetPacketPeer) -> bool:
+		return line.is_active() and line.get_remote_port() == port and line.get_remote_address() == address)
+
+
+func _on_friend_in(peer_id: int) -> void:
+	var enet: ENetMultiplayerPeer = _hosting.get_ref() as ENetMultiplayerPeer if _hosting != null else null
+	var connection: ENetPacketPeer = enet.get_peer(peer_id) if enet != null else null
+	if connection == null:
+		return
+	_forget_the_old_line(enet, connection)
+	_calls.came_in(connection.get_remote_address(), connection.get_remote_port())
+
+
+# A friend whose line was cut comes back out of the very same port, while this end may still hold the old line for
+# a minute. ENet cannot tell the two apart there: whatever the old one still says, a goodbye above all, the new one
+# takes for its own. So the old one goes at once and in silence, and the rest hears of it as of any line that drops.
+static func _forget_the_old_line(enet: ENetMultiplayerPeer, connection: ENetPacketPeer) -> void:
+	for line: ENetPacketPeer in enet.host.get_peers():
+		if line == connection or not line.is_active() or line.get_remote_port() != connection.get_remote_port() or line.get_remote_address() != connection.get_remote_address():
+			continue
+		var gone: int = int(line.get_meta(&"_net_id", 0))
+		line.reset()
+		if gone != 0:
+			enet.peer_disconnected.emit(gone)
+
+
+## toc-toc: this computer's IPv6 addresses that work outside. Without any, nothing is sent to one.
+func own_six() -> PackedStringArray:
+	return NetPeers.own_six(NetPeers.adapters())
 
 
 ## This computer's addresses on its networks.
@@ -105,8 +181,10 @@ func quit() -> void:
 
 
 ## Answers the join by name once its address is known.
-func poll(_delta: float) -> void:
+func poll(delta: float) -> void:
 	_router.poll()
+	_calls.poll(delta)
+	_wait_at_the_door(delta)
 	if _asking == null:
 		return
 	var state: IP.ResolverStatus = IP.get_resolve_item_status(_lookup)
@@ -125,6 +203,24 @@ func poll(_delta: float) -> void:
 func leave() -> void:
 	_forget_lookup()
 	_router.close()
+	_calls.clear()
+	_hosting = null
+	if _waiting != null and _waiting.target.door != null:
+		_waiting.target.door.close()
+	_waiting = null
+
+
+# The host was heard: the join goes where it was heard from, out of the same port.
+func _wait_at_the_door(delta: float) -> void:
+	if _waiting == null or not _waiting.target.door.poll(delta):
+		return
+	var request := _waiting
+	_waiting = null
+	var target: NetJoinTarget = request.target
+	target.address = target.door.found_address
+	target.port = target.door.found_port
+	target.door = null
+	_connect(request, target.address)
 
 
 func _forget_lookup() -> void:
@@ -135,7 +231,7 @@ func _forget_lookup() -> void:
 
 
 func _connect(request: NetRequest, address: String) -> void:
-	var peer := NetPeers.create_client(address, request.target.port)
+	var peer := NetPeers.create_client(address, request.target.port, request.target.from_port)
 	if peer == null:
 		request.fail(NetFailure.Reason.UNREACHABLE)
 		return

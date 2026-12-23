@@ -199,7 +199,8 @@ func test_solo_nobody_talks_in_their_sleep() -> void:
 
 
 func test_solo_every_lesson_has_its_lines_in_both_languages() -> void:
-	var at_sea: Array[StringName] = [&"energy_50_at_sea", &"energy_25_at_sea", &"health_50_at_sea", &"health_25_at_sea", &"morale_50_at_sea", &"morale_25_at_sea", &"bleeding_at_sea", &"bleeding_in_water_at_sea", &"poisoned_at_sea", &"heat_50_at_sea", &"heat_25_at_sea", &"swim_first_at_sea", &"burnt_at_sea", &"sunstroke_at_sea", &"stung_at_sea"]
+	# The sun's own sets at sea are sombra-en-el-mar's, with their own test.
+	var at_sea: Array[StringName] = [&"energy_50_at_sea", &"energy_25_at_sea", &"health_50_at_sea", &"health_25_at_sea", &"morale_50_at_sea", &"morale_25_at_sea", &"bleeding_at_sea", &"bleeding_in_water_at_sea", &"poisoned_at_sea", &"swim_first_at_sea", &"stung_at_sea"]
 	for key: StringName in MeterLessons.KEYS + at_sea:
 		assert_gte(voices.lines.count(key), 3, String(key))
 		for turn: int in voices.lines.count(key):

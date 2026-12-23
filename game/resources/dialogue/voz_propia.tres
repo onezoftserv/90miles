@@ -50,16 +50,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_llegada_wreck_freig
 script = ExtResource("3_dl")
 id = &"propia_llegada_final_sandbar_boya_2"
 speaker_id = &"player"
-text_es = "Noventa millas pa' acabar viviendo en una boya. Y la marejada subiendo. ¡Dale a la balsa, que lo próximo es Cayo Hueso!"
-text_en = "Ninety miles, and I end up living on a buoy. And the swell's building. Get to work on the raft, Key West is next!"
+text_es = "Noventa millas pa' acabar viviendo en una boya. Y la marejada subiendo. ¡Pa' la balsa, que lo próximo es Cayo Hueso!"
+text_en = "Ninety miles, and I end up living on a buoy. And the swell's building. Get to the raft, Key West is next!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_final_sandbar_boya_3"]
 script = ExtResource("3_dl")
 id = &"propia_llegada_final_sandbar_boya_3"
 speaker_id = &"player"
-text_es = "Un cayo de hierro, redondo y sin una mata: una boya. Y la marejada creciendo. ¡Dale a la balsa, que falta un tirón!"
-text_en = "An iron cay, round, not a tree on it: a buoy. And the swell's building. Get to work on the raft, just one more stretch!"
+text_es = "Un cayo de hierro, redondo y sin una mata: una boya. Y la marejada creciendo. ¡Dale pa' la balsa, que falta un tirón!"
+text_en = "An iron cay, round, not a tree on it: a buoy. And the swell's building. Get to the raft, just one more stretch!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_final_sandbar_boya"]
@@ -71,16 +71,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_llegada_final_sandb
 script = ExtResource("3_dl")
 id = &"propia_llegada_final_sandbar_2"
 speaker_id = &"player"
-text_es = "Un banco de arena con fecha de vencimiento: la marea viene subiendo. Dale a la balsa, que lo próximo es Cayo Hueso."
-text_en = "A sandbar with an expiration date: the tide's coming up. Get to work on the raft, Key West is next."
+text_es = "Un banco de arena con fecha de vencimiento: la marea viene subiendo. Dale pa' la balsa, que lo próximo es Cayo Hueso."
+text_en = "A sandbar with an expiration date: the tide's coming up. Get to the raft, Key West is next."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_final_sandbar_3"]
 script = ExtResource("3_dl")
 id = &"propia_llegada_final_sandbar_3"
 speaker_id = &"player"
-text_es = "Qué playa más linda. Dura lo que la marea quiera, y ya 'tá subiendo. ¡Dale a la balsa, que Cayo Hueso 'tá ahí mismo!"
-text_en = "Lovely beach. It'll last till the tide says so, and the tide's rising. Get to work on the raft, Key West's right there!"
+text_es = "Qué playa más linda. Dura lo que la marea quiera, y ya 'tá subiendo. ¡Dale pa' la balsa, que Cayo Hueso 'tá ahí mismo!"
+text_en = "Lovely beach. It'll last till the tide says so, and the tide's rising. Get to the raft, Key West's right there!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_final_sandbar"]
@@ -432,7 +432,7 @@ script = ExtResource("3_dl")
 id = &"propia_norte_2_2"
 speaker_id = &"player"
 text_es = "El cielo se cerró sin avisar, igual que la pila en mi casa. Sin sol no se saca agua, y el mar sigue creciendo."
-text_en = "The sky shut without warning, like the tap at my place. No sun, no water from the still, and the sea keeps building."
+text_en = "The sky shut off without warning, like the tap at my place. No sun, no water from the still, and the sea keeps building."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_2_3"]
@@ -1167,9 +1167,30 @@ script = ExtResource("2_ds")
 state = &"cave_open"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_cave_open_2"), SubResource("Line_propia_cave_open_3")])
 
+[sub_resource type="Resource" id="Line_propia_norte_2_noche_2"]
+script = ExtResource("3_dl")
+id = &"propia_norte_2_noche_2"
+speaker_id = &"player"
+text_es = "Ni luna ni estrellas: el norte cogió hasta la azotea. Mañana el destilador no da na', y el mar crece."
+text_en = "No moon, no stars: the norte's taken over the roof too. The still won't give a drop tomorrow, and the sea's building."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_norte_2_noche_3"]
+script = ExtResource("3_dl")
+id = &"propia_norte_2_noche_3"
+speaker_id = &"player"
+text_es = "Las nubes se comieron la luna, y por la libre. Mañana no hay sol pa' sacar agua, y el mar, creciendo."
+text_en = "The clouds ate the moon, no ration book needed. No sun for the still tomorrow, and the sea keeps building."
+emotion = 5
+
+[sub_resource type="Resource" id="State_norte_2_noche"]
+script = ExtResource("2_ds")
+state = &"norte_2_noche"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_2_noche_2"), SubResource("Line_propia_norte_2_noche_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Lo que dice el jugador de otra manera"
 kind = 9
-states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping"), SubResource("State_cave_shut"), SubResource("State_cave_open")])
+states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping"), SubResource("State_cave_shut"), SubResource("State_cave_open"), SubResource("State_norte_2_noche")])
 id = &"voz_propia"

@@ -78,7 +78,10 @@ func test_a_press_while_the_prizes_come_shows_them_all_and_starts_nothing() -> v
 	screen.set_process(false)
 	watch_signals(screen)
 	now_s = 1.0
-	screen.step_prizes(1.0)
+	# 2026-12-23, change cada-cosa-a-su-hora: the first comes once the bells of the death have rung out.
+	for tenth: int in roundi(SummaryScreen.BELLS_S * 10.0) + 1:
+		if screen.prizes_shown() == 0:
+			screen.step_prizes(0.1)
 	assert_between(screen.prizes_shown(), 1, 3, "some are still to come")
 	get_viewport().push_input(_accept(true))
 	get_viewport().push_input(_accept(false))

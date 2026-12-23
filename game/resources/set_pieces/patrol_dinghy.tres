@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_piece")
 description_es = "La guardia desembarcó a registrar el cayo y dejó la chalupa sola en la orilla, con los remos puestos. Flota, se rema, y nadie la 'tá mirando."
-description_en = "The guard came ashore to search the cay and left their dinghy alone on the beach, oars and all. It floats, it rows, and nobody's watching it."
+description_en = "The guards came ashore to search the cay and left their dinghy alone on the beach, oars and all. It floats, it rows, and nobody's watching it."
 chain_families = Array[int]([0, 1, 2, 3, 4])
 min_island = 2
 chance = 0.5

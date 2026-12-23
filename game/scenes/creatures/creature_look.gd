@@ -20,6 +20,8 @@ signal splashed
 signal startled
 signal skidded
 signal submerged
+## It was killed, and what is left of it lies in its place (FallenLook). Whoever draws it in its stead stops.
+signal felled
 
 const WATERLINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
 const CUT_SHADER: Shader = preload("res://scenes/art/creature_cut.gdshader")
@@ -51,6 +53,8 @@ var _anim: CreatureAnim = CreatureAnim.new()
 var _art_tuning: ArtTuning = ArtTuning.standard()
 ## los-bichos-vivos: how it moves: where a client draws it, its pictures' pace, its beats and its flight.
 var motion: CreatureMotion = CreatureMotion.new()
+## del-agua-a-la-balsa: a hunter's turn, rush and bite at a swimmer.
+var swim: HunterSwim = HunterSwim.new()
 # Seconds since the last step while out of the picture (at once for the first).
 var _unseen_s: float = AWAY_S
 var _stepped: bool = false
@@ -75,6 +79,7 @@ func _ready() -> void:
 	# turns in their own _process, so a creature on that player's head is placed from where the
 	# player is drawn this frame, never one frame behind (creature-perch-ride D8).
 	process_priority = 1
+	swim.bit.connect(func(_at: Vector2) -> void: snapped.emit())
 
 
 func _process(delta: float) -> void:
@@ -114,10 +119,15 @@ func step(delta: float) -> void:
 	var rider := _rider(creature)
 	var facing: Vector2 = _rider_facing(rider, creature.facing) if rider != null else creature.facing
 	motion.read(creature, entry, state, rider != null, delta)
+	swim.step(creature, entry, state, self, motion.offset, delta)
+	motion.offset += swim.offset
 	_tell_moments()
-	if motion.heading != Vector2.ZERO:
+	if swim.heading != Vector2.ZERO:
+		facing = swim.heading
+	elif motion.heading != Vector2.ZERO:
 		facing = motion.heading
-	# On a head it stands still, however its rider moves.
+	# On a head it stands still, however its rider moves, and turns with them.
+	_anim.turns = rider == null
 	_anim.observe(Vector2.ZERO if rider != null else motion.walked, delta)
 	var key: StringName = motion.key_of(frames, entry, animation_key(creature, frames, state))
 	var animation: StringName = _anim.update(frames, entry, key, facing, delta)
@@ -133,6 +143,13 @@ func step(delta: float) -> void:
 	if started:
 		sprite.play(animation)
 	motion.show(sprite, entry, animation, delta, started)
+	facing = _anim.facing_drawn
+	if swim.bite >= 0 and frames.has_animation(FishSize.STRIKE):
+		facing = swim.heading
+		animation = FishSize.STRIKE
+		sprite.animation = animation
+		sprite.pause()
+		sprite.frame = mini(swim.bite, frames.get_frame_count(animation) - 1)
 	if absf(facing.x) > CreatureAnim.SIDEWAYS:
 		looks_left = facing.x < 0.0
 	elif not _turned:
@@ -194,10 +211,11 @@ func _place_on_head(rider: PlayerBody, frame_height: float) -> void:
 	var head := rider.get_node_or_null(^"BodyLook") as BodyLook
 	var head_y: float = head.head_y() if head != null else 0.0
 	sprite.position = Vector2(0.0, head_y - frame_height / 2.0 - PERCH_SORT_PX)
-	# la-balsa-se-mece: and up and down with the planks its rider stands on.
+	# la-balsa-se-mece, del-agua-a-la-balsa: and wherever its rider is drawn from its body: up and down with the
+	# planks, over the side, down in the water.
 	var look := rider.get_node_or_null(^"Look") as PlayerLook
 	if look != null:
-		sprite.position += look.ride_px + rider.drawn_off
+		sprite.position += look.position
 	shadow.visible = false
 	sprite.material = null
 

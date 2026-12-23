@@ -133,8 +133,8 @@ func test_the_maracas_card_says_how_a_song_comes_out() -> void:
 	assert_eq(_recipe(&"maracas").inputs.get(&"driftwood", 0), 1)
 	assert_false(item.description_es.contains("cada uno"), item.description_es)
 	assert_false(item.description_en.contains("each"), item.description_en)
-	for text: String in [item.description_es, item.description_en]:
-		assert_true(text.to_lower().contains("sabor"), text)
+	assert_string_contains(item.description_es, "con sabor te sale una canción")
+	assert_string_contains(item.description_en, "in the groove, and from there a whole song comes out")
 
 
 # --- repairs ------------------------------------------------------------------------------------

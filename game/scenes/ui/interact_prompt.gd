@@ -47,10 +47,20 @@ signal sign_pressed(sign_node: IslandSign)
 signal set_piece_pressed(site: SetPieceSite)
 ## dicho-a-tiempo: the local player tapped a thing whose work asks for the button held: the HUD says so.
 signal tapped_a_hold
+## la-pantalla-responde: a timed hold was seen through on this screen. For a sound.
+signal hold_finished
+## aqui-no: a press with nothing in reach to take it: the HUD says why the thing in hand is not set up here.
+signal pressed_on_nothing
 
+## la-otra-salida: the raft's sail, the crossing it is for and the weather that one needs.
+const SAIL_FITTING: StringName = &"raft_vela"
+const SAIL_ROUTE: StringName = &"tarp_sail"
+const BREEZE: StringName = &"brisa"
+## aqui-no: seconds a prompt has to be gone for a press to be about nothing it offered.
+const OFFER_GONE_S: float = 1.0
 const INTERACT_ACTION: StringName = &"interact"
 ## a-la-primera: the words of the raft's work point while the raft is whole.
-const RAFT_WHOLE_WORK: StringName = &"raft_work.whole"
+const RAFT_WHOLE_WORK: StringName = Raft.WHOLE_WORK
 const KEY_FORMAT: String = "[%s]"
 ## dicho-a-tiempo: a press on held work let go before this is a tap; a longer one knew what it did.
 const TAP_S: float = 0.5
@@ -157,6 +167,8 @@ var _knows_ringless: bool = false
 # many rings they have filled (a person to talk to looks like one press).
 var _tapped: Interactable = null
 var _tapped_ago_s: float = 0.0
+# aqui-no: the seconds since the prompt last offered something.
+var _offered_ago_s: float = 0.0
 # sin-apretar: seconds since the press locked its target, and whether the player has stood still since.
 var _pressed_s: float = 0.0
 var _stood: bool = false
@@ -168,6 +180,9 @@ var _facts: PackedStringArray = []
 var _seconds_px: float = 0.0
 var _mark_at: Vector2 = NO_MARK
 var _mark_s: float = 0.0
+# la-pantalla-responde: what the prompt is shown over, and how its drawing follows its place.
+var _shown_on: Node2D = null
+var _motion: PromptMotion = PromptMotion.new()
 
 @onready var panel: PanelContainer = $Panel
 @onready var ring: HudRing = $Ring
@@ -310,6 +325,18 @@ static func stage_price(site: BuildSite, player: PlayerBody, words: HudText, loc
 ## none when no boat would see it or the route is not seen at launch. It never refuses the launch.
 static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	return route_launch_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, player, run_session, words, locale)
+
+
+## la-otra-salida (ui-shell "The sail and the breeze"): with the sail fitted, on an island that has the crossing
+## under sail, whether the breeze that makes it shorter still is blowing. The sail pulls without it too.
+static func sail_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if raft == null or run_session == null or run_session.climate == null or not raft.fittings.has(SAIL_FITTING):
+		return shown
+	var routes := run_session.get_node_or_null(^"Routes") as IslandRoutes
+	if routes != null and routes.offers(SAIL_ROUTE):
+		shown.append(words.line(&"sail_breeze" if run_session.climate.weather_id == BREEZE else &"sail_calm", locale))
+	return shown
 
 
 ## la-caleta: the same warning for any `route` seen at launch, boarded where `player` stands: a carrier
@@ -661,6 +688,12 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	tick(delta)
+	_motion.follow(self, _shown_on, _hud_place(_shown_on))
+
+
+# Where `on` stands in the HUD now.
+func _hud_place(on: Node2D) -> Vector2:
+	return (to_hud.call(on.get_global_transform_with_canvas().origin) as Vector2).round() if is_instance_valid(on) else Vector2.ZERO
 
 
 ## Follows `player` from now on.
@@ -683,6 +716,7 @@ func tick(delta: float) -> void:
 	var let_go: bool = _was_held and not held
 	_was_held = held
 	_tapped_ago_s += delta
+	_offered_ago_s = 0.0 if visible else _offered_ago_s + delta
 	if fresh:
 		_held_s = 0.0
 	elif held:
@@ -714,6 +748,9 @@ func tick(delta: float) -> void:
 		target = _pick()
 	elif fresh:
 		_lock_pressed()
+		# What showed a moment ago is what the press was for: picked up by it, or a hutía that ran.
+		if target == null and _offered_ago_s >= OFFER_GONE_S:
+			pressed_on_nothing.emit()
 	elif not _press.keeps(body, LOCK_REACH_PX):
 		target = null
 	if target == null:
@@ -725,7 +762,9 @@ func tick(delta: float) -> void:
 			_hide()
 		return
 	if held:
-		_press.advance(delta)
+		if _press.advance(delta) and _press.duration_s > 0.0:
+			RingFinish.leave(ring)
+			hold_finished.emit()
 		_pressed_s += delta
 		body.hud_keeps_press = _goes_on()
 		body.hud_press_lasts = body.hud_keeps_press and not _press.running
@@ -761,6 +800,7 @@ func tick(delta: float) -> void:
 	if raft != null and target == raft.interactable:
 		_facts = raft_facts(raft, text, _locale())
 		shown.append_array(raft_lines(raft, text, _locale()))
+		shown.append_array(sail_lines(raft, session, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
 		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))
@@ -1092,6 +1132,7 @@ func _show(said: PackedStringArray) -> void:
 	_show_bar(shown.size() - 1)
 	_set_lines(shown, indents)
 	visible = true
+	_shown_on = target
 	_mark_s += get_physics_process_delta_time()
 	queue_redraw()
 
@@ -1116,6 +1157,7 @@ func _show_grip() -> void:
 	_show_bar(0)
 	_set_lines(shown, [0.0] as Array[float])
 	visible = true
+	_shown_on = body
 	queue_redraw()
 
 
@@ -1144,6 +1186,7 @@ func _show_waiting(point: Interactable) -> void:
 	bar.visible = false
 	_set_lines(shown, indents)
 	visible = true
+	_shown_on = point
 	queue_redraw()
 
 
@@ -1156,8 +1199,9 @@ func mark_position() -> Vector2:
 func _draw() -> void:
 	if _mark_at == NO_MARK:
 		return
-	# A down-pointing 5x3 chevron with a 1 px dark edge, its tip on the mark, bobbing 1 px.
-	var tip: Vector2 = _mark_at - position + Vector2(0.0, -1.0 if fmod(_mark_s, MARK_BOB_S * 2.0) < MARK_BOB_S else 0.0)
+	# A down-pointing 5x3 chevron with a 1 px dark edge, its tip on the mark, bobbing 1 px. It stays on
+	# its target while the prompt's drawing walks.
+	var tip: Vector2 = _mark_at - position - HudPop.offset_of(self) + Vector2(0.0, -1.0 if fmod(_mark_s, MARK_BOB_S * 2.0) < MARK_BOB_S else 0.0)
 	for row: int in 3:
 		var half: float = 2.0 - row
 		draw_rect(Rect2(tip + Vector2(-half - 1.0, row - 3.0), Vector2(half * 2.0 + 3.0, 2.0)), HudStyle.OUTLINE)
@@ -1263,6 +1307,7 @@ func _hide() -> void:
 	_bar_value = NO_BAR
 	ring.set_value(0.0)
 	visible = false
+	_shown_on = null
 
 
 func _locale() -> String:

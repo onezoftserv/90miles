@@ -520,22 +520,20 @@ func _deliver(find: HeavyLoad) -> void:
 
 
 ## The finds that would sail with `raft` now, the nearest first, up to the table's count. lo-pesao-no-estorba:
-## beside her is beside any part of her: she lies four tiles long, and who drags a drum from inland comes to
-## her far end first.
+## beside her is beside any part of her as she lies drawn (Raft.hull_distance): she is six tiles long and three
+## deep, and who drags a drum from inland comes to her far end first. Those aboard her go by her own cell.
 func cargo_for(raft: Raft) -> Array[HeavyLoad]:
 	var near: Array[HeavyLoad] = []
 	if raft == null or _session == null:
 		return near
 	var reach_px: float = table.cargo_reach_tiles * TILE
-	var length: Vector2 = Raft.length_from(_session.terrain, Vector2i((raft.position / TILE).floor()))
-	var gaps: Dictionary[HeavyLoad, float] = {}
+	var gaps: Dictionary[HeavyLoad, Vector2] = {}
 	for find: HeavyLoad in loads:
 		if find.consumed:
 			continue
-		var at: Vector2 = find.global_position
-		var gap: float = at.distance_to(Geometry2D.get_closest_point_to_segment(at, raft.global_position, raft.global_position + length))
+		var gap: float = Raft.hull_distance(raft, find.global_position)
 		if gap <= reach_px:
-			gaps[find] = gap
+			gaps[find] = Vector2(gap, find.global_position.distance_to(raft.global_position))
 			near.append(find)
 	near.sort_custom(func(a: HeavyLoad, b: HeavyLoad) -> bool: return gaps[a] < gaps[b] or (gaps[a] == gaps[b] and loads.find(a) < loads.find(b)))
 	return near.slice(0, table.raft_cargo)

@@ -77,6 +77,15 @@ enum Where {
 	GONE,
 }
 
+## te-sacude: how a companion on the island is: well enough; with nothing left to drink and its health going;
+## close to dying of thirst or hunger; dead. In the order they get worse.
+enum Trouble {
+	NONE,
+	DRY,
+	FADING,
+	LOST,
+}
+
 ## The run flags (npcs-dialogue "Ending flags"): set when it joins, and when it is lost.
 const ALIVE_FLAG: String = "companion_%s_alive"
 const LEFT_FLAG: String = "companion_%s_left_behind"
@@ -151,6 +160,7 @@ const MAX_RIDERS: int = 8
 ## which of its finds there), and how near the player it tosses it to must stand.
 const BRING_CLAIM: String = "trae_%s@%d.%d"
 const BRING_REACH_TILES: float = 4.0
+const BRING_BEFORE_PX: float = 12.0
 ## Every keeper joins it, so a companion body finds its own (CompanionBody.keeper).
 const GROUP: StringName = &"companion_keepers"
 
@@ -245,6 +255,21 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 		var at: int = members[id].riders.find(old_peer)
 		if at >= 0:
 			members[id].riders[at] = new_peer
+
+
+## te-sacude, host: how companion `id` is on this island. Close to dying is the badge's own line for "'Tá mal",
+## with an empty meter still taking from it; hunger alone takes so little that it counts only then.
+func trouble_of(id: StringName) -> Trouble:
+	var member: Member = members.get(id)
+	if member == null or member.state == null or member.where != Where.ISLAND or not member.state.has_meters:
+		return Trouble.NONE
+	var state: CompanionState = member.state
+	if not state.alive:
+		return Trouble.LOST
+	var hurt_at: float = _badge_tuning.health_need_at if _badge_tuning != null else 0.0
+	if (state.thirst <= 0.0 or state.hunger <= 0.0) and state.health_share() * 100.0 <= hurt_at:
+		return Trouble.FADING
+	return Trouble.DRY if state.thirst <= 0.0 else Trouble.NONE
 
 
 ## Whether NPC `id` has joined the party this run.
@@ -733,7 +758,11 @@ func _bring(member: Member, delta: float) -> void:
 		if not session().run_record.claim(BRING_CLAIM % [member.npc.id, index, turn], EffectData.Limit.ONCE_PER_RUN, 0):
 			continue
 		var find: StringName = block.brings[posmod(index - 1 + turn, block.brings.size())]
-		session().spawn_pickup(find, maxi(block.brings_count, 1), player.global_position, 0.0, member.body.global_position)
+		# la-gente-tambien: before their feet, not under them, where nobody saw it.
+		var at: Vector2 = player.global_position.move_toward(member.body.global_position, BRING_BEFORE_PX)
+		if built != null and TerrainQuery.is_water(built.terrain.terrain_at(CreatureNav.cell_of(at))):
+			at = player.global_position
+		session().spawn_pickup(find, maxi(block.brings_count, 1), at, 0.0, member.body.global_position)
 		return
 
 
@@ -1449,6 +1478,7 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 	var body := body_of(id)
 	if npc_talk == null or npc_talk.dialogue == null or body == null:
 		return
+	body.called.emit(StringName(state_name))
 	# nadie-empieza-de-cero: what is said over a head was said too, and Gritos keeps it.
 	var line := keeper.gritos.line(session(), npc_talk, StringName(state_name), index)
 	if line == null:

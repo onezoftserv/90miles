@@ -3,7 +3,7 @@ extends GutTest
 ## goes through the same request path as a client's), with a test clock.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
-const SHARK: int = 3
+const COME: int = 3
 
 var now_s: float = 0.0
 
@@ -28,36 +28,36 @@ func _bubble(session: CoopSession, peer_id: int) -> SpeechBubble:
 func test_picking_a_phrase_shows_a_bubble_over_the_speaker() -> void:
 	var session := _solo()
 	watch_signals(session)
-	session.say(SHARK)
+	session.say(COME)
 	var bubble := _bubble(session, 1)
 	assert_not_null(bubble)
 	if bubble == null:
 		return
-	assert_eq(bubble.label.text, "¡Tiburón!")
-	assert_signal_emitted_with_parameters(session, "quick_chat_shown", [1, SHARK])
+	assert_eq(bubble.label.text, "¡Ven pa'cá!")
+	assert_signal_emitted_with_parameters(session, "quick_chat_shown", [1, COME])
 
 
 func test_the_voice_clip_is_looked_up_by_line_id_and_none_exists_yet() -> void:
 	var session := _solo()
-	session.say(SHARK)
+	session.say(COME)
 	var bubble := _bubble(session, 1)
 	assert_not_null(bubble)
 	if bubble == null:
 		return
-	assert_eq(session.phrases.voice_path(SHARK), "res://assets/audio/voice/quick_chat_tiburon.ogg")
+	assert_eq(session.phrases.voice_path(COME), "res://assets/audio/voice/quick_chat_ven.ogg")
 	assert_null(bubble.voice, "no clip until Milestone G")
 
 
 func test_a_bubble_with_a_clip_plays_it() -> void:
 	var session := _solo()
 	var clip := AudioStreamWAV.new()
-	var bubble := session.show_bubble(session.body(1), "¡Tiburón!", clip)
+	var bubble := session.show_bubble(session.body(1), "¡Ven pa'cá!", clip)
 	assert_eq(bubble.voice_player.stream, clip)
 
 
 func test_a_bubble_lasts_2_5_s() -> void:
 	var session := _solo()
-	session.say(SHARK)
+	session.say(COME)
 	var bubble := _bubble(session, 1)
 	assert_eq(SpeechBubble.SHOW_S, 2.5)
 	bubble._process(2.4)
@@ -70,13 +70,13 @@ func test_a_new_phrase_replaces_the_old_bubble() -> void:
 	var session := _solo()
 	session.say(0)
 	now_s = 0.1
-	session.say(SHARK)
+	session.say(COME)
 	var bubbles: int = 0
 	for child: Node in session.body(1).get_children():
 		if child is SpeechBubble and not child.is_queued_for_deletion():
 			bubbles += 1
 	assert_eq(bubbles, 1)
-	assert_eq(_bubble(session, 1).label.text, "¡Tiburón!")
+	assert_eq(_bubble(session, 1).label.text, "¡Ven pa'cá!")
 
 
 func test_quick_chat_spam() -> void:
@@ -125,4 +125,4 @@ func test_rewording_a_phrase() -> void:
 func test_the_session_reads_the_phrase_file_by_default() -> void:
 	var session := _solo()
 	assert_eq(session.phrases.size(), QuickChatPhrases.SLOTS)
-	assert_eq(session.phrases.text(SHARK), "¡Tiburón!")
+	assert_eq(session.phrases.text(COME), "¡Ven pa'cá!")

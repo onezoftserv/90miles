@@ -204,6 +204,10 @@ func apply_phase(phase: DataEnums.DayPhase) -> void:
 	for creature: Creature in creatures():
 		if creature.data.despawn_phases.has(phase):
 			_remove(creature)
+	# los-cangrejos-hacen-cola: a kind that leaves now starts counting its pinches again the next time.
+	for id: StringName in world.thief_pinches.keys():
+		if _data(id).despawn_phases.has(phase):
+			world.thief_pinches.erase(id)
 	_fire_seen = not world.lit_fires().is_empty()
 	_spawn_rules(phase)
 	raid.on_phase(phase)

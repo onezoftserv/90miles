@@ -19,7 +19,7 @@ const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
 ## a-su-paso, in Comodidad.
 const BATTERY: String = "Gastar menos batería"
 ## la-zurda, beside it.
-const LEFT_HAND: String = "Para zurdos"
+const LEFT_HAND: String = "Modo zurdo"
 ## The marks of the map by name, beside it.
 const MAP_SIDE: float = 128.0
 ## From one word to the next beside the libreta's route: a fork's two and its stop's stand between two stops.
@@ -60,7 +60,7 @@ static var _theme: Theme = null
 
 ## Whether `node` is a window that is laid out for fingers.
 static func knows(node: Node) -> bool:
-	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen \
+	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen or node is TocTocScreen \
 			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen \
 			or node is SettingsScreen or node is SoundScreen or node is ComfortScreen or node is JoinScreen \
 			or node is CreditsScreen or node is HostLostScreen \
@@ -84,6 +84,8 @@ static func lay_out(screen: Node) -> void:
 		_pinta(screen as PintaScreen)
 	elif screen is InviteScreen:
 		_invite(screen as InviteScreen)
+	elif screen is TocTocScreen:
+		_toc_toc(screen as TocTocScreen)
 	elif screen is RecuerdosScreen:
 		_recuerdos(screen as RecuerdosScreen)
 	elif screen is SummaryScreen:
@@ -213,12 +215,32 @@ static func _pinta(screen: PintaScreen) -> void:
 
 static func _invite(screen: InviteScreen) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
-	screen.help.text = PhoneNet.HELP
-	screen.help.size_flags_vertical = Control.SIZE_EXPAND
+	_told([screen.router_line, screen.router_button, screen.windows_line, screen.windows_button, screen.steps, screen.field, screen.help])
 	screen.copy = PhoneNet.send
 	screen.copy_button.text = PhoneNet.SEND_TEXT
+	_move(screen.back_button, screen.copy_button.get_parent())
+	_foot(screen.back_button)
+
+
+static func _toc_toc(screen: TocTocScreen) -> void:
+	_page(screen.get_node(^"%Panel") as Control)
+	_told([screen.get_node(^"%Why") as Control, screen.steps, screen.router_line, screen.router_button, screen.field])
+	screen.copy = PhoneNet.send
+	screen.copy_button.text = TocTocScreen.SEND_TEXT
 	_foot(screen.copy_button)
 	_foot(screen.back_button)
+
+
+# What a window tells and asks for, scrolling, so what it answers and its buttons are always in sight.
+static func _told(parts: Array[Control]) -> void:
+	var rows := _rows()
+	rows.name = "Told"
+	var window: Node = parts[0].get_parent()
+	window.add_child(rows)
+	window.move_child(rows, parts[0].get_index())
+	for part: Control in parts:
+		_move(part, rows)
+	scrolled(rows)
 
 
 # The three columns of a computer become two: all there is to press at the left, scrolling, and what it is
@@ -251,7 +273,7 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	about.add_child(more)
 	for label: Label in [screen.level, screen.record, screen.log_label]:
 		_move(label, more)
-	# It scrolls there, so it tells every run it has.
+	# It scrolls there, so none of the last runs it tells (RecuerdosScreen.LOG_SHOWN) is left out for room.
 	screen.log_rows = 0
 	var box := scrolled(more)
 	# The endings' side has a picture there instead.
@@ -268,6 +290,8 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 # doors stand at its right, where the thumb is; the foot has the two that end it.
 static func _summary(screen: SummaryScreen) -> void:
 	_page(screen.panel)
+	# In large letters the longest notes are wider than the page.
+	screen.note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	screen.inset_cap_px = TALL
 	var list := screen.get_node(^"%Rows") as Control
 	var inset := _rows()
@@ -364,7 +388,7 @@ static func _own_box(screen: ComfortScreen, beside: CheckBox, called: StringName
 static func _join(screen: JoinScreen) -> void:
 	_middle(screen.get_node(^"Panel") as Control, 520.0)
 	screen.status.custom_minimum_size.x = 0.0
-	for button: Button in [screen.paste_button, screen.connect_button, screen.back_button]:
+	for button: Button in [screen.paste_button, screen.connect_button, screen.knock_button, screen.back_button]:
 		_foot(button)
 
 

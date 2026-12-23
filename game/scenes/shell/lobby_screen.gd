@@ -39,11 +39,12 @@ const KEPT_LINE: String = "Sigue el viaje: isla %d, día %d."
 ## sigue-no-empieza: its host's button, where a new run reads "Empezar viaje".
 const GO_ON: String = "Seguir el viaje"
 const MISSING_LINE: String = "Faltan: %s. Pueden entrar después."
+const MISSING_ONE: String = "Falta: %s. Puede entrar después."
 const NOBODY_ALIVE: String = "En este viaje te moriste: espera a que entre alguien vivo."
 const LEAVE_TEXT: String = "Salir"
 const CLOSE_TEXT: String = "Cerrar partida"
 const CLOSE_QUESTION: String = "¿Cerrar la partida?"
-const CLOSE_LINE: String = "Los demás vuelven al inicio."
+const CLOSE_LINE: String = "Quien esté a bordo vuelve al inicio."
 const CLOSE_ACTION: String = "Cerrar"
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
@@ -54,10 +55,6 @@ const INVITE_SCENE: PackedScene = preload("res://scenes/shell/invite_screen.tscn
 const COPY_TEXT: String = "Copiar invitación"
 const COPIED_TEXT: String = "Copiada"
 const MAX_OTHER_ADDRESSES: int = 2
-## quien-toca: who knocked and could not come in, for the host (show_turned_away()).
-const KNOCK_VERSION: String = "Alguien quiso entrar con la versión %s y la tuya es la %s. Quien tenga el número más bajo tiene que bajar el juego nuevo."
-const KNOCK_BUILD: String = "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
-const KNOCK_FULL: String = "%s quiso entrar, pero ya son cuatro."
 ## quien-toca: under the address once the host has been alone for ALONE_S: where the permission is that
 ## Windows asks for only once.
 const NOBODY_COMES: String = "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
@@ -186,13 +183,7 @@ func _process(delta: float) -> void:
 func show_turned_away(reason: NetFailure.Reason, who: String) -> void:
 	if not is_host:
 		return
-	match reason:
-		NetFailure.Reason.VERSION_DIFFERS:
-			knock.text = Habla.t(KNOCK_VERSION) % [who, NetVersion.version()]
-		NetFailure.Reason.FULL:
-			knock.text = Habla.t(KNOCK_FULL) % who
-		_:
-			knock.text = KNOCK_BUILD
+	knock.text = NetFailure.turned_away_line(reason, who)
 	knock.visible = true
 
 
@@ -300,7 +291,7 @@ func set_addresses(list: PackedStringArray, port: int = NetPeers.DEFAULT_PORT) -
 	else:
 		# A backend with no port is joined by invite: it has no address to miss.
 		addresses.text = (PhoneNet.NO_WIFI if TouchNames.on else NO_NETWORK) if port > 0 else ""
-	copy_button.text = PhoneNet.SEND_TEXT if TouchNames.on else COPY_TEXT
+	_offer_copy()
 	copy_button.visible = not _spoken.is_empty()
 	var rest: PackedStringArray = []
 	for address: String in list.slice(1, 1 + MAX_OTHER_ADDRESSES):
@@ -308,6 +299,10 @@ func set_addresses(list: PackedStringArray, port: int = NetPeers.DEFAULT_PORT) -
 	other_addresses.text = Habla.t(OTHER_ADDRESSES_TEXT) % ", ".join(rest)
 	_has_others = not rest.is_empty()
 	_refresh_role()
+
+
+func _offer_copy() -> void:
+	copy_button.text = PhoneNet.SEND_TEXT if TouchNames.on else COPY_TEXT
 
 
 func _on_copy() -> void:
@@ -333,12 +328,19 @@ func _on_invite_closed() -> void:
 	if invite_screen != null:
 		invite_screen.queue_free()
 		invite_screen = null
+	# lo-que-quedaba-suelto: the one copied last may be the other house's by now.
+	_offer_copy()
 	invite_button.grab_focus()
 
 
 ## los-menus-contestan: this peer's own seat, or -1 while it has none.
 func own_seat() -> int:
 	return _seated.find(multiplayer.get_unique_id())
+
+
+## cada-cosa-a-su-hora: who sits in each filled seat, by peer id, left to right.
+func seated() -> Array[int]:
+	return _seated
 
 
 ## The filled seats' names, top to bottom.

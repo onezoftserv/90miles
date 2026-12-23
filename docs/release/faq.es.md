@@ -19,20 +19,20 @@ Si lo que te sale es «Control inteligente de aplicaciones», ahí no hay botón
 Caben tres además de ti, cuatro en total. Cada uno en su computadora y con su copia. El juego cuesta lo que tú quieras, así que las de ellos pueden salir gratis.
 
 - **En la misma casa:** uno le da a «Hospedar partida» y a «Copiar invitación», y la manda. Los demás copian el mensaje entero, entran en «Unirse» y le dan a «Pegar» y a «Conectar».
-- **En casas distintas:** quien hospeda entra además en «Desde otra casa», le da a «Abrir por internet». Espera a que la ventana diga que está abierto, dale ahí mismo a «Copiar invitación» y manda esa, no la otra. Si el router no quiere, GUIA.txt dice cómo se hace a mano. Solo a tus socios, nunca en un comentario: lleva la dirección de internet de tu casa.
+- **En casas distintas:** quien hospeda entra además en «Desde otra casa», le da a «Abrir por internet». Espera a que la ventana diga que está abierto, dale ahí mismo a «Copiar invitación» y manda esa, no la otra. Si el router no quiere, no importa: manda la invitación igual. A quien no entre, su juego le ofrece «Toc, toc», un mensaje que te manda y que pegas en esa misma ventana. Los pasos están en GUIA.txt. Solo a tus socios, nunca en un comentario: lleva la dirección de internet de tu casa.
 - **Todos con la misma versión.** El número está en la esquina de la primera pantalla. Si no coinciden, el juego dice quién está atrasado.
 
 ¿No entra nadie? Mira la computadora de quien hospeda, estén en la misma casa o no: cuando Windows pregunta por la red, la respuesta es «Permitir», y si ya le dijo «Cancelar», LEAME.txt, al lado del juego, explica cómo se arregla. Si no era eso, GUIA.txt, en la misma carpeta, trae la lista de sospechosos en orden. El primero es la dirección, que cambia sin avisar.
 
 ## 4. No sé qué hacer. ¿Estoy trabao?
 
-Estás igual que todos el primer día. Debajo de la raya de arriba dice lo que te toca, y la flecha amarilla señala dónde se arma la balsa. Con Esc y «Libreta» ves lo que te falta y las otras maneras de irte que ya encontraste. Y habla con la gente, con la E apretada: aquí el que grita, algo tiene que decir.
+Estás igual que todos el primer día. Debajo de la raya de arriba dice lo que te toca, y la flecha amarilla señala dónde se arma la balsa. Con Esc y «Libreta» ves lo que te falta y las otras maneras de irte que ya encontraste. Y habla con la gente, con la E apretada. Menos con la guardia, que viene en lancha y grita «¡Alto!»: ahí no hay conversación.
 
 ¿Te mueres siempre en el primer cayo? Toma agua antes de tener sed, pasa el mediodía bajo techo y sal de noche. Cada vez que te hundes, el viaje siguiente se te pone un poquito más fácil. Y si de verdad no te puedes mover: Esc, «Guardar y salir», y después «Seguir el viaje». Apareces otra vez en la orilla, aunque lo que hiciste en ese cayo no cuenta.
 
 ## 5. ¿Se juega con mando?
 
-Enterito, desde la primera pantalla, hasta pa' escribir tu nombre. En la pantalla salen los botones del tuyo, sea de Xbox, de PlayStation o de Nintendo, y casi todos se cambian en «Controles», «Cambiar teclas». Si el tuyo no responde, dinos cuál es. Dos en la misma computadora, no: la balsa se comparte, la pantalla no.
+Enterito, desde la primera pantalla, hasta pa' escribir tu nombre. En la pantalla salen los botones del tuyo, sea de Xbox, de PlayStation o de Nintendo, y la mayoría se cambia en «Controles», «Cambiar teclas». Si el tuyo no responde, dinos cuál es. Dos en la misma computadora, no: la balsa se comparte, la pantalla no.
 
 ## 6. ¿Dónde se guarda? ¿Me lo puedo llevar pa' otra computadora?
 
@@ -48,7 +48,7 @@ Una versión nueva encuentra lo tuyo sola: puedes borrar la carpeta vieja del ju
 
 ## 7. Se cerró solo, o ni abre. ¿Dónde me quejo?
 
-En los comentarios de la página del juego, y te damos las gracias. Ábrelo otra vez: tu viaje sigue, desde la orilla de ese cayo. Entra en «Ajustes», «Contar un fallo», «Copiar», y pégalo allí con lo que estabas haciendo. Va lo que hace falta, y tu nombre no.
+En los comentarios de la página del juego, y te damos las gracias. Ábrelo otra vez: tu viaje sigue, desde la orilla de ese cayo. Si ibas en la partida de un socio, vuelve por «Unirse». Entra en «Ajustes», «Contar un fallo», «Copiar», y pégalo allí con lo que estabas haciendo. Va lo que hace falta, y tu nombre no.
 
 ¿Ni siquiera abre? Pega esta línea en la barra de direcciones del Explorador de archivos:
 

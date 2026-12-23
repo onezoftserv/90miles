@@ -4,6 +4,7 @@ extends Node
 ## sound as they walked. Each frame it reads where everybody else is and plays:
 ## - A step for each stride of the nearest few who walk near this peer's player: a soldier's boots, a teammate's and a
 ##   companion's own feet on the ground under them, and the small feet of a dead friend who came back as a crab.
+##   con-el-oido-puesto: and a stroke for each few tiles a teammate swims.
 ## - A snore now and then for each player asleep, this one's own as well.
 ## - What friends do together (entre-socios), as every peer is told of it: a throw, and the catch or the bonk where it
 ##   lands; the hand game's dare, count, hands and end; and somebody new, hidden aboard or at the door.
@@ -153,6 +154,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	if not session.item_tossed.is_connected(_on_tossed):
 		session.item_tossed.connect(_on_tossed)
 		session.item_handed.connect(_on_handed)
+		session.item_sipped.connect(_on_handed)
 		Suertes.of(session).told.connect(_on_told)
 		Llegadas.of(session).arrived.connect(_on_arrived)
 		AlBate.of(session).pitched.connect(_on_pitched)
@@ -204,7 +206,7 @@ func _step_walkers(own: PlayerBody) -> void:
 	_last_at = seen
 
 
-# Everybody but this peer's own player who is on their feet ashore.
+# Everybody but this peer's own player who is on their feet ashore, and the teammates who swim.
 func _walkers(own: PlayerBody) -> Array[Walker]:
 	var found: Array[Walker] = []
 	var ride: Crossing = Crossing.ridden_by(session, EarSpot.peer(session, local_peer))
@@ -215,6 +217,11 @@ func _walkers(own: PlayerBody) -> Array[Walker]:
 			# camina-parejo: they are heard to walk as they are seen to, evenly.
 			friend.at += body.drawn_off
 			found.append(friend)
+		elif peer != local_peer and is_instance_valid(body) and _swims(body):
+			var swimmer: Walker = _walker(body, ground.water_cue_id, tuning.friend_db + tuning.swim_db, tuning.friend_tiles)
+			swimmer.stride = tuning.swim_stride_tiles
+			swimmer.at += body.drawn_off
+			found.append(swimmer)
 	for node: Node in session.entities.get_children():
 		if node.is_queued_for_deletion():
 			continue
@@ -249,9 +256,16 @@ func _walker(node: Node2D, id: StringName, db: float, reach: float) -> Walker:
 
 
 static func _on_foot(body: PlayerBody) -> bool:
-	if body.left_island or body.downed or body.captive or body.taken or (body.meters != null and body.meters.dead):
-		return false
-	return not StepNoise.in_water(body.movement_state) and body.movement_state != MovementStep.Move.DRAGGED
+	return _moves_alone(body) and not StepNoise.in_water(body.movement_state) and body.movement_state != MovementStep.Move.DRAGGED
+
+
+# con-el-oido-puesto: not whoever only floats, whom the current carries, nor whoever is under the water.
+static func _swims(body: PlayerBody) -> bool:
+	return _moves_alone(body) and body.movement_state == MovementStep.Move.SWIM
+
+
+static func _moves_alone(body: PlayerBody) -> bool:
+	return not (body.left_island or body.downed or body.captive or body.taken or (body.meters != null and body.meters.dead))
 
 
 # What a step of `node`'s sounds like: the deck's aboard `ride`, as this peer's own (PatrolCues), else the ground's.

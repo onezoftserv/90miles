@@ -15,7 +15,7 @@ Painter: `python3 -I docs/v2/art/painters/caimos_piscina.py` (with `caimos.py`, 
 
 ## The drawings
 
-One sheet, `sheets/landfall_piscina.png` (320×219), which becomes `game/assets/art/endings/landfall_piscina.png`. The data, `data/landfall_piscina.tres`, goes beside it as it is. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
+One sheet, `sheets/landfall_piscina.png` (320×219), which becomes `game/assets/art/endings/landfall_piscina.png`. The data, `data/landfall_piscina.tres`, goes beside it as it is, and names it. Its credit goes in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/endings/`: our own work but for the teacher's head, painted over the game's `body_woman`, MetroCity (JIK-A-4, CC0). So `art/endings/landfall_piscina.png` also goes in the row "Player character parts" of `game/assets/CREDITS.md`. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
 
 | What | Cell (x, y, w, h) | Stands on | Over and under | Faces, flip |
 | --- | --- | --- | --- | --- |
@@ -37,7 +37,7 @@ One sheet, `sheets/landfall_piscina.png` (320×219), which becomes `game/assets/
 
 **Who they are:** the props carry `host`: `&"clase_atras"`, `&"clase_alante"`, `&"profe"` (the field `EndingPropData.host` of `donde-caimos` 4.1). They have no look files and the game gets no parts of them: only their stills are used.
 
-**His look** is `data/el_de_las_toallas.tres`, for `game/scenes/npc/looks/`. His parts are `hair_toallero` (a flat top as square as his towers, and his eyes on his pad), `outfit_toallero` (white polo and white shorts with a turquoise edge) and `item_libretica` (the pad and its pencil), in `sheets/people/`, each with its `.tres`, for `game/assets/art/characters/parts/`. The recipe's entries go into `tools/art/companions.json` ("parts" and "clothes"), and the new ids into the list of `game/tests/unit/test_look_parts.gd`. His nearest neighbour is Ramón, 167 px different in the closest of the three views (the rule asks 60).
+**His look** is `data/el_de_las_toallas.tres`, for `game/scenes/npc/looks/`. His parts are `hair_toallero` (a flat top as square as his towers, and his eyes on his pad), `outfit_toallero` (white polo and white shorts with a turquoise edge) and `item_libretica` (the pad and its pencil), in `sheets/people/`, each with its `.tres`, for `game/assets/art/characters/parts/`. The recipe's entries go into `tools/art/companions.json` ("parts" and "clothes"), and the new ids into the [closed lists](README.md): `hair_toallero`, `item_libretica` (`COMPANION_PARTS`), `outfit_toallero` (`CLOTHES`), and all three in `SHIPPED`. In the `License.txt` there the head and the pad are our own work, and `outfit_toallero`, cut from the game's `outfit_tee_shorts`, goes in MetroCity's block. His nearest neighbour is Ramón, 167 px different in the closest of the three views (the rule asks 60).
 
 **The row that copies the sheet**, for `tools/art/structure_sheets.json`, with the sheet as `tools/art/fixes/structures/estampa_landfall_piscina.png`. Tried: it gives back the same bytes.
 
@@ -66,7 +66,7 @@ The loose colours are the edges with no dark line on purpose: the terrace runs o
 | What stands there | The terrace's wall with its pillars, the only white thing on the coast, and a thread of the pool's turquoise under it |
 | `coast_pools` in `landfall_piscina.tres` (column, radius), when `tres-luces` has made the field | (10, 26), (24, 26), (38, 26) |
 
-**How the rows of the four new places go in:** `sheets/costa_luces_ocho.png` (240×192) has them all already, in the order of `Landfall.IDS`: the first four, these two, the movie and the birthday. Copy it to `tools/art/fixes/mood/costa_luces.png`, over the one that is there. The row of `tools/art/mood_fx.json` becomes this one. Tried: it takes the sheet, and the pixels stay the same.
+**How the rows of the four new places go in:** `sheets/costa_luces_ocho.png` (240×192) has them all already, in the order of `Landfall.IDS`: the first four, these two, the movie and the birthday. Copy it to `tools/art/fixes/mood/costa_luces.png`, over the one that is there. The row of `tools/art/mood_fx.json` becomes this one. Tried: it takes the sheet, and the pixels stay the same. `tres-luces` has named the file in `crossing.tscn` and credited it in the `License.txt` of `tools/art/fixes/mood/` and of `game/assets/art/sea/`: change its line there from four places to eight.
 
 ```json
 {"source": "costa_luces.png", "to": "sea/costa_luces.png", "frame": [240, 192], "frames": 1, "colours": ["#000000", "#222034", "#37946e", "#3f3f74", "#4b692f", "#62d5d8", "#663931", "#6abe30", "#76428a", "#847e87", "#8a6f30", "#9badb7", "#ac3232", "#c08a5a", "#cbdbfc", "#d77bba", "#d9a066", "#df7126", "#e4b488", "#f6dcb4", "#ffedde", "#ffffff"]}
@@ -83,7 +83,7 @@ The loose colours are the edges with no dark line on purpose: the terrace runs o
 - **The sea and the pool both show, and the pool is the turquoise one.** The sea behind is two tones darker. The pool's water is `#62d5d8` with slow threads of `#8be8e0`; with the sea's own tones there is no joke.
 - **The pool has no inner wall and three places where it runs over**, each with its puddle on the tiles. That is "full to the brim". The two bright threads in each say that it falls: without them it is a gap in the edge.
 - **All the class reaches to our left and one does not**: the fifth of the front row. One is a joke; two are a class that does not know its steps.
-- **They are strong and in better shape than anybody who arrives.** Thick arms, straight backs, laughing with their eyes shut. No wrinkle, no belly, nobody out of breath: nobody laughs at them.
+- **They are strong and in better shape than anybody who arrives.** Thick arms, straight backs, laughing with their eyes shut, two teeth each or a line in a darker tone of their skin. The shade along the jaw of the two darkest is brown and not near black: there it is a beard. No wrinkle, no belly, nobody out of breath: nobody laughs at them.
 - **The caps have flowers, and no two neighbours the same cap, skin and face.** The flowers are petals round a yellow middle that break the cap's outline; dots inside it are a pill.
 - **The teacher turns her back on whoever arrives.** «La profe ni se vira». Knee up, arm over as theirs, and wool on her ankles.
 - **The towels on the sunbeds are tight round rolls, always in the same place.** The canvas is green: in red, with the white and the turquoise, it is a flag.

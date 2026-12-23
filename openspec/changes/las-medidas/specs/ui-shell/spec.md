@@ -29,11 +29,11 @@ There SHALL be one window, headed «Las medidas» / "The measures", with a list 
 - **THEN** each says its words as the focus reaches it, and the trip will have the one they ticked
 
 ### Requirement: Medidas before setting out
-The window that "Jugar solo" opens to pick an oficio SHALL have, once the medidas are open for that player, a button «Las medidas» beside the others at its foot. Whenever the trip has any, ticked or brought by a friend's message, and whether or not the list is open, it SHALL have above the oficios one line with their names («Medidas: Operativo nacional y El encargo»); picking an oficio then starts the trip with them. The host's lobby SHALL have the same button, but not a lobby that waits to go on with a kept trip or that holds the day's trip, nor a guest's. The windows of oficios opened from Ajustes, a lobby or a summary SHALL not have it. A daily's own page SHALL not have it either, and a trip of the day, counted or repeated, SHALL have none of what was ticked, whichever way it is started: choosing it in a lobby drops the ticks, and a lobby that goes back to a normal trip has none. What is ticked SHALL last until the trip starts or the player goes back to the title, and SHALL not be kept in the settings: a trip from the title starts with none. "Otra vez", alone or with a party, SHALL start with the medidas of the run that ended, still to be unticked by the host in the lobby; it is the exception to "A fresh run starts clean". What the summary says the next run sets out with ("What the next run sets out with" of `endings-progression`) SHALL say it after the oficio and the bag, with how to be rid of them. A trip left for later SHALL say on the title which it has («Con Operativo nacional.»), and so SHALL its lobby.
+The window that "Jugar a solas" opens to pick an oficio SHALL have, once the medidas are open for that player, a button «Las medidas» beside the others at its foot. Whenever the trip has any, ticked or brought by a friend's message, and whether or not the list is open, it SHALL have above the oficios one line with their names («Medidas: Operativo nacional y El encargo»); picking an oficio then starts the trip with them. The host's lobby SHALL have the same button, but not a lobby that waits to go on with a kept trip or that holds the day's trip, nor a guest's. The windows of oficios opened from Ajustes, a lobby or a summary SHALL not have it. A daily's own page SHALL not have it either, and a trip of the day, counted or repeated, SHALL have none of what was ticked, whichever way it is started: choosing it in a lobby drops the ticks, and a lobby that goes back to a normal trip has none. What is ticked SHALL last until the trip starts or the player goes back to the title, and SHALL not be kept in the settings: a trip from the title starts with none. "Otra vez", alone or with a party, SHALL start with the medidas of the run that ended, still to be unticked by the host in the lobby; it is the exception to "A fresh run starts clean". What the summary says the next run sets out with ("What the next run sets out with" of `endings-progression`) SHALL say it after the oficio and the bag, with how to be rid of them. A trip left for later SHALL say on the title which it has («Con Operativo nacional.»), and so SHALL its lobby.
 
 #### Scenario: Solo, all the way
 - **GIVEN** one offline player with the medidas open
-- **WHEN** they press "Jugar solo", "Las medidas", tick one, go back and pick Músico
+- **WHEN** they press "Jugar a solas", "Las medidas", tick one, go back and pick Músico
 - **THEN** the trip starts as a Músico with that medida
 
 #### Scenario: Solo, once more
@@ -48,7 +48,7 @@ The window that "Jugar solo" opens to pick an oficio SHALL have, once the medida
 
 #### Scenario: Solo, from the title
 - **GIVEN** the same player, back on the title
-- **WHEN** they press "Jugar solo" and pick an oficio
+- **WHEN** they press "Jugar a solas" and pick an oficio
 - **THEN** the trip has none
 
 ### Requirement: Medidas at the end

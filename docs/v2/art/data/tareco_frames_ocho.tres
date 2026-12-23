@@ -1,0 +1,531 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/tareco.png" id="tareco"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/tareco_soga.png" id="tareco_soga"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/tareco_flota.png" id="tareco_flota"]
+
+[sub_resource type="AtlasTexture" id="sillon_0"]
+atlas = ExtResource("tareco")
+region = Rect2(0, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="bicicleta_0"]
+atlas = ExtResource("tareco")
+region = Rect2(40, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="colchon_0"]
+atlas = ExtResource("tareco")
+region = Rect2(80, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="taza_0"]
+atlas = ExtResource("tareco")
+region = Rect2(120, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="telon_0"]
+atlas = ExtResource("tareco")
+region = Rect2(160, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="busto_0"]
+atlas = ExtResource("tareco")
+region = Rect2(200, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="telon_enrollado_0"]
+atlas = ExtResource("tareco")
+region = Rect2(240, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="sillon_delante_0"]
+atlas = ExtResource("tareco")
+region = Rect2(280, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="bicicleta_delante_0"]
+atlas = ExtResource("tareco")
+region = Rect2(320, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="bicicleta_delante_1"]
+atlas = ExtResource("tareco")
+region = Rect2(360, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="colchon_manta_0"]
+atlas = ExtResource("tareco")
+region = Rect2(400, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="colchon_manta_1"]
+atlas = ExtResource("tareco")
+region = Rect2(440, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="colchon_mojado_0"]
+atlas = ExtResource("tareco")
+region = Rect2(480, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="refrigerador_0"]
+atlas = ExtResource("tareco")
+region = Rect2(520, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_0"]
+atlas = ExtResource("tareco")
+region = Rect2(560, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_dos_0"]
+atlas = ExtResource("tareco")
+region = Rect2(600, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_uno_0"]
+atlas = ExtResource("tareco")
+region = Rect2(640, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_nada_0"]
+atlas = ExtResource("tareco")
+region = Rect2(680, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="refrigerador_lleno_0"]
+atlas = ExtResource("tareco")
+region = Rect2(720, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="sillon_soga_0"]
+atlas = ExtResource("tareco_soga")
+region = Rect2(0, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="bicicleta_soga_0"]
+atlas = ExtResource("tareco_soga")
+region = Rect2(40, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="colchon_soga_0"]
+atlas = ExtResource("tareco_soga")
+region = Rect2(80, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="taza_soga_0"]
+atlas = ExtResource("tareco_soga")
+region = Rect2(120, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="telon_soga_0"]
+atlas = ExtResource("tareco_soga")
+region = Rect2(160, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="busto_soga_0"]
+atlas = ExtResource("tareco_soga")
+region = Rect2(200, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="refrigerador_soga_0"]
+atlas = ExtResource("tareco_soga")
+region = Rect2(240, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_soga_0"]
+atlas = ExtResource("tareco_soga")
+region = Rect2(280, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="sillon_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(0, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="sillon_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(40, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="bicicleta_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(80, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="bicicleta_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(120, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="colchon_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(160, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="colchon_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(200, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="taza_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(240, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="taza_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(280, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="telon_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(320, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="telon_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(360, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="busto_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(400, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="busto_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(440, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="refrigerador_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(480, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="refrigerador_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(520, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(560, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(600, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_dos_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(640, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_dos_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(680, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_uno_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(720, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_uno_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(760, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_nada_mar_0"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(800, 0, 40, 40)
+
+[sub_resource type="AtlasTexture" id="cake_nada_mar_1"]
+atlas = ExtResource("tareco_flota")
+region = Rect2(840, 0, 40, 40)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("sillon_0")
+}],
+"loop": false,
+"name": &"sillon",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("bicicleta_0")
+}],
+"loop": false,
+"name": &"bicicleta",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("colchon_0")
+}],
+"loop": false,
+"name": &"colchon",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("taza_0")
+}],
+"loop": false,
+"name": &"taza",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("telon_0")
+}],
+"loop": false,
+"name": &"telon",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("busto_0")
+}],
+"loop": false,
+"name": &"busto",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("telon_enrollado_0")
+}],
+"loop": false,
+"name": &"telon_enrollado",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("sillon_delante_0")
+}],
+"loop": false,
+"name": &"sillon_delante",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("bicicleta_delante_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("bicicleta_delante_1")
+}],
+"loop": true,
+"name": &"bicicleta_delante",
+"speed": 3.3333333
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("colchon_manta_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("colchon_manta_1")
+}],
+"loop": true,
+"name": &"colchon_manta",
+"speed": 0.7
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("colchon_mojado_0")
+}],
+"loop": false,
+"name": &"colchon_mojado",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("refrigerador_0")
+}],
+"loop": false,
+"name": &"refrigerador",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cake_0")
+}],
+"loop": false,
+"name": &"cake",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cake_dos_0")
+}],
+"loop": false,
+"name": &"cake_dos",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cake_uno_0")
+}],
+"loop": false,
+"name": &"cake_uno",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cake_nada_0")
+}],
+"loop": false,
+"name": &"cake_nada",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("refrigerador_lleno_0")
+}],
+"loop": false,
+"name": &"refrigerador_lleno",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("sillon_soga_0")
+}],
+"loop": false,
+"name": &"sillon_soga",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("bicicleta_soga_0")
+}],
+"loop": false,
+"name": &"bicicleta_soga",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("colchon_soga_0")
+}],
+"loop": false,
+"name": &"colchon_soga",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("taza_soga_0")
+}],
+"loop": false,
+"name": &"taza_soga",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("telon_soga_0")
+}],
+"loop": false,
+"name": &"telon_soga",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("busto_soga_0")
+}],
+"loop": false,
+"name": &"busto_soga",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("refrigerador_soga_0")
+}],
+"loop": false,
+"name": &"refrigerador_soga",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cake_soga_0")
+}],
+"loop": false,
+"name": &"cake_soga",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("sillon_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("sillon_mar_1")
+}],
+"loop": true,
+"name": &"sillon_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("bicicleta_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("bicicleta_mar_1")
+}],
+"loop": true,
+"name": &"bicicleta_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("colchon_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("colchon_mar_1")
+}],
+"loop": true,
+"name": &"colchon_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("taza_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("taza_mar_1")
+}],
+"loop": true,
+"name": &"taza_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("telon_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("telon_mar_1")
+}],
+"loop": true,
+"name": &"telon_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("busto_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("busto_mar_1")
+}],
+"loop": true,
+"name": &"busto_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("refrigerador_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("refrigerador_mar_1")
+}],
+"loop": true,
+"name": &"refrigerador_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cake_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("cake_mar_1")
+}],
+"loop": true,
+"name": &"cake_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cake_dos_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("cake_dos_mar_1")
+}],
+"loop": true,
+"name": &"cake_dos_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cake_uno_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("cake_uno_mar_1")
+}],
+"loop": true,
+"name": &"cake_uno_mar",
+"speed": 1.6666667
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("cake_nada_mar_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("cake_nada_mar_1")
+}],
+"loop": true,
+"name": &"cake_nada_mar",
+"speed": 1.6666667
+}]

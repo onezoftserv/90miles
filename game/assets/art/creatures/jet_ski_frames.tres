@@ -1,6 +1,7 @@
 [gd_resource type="SpriteFrames" format=3]
 
 [ext_resource type="Texture2D" path="res://assets/art/creatures/jet_ski.png" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://assets/art/creatures/jet_ski_ends.png" id="2_ends"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0"]
 atlas = ExtResource("1_sheet")
@@ -17,6 +18,38 @@ region = Rect2(128, 0, 64, 48)
 [sub_resource type="AtlasTexture" id="AtlasTexture_3"]
 atlas = ExtResource("1_sheet")
 region = Rect2(192, 0, 64, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_end_0"]
+atlas = ExtResource("2_ends")
+region = Rect2(0, 0, 36, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_end_1"]
+atlas = ExtResource("2_ends")
+region = Rect2(36, 0, 36, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_end_2"]
+atlas = ExtResource("2_ends")
+region = Rect2(72, 0, 36, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_end_3"]
+atlas = ExtResource("2_ends")
+region = Rect2(108, 0, 36, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_end_4"]
+atlas = ExtResource("2_ends")
+region = Rect2(144, 0, 36, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_end_5"]
+atlas = ExtResource("2_ends")
+region = Rect2(180, 0, 36, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_end_6"]
+atlas = ExtResource("2_ends")
+region = Rect2(216, 0, 36, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_end_7"]
+atlas = ExtResource("2_ends")
+region = Rect2(252, 0, 36, 64)
 
 [resource]
 animations = [{
@@ -40,5 +73,49 @@ animations = [{
 }],
 "loop": true,
 "name": &"move",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_end_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_end_7")
+}],
+"loop": true,
+"name": &"idle_down",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_end_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_end_3")
+}],
+"loop": true,
+"name": &"idle_up",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_end_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_end_5")
+}],
+"loop": true,
+"name": &"move_down",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_end_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_end_1")
+}],
+"loop": true,
+"name": &"move_up",
 "speed": 8.0
 }]

@@ -27,7 +27,9 @@ PARA JUGAR JUNTOS
 - Si Windows pregunta por la red, dale a "Permitir", estén en la misma casa o no.
 - Con eso basta en la misma casa. Desde casas distintas, quien hospeda entra además en
   "Desde otra casa", le da a "Abrir por internet" y copia ahí la invitación, que es solo para
-  los socios: lleva la dirección de internet de su casa. Si el router no quiere, mira GUIA.txt.
+  los socios: lleva la dirección de internet de su casa. Si el router no quiere, no importa: a
+  quien no entre, su juego le ofrece "Toc, toc", un mensaje que quien hospeda pega en esa
+  misma ventana. Los pasos están en GUIA.txt.
 
 Si a Windows le dijiste "Cancelar", abre el menú Inicio, escribe "firewall" y entra donde dice
 "Permitir una aplicación" (el nombre completo cambia un poco de un Windows a otro). Dale a
@@ -79,7 +81,9 @@ TO PLAY TOGETHER
 - If Windows asks about the network, press "Allow," in the same house or not.
 - In the same house, that is all. From different houses, the host also opens "From another house,"
   presses "Open to the internet" and copies the invitation there. It is only for friends: it
-  has the host's internet address in it. If the router won't have it, see GUIDE.txt.
+  has the host's internet address in it. If the router won't have it, never mind: a friend who
+  can't get in is offered "Knock, knock" by their own game, a message the host pastes in that
+  same window. The steps are in GUIDE.txt.
 
 If you pressed "Cancel" when Windows asked, open the Start menu, type "firewall" and open "Allow
 an app through Windows Firewall." Press "Change settings" and check 90 Millas under "Private"

@@ -154,6 +154,9 @@ var _session: CoopSession = null
 var _built: IslandLayout = null
 var _seed: int = 0
 var _read: bool = false
+## la-tierra-viva: when the tide went out on this peer, and whether the band lies bare (drawing only).
+var _low_at_s: float = 0.0
+var _bare: bool = false
 var _warn: int = 0
 var _was_king: bool = false
 var _nav: CreatureNav = null
@@ -317,6 +320,8 @@ func step() -> void:
 		var came_in: bool = now_king and not king
 		var turned_now: bool = first or now_low != low
 		_read = true
+		if now_low and turned_now:
+			_low_at_s = now - (TideCreep.TURN_S if first else 0.0)
 		king = now_king
 		_apply(now_low, first, turned_now)
 		if came_in or (first and now_king):
@@ -332,6 +337,12 @@ func step() -> void:
 			_surge_to(level)
 	if is_host():
 		_bind_nav()
+	# la-tierra-viva: the wet specks show once the water's edge has run off the band (TideCreep), and as long
+	# as no water stands on it or comes over it.
+	var bare: bool = low and not king and surge_level <= 0 and next_turn_in_s() > TideCreep.TURN_S and fposmod(now - _low_at_s, DayClock.DAY_S) >= TideCreep.TURN_S
+	if bare != _bare:
+		_bare = bare
+		queue_redraw()
 	var warn: int = Tide.warn_step(tuning, now)
 	if warn != _warn:
 		_warn = warn
@@ -348,6 +359,35 @@ func time_s() -> float:
 ## Seconds until the tide turns.
 func next_turn_in_s() -> float:
 	return Tide.next_turn_in_s(tuning, time_s())
+
+
+## la-tierra-viva, for drawing only: the dry cells the next turn or flood step puts under water, when it
+## comes within `within_s` seconds on this peer's clock: {cells, in_s}; empty otherwise. The king tide
+## comes with the day's own turn, so its ground is told with it; the hurricane's surge is not foreseen.
+func coming_flood(within_s: float) -> Dictionary:
+	var found: Array[Vector2i] = []
+	if live == null or tuning == null:
+		return {}
+	var king_s: float = fposmod(viva.from_s - time_s(), DayClock.DAY_S) if not king and king_flag() else INF
+	var in_s: float = next_bar_step_in_s() if bar_floods else minf(next_turn_in_s() if low else INF, king_s)
+	if in_s < 0.0 or in_s > within_s:
+		return {}
+	if bar_floods:
+		var cut: int = ring_cut(bar_step + 1, bar_steps(), deepest_ring)
+		for cell: Vector2i in rings:
+			if rings[cell] <= cut and not bar_drowned.has(cell):
+				found.append(cell)
+	else:
+		var told: Dictionary[Vector2i, bool] = {}
+		var takes: Array[Array] = [band, rim]
+		if king_s <= in_s:
+			takes.append(flood)
+		for cells: Array in takes:
+			for cell: Vector2i in cells:
+				if not told.has(cell) and not TerrainQuery.is_water(live.terrain_at(cell)):
+					told[cell] = true
+					found.append(cell)
+	return {"cells": found, "in_s": in_s} if not found.is_empty() else {}
 
 
 ## Whether `cell` is uncovered sand of the band now.
@@ -588,6 +628,9 @@ func surge_level_now() -> int:
 func _surge_to(level: int) -> void:
 	var rose: bool = level > surge_level
 	surge_level = level
+	if level <= 0 and low:
+		# The band comes out now, whenever the tide went out.
+		_low_at_s = time_s()
 	var reached: Array[Vector2i] = []
 	var changed: Array[Vector2i] = []
 	for cell: Vector2i in rings:
@@ -962,7 +1005,7 @@ func _draw() -> void:
 	# The band itself is drawn by the island's TerrainView (beach at low tide, shallows at high);
 	# here only the wet specks that tell uncovered sand from the dry beach.
 	if low:
-		for cell: Vector2i in band:
+		for cell: Vector2i in band if _bare else ([] as Array[Vector2i]):
 			var origin: Vector2 = Vector2(cell) * TILE
 			draw_rect(Rect2(origin + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 11)) + 2.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0), Vector2(2.0, 1.0)), WET_SPECK)
 		# At high tide the TerrainView draws the chamber as the sea it is.

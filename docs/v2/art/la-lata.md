@@ -20,7 +20,7 @@ Painter: `python3 -I docs/v2/art/painters/lata.py`. It takes the post, the paper
 | The sign, the tin at its right | `sheets/sign_lata.png`: 0, 0, 24, 34 | `game/assets/art/structures/sign_lata.png`, key `&"lata"` in `sign_looks` of `structure_art.tres` | bottom centre on the cell's middle, as `StructureLook` stands every sign | 1 | y-sort, over the sign's round shadow and under the tin | front; never flip |
 | The sign, the tin at its left | 24, 0, 24, 34 | the same, key `&"lata_izquierda"` | the same | 1 | the same | the same |
 
-**The rows that copy them**, for `tools/art/structure_sheets.json`, with the two sheets in `tools/art/fixes/structures/`. Tried: they give back the same pixels. The tin needs its `loose`, or the tool draws a dark line round the heap of sand. `lata_frames.tres` is written by hand, like `rumbo_post_frames.tres`; the sign's two cells are `AtlasTexture`s in `structure_art.tres`, like those of `consignas.png`.
+**The rows that copy them**, for `tools/art/structure_sheets.json`, with the two sheets in `tools/art/fixes/structures/`. Tried: they give back the same pixels. The tin needs its `loose`, or the tool draws a dark line round the heap of sand; with the same row and colours it goes into `LOOSE` of `test_art_tracked.gd`.
 
 ```json
 {"out": "structures/lata.png", "frame": [16, 16],
@@ -30,6 +30,10 @@ Painter: `python3 -I docs/v2/art/painters/lata.py`. It takes the post, the paper
 {"out": "structures/sign_lata.png", "frame": [24, 34],
  "frames": [[{"hand": "sign_lata.png", "rect": [0, 0, 24, 34]}], [{"hand": "sign_lata.png", "rect": [24, 0, 24, 34]}]]}
 ```
+
+**What names them.** `data/lata_frames.tres` is finished, to copy beside the tin. The sign's two cells and their keys are in `data/sign_lata.txt`, to paste into `structure_art.tres`.
+
+**Credits.** It is our own work, to name in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/structures/`.
 
 **The sign and the tin** go on two cells side by side. The sign may take either side; its look is the one whose arrow comes down to the tin. The cardboard goes 3 px into the tin's cell and the tin is drawn after it: add the tin to the session after the sign.
 

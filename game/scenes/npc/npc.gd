@@ -1,7 +1,7 @@
 class_name NpcBody
 extends Node2D
-## A standing NPC in the world (first-voices "Ramón on the first reef"): a still figure at its
-## feet position with a talk point, which answers before a fixed thing about as near (con-quien-hablas:
+## A standing NPC in the world (first-voices "Ramón on the first reef"): a figure that never leaves its
+## feet position, with a talk point, which answers before a fixed thing about as near (con-quien-hablas:
 ## `Interactable.is_person`). It has no meters, no body in the players' group and no
 ## collision, so it cannot be hurt and nothing that hunts players (CreatureWorld.players, the
 ## patrols, the capture rules) ever sees it. The NpcKeeper puts one in the session at the same
@@ -12,6 +12,9 @@ const GROUP: StringName = &"npcs"
 ## Set by `setup` before the node enters the tree.
 var data: NpcData
 var keeper: NpcKeeper
+
+## la-gente-tambien: what its body does with itself (drawing only; null with the art stripped).
+var life: PersonLife = null
 
 @onready var interactable: Interactable = $Interactable
 ## The figure; drawing only (`art_view`), so the NPC works the same with the art stripped.
@@ -53,6 +56,37 @@ func _ready() -> void:
 		# splinting her own broken ankle).
 		if data.companion != null:
 			StatusOverlays.draw(sprite, data.companion.statuses, PackedStringArray(data.companion.initial_status_ids))
+		_come_alive()
+
+
+# la-gente-tambien: the figure breathes, blinks, turns to who comes near and moves its hands as it talks. One
+# that waits hidden (El Chino) keeps its crouch and its place, and gives nobody away.
+func _come_alive() -> void:
+	var frames: SpriteFrames = NpcLookData.frames_of(data.id)
+	if frames == null:
+		return
+	life = PersonLife.new(hash(data.id), frames)
+	var look := NpcLookData.of(data.id)
+	if look != null and not look.waits_in.is_empty():
+		life.rest_in(look.waits_in)
+		life.notices = false
+	# la-tablilla: who tends their own ankle keeps to it, and it stays in sight for whoever comes, from any side.
+	if StatusOverlays.any(sprite):
+		life.notices = false
+	PersonVoice.hear_calls(self, life.speak)
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+## la-gente-tambien: one frame of its body.
+func step(delta: float) -> void:
+	if life == null or sprite == null or not is_visible_in_tree():
+		return
+	life.step(delta, global_position, self, BodyGesture.TALK if PersonVoice.talks(self, data.id, keeper) else &"")
+	life.draw_on(sprite)
+	StatusOverlays.turn(sprite, life.fronts())
 
 
 ## The prompt's words for `by` (Interactable.prompt_target asks its parent): "Hablar con Ramón",

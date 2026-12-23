@@ -75,6 +75,9 @@ func show_card(card: ItemCardText, picture: Texture2D = null) -> void:
 		label.size = tuning.row_rect(i).size
 		label.add_theme_color_override(&"font_color", tone_color(card.tone(i)))
 	_show_head(picture, rect.size.x, card.size() > tuning.head_rows)
+	# la-pantalla-responde: it comes up from the strip it speaks of.
+	if not visible:
+		HudPop.play(self, HudPop.SLIDE, Vector2.DOWN)
 	visible = true
 
 

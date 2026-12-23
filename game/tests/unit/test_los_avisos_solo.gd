@@ -409,13 +409,25 @@ func test_the_death_that_ends_a_run_is_heard_and_the_tune_answers_it() -> void:
 	assert_eq(_heard(), [&"died"] as Array[StringName])
 	var card := shell.screen as SummaryScreen
 	assert_not_null(card, "a lone player's death ends the run")
-	assert_signal_not_emitted(AudioManager, "sfx_played", "the bells ring alone")
-	card._process(SummaryScreen.LOST_TUNE_AFTER_S - 0.1)
-	assert_signal_not_emitted(AudioManager, "sfx_played")
-	card._process(0.2)
-	assert_signal_emitted_with_parameters(AudioManager, "sfx_played", [&"lost_tune"])
-	card._process(5.0)
-	assert_signal_emit_count(AudioManager, "sfx_played", 1, "once")
+	# 2026-12-23, change cada-cosa-a-su-hora: the tune is played by MenuSounds, after the level that a lost run raises;
+	# before, the summary played it as the bells ended, over whatever else was being told.
+	assert_gt(card.summary.experiencia_after, card.summary.experiencia_before)
+	var told: Array[StringName] = []
+	for prize: RunPrize in card.summary.prizes:
+		told.append(MENUS.sound_of(prize))
+	told.append_array([MENUS.level_id, &"lost_tune"])
+	card.set_process(false)
+	shell.fade.fade_in(0.0)
+	menus.step()
+	card._process(SummaryScreen.BELLS_S - 0.1)
+	menus.step()
+	assert_eq(_heard(), NONE, "the bells ring alone")
+	for i: int in 100:
+		card._process(STEP_S)
+		now_s += STEP_S
+		menus.step()
+	assert_eq(_heard(), told, "what was won, the level and the tune, each once")
+	assert_signal_not_emitted(AudioManager, "sfx_played", "and nobody else plays anything")
 
 
 # --- menus --------------------------------------------------------------------------------------
@@ -539,10 +551,15 @@ func test_the_prizes_of_a_run_are_counted_as_they_come_out() -> void:
 	menus.step()
 	assert_eq(_heard(), NONE, "a breath before the level")
 	now_s += MENUS.level_after_s
+	# 2026-12-23, change cada-cosa-a-su-hora: the level is one more small prize, a step higher, and no longer
+	# `prize_big`: only a lost run raises it, and a fanfare cheered every one of them. The run's tune comes after it.
+	menus.step()
+	assert_eq(ear.shots.size(), 1)
+	assert_gt(float(ear.shots[0][3]), pitches[3], "a step higher than the last prize")
 	for i: int in 5:
 		menus.step()
 		now_s += MENUS.level_after_s
-	assert_eq(_heard(), [&"prize_big"] as Array[StringName], "and a higher level, once")
+	assert_eq(_heard(), [&"prize", &"lost_tune"] as Array[StringName], "and a higher level, once")
 
 
 func test_prizes_that_come_out_together_are_still_heard_one_by_one() -> void:
@@ -572,7 +589,8 @@ func test_a_run_that_won_nothing_adds_no_sound() -> void:
 		screen.step_prizes(1.0)
 		menus.step()
 		now_s += 1.0
-	assert_eq(_heard(), NONE, "nor does a level that goes down")
+	# 2026-12-23, change cada-cosa-a-su-hora: MenuSounds plays the run's tune too, which the summary did before.
+	assert_eq(_heard(), [&"lost_tune"] as Array[StringName], "nor does a level that goes down")
 
 
 # --- nothing changed ----------------------------------------------------------------------------

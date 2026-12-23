@@ -370,6 +370,7 @@ func refresh() -> void:
 		return
 	if body.inventory.slots.size() != _views.size():
 		_rebuild(body.inventory.slots.size())
+	_leave_with_body()
 	visible = not body.left_island and not screen_shown and not watching
 	_use_key = InputLabels.label_for(USE_ACTION, device, text, _locale())
 	_give_key = InputLabels.label_for(GIVE_ACTION, device, text, _locale()) if InputMap.has_action(GIVE_ACTION) else ""
@@ -380,6 +381,13 @@ func refresh() -> void:
 	_show_weight()
 	_show_line()
 	_show_dimming(true)
+
+
+# de-una-pantalla-a-otra: a body taken off the island (La captura, a boat) takes its strip along: the strip
+# is gone in one frame, and a copy of it goes down with the rest of the HUD.
+func _leave_with_body() -> void:
+	if visible and _has_body() and body.left_island:
+		HudGhost.leave(self, Vector2.DOWN)
 
 
 # quien-mira-se-entera: the notices stay while the player watches a teammate; the run HUD holds their row beside this
@@ -393,6 +401,7 @@ func _show_notice() -> void:
 func _process(delta: float) -> void:
 	_show_notice()
 	if not _has_body() or body.left_island or screen_shown or watching:
+		_leave_with_body()
 		visible = false
 		_cancel_use()
 		_cancel_give()
@@ -454,7 +463,8 @@ func use_reason(plan: UsePlan, slot: int) -> ItemUser.Reason:
 
 
 ## The refusal line for `reason` about slot `slot`'s use `use_index`: a missing tool is named by
-## its phrase ("Te falta con qué abrir el coco."), any other failed condition reads "not now".
+## its phrase ("Te falta con qué abrir el coco."), a thing missing from the bag by its name and a weather by its
+## own line (que-le-falta); only what has no line of its own reads "not now".
 ## A use that would do nothing names why (wasted_line).
 func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: PlayerBody = null) -> String:
 	var locale := _locale()
@@ -657,6 +667,7 @@ func _begin_use() -> void:
 	if reason != ItemUser.Reason.OK:
 		notice.show_line(refusal_line(reason, selected, plan.use_index, plan.target))
 		AudioManager.play_sfx(REFUSE_SOUND)
+		slot_view(selected).refuse()
 		return
 	_use_plan = plan
 	_use_slot = selected
@@ -765,6 +776,7 @@ func _begin_give() -> void:
 	if reason != HandOver.Reason.OK:
 		notice.show_line(HandOver.refusal_line(reason, session.player_name(session.peer_of(to)), text, _locale()))
 		AudioManager.play_sfx(REFUSE_SOUND)
+		slot_view(selected).refuse()
 		return
 	_give_slot = selected
 	_give_item_id = body.inventory.slots[selected].item_id
@@ -782,6 +794,7 @@ func _begin_set_down() -> void:
 	if reason != SetDown.Reason.OK:
 		notice.show_line(SetDown.refusal_line(reason, text, _locale()))
 		AudioManager.play_sfx(REFUSE_SOUND)
+		slot_view(selected).refuse()
 		return
 	_dropping = true
 	_dropping_at_sea = at_sea()
@@ -842,6 +855,7 @@ func _on_give_refused(reason: int, to_peer: int) -> void:
 		return
 	notice.show_line(HandOver.refusal_line(reason as HandOver.Reason, session.player_name(to_peer), text, _locale()))
 	AudioManager.play_sfx(REFUSE_SOUND)
+	slot_view(selected).refuse()
 
 
 ## The item line with the give key added when a teammate is in reach and it fits `width` pixels:
@@ -1137,6 +1151,9 @@ func _show_line() -> void:
 		# says what the keys do now.
 		if hands_taken:
 			line = ""
+		elif TouchNames.glass() and list_open.call():
+			# al-alcance-del-dedo: under an open list the glass has none of these buttons.
+			line = shown_name
 		elif to != null and Suertes.of(session).dared_by != 0:
 			pass
 		elif to != null:
@@ -1145,7 +1162,7 @@ func _show_line() -> void:
 			line = with_give(line, _give_key, text.line(&"pitch" if AlBate.of(session).would_pitch(item.id, far) else &"toss", locale), session.player_name(session.peer_of(far)))
 		elif droppable:
 			line = with_give(line, _give_key, text.line(&"drop_sea" if at_sea() else &"drop", locale), "")
-	elif _has_body() and not at_sea() and give_receiver() != null and Suertes.of(session).against == 0 and Suertes.of(session).dared_by == 0:
+	elif _has_body() and not at_sea() and not (TouchNames.glass() and list_open.call()) and give_receiver() != null and Suertes.of(session).against == 0 and Suertes.of(session).dared_by == 0:
 		line = text.line(&"suertes_dare", _locale()) % [_give_key, session.player_name(session.peer_of(give_receiver()))]
 	if item_line.text != line:
 		item_line.text = line
@@ -1157,12 +1174,12 @@ func _show_line() -> void:
 
 
 ## Whether slot `index` holds an item with a use the use button would refuse now (dimmed). On the ground with
-## nobody to help, everything that would not stand the player up is.
+## nobody to help, everything that would not stand the player up is; at sea nothing would (sin-llamada).
 func refused_now(index: int) -> bool:
 	if not _has_body() or ItemUser.item_at(body, index) == null:
 		return false
 	if UsePlan.may_stand_self(body, session):
-		return not UsePlan.stands_up(body, index)
+		return at_sea() or not UsePlan.stands_up(body, index)
 	var plan := UsePlan.choose(body, index, session)
 	if plan.use_index < 0:
 		return false

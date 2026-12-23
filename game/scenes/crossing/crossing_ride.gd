@@ -149,6 +149,14 @@ static func drawn_rect(crossing: Crossing, index: int) -> Rect2:
 	return CrossingArt.drawn_hull(crossing, hull_rect(crossing, index))
 
 
+## del-agua-a-la-balsa: the sides of the vessel on `deck` as they are drawn, where whoever hangs on it holds and gets
+## over: its picture's to the east, the west and the south, and the deck's own to the north, where a swimmer goes
+## under it.
+static func sides(crossing: Crossing, deck: Rect2) -> Rect2:
+	var hull: Rect2 = CrossingArt.drawn_hull(crossing, deck)
+	return Rect2(hull.position.x, deck.position.y, hull.size.x, hull.end.y - deck.position.y)
+
+
 ## The deck hull `index` is in the rules: where riders stand and lanes are counted.
 static func hull_rect(crossing: Crossing, index: int) -> Rect2:
 	return crossing.deck_rect_of(crossing.peers()[index]) if crossing.is_board_route() else crossing.deck_rect()

@@ -38,8 +38,9 @@ Design only: nothing here is in the game yet. Painter: `docs/v2/art/painters/ven
 {"out": "structures/cartel_venta.png", "frame": [26, 39], "frames": [[{"hand": "cartel_venta.png", "rect": [0, 0, 26, 39]}], [{"hand": "cartel_venta.png", "rect": [26, 0, 26, 39]}]]}
 ```
 
+- **What names them.** `data/balsa_en_venta_frames.tres` goes to `game/assets/art/structures/` as it is: `raft`, `chain` and `folded`, one frame each, for the scene of the sale and for his icon. The sign that stands is a sign look: the lines of `data/cartel_venta.txt` go into `structure_art.tres` there.
 - **The man, the lamp and the chain's own sheet** come in with `y-la-balsa` and `el-amarillo`. If `el-amarillo` is not in the game yet, copy the lamp by the row on its page.
-- All of it is our own work: say so in the folder's `License.txt`.
+- All of it is our own work: say so in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/structures/`.
 
 ## Where the four stand
 
@@ -66,11 +67,11 @@ From the man's place, with the raft to the west. Mirror every number across him 
 ## What the code has to give
 
 1. **The words 30 px over his place and the prompt's top edge 30 px under it**, by the field that `y-la-balsa` gives a speaker and a target. At the sale by the raft of `y-la-balsa` his prompt stays over him; here it goes under, because it is his own point and not the raft's.
-2. **The raft on its side is a node of the scene and not a `Raft`**: a `Sprite2D`, its chain as a child, two solid cells.
+2. **The raft on its side is a node of the scene and not a `Raft`**: a `Sprite2D` with `raft`, its chain as a child with `chain`, two solid cells.
 3. **`SeeThrough.over` on it**, with its origin at its place and `foot_px` 0. It opens for whoever is more than 7 px behind its foot.
-4. **The folded sign as his icon** when he leaves (`BalseroMate.walk`).
+4. **The folded sign as his icon** when he leaves: `folded`, for `BalseroMate.walk`.
 5. **The lamp's small node** of `el-amarillo`, with this circle.
-6. **A sign look `cartel_venta`** whose words are `lines.md`'s.
+6. **The sign look `cartel_venta`**, with the words of `lines.md`.
 
 ## Easy to undo by mistake
 

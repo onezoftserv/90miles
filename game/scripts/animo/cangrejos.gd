@@ -52,6 +52,12 @@ var _quiet_s: float = INF
 var _heard_s: float = 0.0
 
 
+## sin-llamada: what `peer_id`'s player is seen as: their crab while they walk as one, else their body.
+static func figure_of(run_session: CoopSession, peer_id: int) -> Node2D:
+	var keeper: Cangrejos = of(run_session)
+	return keeper.looks[peer_id] if keeper != null and keeper.looks.has(peer_id) else run_session.body(peer_id)
+
+
 static func of(run_session: CoopSession) -> Cangrejos:
 	if run_session == null or not is_instance_valid(run_session):
 		return null
@@ -299,6 +305,7 @@ func show_crabs(peers: PackedInt32Array, spots: PackedVector2Array, items: Packe
 func show_joke(peer_id: int, index: int) -> void:
 	var line: String = tuning.joke(index, CoopSession.locale_of(session), session.is_woman(peer_id))
 	if looks.has(peer_id) and not line.is_empty():
+		looks[peer_id].dance()
 		session.show_bubble(looks[peer_id], line)
 
 
@@ -306,7 +313,7 @@ func _draw_all(peers: PackedInt32Array, spots: PackedVector2Array, items: Packed
 	_heard_s = 0.0
 	for peer_id: int in looks.keys():
 		if not peers.has(peer_id):
-			looks[peer_id].queue_free()
+			looks[peer_id].leave()
 			looks.erase(peer_id)
 			went.emit(peer_id)
 	for nth: int in peers.size():

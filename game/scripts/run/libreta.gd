@@ -19,6 +19,9 @@ const PROMISE_KEPT: StringName = &"promise_kept"
 const PROMISE_OWED: StringName = &"promise_owed"
 const OWED_ES: String = "Pendiente"
 const OWED_EN: String = "Still owed"
+## a-las-claras: over the answer to it, once on land.
+const KEPT_ES: String = "Lo prometido"
+const KEPT_EN: String = "The promise"
 ## lo-prometido-es-deuda: a line for each time the guard caught the party.
 const CAPTURED: StringName = &"captured"
 ## The same when it was the Americans, off the last islands.

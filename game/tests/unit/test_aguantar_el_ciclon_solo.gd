@@ -223,3 +223,17 @@ func test_the_real_storm_waited_out_under_the_familys_roof() -> void:
 	assert_eq(rest.state_of(1), S.AWAKE)
 	assert_eq(rates.back(), 1.0)
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
+
+
+# la-cama-de-verdad: the hurricane's bar lies on the strip all the while, so the hint steps under it.
+func test_solo_the_hint_shows_under_the_hurricane_s_own_bar() -> void:
+	await _bare()
+	await wait_process_frames(2)
+	keeper.overlay._under_page = true
+	keeper.overlay.hint("")
+	keeper._hint_left_s = 0.0
+	keeper._draw_local(0.1)
+	assert_true(keeper.overlay._line_wanted(), "[R] Echarte a aguantar")
+	blowing = false
+	keeper.overlay.hint("[R] Echar una siesta")
+	assert_false(keeper.overlay._line_wanted(), "any other hint waits for the window to leave")

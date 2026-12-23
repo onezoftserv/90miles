@@ -108,6 +108,23 @@ func test_the_party_sleeps_together_and_a_threat_wakes_both() -> void:
 	assert_eq(hosts.last_note, N.WOKE_THREAT, "the host's own player was told nothing new")
 
 
+## te-sacude: the client reads the name of whoever woke them, which only the host knows.
+func test_a_client_reads_which_companion_shook_them_awake() -> void:
+	var host := net.add_host(_setup)
+	var client := await net.join(_setup)
+	assert_not_null(client)
+	if client == null:
+		return
+	net.silence_input()
+	var hosts := _keeper(host)
+	var clients := _keeper(client)
+	hosts.shaken_by = &"marisol"
+	hosts.tell(net.peer_id(client), N.MATE_DRY)
+	assert_true(await wait_until(func() -> bool: return clients.last_note == N.MATE_DRY, TIMEOUT_S))
+	assert_string_starts_with(clients.note_text(N.MATE_DRY), "Marisol te sacude")
+	assert_eq(hosts.last_note, N.NONE, "told to that client alone")
+
+
 func test_a_client_moving_wakes_only_itself() -> void:
 	var host := net.add_host(_setup)
 	var client := await net.join(_setup)

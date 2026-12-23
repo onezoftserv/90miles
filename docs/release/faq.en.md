@@ -19,14 +19,14 @@ If what you get is "Smart App Control," there's no button for that one: while it
 Up to three of them, four with you, each on their own PC with their own copy. The game is pay what you want, so theirs can cost nothing.
 
 - **In the same house:** one player presses "Host a game," then "Copy invitation," and sends it. The rest copy the whole message, open "Join," and press "Paste" and "Connect."
-- **In different houses:** the host also opens "From another house," presses "Open to the internet," waits until the window says it's open, presses "Copy invitation" right there and sends that one, not the other. If the router won't have it, GUIDE.txt says how to do it by hand. Only to friends, never in a comment: it has your home's internet address in it.
+- **In different houses:** the host also opens "From another house," presses "Open to the internet," waits until the window says it's open, presses "Copy invitation" right there and sends that one, not the other. If the router won't have it, never mind: send the invitation all the same. Whoever can't get in is offered "Knock, knock" by their own game, a message they send you and you paste in that same window. The steps are in GUIDE.txt. Only to friends, never in a comment: it has your home's internet address in it.
 - **Everybody on the same version.** The number is in the corner of the first screen. If they don't match, the game says who is behind.
 
 Nobody can get in? Look at the host's PC, in the same house or not: when Windows asks about the network, the answer is "Allow." If somebody already said "Cancel," open LEAME.txt (the read-me next to the game; the English is in the second half), which explains how to undo it. If that wasn't it, GUIDE.txt, in the same folder, has the list of suspects, in order. The first one is the address, which changes without telling anybody.
 
 ## 4. I don't know what to do. Am I stuck?
 
-You're where everybody is on day one. The line under the bar at the top says what to do next, and the yellow arrow points to where the raft gets built. Press Esc and open "Libreta" (your notebook) to see what you still need and the other ways off you've found. And talk to people: walk up and hold E. Around here, whoever is shouting has something to say.
+You're where everybody is on day one. The line under the bar at the top says what to do next, and the yellow arrow points to where the raft gets built. Press Esc and open "Libreta" (your notebook) to see what you still need and the other ways off you've found. And talk to people: walk up and hold E. Not to the border guard, who comes by patrol boat and shouts "Halt!": they're not here to chat.
 
 Keep dying on the first cay? Drink before you're thirsty, spend midday under a roof and leave at night. Every run that sinks makes the next one a little easier. And if you really can't move, press Esc, "Save and quit," and then "Continue the run." You're back on the shore, with that cay to do over.
 
@@ -48,7 +48,7 @@ A new version finds your things by itself, so you can delete the game's old fold
 
 ## 7. It crashed, or it won't even open. Where do I complain?
 
-In the comments on the game's page, and thank you. Open it again: your run picks up on the shore of that cay. Go to "Settings," "Report a problem," press "Copy," and paste it there along with what you were doing. It has what we need, and it doesn't have your name.
+In the comments on the game's page, and thank you. Open it again: your run picks up on the shore of that cay. If you were in a friend's game, go back in through "Join." Go to "Settings," "Report a problem," press "Copy," and paste it there along with what you were doing. It has what we need, and it doesn't have your name.
 
 It won't even open? Paste this line into the address bar of File Explorer:
 

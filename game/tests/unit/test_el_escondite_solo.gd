@@ -108,6 +108,15 @@ func _join(body: PlayerBody) -> CompanionBody:
 	return CompanionKeeper.of(shell.session).body_of(CHINO)
 
 
+# la-gente-tambien: he walks with his legs and turns to who comes near, so his frame changes from one moment
+# to the next: it is one of his own look, and never a crouching one.
+func _assert_on_his_feet(chino: CompanionBody) -> void:
+	var life: PersonLife = chino.look.life
+	assert_same(chino.sprite.texture, NpcLookData.frames_of(CHINO).get_frame_texture(life.animation, life.frame), "his own look")
+	assert_eq(life.stance, PersonLife.STANDS, "he walks standing")
+	assert_false(String(life.animation).begins_with(PersonLife.CROUCHES), "not crouched")
+
+
 func test_solo_finds_him_crouched_in_the_roots_and_he_joins() -> void:
 	var run_seed: int = _seed(false)
 	assert_gt(run_seed, 0, "a run seed whose lot leaves him out")
@@ -136,7 +145,7 @@ func test_solo_finds_him_crouched_in_the_roots_and_he_joins() -> void:
 	assert_true(shell.session.run_record.has_flag(&"companion_el_chino_alive"))
 	assert_null(_npcs().body_of(CHINO), "nobody crouched there any more")
 	if chino != null and chino.sprite != null:
-		assert_same(chino.sprite.texture, NpcLookData.frame_of(CHINO), "he walks standing")
+		_assert_on_his_feet(chino)
 
 
 func test_solo_crouched_in_the_scrub_with_his_plain_greeting() -> void:
@@ -158,7 +167,7 @@ func test_solo_crouched_in_the_scrub_with_his_plain_greeting() -> void:
 	assert_eq(_npcs().last_heard[0], &"el_chino_greet_1", "his greeting opens as before")
 	assert_false(_npcs().last_heard.has(&"el_chino_greet_roots_1"))
 	if chino != null and chino.sprite != null:
-		assert_same(chino.sprite.texture, NpcLookData.frame_of(CHINO), "he walks standing")
+		_assert_on_his_feet(chino)
 
 
 func test_solo_left_on_the_coast_cay_he_is_not_at_the_hideout() -> void:

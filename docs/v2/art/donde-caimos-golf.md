@@ -13,7 +13,7 @@ Painter: `python3 -I docs/v2/art/painters/caimos_golf.py` (with `caimos.py`, whi
 
 ## The drawings
 
-One sheet, `sheets/landfall_golf.png` (336×291), which becomes `game/assets/art/endings/landfall_golf.png`. The data, `data/landfall_golf.tres`, goes beside it as it is. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
+One sheet, `sheets/landfall_golf.png` (336×291), which becomes `game/assets/art/endings/landfall_golf.png`. The data, `data/landfall_golf.tres`, goes beside it as it is, and names it. Its credit, as our own work, goes in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/endings/`. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
 
 | What | Cell (x, y, w, h) | Stands on | Over and under | Faces, flip |
 | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ The shadows are the game's own, as flat props after the footprints: `shadow_64x1
 
 **The footprints** are two halves of one walk, a foot every 7 px. On the beach they are the game's own dark marks: `trail`, from (300, 169) to (299, 148), where the sand ends. From there on they are the painted piece: over the turf's edge, up the lawn, across the green by the flag and to the feet of a lone player, the last one at (162, 70). Four or nine people stand over the end of them.
 
-**His look** is `data/el_del_carrito.tres`, for `game/scenes/npc/looks/`. His parts are `hair_golfista` (his bare head: three hairs, a few more combed over, the line his cap leaves between the tan and the white, and a grey moustache) and `outfit_polo` (a pink polo, trousers in blue checks), in `sheets/people/`, each with its `.tres`, for `game/assets/art/characters/parts/`. The recipe's entries go into `tools/art/companions.json` ("parts" and "clothes"), and the new ids into the list of `game/tests/unit/test_look_parts.gd`. Both keep the pose and outline rules the game's tests ask of every part. His nearest neighbours in the game are Alfredo and `motor_callado`, 172 px different in the closest of the three views (the rule asks 60).
+**His look** is `data/el_del_carrito.tres`, for `game/scenes/npc/looks/`. His parts are `hair_golfista` (his bare head: three hairs, a few more combed over, the line his cap leaves between the tan and the white, and a grey moustache) and `outfit_polo` (a pink polo, trousers in blue checks), in `sheets/people/`, each with its `.tres`, for `game/assets/art/characters/parts/`. The recipe's entries go into `tools/art/companions.json` ("parts" and "clothes"), and the new ids into the [closed lists](README.md): `hair_golfista` (`COMPANION_PARTS`), `outfit_polo` (`CLOTHES`), and both in `SHIPPED`. In the `License.txt` there the head is our own work, and `outfit_polo`, cut from the game's `outfit_tee_shorts`, goes in MetroCity's block. Both keep the pose and outline rules the game's tests ask of every part. His nearest neighbours in the game are Alfredo and `motor_callado`, 174 px different in the closest of the three views (the rule asks 60).
 
 **The row that copies the sheet**, for `tools/art/structure_sheets.json`, with the sheet as `tools/art/fixes/structures/estampa_landfall_golf.png`. Tried: it gives back the same bytes.
 
