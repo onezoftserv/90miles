@@ -15,6 +15,7 @@ People no longer say the same thing in every run, but the player's own character
 
 ### Modified Capabilities
 - `ui-shell`: "The same news in other words" added.
+- `weather-daynight`: "Squall forecast" holds up to nine lines.
 
 ## Impact
 
