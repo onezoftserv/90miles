@@ -7,11 +7,14 @@ extends Node
 ## Only with a friend free on the island, and neither a squad ashore nor a raid; who leaves first takes them along, as
 ## before. A rider rammed at sea left the island and waits for the landing. A child of the session under
 ## the same name on every peer. Solo: a lone captive is the whole party, so nobody is ever rowed away.
+## agua-con-azucar: a whole party that `la_captura` sends back has been given the same at the station.
 
 ## Every peer: `peer_id` was rowed away. `nth` picks the line.
 signal rowed_away(peer_id: int, nth: int)
 ## Every peer: `peer_id` is ashore again, with a jabita or without. `nth` picks the line.
 signal set_ashore(peer_id: int, nth: int, jabita: bool)
+## agua-con-azucar: every peer: the whole party is back from the station, this peer's player with it.
+signal back_from_the_station
 
 const NODE_NAME: StringName = &"SinGasolina"
 const NOT_WAITING: float = -1.0
@@ -49,6 +52,50 @@ func on_new_island() -> void:
 
 func _ready() -> void:
 	session.join_state_sent.connect(_tell_joiner)
+
+
+## Host (agua-con-azucar, guardacostas-stealth "Capture outcome"): the whole party is about to be sent back
+## to the previous island. Each living player has drunk and eaten at the station, and has the cook's jabita in
+## their bag. What does not fit is returned, to be laid on the beach they are sent to.
+func share_with_the_party() -> Dictionary[PlayerBody, Dictionary]:
+	var no_room: Dictionary[PlayerBody, Dictionary] = {}
+	for body: PlayerBody in _party():
+		body.meters.thirst = maxf(body.meters.thirst, tuning.thirst_to)
+		body.meters.hunger = maxf(body.meters.hunger, tuning.hunger_to)
+		no_room[body] = {}
+		for id: StringName in tuning.jabita:
+			var left: int = tuning.jabita[id] - body.inventory.add(id, tuning.jabita[id])
+			if left > 0:
+				no_room[body][id] = left
+	return no_room
+
+
+## Host (agua-con-azucar): the party stands on that island. `no_room` is what `share_with_the_party`
+## could not put in their bags. They have had this island's jabita, and every peer reads where it came from.
+func on_party_sent_back(no_room: Dictionary[PlayerBody, Dictionary]) -> void:
+	for body: PlayerBody in no_room:
+		_served[body] = true
+		for id: StringName in no_room[body]:
+			session.spawn_pickup(id, no_room[body][id], body.position)
+	for other: int in _others():
+		receive_back.rpc_id(other)
+	back_from_the_station.emit()
+
+
+## Clients, from the host: the whole party was sent back, with what the station gave each of them.
+@rpc("authority", "call_remote", "reliable")
+func receive_back() -> void:
+	if multiplayer.get_remote_sender_id() == CoopSession.HOST_ID:
+		back_from_the_station.emit()
+
+
+func _party() -> Array[PlayerBody]:
+	var party: Array[PlayerBody] = []
+	for peer_id: int in session.peer_ids():
+		var body := session.body(peer_id)
+		if body != null and not body.meters.dead:
+			party.append(body)
+	return party
 
 
 ## Whether `body`'s player waits to be set ashore, and the seconds left (0 once it is only a matter of who
