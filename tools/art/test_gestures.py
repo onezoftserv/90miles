@@ -11,7 +11,8 @@ import gestures
 HERE = pathlib.Path(__file__).resolve().parent
 RECIPE = gestures.DEFAULT_RECIPE.read_text(encoding="utf-8")
 ONCE = {"swing", "hurt"}
-FACED = {"run", "work", "swing", "use", "hurt", "talk", "cheer", "stroke", "float", "sit", "nap", "carry", "fish"}
+NEEDS = {"thirst", "hunger", "tired", "heat", "low"}
+FACED = {"run", "work", "swing", "use", "hurt", "talk", "cheer", "stroke", "float", "sit", "nap", "carry", "fish", *NEEDS}
 
 
 def _tool(*args):

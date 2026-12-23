@@ -513,3 +513,58 @@ func test_the_marks_of_a_hunter_drift_with_the_sea_on_a_crossing_alone() -> void
 	var crossing := _crossing(&"raft", 1, _pass_at(6.0))
 	_swim(crossing, 3.0)
 	assert_gt(HunterSwim._drift(_rules_sharks(crossing)[0]).y, 0.0)
+
+
+# --- the raft's ropes ------------------------------------------------------------------------------
+
+func test_who_pulls_a_rope_of_the_raft_works_at_it_with_both_hands() -> void:
+	var crossing := _crossing(&"raft")
+	var body := crossing.body_of(1)
+	var look := _look(body)
+	var stood: Vector2 = crossing.ropes.spot_of(crossing, 0) + Vector2(12.0, 0.0)
+	body.global_position = stood
+	body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+	_sea(crossing, 0.2)
+	assert_ne(look.gesture.now, BodyGesture.WORK, "not before they take hold")
+	crossing.ropes.pull(crossing, 1, 0)
+	_sea(crossing, 0.2)
+	assert_eq(look.gesture.now, BodyGesture.WORK)
+	assert_eq(look.facing.dir, Facing.Dir.LEFT, "facing the rope")
+	assert_eq(body.global_position, stood, "drawing never moves the body")
+	crossing.ropes.let_go(crossing, 1)
+	_sea(crossing, 1.0)
+	assert_ne(look.gesture.now, BodyGesture.WORK, "their hands are free again")
+
+
+func test_a_pulled_rope_straightens_and_gives_at_each_tug() -> void:
+	var slack: PackedVector2Array = RopePoint.loops(0.0, false, 0.0)
+	assert_eq(slack, RopePoint.LOOSE, "slack as it always was")
+	var bow := func(line: PackedVector2Array) -> float:
+		var most: float = 0.0
+		for at: Vector2 in line:
+			most = maxf(most, at.distance_to(Geometry2D.get_closest_point_to_segment(at, line[0], line[line.size() - 1])))
+		return most
+	var before: float = bow.call(slack)
+	for share: float in [0.5, 1.0]:
+		var now: float = bow.call(RopePoint.loops(share, false, 0.0))
+		assert_lt(now, before, "straighter at %.1f" % share)
+		before = now
+	assert_lt(before, 1.0, "a line in the end")
+	assert_eq(RopePoint.loops(0.3, false, 0.0), RopePoint.loops(0.3, false, 0.2), "still while nobody pulls")
+	assert_ne(RopePoint.loops(0.3, true, 0.0), RopePoint.loops(0.3, true, RopePoint.TUG_S * 0.75), "it gives at each tug")
+	for at: Vector2 in RopePoint.loops(0.6, true, 0.1):
+		assert_eq(at, at.round(), "whole pixels")
+
+
+func test_the_ropes_ride_with_the_planks_they_are_tied_to() -> void:
+	var crossing := _crossing(&"raft")
+	var point := crossing.ropes._points[0]
+	var before: Vector2 = point.position
+	var seen: Dictionary[Vector2, bool] = {}
+	_swim(crossing, 6.0, func() -> void:
+		CrossingRide.of(crossing).step(STEP_S)
+		point._process(STEP_S)
+		assert_eq(point._ride, CrossingRide.at(crossing, point.global_position))
+		seen[point._ride] = true)
+	assert_gt(seen.size(), 1, "the raft rides the waves")
+	assert_eq(point.position, before, "the place to press stays where the rules have it")

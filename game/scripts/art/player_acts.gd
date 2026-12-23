@@ -3,9 +3,9 @@ extends RefCounted
 ## la-gente-tambien: the parts of a player's drawn body that other people have a hand in, in one place beside
 ## PlayerLook, which asks it once a frame: a soldier who caught them (CaptiveLook), a teammate who raised them
 ## (they get up in two steps, and the one beside them reaches out), whoever they drag or are dragged by
-## (DragLook), a rope thrown to them (`haul`), a table they sit down to (DominoTable) and what they say in quick
-## chat (ChatGesture). Drawing only, from
-## what every peer has.
+## (DragLook), a rope thrown to them (`haul`), a table they sit down to (DominoTable), what they say in quick
+## chat (ChatGesture), whom they play rock, paper, scissors with (DuelGesture) and what lands on them when a
+## friend throws it and their hands are busy. Drawing only, from what every peer has.
 
 ## Getting up: sitting, then on bent knees, then standing.
 const SIT_UP_S: float = 0.18
@@ -22,6 +22,7 @@ const WET: Array[MovementStep.Move] = [MovementStep.Move.SWIM, MovementStep.Move
 
 var captive: CaptiveLook = CaptiveLook.new()
 var chat: ChatGesture = ChatGesture.new()
+var duel: DuelGesture = DuelGesture.new()
 var drag: DragLook = null
 ## A frame the figure is held in while it gets up (&"": none).
 var held: StringName = &""
@@ -46,6 +47,8 @@ var _haul_s: float = 0.0
 var _haul_age_s: float = 0.0
 var _seen_at: Vector2 = Vector2.INF
 var _hears: bool = false
+## Seconds until what was thrown at it comes down on it (INF: nothing).
+var _knock_in_s: float = INF
 
 
 ## One frame, once the pose is picked: what others do to `body` changes what `look` draws.
@@ -55,6 +58,8 @@ func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
 	_step_captive(delta, look, body)
 	_step_rise(delta, look, body)
 	_step_table(delta, look, body)
+	duel.step(delta, body)
+	_step_knock(delta, look)
 	if drag == null and body.is_inside_tree():
 		drag = DragLook.new()
 		look.add_child(drag)
@@ -182,6 +187,50 @@ func _listen(look: PlayerLook, body: PlayerBody) -> void:
 	session.quick_chat_shown.connect(func(peer_id: int, slot: int) -> void:
 		if is_instance_valid(look) and is_instance_valid(body) and session.body(peer_id) == body:
 			chat.begin(phrase_id(session, slot), look))
+	session.item_tossed.connect(func(from_peer: int, to_peer: int, _item_id: StringName, caught: bool) -> void:
+		if not caught and is_instance_valid(look) and is_instance_valid(body) and session.body(to_peer) == body and session.body(from_peer) != null:
+			_knock_in_s = TossTuning.standard().fly_s(session.body(from_peer).global_position.distance_to(body.global_position)))
+	_listen_to_duels(look, body, session, Suertes.of(session))
+
+
+# a-quien-le-toca: both players' bodies play, on every screen.
+func _listen_to_duels(look: PlayerLook, body: PlayerBody, session: CoopSession, game: Suertes) -> void:
+	# This body's opponent among `one` and `other`, or null when it is neither.
+	var against := func(one: int, other: int) -> PlayerBody:
+		if not is_instance_valid(look) or not is_instance_valid(body):
+			return null
+		if session.body(one) == body:
+			return session.body(other)
+		return session.body(one) if session.body(other) == body else null
+	game.round_began.connect(func(one: int, other: int) -> void:
+		var foe: PlayerBody = against.call(one, other)
+		if foe != null:
+			duel.begin(foe))
+	game.hands_shown.connect(func(one: int, other: int, hand: int, other_hand: int) -> void:
+		if against.call(one, other) != null:
+			var first: bool = session.body(one) == body
+			duel.show_hand(hand if first else other_hand, other_hand if first else hand, look))
+	game.ended.connect(func(one: int, other: int) -> void:
+		if against.call(one, other) != null:
+			duel.end())
+	game.lost.connect(func(peer_id: int) -> void:
+		if not is_instance_valid(look) or not is_instance_valid(body) or duel.against() == null:
+			return
+		if session.body(peer_id) == body:
+			duel.lose()
+		elif session.body(peer_id) == duel.against():
+			duel.win(look))
+
+
+# ahi-te-va: a thing thrown to somebody whose hands are busy comes down on them first.
+func _step_knock(delta: float, look: PlayerLook) -> void:
+	if _knock_in_s == INF:
+		return
+	_knock_in_s -= delta
+	if _knock_in_s <= 0.0:
+		_knock_in_s = INF
+		look.bounce.kick(look.bounce.tuning.hit_kick)
+		look.gesture.play(BodyGesture.HURT)
 
 
 ## The id of the phrase in `slot` of the session's list.

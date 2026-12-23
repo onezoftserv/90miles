@@ -25,6 +25,13 @@ const OWN_PARAM: StringName = &"own"
 const BACKGROUNDS: StringName = &"backgrounds"
 ## A host message carries one XP count per DataEnums.Skill value.
 const SKILL_COUNT: int = 8
+## los-nombretes: what a practice event counts as.
+const DEEDS: Dictionary[StringName, Fechorias.Deed] = {
+	PracticaTuning.CRAFT: Fechorias.Deed.BUILT, PracticaTuning.VESSEL_BUILT: Fechorias.Deed.BUILT, PracticaTuning.MEND: Fechorias.Deed.BUILT,
+	PracticaTuning.CAST_CATCH: Fechorias.Deed.FISHED, PracticaTuning.LINE_CATCH: Fechorias.Deed.FISHED,
+	PracticaTuning.NASA_CATCH: Fechorias.Deed.FISHED, PracticaTuning.TRAP_CATCH: Fechorias.Deed.FISHED,
+	PracticaTuning.HEAL: Fechorias.Deed.HEALED, PracticaTuning.REVIVE: Fechorias.Deed.RAISED,
+}
 
 var body: PlayerBody
 var tuning: PracticaTuning = null
@@ -44,6 +51,8 @@ static func of(player: PlayerBody) -> Practica:
 
 ## Host: `player` practised `event` of `skill` (see `practise`); nothing for a body without one.
 static func award(player: PlayerBody, skill: DataEnums.Skill, event: StringName, length_s: float = 0.0) -> void:
+	if DEEDS.has(event):
+		Fechorias.tally(player, DEEDS[event])
 	var practica := of(player)
 	if practica != null:
 		practica.practise(skill, event, length_s)

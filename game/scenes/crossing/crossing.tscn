@@ -39,6 +39,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/sea/sargazo_prendido.png" id="37_tufts"]
 [ext_resource type="Script" path="res://scenes/crossing/crossing_sharks.gd" id="38_sharks"]
 [ext_resource type="Resource" path="res://assets/art/creatures/creature_art.tres" id="39_beasts"]
+[ext_resource type="Script" path="res://scenes/crossing/crossing_tow_look.gd" id="38_tow"]
 
 [node name="Crossing" type="Node2D"]
 script = ExtResource("1_crossing")
@@ -64,6 +65,10 @@ stern_texture = ExtResource("10_stern")
 [node name="Sights" type="Node2D" parent="." groups=["art_view"]]
 z_index = -31
 script = ExtResource("24_sights")
+
+[node name="Tow" type="Node2D" parent="." groups=["art_view"]]
+z_index = -32
+script = ExtResource("38_tow")
 
 [node name="Hazards" type="Node2D" parent="." groups=["art_view"]]
 z_index = -30

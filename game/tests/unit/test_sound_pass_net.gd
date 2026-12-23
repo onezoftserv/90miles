@@ -223,8 +223,8 @@ func test_a_patrol_alert_plays_the_loudhailer_once_on_both_peers() -> void:
 	made.world.spawner = Callable()
 	brain.spot(player, &"sight")
 	assert_eq(made.alert_serial, 1)
-	var both := func() -> bool: return _count(CoopSession.HOST_ID, &"loudhailer") == 1 and _count(client_id, &"loudhailer") == 1
+	var both := func() -> bool: return _count(CoopSession.HOST_ID, &"patrol_alert") == 1 and _count(client_id, &"patrol_alert") == 1
 	assert_true(await wait_until(both, TIMEOUT_S), "the call is heard on both peers")
 	await wait_seconds(0.3)
-	assert_eq(_count(CoopSession.HOST_ID, &"loudhailer"), 1, "once")
-	assert_eq(_count(client_id, &"loudhailer"), 1, "once")
+	assert_eq(_count(CoopSession.HOST_ID, &"patrol_alert"), 1, "once")
+	assert_eq(_count(client_id, &"patrol_alert"), 1, "once")

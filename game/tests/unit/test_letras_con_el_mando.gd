@@ -89,6 +89,8 @@ func test_b_goes_back_to_the_field_and_keeps_the_window() -> void:
 	assert_eq(prompt.field.text, "A")
 	await _press(JOY_BUTTON_DPAD_DOWN)
 	assert_true(prompt.done_button.has_focus(), "and the window goes on as before")
+	await _press(JOY_BUTTON_DPAD_RIGHT)
+	assert_true(prompt.language_button.has_focus(), "the other language is beside it")
 
 
 func test_a_name_has_its_length_and_a_held_button_goes_on() -> void:

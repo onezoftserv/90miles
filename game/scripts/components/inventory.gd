@@ -367,6 +367,18 @@ func take_whole(index: int) -> InventorySlot:
 	return stack
 
 
+## ahi-te-va, host: takes one unit out of slot `index`, as it is there (a sealed bundle goes whole), or null.
+func take_one(index: int) -> InventorySlot:
+	if index < 0 or index >= slots.size() or slots[index].is_empty():
+		return null
+	if slots[index].count <= 1 or not slots[index].bundle.is_empty():
+		return take_whole(index)
+	var one: InventorySlot = slots[index].copy()
+	one.count = 1
+	take_from_slot(index, 1)
+	return one
+
+
 ## suelta-algo: the weight of `stacks` together (what a bundle holds).
 func heft_of(stacks: Array[InventorySlot]) -> float:
 	return _stacks_weight(stacks)

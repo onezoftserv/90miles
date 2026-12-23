@@ -515,7 +515,7 @@ func test_a_perched_gull_stands_in_the_crown_on_the_host_and_a_client() -> void:
 		palm.position = at
 		session.add_child(palm)
 		palms.append(palm)
-	await wait_frames(3)
+	await wait_process_frames(3)
 	assert_eq(theirs.state_id, PERCH)
 	_assert_perched(gull, at, palms[0] as Palm, "host")
 	_assert_perched(theirs, at, palms[1] as Palm, "client")

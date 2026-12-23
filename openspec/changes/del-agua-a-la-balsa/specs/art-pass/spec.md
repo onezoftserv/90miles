@@ -125,6 +125,19 @@ On a crossing a player in the water who gives no way to go SHALL be drawn swimmi
 - **WHEN** the companion is drawn in the water
 - **THEN** its arms go through every frame of a stroke
 
+### Requirement: The raft's ropes ride with it and are pulled by hand
+The ropes at a raft's sides SHALL be drawn on the planks they are tied to, bar and all: they rise and dip with them while the place a player presses stays where the rules have it. Who pulls one SHALL be seen working at it with both hands, facing it, for as long as they hold it, on every peer. The rope's loops SHALL straighten in steps as it is pulled, giving a pixel at each tug, and lie still when nobody pulls. Solo it is the same.
+
+#### Scenario: One player tightens a rope
+- **GIVEN** a solo player beside a slack rope
+- **WHEN** they hold interact on it
+- **THEN** their figure works with its hands toward the rope, the loops straighten step by step, and the body has not moved
+
+#### Scenario: A rope left half pulled
+- **GIVEN** a rope pulled half way
+- **WHEN** the player lets go
+- **THEN** it stays as straight as it was and lies still, and their hands are free
+
 ### Requirement: A shark's pass is seen
 A crossing's shark pass SHALL be drawn from its warning to its end as one shark, on every peer, from the crossing's clock, its plan and the place it already sends: it comes up from astern, swims round off the side the pass names, draws back, rushes, and has its jaws on the hull it strikes at the instant of the strike; then it sinks away, comes round once more and goes. When the pass takes a swimmer it goes under before the strike and comes up with its jaws on them. A shark that is sent off turns at once and flees, sinking, and strikes nothing. It turns through its other view and never jumps from one place to another. The choreography SHALL hold for an animal of any length and any count of strike frames, both read from its frames. One whose prey changes on the way (a swimmer who gets out, a hull that sinks) swims over to the new one and is on time. In a row of boards its jaws are on the board that the strike took, though it was warned at another. Marks that hang on the pass's creature follow the shark that is seen, a blow lights it up, and one that is killed is gone from its pass and lies where it was seen; the tiger, whose pass goes on all the same, swims on. One who joins in the middle sees the middle; one who learns of it after it bit a swimmer is shown no strike. Solo it is the same.
 

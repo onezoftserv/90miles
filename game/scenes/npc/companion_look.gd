@@ -26,7 +26,8 @@ const ROPE: StringName = &"rope"
 const FEET_LINE_PX: float = 4.0
 
 var life: PersonLife = null
-var need_mark: NeedTellMark = null
+## What it needs, as its body shows it now.
+var need: NeedTell.Need = NeedTell.Need.NONE
 var run_dust: RunDust = null
 ## The legs' and the figure's place beside the body's own (whole pixels).
 var apart: Vector2 = Vector2.ZERO
@@ -42,7 +43,6 @@ var _sits: bool = false
 var _fear_s: float = 0.0
 var _was_alive: bool = true
 var _fall_s: float = -1.0
-var _head_y: float = PlayerPose.OFFSET.y
 
 
 ## The look of `body`, made once its figure is there; null with the art stripped.
@@ -58,14 +58,11 @@ static func give(body: CompanionBody) -> CompanionLook:
 	made.life = PersonLife.new(hash(body.npc_id), frames)
 	made.life.company = true
 	made._was_alive = body.alive
-	made._head_y = NpcLookData.head_y_of(body.npc_id)
 	body.add_child(made)
 	return made
 
 
 func _ready() -> void:
-	need_mark = NeedTellMark.new()
-	_body.add_child.call_deferred(need_mark)
 	run_dust = RunDust.new()
 	run_dust.name = &"RunDust"
 	_body.add_child.call_deferred(run_dust)
@@ -105,6 +102,9 @@ func step(delta: float) -> void:
 		doing = BodyGesture.TALK
 	elif work != Vector2.ZERO:
 		doing = BodyGesture.WORK
+	need = _need()
+	if doing == &"" and need != NeedTell.Need.NONE:
+		doing = NeedTell.GESTURES[need]
 	life.step(delta, drawn + apart, _body, doing, work if doing == BodyGesture.WORK else Vector2.ZERO)
 	if life.fronts() and not life.facing.moving():
 		# At rest from the front it is mirrored as the host has it facing: the hand that throws.
@@ -117,7 +117,6 @@ func step(delta: float) -> void:
 	if shadow != null:
 		shadow.position = shift + PersonLife.SHADOW
 		shadow.visible = sink == 0
-	_show_need(delta, shift + Vector2(0.0, float(life.sunk_px)))
 	if run_dust != null and run_dust.is_inside_tree():
 		# A pixel behind the figure, so the body covers what its heels raise.
 		run_dust.position = shift + Vector2.UP
@@ -218,22 +217,14 @@ func _tremble(delta: float) -> float:
 	return -1.0 if floori(_fear_s * _tuning.fear_steps_s) % 2 == 0 else 1.0
 
 
-# body-tells "Meter idles": what it needs, on its body, while it stands: the lines are the players'.
-func _show_need(delta: float, shift: Vector2) -> void:
-	if need_mark == null or not need_mark.is_inside_tree():
-		return
-	var need: NeedTell.Need = NeedTell.Need.NONE
+# body-tells "Meter idles": what it needs and its body asks for while it stands: the lines are the players'.
+func _need() -> NeedTell.Need:
 	var block: CompanionData = _body.data.companion
-	if block != null and block.has_meters and _body.alive and not _sits and not life.facing.moving() and not life.afloat and not life.talking():
-		if _body.thirst < _needs.thirst_below:
-			need = NeedTell.Need.PARCHED
-		elif _body.hunger < _needs.hunger_below:
-			need = NeedTell.Need.HUNGRY
-	if need != NeedTell.Need.NONE and life.facing.dir == Facing.Dir.UP:
-		# Its hands are before it: from behind nothing of them shows.
-		need = NeedTell.Need.NONE
-	need_mark.position = shift
-	need_mark.show_need(need, _head_y, life.facing.dir, delta)
+	if block == null or not block.has_meters or not _body.alive or _sits or life.facing.moving() or life.afloat:
+		return NeedTell.Need.NONE
+	if _body.thirst < _needs.thirst_below:
+		return NeedTell.Need.PARCHED
+	return NeedTell.Need.HUNGRY if _body.hunger < _needs.hunger_below else NeedTell.Need.NONE
 
 
 # In water `sink` px deep: cut where the water stands on it (at a swimmer's line once it swims), with the ring
@@ -264,8 +255,7 @@ func _step_death(delta: float, shift: Vector2) -> bool:
 		_fall_s = INF if not _was_alive else (_needs.fall_s if _sunk > 0 else 0.0)
 		_was_alive = false
 		_wet(0)
-		if need_mark != null:
-			need_mark.show_need(NeedTell.Need.NONE, 0.0, life.facing.dir, 0.0)
+		need = NeedTell.Need.NONE
 	var before: float = _fall_s
 	_fall_s += delta
 	var sprite: Sprite2D = _body.sprite

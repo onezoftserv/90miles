@@ -19,8 +19,11 @@ const SFX_PAN: StringName = &"EfectosLado"
 ## la-habladera: the same for somebody talking on one side, under Voces, so a step does not turn a voice round.
 const TALK_PAN: StringName = &"VocesLado"
 const SIDES: Dictionary[StringName, StringName] = {SFX: SFX_PAN, TALK: TALK_PAN}
-## One-shot voices AudioManager keeps; the oldest is reused when all are taken.
-const VOICES: int = 8
+## One-shot voices AudioManager keeps; the oldest is reused when all are taken. los-avisos: 16, from 8: a person
+## talking takes several a second, and a warning must not be cut by one.
+const VOICES: int = 16
+## los-avisos: the menus' own, which the solo pause does not freeze.
+const UI_VOICES: int = 6
 ## A loop level below this counts as silent.
 const SILENT: float = 0.0001
 ## el-ambiente: the Ambiente and Música buses (beds and music) duck under loud effects through a compressor keyed

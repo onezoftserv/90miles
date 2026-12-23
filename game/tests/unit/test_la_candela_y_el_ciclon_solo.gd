@@ -357,6 +357,8 @@ func test_the_cave_drips_only_inside_and_the_casuarinas_wait_for_the_wind() -> v
 	world.audio = ear
 	world.phase_source = func() -> DataEnums.DayPhase: return P.DAY
 	world.weather_source = func() -> StringName: return weather
+	var norte: Array[int] = [0]
+	world.norte_source = func() -> int: return norte[0]
 	add_child_autofree(world)
 	world.set_process(false)
 	world.bind(session, CoopSession.HOST_ID)
@@ -367,6 +369,12 @@ func test_the_cave_drips_only_inside_and_the_casuarinas_wait_for_the_wind() -> v
 	world.step(STEP_S)
 	assert_gt(calm, 0.0, "a whisper in the calm")
 	assert_almost_eq(_level(&"casuarinas") / calm, db_to_linear(-grove.calm_db), 0.01, "they sing in the wind")
+	weather = &"calm"
+	world.step(STEP_S)
+	assert_almost_eq(_level(&"casuarinas"), calm, 0.001)
+	norte[0] = 1
+	world.step(STEP_S)
+	assert_almost_eq(_level(&"casuarinas") / calm, db_to_linear(-grove.calm_db), 0.01, "and as the norte comes in")
 
 
 func test_a_wick_lamp_catches_and_the_lighthouse_lamp_comes_back() -> void:

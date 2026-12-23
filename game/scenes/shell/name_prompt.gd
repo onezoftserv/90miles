@@ -4,9 +4,13 @@ extends Control
 ## player's name, once per install. "Listo" or Enter keeps the cleaned name (a blank keeps
 ## "Balsero"); Esc skips. Either way the install is marked as asked, and "Ajustes" still changes the
 ## name later. The idea of SPD's first-run welcome, as one short question.
+## la-otra-lengua: the first thing a player reads, so it also offers the game's other language, named in
+## itself; the window and the title under it change at once and the name being written stays.
 
 ## The window is done: the settings are saved and it can go.
 signal closed
+## The other language was picked, already saved: the shell applies it.
+signal language_changed
 
 const QUESTION: String = "¿Cómo te llamas?"
 const DONE_TEXT: String = "Listo"
@@ -16,6 +20,7 @@ var settings: GameSettings
 @onready var question: Label = %Question
 @onready var field: LineEdit = %Field
 @onready var done_button: Button = %Done
+@onready var language_button: Button = %Language
 
 
 func _ready() -> void:
@@ -25,6 +30,7 @@ func _ready() -> void:
 	field.placeholder_text = GameSettings.DEFAULT_NAME
 	field.text_submitted.connect(func(_text: String) -> void: give())
 	done_button.pressed.connect(give)
+	language_button.pressed.connect(switch_language)
 	PadKeyboard.serve(field, PadKeyboard.Kind.NAME, QUESTION)
 
 
@@ -32,7 +38,26 @@ func _ready() -> void:
 func ask(source: GameSettings) -> void:
 	settings = source
 	field.text = ""
+	_offer_language()
 	field.grab_focus()
+
+
+## la-otra-lengua: the game in its other language from now on.
+func switch_language() -> void:
+	settings.language = _other_language()
+	settings.save()
+	language_changed.emit()
+	_offer_language()
+	# Back to the name: Enter keeps meaning "Listo".
+	field.grab_focus()
+
+
+func _other_language() -> String:
+	return Habla.LOCALES[(Habla.LOCALES.find(settings.language) + 1) % Habla.LOCALES.size()]
+
+
+func _offer_language() -> void:
+	language_button.text = Habla.LOCALE_LABELS[Habla.LOCALES.find(_other_language())]
 
 
 ## Keeps the typed name (cleaned; a blank keeps the default) and closes.

@@ -19,6 +19,7 @@
 - [x] 17. `test_la_gente_tambien.gd`, `_solo.gd`, `_net.gd`, `test_people_things.py`; the tests of a-bordo, la-cola and los-otros-balseros say the new rules
 - [x] 18. Watched in the running game, each piece beside a film of how it was before
 - [x] 19. Frame cost measured (below)
+- [x] 20. Rock, paper, scissors and a badly thrown thing are seen in the bodies (`DuelGesture`, `DuelHand`), with `test_la_gente_juega.gd`; companions ask with their bodies
 
 ## Frame cost
 

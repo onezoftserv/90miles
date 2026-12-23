@@ -497,6 +497,15 @@ static func checked_marks(raw: Array) -> Array[Array]:
 	return kept
 
 
+## Every flare burning now on this peer, as [serial, place in the world's pixels] (HandSounds hears a new one).
+func flare_marks() -> Array[Array]:
+	var burning: Array[Array] = []
+	for mark: Array in _marks:
+		if mark[0] == Mark.FLARE:
+			burning.append([int(mark[1]), mark[3] as Vector2])
+	return burning
+
+
 # Clients: the copy of the host's patch, by its mark.
 func _show_smoke() -> void:
 	var found: Array = []

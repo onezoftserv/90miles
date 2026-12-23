@@ -95,6 +95,8 @@ func test_solo_the_row_over_a_raw_food_says_its_risk_whole() -> void:
 
 func test_solo_bad_fish_poisons_drains_20_over_30_s_then_wears_off() -> void:
 	var body := _body()
+	# bien-comio-y-dormio: hungry, so what is measured is the drain alone and nothing mends.
+	body.meters.hunger = 40.0
 	body.meters.health = 100.0
 	EffectApplier.roll = func() -> float: return 0.0
 	var effect := _status_effect(_item(&"fish_raw"))
@@ -120,6 +122,8 @@ func test_solo_good_luck_means_no_poison() -> void:
 
 func test_solo_poison_never_downs_or_kills() -> void:
 	var body := _body()
+	# bien-comio-y-dormio: hungry, so what is measured is the drain alone and nothing mends.
+	body.meters.hunger = 40.0
 	body.meters.health = 5.0
 	EffectApplier.roll = func() -> float: return 0.0
 	EffectApplier.apply(_status_effect(_item(&"canned_food")), body, null)
@@ -131,6 +135,8 @@ func test_solo_poison_never_downs_or_kills() -> void:
 
 func test_solo_noni_ends_the_poison() -> void:
 	var body := _body()
+	# bien-comio-y-dormio: hungry, so what is measured is the drain alone and nothing mends.
+	body.meters.hunger = 40.0
 	body.meters.health = 100.0
 	EffectApplier.roll = func() -> float: return 0.0
 	EffectApplier.apply(_status_effect(_item(&"fish_raw")), body, null)

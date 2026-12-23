@@ -6,8 +6,9 @@ extends Node
 ## reads the tuning's warning line, coming back after any refusal shown over it, and the tuning's
 ## sound plays once as the warning starts. When the wave leaves the nest the raid line shows for a
 ## few seconds and the sound plays once more. The text carries everything; the sound adds nothing a
-## player must hear. It reads the creatures' synced state and writes nothing to the run, so it is
-## the same on every peer, the host and a solo player included.
+## player must hear. los-avisos: and once the last of the wave is gone, another says so. It reads the
+## creatures' synced state and writes nothing to the run, so it is the same on every peer, the host and
+## a solo player included.
 ## letra-entera: a player away from the island (at sea, or waiting on the next shore) neither sees nor
 ## hears the island's raid; a warning standing as they leave is dropped from the row.
 ## en-la-mala: both lines are alerts (HudNotice.Priority.ALERT): news waits behind the warning, a
@@ -28,6 +29,8 @@ var audio: Node = null
 var screen_shown: bool = false
 
 var _warning: bool = false
+# Raiders were out of the nest as of the last look.
+var _raided: bool = false
 
 
 func _init() -> void:
@@ -68,6 +71,7 @@ func step() -> void:
 		if _warning:
 			notice.drop_line(tuning.warning_line(CoopSession.locale_of(session)))
 		_warning = false
+		_raided = false
 		return
 	var gathered: bool = false
 	var out: bool = false
@@ -81,15 +85,20 @@ func step() -> void:
 			out = true
 	var locale: String = CoopSession.locale_of(session)
 	if gathered and not _warning:
-		_cue()
+		_cue(tuning.warning_sound_id)
 	elif _warning and not gathered and out and not screen_shown:
-		_cue()
+		_cue(tuning.warning_sound_id)
 		notice.show_line(tuning.raid_line(locale), tuning.raid_line_s, HudNotice.Priority.ALERT)
+	elif _raided and not out and not gathered:
+		_cue(tuning.over_sound_id)
 	_warning = gathered
+	_raided = out
 	if gathered and not screen_shown and notice.shown_priority() < HudNotice.Priority.ALERT and not notice.has_line(tuning.warning_line(locale)):
 		notice.show_line(tuning.warning_line(locale), SHOW_S, HudNotice.Priority.ALERT)
 
 
-func _cue() -> void:
+func _cue(id: StringName) -> void:
+	if id.is_empty():
+		return
 	var out: Node = audio if audio != null else AudioManager
-	out.call(&"play_sfx", tuning.warning_sound_id)
+	out.call(&"play_sfx", id)
