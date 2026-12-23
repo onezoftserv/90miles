@@ -1,6 +1,6 @@
 # v2: new content
 
-Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change, to be built when v2 starts (after v1 on Windows and 1.5 on Android). The first seven pieces already have theirs, ready to build, and so do five of the later ones: `quien-es-el-ultimo`, `vecinos-de-mar`, `vecinos-que-vuelven`, `y-la-balsa`, `se-vende-balsa`, `felo-y-el-tareco`, `el-amarillo`, `a-mano-alzada`, `donde-caimos`, `tres-luces`, `la-lata`, `otros-cuatro-sitios`, `quien-da-mas` and `el-frio-y-el-merengue`. Where a change and this plan differ, the change is right. What is written and in which order it goes is in `docs/v2/README.md`. The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
+Plan of 2026-12-22. Nothing here is built. Each part becomes an OpenSpec change, to be built when v2 starts (after v1 on Windows and 1.5 on Android). All of it already has its changes written, ready to build: the base, the six and the hotel after them. Where a change and this plan differ, the change is right. Which they are and in which order they go is in `docs/v2/README.md`. The daily, shared seeds and challenges are in `docs/v2/daily-seeds-challenges.md`; joining through Steam is in `docs/v2/steam.md`.
 
 **In short.** Somebody with 20 runs behind them does not need more places. They need the places they already cross in a hurry to ask them something. So this plan has six things that change what every run asks, a small piece in front of them that deals what exists so the unseen comes first, and one new island, after the six. On paper, of the next 20 runs of somebody who already has 20, about 18 bring nothing they have not met today; with all of this, 3 or 4 would.
 
@@ -17,7 +17,7 @@ Drawn before the changes were written: the raft stays on the beach, and nothing 
 | 4 | **El amarillo** | person, forks | The arrow at the fork has a price, a vote and, later, a passenger | 1 run of 2, at its three forks | 8,900, in 4 parts |
 | 5 | **¿Dónde caímos?** | endings | Eight places to land, all of them in the middle of somebody else's morning | Every landing | 4,600, in 2 parts |
 | 6 | **Lo guardao** | between runs | You leave one thing in a tin for whoever comes next, which is you | One thing at a time, if you want | 1,500 |
-| After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 6,000, in 3 parts |
+| After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 8,500, in 3 parts |
 
 The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 15 pieces, about 36,900 lines in 34 pull requests. The first seven pieces, 19,200 lines and the daily's first three, are already a v2 that can go out: with them alone the 18 become about 5.
 
@@ -428,33 +428,47 @@ The first new place, once the six are in. It is what a trailer would ask for.
 
 **What happens.** Island 2 gets a third face, beside the coast cay and its fishing village: a hotel, open and full, at the end of a causeway. There is water, shade, a buffet and music. The one thing you may not be is yourself.
 
-Here hiding works backwards. Walk upright and slowly, with a towel on your shoulder and a wristband, and you are a guest: nobody looks. Run, crouch or carry a machete and you are noticed. With a tray and a cap you are staff: you may go anywhere, and everybody asks you for something. The beach is raked every morning, so nothing washes up, and your raft has been filed with the pedal boats. To get it back and mend it you need what a hotel has: sunbed poles, air mattresses and curtain cord, taken one at a time under the towel.
+Here hiding works backwards. By day, walk upright and slowly, with a wristband on and a towel over your shoulder, and you are a guest: nobody looks. Run, crouch or carry a machete and it shows. With a cap on you are staff: you may run and carry whatever you like, and everybody asks you for something. Your raft has been filed with the pedal boats, as number seven. To mend it there is what a hotel has: umbrella poles, air mattresses and curtain cord.
 
-- **The wristband** is a day pass and is good until six. After that you are staff, or you are yourself.
-- **The buffet** feeds you as often as you like, one plate at a time. The third plate gives you away.
-- **The entertainer** may pull you into the game by the pool. If you leave halfway you are noticed; if you stay, you may win.
-- **At nine there is a show**, and the beach is empty. Which show it is, and which staff job is free, changes from visit to visit.
+- **By night** there is one old man with a lantern who walks the one paved road, and you can see him coming.
+- **The wristband** is a day pass and is good from six to six. After that you are staff, or you are yourself.
+- **The buffet** feeds you as often as you like, one plate at a time. The third plate gives you away, to a cook who is from your neighborhood.
+- **The entertainer** may pull you into the game by the pool. If you leave halfway it shows; if you stay, you may win.
+- **At nine there is a show**, and the beach is empty. One of three, from hotel to hotel: a trio with one song, a magician who has never got anybody back, or a conga that goes down to the boats behind the guard.
 - **If they catch you** nobody is arrested. The guard walks you to the bus stop at the end of the causeway, very politely, and what you took goes back. The stop is the Ruta 90, which has a road at last. The bus is coming any minute now.
 
-**The decision.** Every trip along the beach is what to carry and as whom. Guest: comfortable, slow, one thing at a time, until six. Staff: free to move, always interrupted. Yourself: fast, once.
+**The decision.** Every trip along the beach is what to carry and as whom. Guest: comfortable, slow, one thing at a time, until six. Staff: free to move, always interrupted. Yourself: fast, by night, between two passes of a lantern.
 
-**Alone** one wristband is enough. **With friends** there is one less than there are of you, so somebody works.
+**Alone** there is one wristband and one cap, and one person can be all three in a day. **With friends** there is one wristband less than there are of you and one cap for every two, so somebody works.
 
-**The story.** For years Cubans were not allowed to stay here. Since 2008 they are, if they can pay. You cannot. The only one who has noticed is the chambermaid, who has a cousin just like you, and the people who work here are on your side.
+**The story.** For years Cubans were not allowed to stay here. Since 2008 they are, if they can pay. You cannot. The first to notice is the chambermaid, who has a cousin just like you, and the people who work here are on your side.
 
-> **La camarera:** Camina despacio, mi amor. Aquí el único que corre es el que trabaja. / *Walk slowly, love. The only ones who run here are the ones who work.*
+> **La camarera:** Camina despacio, mi amor. Aquí el único que corre es el que trabaja. / *Walk slow, mi amor. The only ones who run here are the ones who work.*
 >
-> **El custodio:** Disculpe, ¿usted es huésped? Es que lo veo muy agradecido. / *Excuse me, are you a guest? You look very grateful.*
+> **El custodio:** Disculpe, ¿usted es huésped? Es que por este caminito nada más paso yo. / *Excuse me, are you a guest? I'm usually the only one on this path.*
 >
-> **Jugador:** Tres platos no. Con tres platos se me sale el carné de identidad. / *Not three plates. With three plates my ID card starts showing.*
+> **La del bufé:** ¿Tercer plato? ¿De esto? Ay, mi vida: tú eres de mi barrio. / *A third plate? Of this? Oh, sweetheart: you're from my neighborhood.*
 >
 > **La animadora:** ¿Y tú de dónde nos visitas? ¡Qué bien hablas el español! / *And where are you visiting us from? Your Spanish is so good!*
 >
-> **Otra huésped, canadiense:** Amigo, tu pulsera es de papel. La mía también. La buena la tiene Gary, que fue a una excursión. / *Friend, your wristband is made of paper. So is mine. Gary has the real one. He went on an excursion.*
+> **Otra huésped, canadiense:** Hola. Tu pulsera es de papel. La mía también. La buena la tiene Gary. Fue a una excursión. / *Hi. Your wristband's paper. So is mine. Gary has the good one. He went on an excursion.*
+>
+> **El mago:** Desaparecer me sale siempre. La vuelta es la que no he ensayao. / *The disappearing always works. It's the coming back I haven't rehearsed.*
 
-(Gary is the tourist who has been stranded for eleven days on the mangrove, which is usually the very next island in the runs that have it.)
+(Gary is the tourist who has been stranded for eleven days on the mangrove, which is usually the very next island in the runs that have it. His towel is here.)
 
-**Size.** Three parts. The place, drawn whole: about 2,600 lines, like the fishing village (#279, 2,482) and the abandoned resort (#275, 2,642), which have nobody in them. The staff and what goes on there: about 2,000. Passing for somebody else: about 1,400. Some 15 drawings, and larger ones than Felo's. The map must also give what any island 2 gives: a place for the raft, wood and rope for whoever arrives without one, a workbench, water, Ramón's cove, somewhere for El Chino, and the notice about the cutter's light. **Reuses** the way a drawn island takes another face (`ChainVariantData.layout`), the pool of the abandoned resort, the bus stop, the eyes of the Committee and the inspector (`NpcSight`). **New:** what you look like to them, read from how you move and what you carry.
+**What writing it settled.** `veintiseis-palmas` has the place and its night, `se-te-nota` the wristband, the towel and the day, and `doblando-turno` the cap, the shows and the game by the pool; every line of the three, in both languages, is in their `lines.md`, and the map, cell by cell, in the first one's `map.md`. Drawn, walked and measured in a copy of the game, several things above came out differently from the first plan:
+
+- **Night comes first.** Nearly everybody lands on island 2 between eleven at night and four in the morning, when a wristband says nothing. So the first change is a hotel at night, whole by itself.
+- It comes in one run of four, never in anybody's first four trips, and the fishing village keeps its third.
+- No patrol comes near it, and that does not make a run easier: of the same 40 trips the careful bot landed 29 with no patrols on island 2 and 28 with them. What it gives back is some five minutes, and the hotel is there to be played in them.
+- The raft is not held by anybody. It hangs on a hook with the pedal boats: six seconds, unseen. By day a man sits there, who has lunch from twelve to two. With a wristband you sign for your own raft; with a cap you count the boats, and there are six.
+- Being caught is four seconds of black and one line about the guard's knee. It leaves the hotel with no guard for three quarters of a minute, so with friends somebody will do it on purpose.
+- What shows is what you do and what you carry, and never how you look, talk or dress.
+- The price of the cap is being asked for things, as far as the guests can shout, which is as far as your raft.
+- The guard has had no coffee. Whoever brings him one without spilling it has the hotel until the next morning.
+
+**Size.** Three changes of two pull requests each, about 8,500 lines: the place and its night 3,300, passing for a guest 2,500, passing for staff and the shows 2,700. The first plan said 6,000. The hotel is whole after each of the six. **Reuses** the way a drawn island takes another face (`ChainVariantData.layout`), the crew that swims by the clock (`Chapuzon`), the inspector's six seconds, the bus stop. **New:** a ground that is paved, a guard who is worked out from the clock on every machine, and what you look like to people, read from how you move and what you carry.
 
 **Why it is not among the six.** It is the dearest thing here for how often it is met, and by the count below it hardly moves the runs with nothing new. It is worth building because no other idea turns a rule of the game round, and because it is on island 2, which every run crosses.
 
@@ -479,7 +493,7 @@ Here hiding works backwards. Walk upright and slowly, with a towel on your shoul
 | 14 | Five more headings (`mas-letra-chiquita`, in 4 pull requests) | 2,750 |
 | 15 | The other three passengers (`un-pasito-al-fondo`, in 3 pull requests) | 2,100 |
 | | **36,900 lines: the base and the six, whole** | |
-| After | Todo incluido: the place, the staff, passing for a guest (3 pull requests) | 6,000 |
+| After | Todo incluido: the place by night (`veintiseis-palmas`), passing for a guest (`se-te-nota`), passing for staff and the three shows (`doblando-turno`), in 2 pull requests each | 8,500 |
 
 The seventh piece has to know which runs bring things from home, and that is the daily's third change (`que-viaje-es`). So the daily's first three go in before it: three small pull requests, about 2,000 lines, that no player notices. They are counted with the daily and not here.
 
@@ -527,8 +541,7 @@ Good ideas that lost to the six. Each says what would bring it back.
 | Idea | What it is | Why not now |
 | --- | --- | --- |
 | **La República del Pilote** | On the last bar somebody has read the sign that says the piling is neither land nor sea, and has founded a country. It has a queue before it has a flag. It lasts as long as the tide | About 1,900 lines for an ending, and endings have not run out. First in line once ¿Dónde caímos? is built |
-| **Lo que flota** | The opening `docs/GAME_DESIGN.md` promised: your first raft sinks in sight of the beach and you save one of three things bobbing by. Points buy another wave | It asks the same as Felo in the same minute. It is the best answer to "points buy nothing after run 5", so it comes back if painting and naming the raft is not enough |
-| **El nombre de la balsa** | Points paint and name the raft, for ever, with nothing to win by it | Small, wanted by "Make players want another run"; it goes with the first of the six that touches the raft |
+| **Lo que flota** | The opening `docs/GAME_DESIGN.md` promised: your first raft sinks in sight of the beach and you save one of three things bobbing by. Points buy another wave | It asks the same as Felo in the same minute. Points buy names and flags for the raft since v1 (`la-balsa-con-nombre`); it comes back if those are not enough |
 | **El cuento** | The cutter asks what you are doing out there. You say you are looking for a cow. By the next island everybody has heard, and there were three | The funniest of all and the most text: 2,400 lines, some 180 short strings a language. It gains most from the lines written by AI, so v3 |
 | **La brigada** | The fumigation crew comes ashore with a form for the raft, under "dwelling", and the smoke hides everybody, you included | Depends on how long people wait by day with the raft ready, which v1 has just shortened. Measure first |
 | **Algo jala** | Something takes the line behind the raft and pulls: a marlin, a net, a manatee going to Cuba | 2,000 lines on crossings that already have the most to do |
@@ -559,7 +572,7 @@ One thing, and it is on its way (`desde-el-cayo`, #541). The written rule says s
 Three, each with what happens if nobody answers.
 
 1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 15 pieces in 34 pull requests, about 36,900 lines.* It may go out any time after the seventh piece, at 19,200 and the 2,000 of the daily's first three.
-2. **The new island.** Todo incluido laughs at a hotel that everybody on this coast has worked in and hardly anybody can pay for, which is closer to the bone than the rest. *It waits, as the first addition once v2 is out, with the staff on your side and no hotel or chain named.* If v2 needs a new place for its trailer, it is built before Felo, and everything after it waits for 6,000 more lines.
+2. **The new island.** Todo incluido laughs at a hotel that everybody on this coast has worked in and hardly anybody can pay for, which is closer to the bone than the rest. *It waits, as the first addition once v2 is out, with the staff on your side and no hotel or chain named.* If v2 needs a new place for its trailer, it is built before Felo, and everything after it waits for 3,300 more lines, or 8,500 with all three parts.
 3. **Loading the dice.** The base makes an ordinary run avoid what you have just seen. *Yes.* Without it the rest still works, and repeats more.
 
 ## How this was made
