@@ -192,6 +192,8 @@ var _dirty: bool = true
 var wood_shared: int = 0
 # vale-la-pena, host: the seconds a companion aboard has been at the shared deck's oldest leak.
 var _crew_plug_s: float = 0.0
+# Host: that leak's id, -1 with none open there.
+var _crew_leak: int = -1
 var _resync_left_s: float = 0.0
 var _scroll_px: float = 0.0
 # Events up to this time have fired (a hair past the clock, so 0.1 s steps meet exact times).
@@ -1029,7 +1031,11 @@ func hole_vessel(beat: CrossingBeat) -> void:
 	elif not integrity.intact():
 		return
 	var east: bool = beat.lane > steer.position + vessel_span_tiles().y + EPSILON_S
-	vessel.hit(tuning.debris_hit * (hazard_factor() * eased_hit() if vessel == integrity else 1.0))
+	if vessel == integrity:
+		# lo-que-dice-la-regla: tight ropes take their share of this hit as of any other (crossing "The raft's ropes").
+		vessel.hit(ropes.take(self, tuning.debris_hit * hazard_factor() * eased_hit()))
+	else:
+		vessel.hit(tuning.debris_hit)
 	tell_hazard_held()
 	if vessel.intact():
 		leaks.open(vessel_peer, east, tuning.max_leaks)
@@ -2225,6 +2231,7 @@ func _watch_bow(delta: float) -> void:
 # Host: each open leak drains its vessel (crossing "Leaks").
 func _drain_leaks(delta: float) -> void:
 	if leaks.list.is_empty():
+		_crew_leak = -1
 		return
 	var bailed: float = bail_factor(ModifierData.Stat.VESSEL_LEAK_RATE)
 	for leak: Dictionary in leaks.list.duplicate():
@@ -2238,7 +2245,16 @@ func _drain_leaks(delta: float) -> void:
 # Host, vale-la-pena: a companion aboard who plugs leaks (Papo) closes the shared deck's oldest one once
 # it has been at it for its time; the next takes as long again. Boards carry no companion.
 func _crew_plugs(delta: float) -> void:
-	if leaks.count_on(0) == 0 or not integrity.intact():
+	var at: int = -1
+	for leak: Dictionary in leaks.list:
+		if leak["vessel"] == 0:
+			at = leak["id"]
+			break
+	# lo-que-dice-la-regla: somebody else plugged the one they were at: the next takes them their whole time.
+	if at != _crew_leak:
+		_crew_leak = at
+		_crew_plug_s = 0.0
+	if at < 0 or not integrity.intact():
 		_crew_plug_s = 0.0
 		return
 	var wait_s: float = CompanionSkill.plug_wait(CompanionSkill.blocks_aboard(self, _peers))
@@ -2247,11 +2263,7 @@ func _crew_plugs(delta: float) -> void:
 	_crew_plug_s += delta
 	if _crew_plug_s < wait_s:
 		return
-	_crew_plug_s = 0.0
-	for leak: Dictionary in leaks.list:
-		if leak["vessel"] == 0:
-			leaks.plug(leak["id"])
-			break
+	leaks.plug(at)
 	_dirty = true
 	_sync_plug_points()
 

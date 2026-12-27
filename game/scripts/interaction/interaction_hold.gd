@@ -35,6 +35,10 @@ func update(held: bool, delta: float, by: Node, candidate: Interactable) -> bool
 		return false
 	progress_s += delta
 	if progress_s >= target.hold_time_for(by) - TOLERANCE_S:
+		# lo-que-ya-no-es-suyo: what stopped being theirs halfway is not done at its end: their ring went then (PressTimer).
+		if not target.usable_by(by):
+			_reset(by)
+			return false
 		completed = true
 		target.use(by)
 		return true

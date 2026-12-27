@@ -75,7 +75,8 @@ func step() -> void:
 	if _untold and not OwnVoice.must_wait(session, local_peer):
 		_untold = false
 		_announce()
-	if not _said_sunshower and _in_a_sunshower() and not Hunt.after(session.body(local_peer)):
+	# lo-que-ya-no-es-suyo: nor over a talk, nor over what they are saying.
+	if not _said_sunshower and _in_a_sunshower() and not OwnVoice.must_wait(session, local_peer):
 		_say_sunshower()
 
 

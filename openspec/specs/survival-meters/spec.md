@@ -142,7 +142,7 @@ Heat SHALL rise 0.75/s (45/min) in direct sun between in-game 10:00 and 16:00, �
 - **THEN** their heat is 100 and sunstroke has started
 
 ### Requirement: Energy
-Energy SHALL drain per activity (swim 3/s, run 0.5/s, and work on a build at its work cost: 1/s on a raft stage, crafting-inventory "Work costs") and SHALL come back second by second while the player lies down (0.7/s asleep at night or in a bed, 0.4/s in a siesta or waiting: "Sleeping the night", "A day in the family's bed", "La siesta", "Waiting for the dark"), +10 per meal (anything that restores hunger) and by a breather ("Catching your breath"). It does not regenerate otherwise. What a rest gave stays, however short it was and whatever ended it, and no rest takes it past what the body can hold (100, or 50 on an empty stomach). At 0 the player can only crawl, and works a build that costs energy at its slow-work factor (raft: a quarter speed), paying only its thirst. (`docs/GAME_DESIGN.md` §4 "building 1/s" is the raft's work cost.)
+Energy SHALL drain per activity (swim 3/s, run 0.5/s, and work on a build at its work cost: 1/s on a raft stage, crafting-inventory "Work costs") and SHALL come back second by second while the player lies down (0.7/s asleep at night or in a bed, 0.4/s in a siesta or waiting: "Sleeping the night", "A day in the family's bed", "La siesta", "Waiting for the dark"), +10 per meal (anything that restores hunger) and by a breather ("Catching your breath"). It does not regenerate otherwise, but for the bolero ("The Músico's songs") and the sip of coffee that Tito trades (30 at once). What a rest gave stays, however short it was and whatever ended it, and no rest takes it past what the body can hold (100, or 50 on an empty stomach). At 0 the player can only crawl, and works a build that costs energy at its slow-work factor (raft: a quarter speed), paying only its thirst. (`docs/GAME_DESIGN.md` §4 "building 1/s" is the raft's work cost.)
 
 #### Scenario: Running out of energy
 - GIVEN a player on land with energy 5
@@ -165,7 +165,7 @@ Energy SHALL drain per activity (swim 3/s, run 0.5/s, and work on a build at its
 - **THEN** energy is 70
 
 ### Requirement: Morale
-Morale SHALL drain −30 on an ally's death and −10 per squall (both hit every player), −5/min at night with no teammate and no lit fire within 5 tiles, and restore +2/min with a teammate within 5 tiles, +4/min within 5 tiles of a lit fire, +5 per fire lit, +15 per song (Músico), +10 per found text read. A player is hallucinating while they are in the lowest Ánimo tier (entered below 20 and left only at 25 or more; see "Ánimo tiers") or while visions are forced (see "Forced visions"). What they then see is drawn for them alone and is never a fake resource. (Threshold changed from 0 in `docs/GAME_DESIGN.md` §4; the 20 to 25 band added by `animo-tiers`.)
+Morale SHALL drain −30 on an ally's death (it hits every living player), −5/min at night with no teammate and no lit fire within 5 tiles, and restore +2/min with a teammate within 5 tiles, +4/min within 5 tiles of a lit fire, +5 per fire lit, what a song gives while it plays ("The Músico's songs"), +10 the first time in a run a player reads a found text (the old newspaper, 5). A player is hallucinating while they are in the lowest Ánimo tier (entered below 20 and left only at 25 or more; see "Ánimo tiers") or while visions are forced (see "Forced visions"). What they then see is drawn for them alone and is never a fake resource. (Threshold changed from 0 in `docs/GAME_DESIGN.md` §4; the 20 to 25 band added by `animo-tiers`.)
 
 #### Scenario: Ally dies
 - GIVEN a player with morale 45
@@ -236,7 +236,7 @@ Every meter rule SHALL work for a single player: no meter needs a teammate to re
 #### Scenario: A night alone by the fire
 - **GIVEN** a solo player with morale 40 at dusk
 - **WHEN** they light a fire and stay within 5 tiles of it through the night
-- **THEN** morale is 45 at dawn and they never hallucinate
+- **THEN** morale is over 60 at dawn and they never hallucinate
 
 #### Scenario: Three solo days on the sandbar
 - **GIVEN** one player starting full at dawn with 16 coconuts (+15 thirst, +5 hunger each), spending half of each day phase in the sun and each night by a fire
@@ -285,7 +285,7 @@ A player holding an unused free revive (the Medalla de la Caridad keepsake: one 
 - **THEN** they stand at 30 health instead of going down
 
 ### Requirement: HUD bars
-The local player's screen SHALL show six labelled bars in Spanish, Salud first, then Sed, Hambre, Energía and Ánimo, and Calor last, apart from them, each with a 7×7 picture of its own before its label (a heart, a drop, a drumstick, a bolt, a face and a thermometer), the label left of its bar and the value right of it, each bar filled to its meter's value out of 100 and updated when the value changes, readable at 640×360 in the committed pixel font. Calor is a thermometer: it fills as heat rises, and its empty track is tinted by zone instead of the meters' plain empty colour (calm below the warning step at 50, warning from 50, critical from 75), with a notch standing 1 px above and below the bar at 50 and at 75. While the local player has sunstroke, their screen is blurred and an "Insolación" row says why ("Sunstroke tag on the HUD").
+The local player's screen SHALL show six labelled bars in the game's language (Ánimo and Calor only while they are not at rest: ui-shell "Rows that rest hide"), Salud first, then Sed, Hambre, Energía and Ánimo, and Calor last, apart from them, each with a 7×7 picture of its own before its label (a heart, a drop, a drumstick, a bolt, a face and a thermometer), the label left of its bar and the value right of it, each bar filled to its meter's value out of 100 and updated when the value changes, readable at 640×360 in the committed pixel font. Calor is a thermometer: it fills as heat rises, and its empty track is tinted by zone instead of the meters' plain empty colour (calm below the warning step at 50, warning from 50, critical from 75), with a notch standing 1 px above and below the bar at 50 and at 75. While the local player has sunstroke, their screen is blurred and an "Insolación" row says why ("Sunstroke tag on the HUD").
 
 #### Scenario: Bars follow the meters
 - **GIVEN** the HUD of a player with thirst 100
@@ -304,7 +304,7 @@ The local player's screen SHALL show six labelled bars in Spanish, Salud first, 
 
 #### Scenario: Salud comes first, Calor last
 - **GIVEN** the HUD of a solo player, offline, with exactly 1 player
-- **WHEN** the meters are drawn
+- **WHEN** the meters are drawn with every row on show
 - **THEN** the rows read Salud, Sed, Hambre, Energía, Ánimo and Calor from the top, each with a picture no other row has, its label left of its bar and the value right of it
 
 #### Scenario: A cool player's thermometer is not empty
@@ -1044,7 +1044,7 @@ The host SHALL keep a wetness from 0 to the soak tuning's most on every player. 
 - **THEN** they are dry in less than a third of the time it takes alone
 
 ### Requirement: Soaked heat
-While a player is soaked, a rise in Calor SHALL be the soak tuning's factor of what it would have been. A fall in Calor is unchanged.
+While a player is soaked, a rise in Calor from the sun SHALL be the soak tuning's factor of what it would have been. A fall in Calor is unchanged.
 
 #### Scenario: Slower rise
 - **GIVEN** one soaked player in direct midday sun
@@ -1182,8 +1182,8 @@ A player who keeps their hands off the controls (no move direction, interact not
 - **WHEN** they take a step, then stand still for 4 s
 - **THEN** energy is still 0
 
-#### Scenario: Floating
-- **GIVEN** a player in the water with energy 0 and no move direction
+#### Scenario: Standing in the shallows
+- **GIVEN** a player in the shallows with energy 0 and no move direction
 - **WHEN** 15 s pass
 - **THEN** energy is 5
 
@@ -1244,7 +1244,7 @@ The host SHALL burn a player (the `SUNBURN` status, "Quemao") in any tick where 
 - **THEN** the burn ends and one sábila is spent
 
 ### Requirement: Burnt heat
-While a player is burnt, a rise in Calor SHALL be the tuning's `sunburn_heat_rise_factor` (1.5) times what it would have been. A fall in Calor is unchanged, and the burn takes no health. With the `SOAKED` status both factors apply.
+While a player is burnt, a rise in Calor from the sun SHALL be the tuning's `sunburn_heat_rise_factor` (1.5) times what it would have been. A fall in Calor is unchanged, and the burn takes no health. With the `SOAKED` status both factors apply.
 
 #### Scenario: Faster rise
 - **GIVEN** one burnt player in direct midday sun
@@ -1345,7 +1345,7 @@ While the hurricane blows, the host SHALL take health from every exposed living 
 - **THEN** they lost 10 health, all in the first 20 s
 
 ### Requirement: The lightning's harm
-A bolt that strikes a player (weather-daynight "Stay low") SHALL take the hazard's damage from them at once (20 health), decided by the host, with the cause `lightning` ("el rayo"). A player struck while in a last stand dies of it. A death from it has its own death lines and its own label on the notice row and the summary. With exactly 1 player, offline, the lone player is struck by the same rule.
+A bolt that strikes a player (weather-daynight "Stay low") SHALL take the hazard's damage from them at once (20 health), decided by the host, with the cause `lightning` ("el rayo"). A player whom it puts in a last stand dies of it when nothing stands them up, and nobody on the ground is struck. A death from it has its own death lines and its own label on the notice row and the summary. With exactly 1 player, offline, the lone player is struck by the same rule.
 
 #### Scenario: Solo struck
 - **GIVEN** one offline player with 100 health standing where a bolt falls
@@ -1462,7 +1462,7 @@ A player SHALL be able to lie down in a bed (`docs/ISLANDS.md` §7, the family h
 - **THEN** they stay in bed, and the next press gets them up
 
 ### Requirement: A night at the dominoes table
-When a player's *Jugar* use of the dominoes completes on the host (crafting-inventory "Dealing the dominoes"), the host SHALL seat a table round that player (the dealer) or tell the dealer why not, in this order: a game already at the table («Ya hay una partida en la mesa.»), the dealer in the water («En el agua no se juega dominó.»), a raid warned or marching or a patrol squad out («Con eso encima nadie se sienta a jugar.»), the dealer's thirst empty («Con esta sed no hay quien juegue.»), nobody to play with («Pa' jugar dominó hace falta con quién. Solo no se juega.»). A dealer who is not awake or cannot act is told nothing and nothing happens.
+When a player's *Jugar* use of the dominoes completes on the host (crafting-inventory "Dealing the dominoes"), the host SHALL seat a table round that player (the dealer) or tell the dealer why not, in this order: a game already at the table («Ya hay una partida en la mesa.»), the dealer in the water («En el agua no se juega dominó.»), a raid warned or marching or a patrol squad out («Con eso encima nadie se sienta a jugar.»), the dealer's thirst empty («Con esta sed no hay quien juegue.»), nobody to play with («Pa' jugar dominó hace falta con quién. A solas no se juega.»). A dealer who is not awake or cannot act is told nothing and nothing happens.
 
 Who sits: the dealer, then every other player within 3 tiles of the dealer who can act (alive, on their feet, free, on the island), is awake (not in a siesta, asleep or in a bed), stands still at that moment (no move, run or held interact), is on land and whose thirst is not empty, nearest first, up to four players at the table. When no other player sits, the nearest companion travelling with the party within 3 tiles that is alive, not frightened and not fled takes the seat (the solo alternative: a lone player plays with a companion); with neither, nobody to play with. Every player seated reads «¡A lavar las fichas! La noche es de dominó.»
 
@@ -1480,7 +1480,7 @@ At the dawn after a full game the host SHALL take, within 12 tiles of where the 
 #### Scenario: Solo, nobody to play with
 - **GIVEN** one offline player at night by a lit fire, with no companion
 - **WHEN** they use *Jugar*
-- **THEN** they stay on their feet and read «Pa' jugar dominó hace falta con quién. Solo no se juega.»
+- **THEN** they stay on their feet and read «Pa' jugar dominó hace falta con quién. A solas no se juega.»
 
 #### Scenario: Nobody leaves mid-game
 - **GIVEN** two players at the table at night, the pace 6

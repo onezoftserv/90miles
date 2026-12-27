@@ -40,6 +40,18 @@ func _hurricane() -> WeatherData:
 	return catalog.get_entry(&"weather", &"huracan") as WeatherData
 
 
+# The windward beach as the painter drew it on try `attempt`.
+func _windward_beach(seed_value: int, attempt: int) -> Dictionary[Vector2i, bool]:
+	var grown: ChainData = IslandGrowth.at_index(chain, INDEX)
+	var painted: Dictionary = DuneKeyPainter.paint(grown, IslandSeeds.rng_for(seed_value, INDEX, CHAIN, attempt, &"land"), IslandSeeds.rng_for(seed_value, INDEX, CHAIN, attempt, &"bands"))
+	var found: Dictionary[Vector2i, bool] = {}
+	var mask: PackedInt32Array = painted["windward_beach"]
+	for i: int in mask.size():
+		if mask[i] != 0:
+			found[(painted["grid"] as IslandGrid).cell_of(i)] = true
+	return found
+
+
 # Chebyshev steps from every land cell of `built` to its nearest water cell (1 beside the water).
 static func _to_water(built: IslandLayout) -> Dictionary[Vector2i, int]:
 	var found: Dictionary[Vector2i, int] = {}
@@ -244,6 +256,15 @@ func test_every_storm_key_holds_the_house_the_grove_and_the_wreck_field() -> voi
 				assert_true(built.terrain.is_sheltered(cell), "seed %d: %s is under the roof" % [seed_value, cell])
 				assert_gt(to_water.get(cell, 0), 3, "seed %d: the surge never reaches %s" % [seed_value, cell])
 		assert_eq(built.terrain.terrain_at(anchors[&"campo_de_restos"]), T.BEACH, "seed %d: the wreck field lies on the beach" % seed_value)
+		# la-otra-mitad: on the one the wind blows onto, and so does the key's own driftwood.
+		var windward: Dictionary[Vector2i, bool] = _windward_beach(seed_value, island.attempts - 1)
+		assert_true(windward.has(anchors[&"campo_de_restos"]), "seed %d: to windward" % seed_value)
+		var wood: int = 0
+		for pickup: Dictionary in built.pickups:
+			if pickup["item_id"] == &"driftwood" and pickup["group"] == &"beach":
+				wood += 1
+				assert_true(windward.has(pickup["cell"]), "seed %d: driftwood at %s" % [seed_value, pickup["cell"]])
+		assert_eq(wood, 6, "seed %d" % seed_value)
 
 
 func test_a_roof_or_a_dry_pit_shelters_from_the_wind_and_the_harm() -> void:

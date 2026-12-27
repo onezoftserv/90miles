@@ -545,6 +545,8 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	var status: CompanionStatusData = CompanionVitals.status_cured_by(member.state, block, item.id) if item != null else null
 	# los-encargos: the favour `by` can pay now, asked before the hand-over is changed by anything else.
 	var favour: QuestData = npc_talk.payable(by)
+	# What goes from hand to hand here, or "".
+	var given: StringName = &""
 	# la-gente-distingue: they never talked before a friend brought it along, nor in an earlier run ("NPC memory").
 	if npc_talk.mark_met(key) and by.known_by.get(body.npc_id, 0) <= 0:
 		npc_talk.owe_introduction(key)
@@ -589,6 +591,7 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 		# los-encargos: a favour of its own, paid as a standing NPC's (the keeper's one pay path).
 		npc_talk.set_done(favour.id, true)
 		keeper.settle_favour(npc_talk, favour, by, body.global_position)
+		given = favour.item_taken()
 		lines = npc_talk.state_lines(StringName(NpcTalk.DONE % favour.id), key, by)
 	elif fill > 0.0:
 		lines = npc_talk.state_lines(FLASK_FULL, key)
@@ -623,9 +626,11 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	if lines.is_empty():
 		# la-foto: for the player who talks, so a chat variant holds (Ramón's companion chat).
 		lines = npc_talk.state_lines(CHAT, key, by)
-	if item != null and by.inventory.count_id(item.id) < had:
-		# se-te-ve-en-el-cuerpo: something went from hand to hand.
-		Giving.handed(by, body.global_position, item.id)
+	if given.is_empty() and item != null and by.inventory.count_id(item.id) < had:
+		given = item.id
+	if not given.is_empty():
+		# se-te-ve-en-el-cuerpo: something went from hand to hand; what a favour asks for may come out of the bag.
+		Giving.handed(by, body.global_position, given)
 	# la-gente-distingue: no first meeting for the libreta, whose pages tell of somebody found standing on a cay.
 	keeper.say_to(by, body.npc_id, lines, false)
 
@@ -773,7 +778,7 @@ static func may_ride(block: CompanionData, route: RouteData, taken: int, state: 
 
 
 ## hasta-en-balsa: whether a companion of `block` in `state` asked to stay on this last island and somebody insisted
-## until it said yes. From there only rafts leave, so it comes in whatever they have. Every peer knows it: on the last
+## until it said yes. That island offers only rafts, so it comes in whatever they have. Every peer knows it: on the last
 ## island it always asks, and only insisting takes that away.
 func _talked_round(block: CompanionData, state: CompanionState) -> bool:
 	if block == null or state == null or block.stay_status_id.is_empty() or keeper.travel == null:
@@ -872,11 +877,11 @@ func _bring(member: Member, delta: float) -> void:
 	member.bring_s += delta
 	if member.bring_s < (block.brings_after_s if member.brought == 0 else block.brings_every_s):
 		return
-	var player: PlayerBody = CompanionFollow.leader(member.body.global_position, _players())
-	if player == null or player.global_position.distance_to(member.body.global_position) > BRING_REACH_TILES * CreatureNav.TILE:
-		return
 	var built: IslandLayout = keeper.travel.island.built if keeper.travel.island != null else null
-	if built != null and TerrainQuery.is_water(built.terrain.terrain_at(CreatureNav.cell_of(player.global_position))):
+	# la-otra-mitad: the nearest of those on dry ground: a friend who swims nearer keeps nobody waiting.
+	var dry: Array[PlayerBody] = _players().filter(func(one: PlayerBody) -> bool: return built == null or not TerrainQuery.is_water(built.terrain.terrain_at(CreatureNav.cell_of(one.global_position))))
+	var player: PlayerBody = CompanionFollow.leader(member.body.global_position, dry)
+	if player == null or player.global_position.distance_to(member.body.global_position) > BRING_REACH_TILES * CreatureNav.TILE:
 		return
 	# What this island already gave (begun again, or gone on with) is not given twice: the next one is.
 	var index: int = keeper.travel.history.current_index()
@@ -1249,10 +1254,14 @@ func _arrived(member: Member) -> void:
 			call_routes.rpc(String(member.npc.id), String(REVEAL_CALL), member.calls - 1, PackedStringArray(found))
 	# los-encargos: its call for the last island, once a run, while its flag is set.
 	_last_island_call(member)
-	if block.stay_status_id.is_empty() or member.stay_asked or keeper.travel == null or not keeper.travel.on_last_island():
+	if block.stay_status_id.is_empty() or keeper.travel == null or not keeper.travel.on_last_island():
+		return
+	var asks: bool = member.state.statuses.has(block.stay_status_id)
+	# un-si-es-un-si: in a kept run gone on with, whoever was talked round does not ask again; whoever still asks says so.
+	if member.stay_asked and not asks:
 		return
 	member.stay_asked = true
-	if not member.state.statuses.has(block.stay_status_id):
+	if not asks:
 		member.state.statuses.append(block.stay_status_id)
 	member.body.show_state(member.state)
 	# el-mismo-final: every peer knows before anyone sails, so every card counts it as staying.

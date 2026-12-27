@@ -575,6 +575,9 @@ func _watch_water(weather: WeatherData) -> void:
 	# el-chapuzon: at anchor the crew in the water watches it, not the boat.
 	if state == State.ANCHORED:
 		return
+	# bengala, lo-que-dice-la-regla: nor does it see who swims while it looks at a flare. A chase goes on.
+	if decoyed():
+		return
 	for body: PlayerBody in _world.players():
 		if state == State.ALERT_LOCK or state == State.CHASE:
 			return

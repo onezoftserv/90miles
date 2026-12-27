@@ -82,7 +82,8 @@ func test_every_shout_ashore_has_other_ways() -> void:
 						assert_false((" %s " % line.text_es).to_lower().contains(textbook), "%s says%s" % [line.id, textbook])
 	# gente-con-memoria: and the balseros' friends, and what the motor people say as a squad lands and leaves.
 	# la-ultima-lectura: Eusebio's on a later day and in a squall too.
-	assert_eq(shouts, 36, "read every one of them")
+	# un-si-es-un-si: and both crews' over an empty bag.
+	assert_eq(shouts, 38, "read every one of them")
 
 
 func test_solo_another_way_in_each_run_and_then_the_one_read_longest_ago() -> void:

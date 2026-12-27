@@ -202,7 +202,8 @@ def suitcase(taken):
             for x in (18, 22):
                 lay(case, (".6.", "zzz", "zCz", "zzz"), x, 24, "n")
         if taken != 2:
-            lay(case, ("wwwww", "wwrww", "wrrrw", "wwrww"), 27, 24, "n")
+            # The cross of a pharmacy: a red one is an emblem protected by law (art-pass "Icons that need no name").
+            lay(case, ("wwwww", "wweww", "weeew", "wweww"), 27, 24, "n")
         # The other note, on the lid.
         lay(case, ("wwwwwww", "wnnnwnw", "wwwwwww", "wnwnnww"), 16, 16, "p")
     over(image, outline(case, "n"))

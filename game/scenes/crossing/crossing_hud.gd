@@ -770,8 +770,9 @@ func _swim_calls(crossing: Crossing, swimmer: PlayerBody, locale: String) -> Arr
 		calls.append(Call.new(crossing.elapsed_s + strength_s - text.drown_lead_s, crossing.elapsed_s + strength_s, HudText.pick(text.weak_adrift, locale)))
 	for index: int in crossing.plan.events.size():
 		var beat := crossing.plan.events[index] as CrossingBeat
-		var from_s: float = maxf(beat.time_s - (crossing.tuning.waterspout_warn_s if beat.is_waterspout() else crossing.tuning.hazard_lead_s), 0.0)
-		if crossing.elapsed_s < from_s - Crossing.EPSILON_S:
+		# si-tienes-balsa: and as early as the lookout or the raft's lamp has it called aboard, once called for good.
+		var from_s: float = maxf(beat.time_s - (crossing.tuning.waterspout_warn_s if beat.is_waterspout() else crossing.tuning.hazard_lead_s + crossing.called_lead_s(index)), 0.0)
+		if crossing.elapsed_s < from_s - Crossing.EPSILON_S and not crossing.warned_early(index):
 			continue
 		var side: int = CrossingCourse.swim_side(crossing, beat, swimmer.global_position, _swim_side.get(index, 0))
 		if side == 0:

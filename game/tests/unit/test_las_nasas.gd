@@ -93,7 +93,7 @@ func test_the_trap_is_an_item_with_its_own_icon_no_loot_table_rolls() -> void:
 	assert_eq(item.stack_size, 4, "the four in one slot")
 	assert_eq(item.weight, 2.5, "heavy and dripping")
 	assert_true(item.uses.is_empty(), "no use: it is his")
-	assert_eq(item.trade_value, 0, "and nobody buys it")
+	assert_eq(TradeValues.standard().value_of(item), 0, "and nobody buys it")
 	assert_not_null(item.sprite, "its own icon")
 	assert_eq([item.get_display_name("es"), item.get_display_name("en")], ["Nasa de Ramón", "Ramón's trap"])
 	assert_false(item.description_es.is_empty() or item.description_en.is_empty())

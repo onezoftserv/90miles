@@ -161,6 +161,39 @@ func test_solo_marisol_gives_for_two() -> void:
 	assert_eq(after - before, 2, "one from her and one from the stowaway")
 
 
+# la-otra-mitad: "the nearest living player standing on dry ground", so a friend in the water nearer by keeps nobody waiting.
+func test_a_friend_who_swims_nearer_does_not_hold_the_gift_back() -> void:
+	var body := await _run()
+	var built: IslandLayout = shell.island.built
+	var wet := Vector2i(-1, -1)
+	var dry := Vector2i(-1, -1)
+	for cell: Vector2i in built.terrain.cells:
+		if not TerrainQuery.is_water(built.terrain.terrain_at(cell)):
+			continue
+		if not TerrainQuery.is_water(built.terrain.terrain_at(cell + Vector2i.UP)) and not TerrainQuery.is_water(built.terrain.terrain_at(cell + Vector2i.UP * 3)):
+			wet = cell
+			dry = cell + Vector2i.UP * 3
+			break
+	assert_gt(wet.x, -1, "a shore with sand north of it")
+	body.global_position = IslandLayout.cell_center(wet)
+	var member := _along(&"yusnavy", body)
+	member.body.global_position = IslandLayout.cell_center(wet + Vector2i.UP)
+	var find: StringName = member.npc.companion.brings[0]
+	var before: int = _lying(find).size()
+	member.bring_s = member.npc.companion.brings_after_s
+	_keeper()._bring(member, 0.1)
+	assert_eq(_lying(find).size(), before, "alone in the water, it waits for them to come out")
+	shell.session._add_player(2)
+	var friend: PlayerBody = shell.session.body(2)
+	friend.player_input.enabled = false
+	friend.global_position = IslandLayout.cell_center(dry)
+	member.bring_s = member.npc.companion.brings_after_s
+	_keeper()._bring(member, 0.1)
+	var lying := _lying(find)
+	assert_eq(lying.size(), before + 1, "the one on the sand gets it")
+	assert_lt(lying.back().global_position.distance_to(friend.global_position), 2.0 * PlayerBody.TILE_SIZE)
+
+
 # --- the nurse and the doctor ----------------------------------------------------------------------
 
 func test_solo_dayana_tends_whoever_is_up_beside_her() -> void:

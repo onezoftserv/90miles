@@ -93,7 +93,7 @@ func test_solo_the_words_lead_from_what_the_player_knows() -> void:
 	assert_eq(LoVisto.words(_named(isles, "El cayo del faro"), perfil, isles), "Pasaste por ahí una vez.")
 	var ways: Array[Sight] = LoVisto.ways()
 	assert_eq(LoVisto.words(_named(ways, "El bote de remos"), perfil, isles), "En el cayo del faro hay otra manera de salir. En el muelle queda algo lleno de agua de lluvia que todavía flota. Le falta con qué remar.")
-	assert_string_contains(LoVisto.words(_named(ways, "El bote de la familia"), perfil, isles), "todavía no has visto, por la milla 52")
+	assert_string_contains(LoVisto.words(_named(ways, "El bote de la familia"), perfil, isles), "falta en esta lista, por la milla 52")
 	assert_string_contains(LoVisto.words(_named(ways, "La chalupa de la guardia"), perfil, isles), "Cuando la guardia se baja")
 	var yachts := _perfil([Perfil.ISLE_COUNT % "wreck_freighter.yates"])
 	assert_eq(LoVisto.words(_named(ways, "La lancha varada"), yachts, isles).get_slice(".", 0), "En el cementerio de yates hay veces que aparece otra manera de salir", "the yachts have a launch of their own in the freighter's place")

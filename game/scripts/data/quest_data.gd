@@ -44,5 +44,14 @@ enum Kind {
 @export var dialogue_id: StringName = &""
 
 
+## The item that whoever does it hands over, or "".
+func item_taken() -> StringName:
+	for step: QuestStepData in steps:
+		for effect: EffectData in step.on_complete:
+			if effect != null and effect.kind == EffectData.Kind.TAKE_ITEM:
+				return effect.ref_id
+	return &""
+
+
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {&"dialogue_id": &"dialogue"}

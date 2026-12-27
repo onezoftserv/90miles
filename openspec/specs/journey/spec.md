@@ -241,7 +241,7 @@ The shipped journey's island 5 SHALL hold the reef (`reef_traps`) and the storm 
 - **THEN** the party lands on island 5, `storm_family_5`, and the hurricane is warned
 
 ### Requirement: The island 5 fork
-The shipped journey's island 5 stop SHALL hold `reef_traps`, `storm_family` (`el-ciclon`) and `wreck_freighter`, weight 1 each, and offer two, so the run seed deals two of the three, as island 4 deals two of its three since `la-piedra`. Island 5's mile (52), stage and act are the same whichever is taken. Run seed 0 deals the pool as drawn, `reef_traps` then `storm_family`. The shipwreck reef is in island 5's pool only. While Yunior is with the party, his uncle's watch is laid beside the hull on the shipwreck reef, as it is beside an empty raft elsewhere. With exactly 1 player, offline, the lone player's heading picks it.
+The shipped journey's island 5 stop SHALL hold `reef_traps`, `storm_family` (`el-ciclon`) and `wreck_freighter`, weight 1 each, and offer two, so the run seed deals two of the three, as island 4 deals two of its three since `la-piedra`. Island 5's mile (52), stage and act are the same whichever is taken. Run seed 0 deals the pool as drawn, `reef_traps` then `storm_family`. The shipwreck reef is in island 5's pool only. While Yunior is with the party, the drowned man of the shipwreck reef has his uncle's watch, or it lies beside the blue raft where the yachts take the freighter's place, unless the run has given it out already; on another reef it lies beside the empty raft, on the storm key at the wreck field (island-generation "Storm key contents"), and on the last cay by its wrack. With exactly 1 player, offline, the lone player's heading picks it.
 
 #### Scenario: Island 5 deals two of three
 - **GIVEN** the shipped journey

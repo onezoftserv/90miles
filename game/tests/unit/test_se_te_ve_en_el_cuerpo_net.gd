@@ -96,6 +96,42 @@ func test_what_is_held_out_to_a_friend_is_seen_on_every_screen() -> void:
 	assert_null(Giving.of(all[2]).gift_of(giver), "from here to there no hand goes")
 
 
+# cada-mano-con-lo-suyo: a hold begun again right after another was never told, and one to somebody else was taken for
+# the same.
+func test_a_hold_begun_too_soon_is_told_a_moment_later() -> void:
+	var all := await _party()
+	var giver: int = net.peer_id(all[1])
+	var third: int = net.peer_id(all[2])
+	await _put(all, HOST, Vector2(200.0, 200.0))
+	await _put(all, giver, Vector2(214.0, 200.0))
+	await _put(all, third, Vector2(228.0, 200.0))
+	all[0].body(giver).inventory.add(SUERO)
+	assert_true(await wait_until(func() -> bool: return all[1].body(giver).inventory.count_id(SUERO) == 1, TIMEOUT_S))
+	var theirs := Giving.of(all[2])
+	var held_to := func(peer: int) -> bool:
+		return theirs.gift_of(giver) != null and theirs.gift_of(giver).to_peer == peer
+	# Let go and begun again before the host would hear another: it is told once the time is up.
+	Giving.of(all[1]).offer(0, HOST)
+	Giving.of(all[1]).withdraw()
+	Giving.of(all[1]).offer(0, HOST)
+	assert_true(await wait_until(held_to.bind(HOST), TIMEOUT_S))
+	await wait_seconds(Giving.EVERY_S * 2.0)
+	assert_true(held_to.call(HOST), "and it is still held out")
+	# The same thing to somebody else is not the same offer.
+	Giving.of(all[1]).offer(0, third)
+	assert_true(await wait_until(held_to.bind(third), TIMEOUT_S), "now to the other")
+	# One that waited and was let go in the meantime is told to nobody.
+	await wait_seconds(Giving.EVERY_S * 2.0)
+	Giving.of(all[1]).withdraw()
+	Giving.of(all[1]).offer(0, HOST)
+	Giving.of(all[1]).withdraw()
+	Giving.of(all[1]).offer(0, HOST)
+	Giving.of(all[1]).withdraw()
+	await wait_seconds(Giving.EVERY_S * 3.0)
+	assert_null(theirs.gift_of(giver))
+	assert_null(Giving.of(all[0]).gift_of(giver))
+
+
 func test_what_stands_is_given_with_the_arm_out() -> void:
 	var all := await _party(1)
 	var taker: int = net.peer_id(all[1])

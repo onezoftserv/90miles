@@ -322,8 +322,47 @@ state = &"rob_talk"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_rob_talk_1"), SubResource("Line_lancheros_rob_talk_2"), SubResource("Line_lancheros_rob_talk_3")])
 
+[sub_resource type="Resource" id="Line_lancheros_call_robbed_empty_1"]
+script = ExtResource("3_line")
+id = &"lancheros_call_robbed_empty_1"
+speaker_id = &"lancheros"
+text_es = "¿Na'? ¿Ni una lata? ¡Vámonos, que aquí 'tán peor que nosotros!"
+text_en = "Nothing? Not even a can? Let's go, they're worse off here than we are!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_call_robbed_empty"]
+script = ExtResource("2_state")
+state = &"call_robbed_empty"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_robbed_empty_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_call_robbed_empty_b_1"]
+script = ExtResource("3_line")
+id = &"lancheros_call_robbed_empty_b_1"
+speaker_id = &"lancheros"
+text_es = "¿Na' de na'? ¡Esto no paga ni la gasolina! ¡Arranca!"
+text_en = "Nothing at all? This won't even pay for the gas! Start her up!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_call_robbed_empty_b"]
+script = ExtResource("2_state")
+state = &"call_robbed_empty"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_robbed_empty_b_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_call_robbed_empty_c_1"]
+script = ExtResource("3_line")
+id = &"lancheros_call_robbed_empty_c_1"
+speaker_id = &"lancheros"
+text_es = "Un asalto sin na' que asaltar... ¡Qué papelazo! ¡Vámonos!"
+text_en = "A robbery with nothing to rob... How embarrassing! Let's go!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_call_robbed_empty_c"]
+script = ExtResource("2_state")
+state = &"call_robbed_empty"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_robbed_empty_c_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"lancheros"
-states = Array[ExtResource("2_state")]([SubResource("State_offer"), SubResource("State_offer_empty"), SubResource("State_deal_done"), SubResource("State_rob_talk"), SubResource("State_call_deal"), SubResource("State_call_rob"), SubResource("State_call_robbed"), SubResource("State_call_got_away"), SubResource("State_pay_prompt"), SubResource("State_left_notice"), SubResource("State_left_dealt_notice"), SubResource("State_call_deal_b"), SubResource("State_call_deal_c"), SubResource("State_call_rob_b"), SubResource("State_call_rob_c"), SubResource("State_call_robbed_b"), SubResource("State_call_robbed_c"), SubResource("State_call_got_away_b"), SubResource("State_call_got_away_c"), SubResource("State_offer_b"), SubResource("State_offer_again"), SubResource("State_offer_again_acta")])
+states = Array[ExtResource("2_state")]([SubResource("State_offer"), SubResource("State_offer_empty"), SubResource("State_deal_done"), SubResource("State_rob_talk"), SubResource("State_call_deal"), SubResource("State_call_rob"), SubResource("State_call_robbed"), SubResource("State_call_got_away"), SubResource("State_pay_prompt"), SubResource("State_left_notice"), SubResource("State_left_dealt_notice"), SubResource("State_call_deal_b"), SubResource("State_call_deal_c"), SubResource("State_call_rob_b"), SubResource("State_call_rob_c"), SubResource("State_call_robbed_b"), SubResource("State_call_robbed_c"), SubResource("State_call_got_away_b"), SubResource("State_call_got_away_c"), SubResource("State_offer_b"), SubResource("State_offer_again"), SubResource("State_offer_again_acta"), SubResource("State_call_robbed_empty"), SubResource("State_call_robbed_empty_b"), SubResource("State_call_robbed_empty_c")])
 id = &"lancheros_talk"

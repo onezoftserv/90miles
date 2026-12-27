@@ -555,7 +555,8 @@ func ask_for_state() -> void:
 ## Host: sends this synced site's state to `peer` alone (the session checked the ask).
 func send_state_to(peer: int) -> void:
 	if synced and multiplayer.is_server():
-		if party_scaled and party > 1 and not built:
+		# lo-que-dice-la-regla: on the secret cay the raft is one's, and who goes for what is still the party's.
+		if party_scaled and (party > 1 or not turns.is_empty()) and not built:
 			receive_party.rpc_id(peer, party, PackedInt32Array(turns))
 		receive_state.rpc_id(peer, deposited, tags_deposited, _progress, built)
 

@@ -6,7 +6,7 @@ Creature definitions and state-machine AI for every threat in `docs/BESTIARY.md`
 ## Requirements
 
 ### Requirement: Creature resource
-Each creature SHALL be a `.tres` with: id, sprite, health, speed, damage, domain (land/shallow/deep), spawn rules (chain, time of day, weather, tide), behavior id, loot. Adding a creature requires no script change.
+Each creature SHALL be a `.tres` with: id, sprite, health, speed, damage, domain (land/shallow/deep), spawn rules (chain, time of day and, on a crossing, weather), behavior id, loot. Adding a creature requires no script change.
 
 #### Scenario: New creature from data only
 - GIVEN a new creature `.tres` with id, sprite, health, speed, damage, domain, spawn rules, behavior id and loot
@@ -14,7 +14,7 @@ Each creature SHALL be a `.tres` with: id, sprite, health, speed, damage, domain
 - THEN the creature spawns per its rules and no script was changed to add it
 
 ### Requirement: Behavior state machines
-Behaviors SHALL be implemented as reusable state machines in `game/scripts/ai/`: `patrol_circle_strike` (sharks), `hidden_ambush` (eels, crocodile), `pack_swarm` (barracuda), `drift_trap` (man o' war), `night_thief` (crabs), `swoop_steal` (gulls), `catch_thief` (pelican, frigatebird), `gas_cloud` (mosquitoes), `grab_drag` (crocodile), `static_hazard` (ants, manchineel), `ambient` (sperm whale, songbird, booby), `perch_ride` (the final gull).
+Behaviors SHALL be implemented as reusable state machines in `game/scripts/ai/`: `patrol_circle_strike` (sharks), `hidden_ambush` (eels, crocodile), `pack_swarm` (barracuda), `drift_trap` (man o' war), `night_thief` (crabs), `swoop_steal` (gulls), `catch_thief` (pelican, frigatebird), `gas_cloud` (mosquitoes, manchineel), `static_hazard` (ants, urchins), `surface_dive` (sperm whale), `ambient` (songbird, booby), `perch_ride` (the final gull).
 
 #### Scenario: Shared ambush behavior
 - GIVEN an eel and a crocodile
@@ -32,7 +32,7 @@ Behaviors SHALL be implemented as reusable state machines in `game/scripts/ai/`:
 - THEN both use the same `catch_thief` state machine, and only their data differs
 
 ### Requirement: Shark targeting
-Sharks SHALL only strike a target that is bleeding or has energy < 20, or one that is ALONE when the shark strikes on ALONE (the bull shark); otherwise they circle for 6–10 s and leave. ALONE holds when no other player and no living companion is within 5 tiles of the target. A noise event that reaches a shark striking on ALONE makes it leave for 20 s instead of investigating. A thrown raw fish SHALL decoy all sharks within 8 tiles for 10 s. (Defines docs/BESTIARY.md #16.)
+The reef shark and the bull shark SHALL only strike a target that is bleeding or has energy < 20, or one that is ALONE when the shark strikes on ALONE (the bull shark); otherwise they circle (the reef shark 6–10 s, the bull shark 4–7 s) and leave. ALONE holds when no other player and no living companion is within 5 tiles of the target. A noise event that reaches a shark striking on ALONE makes it leave for 20 s instead of investigating. Food in the water decoys no shark; sleepy bait in the hand puts either to sleep ("Fed from the hand"). (Defines docs/BESTIARY.md #16.)
 
 #### Scenario: Clean swimmer
 - GIVEN a swimmer with no bleeding and energy 80
@@ -81,20 +81,15 @@ Tiger shark, old crocodile and the cutter SHALL be set-piece encounters with a t
 - THEN the encounter ends through that trick; the cutter is not a kill target
 
 ### Requirement: Noise and smell
-Creatures SHALL subscribe to a world event bus that the island's session owns on the host: `noise(pos, radius)` and `blood(pos)` events drive investigation, and lighting a fire raises `smoke(pos)`, the bus also listing every lit fire. A noise's radius is in tiles, times the noise multiplier of the place it is made (a cave doubles it). Only the host raises and hears events; one offline player is the host. Patrols subscribe to `smoke` and `noise`.
-
-#### Scenario: Blood draws investigation
-- GIVEN a creature subscribed to the world event bus
-- WHEN a `blood(pos)` event fires
-- THEN the creature investigates `pos`
+Creatures SHALL subscribe to a world event bus that the island's session owns on the host: `noise(pos, radius)` events draw the patrols and wake, stir or scare off the creatures whose data hears them, and lighting a fire raises `smoke(pos)`, the bus also listing every lit fire. A noise's radius is in tiles, times the noise multiplier of the place it is made (today it is 1 everywhere, a cave included). Only the host raises and hears events; one offline player is the host. Patrols subscribe to `smoke` and `noise`.
 
 #### Scenario: A data effect makes the noise
 - **GIVEN** a solo player holding an item whose use carries a noise effect of radius 15 tiles
 - **WHEN** they use it on open sand
 - **THEN** the bus carries one `noise` event at the player's position with radius 15
 
-#### Scenario: A cave doubles a noise
-- **GIVEN** a place whose noise multiplier is 2
+#### Scenario: A place's multiplier scales a noise
+- **GIVEN** a world that gives a place a noise multiplier of 2
 - **WHEN** a noise of radius 10 tiles is made inside it
 - **THEN** the bus carries it with radius 20
 
@@ -145,7 +140,7 @@ The boa grab SHALL constrict the player for 10 health/s for up to 5 s. Two weapo
 #### Scenario: Solo player who never escapes
 - GIVEN a 1-player run whose player at 60 health is grabbed by a boa
 - WHEN every mash roll fails for 5 s
-- THEN the player is released at 10 health
+- THEN the player is released at 20 health: the boa lets go in place of the fifth squeeze ("The boa")
 
 ### Requirement: First creatures
 The reef shark (`reef_shark`), the land crab (`land_crab`) and the seagull (`seagull`) SHALL be `.tres` files in `game/resources/creatures/` that pass the content check, each naming its behavior (`patrol_circle_strike`, `night_thief`, `swoop_steal`) and domain. A creature SHALL read everything it does from its file, so a new file with an existing behavior spawns with no script edited. The same files serve exactly 1 player and 4.
@@ -342,7 +337,7 @@ The crossing's shark pass SHALL be resolved by a reef shark from `reef_shark.tre
 - **THEN** the bait is spent, the fin is no longer called, it floats asleep, and at the strike nobody is bitten and the raft keeps its integrity
 
 ### Requirement: Coast cay creatures
-The creature spawner SHALL read the island's chain family from its layout, not assume the sandbar. On the coast cay one reef shark patrols offshore (deep water at least 2 tiles from shore) and land crabs come out on its beaches at night with the same rules and numbers as on the sandbar; there are no gulls, since no palm on it is a nest. Exactly 1 player meets the same creatures.
+The creature spawner SHALL read the island's chain family from its layout, not assume the sandbar. On the coast cay one reef shark patrols offshore (deep water at least 2 tiles from shore) and land crabs come out on its beaches at night with the same rules and numbers as on the sandbar; no gull nests in its palms, so there is none until a gull colony posted there is set off ("Posts rolled per island"). Exactly 1 player meets the same creatures.
 
 #### Scenario: Creatures of a solo arrival
 - GIVEN one offline player who has just arrived on the coast cay at dawn
@@ -497,7 +492,7 @@ A creature with a carried-item negate counter SHALL take nothing from a player w
 - **THEN** the player still holds 2 food items
 
 ### Requirement: Perch ride
-The `perch_ride` behavior SHALL perch a creature on one player's head for a whole crossing and turn with the player. Interact makes it hop to another head (in solo it circles and lands again, 5 s); if its player falls in it waits overhead. Every 60 s it has a 50% chance to take one held food item (never inventory) without leaving. It never changes speed, drift, threats or the outcome.
+The `perch_ride` behavior SHALL perch a creature on one player's head for a whole crossing and turn with the player. Interact makes it hop to another head (in solo it circles and lands again, 5 s); if its player falls in it waits overhead. Every 60 s it has a 50% chance to take one food item (the rider's first FOOD slot, never packed food) without leaving. It never changes speed, drift, threats or the outcome.
 
 #### Scenario: Solo final crossing
 - GIVEN a 1-player run on the final crossing, the player holding 2 food items, and the galleguito perched
@@ -595,7 +590,7 @@ Every player SHALL be warned before a raid crab can bite. While a wave stands at
 - **THEN** the client has the nest and 6 gathered raid crabs, its notice row reads the warning line and the cue has played once; then its crabs are no longer gathered, the row reads the raid line and the cue has played twice
 
 ### Requirement: Raid crab
-A raid crab (`raid_crab.tres`, behavior `NIGHT_RAID`) SHALL walk 3 tiles a second on dry land only. Released, it goes for its quarry while that player is alive, out of shelter and either carries food or is within 8 tiles; otherwise for another unsheltered player within 8 tiles, else for the nearest food on the ground outside any fire's light; otherwise it holds. Next to its target for 1 s it bites for 3 health, and takes one food item the player carries, which it carries to the nest. It takes one item from food on the ground the same way. After 2 bites, with food, or when called home it returns to the nest and leaves the island there. It has no spawn rule: only a raid brings it out. The rule holds for exactly 1 player.
+A raid crab (`raid_crab.tres`, behavior `NIGHT_RAID`) SHALL walk 3 tiles a second on dry land only. Released, it goes for its quarry while that player is alive, out of shelter and either carries food or is within 8 tiles; otherwise for another unsheltered player within 8 tiles, else for the nearest food on the ground outside any fire's light; otherwise it holds. Next to its target for 1 s it bites for 3 health, and takes one food item the player carries, which it carries to the nest. It takes one item from food on the ground the same way. After 2 bites, with food, or when called home it returns to the nest and leaves the island there. It has no spawn rule: a raid brings it out, and so do a crab nest that swarms ("A swarm calls creatures or draws the patrol") and a trail that ends in an ambush (island-generation "Tracks in the sand"). The rule holds for exactly 1 player.
 
 #### Scenario: Solo bite and theft
 - **GIVEN** a 1-player night, the player at full health carrying 2 coconuts, and one released raid crab 15 tiles away
@@ -613,7 +608,7 @@ A raid crab (`raid_crab.tres`, behavior `NIGHT_RAID`) SHALL walk 3 tiles a secon
 - **THEN** the player is alive and not downed with less than 100 and at least 58 health, has no coconuts, and no raid crab is left
 
 ### Requirement: Raid counters
-A lone player SHALL have these counters, each working without a teammate. A raid crab never enters water, and a player standing in water (shallows included) is never bitten or robbed by one. A raid crab never comes onto a beached raft ("A beached raft is a refuge"), and a player standing on her is never bitten or robbed. A raid crab never enters the light of a lit fire (5 tiles), leaves it at once if a fire is lit around it, and never bites or robs a player inside it; the fire shows to patrols as before. A player who carries no food and is more than 8 tiles from every raid crab is not approached; food that was eaten cannot be taken. A raid crab is slower than a walking player and a player who keeps walking is not bitten. A fire needs a workbench as before, so on islands without one the counters are the water, the raft, the food and the walk.
+A lone player SHALL have these counters, each working without a teammate. A raid crab never enters water, and a player standing in water (shallows included) is never bitten or robbed by one. A raid crab never comes onto a beached raft ("A beached raft is a refuge"), and a player standing on her is never bitten or robbed. A raid crab never enters the light of a lit fire (5 tiles), leaves it at once if a fire is lit around it, and never bites or robs a player inside it; the fire shows to patrols as before. A player who carries no food and is more than 8 tiles from every raid crab is not approached; food that was eaten cannot be taken. A raid crab is slower than a walking player and a player who keeps walking is not bitten. A small fire (*fogatica*) needs no workbench (crafting-inventory "Ground craft"), so a lone player can light one on any island with wood and tinder, and a lamp's light counts too ("Raid crabs and lamp light").
 
 #### Scenario: Solo in the shallows
 - **GIVEN** a 1-player island at ramp stage 4, the player carrying 2 coconuts
@@ -641,7 +636,7 @@ A lone player SHALL have these counters, each working without a teammate. A raid
 - **THEN** the player is unhurt and keeps the food
 
 ### Requirement: Crab nest
-The nest (`crab_nest.tres`, behavior `NEST`) SHALL be dug by the tuning's rule: on the first terrain of scrub, dune, beach that has a free land cell with no water beside it, walked at least 8 tiles from the landing, at the cell whose walked distance is nearest 14; the same cell every time for a layout. Each night that ends on the island grows it by one, to at most 3; each night of growth adds 2 raid crabs to the next wave. While it is quiet a player may kick it in: a 3 s hold within 1.5 tiles that costs 15 energy (refused with less, and the prompt says so before the hold: "Sin fuerzas: come o descansa."), gives 1 raw crab and 1 more per night grown, and sets the growth to 0. A kicked nest cannot be kicked again until the next night has ended, and no nest can be kicked while its wave is out. The nest, its state and whether it can be kicked are the same on every peer. One player can do all of it alone.
+The nest (`crab_nest.tres`, behavior `NEST`) SHALL be dug by the tuning's rule: on the first terrain of scrub, dune, beach that has a free land cell with no water beside it, walked at least 8 tiles from the landing, at the cell whose walked distance is nearest 14; the same cell every time for a layout. Each night that ends on the island grows it by one, to at most 3; each night of growth adds 2 raid crabs to the next wave. While it is quiet a player may kick it in: a 3 s hold within 1.5 tiles that costs 15 energy (refused with less, and the prompt says so before the hold: "Sin fuerzas: come o descansa."), gives 1 raw crab and 1 more for every night that has ended there since the last kick (these are not capped), and sets the growth to 0. A kicked nest cannot be kicked again until the next night has ended, and no nest can be kicked while its wave is out. The nest, its state and whether it can be kicked are the same on every peer. One player can do all of it alone.
 
 #### Scenario: Solo nest grows per night
 - **GIVEN** a 1-player island at ramp stage 1
@@ -684,7 +679,7 @@ A land crab and a raid crab SHALL never go for, bite or rob a player who is out 
 ### Requirement: Leash and give-up
 A creature's data SHALL be able to give it a leash (`leash_tiles`), a give-up tell time (`give_up_s`) and a rest (`give_up_rest_s`); a creature without them behaves as before. A creature that chases a player SHALL give the chase up when it is farther than its leash from where that chase began, or when the player stands on ground its domains never enter: water (or swimming) for a land creature, a cell outside its water grid for a water creature. Giving up, it SHALL stop for `give_up_s` in a state named `GIVE_UP`, then go home, then rest `give_up_rest_s` before it may chase again. It SHALL not hit anyone while it gives up. All of it runs on the host. No rule here needs a second player.
 - The raid crab's march is a chase once its player is within its sight radius; its home is the nest, and after its rest it goes out again while the raid lasts. A fire's light and a beached raft still hold it at their edge without a give-up.
-- A land crab chases only after one of its pinches lands; its home is where the chase began; a fire's light over the player also ends the chase. Its pinch cap is unchanged.
+- A land crab chases only after one of its pinches lands, a player strikes it or its kind calls it; its home is where the chase began; a fire's light over the player also ends the chase. Its pinch cap is unchanged.
 - The reef shark gives up a living swimmer who reached the shore margin or the sand, or who drew it past its leash, then patrols again.
 
 #### Scenario: Solo outruns a land crab's leash
@@ -708,7 +703,7 @@ A creature's data SHALL be able to give it a leash (`leash_tiles`), a give-up te
 - **THEN** it never chases and never enters `GIVE_UP`
 
 ### Requirement: Pack call
-A creature's data SHALL be able to give it a pack call (`pack_call_tiles`, `pack_call_max`). When such a creature is provoked into a chase (a land crab's pinch landing; a raid crab getting its player in sight), up to `pack_call_max` living creatures of the same kind within `pack_call_tiles`, nearest first, SHALL join the chase of the same player if their own state allows it (not fleeing, carrying, resting or done with players). A creature that joined does not call again. A lone player meets the same rule: the pack is creatures, not players.
+A creature's data SHALL be able to give it a pack call (`pack_call_tiles`, `pack_call_max`). When such a creature is provoked into a chase (a land crab's pinch landing; a raid crab getting its player in sight), up to `pack_call_max` living creatures of the same kind within `pack_call_tiles`, nearest first, SHALL join the chase of the same player if their own state allows it (not fleeing, carrying, resting or done with players). A creature that joined does not call again while it is after that player. A lone player meets the same rule: the pack is creatures, not players.
 
 #### Scenario: Two of three answer
 - **GIVEN** one offline player, a land crab next to them, three more land crabs within 5 tiles and one 12 tiles away, with a pack call of 5 tiles and at most 2
@@ -849,7 +844,7 @@ At a full meter a stirred creature SHALL swarm for its data's `swarm_s`: it brin
 - **THEN** the dog barks (its swarm noise goes out) and calls nothing; another dog's bark beside it does not set it off
 
 ### Requirement: Posts rolled per island
-The host SHALL place the creatures of `creature_posts.tres` on an island after it is built, each row rolled once from a stream seeded with the run seed and the island's layout id, on a free land cell of the row's terrain, walked at least the row's distance from the landing and clear of everything that stands on the island. No row places anything on the first island of a run. The island generator and its layout hash are unchanged.
+The host SHALL place the creatures of `creature_posts.tres` on an island after it is built, each row rolled once from a stream seeded with the run seed and the island's layout id, on a free cell of the row's terrain, at least the row's distance from the landing (walked on land, straight for a row that posts in the water round a POI) and clear of everything that stands on the island. No row places anything on the first island of a run. The island generator and its layout hash are unchanged.
 
 #### Scenario: One run, one answer
 - **GIVEN** the sandbar as the third island of a run
@@ -934,7 +929,7 @@ A SLEEP counter SHALL put its creature to sleep for the counter's `duration_s`; 
 - **THEN** no warning has started and the raid is still 1 s from it
 
 ### Requirement: Noise wakes a sleeper
-A sleeper with stir rules SHALL keep its stir meter running and SHALL wake when the meter reaches the alert step; it never swarms while asleep, and wakes at alert, not past it. There are no hits, so nothing else wakes it but its time running out.
+A sleeper with stir rules SHALL keep its stir meter running and SHALL wake when the meter reaches the alert step; it never swarms while asleep, and wakes at alert, not past it. Besides that only a blow wakes it ("Struck"), or its time running out.
 
 #### Scenario: Solo walks, then runs, beside a sleeping nest
 - **GIVEN** one offline player beside a sleeping crab nest
@@ -952,7 +947,7 @@ A sleeper with stir rules SHALL keep its stir meter running and SHALL wake when 
 - **THEN** the shark sleeps through the floating and wakes within 6 s of the swimming
 
 ### Requirement: What a note in use shows
-A note in use SHALL draw, on its owner's screen only and changing nothing in the simulation: for the crab, the red crab, the reef shark, the skinny dog and the border guard, a small mark over each creature of that kind while its synced state is one the note names (the crab seeking or chasing, the red crabs gathering, the shark investigating or circling, the dog hungry, the guard heading for a point); for the patrol boat, a mark on the beach cell its squad rows to, from the moment the dinghy is lowered until it lands. A note not in use, and a kind whose note gives no perk, SHALL draw nothing. The marks read only state every peer already holds, so a client's marks need nothing from the host, and one offline player sees the same.
+A note in use SHALL draw, on its owner's screen only and changing nothing in the simulation: for every kind whose note marks its creatures (the crab, the red crab, the reef shark, the skinny dog, the border guard and more), a small mark over each creature of that kind while its synced state is one the note names (the crab about to pinch or chasing, the red crabs gathering, the shark investigating or circling, the dog hungry, the guard heading for a point); for the patrol boat, a mark on the beach cell its squad rows to, from the moment the dinghy is lowered until it lands. A note not in use, and a kind whose note gives no perk, SHALL draw nothing. The marks read only state every peer already holds, so a client's marks need nothing from the host, and one offline player sees the same.
 
 #### Scenario: Solo, the guard is marked when he heads for a point
 - **GIVEN** exactly one offline player with the border guard's note in use
@@ -965,7 +960,7 @@ A note in use SHALL draw, on its owner's screen only and changing nothing in the
 - **THEN** that cell is marked on their screen until the squad is ashore
 
 ### Requirement: Navigation follows the tide
-On the host, the island's navigation grids SHALL follow every tide change: a band cell is weight 1 on the land grid, open on the dry grid and solid on every water grid at low tide, and weight 2, solid on the dry grid and open on the water grids (by their margin) at high tide; a chamber cell is rock at low tide and deep water (solid on the land grid) at high tide. A grid built after a turn reads the tide as it stands. The distance to land stays as the island was generated. A creature left on a cell its domains cannot use (land creatures need dry ground, and shallows only if they also wade; water creatures need water of their depth; air creatures are never stranded) is put on the nearest cell it can use within 8 tiles and plans its path again. Clients run no creatures and are sent nothing.
+On the host, the island's navigation grids SHALL follow every tide change: a band cell is weight 1 on the land grid, open on the dry grid and solid on every water grid at low tide, and weight 2, solid on the dry grid and open on the water grids (by their margin) at high tide; a chamber cell is rock at low tide and deep water (solid on the land grid) at high tide. A grid built after a turn reads the tide as it stands. The distance to land stays as the island was generated. A creature left on a cell its domains cannot use (land creatures need dry ground, and shallows only if they also wade; water creatures need water of their depth; air creatures are never stranded, and a drift trap lies where the sea leaves it: "Drift trap on the sand") is put on the nearest cell it can use within 8 tiles and plans its path again. Clients run no creatures and are sent nothing.
 
 #### Scenario: The dry grid at each tide
 - **GIVEN** the sandbar's grids bound to its tide at high tide
@@ -1027,11 +1022,11 @@ A shore soldier's cone SHALL be `soldier_day_sight_tiles` (8) long and 120° wid
 - **THEN** their spot meter stays at 0 at 7 tiles, and at 6 tiles they are spotted and chased
 
 ### Requirement: Breaking a shore soldier's sight
-A chase by sight SHALL break only when the player is hidden, the weather disables sight, or they are past the soldier's sight length. The soldier then searches where it last saw them and finds any hidden player within `point_search_tiles` (3) of that place; a found player's hiding does not hide them from it while they stay within that distance. A player farther away when the search ends SHALL NOT be found. With exactly 1 player the same holds.
+A chase by sight SHALL break only when the player is hidden, the weather disables sight, or they are past the soldier's sight length. The soldier then searches where it last saw them and finds any hidden player within `point_search_tiles` (3) of that place; a found player's hiding does not hide them from it while they stay within that distance. A player farther away when the search ends SHALL NOT be found by it, though one on land within 10 tiles may be tracked ("A shore soldier reads a lost player's tracks"). With exactly 1 player the same holds.
 
 #### Scenario: Solo, hides and moves on
 - **GIVEN** a run with exactly 1 player, offline, chased by a soldier 3 tiles behind
-- **WHEN** the player crouches in scrub, then runs on to other scrub more than 3 tiles from there and crouches again before the soldier has searched the first place
+- **WHEN** the player crouches in scrub, then runs on to other scrub more than 10 tiles from there and crouches again before the soldier has searched the first place
 - **THEN** the chase breaks at the first crouch, the soldier searches that place for 3 s, finds nobody, and the player is not captured
 
 #### Scenario: Hides and stays
@@ -1644,7 +1639,7 @@ The bar a bodied boss shows near it SHALL be drawn right below the clock, journe
 - **THEN** its window is under the page, none of whose words it covers, and goes back up when the page is put away
 
 ### Requirement: Behaviour never reads an object id
-A creature's behaviour SHALL depend only on the run's seed, its data and the game state, never on an engine object id, which shifts with anything created before it. An object id MAY be used only as an identity key (in a set or a map). The man o' war's wander pace SHALL come from its spawn name (the session's creature serial). So a seed plays the same run whatever else the process made first. With exactly 1 player the same holds.
+A creature's behaviour SHALL depend only on the run's seed, its data and the game state, never on an engine object id, which shifts with anything created before it. An object id MAY be used only as an identity key (in a set or a map), or to tell which creature was made first, an order the seed fixes (the feral dogs' places round their quarry and who leads them). The man o' war's wander pace SHALL come from its spawn name (the session's creature serial). So a seed plays the same run whatever else the process made first. With exactly 1 player the same holds.
 
 #### Scenario: Two jellies, one wander
 - **GIVEN** two man o' war spawned one after the other at the same cell with the same name, so with different object ids
@@ -1657,7 +1652,7 @@ A creature's behaviour SHALL depend only on the run's seed, its data and the gam
 - **THEN** both play the same run, island by island
 
 ### Requirement: Static hazard: the urchin field
-Fields of sea urchins SHALL lie in the reef islands' shallows. A field SHALL never move. A player who stands or wades within its reach SHALL take its damage and bleed, once per bristle (its retreat time); a player swimming over it SHALL NOT. A field SHALL be visible and named on first sight, and SHALL break when struck down to 0 health. Solo alternative: none needed; one player walks round, swims over or wears sandals.
+Fields of sea urchins SHALL lie in the reef islands' shallows. A field SHALL never move. A player who stands or wades within its reach SHALL take its damage and bleed, once per bristle (its retreat time); one who swims over it is pricked too, since the feet reach the bottom there ("Hazards in the shallows"). A field SHALL be visible and named on first sight, and SHALL break when struck down to 0 health. Solo alternative: none needed; one player walks round or wears sandals.
 
 #### Scenario: Solo, barefoot and with sandals
 - **GIVEN** exactly one offline player on a reef island with an urchin field in the shallows
@@ -1881,7 +1876,7 @@ With exactly 1 player, offline, the lone rider says the rider, theft and droppin
 #### Scenario: Solo, it is named before anything is said to it
 - **GIVEN** a 1-player final crossing
 - **WHEN** the galleguito lands on the player's head
-- **THEN** the player says that a gull sat down there, and the album's line for its first sighting, which may come then or as it robs them, speaks to the gull and says that it sleeps on land, so land is near
+- **THEN** the player says that a gull sat down there, and the album's line for its first sighting, which may come then or as it robs them, jokes that it travels with no suitcase
 
 ### Requirement: A perch rider's theft reaches every peer
 Each theft by a perch rider SHALL be counted on the creature together with the player it robbed, and both reach every peer, a late joiner included, with the creature's other synced state. Only perch riders send them. A shoo right after a theft never moves the theft to another player. The host's theft roll and dice are unchanged.
@@ -2228,7 +2223,7 @@ A sperm whale SHALL surface beside the vessel, raise each rider's Ánimo once a 
 - **THEN** the rider's Ánimo rises once and the vessel loses integrity once
 
 ### Requirement: Rats in the freighter's hull
-Every shipwreck reef (chain `wreck_freighter`) SHALL stand three or four ship rats (`rata`) by the freighter's hull. They are a creature posts rule appended after every other: each within 4 tiles (Chebyshev) of the hull's cell, on scrub, beach, dune or rock, at least 6 tiles walked from the landing, and more than 1 tile from anything else that stands on the island and from each other. Each nests where it stands. A rat runs the land crab's night-thief machine with three rules of its own data, by day and by night alike (it names no active phases and never leaves):
+Every shipwreck reef (chain `wreck_freighter`) SHALL stand three or four ship rats (`rata`) aboard the freighter. They are a creature posts rule appended after every other: each on her sound decks, within 18 tiles (Chebyshev) of the hull's cell, at least 6 tiles walked from the landing, and more than 1 tile from anything else that stands on the island and from each other. Each nests where it stands. A rat runs the land crab's night-thief machine with three rules of its own data, by day and by night alike (it names no active phases and never leaves):
 - Every 30 s it takes one food item lying on the ground within 6 tiles of its nest (`prowl_tiles`) and runs off with it. It never takes a sealed tin (`spared_item_ids`: `canned_food`), and never food a player carries.
 - It wanders only within 6 tiles of its nest. A thief whose `prowl_tiles` is 0 (the land crab) roams as before.
 - It never enters within 5 tiles of a lit fire, and inside that light it runs out of it.
@@ -2240,7 +2235,7 @@ No other island stands them, and every other rule's posts are where they were be
 #### Scenario: Rats by the hull
 - **GIVEN** island 5 of `wreck_freighter` built for a 1-player run, offline, for each of run seeds 1 to 40
 - **WHEN** its creature posts are placed
-- **THEN** three or four rats stand within 4 tiles of the hull, on land, more than a tile from each other, and every other rule's posts are the ones the island stands without this rule
+- **THEN** three or four rats stand on the ship's sound decks, within 18 tiles of the hull's cell, more than a tile from each other, and every other rule's posts are the ones the island stands without this rule
 
 #### Scenario: Only on the shipwreck reef
 - **GIVEN** the shipped posts table

@@ -724,6 +724,8 @@ func _blow(seconds: float, own: Vector2 = Vector2.ZERO) -> void:
 
 func _storm(ground: DataEnums.Terrain = DataEnums.Terrain.BEACH) -> void:
 	_start()
+	# The same blinks at each run: one came just as the wind was over.
+	look.gesture = BodyGesture.new(1)
 	_over(ground)
 	me.climate = ClimateState.new()
 	me.climate.wind_push = Vector2(-1.0, 0.0)

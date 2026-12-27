@@ -360,6 +360,29 @@ func test_alone_with_fingers_from_the_title_to_a_run_kept_on_leaving() -> void:
 	assert_eq(frame.controls.mode, TouchControls.Mode.MENU)
 
 
+# phone "The phone's own way back": every window over the title is put away with the button on the glass, and the
+# title itself, which has nothing behind it, shows none (la-otra-mitad).
+func test_the_glass_has_its_way_back_from_a_window_over_the_title() -> void:
+	var frame := _frame()
+	var title := frame.shell.screen as TitleScreen
+	await _frames(TouchControls.MIN_FRAMES + 2)
+	var back: TouchButton = frame.controls.button(&"back")
+	assert_true(frame.controls.fit.has_bars(), "this phone has room beside the picture")
+	assert_not_null(title.name_prompt)
+	assert_true(back.shown, "over the name")
+	await _tap_glass(frame, &"back")
+	assert_null(title.name_prompt)
+	assert_false(back.shown, "the title: nowhere to go back to")
+	await _tap(frame, title.buttons()[0])
+	assert_not_null(title.oficio_screen)
+	await _frames(2)
+	assert_true(back.shown, "over the trades")
+	await _tap_glass(frame, &"back")
+	assert_null(title.oficio_screen)
+	assert_eq(frame.shell.flow, GameShell.Flow.TITLE)
+	assert_false(back.shown)
+
+
 # A frame with a run begun, alone, from the title.
 func _alone() -> PhoneFrame:
 	var frame := _frame()

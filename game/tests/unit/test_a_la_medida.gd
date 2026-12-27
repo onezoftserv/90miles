@@ -77,7 +77,7 @@ func test_a_porch_floor_lies_under_a_house_with_a_porch() -> void:
 		floors += 1
 		assert_eq(porch.get_rect(), Rect2(-24.0, 0.0, 48.0, 48.0), "%s: the floor of its three by three roofed cells" % house.name)
 		assert_lt(porch.z_index, -1, "%s: under the shadows and whoever stands on it" % house.name)
-	assert_eq(floors, 6, "the family's, the fisherman's, the keeper's twice, the hotel's and the cave's")
+	assert_eq(floors, 7, "the family's, the fisherman's, the keeper's twice, the hotel's, the cave's and the yacht club's shed")
 
 
 # --- nobody lost behind a building ---------------------------------------------------------------

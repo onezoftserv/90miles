@@ -297,7 +297,7 @@ When a co-op player is removed from the run (a client that stayed disconnected),
 - **THEN** no compass is laid on the island
 
 ### Requirement: Dev scenes for the hunt and the cay
-Two dev scenes SHALL be playable solo offline and as host plus client, each with the run HUD bound to its local player: the hunt, which places both pieces on the dev hunt layout by the hiding-spot rule from a fixed seed, and the cay, which builds the cay layout. Neither layout is offered by any run, and nothing in a real run changes.
+Two dev scenes SHALL be playable solo offline and as host plus client, each with the run HUD bound to its local player: the hunt, which places both pieces on the dev hunt layout by the hiding-spot rule from a fixed seed, and the cay, which builds the cay layout. Neither layout is an island of any run's journey; what a real run holds of the secret is in "The pieces in real runs" and "The crossing to the cay".
 
 #### Scenario: Both scenes start solo
 - **WHEN** each dev scene starts in solo mode offline

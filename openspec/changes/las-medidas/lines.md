@@ -59,7 +59,7 @@ The whole message: «90 MILLAS · Te paso la clave de mi viaje: guagua mango cha
 
 | Where | Español | English |
 | --- | --- | --- |
-| Heading of the third list | Medidas: %d de %d | Measures: %d of %d |
+| Heading of the last list | Medidas: %d de %d | Measures: %d of %d |
 | Its stamp, won, first of all | %s. %s | %s. %s |
 | Without its stamp | Con esta todavía no has llegado. | You haven't made it across with this one yet. |
 | Landed once with it | Con esta llegaste una vez. | You made it across with this one once. |

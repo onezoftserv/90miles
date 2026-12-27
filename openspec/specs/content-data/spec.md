@@ -260,7 +260,7 @@ A set piece's choices SHALL be data: each `ChoiceData` keeps its words, conditio
 - **THEN** it reports that cell
 
 ### Requirement: Generator data
-A POI MAY name a generator (`PoiData.generator`, a `GeneratorData`): the fuel item a start pours in, the seconds of running each use of it gives, the start and fix holds, the POI its light stands on, its light kind, and the set piece that cuts it. The content check SHALL report a generator whose fuel item is no item or has no uses, whose seconds per use are not positive, whose light kind is missing or lights nothing, whose light's POI is no POI, or whose set piece is no set piece, does not anchor at the generator's POI or has no `LIGHTS_OUT` start effect.
+A POI MAY name a generator (`PoiData.generator`, a `GeneratorData`): the fuel item a start pours in, the seconds of running each use of it gives, the start and fix holds, the POI its light stands on, its light kind, and the set piece that cuts it. The content check SHALL report a generator whose fuel item is no item, whose seconds per use are not positive, whose light kind is missing or lights nothing, whose light's POI is no POI, or whose set piece is no set piece or has no `LIGHTS_OUT` start effect.
 
 #### Scenario: The shed's generator loads
 - **GIVEN** the content catalog
@@ -304,7 +304,7 @@ A generator's data SHALL also hold:
 - `stoppable` (true by default): false burns till its fuel is gone and offers nothing while it burns;
 - `fuel_in_hand` (false by default): true offers a start with a dry tank only to a player holding the fuel item in hand;
 - `night_flag` (none by default): the run flag the host sets the first moment it burns in a lit phase;
-- its look: `exhaust` (true by default: puffs while running, black smoke when cut), `lamp_offset` (where its lamp glows, from its cell's centre), `exhaust_at` (where its smoke leaves), and `engine` with `engine_at` (the part of its building's picture that shakes while it runs, and that part's corner; none by default).
+- its look: `exhaust` (true by default: puffs while running, black smoke when cut), `lamp_offset` (where its lamp glows, from its cell's centre), `exhaust_offset` (where its smoke leaves), and `engine` with `engine_at` (the part of its building's picture that shakes while it runs, and that part's corner; none by default).
 
 The content check SHALL report a generator whose words name no start prompt or no empty line; one that can be stopped whose words name no stop prompt or no fuel-left line; one whose start is offered to a player with no fuel whose words name no needs-fuel prompt; and one an apagón can cut whose words name no fix prompt, cut line or fixed line. A generator with no apagón piece is valid. A running generator whose words have no fuel-left line names itself in its prompt by its label alone. Solo: data only.
 
@@ -358,7 +358,7 @@ A set piece's place filters SHALL be read where a set piece is stood on a genera
 - **THEN** it fits the coast cay, the sandbar and the reef only
 
 ### Requirement: The radio contest's data
-The radio contest SHALL be data. Its set piece (`set_pieces/radio_contest.tres`): its name and text in Spanish and English, the island context, the rocky key's chain id as its only place filter, the radio cave as its POI, a clock trigger (at night, 30 to 150 s into it), `chance` 0.5, once a run, 150 s on the air, and one choice, `llamar`, that needs the VHF carried and whose effects take the VHF from the caller, set the run flag `pescador_concurso` and add 15 Ánimo to every player within 6 tiles of the caller. Its tuning (`concurso_tuning.tres`): the set piece it airs (`radio_contest`), the choice its call takes (`llamar`), the call's hold (3 s), the music's loop and where it is heard (full within 4 tiles of the radio, nothing beyond 20). Its prompt (`call_station`: "Llamar" "a la emisora") and its two lines (on the air; won by somebody else) SHALL be HUD text. Solo: data only.
+The radio contest SHALL be data. Its set piece (`set_pieces/radio_contest.tres`): its name and text in Spanish and English, the island context, the rocky key's chain id as its only place filter, the radio cave as its POI, a clock trigger (at night, 30 to 150 s into it), `chance` 0.5, once a run, 150 s on the air, and one choice, `llamar`, that needs the VHF carried and whose effects take the VHF from the caller, set the run flag `pescador_concurso` and add 15 Ánimo to every player within 6 tiles of the caller. Its tuning (`concurso_tuning.tres`): the set piece it airs (`radio_contest`), the choice its call takes (`llamar`), the call's hold (3 s), the music's loop and where it is heard (full within 4 tiles of the radio, nothing beyond 20). Its prompt (`call_station`: "Llamar" "a la emisora (gastas el radio de mano)") and its two lines (on the air; won by somebody else) SHALL be HUD text. Solo: data only.
 
 #### Scenario: The contest's data loads
 - **GIVEN** the game's content
@@ -727,11 +727,11 @@ The machete's trail SHALL read its rules from `game/resources/trocha_tuning.tres
 - **THEN** it cuts mangrove with CUT_PATH at 0.8, a use every 10 cells, and its checks report nothing
 
 ### Requirement: Sugar and the milordo
-The game SHALL ship *Azúcar* (`azucar`), a material that stacks to 5 and is never spawned by tag, and the *Milordo* (`milordo`), a drink of +20 thirst and +3 Ánimo, the Ánimo at most once a day per player, with no water tag, no hunger, no energy and no revive. The sugar's one use (*Batir*, 5 s) SHALL need a rain cup in the bag and turn the cup and the sugar into a milordo, with no station; a seawater cup SHALL NOT make one. The freighter hull's galley SHALL lay 1 to 2 sugars by the hull. The same with one player offline.
+The game SHALL ship *Azúcar* (`azucar`), a material that stacks to 5 and is never spawned by tag, and the *Milordo* (`milordo`), a drink of +20 thirst and +3 Ánimo, the Ánimo at most once a day per player, with no water tag, no hunger, no energy and no revive. The sugar's one use (*Batir*, 5 s) SHALL need a rain cup in the bag and turn the cup and the sugar into a milordo, with no station; a seawater cup SHALL NOT make one. The freighter hull's galley SHALL hold 1 to 2 sugars. The same with one player offline.
 
 #### Scenario: The galley's sugar
 - **GIVEN** one offline player on the shipwreck reef
-- **WHEN** they look by the freighter's hull
+- **WHEN** they look in the freighter's galley
 - **THEN** 1 to 2 sugars lie there with the galley's pot and cans, and they pick them up alone
 
 #### Scenario: Stirred into a rain cup

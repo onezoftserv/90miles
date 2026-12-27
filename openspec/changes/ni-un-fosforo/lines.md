@@ -32,7 +32,7 @@ Which one is told goes by the island's number, with the four points of the compa
 | Row, it is lit again after the rain | ¡Otra vez candela pa'l %s! Al vecino no lo apaga ni la lluvia. | A fire to the %s again! Not even the rain can put the neighbor out. |
 | Row, its last 60 s, if nobody has taken a flame from it | La candela del vecino se 'tá apagando. Si la querías, era pa' ahora. | The neighbor's fire is dying down. If you wanted it, now's the time. |
 | Row, on taking the first cup | El vecino dejó el agua puesta, ya hervida. En mi edificio eso se cobra. | The neighbor left the water on, already boiled. In my building they'd charge for that. |
-| Row, a boat that came for the smoke leaves (in place of today's "La guardia volvió a la lancha: ya miran el mar otra vez.") | La lancha recogió a los suyos y se fue. Vino na' más que por el humo. | The boat picked up its people and left. It only came for the smoke. |
+| Row, a boat that came for the smoke leaves (in place of today's "En la lancha ya miran el mar otra vez: se acabó la distracción.") | La lancha recogió a los suyos y se fue. Vino na' más que por el humo. | The boat picked up its people and left. It only came for the smoke. |
 
 ## 3. The flame
 

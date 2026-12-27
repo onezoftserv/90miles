@@ -82,15 +82,32 @@ func test_solo_somebody_met_shows_who_they_are_and_somebody_not_met_where_to_loo
 	assert_eq(page.buttons()[_row(page, &"el_loco")].text, "El Loco")
 	assert_eq([page.title.text, page.about.text, page.words.text], ["El Loco", loco.description_es, "Se han visto en 2 travesías."])
 	page.describe(page.sights[_row(page, &"papo")])
-	assert_eq(page.words.text, "Se han visto en una travesía. Y contigo llegó una vez.")
+	assert_eq(page.words.text, "Se han visto en una travesía. Ya llegó a la Florida una vez.")
 	var yusnavy := GameState.content.get_entry(&"npcs", &"yusnavy") as NpcData
 	page.describe(page.sights[_row(page, &"yusnavy")])
 	assert_eq(page.buttons()[_row(page, &"yusnavy")].text, "¿?")
 	assert_eq(page.title.text, "¿?")
 	assert_false(page.about.visible)
-	assert_eq(page.words.text, "En el cayo de piedra, por la milla 20, puede haber alguien que no conoces. " + yusnavy.unmet_hint_es, "the cay the player knows, not the first of all")
+	assert_eq(page.words.text, "En el cayo de piedra, por la milla 20, puede haber alguien que falta en esta lista. " + yusnavy.unmet_hint_es, "the cay the player knows, not the first of all")
 	page.describe(page.sights[_row(page, &"rosita")])
-	assert_string_starts_with(page.words.text, "Alguien que no conoces puede estar en un cayo que todavía no has visto, por la milla 52. ")
+	assert_string_starts_with(page.words.text, "En un cayo que falta en esta lista, por la milla 52, puede haber alguien que falta también. ")
+
+
+# falta-en-la-lista: he stands on dunes and scrub, and neither of these cays has any.
+func test_nobody_is_looked_for_where_they_never_stand() -> void:
+	var perfil := _perfil([Perfil.ISLE_COUNT % "rock_colony", Perfil.ISLE_COUNT % "mangrove_maze"])
+	var said: String = LoVisto.words(_person(&"yunior", perfil), perfil, [])
+	assert_string_starts_with(said, "En un cayo que falta en esta lista, por la milla 6, ")
+	perfil.add_count(Perfil.ISLE_COUNT % "coast_cay")
+	assert_string_contains(LoVisto.words(_person(&"yunior", perfil), perfil, []), "puede haber alguien que falta en esta lista")
+
+
+# falta-en-la-lista: a run put away for another day is not counted yet, so the page speaks of the list alone.
+func test_what_is_missing_is_missing_from_the_list() -> void:
+	for text: String in [LoVisto.PERSON_AT, LoVisto.PERSON_UNSEEN, LoVisto.WAY_FROM_UNSEEN]:
+		assert_string_contains(text, "falta en esta lista")
+		assert_string_contains(Habla.t(text), "falta en esta lista")
+		assert_false(text.contains("no conoces") or text.contains("no has visto"), text)
 
 
 func test_the_words_count_the_runs_in_both_languages() -> void:
@@ -100,10 +117,10 @@ func test_the_words_count_the_runs_in_both_languages() -> void:
 			perfil.add_count(_met(id))
 	for time: int in 2:
 		perfil.add_count(Perfil.NPC_LANDED_COUNT % "tomas")
-	assert_eq(LoVisto.words(_person(&"tomas", perfil), perfil, []), "Se han visto en 3 travesías. Y contigo ha llegado 2 veces.")
+	assert_eq(LoVisto.words(_person(&"tomas", perfil), perfil, []), "Se han visto en 3 travesías. Ya ha llegado a la Florida 2 veces.")
 	assert_eq(LoVisto.words(_person(&"ramon", perfil), perfil, []), "Se han visto en 3 travesías.")
 	Habla.set_locale("en")
-	assert_eq(LoVisto.words(_person(&"tomas", perfil), perfil, []), "You've met on 3 runs. And you've landed together 2 times.")
+	assert_eq(LoVisto.words(_person(&"tomas", perfil), perfil, []), "You've met on 3 runs. They've made it to Florida 2 times.")
 
 
 # --- who is on it --------------------------------------------------------------------------------------------

@@ -7,7 +7,7 @@
 script = ExtResource("2_rule")
 chain_ids = Array[StringName]([&"mangrove_maze"])
 poi_id = &"lancha_turistica"
-stand_terrains = Array[int]([0, 5, 9])
+stand_terrains = Array[int]([3, 5, 9])
 
 [resource]
 script = ExtResource("1_npc")

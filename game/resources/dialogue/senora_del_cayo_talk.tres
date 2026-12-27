@@ -367,8 +367,47 @@ state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_noticias_turbonada"), SubResource("Line_senora_del_cayo_noticias_turbonada_b"), SubResource("Line_senora_del_cayo_noticias_neblina"), SubResource("Line_senora_del_cayo_noticias_neblina_b"), SubResource("Line_senora_del_cayo_noticias_caloron"), SubResource("Line_senora_del_cayo_noticias_caloron_b")])
 choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
 
+[sub_resource type="Resource" id="Condition_ya_cuento_barrio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"senora_cuento_barrio"
+
+[sub_resource type="Resource" id="Condition_ya_cuento_porque"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"senora_cuento_porque"
+
+[sub_resource type="Resource" id="Condition_ya_cuento_quien"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"senora_cuento_quien"
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_sin_cuentos_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_sin_cuentos_1"
+speaker_id = &"senora_del_cayo"
+text_es = "Tu gente ya me hizo los tres cuentos y se llevó el agua."
+text_en = "Your people already told me the three stories and took the water."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_sin_cuentos_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_sin_cuentos_2"
+speaker_id = &"senora_del_cayo"
+text_es = "Siéntate igual, que la sombra no la cambio por na'."
+text_en = "Sit down anyway: the shade I don't trade for anything."
+emotion = 1
+
+[sub_resource type="Resource" id="State_greet_sin_cuentos"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_ya_cuento_barrio"), SubResource("Condition_ya_cuento_porque"), SubResource("Condition_ya_cuento_quien")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_greet_sin_cuentos_1"), SubResource("Line_senora_del_cayo_greet_sin_cuentos_2")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"senora_del_cayo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_senora_cuento_barrio"), SubResource("State_senora_cuento_porque"), SubResource("State_senora_cuento_quien"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_senora_cuento_barrio"), SubResource("State_senora_cuento_porque"), SubResource("State_senora_cuento_quien"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_greet_sin_cuentos")])
 id = &"senora_del_cayo_talk"

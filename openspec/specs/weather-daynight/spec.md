@@ -86,10 +86,10 @@ Each state SHALL apply the effects in `docs/GAME_DESIGN.md` §5 (heat multiplier
 #### Scenario: Squall puts out fires
 - GIVEN a lit fire on the beach
 - WHEN a squall starts
-- THEN the fire goes out within 5 s unless it is inside a structure
+- THEN the fire goes out after 5 s of it, under a roof too
 
 ### Requirement: Tides
-The tide SHALL be low or high as a pure reading of the day clock: it turns at the times of day listed in `tide_tuning.tres` (an even count, ascending, inside one day; four as shipped, so each day has two lows and two highs, the same every day). The host owns the clock and every client's follows it, so every peer reads the same tide and no message of its own is sent for it. On an island, low tide uncovers the tide band and dries the cave's inner chamber, and high tide floods both (`island-generation` "The tide band" and "The low-tide chamber"). A warning time before each turn, in steps, is part of the data. Tide pools that empty, the man o' war stranding, mangrove paths and beached boats floating are later work. With exactly 1 player offline the tide turns by the same clock.
+The tide SHALL be low or high as a pure reading of the day clock: it turns at the times of day listed in `tide_tuning.tres` (an even count, ascending, inside one day; four as shipped, so each day has two lows and two highs, the same every day). The host owns the clock and every client's follows it, so every peer reads the same tide and no message of its own is sent for it. On an island, low tide uncovers the tide band and dries the cave's inner chamber, and high tide floods both (`island-generation` "The tide band" and "The low-tide chamber"). A warning time before each turn, in steps, is part of the data. Tide pools take a catch and lose it with the tide ("Tide pools follow the tide"), the mangrove's rim floods and dries ("The mangrove follows the tide") and a man o' war lies where the ebb leaves it; beached boats floating are later work. With exactly 1 player offline the tide turns by the same clock.
 
 #### Scenario: Two lows and two highs
 - **GIVEN** the shipped turns (90, 270, 450 and 630 s since dawn, high at dawn)
@@ -611,7 +611,7 @@ An island whose chain is submerged at high tide SHALL flood by rings whatever it
 - **THEN** the player's line and the weather window's hint are the buoy's (about the swell over the deck), not the bar's
 
 ### Requirement: A moonlit night at sea
-In the dark phases each peer's player who rides a crossing under way SHALL have the sea's night instead of the island's: the screen darkened by `sea_darkness` (0.45) and clear within `sea_night_sight_tiles` (6) of the player. Through it these SHALL be clear: each rock, debris and floating piece on the crossing's sea, to half its width plus `glint_tiles` (0.75); the cutter's hull and the band its beam lays down the sea while it is on the sea; and the last crossing's shore lights the player sees (the true lights, and the false ones while they are believed). On an island, ashore waiting, or once the crossing has ended, the island's night applies. It is drawing only: nothing is sent, the host never asks what a player could see, a glint is not a light for any rule, and the lookout's early call is unchanged. Of the lights clear of the dark, the screen SHALL keep the player's own sight, the fires and the lamps before any glint, and only those whose pool reaches the screen count toward its limit. A lone rider's screen follows the same rule.
+In the dark phases each peer's player who rides a crossing under way SHALL have the sea's night instead of the island's: the screen darkened by `sea_darkness` (0.45) and clear within `sea_night_sight_tiles` (6) of the player. Through it these SHALL be clear: each rock, debris and floating piece on the crossing's sea, to half its width plus `glint_tiles` (0.75); the cutter's hull and the band its beam lays down the sea while it is on the sea; and the last crossing's shore lights the player sees (the true lights, and the false ones while they are believed). On an island, or once the crossing has ended, the island's night applies; but whoever has landed and watches a friend still at sea SHALL see the sea's night, as that friend does. It is drawing only: nothing is sent, the host never asks what a player could see, a glint is not a light for any rule, and the lookout's early call is unchanged. Of the lights clear of the dark, the screen SHALL keep the player's own sight, the fires and the lamps before any glint, and only those whose pool reaches the screen count toward its limit. A lone rider's screen follows the same rule.
 
 #### Scenario: Solo, a rock at night
 - **GIVEN** one offline player at night, riding a raft, a rock coming down a lane 4 tiles east of the deck
@@ -757,20 +757,20 @@ On about one run in five, decided by the run seed, the reef islands SHALL carry 
 - **THEN** they say it again, for this cay
 
 ### Requirement: The king tide
-On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from midday to dusk (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, except what floats (a tied bundle, a cooler), which stays where it lies. Each player ashore SHALL hear it coming once before each king tide, after any screen that is over the run, in words that are true at midday: the first time on an island the full moon was last night, and from the second on the tide comes again (`marea_viva_again`), with no word of last night. Any other island and any other run SHALL be unchanged.
+On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from 15:00 to 03:00 (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, except what floats (a tied bundle, a cooler), which stays where it lies. Each player ashore SHALL hear it coming once before each king tide, after any screen that is over the run, in words that are true at that hour: the first time on an island the full moon was last night, and from the second on the tide comes again (`marea_viva_again`), with no word of last night. Any other island and any other run SHALL be unchanged.
 
 #### Scenario: A lone player keeps their things by the palms
 - **GIVEN** one offline player on a king-tide run on the sandbar, with a rope left on open sand and another by a palm
-- **WHEN** the king tide comes in at midday
+- **WHEN** the king tide comes in at 15:00
 - **THEN** the open sand is water, the rope on it is gone and the rope by the palm is still there
 
 #### Scenario: The sand comes back
 - **GIVEN** the same island under the king tide
-- **WHEN** dusk comes
+- **WHEN** 03:00 comes
 - **THEN** the ground is as it was built
 
 #### Scenario: Solo, the moon was last night
-- **GIVEN** one offline player on that island, late in the morning
+- **GIVEN** one offline player on that island, early in the afternoon
 - **WHEN** the king tide is about to come in
 - **THEN** they say that the moon was full last night and that what is loose on the sand goes up by the palms
 
@@ -802,7 +802,7 @@ The creatures' grids SHALL take the king tide's cells as water while it is in an
 
 #### Scenario: The flood comes in
 - **GIVEN** a king-tide run's sandbar with the creatures' grids bound
-- **WHEN** the king tide comes in and then goes out at dusk
+- **WHEN** the king tide comes in and then goes out at 03:00
 - **THEN** the grids hold its cells as shallows, then as dry ground again
 
 ### Requirement: The king tide stays on its own island
@@ -911,7 +911,7 @@ The night's tint and darkness SHALL NOT darken the plate or the words of a speec
 - **THEN** less than half of the dark is held off where the plate is, and none once the line is gone
 
 ### Requirement: What the weather is good for
-As a squall starts, each peer's own player ashore SHALL say one line by what is on the island. While the guard has people ashore it is that they are still there ("The rain hides a launch once the guard has left"); otherwise: with a raft on the beach that may leave (one at 30 or more) and a patrol, that the patrol does not go out and now is the time to leave, with its cost; with a patrol and no raft, or one too loose to leave, that fires go out and the patrol is in port; with no patrol, that no fire will last. As the trade wind starts, a player whose raft has a sail and may leave SHALL say that now is the time where the island offers a way out on the raft that needs that wind, unless a launch there must wait for the dark, and not to a player who could ride the Gulf Stream (escape-routes "Ride the Gulf Stream"), whose crossing is shorter and whose place a breeze takes. With no sail, or where no way out needs the wind, nothing is said: the sail pulls the same in any weather. At sea neither is said. It is drawing only and changes nothing in the simulation. With exactly 1 player, offline, it SHALL be the same.
+As a squall starts, each peer's own player ashore SHALL say one line by what is on the island, but for a captive, who only names the weather, and one who died, who says nothing ("Who speaks of the weather"). While the guard has people ashore it is that they are still there ("The rain hides a launch once the guard has left"); otherwise: with a raft on the beach that may leave (one at 30 or more) and a patrol, that the patrol does not go out and now is the time to leave, with its cost; with a patrol and no raft, or one too loose to leave, that fires go out and the patrol is in port; with no patrol, that no fire will last. As the trade wind starts, a player whose raft has a sail and may leave SHALL say that now is the time where the island offers a way out on the raft that needs that wind, unless a launch there must wait for the dark, and not to a player who could ride the Gulf Stream (escape-routes "Ride the Gulf Stream"), whose crossing is shorter and whose place a breeze takes. With no sail, or where no way out needs the wind, nothing is said: the sail pulls the same in any weather. At sea neither is said. It is drawing only and changes nothing in the simulation. With exactly 1 player, offline, it SHALL be the same.
 
 #### Scenario: Solo, a raft and a patrol
 - **WHEN** a squall starts on a patrolled island where a lone player has a raft on the beach

@@ -198,7 +198,13 @@ static func slot_lines(ending: int, slot: StringName, fates: Dictionary[StringNa
 		if not ids.has(String(id)):
 			ids.append(String(id))
 	ids.sort()
-	for id_text: String in ids:
+	# la-otra-mitad: whoever never came along speaks first, so El Chino, who came, has the last word.
+	var in_turn := PackedStringArray()
+	for came: bool in [false, true] as Array[bool]:
+		for id_text: String in ids:
+			if fates.has(StringName(id_text)) == came:
+				in_turn.append(id_text)
+	for id_text: String in in_turn:
 		var id := StringName(id_text)
 		var npc := catalog.get_entry(&"npcs", id) as NpcData
 		if npc == null:

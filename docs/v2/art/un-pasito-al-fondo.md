@@ -153,7 +153,7 @@ From the deck's centre; z −18, in the same node as the passenger and before `C
 
 ## Words and prompts
 
-- **The prompts of the stack and of the briefcase go under the rider**, their top 18 px under the rider's point, as the pig's. The message has none.
+- **The prompts of the stack and of the briefcase stand in their place under the hull**, as every prompt aboard. The message has none.
 - **What is said aboard goes under the vessel**, on the side of the seat, and to the right of a prompt that is there.
 - **"Crujido" and "Arañazos"** go in the written sounds' window, at the lower left, and nowhere else.
 
@@ -202,7 +202,7 @@ From the deck's centre; z −18, in the same node as the passenger and before `C
 - **The riders' starts of the pig** for the stack and for the briefcase.
 - **`SeaThrows.splash` and a bundle astern**, as `felo-y-el-tareco` makes for its thing.
 - **The message in the HUD**: `world_to_hud`, the top of a head as `ChangeFloats._top_of` finds it, the places beside an ex's hat, hidden while a screen is over the run.
-- **`InteractPrompt.vessel_key`** knows `BultosPoint` and `MaletinPoint`, so that their prompts go under the rider.
+- **The prompt** needs nothing: aboard, every job's stands in its place under the hull (`InteractPrompt._under_hull`).
 - **A gesture is painted for every look in the game**: these are 21 more cells on each one's sheet.
 
 ## What of the spec it answers

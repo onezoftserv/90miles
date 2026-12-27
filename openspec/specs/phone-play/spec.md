@@ -27,7 +27,7 @@ On a phone the program SHALL start in a frame that holds the same shell a comput
 - **THEN** the shell is the main scene, and prompts and keys are the ones they were
 
 ### Requirement: Two thumbs play a run
-The controls SHALL be a stick and buttons that stand for the gamepad's inputs. The stick SHALL walk, and run when pushed well past its ring. Both SHALL be in reach of a thumb in every direction from where the stick rests. A tap on the crouch button SHALL last until the next, whatever opens and closes between them. A tap SHALL count however short it is.
+The controls SHALL be a stick and buttons that stand for the gamepad's inputs. The stick SHALL walk, and run when pushed well past its ring. Both SHALL be in reach of a thumb in every direction from where the stick rests. A tap on the crouch button SHALL last until the next, whatever opens and closes between them; walking into the water ends it too, as going down or being taken does, and in the water it lasts as long as the dive (player-movement "Crouch and run by one press"). A tap SHALL count however short it is.
 
 #### Scenario: Alone
 - **GIVEN** exactly 1 player on a phone, with no network
@@ -202,7 +202,7 @@ On a phone played with fingers no menu line and no HUD line that can be shown SH
 - **THEN** the line on what is held out names the gamepad's buttons and nothing to tap
 
 #### Scenario: Nobody answers
-- **WHEN** a phone cannot join, and nobody has answered
+- **WHEN** a phone cannot join at an address of its own network, and nobody has answered
 - **THEN** the join screen speaks of the same Wi-Fi first, and of Windows only for a host on a computer
 
 #### Scenario: The first run, alone

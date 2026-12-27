@@ -160,7 +160,8 @@ func test_the_guard_looking_on_changes_nothing_of_it() -> void:
 			assert_ne(line.text_en, "")
 		if words.contains("marea roja"):
 			red += 1
-	assert_eq(red, 3, "a stranger, an old friend, and quietly")
+	# un-si-es-un-si: and quietly to an old friend.
+	assert_eq(red, 4, "a stranger and an old friend, each aloud and quietly")
 
 
 # --- a quarrel told whole -----------------------------------------------------------------------------------

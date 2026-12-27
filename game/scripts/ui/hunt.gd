@@ -2,16 +2,16 @@ class_name Hunt
 extends RefCounted
 ## las-letras-en-su-sitio (art-pass "Thoughts wait while something hunts", "What hunts is seen through a bubble"): what
 ## hunts now, as every peer can tell it from the synced states: the list the danger music goes by
-## (DangerMusicTuning, a behaviour and a state each), and the two that it has no tune for (ALSO_NEAR). It reads and
+## (DangerMusicTuning, a behaviour and a state each), and the three that it has no tune for (ALSO_NEAR). It reads and
 ## answers; nothing of the simulation asks it.
 
 const TILE_PX: float = 16.0
 ## How much of a creature's or a guard's frame its body fills: the frames have room at the sides and over the head.
 const FILLS: Vector2 = Vector2(0.5, 0.75)
 
-## What is about to bite whoever stands there, and gets no music for it: El Viejo as he rises off his nest, an iguana at
-## bay.
-const ALSO_NEAR: Array[StringName] = [&"NEST_GUARD.RISE", &"PASSIVE_FLEE.BAY"]
+## What is about to hurt whoever is there, and gets no music for it: El Viejo as he rises off his nest, an iguana at bay
+## and, lo-que-ya-no-es-suyo, a needlefish as it leaps at the light of the stove.
+const ALSO_NEAR: Array[StringName] = [&"NEST_GUARD.RISE", &"PASSIVE_FLEE.BAY", &"LIGHT_LEAP.LEAP"]
 
 static var _near: Dictionary[StringName, bool] = {}
 static var _island: Dictionary[StringName, bool] = {}

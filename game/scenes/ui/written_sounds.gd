@@ -57,6 +57,8 @@ class Row:
 	var left_s: float = 0.0
 	## It goes on: a warning's loop.
 	var lasting: bool = false
+	## lo-que-ya-no-es-suyo: it tells of what is about to fall (SoundData.caption_s), and stays until then.
+	var warns: bool = false
 
 
 ## A pixel arrow to one side, or its empty place, so the words of every row start together.
@@ -173,49 +175,54 @@ func _step_loops() -> void:
 	for sound: SoundData in _loops:
 		var heard: bool = float(audio.call(&"loop_target", sound.id)) >= LOOP_HEARD
 		var lasting: bool = sound.bus == SoundData.Bus.SFX
-		if heard and (lasting or not _heard.has(sound.id)):
-			_write(sound.id, float(audio.call(&"loop_pan", sound.id)), lasting)
-		if heard:
-			_heard[sound.id] = true
-		else:
+		if not heard:
 			_heard.erase(sound.id)
+		elif lasting or not _heard.has(sound.id):
+			# lo-que-ya-no-es-suyo: refused a row by a bolt's warning, a place's loop asks again.
+			if _write(sound.id, float(audio.call(&"loop_pan", sound.id)), lasting) or not writes():
+				_heard[sound.id] = true
 
 
-func _write(id: StringName, pan: float, lasting: bool) -> void:
+# Whether it stands written now.
+func _write(id: StringName, pan: float, lasting: bool) -> bool:
 	if not writes():
-		return
+		return false
 	var sound: SoundData = (audio.get(&"bank") as SoundBank).entry(id)
-	say(Habla.field(sound, "caption"), sound.caption_s if sound != null and sound.caption_s > 0.0 else SHOW_S, pan, lasting)
+	var warns: bool = sound != null and sound.caption_s > 0.0
+	return say(Habla.field(sound, "caption"), sound.caption_s if warns else SHOW_S, pan, lasting, warns)
 
 
-## A row that says `text` for `seconds`, heard from `pan` (-1 left to 1 right).
-func say(text: String, seconds: float, pan: float = 0.0, lasting: bool = false) -> void:
+## A row that says `text` for `seconds`, heard from `pan` (-1 left to 1 right); `warns`: of what is about to fall. False when no
+## row is free for it.
+func say(text: String, seconds: float, pan: float = 0.0, lasting: bool = false, warns: bool = false) -> bool:
 	if text.is_empty():
-		return
+		return true
 	var row: Row = null
 	for known: Row in _rows:
 		if known.text == text:
 			row = known
 	if row == null:
-		if not _make_room(lasting):
-			return
+		if not _make_room(lasting, warns):
+			return false
 		row = Row.new()
 		row.text = text
 		_rows.append(row)
 	row.side = 0 if absf(pan) < SIDE_PAN else (1 if pan > 0.0 else -1)
 	row.left_s = seconds
 	row.lasting = lasting
+	row.warns = warns
+	return true
 
 
 # Room for one more: the sound that would go first goes now. The warnings that go on leave a row for
-# what is heard once.
-func _make_room(lasting: bool) -> bool:
+# what is heard once, and what is about to fall gives its row to no other sound.
+func _make_room(lasting: bool, warns: bool) -> bool:
 	var going: Array[Row] = []
 	var staying: int = 0
 	for row: Row in _rows:
 		if row.lasting:
 			staying += 1
-		else:
+		elif warns or not row.warns:
 			going.append(row)
 	if lasting and staying >= most() - 1:
 		return false
@@ -227,13 +234,19 @@ func _make_room(lasting: bool) -> bool:
 	return true
 
 
-# The one of `rows` that would go first; a warning that goes on, after all the rest.
+# The one of `rows` that would go first; what is about to fall after what was heard, and a warning that goes on after all
+# the rest.
 static func _first_to_go(rows: Array[Row]) -> Row:
 	var first: Row = rows[0]
 	for row: Row in rows:
-		if (first.lasting and not row.lasting) or (first.lasting == row.lasting and row.left_s < first.left_s):
+		var last: int = _staying_power(first) - _staying_power(row)
+		if last > 0 or (last == 0 and row.left_s < first.left_s):
 			first = row
 	return first
+
+
+static func _staying_power(row: Row) -> int:
+	return 2 if row.lasting else (1 if row.warns else 0)
 
 
 func _show() -> void:
