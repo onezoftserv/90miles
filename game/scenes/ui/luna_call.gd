@@ -139,9 +139,10 @@ func _process(delta: float) -> void:
 		if _bell_in_s <= 0.0:
 			_bell_in_s = BELL_EVERY_S
 			PromiseMark.play_cue(BELL)
-			# suena-y-tiembla: a phone left on a table is felt across the room.
-			if TouchNames.on:
-				PadShake.shake(Vector2.ONE, BUZZ_S)
+			# suena-y-tiembla: a phone left on a table is felt across the room, also by who plays it with a gamepad or
+			# keys: nobody holds those now.
+			if TouchNames.on and PadShake.on:
+				PhoneShake.shake(Vector2.ONE, BUZZ_S)
 	elif _read_s != INF:
 		_read_s -= delta
 		if _read_s <= 0.0:

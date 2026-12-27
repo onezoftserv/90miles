@@ -142,6 +142,35 @@ func test_the_lone_player_says_the_quarry_line_once_and_the_map_names_it() -> vo
 	assert_true(page.where_line().begins_with("La cantera · "), "the map page names it: %s" % page.where_line())
 
 
+# cabos-de-los-textos: who cannot speak reads the line in the row, which holds two rows of letters: a longer one,
+# as with the large letters of a phone, turns its pages.
+func test_who_cannot_speak_reads_the_whole_line_in_the_row() -> void:
+	var shell: GameShell = await _on_the_rock(QUARRY, false)
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var watch: VariantWatch = shell.hud.variant_watch
+	var notice: HudNotice = shell.hud.notice
+	shell.session.body(1).meters.dead = true
+	AlbumRig.free_bubble_in(shell.session)
+	var lines := PackedStringArray([LINE_ES])
+	for variant: ChainVariantData in (GameState.content.get_entry(&"chains", &"mangrove_maze") as ChainData).variants:
+		lines.append_array([variant.landing_line("es"), variant.landing_line("en")])
+	Letra.size = Letra.Size.LARGE
+	for line: String in lines:
+		notice.pages.clear()
+		notice.clear()
+		watch._write(line)
+		var read := PackedStringArray()
+		while not notice.shown_text().is_empty() and read.size() < 9:
+			assert_lte(Letra.wrap(notice.shown_text(), HudNotice.TEXT_PX).size(), HudNotice.ROWS_MAX, "nothing of it is cut")
+			read.append(notice.shown_text())
+			notice.clear()
+			notice.pages.step(0.1)
+		assert_eq(" ".join(read), line)
+	Letra.size = Letra.Size.NORMAL
+
+
 func test_the_pit_gives_twenty_cups_and_is_dry_for_good() -> void:
 	var shell: GameShell = await _on_the_rock(QUARRY, false)
 	assert_not_null(shell)

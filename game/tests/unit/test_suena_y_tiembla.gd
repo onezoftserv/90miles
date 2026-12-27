@@ -88,6 +88,11 @@ func test_the_phone_shakes_with_the_bell_unless_told_not_to() -> void:
 	_moon()._process(LunaCall.BELL_EVERY_S)
 	assert_eq(_felt.size(), 2, "a computer only rings")
 	TouchNames.on = true
+	TouchNames.away = true
+	assert_false(TouchNames.glass(), "played with a gamepad or keys")
+	_moon()._process(LunaCall.BELL_EVERY_S)
+	assert_eq(_felt.size(), 3, "it is the phone on the table that shakes all the same")
+	TouchNames.away = false
 
 
 func test_solo_has_no_such_window() -> void:
