@@ -69,7 +69,8 @@ func test_solo_his_boat_crosses_the_sea_from_west_to_east() -> void:
 	assert_false(look.hull.visible, "not here yet")
 	_at(crossing, look, AT_S - tuning.fisherman_lead_s + 0.01)
 	assert_true(look.hull.visible)
-	assert_almost_eq(look.hull_rect().end.x, sea.position.x, 2.0, "from the west edge")
+	# por-donde-viene-la-ola: the picture's edge, not the sea's own, which lies well inside it.
+	assert_almost_eq(look.hull_rect().end.x, CrossingArt.picture(crossing).position.x, 2.0, "from the west edge")
 	assert_eq(look.rope_points().size(), 0, "no line yet")
 	_at(crossing, look, AT_S + 1.0)
 	var rect: Rect2 = look.hull_rect()
@@ -83,6 +84,8 @@ func test_solo_his_boat_crosses_the_sea_from_west_to_east() -> void:
 	_at(crossing, look, AT_S + tuning.fisherman_let_go_s() + tuning.fisherman_leave_s * 0.9)
 	assert_eq(look.rope_points().size(), 0, "let go")
 	assert_gt(look.hull_rect().position.x, rect.position.x, "off to the east")
+	_at(crossing, look, AT_S + tuning.fisherman_let_go_s() + tuning.fisherman_leave_s - 0.01)
+	assert_almost_eq(look.hull_rect().position.x, CrossingArt.picture(crossing).end.x, 2.0, "and out over the east edge")
 	_at(crossing, look, AT_S + 20.0)
 	assert_false(look.hull.visible, "gone")
 

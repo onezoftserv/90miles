@@ -10,6 +10,8 @@ extends Node2D
 ## When the task ends the fish comes out of the water where the line was (`TakeFly` tells it, `caught`), or
 ## the empty line comes back. Whether something bites is the host's roll at the end, so nothing here tells it
 ## before. Drawing only.
+## por-donde-viene-la-ola: a raft's stern line is cast the same way, straight astern; once it is out it is the stern's
+## (TrollPoint), which takes it over where the float lies.
 
 ## The float or the net has just met the water, or a fish has just come out of it: when a splash is seen.
 signal splashed(at: Vector2)
@@ -19,7 +21,7 @@ signal float_dipped(at: Vector2)
 enum Kind { NONE, LINE, NET, SPEAR, SCOOP }
 
 const KINDS: Dictionary[StringName, Kind] = {
-	&"line_fish": Kind.LINE, &"net_cast": Kind.NET, &"spear_fish": Kind.SPEAR, &"sea_scoop": Kind.SCOOP,
+	&"line_fish": Kind.LINE, TrollPoint.CAST_ID: Kind.LINE, &"net_cast": Kind.NET, &"spear_fish": Kind.SPEAR, &"sea_scoop": Kind.SCOOP,
 }
 ## The frames of the body's `fish` gesture (tools/art/gestures.txt).
 const BACK: int = 0
@@ -50,6 +52,8 @@ const NIBBLE_WAIT_S: float = 3.0
 const IN_S: float = 0.34
 ## A catch may still be told of this long after the drawing ended (a client's row and its news come apart).
 const LATE_S: float = 0.5
+## A hold this near its end was held to it: a peer who watches is told a little early or late.
+const DONE_SLACK_S: float = 0.15
 ## How far the line hangs while it is slack, and its colour.
 const SAG_PX: float = 7.0
 const LINE_COLOUR: Color = Color("cbdbfc")
@@ -86,6 +90,9 @@ var _splash_at: Vector2 = Vector2.ZERO
 var _shown: Array = []
 var _dipped: bool = false
 var _late_s: float = 0.0
+# por-donde-viene-la-ola: whether it is a raft's stern line, and how long its float has waited for the host's word.
+var _astern: bool = false
+var _waited_s: float = 0.0
 # What was caught, on its way to the hands (untyped: it frees itself as it gets there).
 var _fly: Variant = null
 
@@ -93,6 +100,8 @@ var _fly: Variant = null
 ## One frame of `body`'s fishing: `task` is what its hands are on (null: nothing).
 func step(delta: float, body: PlayerBody, look: PlayerLook, task: BodyTask) -> void:
 	var asked: Kind = KINDS.get(task.prompt_id, Kind.NONE) if task != null else Kind.NONE
+	if asked != Kind.NONE and task.prompt_id == TrollPoint.CAST_ID and _stern_has_it(look):
+		asked = Kind.NONE
 	if asked != Kind.NONE and (asked != kind or ended_s >= 0.0):
 		_begin(asked, body, look, task)
 	if kind == Kind.NONE:
@@ -105,6 +114,10 @@ func step(delta: float, body: PlayerBody, look: PlayerLook, task: BodyTask) -> v
 		_done_s = task.done_s()
 		_takes_s = task.takes_s
 		_tell(before_s)
+	elif _astern and (_stern_has_it(look) or _waits_for_stern(delta)):
+		if _stern_has_it(look):
+			kind = Kind.NONE
+			_shown = []
 	elif ended_s < 0.0:
 		ended_s = 0.0
 		if out() and kind != Kind.SCOOP:
@@ -152,7 +165,7 @@ func body_frame() -> int:
 
 ## Whether the float is pulled under now: a nibble, or the bite at the end of the wait.
 func under() -> bool:
-	if kind != Kind.LINE or not out() or ended_s >= 0.0:
+	if kind != Kind.LINE or _astern or not out() or ended_s >= 0.0:
 		return false
 	if _takes_s - _done_s <= BITE_S:
 		return true
@@ -210,8 +223,24 @@ static func _is_water(body: PlayerBody, gap: Vector2, deep: bool) -> bool:
 	return ground == DataEnums.Terrain.DEEP if deep else TerrainQuery.is_water(ground)
 
 
+# Whether the crossing's stern line is out: the hand's part is done.
+func _stern_has_it(look: PlayerLook) -> bool:
+	var crossing: Crossing = look.water.crossing if look.water != null else null
+	return crossing != null and crossing.troll.state != CrossingTroll.State.IN
+
+
+# A cast held to its end lies on the water until the host's word that the line is out, which a client waits for.
+func _waits_for_stern(delta: float) -> bool:
+	if ended_s >= 0.0 or _takes_s - _done_s > DONE_SLACK_S or _waited_s >= TrollPoint.ANSWER_S:
+		return false
+	_waited_s += delta
+	return true
+
+
 func _begin(asked: Kind, body: PlayerBody, look: PlayerLook, task: BodyTask) -> void:
 	kind = asked
+	_astern = task.prompt_id == TrollPoint.CAST_ID
+	_waited_s = 0.0
 	ended_s = -1.0
 	landed = false
 	_fly = null
@@ -221,7 +250,7 @@ func _begin(asked: Kind, body: PlayerBody, look: PlayerLook, task: BodyTask) -> 
 	_takes_s = task.takes_s
 	match kind:
 		Kind.LINE:
-			water = line_water(body)
+			water = (task.at + Vector2(0.0, TrollPoint.CAST_PX)).round() if _astern else line_water(body)
 		Kind.NET:
 			water = near_water(body, look.facing_way(), NET_PX)
 		_:

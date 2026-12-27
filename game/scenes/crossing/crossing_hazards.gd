@@ -16,6 +16,11 @@ extends Node2D
 const SPURT_Z: int = -19
 ## la-mar-dibujada: a waterspout south of the deck stands before the vessel and its riders.
 const NEAR_Z: int = 1
+## por-donde-viene-la-ola: how far past the picture's edge a beat is still drawn: half the biggest of them to the
+## sides and at the top (another raft, 96x78, and what it lies aside of its lane), and the tallest over its foot at
+## the bottom (a waterspout, 88).
+const REACH_PX: Vector2 = Vector2(64.0, 40.0)
+const TALL_PX: float = 96.0
 ## coop-hands "Vigía": the lookout's early mark sits this far inside the sea's north edge.
 const EARLY_MARK_INSET_PX: float = 6.0
 
@@ -150,20 +155,20 @@ func _leak_ride(crossing: Crossing, index: int) -> Vector2:
 	return CrossingRide.at(crossing, crossing.leak_position(crossing.leaks.list[index]))
 
 
-## The lane beats on the sea now, each as [beat, centre in the crossing's coordinates], for tests
-## and the drawing alike.
+## The lane beats drawn now, each as [beat, centre in the crossing's coordinates], for tests
+## and the drawing alike: every one with some of it in the picture.
 func shown_beats() -> Array:
 	var crossing := get_parent() as Crossing
 	var shown: Array = []
 	if crossing == null or crossing.plan == null or crossing.finished:
 		return shown
-	var sea := crossing.sea_rect()
+	var picture: Rect2 = CrossingArt.picture(crossing).grow_individual(REACH_PX.x, REACH_PX.y, REACH_PX.x, TALL_PX)
 	for item: RefCounted in crossing.plan.events:
 		var beat := item as CrossingBeat
 		if not beat.is_lane_beat() or not crossing.beat_shown(beat):
 			continue
 		var at: Vector2 = crossing.beat_center(beat)
-		if sea.grow(Crossing.TILE_PX).has_point(at):
+		if picture.has_point(at):
 			shown.append([beat, at - global_position])
 	return shown
 

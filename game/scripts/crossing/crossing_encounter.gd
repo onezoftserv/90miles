@@ -67,6 +67,8 @@ func take(crossing: Crossing, peer: int) -> bool:
 		# lo-que-dice-la-mar: with no room for it, it floats beside the deck.
 		if body.inventory.add(gift, 1) < 1:
 			body.inventory.overflowed.emit(gift, 1, -1, -1.0)
+		else:
+			SeaTakes.show_from_piece(crossing, body, gift, crossing.plan.find_piece(piece(crossing.tuning)))
 	crossing.touch()
 	return true
 

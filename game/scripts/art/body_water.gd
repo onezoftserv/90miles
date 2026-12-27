@@ -207,7 +207,8 @@ func _read_sea(body: PlayerBody) -> void:
 		_now.is_in = WaterPassage.In.NOWHERE
 		return
 	var deck: Rect2 = crossing.deck_rect_of(peer)
-	if state != Crossing.Rider.IN_WATER:
+	# por-donde-viene-la-ola: aboard by their place, whatever their state still says, they come over the side they hung on.
+	if crossing.has_come_aboard(peer) or state != Crossing.Rider.IN_WATER:
 		# The edge is asked for only as it comes out over it: aboard, frame after frame, nobody reads it.
 		if _now.is_in != WaterPassage.In.DRY:
 			_now.edge = _edge_of(deck, passage.drawn())

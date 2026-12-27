@@ -47,6 +47,19 @@ static func drawn_decks(crossing: Crossing) -> Array[Rect2]:
 	return decks
 
 
+## por-donde-viene-la-ola: the picture over `crossing`'s sea, in the crossing's coordinates: what the window, the
+## zoom or the phone shows round the deck, where the camera is held, and never less than the sea. What comes over
+## the sea or leaves over it does so past this edge; the sea's own rect is 24 tiles, for the rules, and ends in
+## the open water of the picture. A camera that a blow shakes does not move it.
+static func picture(crossing: Crossing) -> Rect2:
+	var sea: Rect2 = crossing.sea_rect()
+	if not crossing.is_inside_tree():
+		return sea
+	var port: Viewport = crossing.get_viewport()
+	var size: Vector2 = (port.get_visible_rect().size / port.get_canvas_transform().get_scale()).ceil().max(sea.size)
+	return Rect2(sea.get_center() - size * 0.5, size)
+
+
 ## art-mood-pass D6: the crests on `crossing`'s sea now, each {"at": its middle in the crossing's
 ## coordinates, "frame": 0 rising, 1 peak, 2 falling}.
 static func crests(crossing: Crossing) -> Array[Dictionary]:
@@ -86,7 +99,7 @@ static func crests_at(crossing: Crossing, elapsed_s: float, lateral_tiles: float
 	var cell: float = art.crest_cell_tiles * Crossing.TILE_PX
 	var speed: float = crossing.tuning.scroll_tiles_per_s * Crossing.TILE_PX * crossing.route.speed_multiplier
 	var drift := Vector2(-lateral_tiles * Crossing.TILE_PX, elapsed_s * speed)
-	var sea: Rect2 = crossing.sea_rect()
+	var sea: Rect2 = picture(crossing)
 	var first := Vector2i(floori((sea.position.x - drift.x) / cell), floori((sea.position.y - drift.y) / cell))
 	var last := Vector2i(floori((sea.end.x - drift.x) / cell), floori((sea.end.y - drift.y) / cell))
 	for j: int in range(first.y, last.y + 1):

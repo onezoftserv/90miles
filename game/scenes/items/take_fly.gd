@@ -111,7 +111,8 @@ func _hands() -> Vector2:
 	var look := target.get_node_or_null(^"Look") as PlayerLook
 	var body := target as PlayerBody
 	var off: Vector2 = body.drawn_off if body != null else Vector2.ZERO
-	return target.global_position + off + HANDS + Vector2(0.0, look.hands_drop() if look != null else 0.0)
+	# por-donde-viene-la-ola: and moved with the planks they stand on, or beside the hull they swim at.
+	return target.global_position + off + HANDS + (look.ride_px + Vector2(0.0, look.hands_drop()) if look != null else Vector2.ZERO)
 
 
 func _draw() -> void:
