@@ -121,7 +121,8 @@ func bar_rects() -> Array[Rect2]:
 	return [Rect2(0.0, 0.0, VIEW.x, height), Rect2(0.0, VIEW.y - height, VIEW.x, height)] as Array[Rect2]
 
 
-## The patrol boat in a sight state nearest `body`, or null.
+## The patrol boat in a sight state nearest `body`, or null. te-llevan-preso: the one that has them, or their party,
+## goes before one that only sails by nearer.
 static func nearest_boat(run_session: CoopSession, body: PlayerBody) -> Creature:
 	if run_session == null or body == null or run_session.entities == null:
 		return null
@@ -132,9 +133,22 @@ static func nearest_boat(run_session: CoopSession, body: PlayerBody) -> Creature
 			continue
 		if not PatrolRoute.is_in_sight_state(boat.state_id):
 			continue
-		if best == null or boat.position.distance_to(body.global_position) < best.position.distance_to(body.global_position):
+		var claim: int = _claim(boat, body)
+		var best_claim: int = _claim(best, body) if best != null else -1
+		if claim > best_claim or (claim == best_claim and boat.position.distance_to(body.global_position) < best.position.distance_to(body.global_position)):
 			best = boat
 	return best
+
+
+# te-llevan-preso: how much `boat` has to do with the capture: its squad is out, or somebody sits on its deck. Whoever
+# was hauled aboard is where their own boat is.
+static func _claim(boat: Creature, body: PlayerBody) -> int:
+	if body.captive_aboard:
+		return 0
+	if boat.squad_state != PatrolRoute.Squad.NONE:
+		return 2
+	var deck := boat.get_node_or_null(^"PatrolLook") as PatrolLook
+	return 1 if deck != null and not deck.riders.is_empty() else 0
 
 
 ## What the scene frames of `boat`: itself, or the middle of it and its landing while its squad is out.
@@ -243,7 +257,8 @@ func _goal(base: Vector2) -> Vector2:
 	var rider := BoatRider.of(body)
 	if rider != null:
 		own = rider.global_position
-	elif not body.is_visible_in_tree():
+	elif not body.led_away or not body.is_visible_in_tree():
+		# Not taken here: a dead player's body lies wherever it fell.
 		return framed
 	return Vector2(clampf(framed.x, own.x - KEEP_SIDE_PX, own.x + KEEP_SIDE_PX), clampf(framed.y, own.y - KEEP_DOWN_PX, own.y + KEEP_UP_PX))
 

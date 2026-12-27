@@ -665,7 +665,8 @@ func _in_talk(player: PlayerBody) -> bool:
 func _quiet(player: PlayerBody, cuts_in: bool = false) -> bool:
 	var meters: SurvivalMeters = player.meters
 	var asleep: bool = player.rest_state != 0 and player.rest_state != PlayerBody.REST_TABLE
-	return held or asleep or meters.downed or meters.last_stand or not player.is_visible_in_tree() \
+	# te-llevan-preso: whoever the guard is taking is not where their body waits.
+	return held or asleep or meters.downed or meters.last_stand or player.led_away or not player.is_visible_in_tree() \
 		or _speaking(player, cuts_in) or _waits_a_turn(player)
 
 

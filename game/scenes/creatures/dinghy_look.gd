@@ -184,7 +184,8 @@ func is_deserted() -> bool:
 
 
 ## te-llevan-preso: whoever `boat` caught and who has come to its dinghy gets in, and sits there for as long as it has
-## them; `takes` while anybody still can. Freed ashore, they get out.
+## them; `takes` while anybody still can. Whoever is taken is in it by the host's word, wherever this peer draws them by
+## then: a guest draws them a step behind. Freed ashore, they get out.
 func step_riders(delta: float, boat: Creature, takes: bool) -> void:
 	for index: int in range(riders.size() - 1, -1, -1):
 		var rider: BoatRider = riders[index]
@@ -193,16 +194,17 @@ func step_riders(delta: float, boat: Creature, takes: bool) -> void:
 		if is_instance_valid(rider):
 			rider.leave()
 		riders.remove_at(index)
-	if takes:
-		for node: Node in boat.get_tree().get_nodes_in_group(PlayerBody.GROUP):
-			var body := node as PlayerBody
-			if body == null or body.multiplayer != boat.multiplayer or not (body.captive or body.taken) or body.captive_aboard or BoatRider.of(body) != null:
-				continue
-			if (body.left_island and not body.led_away) or not HULL.has_point(body.global_position + body.drawn_off - global_position):
-				continue
-			var made := BoatRider.board(body, self)
-			if made != null:
-				riders.append(made)
+	for node: Node in boat.get_tree().get_nodes_in_group(PlayerBody.GROUP):
+		var body := node as PlayerBody
+		if body == null or body.multiplayer != boat.multiplayer or not (body.captive or body.taken) or body.captive_aboard or BoatRider.of(body) != null:
+			continue
+		if body.left_island and not body.led_away:
+			continue
+		if not body.taken and not (takes and HULL.has_point(body.global_position + body.drawn_off - global_position)):
+			continue
+		var made := BoatRider.board(body, self)
+		if made != null:
+			riders.append(made)
 	_let_come(boat)
 	for index: int in riders.size():
 		var seat: Vector2 = CAPTIVES[index % CAPTIVES.size()]
@@ -224,10 +226,16 @@ func _let_come(boat: Creature) -> void:
 			body.remove_from_group(BoatAfloat.RIDES)
 
 
+# Its island can go in the same instant as the scene ends, before it is drawn again.
+func _exit_tree() -> void:
+	_forget_comers()
+
+
 func _forget_comers() -> void:
-	for body: PlayerBody in _comers:
-		if is_instance_valid(body) and BoatRider.of(body) == null:
-			body.remove_from_group(BoatAfloat.RIDES)
+	# Untyped: a freed body cannot be assigned to a typed loop variable.
+	for who: Variant in _comers:
+		if is_instance_valid(who) and BoatRider.of(who as PlayerBody) == null:
+			(who as PlayerBody).remove_from_group(BoatAfloat.RIDES)
 	_comers.clear()
 
 

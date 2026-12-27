@@ -142,6 +142,8 @@ func step(delta: float) -> void:
 	if creature.is_patrol():
 		# la-chalupa: a dinghy players stole is drawn nowhere.
 		var out: bool = creature.squad_state != PatrolRoute.Squad.NONE and creature.landing.x >= 0 and not creature.dinghy_stolen
+		# te-llevan-preso: nor before its launch has come where the host has it (PatrolLook).
+		out = out and (dinghy_visible or creature.has_come())
 		dinghy_visible = out
 		if out:
 			if _seen_whole:
@@ -306,6 +308,12 @@ func _round_the_hull(off: Vector2) -> Vector2:
 	return Vector2(0.0, (DinghyLook.HULL.end.y if near_side else DinghyLook.HULL.position.y) - off.y)
 
 
+## te-llevan-preso: whether a squad's dinghy is drawn on the way or ashore where `who` is.
+static func is_out(who: PlayerBody) -> bool:
+	return who.is_inside_tree() and who.get_tree().get_nodes_in_group(GROUP).any(func(node: Node) -> bool:
+		return (node as SquadLook).dinghy_visible and node.multiplayer == who.multiplayer)
+
+
 ## te-llevan-preso: whether its boat's dinghy lies on the landing, its squad ashore or on the point of leaving.
 func lies_ashore() -> bool:
 	var creature := get_parent() as Creature
@@ -318,7 +326,7 @@ func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 		_row = null
 		_rowed_in_s = INF
 		_beside = Vector2.INF
-		_seen_whole = creature.squad_state == PatrolRoute.Squad.NONE
+		_seen_whole = creature.squad_state == PatrolRoute.Squad.NONE or (_seen_whole and not creature.has_come())
 		if dinghy != null and dinghy.visible:
 			if _seen_whole and not creature.dinghy_stolen:
 				_hand_over(creature)
@@ -332,7 +340,7 @@ func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 	var ashore: bool = creature.dinghy_t >= 1.0 and creature.squad_state == PatrolRoute.Squad.ASHORE
 	if _row == null and DrawnGlide.wanted(creature):
 		_row = DrawnGlide.new()
-	var at: Vector2 = dinghy_px + (_row.follow(dinghy_px, delta) if _row != null else Vector2.ZERO)
+	var at: Vector2 = dinghy_px + (_row.follow(dinghy_px, delta) if _row != null else Vector2.ZERO) + _comes_with(creature)
 	# la-gente-tambien: over sand nobody rows: its crew hauls it, and it lies on its keel as it goes.
 	var rowing: bool = creature.squad_state != PatrolRoute.Squad.ASHORE
 	var on_sand: bool = not GroundLook.is_water(creature, at)
@@ -342,7 +350,7 @@ func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 	_rowed_in_s = 0.0 if creature.squad_state == PatrolRoute.Squad.ROWING_IN else _rowed_in_s + delta
 	var leaves: bool = creature.squad_state == PatrolRoute.Squad.ROWING_OUT
 	dinghy.show_at(at, ashore or on_sand, leaves, _aloft_px(creature) > 0.0)
-	dinghy.modulate.a = _hung_alpha(creature)
+	dinghy.modulate.a = minf(_hung_alpha(creature), _launch_alpha(creature))
 	dinghy.step_riders(delta, creature, not rowing or (leaves and creature.dinghy_t > 0.9))
 	if leaves and _beside.is_finite() and creature.dinghy_t <= _lowering(creature):
 		_hand_over(creature)
@@ -389,6 +397,21 @@ func _way_px(creature: Creature) -> Vector2:
 	var down: float = _lowering(creature)
 	var share: float = clampf((clampf(creature.dinghy_t, 0.0, 1.0) - down) / (1.0 - down), 0.0, 1.0)
 	return (creature.global_position + _beside).lerp(landing, share)
+
+
+# How far from its own way it is drawn while the launch that lowers it is itself still sailing in (PatrolLook.Trip.IN):
+# beside the hull as that is drawn, and less and less so as it rows off.
+func _comes_with(creature: Creature) -> Vector2:
+	var deck := creature.get_node_or_null(^"PatrolLook") as PatrolLook
+	if deck == null or deck.trip != PatrolLook.Trip.IN or creature.squad_state != PatrolRoute.Squad.ROWING_IN:
+		return Vector2.ZERO
+	return (deck.position * (1.0 - clampf(creature.dinghy_t, 0.0, 1.0))).round()
+
+
+# And it shows no sooner than the launch does.
+func _launch_alpha(creature: Creature) -> float:
+	var deck := creature.get_node_or_null(^"PatrolLook") as PatrolLook
+	return deck.modulate.a if deck != null and deck.trip == PatrolLook.Trip.IN else 1.0
 
 
 # How far it still has to go down to the water, 1 to 0 in even steps.

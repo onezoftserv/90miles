@@ -34,12 +34,17 @@ A captive who is not downed SHALL be drawn on every peer standing and walking wi
 ## ADDED Requirements
 
 ### Requirement: Whoever is in a guard's boat sits in it
-Whoever is in the squad's dinghy or on the launch's deck, a captive or a swimmer hauled aboard, SHALL be drawn on every peer as a figure in the boat's own drawing, in their own look and clothing colours: over the hull and behind its near side, moving with it to the pixel, seated. A swimmer the launch pulls out of the sea SHALL be seen lifted over its side from where they swam, in at least three pictures, and then sit. The boat never opens round them, as it does for whoever is hidden behind it. It is drawing only.
+Whoever is in the squad's dinghy or on the launch's deck, a captive or a swimmer hauled aboard, SHALL be drawn on every peer as a figure in the boat's own drawing, in their own look and clothing colours: over the hull and behind its near side, moving with it to the pixel, seated. A swimmer the launch pulls out of the sea SHALL be seen lifted over its side from where they swam, in at least three pictures, and then sit. The boat never opens round them, as it does for whoever is hidden behind it; once they have nothing more to do with it, or it is gone, pictures open round them again as round anybody. It is drawing only.
 
 #### Scenario: Solo, in the dinghy
 - **GIVEN** exactly one offline player seated in the beached dinghy
 - **WHEN** the frame is drawn
 - **THEN** the hull has no hole, the player sits over it and behind its near side, and their own body is not drawn a second time
+
+#### Scenario: Solo, hurried off beside the hull
+- **GIVEN** exactly one offline player on the rope beside the beached dinghy, not in it yet
+- **WHEN** the scene is hurried to its end and the party lands on the next island
+- **THEN** they are seen through a house they walk behind there
 
 #### Scenario: Solo, hauled aboard
 - **GIVEN** exactly one offline player whom the launch hauls out of the water
@@ -52,12 +57,17 @@ Whoever is in the squad's dinghy or on the launch's deck, a captive or a swimmer
 - **THEN** both show the client's figure on the deck in the client's colours
 
 ### Requirement: The launch comes from the open sea
-When a patrol boat begins its lap, ends it, or is sent home, every peer that watches SHALL draw it sail in from the open sea or out to it, over one to two seconds, in whole pixels and even steps, with its lamp and its light on the water. The boat's rule does not change: it is at its place when its lap begins, its light catches nobody on its way, and it is out of play from the instant it leaves. A peer that first sees a boat already there draws it there. Its dinghy SHALL be let down at the side of its hull that looks to the beach and be taken up there again, and be at the landing when it always was.
+When a patrol boat begins its lap, ends it, or is sent home, every peer that watches SHALL draw it sail in from the open sea or out to it, over one to two seconds, in whole pixels and even steps, with its lamp and its light on the water. The boat's rule does not change: it is at its place when its lap begins, its light catches nobody on its way, and it is out of play from the instant it leaves. A launch that a raft's start calls from out of sight is at its place by its rule at once, and SHALL be drawn sailing in to it all the same, its dinghy coming with it at its side and showing no sooner than it. A peer that first sees a boat already there draws it there. Its dinghy SHALL be let down at the side of its hull that looks to the beach and be taken up there again, and be at the landing when it always was.
 
 #### Scenario: Solo, it comes and goes
 - **GIVEN** exactly one offline player on the beach, looking at the sea where the launch's lap begins
 - **WHEN** the lap begins, and when it ends
 - **THEN** the launch is seen to sail in and to sail out, and from one frame to the next it is never simply there or gone
+
+#### Scenario: Solo, called by a raft
+- **GIVEN** exactly one offline player on the beach by day, the launch away
+- **WHEN** it sees them start the raft, and docks
+- **THEN** it is seen to sail in from the open sea with its dinghy beside it, and the squad lands when it always did
 
 #### Scenario: Solo, a squall
 - **GIVEN** exactly one offline player who watches the launch as a squall breaks

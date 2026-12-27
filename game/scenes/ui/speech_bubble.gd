@@ -404,7 +404,9 @@ func _settled() -> bool:
 func refresh() -> void:
 	queue_redraw()
 	_find_place()
-	tucked = _is_a_friends() and not _is_whole()
+	# te-llevan-preso: whoever the guard is taking is not where their body waits.
+	var speaker := get_parent() as PlayerBody
+	tucked = (speaker != null and speaker.led_away) or (_is_a_friends() and not _is_whole())
 	visible = not tucked
 
 

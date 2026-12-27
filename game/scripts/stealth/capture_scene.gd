@@ -588,7 +588,9 @@ func take_out_of_play(peer_id: int) -> void:
 		return
 	var body := _session.body(peer_id)
 	if body != null:
-		var in_boat: bool = BoatRider.sits(body)
+		# te-llevan-preso: the last one to the boat is still a step from it on their own screen when it pushes off. Nobody
+		# whom the cutter took out at sea sits in a dinghy that lies here.
+		var in_boat: bool = BoatRider.sits(body) or (not body.captive_aboard and not _session.has_left(peer_id) and SquadLook.is_out(body))
 		body.taken = true
 		IslandArrival.hold(body)
 		if in_boat:

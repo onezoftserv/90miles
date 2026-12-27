@@ -155,7 +155,8 @@ func step(delta: float) -> void:
 		_hide()
 		return
 	var state: int = creature.state_id
-	var in_sight: bool = PatrolRoute.is_in_sight_state(state)
+	# te-llevan-preso: a guest hears that it is there some frames before where.
+	var in_sight: bool = PatrolRoute.is_in_sight_state(state) and (_was_in_sight != 0 or creature.has_come())
 	hull_visible = in_sight
 	if hull == null:
 		_make_hull(creature.data.patrol)
@@ -184,7 +185,9 @@ func _sail(creature: Creature, in_sight: bool, delta: float) -> void:
 	_route_t = creature.route_t
 	_trip_s += delta
 	if in_sight:
-		if _was_in_sight == 0 and trip != Trip.IN and watched:
+		# Called by a raft it saw leave, the rule has it at its place with no horizon before it: its clock jumps, and it is
+		# seen to come all the same.
+		if _was_in_sight == 0 and (trip != Trip.IN if watched else PatrolRoute.is_alert_state(creature.state_id)):
 			_set_out(creature, Trip.IN, 0.0)
 	elif _was_in_sight == 1:
 		if watched and _left_at.is_finite():

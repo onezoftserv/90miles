@@ -10,6 +10,9 @@ extends GutTest
 ##   get in one after another, its bow where it lay. "The launch comes from the open sea", its dinghy let down beside
 ##   it. "Soldiers stand in the water they are in".
 ## - "A second capture on one visit": the party is set down again behind the dark.
+## - And what two readers found after it: nobody thinks aloud over the beach they were led from; whoever was hurried off
+##   beside the hull is seen through houses again; the launch that saw a raft leave sails in too, its dinghy beside it;
+##   and with two launches about the view is on the one that took them.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const TILE: float = 16.0
@@ -525,3 +528,122 @@ func test_solo_set_down_again_on_the_same_island_the_picture_closes_first() -> v
 	assert_false(fade.is_busy())
 	keeper.release_here()
 	assert_true(fade.is_busy(), "dark over the change of place")
+
+
+# --- what two readers found -------------------------------------------------------------------------
+
+# "The arrest is seen to its end": the body stays at the landing in sight, and who speaks in the scene has the window.
+func test_solo_nobody_thinks_aloud_over_the_beach_they_were_led_from() -> void:
+	await _start()
+	var voices: MeterVoices = shell.hud.meter_voices
+	voices.tick(voices.tuning.settle_s + 0.1)
+	_land_squad()
+	await _get_caught(_inland(4.0))
+	assert_false(voices.held, "nothing else holds them")
+	# The run up the beach has cost them: a step that was still waiting for its turn.
+	body.meters.energy = 45.0
+	var said: Array[StringName] = []
+	voices.line_spoken.connect(func(_peer: int, key: StringName, _line: StringName) -> void: said.append(key))
+	for i: int in 200:
+		_tick()
+		voices.tick(STEP_S)
+		var up := body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+		if up != null:
+			up._process(STEP_S)
+			assert_false(up.visible, "no bubble over the empty beach")
+			if up.is_queued_for_deletion():
+				await wait_process_frames(1)
+	assert_true(keeper.playing, "all under the captain's words")
+	assert_true(body.is_visible_in_tree(), "with their body in sight")
+	assert_eq(said, [] as Array[StringName], "they keep it to themselves")
+	# Whatever else would have them say something: it is not hung over a beach they are not at.
+	var bubble := session.show_bubble(body, "¡Ay, mi madre!")
+	assert_false(bubble.visible)
+	bubble._process(STEP_S)
+	assert_false(bubble.visible, "nor a frame later")
+	await _play_out()
+	assert_false(body.led_away)
+	bubble = session.show_bubble(body, "¡Ay, mi madre!")
+	assert_true(bubble.visible, "in play again, their words are over their head")
+
+
+# art-pass: no hull opens round whoever is led up to it, and a wall opens again for them as soon as it is over.
+func test_solo_hurried_off_beside_the_hull_they_are_seen_behind_houses_again() -> void:
+	await _start()
+	_land_squad()
+	await _get_caught(_inland(5.0))
+	var beside := func() -> bool: return body.is_in_group(BoatAfloat.RIDES) and BoatRider.of(body) == null
+	assert_true(_tick_until(beside, 30.0), "on the rope, at the hull's side")
+	# As a press or the end of a line's time does it, in a tick of the rules: the boat is gone before it is drawn again.
+	await get_tree().physics_frame
+	for i: int in 40:
+		if keeper.playing:
+			keeper.skip()
+	assert_false(keeper.playing)
+	await wait_process_frames(3)
+	assert_false(is_instance_valid(boat), "the launch is gone with its island")
+	assert_false(body.is_in_group(BoatAfloat.RIDES), "and they are nobody's rider")
+
+
+# "The launch comes from the open sea": called by a raft it saw leave, it is at its place by its rule from one instant to
+# the next, and is seen to come all the same, with its dinghy at its side. Frames of any length.
+func test_solo_the_launch_that_saw_a_raft_sails_in_with_its_dinghy_beside_it() -> void:
+	await _start()
+	for step_s: float in [STEP_S, 0.2]:
+		brain.to_port()
+		brain.enter(PatrolRoute.State.AWAY)
+		boat.dinghy_stolen = false
+		brain.set_clock(patrol.horizon_warning_s + patrol.route_lap_s + 5.0)
+		body.stealth_state = MovementStep.Stealth.VISIBLE
+		for i: int in 60:
+			_tick(0.05)
+		assert_eq(boat.state_name(), &"AWAY")
+		assert_false(deck.hull.visible, "nothing on the water")
+		brain.launch_seen(body)
+		body.stealth_state = MovementStep.Stealth.SUBMERGED
+		assert_eq(boat.state_name(), &"DOCKED", "the rule has it there at once")
+		assert_eq(boat.squad_state, PatrolRoute.Squad.ROWING_IN)
+		_tick(step_s)
+		assert_lt(deck.modulate.a, 0.5, "drawn, it is only just coming up")
+		assert_gt(deck.position.length(), 60.0, "far out")
+		var came: float = deck.position.length()
+		var apart: Vector2 = squad.dinghy.global_position - deck.global_position
+		for i: int in ceili(PatrolLook.SAIL_S / step_s):
+			assert_true(squad.dinghy.visible and squad.dinghy.modulate.a <= deck.modulate.a, "no dinghy comes before its launch")
+			assert_lte(deck.position.length(), came, "nearer all the way")
+			came = deck.position.length()
+			var rowed: float = patrol.landing_speed_tiles_s * TILE * step_s * i
+			assert_lt((squad.dinghy.global_position - deck.global_position).distance_to(apart), rowed + TILE, "beside it but for what it has rowed")
+			_tick(step_s)
+		assert_eq(deck.position, Vector2.ZERO, "there")
+		assert_eq(deck.modulate.a, 1.0)
+		for i: int in 400:
+			if boat.squad_state == PatrolRoute.Squad.ASHORE:
+				break
+			_tick(step_s)
+		assert_eq(squad.dinghy.global_position, _landing(), "and ashore when the rule has it there")
+
+
+# "Capture staging": the view frames the boat that made the capture.
+func test_solo_with_two_launches_the_view_is_on_the_one_that_took_them() -> void:
+	await _start()
+	_land_squad()
+	await _get_caught(_inland(4.0))
+	var stage: CaptureStage = shell.hud.capture_stage
+	var other := Creature.make(boat.data)
+	other.name = "Creature92"
+	session.entities.add_child(other)
+	other.set_physics_process(false)
+	other.position = body.global_position + Vector2(60.0, 0.0)
+	other.state_id = PatrolRoute.State.LAP
+	assert_lt(other.position.distance_to(body.global_position), boat.position.distance_to(body.global_position), "nearer than theirs")
+	stage._on_started()
+	var each := func() -> void:
+		other.position += Vector2(2.0, 0.0)
+		assert_same(stage._boat, boat)
+	assert_true(_tick_until(func() -> bool: return BoatRider.of(body) != null and BoatRider.of(body).get_parent() is PatrolLook, 40.0, each), "to the launch's deck")
+	# Aboard, its squad in: still theirs, whoever sails past them.
+	other.position = boat.position + Vector2(8.0, 0.0)
+	stage._on_started()
+	_tick()
+	assert_same(stage._boat, boat)

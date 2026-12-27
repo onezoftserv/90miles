@@ -171,7 +171,8 @@ func _beside(mark: Mark, text: String) -> Rect2:
 
 
 ## The peers a pointer may point at, the downed first, then by peer id: every other player who is
-## alive, on the local player's island and drawn in the world.
+## alive, on the local player's island and drawn in the world. te-llevan-preso: whoever the guard is taking is drawn,
+## and out of play.
 func targets() -> Array[int]:
 	var found: Array[int] = []
 	if not is_instance_valid(session):
@@ -181,7 +182,7 @@ func targets() -> Array[int]:
 		if peer_id == local_peer:
 			continue
 		var player := session.body(peer_id)
-		if player == null or player.meters == null or player.meters.dead or session.has_left(peer_id) \
+		if player == null or player.meters == null or player.meters.dead or session.off_island(peer_id) \
 				or not player.is_inside_tree() or not player.is_visible_in_tree():
 			continue
 		if player.meters.downed:

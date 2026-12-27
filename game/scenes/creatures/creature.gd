@@ -288,6 +288,15 @@ func let_go_px() -> Vector2:
 	return _motion.let_go
 
 
+## te-llevan-preso: whether it is drawn where the host has it, but for the little a client is behind. What it does comes
+## to a client at once and its place some frames later: one set down elsewhere is still drawn where it was meanwhile.
+## A patrol on its loop is always where its clock has it.
+func has_come() -> bool:
+	if not _followed or (is_patrol() and view().runs(self)):
+		return true
+	return position.distance_to(net_position) <= SnapshotInterpolator.JUMP_PX
+
+
 # Host: what a client sees of it, for the pace it is sent at. A patrol on its loop is drawn from its
 # clock, which every peer runs, so its place says nothing new; but while everybody at the dominoes
 # lets the night run, only the host's clock runs faster, and it is said as anything that moves.
