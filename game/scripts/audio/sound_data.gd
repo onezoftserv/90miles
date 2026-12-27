@@ -123,3 +123,10 @@ func is_read(number: int) -> bool:
 func keep(number: int, read: AudioStream) -> void:
 	if read != null and not _read.has(number):
 		_read[number] = read
+
+
+## la-musica-cuando-toca: lets go of what was read of `file`; whoever asks for it next has it read again. What a check put
+## here is in no file, and stays.
+func forget() -> void:
+	if not file.is_empty():
+		_read.erase(0)
