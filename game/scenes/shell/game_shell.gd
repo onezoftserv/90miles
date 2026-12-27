@@ -1866,6 +1866,8 @@ func _on_route_started(route_id: StringName, peer_ids: Array[int]) -> void:
 	# travel-fade: this peer's own launch is a fade, not a cut. The crossing already runs under it.
 	if peer_ids.has(session.multiplayer.get_unique_id()):
 		fade.cover(fade.tuning.travel_color)
+	elif hud != null:
+		hud.tell_who_left(peer_ids)
 	_check_run_over()
 
 
@@ -1903,6 +1905,8 @@ func _on_crossing_ended(finished: CrossingResult, crossing: Crossing) -> void:
 		if session.multiplayer.is_server():
 			session.world_state[CoopSession.SEA_MILE_KEY] = sea_mile
 		travel.crossing_ended(finished)
+		if hud != null and not finished.caught:
+			hud.friends_across(finished.riders.keys())
 	crossing.queue_free()
 	_check_run_over()
 

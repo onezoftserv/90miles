@@ -5,9 +5,9 @@ extends Node
 ## islands the fork offers and where the arrow post stands, a page of two rows at a time, after the hint of
 ## a way off if there is one (NoticePages). When a
 ## player turns the heading, the row names the new one ("Rumbo: …" for this peer's own turn). When a
-## crossing leaves and the heading holds, whoever is still ashore reads where it went. It reads the
-## travel keeper's signals and writes nothing to the run, so a solo player, the host and every client
-## read the same. The keeper is read by name (as the run HUD reads it): IslandTravel's script preloads
+## crossing leaves and the heading holds, whoever is still ashore reads where it went, and who went when it is one
+## (quien-fue). It reads the travel keeper's signals and writes nothing to the run, so a solo player, the host and
+## every client read the same. The keeper is read by name (as the run HUD reads it): IslandTravel's script preloads
 ## the island scene, whose looks name the session, so naming the class here would load them in a cycle.
 ## el-faro: when a player climbs a lookout on the island (the lighthouse), every player on it reads
 ## what the top shows (every stop left with every island it may offer, or the next stop alone, or only
@@ -42,6 +42,8 @@ var local_peer: int = 0
 var text: HudText = HudText.load_default()
 ## The last line written (tests).
 var last_line: String = ""
+## quien-fue: the one peer the held heading's line named on this island, 0 for none (RunHud says no more of them).
+var named_left: int = 0
 
 var _travel: Node = null
 # Seconds left before the fork ahead is told; negative while nothing is due.
@@ -61,8 +63,10 @@ func _process(delta: float) -> void:
 
 ## Follows `run_session`'s headings from now on, writing on `row` for `peer_id`'s player (0: the
 ## session's own). Nothing without an island keeper (a level with no travel).
+## quien-fue: whoever joins finds the island loaded already: the fork is told to them too, while it can be turned.
 func bind(run_session: CoopSession, row: HudNotice, peer_id: int = 0) -> void:
-	if session != run_session:
+	var newcomer: bool = session != run_session
+	if newcomer:
 		_fork_told = false
 		_faces_told.clear()
 	session = run_session
@@ -76,6 +80,8 @@ func bind(run_session: CoopSession, row: HudNotice, peer_id: int = 0) -> void:
 		if not _travel.is_connected(pair[0], pair[1]):
 			_travel.connect(pair[0], pair[1])
 	_follow_lookouts()
+	if newcomer and fork_ahead() and not _travel.call(&"heading_locked"):
+		_arrival_left_s = ARRIVAL_DELAY_S
 
 
 ## One frame: the fork is told once the arrival delay is over.
@@ -131,9 +137,11 @@ func faces_line(offered: Array[StringName], locale: String) -> String:
 
 
 ## The line that the heading can't change any more: somebody left for the island `heading`. Only who is still ashore
-## (or watches from there) reads it.
-func held_line(heading: StringName, locale: String) -> String:
-	return (text.line(&"rumbo_held", locale) % mid_sentence(Journey.island_name(heading, locale))).replace("pa' el ", "pa'l ")
+## (or watches from there) reads it. quien-fue: `who`, when it is one friend.
+func held_line(heading: StringName, locale: String, who: String = "") -> String:
+	var where: String = mid_sentence(Journey.island_name(heading, locale))
+	var line: String = text.line(&"rumbo_held", locale) % where if who.is_empty() else text.line(&"rumbo_held_one", locale) % [who, where]
+	return line.replace("pa' el ", "pa'l ")
 
 
 ## el-faro: what the top of a lookout shows in `locale`, for the stops `ahead` (each the islands it
@@ -176,6 +184,7 @@ func spent_line(locale: String) -> String:
 
 
 func _on_island_loaded(_loaded: Node) -> void:
+	named_left = 0
 	_forget_pages()
 	_arrival_left_s = ARRIVAL_DELAY_S if fork_ahead() or not spent_line(CoopSession.locale_of(session)).is_empty() else -1.0
 	_follow_lookouts()
@@ -262,12 +271,20 @@ func _on_heading_held() -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var heading: StringName = _travel.call(&"departure_choice")
+	named_left = _only_one_gone()
+	var who: String = session.player_name(named_left) if named_left != 0 else ""
 	if heading == SecretTuning.standard().cay_layout_id:
-		last_line = text.line(&"rumbo_held_needle", locale)
+		last_line = text.line(&"rumbo_held_needle", locale) if who.is_empty() else text.line(&"rumbo_held_needle_one", locale) % who
 	else:
-		last_line = held_line(heading, locale)
+		last_line = held_line(heading, locale, who)
 	_forget_pages()
 	notice.show_line(last_line, LINE_S, HudNotice.Priority.ALERT)
+
+
+# quien-fue: the one player who has left this island by a route, or 0 (the routes write it before they say so).
+func _only_one_gone() -> int:
+	var gone: Array[int] = session.peer_ids().filter(func(peer: int) -> bool: return session.has_left(peer))
+	return gone[0] if gone.size() == 1 else 0
 
 
 # What was still to be said here no longer holds.

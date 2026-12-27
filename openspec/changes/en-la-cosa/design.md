@@ -23,4 +23,4 @@ From our own notes only (`docs/REFERENCE_DST.md`, "Followers fed with food" and 
 ## Risks
 
 - The host and a peer could pick different lines for one shout if the host's copy of what a player heard falls behind that player's own list (a line read out loud by a teammate). The talk would then repeat a line, as it does today; nothing else depends on it.
-- 158 more or other lines to keep in tone. The language tests read them all, and `lines.md` lists them for the editor.
+- 198 more or other lines to keep in tone. The language tests read them all, and `lines.md` lists them for the editor.

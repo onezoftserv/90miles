@@ -304,7 +304,8 @@ static func restore(session: CoopSession, snapshot: CrossingSnapshot) -> Crossin
 	if snapshot == null:
 		return null
 	var crossing := session.get_node_or_null(NodePath(node_name_for(snapshot.serial))) as Crossing
-	if crossing == null:
+	var is_new: bool = crossing == null
+	if is_new:
 		var started := GameState.content.get_entry(&"routes", snapshot.route_id) as RouteData
 		if started == null:
 			return null
@@ -314,6 +315,9 @@ static func restore(session: CoopSession, snapshot: CrossingSnapshot) -> Crossin
 		crossing.setup(session, started, snapshot.riders, snapshot.maximum, snapshot.plan, snapshot.serial, snapshot.fittings)
 		crossing._fired_to_s = snapshot.elapsed_s + EPSILON_S
 	crossing.apply_snapshot(snapshot)
+	if is_new:
+		# a-bordo-con-nombre: nor does its HUD tell as news what came before.
+		(crossing.get_node(^"Hud") as CrossingHud).take_up()
 	return crossing
 
 
@@ -1064,6 +1068,24 @@ func encounter_of(piece: StringName) -> CrossingEncounter:
 		if encounter.tuning.piece_id == piece:
 			return encounter
 	return null
+
+
+## nadie-va-solo, every peer: whoever rides this crossing and is no player, in the order they take their seats: the
+## companions aboard with its riders, as this peer's keeper has them, then who was pulled out of the water
+## (EncounterTuning.rides_as). Nobody once it has ended. The keeper is found by its group, never by its class (the import
+## loads in a cycle).
+func passengers() -> Array[StringName]:
+	var found: Array[StringName] = []
+	if finished or not is_inside_tree():
+		return found
+	for node: Node in get_tree().get_nodes_in_group(CrossingCompanionsLook.KEEPERS_GROUP):
+		if node.multiplayer == multiplayer and not node.is_queued_for_deletion() and node.has_method(&"aboard_with"):
+			found.assign(node.call(&"aboard_with", peers()))
+			break
+	for encounter: CrossingEncounter in encounters:
+		if encounter.state > 0 and not encounter.tuning.rides_as.is_empty():
+			found.append(encounter.tuning.rides_as)
+	return found
 
 
 ## la-ultima-lectura: the call of whoever is out there, the first encounter's that is due in `locale`, or "".

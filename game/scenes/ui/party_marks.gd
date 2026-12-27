@@ -17,7 +17,6 @@ signal said_elsewhere(line: String)
 const MARK_S: float = 6.0
 const SHOUT_S: float = 4.0
 const FADE_S: float = 0.4
-const FONT_SIZE: int = 8
 const PLATE_HEIGHT: float = 13.0
 const PAD_PX: float = 3.0
 const CORNER_PX: float = 8.0
@@ -252,7 +251,7 @@ func _place(shout: Shout, blocked: Array[Rect2], was: Rect2) -> void:
 	if is_instance_valid(shout.follows) and shout.follows.is_inside_tree():
 		shout.at = session.to_local(shout.follows.global_position)
 	shout.point = to_hud.call(session.get_global_transform_with_canvas() * shout.at)
-	var size := Vector2(ceilf(_width(shout.text)) + PAD_PX * 2.0, PLATE_HEIGHT)
+	var size := Vector2(ceilf(_width(shout.text)) + PAD_PX * 2.0, plate_height())
 	shout.octant = -1
 	if shout.place == IN_THE_SCENE:
 		shout.plate = _near(SCENE_SPOT, size, blocked, blocked, was)
@@ -363,7 +362,12 @@ func plate_rects() -> Array[Rect2]:
 
 
 func _width(words: String) -> float:
-	return get_theme_default_font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x
+	return Letra.width_px(words)
+
+
+## que-se-vea-de-lejos: how tall a plate is with the letters of now.
+static func plate_height() -> float:
+	return PLATE_HEIGHT + Letra.row_px() - Letra.ROW_PX[Letra.Size.NORMAL]
 
 
 func _draw() -> void:
@@ -375,11 +379,11 @@ func _draw() -> void:
 			_draw_corners(shout.point.floor(), Color(shout.color, alpha), alpha)
 		draw_rect(shout.plate, Color(HudStyle.OUTLINE, 0.92 * alpha))
 		draw_rect(shout.plate.grow(-0.5), Color(shout.color, alpha), false, 1.0)
-		var text_at := Vector2(shout.plate.position.x + PAD_PX, shout.plate.end.y - PAD_PX)
+		var text_at := Vector2(shout.plate.position.x + PAD_PX, Letra.base_y(shout.plate))
 		if shout.octant >= 0:
 			_draw_arrow(shout, alpha)
 			text_at.x += SiteArrow.ARROW_SIZE.x + PAD_PX
-		draw_string(get_theme_default_font(), text_at, shout.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, Color(HudStyle.CREAM, alpha))
+		draw_string(Letra.font(), text_at, shout.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letra.font_px(), Color(HudStyle.CREAM, alpha))
 
 
 # As SiteArrow: whole quarter turns of the straight or the diagonal arrow.

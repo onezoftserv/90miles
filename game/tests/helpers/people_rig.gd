@@ -79,11 +79,15 @@ static func talk(made: GameShell, id: StringName, body: PlayerBody = null) -> Ar
 
 
 ## vente-conmigo: `player`, who has just talked to `standing`, a rescued balsero, says "Vente conmigo" to
-## the question the talk ended with. Returns whether the host took it.
+## the question the talk ended with. Returns whether the host took it. Whoever plays here has heard them out
+## first (que-cuadre: the words of somebody who joins stay on the screen), since the question comes after the last one.
 static func say_yes(player: PlayerBody, standing: NpcBody) -> bool:
 	var of_session := CoopSession.of(player)
-	var choices := NpcKeeper.of(of_session).choices
+	var keeper := NpcKeeper.of(of_session)
+	var choices := keeper.choices
 	var peer: int = of_session.peer_of(player)
+	if peer == of_session.multiplayer.get_unique_id() and keeper.panel != null and is_instance_valid(keeper.panel):
+		keeper.panel.close()
 	return choices.decide(peer, standing.data.id, StringName(choices.offer_of(peer).get("line", &"")), &"come")
 
 

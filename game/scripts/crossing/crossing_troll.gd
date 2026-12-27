@@ -43,6 +43,8 @@ var tension: float = 0.0
 var running: bool = false
 ## The rider reeling (holding) now, or 0.
 var reeler: int = 0
+## a-bordo-con-nombre: whoever reeled last this peer saw since the last bite, or 0: a loss is theirs.
+var last_reeler: int = 0
 ## How the last fight ended, and when (crossing time).
 var outcome: Outcome = Outcome.NOTHING
 var outcome_at_s: float = -1.0
@@ -170,6 +172,7 @@ func step(crossing: Crossing, delta: float) -> void:
 		bites.pop_front()
 		if state == State.OUT:
 			state = State.BITE
+			last_reeler = 0
 			bite_at_s = now
 			crossing.touch()
 	match state:
@@ -240,30 +243,52 @@ func read(data: Variant, crossing: Crossing) -> void:
 	outcome = row[5] as Outcome
 	outcome_at_s = float(row[6])
 	bite_at_s = float(row[7])
+	if state == State.BITE:
+		last_reeler = 0
+	elif reeler != 0:
+		last_reeler = reeler
 
 
 ## coop-reconnect: the line follows a rejoined rider's hands.
 func rebind(old_peer: int, new_peer: int) -> void:
 	if reeler == old_peer:
 		reeler = new_peer
+	if last_reeler == old_peer:
+		last_reeler = new_peer
 	if _hand == old_peer:
 		_hand = new_peer
 
 
 ## The line every rider reads now in `locale`, or "": a bite as it comes, then how the fight ended.
-func line_for(crossing: Crossing, locale: String) -> String:
+## a-bordo-con-nombre: as rider `viewer` reads it (0: whoever has the line). One with friends aboard and no line of
+## their own is not sent to the stern, and a fish somebody else lost is told as theirs.
+func line_for(crossing: Crossing, locale: String, viewer: int = 0) -> String:
 	var now: float = crossing.elapsed_s
 	if state == State.BITE and bite_at_s >= 0.0 and now < bite_at_s + tuning.line_s:
-		return CrossingText.pick(tuning.bite, locale)
+		return CrossingText.pick(tuning.bite_seen if _only_watches(crossing, viewer) else tuning.bite, locale)
 	if outcome_at_s >= 0.0 and now >= outcome_at_s and now < outcome_at_s + tuning.line_s:
 		match outcome:
 			Outcome.LANDED:
 				return CrossingText.pick(tuning.landed_over if _is_astern(crossing) else tuning.landed, locale)
 			Outcome.SNAPPED:
-				return CrossingText.pick(tuning.snapped, locale)
+				return _lost_line(crossing, tuning.snapped, tuning.snapped_friend, locale, viewer)
 			Outcome.GOT_AWAY:
-				return CrossingText.pick(tuning.got_away, locale)
+				return _lost_line(crossing, tuning.got_away, tuning.got_away_friend, locale, viewer)
 	return ""
+
+
+# a-bordo-con-nombre: whether `viewer` has friends aboard and nothing in the bag to take the line with, or no strength.
+func _only_watches(crossing: Crossing, viewer: int) -> bool:
+	var body := crossing.body_of(viewer) if viewer != 0 and crossing.peers().size() > 1 else null
+	return CrossingCalls.is_down(crossing, viewer) or (body != null and body.inventory.capability_slot(LINE_CAPABILITY) < 0)
+
+
+# a-bordo-con-nombre: `own` to whoever had the line, or with nobody known; `friends`, with the name, to the others.
+func _lost_line(crossing: Crossing, own: PackedStringArray, friends: PackedStringArray, locale: String, viewer: int) -> String:
+	var session := crossing.session()
+	if viewer == 0 or last_reeler == 0 or last_reeler == viewer or session == null:
+		return CrossingText.pick(own, locale)
+	return CrossingText.pick(friends, locale) % session.player_name(last_reeler)
 
 
 # con-el-oido-puesto: whether some of the fish just landed had no room and floats astern, until it is fished out. Every
@@ -284,6 +309,8 @@ func _fight(crossing: Crossing, delta: float) -> void:
 		_hand = 0
 	var changed: bool = running != was_running or holding != reeler
 	reeler = holding
+	if reeler != 0:
+		last_reeler = reeler
 	if reeler != 0 and running:
 		tension += tuning.run_tension_per_s * delta
 	else:

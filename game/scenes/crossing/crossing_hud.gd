@@ -116,6 +116,10 @@ var _refloated_line_until_s: float = -1.0
 # a-bordo-no: whether the viewer was in the water at the last look, and until when the word of the fall stays.
 var _was_in_water: bool = false
 var _fell_line_until_s: float = -1.0
+# a-bordo-con-nombre: each rider's state at the last look, the last of the others who fell in, and until when that stays.
+var _riders_seen: Dictionary[int, Crossing.Rider] = {}
+var _friend_fell: int = 0
+var _friend_line_until_s: float = -1.0
 # letra-entera: how many rows the line on show takes.
 var _line_rows: int = 1
 # lo-justo: how wide the window round that line is (0 before the first).
@@ -376,7 +380,7 @@ func _afloat_line(broke: bool, called: String, planks: int, locale: String) -> S
 
 ## The line showing now, or "". a-bordo-no: whoever drowns, or is about to beside a deck, reads that and nothing
 ## else. el-aviso-primero: then a raft just broken or afloat again, then what is called (`_call_line`), and only with
-## nothing called how the last one went, the crossing's opening pages, the cutter's words, and the news.
+## nothing called a friend who fell in (`_friend_line`), how the last danger went, the crossing's opening pages, the cutter's words, and the news.
 func current_line(locale: String = Habla.locale) -> String:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.plan == null:
@@ -393,6 +397,12 @@ func current_line(locale: String = Habla.locale) -> String:
 	if now < maxf(_broke_line_until_s, _refloated_line_until_s) and not sinks:
 		var session := crossing.session()
 		var called: String = LaBalsa.name_in(session.run_record, crossing.raft_number) if session != null else ""
+		# al-caido-lo-suyo: whoever is down reads the news alone. Cut before the name, which may hold a "!".
+		if _is_down(crossing):
+			var broke: bool = now < _broke_line_until_s
+			if called.is_empty():
+				return _warning_of(HudText.pick(text.broke_refloat if broke else text.refloated, locale))
+			return _warning_of(HudText.pick(text.broke_named if broke else text.refloated_named, locale)) % called
 		var short: int = _wood_short(crossing)
 		if now < _broke_line_until_s and short > 0:
 			return HudText.pick(text.broke_no_wood, locale) % short if called.is_empty() else HudText.pick(text.broke_named_no_wood, locale) % [called, short]
@@ -400,14 +410,18 @@ func current_line(locale: String = Habla.locale) -> String:
 	# lo-que-dice-la-mar: any other vessel that breaks says so, with what they held if it went in.
 	if now < _wrecked_line_until_s:
 		var dropped: String = crossing.overboard.line_for(crossing, _viewer(), locale)
-		return dropped if not dropped.is_empty() else HudText.pick(CrossingCalls.broke(crossing, text), locale)
+		return _for_viewer(crossing, dropped if not dropped.is_empty() else HudText.pick(CrossingCalls.broke(crossing, text), locale))
 	var called: String = _call_line(crossing, locale)
 	if not called.is_empty():
 		return called
+	# a-bordo-con-nombre: a friend in the water needs a hand before anybody hears how they held on themselves.
+	var friend_line: String = _friend_line(crossing, locale)
+	if not friend_line.is_empty():
+		return friend_line
 	# golpe-de-mar: whether the viewer held or was swept.
 	var swell_line: String = crossing.swell.outcome_line(crossing, _viewer(), locale)
 	if not swell_line.is_empty():
-		return swell_line
+		return _for_viewer(crossing, swell_line)
 	# jalen-parejo: the ropes took part of a hit. la-ultima-lectura: nobody it threw into the water is told so.
 	var rope_line: String = crossing.ropes.line_for(crossing, locale) if _swimmer(crossing) == null else ""
 	if not rope_line.is_empty():
@@ -453,13 +467,13 @@ func current_line(locale: String = Habla.locale) -> String:
 	# lo-que-se-lleva-el-mar, pesca-de-arrastre, botella-al-mar, el-fardo, fogon-a-bordo: the viewer's
 	# dropped item, the stern line's fish, the bottle fished out, the bale in sight or taken, the stove
 	# doused or a portion eaten.
-	for extra: String in [crossing.overboard.line_for(crossing, _viewer(), locale), HudText.pick(text.fell_in, locale) if now < _fell_line_until_s else "", crossing.troll.line_for(crossing, locale), crossing.bottle.line_for(crossing, locale), crossing.fardo.line_for(crossing, locale), crossing.stove.line_for(crossing, _viewer(), locale)]:
+	for extra: String in [_for_viewer(crossing, crossing.overboard.line_for(crossing, _viewer(), locale)), _fell_line(crossing, locale) if now < _fell_line_until_s else "", crossing.troll.line_for(crossing, locale, _viewer()), crossing.bottle.line_for(crossing, locale), crossing.fardo.line_for(crossing, locale), crossing.stove.line_for(crossing, _viewer(), locale)]:
 		if not extra.is_empty():
 			return extra
 	if now < _lookout_line_until_s:
-		return HudText.pick(text.lookout_on, locale)
+		return _lookout_line(crossing, locale)
 	# deriva-a-la-vista: the navigator's tell, or the warning near the overshoot line.
-	var drift_line: String = crossing.drift.line_for(crossing, text, locale)
+	var drift_line: String = crossing.drift.line_for(crossing, text, locale, _viewer())
 	return drift_line if not drift_line.is_empty() else jobs.line(crossing, locale)
 
 
@@ -471,7 +485,8 @@ func _call_line(crossing: Crossing, locale: String) -> String:
 	var danger: String = danger_line(locale)
 	if crossing.finished or crossing.cutter.phase(crossing) == CrossingCutter.Phase.CHASE:
 		return danger
-	var sight: String = crossing.sight_call(locale, not danger.is_empty())
+	# al-caido-lo-suyo: whoever lies on the deck lets go of no turtle.
+	var sight: String = crossing.sight_call(locale, not danger.is_empty()) if not _is_down(crossing) else ""
 	return danger if sight.is_empty() or _presses(crossing, locale) else sight
 
 
@@ -579,7 +594,9 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	var swimmer: PlayerBody = _swimmer(crossing)
 	if cutter_at_s >= 0.0 and now < cutter_at_s + text.line_s:
-		calls.append(Call.new(cutter_at_s, INF, crossing.cutter.line_for(crossing, locale, _viewer())))
+		# la-orilla-del-cangrejo: in fog it sees nobody and the call asks nothing, unless it chases them already.
+		var blind: bool = CrossingCutter.fogged() and crossing.cutter.phase(crossing) != CrossingCutter.Phase.CHASE
+		calls.append(Call.new(cutter_at_s, INF, crossing.cutter.line_for(crossing, locale, _viewer()), 0, not blind))
 	# la-tromba: from its call until it passes, with the side it bears down on; la-ultima-lectura: the one called
 	# first, while that way holds.
 	var spout: CrossingBeat = crossing.waterspout_coming()
@@ -632,7 +649,37 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 		calls.append_array(_swim_calls(crossing, swimmer, locale))
 	else:
 		_swim_side.clear()
+	# al-caido-lo-suyo: whoever lies there with no strength can only warn the rest: each call keeps what comes and drops
+	# the order. These ask nothing, and are said whole.
+	if _is_down(crossing):
+		var whole: Array[String] = [HudText.pick(text.squall_boat, locale), HudText.pick(text.fin_board_other, locale), HudText.pick(text.boss_board_other, locale), HudText.pick(crossing.swell.tuning.tied, locale)]
+		for words: PackedStringArray in [text.fin_adrift_west, text.fin_adrift_east, text.boss_adrift_west, text.boss_adrift_east, text.fin_wants_west, text.fin_wants_east, text.boss_wants_west, text.boss_wants_east]:
+			whole.append(HudText.pick(words, locale))
+		for call: Call in calls:
+			if call.asks and not whole.has(call.line):
+				call.line = _warning_of(call.line)
+				call.way = 0
 	return calls
+
+
+# a-bordo-no: that the viewer is in the water; the order to climb only to whoever has the strength.
+func _fell_line(crossing: Crossing, locale: String) -> String:
+	return _for_viewer(crossing, HudText.pick(text.fell_in, locale))
+
+
+# al-caido-lo-suyo: `line` whole, or for whoever is down what it tells and not what it asks for.
+func _for_viewer(crossing: Crossing, line: String) -> String:
+	return _warning_of(line) if _is_down(crossing) else line
+
+
+# What a call warns of, without what it asks for: every danger starts with it ("¡Aleta por la derecha!").
+static func _warning_of(line: String) -> String:
+	var ends: int = line.find("!")
+	return line if ends < 0 else line.left(ends + 1)
+
+
+func _is_down(crossing: Crossing) -> bool:
+	return CrossingCalls.is_down(crossing, _viewer())
 
 
 # a-bordo-no: what the row says before anything else to the viewer in the water: that they have no strength
@@ -695,6 +742,51 @@ func _see_strikes(crossing: Crossing) -> void:
 	_course_seen_s = now + Crossing.EPSILON_S
 
 
+## a-bordo-con-nombre: this peer has just been given a crossing under way (Crossing.restore), and it is built at second
+## 0: the rocks gone by, a raft floated again and who fell in before are no news to whoever comes back.
+func take_up() -> void:
+	var crossing := get_parent() as Crossing
+	if crossing == null:
+		return
+	_course_seen_s = crossing.elapsed_s + Crossing.EPSILON_S
+	_was_refloated = crossing.integrity.refloated and crossing.integrity.intact()
+	_riders_seen.clear()
+
+
+# a-bordo-con-nombre: another rider who was on the deck at the last look and is in the water now has fallen in. The
+# first look at each one, and at one who comes back under a new peer, tells nothing.
+func _see_falls(crossing: Crossing) -> void:
+	for peer: int in crossing.peers():
+		var state: Crossing.Rider = crossing.rider_state(peer)
+		var was: Crossing.Rider = _riders_seen.get(peer, state)
+		if peer != _viewer() and state == Crossing.Rider.IN_WATER and (was == Crossing.Rider.ABOARD or was == Crossing.Rider.TIED):
+			_friend_fell = peer
+			_friend_line_until_s = crossing.elapsed_s + text.line_s
+		_riders_seen[peer] = state
+
+
+# a-bordo-con-nombre: that `_friend_fell` is in the water, to whoever is aboard the deck they fell from and can pull
+# them in; "" on boards, which cannot get close to one another, with no deck left, and once they are out.
+func _friend_line(crossing: Crossing, locale: String) -> String:
+	var session := crossing.session()
+	if crossing.elapsed_s >= _friend_line_until_s or crossing.is_board_route() or not _has_deck(crossing) or session == null:
+		return ""
+	var mine: Crossing.Rider = crossing.rider_state(_viewer())
+	if crossing.rider_state(_friend_fell) != Crossing.Rider.IN_WATER or (mine != Crossing.Rider.ABOARD and mine != Crossing.Rider.TIED):
+		return ""
+	# al-caido-lo-suyo: whoever lies there can only say so. Cut before the name, which may hold a "!".
+	var line: String = HudText.pick(text.friend_fell_in, locale)
+	return (_warning_of(line) if _is_down(crossing) else line) % session.player_name(_friend_fell)
+
+
+# a-bordo-con-nombre: the lookout reads what the bow gives them, and the others who it is that looks out for them.
+func _lookout_line(crossing: Crossing, locale: String) -> String:
+	var session := crossing.session()
+	if crossing.lookout == _viewer() or session == null:
+		return HudText.pick(text.lookout_on, locale)
+	return HudText.pick(text.lookout_friend, locale) % session.player_name(crossing.lookout)
+
+
 # piedra-al-frente: what the row says of `beat`, the plan's number `index`, on the course: the way round it, and
 # the one it said first while that one holds (con-los-ojos-en-el-mar).
 func _course_line(crossing: Crossing, beat: CrossingBeat, index: int, locale: String) -> String:
@@ -725,11 +817,12 @@ func _opening_line(crossing: Crossing, locale: String) -> String:
 		var page: String = strait.opening_line(clock_s, locale, eased, _fisherman(crossing) != null, way, held)
 		if not page.is_empty():
 			return page
-	if not crossing.in_stream:
-		return crossing.cutter.opening_line(crossing, clock_s, locale, _viewer())
-	if clock_s < text.stream_line_s:
+	if crossing.in_stream and clock_s < text.stream_line_s:
 		return _stream_line(crossing, locale)
-	return crossing.cutter.opening_line(crossing, clock_s - text.stream_line_s, locale, _viewer())
+	# al-caido-lo-suyo: how to keep out of the cutter's light asks for hands: whoever is down is spared it.
+	if _is_down(crossing):
+		return ""
+	return crossing.cutter.opening_line(crossing, clock_s - (text.stream_line_s if crossing.in_stream else 0.0), locale, _viewer())
 
 
 # un-texto-a-la-vez: how the drift takes the vessel, for the pages a crossing opens with. The host works it out before
@@ -747,9 +840,11 @@ func _stream_line(crossing: Crossing, locale: String) -> String:
 	var mode: CrossingDrift.Mode = _course_mode(crossing)
 	if mode == CrossingDrift.Mode.NONE and CrossingDrift.cap_of(crossing.route) > 0.0:
 		return ""
+	# al-caido-lo-suyo: whoever is down is told to hold nothing: that the course is held, or no word.
+	var down: bool = _is_down(crossing)
 	if mode != CrossingDrift.Mode.HELD:
-		return _in_other_words("corriente", text.stream_opening, locale)
-	if crossing.drift.is_navigator(crossing.body_of(_viewer())):
+		return _in_other_words("corriente", text.stream_opening, locale) if not down else ""
+	if not down and crossing.drift.is_navigator(crossing.body_of(_viewer())):
 		return _in_other_words("corriente_tuya", text.stream_opening_yours, locale)
 	return _in_other_words("corriente_sola", text.stream_opening_crew, locale)
 
@@ -844,6 +939,7 @@ func _refresh() -> void:
 		_lookout_line_until_s = -1.0
 	_had_lookout = has_lookout
 	_see_strikes(crossing)
+	_see_falls(crossing)
 	var floatable: bool = crossing.can_refloat()
 	if floatable and not _could_refloat:
 		_broke_line_until_s = crossing.elapsed_s + text.line_s * 2.0
@@ -869,7 +965,8 @@ func _refresh() -> void:
 	_lay_out()
 	var locale: String = _locale()
 	_label.text = integrity_text(locale)
-	var words_px: float = LABEL_INSET_PX + HudStyle.text_px(_label.text) + TRACK_GAP_PX
+	Letra.dress(_label)
+	var words_px: float = LABEL_INSET_PX + Letra.width_px(_label.text) + TRACK_GAP_PX
 	_track_left_px = minf(words_px + TRACK_END_PX - FOOT_PX, STRIP_RECT.size.x - TRACK_END_PX - TRACK_MIN_PX)
 	if covered:
 		_track_left_px = TRACK_END_PX
@@ -882,6 +979,10 @@ func _refresh() -> void:
 	_called = null
 	var said: String = current_line(locale)
 	var danger: Call = _called
+	# a-bordo-con-nombre: a danger has the row, and the friend still in the water is told after it, for a line's time.
+	var friend_line: String = _friend_line(crossing, locale)
+	if not friend_line.is_empty() and said != friend_line:
+		_friend_line_until_s = crossing.elapsed_s + text.line_s
 	# por-que-se-puso-triste: how an encounter ended waits while the row is another's.
 	for encounter: CrossingEncounter in crossing.encounters:
 		encounter.wait_turn(crossing, said, locale, passed_s, shown_line)

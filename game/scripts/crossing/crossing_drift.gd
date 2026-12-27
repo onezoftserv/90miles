@@ -35,6 +35,10 @@ var times_held: int = 0
 ## un-texto-a-la-vez: whether the course was last taken up again by a navigator who had been off the vessel (not
 ## by the wrong wind letting go).
 var back_aboard: bool = false
+## a-bordo-con-nombre, this peer: who has been in the water since the course was last held, and who had been when it
+## was taken up again.
+var _overboard: Dictionary[int, bool] = {}
+var _fell_in: Dictionary[int, bool] = {}
 ## Host, las-rarezas: the party left knowing its position (the GPS's reading), so whoever is aboard
 ## holds the course as a navigator does.
 var fixed: bool = false
@@ -48,6 +52,7 @@ func step(crossing: Crossing, delta: float) -> void:
 	var cap: float = cap_of(crossing.route)
 	if cap <= 0.0 or delta <= 0.0:
 		return
+	_note_overboard(crossing)
 	_set_mode(mode_of(crossing), crossing)
 	offset_tiles = minf(offset_tiles + rate_of(mode, crossing.route) * delta, cap)
 
@@ -103,7 +108,15 @@ func extrapolate(crossing: Crossing, delta: float) -> void:
 	var cap: float = cap_of(crossing.route)
 	if cap <= 0.0 or delta <= 0.0:
 		return
+	_note_overboard(crossing)
 	offset_tiles = minf(offset_tiles + rate_of(mode, crossing.route) * delta, cap)
+
+
+# Who is in the water now, on every peer: they are not cheered for a course that somebody else takes up again.
+func _note_overboard(crossing: Crossing) -> void:
+	for peer: int in crossing.peers():
+		if CrossingCalls.in_water(crossing, peer):
+			_overboard[peer] = true
 
 
 ## How far toward the overshoot line the vessel has drifted, 0 to 1 (0 on a route with no current).
@@ -124,12 +137,16 @@ func warning(route: RouteData) -> bool:
 
 ## The crossing HUD's drift line now, or "": the tell for `text.line_s` after a navigator aboard
 ## starts holding the course, else the warning while the vessel is pushed past the warn share.
-func line_for(crossing: Crossing, text: CrossingText, locale: String) -> String:
+## a-bordo-con-nombre: as rider `viewer` reads it (0: whoever came back aboard). Whoever is in the water is not told
+## that the course is held.
+func line_for(crossing: Crossing, text: CrossingText, locale: String, viewer: int = 0) -> String:
 	if crossing == null or text == null or cap_of(crossing.route) <= 0.0:
 		return ""
 	var now: float = crossing.elapsed_s
 	if mode == Mode.HELD and held_at_s >= 0.0 and now >= held_at_s - Crossing.EPSILON_S and now < held_at_s + text.line_s:
-		if back_aboard:
+		if viewer != 0 and CrossingCalls.in_water(crossing, viewer):
+			return ""
+		if back_aboard and _came_back(crossing, viewer):
 			return crossing.words.line(crossing.session(), "rumbo_otra_vez", text.drift_held_again, locale, maxi(times_held - 2, 0))
 		return crossing.words.line(crossing.session(), "rumbo", text.drift_held, locale, maxi(times_held - 1, 0))
 	if warning(crossing.route):
@@ -137,11 +154,20 @@ func line_for(crossing: Crossing, text: CrossingText, locale: String) -> String:
 	return ""
 
 
+# a-bordo-con-nombre: whether the words of whoever climbed back dripping are `viewer`'s: a navigator's, the only
+# rider's, who may hold the course by the GPS's reading, or those of anybody else who was in the water too. The others
+# never left the deck.
+func _came_back(crossing: Crossing, viewer: int) -> bool:
+	return viewer == 0 or crossing.peers().size() <= 1 or _fell_in.has(viewer) or is_navigator(crossing.body_of(viewer))
+
+
 func _set_mode(next: Mode, crossing: Crossing) -> void:
 	if next == Mode.HELD and mode != Mode.HELD:
 		held_at_s = crossing.elapsed_s
 		times_held += 1
 		back_aboard = times_held > 1 and mode != Mode.WRONG_WIND
+		_fell_in = _overboard
+		_overboard = {}
 	mode = next
 
 

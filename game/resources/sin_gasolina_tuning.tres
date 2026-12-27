@@ -11,7 +11,7 @@ jabita = Dictionary[StringName, int]({
 &"compota": 1,
 &"milordo": 2
 })
-party_line = PackedStringArray("En la unidad te dieron pan y agua con azúcar. La lancha llegó sin gasolina.", "The station gave you sugar water and a roll. The launch got here out of gas.", "En la unidad tocó desayuno: agua con azúcar y un pan. La lancha volvió tosiendo, sin gasolina.", "Breakfast at the station: sugar water and a roll. The launch coughed all the way back, out of gas.", "En la unidad te tocó el pan de un guardia a dieta, y agua con azúcar. La lancha también 'tá a dieta.", "At the station you got sugar water and the roll of a guard who's on a diet. So is the launch.")
+party_line = PackedStringArray("En la unidad te dieron pan y agua con azúcar. La lancha llegó sin gasolina.", "The station gave you sugar water and a roll. The patrol boat got here out of gas.", "En la unidad tocó desayuno: agua con azúcar y un pan. La lancha volvió tosiendo, sin gasolina.", "Breakfast at the station: sugar water and a roll. The patrol boat coughed all the way back, out of gas.", "En la unidad te tocó el pan de un guardia a dieta, y agua con azúcar. La lancha también 'tá a dieta.", "At the station you got sugar water and the roll of a guard who's on a diet. So is the patrol boat.")
 waiting_line = PackedStringArray("Te sueltan en %s: andan buscando gasolina.", "They let you go in %s: they're out looking for gas.")
 soon_line = PackedStringArray("Ya casi te sueltan. Falta un cuño.", "They're about to let you go. One stamp missing.")
 gone_es = PackedStringArray("Se llevaron a %s. Con la gasolina que hay, no llegan lejos.", "%s va en la lancha. Vuelve en un rato, si aparece el cuño.", "Se llevaron a %s, y todavía iba discutiendo.")

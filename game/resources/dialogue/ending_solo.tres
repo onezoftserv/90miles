@@ -379,16 +379,16 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"ending_solo_count_2"
 speaker_id = &"narrator"
-text_es = "Les guardas un puesto en la arena a los que faltan. Un cangrejo lo mira, lo piensa y sigue de largo."
-text_en = "You save a spot in the sand for the ones who are missing. A crab looks it over, thinks about it, and moves along."
+text_es = "Guardas un puesto en la arena pa' quien falta. Un cangrejo lo mira, lo piensa y sigue de largo."
+text_en = "You save a spot in the sand for whoever's missing. A crab looks it over, thinks about it, and moves along."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_count_3"]
 script = ExtResource("3_dl")
 id = &"ending_solo_count_3"
 speaker_id = &"narrator"
-text_es = "Escribes en la arena los nombres de los que faltan. La ola los borra y los escribes más arriba. A terquedad no te gana ni el mar."
-text_en = "In the sand you write the names of the ones who are missing. A wave erases them, so you write them higher up. The sea is stubborn. You're worse."
+text_es = "Escribes en la arena quién más tenía que estar aquí. La ola lo borra y lo escribes más arriba. A terquedad no te gana ni el mar."
+text_en = "In the sand you write who else should be here. A wave erases it, so you write it higher up. The sea is stubborn. You're worse."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_epilogue_galleguito_2"]

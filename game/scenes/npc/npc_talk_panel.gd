@@ -57,6 +57,10 @@ var elapsed_s: float = 0.0
 
 var _npc: NpcData = null
 var _speaker: Node2D = null
+# que-cuadre: a speaker who joined the party has no place of their own any more: where the player stood then, and
+# whether that one is still on the island.
+var _read_from: Vector2 = Vector2.ZERO
+var _is_here: Callable = Callable()
 var _lines: Array[DialogueLineData] = []
 var _index: int = -1
 var _open: bool = false
@@ -118,6 +122,7 @@ func play(npc: NpcData, lines: Array[DialogueLineData], speaker: Node2D = null) 
 	var was_open: bool = _open
 	_npc = npc
 	_speaker = speaker
+	_is_here = Callable()
 	_lines = lines
 	_index = -1
 	_open = true
@@ -295,6 +300,17 @@ func _voice_for(line: DialogueLineData, who: NpcData) -> HablaVoice:
 	return HablaVoice.of_npc(who)
 
 
+## que-cuadre: `speaker`, whose words are on show, is about to leave their place for good but not the player (they
+## joined the party): the talk closes no more as they go, but as the player walks off, or once `is_here` says that they
+## have left the island.
+func go_on_without(speaker: Node2D, is_here: Callable) -> void:
+	if speaker == null or _speaker != speaker:
+		return
+	_speaker = null
+	_is_here = is_here
+	_read_from = _body().global_position if _body() != null else speaker.global_position
+
+
 func _may_stay_open() -> bool:
 	if hud != null and (not is_instance_valid(hud) or not hud.input_open()):
 		return false
@@ -305,6 +321,8 @@ func _may_stay_open() -> bool:
 		return hud == null
 	if body.downed or body.left_island or body.meters.dead:
 		return false
+	if _is_here.is_valid():
+		return _is_here.call() == true and _read_from.distance_to(body.global_position) <= LEAVE_PX
 	if _speaker == null:
 		return true
 	return is_instance_valid(_speaker) and _speaker.is_inside_tree() and NpcBody.gap(_speaker, body.global_position) <= LEAVE_PX

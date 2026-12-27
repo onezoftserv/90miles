@@ -349,8 +349,8 @@ msgstr "When the host reopens the run, you start on the shore, and what you did 
 msgid "Cuando quien hospeda reabra el viaje, puedes entrar a mirar."
 msgstr "When the host reopens the run, you can join and watch."
 
-msgid "Cuando vuelvas, empiezas en la orilla de esta isla, sin lo que hiciste ni encontraste en ella. La salud y las cosas que perdiste no vuelven; la sed, el hambre y la energía quedan casi como al llegar."
-msgstr "When you come back, you start on this island's shore, without what you did or found on it. The health and the things you lost stay lost; your thirst, hunger and energy are almost what you landed with."
+msgid "Cuando vuelvas, empiezas en la orilla de esta isla, sin lo que hiciste ni encontraste en ella. La salud y las cosas que perdiste no vuelven; la sed, el hambre y la energía quedan casi como cuando empezaste en ella, y lo dormido no se pierde."
+msgstr "When you come back, you start on this island's shore, without what you did or found on it. The health and the things you lost stay lost; your thirst, hunger and energy are almost what you last started here with, and the sleep you got still counts."
 
 msgid "Cuerpo: %s"
 msgstr "Body: %s"
@@ -492,6 +492,9 @@ msgstr "You died in this run: wait for somebody alive to join."
 
 msgid "En la luna"
 msgstr "Zoned out"
+
+msgid "En la mar"
+msgstr "At sea"
 
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
@@ -1545,6 +1548,9 @@ msgstr "You know everybody now. The coffee's on you."
 
 msgid "Ya conoces: %s."
 msgstr "Now you know: %s."
+
+msgid "Ya cruzó"
+msgstr "Across"
 
 msgid "Ya es la balsa mejor puesta del Estrecho."
 msgstr "She's the best-dressed raft in the Straits."

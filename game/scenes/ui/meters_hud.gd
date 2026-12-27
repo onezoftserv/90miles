@@ -28,6 +28,9 @@ extends Control
 ## is MeterWhy's to say, asked of the body on show every `WHY_LOOK_S`. The Ánimo row, once on show, stays
 ## until the meter has rested a while, so it never pops in at 100 nor out as it climbs.
 
+## que-se-vea-de-lejos (ui-shell "Large letters reach the run's windows"): with large letters the rows, the words beside
+## them and the bars are laid out for them, and the window keeps its width and grows down.
+
 ## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done,
 ## morale_up, morale_down); tests listen here.
 signal hurt_cued(id: StringName)
@@ -113,6 +116,11 @@ var _salt_s: float = 0.0
 # they are.
 var _last_place: Vector2 = Vector2.INF
 var _morale_rested_s: float = INF
+## que-se-vea-de-lejos: whether an open window stands over this one were its foot at `y` (RunHud's: the bench's list, a
+## trade). Then its rows are in small letters, so none is hidden.
+var foot_covered: Callable = func(_y: float) -> bool: return false
+# The size of letters the rows are laid out for.
+var _letters: Letra.Size = Letra.Size.NORMAL
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _bars_box: VBoxContainer = $Panel/Bars
@@ -160,10 +168,39 @@ func _ready() -> void:
 	# en-la-mala: this panel's own blur material, so the clear rects it sets are its own.
 	_blur.material = (_blur.material as ShaderMaterial).duplicate() as ShaderMaterial
 	AudioManager.sfx_played.connect(_on_heard)
+	_dress()
 
 
 func _process(delta: float) -> void:
 	step(delta)
+
+
+# Every row for the letters it has now, as close as a list's.
+func _dress() -> void:
+	_letters = letters()
+	_bars_box.add_theme_constant_override(&"separation", int(Letra.LIST_ROW_PX[_letters] - Letra.ROW_PX[_letters]))
+	for child: Node in _bars_box.get_children():
+		child.call(&"dress", _letters)
+
+
+## The size of its letters now: the player's, or small ones while a window would stand over its last rows.
+func letters() -> Letra.Size:
+	return Letra.Size.NORMAL if Letra.is_large() and foot_covered.call(_large_foot_px()) else Letra.size
+
+
+## The window's place were its foot at `y`.
+func window_down_to(y: float) -> Rect2:
+	var place: Rect2 = _panel.get_global_rect()
+	return Rect2(place.position, Vector2(place.size.x, y - place.position.y))
+
+
+# Where the window's foot is with the rows of now in large letters.
+func _large_foot_px() -> float:
+	var rows: int = 0
+	for child: Node in _bars_box.get_children():
+		rows += int((child as Control).visible)
+	var edges: float = _panel.get_theme_stylebox(&"panel").get_minimum_size().y
+	return _panel.global_position.y + edges + rows * Letra.LIST_ROW_PX[Letra.Size.LARGE] + Letra.ROW_PX[Letra.Size.LARGE] - Letra.LIST_ROW_PX[Letra.Size.LARGE]
 
 
 ## Shows `meters` from now on and stops following the node bound before. With null the bars keep
@@ -273,6 +310,8 @@ func blurred() -> bool:
 ## One frame of the hit, drain and change cues: each bar's meter is sorted, the flash fades and the
 ## drain is timed. _process calls it; tests step it by hand.
 func step(delta: float) -> void:
+	if _letters != letters():
+		_dress()
 	var shown_meters: SurvivalMeters = _meters if _meters != null and is_instance_valid(_meters) else null
 	var jumped: bool = false
 	var cheered: bool = false
@@ -514,8 +553,8 @@ func _place_why(delta: float) -> void:
 	var rows: Dictionary[int, Rect2] = {}
 	var right: float = _panel.position.x + _panel.size.x
 	for bar: MeterBar in shown_bars():
-		rows[bar.meter] = Rect2(right, _panel.position.y + _bars_box.position.y + bar.position.y, 0.0, MeterBar.ROW_PX)
-	_why.place(rows)
+		rows[bar.meter] = Rect2(right, _panel.position.y + _bars_box.position.y + bar.position.y, 0.0, bar.size.y)
+	_why.place(rows, _letters)
 
 
 ## The key of the word row `meter` says now (MeterWhy), or "".

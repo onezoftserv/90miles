@@ -13,7 +13,6 @@ extends Control
 
 ## Space between a float's bottom edge and the head or the name tag.
 const HEAD_GAP_PX: float = 3.0
-const FONT_SIZE: int = 8
 const OUTLINE_PX: int = 2
 ## letra-clara: the share of a float's time it shows whole before it fades.
 const HOLD_SHARE: float = 0.6
@@ -205,11 +204,11 @@ func _sort(followed: _Followed, delta: float) -> void:
 
 func _add(followed: _Followed, text: String, color: Color) -> void:
 	for older: _Float in followed.floats:
-		older.lift_px += _tuning.float_stack_px
+		older.lift_px += _stack_px()
 	var label := Label.new()
 	label.text = text
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override(&"font_size", FONT_SIZE)
+	Letra.dress(label)
 	label.add_theme_color_override(&"font_color", color)
 	label.add_theme_color_override(&"font_outline_color", HudStyle.OUTLINE)
 	label.add_theme_constant_override(&"outline_size", OUTLINE_PX)
@@ -270,7 +269,12 @@ func _clear_neighbours(followed: _Followed, taken: Array[Rect2]) -> void:
 
 # The row a float is written in, `up` pixels higher than it stands: as tall as the floats are stacked.
 func _row(label: Label, up: float = 0.0) -> Rect2:
-	return Rect2(label.position.x, label.position.y - up, label.size.x, _tuning.float_stack_px)
+	return Rect2(label.position.x, label.position.y - up, label.size.x, _stack_px())
+
+
+# que-se-vea-de-lejos: how far a float pushes the ones before it up: a row of the letters of now.
+func _stack_px() -> float:
+	return _tuning.float_stack_px + Letra.row_px() - Letra.ROW_PX[Letra.Size.NORMAL]
 
 
 ## el-ingles-al-dia: where a float `width` wide starts, centred on `center` and moved in when an end of it

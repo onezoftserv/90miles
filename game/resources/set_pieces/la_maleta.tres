@@ -25,8 +25,8 @@ id = &"comida"
 label_es = "La comida: 3 latas de carne rusa"
 label_en = "The food: 3 cans of Russian meat"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_comida_canned_food"), SubResource("Effect_cocos")])
-outcome_es = "Tres latas. Abajo había otro papel: «Yo sabía que ibas a coger la comida.»"
-outcome_en = "Three cans. There was another note under them: \"I knew you'd take the food.\""
+outcome_es = "En la maleta de la suegra, tres latas. Abajo había otro papel: «Yo sabía que ibas a coger la comida.»"
+outcome_en = "In the mother-in-law's suitcase, three cans. There was another note under them: \"I knew you'd take the food.\""
 outcome_sound_id = &"chest_open"
 
 [sub_resource type="Resource" id="Effect_suero_suero_casero"]
@@ -42,8 +42,8 @@ id = &"suero"
 label_es = "El suero: 2 pomos de suero casero, pa' la sed"
 label_en = "The suero: 2 bottles of suero casero, for thirst"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_suero_suero_casero"), SubResource("Effect_cocos")])
-outcome_es = "Dos pomos: uno con tu nombre y el otro con el de tu ex. A esa mujer no se le escapa na'."
-outcome_en = "Two bottles: one with your name on it and the other with your ex's. That woman doesn't miss a thing."
+outcome_es = "En la maleta de la suegra, dos pomos: uno dice «pa' ti» y el otro «pa' tu ex». A esa mujer no se le escapa na'."
+outcome_en = "In the mother-in-law's suitcase, two bottles: one says \"for you\" and the other \"for your ex.\" That woman doesn't miss a thing."
 outcome_sound_id = &"chest_open"
 
 [sub_resource type="Resource" id="Effect_botiquin_aloe"]
@@ -66,8 +66,8 @@ id = &"botiquin"
 label_es = "El botiquín: 3 sábilas y 2 trapos limpios"
 label_en = "The first-aid kit: 3 aloe and 2 clean rags"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_botiquin_aloe"), SubResource("Effect_botiquin_cloth"), SubResource("Effect_cocos")])
-outcome_es = "Sábila de su propia mata. Abajo había otro papel: «Y abrígate, que en el agua hace frío.»"
-outcome_en = "Aloe from her own plant. There was another note under it: \"And bundle up, it's cold on the water.\""
+outcome_es = "En la maleta de la suegra, sábila de su propia mata. Abajo había otro papel: «Y abrígate, que en el agua hace frío.»"
+outcome_en = "In the mother-in-law's suitcase, aloe from her own plant. There was another note under it: \"And bundle up, it's cold on the water.\""
 outcome_sound_id = &"chest_open"
 
 [resource]

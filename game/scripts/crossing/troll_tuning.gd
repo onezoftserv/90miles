@@ -47,11 +47,16 @@ const PATH: String = "res://resources/troll_tuning.tres"
 @export var line_s: float = 3.0
 ## Spanish then English: a bite, a landed fish, a parted line, a fish that got away.
 @export var bite: PackedStringArray = PackedStringArray()
+## a-bordo-con-nombre: the bite to a rider with friends aboard and no line in their own bag, who cannot take it.
+@export var bite_seen: PackedStringArray = PackedStringArray()
 @export var landed: PackedStringArray = PackedStringArray()
 ## con-el-oido-puesto: the landed fish when what did not fit in the bag floats astern.
 @export var landed_over: PackedStringArray = PackedStringArray()
 @export var snapped: PackedStringArray = PackedStringArray()
 @export var got_away: PackedStringArray = PackedStringArray()
+## a-bordo-con-nombre: the same two when somebody else had the line last (a %s for their name).
+@export var snapped_friend: PackedStringArray = PackedStringArray()
+@export var got_away_friend: PackedStringArray = PackedStringArray()
 
 static var _standard: TrollTuning = null
 

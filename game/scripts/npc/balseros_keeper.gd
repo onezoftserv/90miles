@@ -766,18 +766,25 @@ func rob(id: StringName, player: PlayerBody) -> bool:
 		if is_instance_valid(each) and CoopSession.is_alive(each) and not each.left_island:
 			each.meters.add(DataEnums.Meter.MORALE, data.rob_morale)
 	keeper.call_out.rpc(String(id), String(CALL_ROBBED), 0)
-	tell_robbed.rpc(String(id))
-	robbed.emit(id, session().peer_of(player))
+	var robber: int = session().peer_of(player)
+	tell_robbed.rpc(String(id), robber)
+	robbed.emit(id, robber)
 	return true
 
 
-## Every peer, from the host: group `npc_id` was robbed; the notice shows on the HUD.
+## Every peer, from the host: group `npc_id` was robbed by `robber`'s player; the notice shows on the HUD.
+## la-gente-distingue: it costs everybody on the island Ánimo, so the robber reads that they did it and the others who
+## did (`robber` 0: the robber's own words). Whoever is off the island pays nothing and reads nothing.
 @rpc("authority", "call_local", "reliable")
-func tell_robbed(npc_id: String) -> void:
+func tell_robbed(npc_id: String, robber: int = 0) -> void:
 	var id := StringName(npc_id)
-	if not _is_from_host() or balseros_of(id) == null:
+	if not _is_from_host() or balseros_of(id) == null or session().off_island(multiplayer.get_unique_id()):
 		return
-	last_notice = keeper.talk_of(id).form_text(ROBBED_NOTICE, CoopSession.locale_of(session()))
+	var locale: String = CoopSession.locale_of(session())
+	if robber == 0 or robber == multiplayer.get_unique_id():
+		last_notice = keeper.talk_of(id).form_text(ROBBED_NOTICE, locale)
+	else:
+		last_notice = HudText.load_default().line(balseros_of(id).robbed_by_line, locale) % session().player_name(robber)
 	if not last_notice.is_empty() and is_instance_valid(_hud) and _hud.notice != null:
 		_hud.notice.show_line(last_notice, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 

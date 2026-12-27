@@ -148,7 +148,7 @@ func badges_rect() -> Rect2:
 	var width: float = 0.0
 	for row: Control in _badges:
 		width = maxf(width, row.size.x if row.visible else 0.0)
-	return Rect2(_top_left, Vector2(width, count * tuning.badge_height_px + (count - 1) * tuning.gap_px))
+	return Rect2(_top_left, Vector2(width, count * tuning.badge_px() + (count - 1) * tuning.gap_px))
 
 
 func _layout() -> void:
@@ -156,7 +156,7 @@ func _layout() -> void:
 		return
 	for i: int in _badges.size():
 		var row := _badges[i] as CompanionBadge
-		row.position = _top_left + Vector2(0.0, i * (tuning.badge_height_px + tuning.gap_px))
+		row.position = _top_left + Vector2(0.0, i * (tuning.badge_px() + tuning.gap_px))
 		# lo-que-se-lee-entero: a need longer than the column shows whole, short of the notes' column.
-		row.size = Vector2(maxf(_width, minf(row.wanted_width(), MAX_WIDTH_PX)), tuning.badge_height_px)
+		row.size = Vector2(maxf(_width, minf(row.wanted_width(), MAX_WIDTH_PX)), tuning.badge_px())
 		row.place()

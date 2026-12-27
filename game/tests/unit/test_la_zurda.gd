@@ -230,6 +230,20 @@ func _reads_clear(picture: GlassPicture, what: String) -> void:
 				assert_false(words.intersects(Rect2((other as Label).position, (other as Label).size)), "%s and %s, %s" % [label.text, (other as Label).text, what])
 
 
+# que-se-vea-de-lejos: the map's button and the chat's stand lower with no bars, at the side of a left-hander's stick.
+func test_the_stick_begins_under_the_buttons_that_never_turn() -> void:
+	for fit: PhoneFit in _fits():
+		var controls := _controls(true, fit)
+		controls.set_mode(TouchControls.Mode.PLAY)
+		if fit.has_bars():
+			continue
+		for id: StringName in TouchControls.NEVER_TURNED_ON_PICTURE:
+			var made: TouchButton = controls.button(id)
+			assert_false(controls._is_sticks(made.center + Vector2(0.0, made.radius + TouchControls.SLACK - 1.0)), "%s, %s" % [id, str(fit.size())])
+		assert_true(controls._is_sticks(controls.stick_rest()))
+		assert_true(controls._is_sticks(controls.stick_rest() - Vector2(0.0, 100.0)), "with room over it")
+
+
 func test_a_run_alone_is_walked_with_the_right_thumb() -> void:
 	var settings := GameSettings.new(settings_path)
 	settings.left_handed = true

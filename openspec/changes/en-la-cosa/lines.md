@@ -1,6 +1,6 @@
 # Lines
 
-Every text that is new or reworded here: 158. `%s` is filled by the game. The eight lines for the trip and the three of hunger came already judged.
+Every text that is new or reworded here: 198. `%s` is filled by the game. The eight lines for the trip and the three of hunger came already judged.
 
 ## A companion died
 

@@ -506,7 +506,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_accept"):
 		var away: Control = _note_out_of_view()
 		if away != null:
-			scroll.ensure_control_visible(away)
+			MenuLook.show_ring(scroll, away)
 			get_viewport().set_input_as_handled()
 		return
 	var step: int = 0
@@ -654,6 +654,7 @@ func _write_apuntes() -> void:
 		button.set_meta(&"apunte", row["id"])
 		button.pressed.connect(toggle_apunte.bind(row["id"]))
 		_lines.add_child(button)
+		MenuLook.follow_ring(scroll, button)
 		_apunte_buttons.append(button)
 	for i: int in _apunte_buttons.size():
 		var button: Button = _apunte_buttons[i]

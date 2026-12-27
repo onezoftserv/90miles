@@ -200,6 +200,12 @@ func hears(player: PlayerBody, radius_tiles: float) -> bool:
 	return player.global_position.distance_to(body.global_position) <= radius_tiles * TILE_PX
 
 
+## la-orilla-del-cangrejo: whether a song played ashore is heard at `at` (global pixels), as a crab hears it.
+func reaches(at: Vector2, radius_tiles: float) -> bool:
+	return body != null and not body.meters.dead and not body.left_island and _crossing_of(body) == null \
+			and body.global_position.distance_to(at) <= radius_tiles * TILE_PX
+
+
 ## Host: the Músico plays. The best song the meter opens starts and its threshold is spent. False,
 ## changing nothing, while a song plays, below the first threshold or for anyone but a Músico.
 func play() -> bool:

@@ -34,7 +34,7 @@ script = ExtResource("3_line")
 id = &"tania_join_1"
 speaker_id = &"tania"
 text_es = "Llévame contigo. Si hay algo escrito en este mar, yo lo encuentro, y sé cuándo vuelve la lancha. Pero óyeme bien: a mí no me agarran. Un desembarco más y me tiro al agua. Hashtag PresaNo."
-text_en = "Take me with you. If there's anything written on this sea, I'll find it, and I know when the patrol boat comes back. But listen good: they don't catch me. One more landing and I'm in the water. Hashtag NeverJailed."
+text_en = "Take me with you. If there's anything written on this sea, I'll find it, and I know when the patrol boat comes back. But listen good: they don't catch me. One more raid and I'm in the water. Hashtag NeverJailed."
 emotion = 4
 
 [sub_resource type="Resource" id="Effect_come"]
@@ -464,7 +464,7 @@ script = ExtResource("3_line")
 id = &"tania_join_2"
 speaker_id = &"tania"
 text_es = "Yo voy. Te leo to' los letreros de este mar y te aviso cuándo vuelve la lancha. Pero un desembarco más y me tiro al agua: entrevistas no doy. Hashtag SinDeclaraciones."
-text_en = "I'm coming. I'll read you every sign out here and tell you when the patrol boat's due. But one more landing and I'm in the water: no interviews. Hashtag OffTheRecord."
+text_en = "I'm coming. I'll read you every sign out here and tell you when the patrol boat's due. But one more raid and I'm in the water: no interviews. Hashtag OffTheRecord."
 
 [sub_resource type="Resource" id="State_join_2"]
 script = ExtResource("2_state")
@@ -1934,7 +1934,7 @@ script = ExtResource("3_line")
 id = &"tania_forecast_anchored_1"
 speaker_id = &"tania"
 text_es = "Los guardias en calzoncillos y yo sin cámara. Hashtag ExclusivaPerdida."
-text_en = "The guards in their underwear and me without a camera. Hashtag LostExclusive."
+text_en = "The guards in their underwear and me without a camera. Hashtag MissedScoop."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_tania_forecast_anchored_2"]
@@ -1958,6 +1958,24 @@ script = ExtResource("2_state")
 state = &"forecast_anchored"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_tania_forecast_anchored_1"), SubResource("Line_tania_forecast_anchored_2"), SubResource("Line_tania_forecast_anchored_3")])
+
+[sub_resource type="Resource" id="Condition_presento"]
+script = ExtResource("k_condition")
+kind = 32
+amount = 2.0
+
+[sub_resource type="Resource" id="Line_tania_presento_1"]
+script = ExtResource("3_line")
+id = &"tania_presento_1"
+speaker_id = &"tania"
+text_es = "Tania, bloguera. Voy con tu gente. Yo sé cuándo viene la lancha, y si desembarcan, me tiro al agua. Hashtag QuienAvisa."
+text_en = "Tania, blogger. I'm with your people. I know when the patrol boat's due. If they land, I swim. Hashtag FairWarning."
+
+[sub_resource type="Resource" id="State_presento"]
+script = ExtResource("2_state")
+state = &"presento"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_presento")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_presento_1")])
 
 [sub_resource type="Resource" id="Line_tania_prompt_flask"]
 script = ExtResource("3_line")
@@ -1984,7 +2002,7 @@ script = ExtResource("3_line")
 id = &"tania_flask_filled_2"
 speaker_id = &"tania"
 text_es = "Gracias. En mi cuadra el agua viene un día sí y seis no. Hashtag Exclusiva."
-text_en = "Thanks. On my block the water comes one day yes, six days no. Hashtag Exclusive."
+text_en = "Thanks. On my block the water comes one day and skips six. Hashtag Exclusive."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_tania_flask_filled_3"]
@@ -2048,5 +2066,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tania_flask_empty_1"), S
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tania"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_credits_b"), SubResource("State_ending_last_wall_b"), SubResource("State_ending_table_b"), SubResource("State_ending_deck_b"), SubResource("State_forecast_here"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_forecast_port"), SubResource("State_forecast_anchored"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_credits_b"), SubResource("State_ending_last_wall_b"), SubResource("State_ending_table_b"), SubResource("State_ending_deck_b"), SubResource("State_forecast_here"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_forecast_port"), SubResource("State_forecast_anchored"), SubResource("State_presento"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
 id = &"tania_talk"

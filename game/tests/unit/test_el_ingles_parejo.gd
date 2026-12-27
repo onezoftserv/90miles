@@ -32,6 +32,8 @@ const NEVER: Dictionary[String, String] = {
 	"(?i)\\bthe guard's boat\\b": "la lancha is the patrol boat (the dinghy is the guard's)",
 	"(?i)\\bthe guard (caught|asked|came|goes|has|is|left|gets|can)\\b|\\b(bring|brings|dodged) the guard\\b": "la guardia is the guards (one guard is a guard)",
 	"(?i)\\b(abandon|start|end of) the trip\\b": "a whole game is a run",
+	"(?i)\\bsticks ahead\\b": "what floats in the raft's way is debris",
+	"(?i)\\bthe launch (got|came|went|coughed|has|is)\\b|\\bis the launch\\b": "the guards' boat is the patrol boat (the launch is the wreck the player mends)",
 }
 ## The dialogue files' own names, which no screen shows.
 const UNSHOWN_NAMES: String = "res://resources/dialogue"

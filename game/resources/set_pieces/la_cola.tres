@@ -66,12 +66,12 @@ label_es = "Pedir el último: 5 horas de cola"
 label_en = "Ask who's last: 5 hours in line"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_turn")])
 after_s = 150.0
-waiting_es = "«¿Quién es el último?» Ahora eres tú. Esto va pa' largo."
-waiting_en = "\"Who's last in line?\" Now you are. This will take a while."
+waiting_es = "«¿Quién es el último?» En la cola del pozo, desde ahora, alguien de esta balsa. Esto va pa' largo."
+waiting_en = "\"Who's last in line?\" At the well, as of now, somebody from this raft. This will take a while."
 ready_es = "¡Te toca en el pozo! Te están guardando el turno."
 ready_en = "It's your turn at the well! They're holding your place."
-outcome_es = "Te tocó. Dos vasos de los de abajo, y la cola se deshizo sola."
-outcome_en = "Your turn came. Two cups from the bottom, and the line broke up on its own."
+outcome_es = "Llegó el turno en el pozo: dos vasos de los de abajo, y la cola se deshizo sola."
+outcome_en = "The turn at the well came: two cups from the bottom, and the line broke up on its own."
 outcome_sound_id = &"water_pour"
 
 [sub_resource type="Resource" id="Choice_colarse"]
@@ -83,8 +83,8 @@ effects = Array[ExtResource("3_effect")]([SubResource("Effect_cut"), SubResource
 needs = Array[ExtResource("4_condition")]([SubResource("Condition_whole")])
 refusal_es = "Así como estás, de esa bronca no sales {entero|entera}."
 refusal_en = "In your state you wouldn't come out of that brawl whole."
-outcome_es = "«¡Oye, la cola!» Hubo empujones, un codazo y dos vasos de agua. Nadie quiere hacer cola contigo."
-outcome_en = "\"Hey, there's a line!\" There was shoving, an elbow and two cups of water. Nobody wants to stand in line with you."
+outcome_es = "«¡Oye, la cola!» Hubo empujones, un codazo y dos vasos de agua. En esa cola ya no saludan a nadie de esta balsa."
+outcome_en = "\"Hey, there's a line!\" There was shoving, an elbow and two cups of water. That line no longer says hello to anyone from this raft."
 
 [sub_resource type="Resource" id="Choice_organizarla"]
 script = ExtResource("2_choice")
@@ -95,8 +95,8 @@ effects = Array[ExtResource("3_effect")]([SubResource("Effect_order"), SubResour
 needs = Array[ExtResource("4_condition")]([SubResource("Condition_maestro")])
 refusal_es = "Hace falta {un Maestro|una Maestra}: esta gente no le hace caso a cualquiera."
 refusal_en = "It takes a {Maestro|Maestra}: these people don't listen to just anyone."
-outcome_es = "Pasaste lista, diste números y tomó to' el mundo. En la isla esto lleva tres reuniones."
-outcome_en = "You called the roll, gave out numbers and everybody drank. Back home this takes three meetings."
+outcome_es = "En la cola del pozo se pasó lista, se dieron números y tomó to' el mundo. En la isla esto lleva tres reuniones."
+outcome_en = "At the well the roll was called, numbers were given out and everybody drank. Back home this takes three meetings."
 outcome_sound_id = &"water_pour"
 
 [sub_resource type="Resource" id="Resource_voice"]

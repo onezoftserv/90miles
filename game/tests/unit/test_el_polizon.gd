@@ -143,5 +143,5 @@ func test_every_line_is_in_both_languages() -> void:
 		assert_eq(pair[0].size(), pair[1].size())
 		for line: String in Array(pair[0]) + Array(pair[1]):
 			assert_eq(line.count("%s"), 1, line)
-	for pair: PackedStringArray in [words.gift_line, words.own_ashore, words.own_aboard, words.own_ahead]:
+	for pair: PackedStringArray in [words.gift_line, words.own_ashore, words.own_aboard, words.own_ahead, words.own_ashore_one, words.own_ahead_one]:
 		assert_eq(pair.size(), 2)

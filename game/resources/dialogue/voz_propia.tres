@@ -38,7 +38,7 @@ script = ExtResource("3_dl")
 id = &"propia_llegada_wreck_freighter_3"
 speaker_id = &"player"
 text_es = "El carguero se cansó y se sentó en el arrecife, allá pa'l este. A ver qué dejó en las gavetas."
-text_en = "The freighter got tired and sat down on the reef, over east. I'll see what it left in the drawers."
+text_en = "The freighter got tired and sat down on the reef, off to the east. I'll see what it left in the drawers."
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_wreck_freighter"]

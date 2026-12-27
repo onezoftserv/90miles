@@ -14,7 +14,6 @@ extends Control
 ## la-pantalla-responde: a pointer nudges once the way it points when its teammate leaves the view.
 
 const TUNING_PATH: String = "res://resources/teammate_pointer_tuning.tres"
-const FONT_SIZE: int = 8
 ## The name's row height in pixels.
 const NAME_HEIGHT: float = 10.0
 ## What an accent takes over a capital, for a name that stands under its arrow.
@@ -241,7 +240,7 @@ static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: 
 ## arrow's inner side (towards the view's centre), `gap` pixels off, kept inside SiteArrow.FRAME.
 static func name_place(rect: Rect2, direction: Vector2i, width: float, gap: float) -> Rect2:
 	var frame: Rect2 = SiteArrow.frame
-	var size := Vector2(ceilf(width), NAME_HEIGHT)
+	var size := Vector2(ceilf(width), name_height())
 	var centre: Vector2 = rect.get_center()
 	var at := Vector2(centre.x - size.x / 2.0, centre.y - size.y / 2.0)
 	var on_side: bool = rect.position.x <= frame.position.x or rect.end.x >= frame.end.x
@@ -258,10 +257,12 @@ static func name_place(rect: Rect2, direction: Vector2i, width: float, gap: floa
 
 ## The width of `text` in the HUD's font.
 func name_width(text: String) -> float:
-	var font: Font = get_theme_default_font()
-	if font == null:
-		return HudStyle.text_px(text)
-	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x
+	return Letra.width_px(text)
+
+
+## que-se-vea-de-lejos: the height of a name in the letters of now.
+static func name_height() -> float:
+	return NAME_HEIGHT + Letra.row_px() - Letra.ROW_PX[Letra.Size.NORMAL]
 
 
 static func _touches(rect: Rect2, blocked: Array[Rect2]) -> bool:
@@ -283,7 +284,7 @@ static func _same(a: Array[Mark], b: Array[Mark]) -> bool:
 func _draw() -> void:
 	if tuning == null:
 		return
-	var font: Font = get_theme_default_font()
+	var font: Font = Letra.font()
 	for mark: Mark in _marks:
 		# As SiteArrow: even octants are the straight arrow turned from east, odd ones the diagonal
 		# turned from north-east, each by whole quarter turns.
@@ -298,7 +299,7 @@ func _draw() -> void:
 			draw_set_transform(mark.rect.get_center() + Vector2(mark.direction()) * mark.nudge_px, float(quarter_turns) * PI / 2.0, grown)
 			draw_texture(texture, -SiteArrow.ARROW_SIZE / 2.0, colour)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-		if mark.name_rect.has_area() and font != null:
-			var base := Vector2(mark.name_rect.position.x, mark.name_rect.position.y + NAME_HEIGHT - 2.0)
-			draw_string_outline(font, base, mark.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, 2, HudStyle.OUTLINE)
-			draw_string(font, base, mark.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, mark.ink)
+		if mark.name_rect.has_area():
+			var base := Vector2(mark.name_rect.position.x, mark.name_rect.end.y - (0.0 if Letra.is_large() else 2.0))
+			draw_string_outline(font, base, mark.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letra.font_px(), 2, HudStyle.OUTLINE)
+			draw_string(font, base, mark.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letra.font_px(), mark.ink)

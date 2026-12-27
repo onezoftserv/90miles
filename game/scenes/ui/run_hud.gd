@@ -65,6 +65,15 @@ const TRAVEL_NAME: NodePath = ^"Travel"
 const CROSSING_HUD_GROUP: StringName = &"crossing_hud"
 ## The journey row and the objective row under the clock, together: (206,17) to (434,42).
 const ROWS_BAND: Rect2 = Rect2(206.0, 17.0, 228.0, 25.0)
+## que-se-vea-de-lejos: the same with large letters: the goal's row alone, which may be wider than the window over it.
+const LARGE_ROWS_BAND: Rect2 = Rect2(206.0, 30.0, 228.0, 14.0)
+## Where the pieces of the top stand, by the size of the letters: the clock's window (left end and width), the weather's
+## and the compass's, which gives the weather its room.
+const CLOCK_SPAN: Array[Vector2] = [Vector2(206.0, 228.0), Vector2(232.0, 176.0)]
+const WEATHER_AT: Array[Vector2] = [Vector2(438.0, 6.0), Vector2(436.0, 4.0)]
+const NEEDLE_AT: Array[Vector2] = [Vector2(438.0, 20.0), Vector2(410.0, 4.0)]
+## A weather's name in large letters breaks in two rows for its window, edges and all, to end before the crew's list.
+const LARGE_WEATHER_PX: float = 77.0
 ## el-tablero: the top window's height with the journey row in it, and with the clock row alone.
 const TOP_WINDOW_PX: float = 26.0
 const CLOCK_WINDOW_PX: float = 16.0
@@ -166,6 +175,8 @@ var _return_said: String = ""
 # The seconds `_return_said` still needs on the row, and whether another alert already took the row from it once.
 var _return_left_s: float = 0.0
 var _return_again: bool = false
+# quien-fue: the line of who left without this player, which waits for an alert said once and does not cover it.
+var _left_said: String = ""
 ## la-ultima-lectura: this peer started seeing things and the notice has not said it yet.
 var _visions_untold: bool = false
 # cabos-de-los-textos: looks to let go by first: the body tells of its stroke in its own turn.
@@ -250,6 +261,8 @@ var body_tells: BodyTells = null
 const ERRANDS_EVERY_MS: int = 400
 var _errands: Dictionary[int, String] = {}
 var _errands_at_ms: int = -1
+# que-se-vea-de-lejos: the size of letters the windows are laid out for.
+var _letters: Letra.Size = Letra.Size.NORMAL
 # la-piedra: the local body's falls already told.
 var _falls_seen: int = 0
 # el-casco-por-dentro: the deck keeper read last (its instance id, 0 for none) and the local player's
@@ -304,6 +317,20 @@ static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) 
 	if player.net != null and player.net.net_idle:
 		return TeammateBlock.IDLE_WORD
 	return ""
+
+
+## quien-fue: where teammate `peer_id` is when the party has parted, as `viewer`'s player sees it: "En la mar" on a
+## crossing `viewer` is not on, "Ya cruzó" once across while `viewer` is still on the island, else "".
+static func away_word(run_session: CoopSession, peer_id: int, viewer: int) -> String:
+	if not run_session.has_left(peer_id):
+		return ""
+	var ride := Crossing.ridden_by(run_session, peer_id)
+	if ride != null:
+		return "" if ride.peers().has(viewer) else TeammateBlock.AT_SEA_WORD
+	if run_session.has_left(viewer):
+		return ""
+	# A client hears that they left before it hears of their crossing: across is only who is held on the next shore.
+	return TeammateBlock.ACROSS_WORD if run_session.body(peer_id).left_island else TeammateBlock.AT_SEA_WORD
 
 
 func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
@@ -544,6 +571,8 @@ func _ready() -> void:
 	# en-la-mala: the Ánimo row keeps its name; its new mark is said once on the notice row.
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	meters.window_resized.connect(_stack_under_meters)
+	# que-se-vea-de-lejos: a window the player opened stands over the rows that large letters push down.
+	meters.foot_covered = func(y: float) -> bool: return _is_cut(meters.window_down_to(y), _opened_windows())
 	# por-que-se-mueve: the words beside the meters are part of their window for whatever is drawn near it.
 	meters.why_tags().add_to_group(AVOID_GROUP)
 	meters.why_tags().under = func(rect: Rect2) -> bool: return _under_the_top(meters.get_global_transform() * rect)
@@ -586,6 +615,41 @@ func _ready() -> void:
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
 	floats.avoid = panel_rects
+	_dress()
+
+
+# que-se-vea-de-lejos: the top of the view laid out for the letters asked for now. With large ones the clock's window
+# holds its words and under them the day's strip, and the miles stay in the libreta.
+func _dress() -> void:
+	_letters = Letra.size
+	clock.dress()
+	journey_row.dress()
+	objective_row.dress()
+	weather_panel.position = WEATHER_AT[_letters]
+	needle.position = NEEDLE_AT[_letters]
+	# After what it holds, which is as narrow as it lets it be.
+	top_window.position.x = CLOCK_SPAN[_letters].x
+	top_window.size = Vector2(CLOCK_SPAN[_letters].y, TOP_WINDOW_PX)
+	Letra.dress(weather_label, true)
+	Letra.dress(watching_label)
+	# Large rows hang under their own line, so the friends stand as close and end over a phone's buttons.
+	_teammates.add_theme_constant_override(&"separation", -2 if Letra.is_large() else 2)
+	_dress_weather()
+
+
+# As wide as its words, from its left edge; large ones break in two rows before the crew's list.
+func _dress_weather() -> void:
+	var breaks: bool = Letra.is_large() and Letra.width_px(weather_label.text) > LARGE_WEATHER_PX
+	weather_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if breaks else TextServer.AUTOWRAP_OFF
+	weather_label.custom_minimum_size.x = LARGE_WEATHER_PX if breaks else 0.0
+	weather_panel.reset_size()
+	_clear_the_weather()
+
+
+# Two rows of weather reach down beside the goal's row, which ends short of them.
+func _clear_the_weather() -> void:
+	var in_two_rows: bool = weather_label.autowrap_mode != TextServer.AUTOWRAP_OFF and not weather_label.text.is_empty()
+	objective_row.stop_at(weather_panel.position.x - CLEAR_PX if in_two_rows else INF)
 
 
 ## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
@@ -802,19 +866,9 @@ func panel_rects() -> Array[Rect2]:
 		var piece := node as Control
 		if piece != null and is_ancestor_of(piece) and piece.is_visible_in_tree() and not (staged and is_staged_hidden(piece)):
 			rects.append(piece.get_global_rect())
-	for node: Node in get_tree().get_nodes_in_group(OUTSIDE_PANEL_GROUP):
-		var box := node as Control
-		if box != null and session != null and box.is_visible_in_tree() and CoopSession.of(box) == session:
-			rects.append(box.get_global_rect())
+	rects.append_array(_outside_rects())
 	# lo-que-hace-el-jefe: and a boss's bar, or the hurricane's, whose words a bubble used to cover.
-	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
-		if session == null or (CoopSession.of(bar) != session and not is_ancestor_of(bar)):
-			continue
-		if staged and is_ancestor_of(bar) and is_staged_hidden(bar as CanvasItem):
-			continue
-		var drawn: Rect2 = bar.call(&"drawn_rect")
-		if drawn.has_area():
-			rects.append(drawn)
+	rects.append_array(_boss_rects())
 	# con-ojos-frescos: and the window of the dominoes table, whose overlay stands outside the session.
 	for node: Node in get_tree().get_nodes_in_group(RestOverlay.GROUP):
 		var rest := node as RestOverlay
@@ -825,6 +879,30 @@ func panel_rects() -> Array[Rect2]:
 		rects.append_array(capture_stage.bar_rects().filter(func(bar: Rect2) -> bool: return bar.has_area()))
 	if scene_panel != null and scene_panel.is_visible_in_tree():
 		rects.append(scene_panel.card_rect().merge(scene_panel.frame_rect()))
+	return rects
+
+
+# The windows of this session's crossing that are on show.
+func _outside_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for node: Node in get_tree().get_nodes_in_group(OUTSIDE_PANEL_GROUP):
+		var box := node as Control
+		if box != null and session != null and box.is_visible_in_tree() and CoopSession.of(box) == session:
+			rects.append(box.get_global_rect())
+	return rects
+
+
+# The windows of this session's bosses, and the hurricane's.
+func _boss_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
+		if session == null or (CoopSession.of(bar) != session and not is_ancestor_of(bar)):
+			continue
+		if staged and is_ancestor_of(bar) and is_staged_hidden(bar as CanvasItem):
+			continue
+		var drawn: Rect2 = bar.call(&"drawn_rect")
+		if drawn.has_area():
+			rects.append(drawn)
 	return rects
 
 
@@ -1122,6 +1200,8 @@ func say_again() -> void:
 
 
 func refresh() -> void:
+	if _letters != Letra.size:
+		_dress()
 	var locale: String = CoopSession.locale_of(session)
 	clock.show_climate(session.climate, _text, locale, phase_label)
 	# mareas (ui-shell "Tide mark"): the tide beside the clock, on an island.
@@ -1185,6 +1265,8 @@ func refresh() -> void:
 			state = Habla.t(state, player.is_woman())
 			if gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
 				state = "%s %d s" % [state, ceili(gasoline.left_s(player))]
+		elif state.is_empty():
+			state = away_word(session, others[i], local_peer)
 		var block := _teammates.get_child(i) as TeammateBlock
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot, errands.get(others[i], ""))
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
@@ -1243,7 +1325,7 @@ func refresh_objective(locale: String) -> void:
 	_guide_arrow(goal)
 	if paper_over_rows():
 		goal = Objective.Goal.new()
-	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE, Objective.Step.CAPTIVE, Objective.Step.FREE])
+	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE, Objective.Step.CAPTIVE, Objective.Step.FREE, Objective.Step.WATCHED])
 
 
 # no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft;
@@ -1280,9 +1362,12 @@ func recipe_notes() -> PackedStringArray:
 ## the viewer's crossing's progress while one runs. Hidden, like the objective row, while a paper
 ## note covers it (`paper_over_rows`) or a screen is over the run.
 func refresh_journey(locale: String) -> void:
-	journey_row.visible = not screen_shown and not paper_over_rows()
+	var uncovered: bool = not screen_shown and not paper_over_rows()
 	journey_row.show_journey(journey_index(), journey_progress(), _text, locale)
-	top_window.size.y = TOP_WINDOW_PX if journey_row.visible else CLOCK_WINDOW_PX
+	# que-se-vea-de-lejos: large letters leave no row for the miles; a new act's name takes the clock's while it is said.
+	journey_row.visible = uncovered and (not Letra.is_large() or journey_row.announcing())
+	clock.words_shown(not Letra.is_large() or not journey_row.visible)
+	top_window.size.y = TOP_WINDOW_PX if uncovered or Letra.is_large() else CLOCK_WINDOW_PX
 
 
 ## The share (0 to 1) of the viewer's crossing gone by as the journey counts it, negative ashore.
@@ -1317,7 +1402,7 @@ func crossing_off_journey() -> bool:
 ## the sign note's place; under the rows it covers nothing. Asked by name, `is_showing` and
 ## `card_rect`, so this HUD does not depend on it).
 func paper_over_rows() -> bool:
-	return sign_note.is_open() or under_paper(ROWS_BAND)
+	return sign_note.is_open() or under_paper(LARGE_ROWS_BAND if Letra.is_large() else ROWS_BAND)
 
 
 ## con-ojos-frescos: whether a paper open over the run (a sign's note, the libreta's card, the night sky) lies on
@@ -1336,9 +1421,20 @@ func under_paper(rect: Rect2) -> bool:
 	return false
 
 
-# como-lo-traes: whether the note at the top, or a paper, lies on `rect`, in HUD pixels.
+# como-lo-traes: whether the note at the top, or a paper, lies on `rect`, in HUD pixels. que-se-vea-de-lejos: with large
+# letters the rows of the meters reach down to a boss's window and to what is written at sea, and a goal may reach them.
 func _under_the_top(rect: Rect2) -> bool:
-	return (note_label.visible and not note_label.is_covered() and note_label.get_global_rect().intersects(rect)) or under_paper(rect)
+	if (note_label.visible and not note_label.is_covered() and note_label.get_global_rect().intersects(rect)) or under_paper(rect):
+		return true
+	return Letra.is_large() and _written_over().any(func(box: Rect2) -> bool: return box.intersects(rect))
+
+
+# The goal's row, the windows of the crossing and the bars of the bosses that are on show.
+func _written_over() -> Array[Rect2]:
+	var rects: Array[Rect2] = _outside_rects() + _boss_rects()
+	if objective_row.is_visible_in_tree():
+		rects.append(objective_row.get_global_rect())
+	return rects
 
 
 ## The index (1-based) of the island the party is on: the island keeper's history, the same on every
@@ -1517,8 +1613,7 @@ func refresh_weather() -> void:
 		HudPop.play(weather_panel, HudPop.POP, Vector2.UP)
 	if weather_label.text != shown:
 		weather_label.text = shown
-		# As wide as its words, from its left edge.
-		weather_panel.reset_size()
+		_dress_weather()
 	weather_panel.visible = not shown.is_empty()
 
 
@@ -1640,15 +1735,23 @@ func _on_raft_salvaged() -> void:
 		notice.show_line(_text.line(&"raft_salvaged", CoopSession.locale_of(session)), SALVAGE_NOTICE_S, HudNotice.Priority.ALERT)
 
 
-# el-que-vuelve: a teammate died and may come back; the living read it once the moment has passed.
+# el-que-vuelve: a teammate died; the living read whether they may come back once the moment has passed
+# (al-caido-lo-suyo: also when they may not).
 func _on_moment(peer_id: int, dead: bool) -> void:
 	if solo or not dead or peer_id == local_peer:
 		return
 	await get_tree().create_timer(RETURN_WORD_AFTER_S, false).timeout
 	if not is_instance_valid(session) or not is_instance_valid(_local_body) or _local_body.meters.dead:
 		return
-	if ComeBack.waits(session.body(peer_id)) and ComeBack.has_landing(session):
-		_say_return(&"friend_returns_next", session.player_name(peer_id))
+	var friend := session.body(peer_id)
+	if friend == null or not friend.meters.dead:
+		return
+	var may: bool = ComeBack.waits(friend)
+	# From the last island a restart after a capture can still bring them back: nothing is said for sure. And nobody
+	# watches from a game that is gone.
+	if session.is_dropped(peer_id) or (may and not ComeBack.has_landing(session)):
+		return
+	_say_return(&"friend_returns_next" if may else &"friend_returns_no_more", session.player_name(peer_id))
 
 
 # el-que-vuelve: who came back with this landing.
@@ -1658,7 +1761,22 @@ func _on_friends_back(peers: Array[int]) -> void:
 		if peer_id == local_peer:
 			_say_return(&"returned_self")
 		else:
-			_say_return(&"returned_friend", session.player_name(peer_id))
+			_say_return(&"returned_friend_down" if _is_down() else &"returned_friend", session.player_name(peer_id))
+
+
+## al-caido-lo-suyo: `riders` reached the next island while this peer's player is still on this one, and those of them
+## on the ground will need a drink from whoever lands after.
+func friends_across(riders: Array[int]) -> void:
+	if solo or not is_instance_valid(_local_body) or _local_body.meters.dead or session.off_island(local_peer) or ComeBack.ends_here(session):
+		return
+	for peer_id: int in riders:
+		var friend := session.body(peer_id)
+		if friend != null and not friend.captive and friend.meters.downed and not friend.meters.dead:
+			_say_return(&"friend_across_down", session.player_name(peer_id))
+
+
+func _is_down() -> bool:
+	return is_instance_valid(_local_body) and (_local_body.meters.downed or _local_body.meters.last_stand) and not _local_body.meters.dead
 
 
 # de-cangrejo: the others read it once for each death.
@@ -1676,9 +1794,39 @@ func _on_arrived(peer_id: int, how: Llegadas.How, nth: int, brought: bool) -> vo
 	if peer_id != local_peer:
 		_return_lines.append(words.of_them(how, nth, session.player_name(peer_id), locale))
 		return
-	_return_lines.append(words.of_self(how, locale))
+	_return_lines.append(words.of_self(how, locale, _only_friend()))
 	if brought:
 		_return_lines.append(LlegadasTuning.in_locale(words.gift_line, locale))
+
+
+# quien-fue: the name of the one other living player of the run, "" with none or more.
+func _only_friend() -> String:
+	var others: Array[int] = session.peer_ids().filter(func(peer_id: int) -> bool: return peer_id != local_peer and not session.body(peer_id).meters.dead)
+	return session.player_name(others[0]) if others.size() == 1 else ""
+
+
+## quien-fue: `peer_ids` have just left the island by some route. Whoever is alive and still on it reads who, once: not
+## when the raft's note (SandbarIsland) or the line of the heading that holds (RumboWords) has just named them.
+func tell_who_left(peer_ids: Array[int]) -> void:
+	if peer_ids.is_empty() or peer_ids.has(local_peer) or session.off_island(local_peer):
+		return
+	if not is_instance_valid(_local_body) or _local_body.meters.dead:
+		return
+	var locale: String = CoopSession.locale_of(session)
+	var names := PackedStringArray()
+	for peer_id: int in peer_ids:
+		names.append(session.player_name(peer_id))
+		# Too late to run for it.
+		notice.drop_line(RouteRefusal.line(RouteRefusal.GOING, StringName(names[-1]), 0, _text, locale))
+	var who: String = RouteStay.said(names, locale)
+	var more: bool = names.size() > 1
+	# The note's time runs out behind closed eyes; the row's does not.
+	var resting := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	if (resting == null or not resting.sleeps_on()) and NoteLabel.shows(session, _text.line(&"left_behind_more" if more else &"left_behind", locale) % who):
+		return
+	if more or rumbo_words.named_left != peer_ids[0]:
+		_say_return(&"gone_without_you_more" if more else &"gone_without_you", who)
+		_left_said = _return_lines[-1]
 
 
 # sin-gasolina: the coast guard rowed a friend away; whoever it took reads the wait instead.
@@ -1725,6 +1873,9 @@ func _say_returns(delta: float = 0.0) -> void:
 				_return_lines.push_front(_return_said)
 				_return_again = true
 			_return_left_s = 0.0
+	# quien-fue: "left without you" is no news to whoever has left too, or died.
+	if is_instance_valid(session) and (session.off_island(local_peer) or not is_instance_valid(_local_body) or _local_body.meters.dead):
+		_return_lines.erase(_left_said)
 	if _return_lines.is_empty() or screen_covered() or notice.shown_priority() > HudNotice.Priority.ALERT:
 		return
 	if notice.shown_priority() == HudNotice.Priority.ALERT:
@@ -1732,6 +1883,9 @@ func _say_returns(delta: float = 0.0) -> void:
 			return
 		# una-pagina-tras-otra: a page nobody has read comes back by itself.
 		if not notice.pages.will_repeat(notice.shown_text()):
+			# quien-fue: what threatens now is read first: nothing can be done any more about who left.
+			if _return_lines[0] == _left_said:
+				return
 			_return_lines.append(notice.shown_text())
 	var line: String = _return_lines.pop_front()
 	_return_again = _return_again and line == _return_said
@@ -1756,7 +1910,8 @@ func _on_animo_mark(word: String) -> void:
 		# al-despertar: a word alone is no news: what the state does, and what lifts it. Not at sea, where nobody
 		# lights a fire nor finds company.
 		var tier: AnimoTier = meters.shown().animo_tier_data()
-		if not session.has_left(local_peer) and tier != null and tier.display_name(locale) == word and not tier.means(locale).is_empty():
+		# al-caido-lo-suyo: nor whoever lies on the ground, who can only wait for a drink.
+		if not session.has_left(local_peer) and not _is_down() and tier != null and tier.display_name(locale) == word and not tier.means(locale).is_empty():
 			line = "%s. %s" % [line, tier.means(locale)]
 		notice.show_line(line, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
 		return

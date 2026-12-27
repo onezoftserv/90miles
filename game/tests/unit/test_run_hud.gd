@@ -329,6 +329,89 @@ func test_the_weather_window_fits_its_band_and_clears_every_other_window() -> vo
 
 
 
+# al-caido-lo-suyo: "lend a hand" is no word for whoever needs one.
+func test_whoever_lies_on_the_ground_reads_that_help_is_back() -> void:
+	var session := _session([2])
+	var hud := _hud(session, false)
+	hud.set_process(false)
+	hud.notice.clear()
+	session.body(CoopSession.HOST_ID).meters.downed = true
+	hud._on_friends_back([2] as Array[int])
+	hud._say_returns(0.1)
+	assert_eq(hud.notice.shown_text(), HudText.load_default().line(&"returned_friend_down", "es") % session.player_name(2))
+	hud.notice.clear()
+	hud.meters.shown().morale = 30.0
+	assert_false(hud.meters.shown().animo_tier_data().means("es").is_empty())
+	hud._on_animo_mark(hud.meters.shown().animo_tier_data().display_name("es"))
+	assert_false(hud.notice.shown_text().contains(hud.meters.shown().animo_tier_data().means("es")), "nor is a fire theirs to light")
+
+
+func test_solo_on_the_ground_the_low_animo_names_no_fire() -> void:
+	var hud := _hud(_session([]), true)
+	hud.set_process(false)
+	hud.notice.clear()
+	hud.meters.shown().morale = 30.0
+	var tier: AnimoTier = hud.meters.shown().animo_tier_data()
+	assert_false(tier.means("es").is_empty())
+	hud._on_animo_mark(tier.display_name("es"))
+	assert_string_contains(hud.notice.shown_text(), tier.means("es"), "on their feet they read what lifts it")
+	hud.notice.clear()
+	hud.session.body(CoopSession.HOST_ID).meters.last_stand = true
+	hud._on_animo_mark(tier.display_name("es"))
+	assert_string_contains(hud.notice.shown_text(), tier.display_name("es"))
+	assert_false(hud.notice.shown_text().contains(tier.means("es")), "in a last stand nobody lights one")
+
+
+# al-caido-lo-suyo: a friend who reached the other shore on the ground needs a drink from whoever lands after.
+func test_a_friend_down_across_is_told_to_whoever_is_still_here() -> void:
+	var session := _session([2, 3])
+	var hud := _hud(session, false)
+	hud.set_process(false)
+	hud.notice.clear()
+	session.body(2).meters.downed = true
+	hud.friends_across([2, 3] as Array[int])
+	hud._say_returns(0.1)
+	assert_eq(hud.notice.shown_text(), HudText.load_default().line(&"friend_across_down", "es") % session.player_name(2))
+	assert_eq(hud._return_lines.size(), 0, "nothing of the one who stands")
+	hud.notice.clear()
+	session.body(CoopSession.HOST_ID).left_island = true
+	hud.friends_across([2] as Array[int])
+	assert_eq(hud._return_lines.size(), 0, "whoever crossed with them saw it")
+
+
+# al-caido-lo-suyo: a last death is said, but not of whoever is away, whom nobody hears; and of a first one with no island
+# to come back on, nothing is said for sure.
+func test_only_what_is_sure_is_said_of_a_friend_s_death() -> void:
+	var session := _session([2, 3, 4])
+	session.roster[4] = "Lele"
+	var hud := _hud(session, false)
+	hud.set_process(false)
+	hud.notice.clear()
+	for peer: int in [2, 3, 4]:
+		var meters := session.body(peer).meters
+		meters.set_block_signals(true)
+		meters.dead = true
+		meters.came_back = peer != 3
+		meters.set_block_signals(false)
+	session._dropped[2] = 60.0
+	await wait_seconds(RunHud.RETURN_WORD_AFTER_S + 0.5)
+	assert_eq(hud._return_lines, [HudText.load_default().line(&"friend_returns_no_more", "es") % "Lele"] as Array[String])
+
+
+# quien-fue: that a friend left without them is no news to whoever is out at sea too by the time the row is free.
+func test_who_left_is_no_news_out_at_sea() -> void:
+	var session := _session([2])
+	var hud := _hud(session, false)
+	hud.set_process(false)
+	hud.notice.clear()
+	hud.tell_who_left([2] as Array[int])
+	assert_eq(hud._return_lines.size(), 1)
+	session.body(CoopSession.HOST_ID).left_island = true
+	hud._say_returns(0.1)
+	assert_eq(hud._return_lines.size(), 0)
+	assert_eq(hud.notice.shown_text(), "")
+
+
 func test_that_a_friend_is_back_is_read_also_when_the_fork_is_told_on_top_of_it() -> void:
 	# el-que-vuelve and los-rumbos share the row: the landing's black may lift just before the fork's line is due.
 	var hud := _hud(_session([2]), false)

@@ -9,7 +9,8 @@ const PROMPT_ID: StringName = &"pull_rope"
 const ROPE: Color = Color("f4ecd0")
 const ROPE_DARK: Color = Color("45283c")
 const BAR: Color = Color("99e550")
-const BAR_SIZE: Vector2 = Vector2(12.0, 2.0)
+## que-se-vea-de-lejos: 4 px tall, as the trolling line's two.
+const BAR_SIZE: Vector2 = Vector2(12.0, 4.0)
 ## Over the deck, under the riders.
 const ROPE_Z: int = -18
 ## The bar is over the riders, at their feet.

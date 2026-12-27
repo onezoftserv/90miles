@@ -384,6 +384,12 @@ var reading: Callable = Callable()
 var with_everybody: bool = false
 ## run-bot-movie: frames drawn on the run's last screen before the bot leaves it.
 var hold_end_frames: int = 0
+## a-dos-pantallas: the lent shell is already in a run, with a second game joined to it, and the engine steps that run as
+## it steps any player's: the bot only decides, every `dt` of its seconds, and touches nobody's clock. Whoever holds
+## the bot gives a friend's steps the intent it set on their body, for those steps are made in the friend's own game.
+var live: bool = false
+## a-dos-pantallas: whether the player of a peer (its argument) has something open to read, and so stands still.
+var stands_still: Callable = Callable()
 
 var shell: GameShell
 ## aguante: a shell to play in, on its title or its summary, instead of one made for this run. The
@@ -660,6 +666,9 @@ func _start() -> void:
 		shell = SHELL_SCENE.instantiate() as GameShell
 		shell.settings_path = _settings_path
 		_host.add_child(shell)
+	if live:
+		_start_live()
+		return
 	shell.seed_source = func() -> int: return run_seed
 	shell.clock = func() -> float: return game_s
 	if shell.screen is SummaryScreen:
@@ -700,6 +709,47 @@ func _start() -> void:
 	shell.hud.set_piece_panel.opened.connect(func() -> void: _set_piece_panels += 1)
 	await _pump(2)
 	_enter_island()
+
+
+# a-dos-pantallas: the run began on the lobby's own screen, with everybody in it.
+func _start_live() -> void:
+	sky = WeatherManager.sky
+	session = shell.session
+	for flag: String in run_flags:
+		session.run_record.set_flag(StringName(flag))
+	_call_the_roll()
+	_enter_island()
+
+
+# a-dos-pantallas: who plays now: a friend who came in is one more, one who left is none.
+func _call_the_roll() -> void:
+	for agent: Agent in agents.duplicate():
+		if not is_instance_valid(agent.body) or session.body(agent.peer) != agent.body:
+			agents.erase(agent)
+	for peer: int in session.peer_ids():
+		if _agent_of(peer) != null or session.body(peer) == null:
+			continue
+		var agent := Agent.new()
+		agent.peer = peer
+		agent.body = session.body(peer)
+		agent.body.player_input.enabled = false
+		agents.append(agent)
+	players = maxi(players, agents.size())
+
+
+# a-dos-pantallas: the game goes on by itself until `dt` of its seconds have passed since the bot last decided.
+func _let_it_run() -> void:
+	var until_s: float = game_s + dt - 0.000001
+	while game_s < until_s and not _over:
+		await _one_of_its_steps()
+
+
+func _one_of_its_steps() -> void:
+	await _host.get_tree().physics_frame
+	game_s += _host.get_physics_process_delta_time()
+	if is_instance_valid(shell):
+		session = shell.session
+	_over = _over or not is_instance_valid(shell) or shell.flow != GameShell.Flow.RUN or session == null
 
 
 # la-medida: with `meta`, writes the run's profile at the top of every between-runs layer and
@@ -749,6 +799,10 @@ func _watch() -> void:
 
 # Engine frames with the tree paused: deferred calls and queued frees run, nothing simulates.
 func _pump(frames: int) -> void:
+	if live:
+		for i: int in frames:
+			await _one_of_its_steps()
+		return
 	var tree := _host.get_tree()
 	for i: int in frames:
 		tree.paused = true
@@ -865,6 +919,11 @@ func _note(text: String) -> void:
 func _step() -> void:
 	var delta: float = dt
 	_steps += 1
+	if live:
+		_read_lanchas()
+		_bot_fires = _bot_fires.filter(func(fire: Variant) -> bool: return is_instance_valid(fire) and not (fire as Fire).is_queued_for_deletion())
+		_measure(delta)
+		return
 	game_s += delta
 	sky.advance(delta)
 	for agent: Agent in agents:
@@ -1249,6 +1308,10 @@ func _close_stop() -> void:
 
 func _ashore() -> void:
 	while not _over:
+		if live:
+			_call_the_roll()
+			if not is_instance_valid(shell.island) or shell.island.get_instance_id() != _entered_id:
+				return
 		if _everyone_left() or _split_at_sea():
 			return
 		var has_raft: bool = _raft() != null
@@ -1274,11 +1337,13 @@ func _ashore() -> void:
 			_drive(agent, raid)
 		# The capture scene's lines hold on real frames, which the bot's clock outruns: it presses
 		# through them as a player does, a line every 2 s of game time.
-		if session.capture != null and session.capture.playing and game_s - _skipped_at_s >= 2.0:
+		if not live and session.capture != null and session.capture.playing and game_s - _skipped_at_s >= 2.0:
 			_skipped_at_s = game_s
 			session.capture.skip()
 			_pump_wanted = true
 		_step()
+		if live:
+			await _let_it_run()
 		# The game defers what it frees and loads; a paused frame now and then keeps the tree clean.
 		if _steps % 1500 == 0 or _pump_wanted or shell.travel.get(&"_travel_queued"):
 			_pump_wanted = false
@@ -1329,7 +1394,7 @@ func _drive(agent: Agent, raid: bool) -> void:
 		body.intent = MoveIntent.new()
 		_self_revive(agent)
 		return
-	if body.downed or body.captive or body.taken:
+	if body.downed or body.captive or body.taken or (stands_still.is_valid() and stands_still.call(agent.peer)):
 		_clear(agent)
 		body.intent = MoveIntent.new()
 		return
@@ -5476,6 +5541,8 @@ func _at_sea() -> void:
 		if skill > 0.0:
 			_ride(crossing)
 		_step()
+		if live:
+			await _let_it_run()
 		# Never once the crossing is over: its frame would run the island travel before `_settle`.
 		if not _over and is_instance_valid(crossing) and not crossing.finished:
 			await _watch()
@@ -5512,6 +5579,9 @@ func _settle() -> void:
 	# travel. Its lines hold on the game's clock, which only `_step` runs here, so the bot presses
 	# through them as a player does, a line every 2 s of game time, until the scene is over.
 	var caught: bool = is_instance_valid(shell) and not shell.crossing_results.is_empty() and (shell.crossing_results.back() as CrossingResult).caught
+	if live:
+		await _settle_live(index_before)
+		return
 	if caught and _radioed_at_sea:
 		_lancha_counts[&"caught"] += 1
 	_radioed_at_sea = false
@@ -5538,6 +5608,34 @@ func _settle() -> void:
 			_over = true
 			return
 		_enter_island()
+
+
+# a-dos-pantallas: the crossing's end, whatever it plays, and the next island take the time they take.
+func _settle_live(index_before: int) -> void:
+	var until_s: float = game_s + 180.0
+	while not _over and game_s < until_s:
+		var there: bool = shell.crossings.is_empty() and is_instance_valid(shell.island) and shell.island.get_instance_id() != _entered_id
+		if there and (shell.travel.history.current_index() != index_before or _agents_ashore()):
+			break
+		if shell.crossings.is_empty() and is_instance_valid(shell.island) and shell.island.get_instance_id() == _entered_id:
+			# Nobody went anywhere: the bot only stopped to look.
+			return
+		await _one_of_its_steps()
+	if _over:
+		return
+	if islands_limit > 0 and shell.travel.history.current_index() > islands_limit:
+		_stopped = true
+		_over = true
+		return
+	_call_the_roll()
+	_enter_island()
+
+
+func _agents_ashore() -> bool:
+	for agent: Agent in agents:
+		if is_instance_valid(agent.body) and not agent.body.meters.dead and agent.body.left_island:
+			return false
+	return true
 
 
 # Whether the rider answers event `key` (rolled once).

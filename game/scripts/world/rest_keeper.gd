@@ -197,7 +197,7 @@ const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_
 const PARTY_KEYS: Dictionary[int, StringName] = {Note.NONE: &"rest_party_here", Note.NO_SHADE: &"rest_party_shade", Note.WAIT_SUN: &"rest_party_shade", Note.NO_FIRE: &"rest_party_fire", Note.WAIT_STORM: &"rest_party_storm"}
 
 ## la-misma-noche: the same count while more than one is still up, and the first night's tip to a party.
-const PARTY_LINE_KEYS: Array[StringName] = [&"rest_party_more", &"rest_night_tip_party"]
+const PARTY_LINE_KEYS: Array[StringName] = [&"rest_party_more", &"rest_night_tip_party", &"rest_party_one", &"rest_at_sea_one"]
 
 ## te-sacude: what wakes the party for each CompanionKeeper.Trouble, by its number, in the order they get worse.
 const MATE_NOTES: Array[Note] = [Note.NONE, Note.MATE_DRY, Note.MATE_FADING, Note.MATE_GONE]
@@ -467,9 +467,12 @@ func count_text() -> String:
 
 ## te-esperan: the count over closed eyes, with the name of the one player still up when it is only one
 ## ("2 de 3 descansando. Falta Papo").
-## el-sueno-cunde: while a friend is at sea, why the time does not race.
+## el-sueno-cunde: while a friend is at sea, why the time does not race. quien-fue: by name when it is one.
 func waiting_text() -> String:
-	if _friend_at_sea():
+	var at_sea: Array[int] = _friends_at_sea()
+	if at_sea.size() == 1:
+		return _texts().line(&"rest_at_sea_one", CoopSession.locale_of(_session)) % _session.player_name(at_sea[0])
+	if not at_sea.is_empty():
 		return _texts().line(&"rest_at_sea", CoopSession.locale_of(_session))
 	var line: String = count_text()
 	var up: Array[int] = []
@@ -486,6 +489,16 @@ func waiting_text() -> String:
 func waits_for_friends() -> bool:
 	var state: State = local_state()
 	return state != State.AWAKE and state != State.DOMINO and needed > 1 and asleep < needed
+
+
+## quien-fue, every peer: whether this peer's own player lies down and nobody of the party on the island is up any
+## more, so that its eyes are closed or about to: the last one up may have just put to sea. Whoever waits for a raft that
+## has left gets up instead.
+func sleeps_on() -> bool:
+	var state: State = local_state()
+	if state == State.AWAKE or state == State.DOMINO or not _all_asleep():
+		return false
+	return state != State.WAIT or _blowing() or _raft_waits()
 
 
 ## te-esperan: whether teammates lie down and time would run faster if this peer's own player joined
@@ -1027,14 +1040,30 @@ func _sleepers() -> int:
 
 # el-sueno-cunde: every peer: whether anyone alive is out on a crossing now (a raft drifts on without its dead).
 func _friend_at_sea() -> bool:
+	return not _friends_at_sea().is_empty()
+
+
+# quien-fue: who they are.
+func _friends_at_sea() -> Array[int]:
+	var riders: Array[int] = []
 	if _session == null:
-		return false
+		return riders
 	for crossing: Crossing in Crossing.under_way(_session):
 		for peer: int in crossing.peers():
 			var rider := _body(peer)
 			if rider != null and not rider.meters.dead:
-				return true
-	return false
+				riders.append(peer)
+	return riders
+
+
+# quien-fue: the friend who lies down in a party of two, 0 for none. One at the dominoes table does not rest.
+func _friend_resting() -> int:
+	if needed != 2:
+		return 0
+	for peer: int in _party():
+		if peer != _local_id() and _states.get(peer, State.AWAKE) != State.AWAKE and _states[peer] != State.DOMINO:
+			return peer
+	return 0
 
 
 func _all_asleep() -> bool:
@@ -1408,9 +1437,15 @@ func hint_text() -> String:
 		# la-misma-noche: and it is promised only to the last one up.
 		var party_key: StringName = &"rest_party_more" if why == Note.NONE and asleep < needed - 1 else PARTY_KEYS.get(why, &"rest_party")
 		var line: String = _texts().line(party_key, CoopSession.locale_of(_session))
-		if not PARTY_KEYS.has(why):
-			return line % [asleep, needed]
-		return line % [asleep, needed, InputLabels.label_for(ACTION, _device, _texts(), CoopSession.locale_of(_session))]
+		var words: Array = [asleep, needed]
+		var friend: int = _friend_resting()
+		if friend != 0:
+			# quien-fue: with two there is nobody to count: it is the friend, by name.
+			line = line.replace(_texts().line(&"rest_party", CoopSession.locale_of(_session)), _texts().line(&"rest_party_one", CoopSession.locale_of(_session)))
+			words = [_session.player_name(friend)]
+		if PARTY_KEYS.has(why):
+			words.append(InputLabels.label_for(ACTION, _device, _texts(), CoopSession.locale_of(_session)))
+		return line % words
 	if why == Note.NONE:
 		var kind: State = kind_for(body)
 		key = &"rest_hint_storm" if kind == State.WAIT and _blowing() else HINT_KEYS[kind]

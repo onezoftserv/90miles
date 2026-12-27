@@ -153,8 +153,8 @@ text_en = "On the porch there's a chair that rocks by itself. Rosita says it's t
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_loss_line_3"
 speaker_id = &"narrator"
-text_es = "El puesto de los que faltan no se toca. El pan de ese puesto sí: a la hora de comer, ellos invitan."
-text_en = "Nobody touches the place set for the ones who are missing. Their bread is another matter: at every meal, it's their treat."
+text_es = "El puesto de quien falta no se toca. El pan de ese puesto sí: a la hora de comer, invita quien falta."
+text_en = "Nobody touches the place set for whoever's missing. The bread there is another matter: at every meal, it's their treat."
 
 [sub_resource type="Resource" id="State_telling_2"]
 script = ExtResource("2_ds")

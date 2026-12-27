@@ -25,6 +25,8 @@ extends HBoxContainer
 ## aviso-a-tiempo: the Salud bar's last part, the health the drains on the body still take, reads
 ## in a dark red inside the fill (`show_owed`; SPD's incoming damage over time, DCSS's poison part).
 ## A value that reads 100 fills the column and shows no mark. Calor's colours are the other way round.
+## que-se-vea-de-lejos: with large letters (Letra) the word and the value are drawn with them, the bar is a third
+## taller and as much shorter as the letters need, so the window keeps its width and only grows down.
 
 ## At or below this a meter is critical; heat is the other way round.
 const CRITICAL_LOW: float = 25.0
@@ -38,12 +40,16 @@ const PULSE_COLOR: Color = HudStyle.ALERT
 const EPSILON: float = 0.001
 ## The shake moves the bar every this many seconds (2 frames at 60).
 const SHAKE_STEP_S: float = 1.0 / 30.0
-## The bar's fill area, inside the box's 1 px outline.
+## The bar's fill area, inside the box's 1 px outline, and the same with large letters.
 const FILL_SIZE: Vector2 = Vector2(48.0, 5.0)
+const LARGE_FILL_SIZE: Vector2 = Vector2(40.0, 7.0)
 const OWED_INSET_PX: float = 1.0
 
-## A row's height.
-const ROW_PX: float = 10.0
+## The row's columns at each size of letters: the picture, the word and the value; and where the box stands in its cell.
+const ICON_PX: Array[float] = [9.0, 8.0]
+const WORD_PX: Array[float] = [38.0, 46.0]
+const VALUE_PX: Array[float] = [21.0, 22.0]
+const BOX_TOP_PX: Array[float] = [1.0, 3.0]
 ## A value of this many digits leaves no room for the trend mark.
 const TREND_MAX_DIGITS: int = 3
 
@@ -70,6 +76,8 @@ enum Step { CALM, WARNING, CRITICAL }
 
 ## True while the meter is critical.
 var pulsing: bool = false
+## The size of the letters the row is laid out for.
+var letters: Letra.Size = Letra.Size.NORMAL
 var _pulse_s: float = 0.0
 var _highlight: Color = Color.WHITE
 var _shade: Color = Color.BLACK
@@ -139,6 +147,11 @@ static func step_color(step: Step) -> Color:
 	return HudStyle.CREAM
 
 
+## The fill area now, by the size of the row's letters.
+func fill_size() -> Vector2:
+	return LARGE_FILL_SIZE if letters == Letra.Size.LARGE else FILL_SIZE
+
+
 func _ready() -> void:
 	icon.texture = icon_texture
 	label.text = label_text
@@ -150,7 +163,7 @@ func _ready() -> void:
 	trend_mark.rising_is_bad = meter == DataEnums.Meter.HEAT
 	value_label.add_child(trend_mark)
 	trend_mark.position = Vector2.ZERO
-	trend_mark.size = TrendMark.CELL
+	dress(Letra.size)
 	show_value(bar.value)
 
 
@@ -171,6 +184,29 @@ func show_value(new_value: float) -> void:
 	if not pulsing:
 		_pulse_s = 0.0
 		_show_alert(0.0)
+	_place_cues()
+
+
+## Lays the row out in letters of the size `next`.
+func dress(next: Letra.Size) -> void:
+	letters = next
+	var row: float = Letra.ROW_PX[letters]
+	Letra.dress(label, true, letters)
+	Letra.dress(value_label, true, letters)
+	icon.custom_minimum_size = Vector2(ICON_PX[letters], row)
+	label.custom_minimum_size = Vector2(WORD_PX[letters], row)
+	value_label.custom_minimum_size = Vector2(VALUE_PX[letters], row)
+	var fill: Vector2 = fill_size()
+	var frame: Vector2 = fill + Vector2(2.0, 2.0)
+	(box.get_parent() as Control).custom_minimum_size = Vector2(frame.x, row)
+	_stop_shake()
+	box.position = Vector2(0.0, BOX_TOP_PX[letters])
+	box.size = frame
+	outline.size = frame
+	bar.position = Vector2.ONE
+	bar.size = fill
+	trend_mark.dress(letters)
+	_lay_zones()
 	_place_cues()
 
 
@@ -375,31 +411,39 @@ func _stop_shake() -> void:
 # The thermometer: a tint per zone under the bar (the fill covers the full part), drawn in the box
 # before the bar, and a notch at each step's column, 1 px above and 1 px below the box.
 func _make_zones() -> void:
-	var edges: Array[float] = [0.0, WARN_HEAT, CRITICAL_HEAT, bar.max_value]
-	for i: int in mini(zones.size(), edges.size() - 1):
+	for i: int in mini(zones.size(), 3):
 		var tint := ColorRect.new()
 		tint.name = &"Zone%d" % i
 		tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		tint.color = zones[i]
-		var from: float = floorf(edges[i] / bar.max_value * FILL_SIZE.x)
-		var to: float = floorf(edges[i + 1] / bar.max_value * FILL_SIZE.x)
-		tint.position = bar.position + Vector2(from, 0.0)
-		tint.size = Vector2(to - from, FILL_SIZE.y)
 		box.add_child(tint)
 		box.move_child(tint, bar.get_index())
 		_zone_rects.append(tint)
 	var cell := box.get_parent() as Control
-	for step: Array in [[WARN_HEAT, HudStyle.ORANGE], [CRITICAL_HEAT, HudStyle.ALERT]]:
-		var x: float = box.position.x + bar.position.x + floorf(float(step[0]) / bar.max_value * FILL_SIZE.x)
-		for y: float in [box.position.y - 1.0, box.position.y + box.size.y]:
+	for ink: Color in [HudStyle.ORANGE, HudStyle.ALERT]:
+		for side: int in 2:
 			var notch := ColorRect.new()
 			notch.name = &"Notch"
 			notch.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			notch.color = step[1]
-			notch.position = Vector2(x, y)
-			notch.size = Vector2.ONE
+			notch.color = ink
 			cell.add_child(notch)
 			_notches.append(notch)
+
+
+# Where the zones and the notches stand in the bar as wide as it is now.
+func _lay_zones() -> void:
+	var fill: Vector2 = fill_size()
+	var edges: Array[float] = [0.0, WARN_HEAT, CRITICAL_HEAT, bar.max_value]
+	for i: int in _zone_rects.size():
+		var from: float = floorf(edges[i] / bar.max_value * fill.x)
+		_zone_rects[i].position = bar.position + Vector2(from, 0.0)
+		_zone_rects[i].size = Vector2(floorf(edges[i + 1] / bar.max_value * fill.x) - from, fill.y)
+	for i: int in _notches.size():
+		var step: float = edges[1 + floori(i / 2.0)]
+		var above: bool = i % 2 == 0
+		_notches[i].size = Vector2.ONE * (2.0 if letters == Letra.Size.LARGE else 1.0)
+		var x: float = box.position.x + bar.position.x + floorf(step / bar.max_value * fill.x)
+		_notches[i].position = Vector2(x, box.position.y - _notches[i].size.y if above else box.position.y + box.size.y)
 
 
 ## The thermometer's zone tints as rects in the bar's own pixels, left to right; empty for a plain bar.
@@ -455,7 +499,7 @@ func _make_cue_nodes() -> void:
 func _place_cues() -> void:
 	if not is_node_ready():
 		return
-	var width: float = FILL_SIZE.x
+	var width: float = fill_size().x
 	var span: float = bar.max_value - bar.min_value
 	_place_edge(width)
 	_owed_part.visible = _owed > EPSILON
@@ -464,7 +508,7 @@ func _place_cues() -> void:
 		# sin-fiarse-del-color: a row of the fill runs on over it and under it, so the end that is going reads as
 		# hollow; dark brown on the bar's dark hole, it looked gone already to whoever sees no red.
 		_owed_part.position.y = OWED_INSET_PX
-		_owed_part.size.y = FILL_SIZE.y - OWED_INSET_PX * 2.0
+		_owed_part.size.y = fill_size().y - OWED_INSET_PX * 2.0
 	_lost.visible = _losing()
 	if _lost.visible:
 		_place(_lost, bar.value, _lost_top, width, span)
@@ -474,7 +518,7 @@ func _place_cues() -> void:
 		_gain.modulate.a = clampf(_gain_left_s / maxf(_tuning.gain_fade_s, EPSILON), 0.0, 1.0)
 	_flash.visible = _flash_left_s > 0.0
 	_flash.position = Vector2.ZERO
-	_flash.size = FILL_SIZE
+	_flash.size = fill_size()
 	_glow.visible = _glow_left_s > 0.0 and not pulsing
 	_glow.position = Vector2.ZERO
 	_glow.size = box.size
@@ -489,7 +533,7 @@ func _place_edge(width: float) -> void:
 	_edge.visible = remainder > EPSILON and remainder < 0.5
 	if _edge.visible:
 		_edge.position = Vector2(whole, 0.0)
-		_edge.size = Vector2(1.0, FILL_SIZE.y)
+		_edge.size = Vector2(1.0, fill_size().y)
 
 
 func _place(node: Control, from: float, to: float, width: float, span: float) -> void:

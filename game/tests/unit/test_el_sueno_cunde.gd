@@ -305,7 +305,7 @@ func test_a_friend_at_sea_keeps_the_worlds_own_pace() -> void:
 	session.add_child(crossing)
 	keeper.step(STEP_S)
 	assert_eq(paces, [tuning.sleep_rate, 1.0] as Array[float])
-	assert_eq(keeper.waiting_text(), "Hay gente en la mar: el tiempo va a su paso")
+	assert_eq(keeper.waiting_text(), "%s 'tá en la mar: el tiempo va a su paso" % session.player_name(2), "quien-fue: by name")
 	crossing.finished = true
 	keeper.step(STEP_S)
 	assert_eq(paces, [tuning.sleep_rate, 1.0, tuning.sleep_rate] as Array[float], "ashore on the other side")

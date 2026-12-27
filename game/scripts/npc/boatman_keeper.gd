@@ -25,6 +25,8 @@ const WAITING: StringName = &"waiting"
 const PART: StringName = &"part"
 const FIXED: StringName = &"fixed"
 const AFTER: StringName = &"after"
+## la-gente-distingue: his motor runs, and the tow has gone with whoever left before.
+const TOW_GONE: StringName = &"sin_remolque"
 const CALL_HURRY: StringName = &"call_hurry"
 const LEFT_NOTICE: StringName = &"left_notice"
 const LEFT_FIXED_NOTICE: StringName = &"left_fixed_notice"
@@ -184,11 +186,14 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	var job := job_of(id)
 	var first: bool = npc_talk.mark_met(key)
 	var state: StringName = WAITING
+	# la-gente-distingue: the tow goes with the first raft that leaves (LancheroTow). Whoever stayed is asked for no
+	# parts, and is not told of a rope that is no longer there.
+	var spent: bool = job.fixed and not session().run_record.has_flag(data.tow_flag)
 	if first:
-		state = GREET
+		state = GREET if not spent else TOW_GONE
 		job.meet(data)
 	elif job.fixed:
-		state = AFTER
+		state = AFTER if not spent else TOW_GONE
 	elif parts_carried(id, player) > 0 or not heavy_near(id).is_empty():
 		# The heavy finds dragged beside him first (each worth several parts), then what is carried.
 		for find: Node2D in heavy_near(id):

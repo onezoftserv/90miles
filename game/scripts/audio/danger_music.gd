@@ -301,12 +301,17 @@ static func key_of(creature: Creature) -> StringName:
 
 
 ## True while `crossing` has a warned shark fin that was not shooed and whose strike is not more
-## than `shark_linger_s` behind.
+## than `shark_linger_s` behind. la-orilla-del-cangrejo: one that was killed is gone too, and so is the tiger that turned
+## as the small shark that stood for her died; every peer reads both from what it draws.
 static func shark_near(crossing: Crossing, numbers: DangerMusicTuning) -> bool:
 	if crossing.plan == null:
 		return false
+	var sharks: CrossingSharks = CrossingSharks.of(crossing)
 	for index: int in crossing.fins:
 		if crossing.shooed.has(index):
+			continue
+		var seen: CrossingSharks.Shown = sharks.shown(index) if sharks != null else null
+		if seen != null and (seen.felled or seen.driven):
 			continue
 		var beat: CrossingBeat = crossing.plan.beat_at(index)
 		if beat != null and crossing.elapsed_s <= beat.time_s + numbers.shark_linger_s:

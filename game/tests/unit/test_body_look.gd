@@ -176,9 +176,9 @@ func test_hidden_in_brush_the_mark_shows_over_the_head_until_sand() -> void:
 	assert_eq(hud.marks.mark_rects().size(), 0)
 
 
-# art-guardacostas D7: the plated open eye with its bar is 11×9, centred over the head, its bottom 3 px
+# art-guardacostas D7: the plated open eye with its bar is 11×11 (que-se-vea-de-lejos), centred over the head, its bottom 3 px
 # above it, and what stacks over a player's mark (marker_rect) is that rect.
-func test_the_plated_open_eye_is_11_by_9_centred_over_the_head() -> void:
+func test_the_plated_open_eye_is_11_by_11_centred_over_the_head() -> void:
 	var body := _solo(_grid(), Vector2i(20, 5))
 	_frame(body)
 	# The host's shown fraction, as net_spot brings it: half a meter.
@@ -186,8 +186,8 @@ func test_the_plated_open_eye_is_11_by_9_centred_over_the_head() -> void:
 	hud.marks.tick()
 	assert_true(hud.marks.has_open_eye(body))
 	var rect: Rect2 = hud.marks.eye_rect(body)
-	assert_eq(rect.size, Vector2(11.0, 9.0), "an 11×7 plate and its bar")
-	assert_eq(rect, _expected_mark(body, _look(body).head_y(), Vector2(11.0, 9.0)), "centred, its bottom 3 px above the head")
+	assert_eq(rect.size, Vector2(11.0, 11.0), "an 11×7 plate and its bar, 3 px of it filled")
+	assert_eq(rect, _expected_mark(body, _look(body).head_y(), Vector2(11.0, 11.0)), "centred, its bottom 3 px above the head")
 	assert_eq(hud.marks.marker_rect(body), rect, "the bubble and the prompt stack over the whole mark")
 
 

@@ -99,6 +99,20 @@ func test_solo_a_fire_far_from_the_raft_opens_the_sea_until_the_squad_is_back() 
 	assert_eq(watch.said.back(), LureWatch.WATCHING_LINE)
 
 
+# que-cuadre: a friend's screen gets the squad's return and the sweep that follows in one word from the host, and the
+# host may miss the frame between them too.
+func test_solo_back_aboard_and_off_on_its_sweep_in_one_frame_is_no_sighting() -> void:
+	_light(_fire_cell(true))
+	assert_eq(watch.said, [LureWatch.SMOKE_LINE] as Array[StringName])
+	brain._squad_gone()
+	brain.enter(PatrolRoute.State.LAP)
+	brain._sweep_due = true
+	brain._try_sweep()
+	assert_ne(boat.squad_state, PatrolRoute.Squad.NONE, "they row in again")
+	watch.step()
+	assert_eq(watch.said.back(), LureWatch.WATCHING_LINE, "nobody was seen")
+
+
 # palabra-de-balsero: a squall sends the boat to port and fog blinds it, so nobody "watches the sea again".
 func test_solo_nobody_watches_the_sea_after_a_squall_or_in_fog() -> void:
 	for weather: StringName in [&"squall", &"neblina"]:

@@ -287,7 +287,7 @@ func _is_held() -> bool:
 func origin() -> Vector2:
 	var hud: Node = get_parent()
 	if hud == null:
-		return Vector2(_left, UNDER_ROWS.y)
+		return Vector2(_left, under_y())
 	if _low or hud.has_method(&"viewer_crossing_hud") and hud.call(&"viewer_crossing_hud") != null:
 		# letra-clara: at sea what matters comes down from ahead, so the card sits low, its bottom
 		# at SEA_BOTTOM_Y over the strip's lines, never over the water the rocks come through.
@@ -298,8 +298,13 @@ func origin() -> Vector2:
 		return Vector2(_left, bottom - card.size.y)
 	var label := hud.get(&"note_label") as Control
 	if label != null and label.visible:
-		return Vector2(_left, maxf(UNDER_ROWS.y, label.get_global_rect().end.y + NOTE_GAP_PX))
-	return Vector2(_left, UNDER_ROWS.y)
+		return Vector2(_left, maxf(under_y(), label.get_global_rect().end.y + NOTE_GAP_PX))
+	return Vector2(_left, under_y())
+
+
+## The top of a page under the rows, with the letters of now.
+static func under_y() -> float:
+	return UNDER_ROWS.y + ObjectiveRow.drop_px()
 
 
 # The header on one line, the text wrapped under it, the card as tall as both.

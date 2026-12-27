@@ -87,8 +87,8 @@ func test_solo_the_question_says_what_comes_back() -> void:
 	_shell.start_solo()
 	var menu: PauseMenu = _shell.hud.pause_menu
 	var says: Dictionary[String, PackedStringArray] = {
-		"es": ["La salud y las cosas que perdiste no vuelven", "la sed, el hambre y la energía quedan casi como al llegar"],
-		"en": ["The health and the things you lost stay lost", "your thirst, hunger and energy are almost what you landed with"],
+		"es": ["La salud y las cosas que perdiste no vuelven", "la sed, el hambre y la energía quedan casi como cuando empezaste en ella, y lo dormido no se pierde"],
+		"en": ["The health and the things you lost stay lost", "your thirst, hunger and energy are almost what you last started here with, and the sleep you got still counts"],
 	}
 	for locale: String in says:
 		Habla.set_locale(locale)

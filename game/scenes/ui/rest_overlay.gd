@@ -157,7 +157,7 @@ func _place_line() -> void:
 	Letra.dress(_line)
 	var tall: Vector2 = Vector2(Letra.width_px(_line.text) + 2.0 * HudStyle.WORDS_PAD, Letra.row_px() + 2.0)
 	_line_panel.size = tall.max(_line_panel.get_combined_minimum_size())
-	var rect := Rect2(Vector2(floorf(LINE_RECT.get_center().x - _line_panel.size.x * 0.5), LINE_RECT.position.y), _line_panel.size)
+	var rect := Rect2(Vector2(floorf(LINE_RECT.get_center().x - _line_panel.size.x * 0.5), line_top()), _line_panel.size)
 	var windows: Array[Rect2] = _hud_windows()
 	if _table.visible:
 		windows.append(table_rect())
@@ -197,6 +197,11 @@ static func _under(rect: Rect2, windows: Array[Rect2]) -> Rect2:
 		if not moved:
 			break
 	return rect
+
+
+## Where the line stands with nothing over it: under the goal, whatever the size of its letters.
+static func line_top() -> float:
+	return LINE_RECT.position.y + ObjectiveRow.drop_px()
 
 
 ## Where the line sits now (letra-clara).
@@ -269,7 +274,7 @@ func _place_rows() -> void:
 	var y: float = ROWS_Y + _down_px
 	if _eyes_open:
 		var room := Vector2(wide + 2.0 * HudStyle.WORDS_PAD, step * rows.size() + Letra.row_px() * more + 2.0)
-		var at: Rect2 = _under(Rect2(Vector2(floorf((VIEW.x - room.x) * 0.5), LINE_RECT.position.y), room), _hud_windows())
+		var at: Rect2 = _under(Rect2(Vector2(floorf((VIEW.x - room.x) * 0.5), line_top()), room), _hud_windows())
 		_table.position = at.position
 		_table.size = at.size
 		y = at.position.y + 1.0
@@ -293,6 +298,7 @@ func _place_row(row: Label, y: float, lines: int) -> void:
 ## el-sueno-cunde: with the eyes closed, the energy the player has now and its arrow.
 func show_energy(energy: float, mark: MeterTrend.Mark) -> void:
 	_energy.visible = _title.visible and not _eyes_open
+	_dress_bar(_energy)
 	_energy.show_value(energy)
 	_energy.show_trend(mark)
 	_place_rows()
@@ -302,9 +308,18 @@ func show_energy(energy: float, mark: MeterTrend.Mark) -> void:
 ## until they get up, so one sees it reach the end.
 func show_health(health: float, hurt: bool, mark: MeterTrend.Mark) -> void:
 	_health.visible = _title.visible and not _eyes_open and (hurt or _health.visible)
+	_dress_bar(_health)
 	_health.show_value(health)
 	_health.show_trend(mark)
 	_place_rows()
+
+
+# que-se-vea-de-lejos: the bar in the letters of now.
+func _dress_bar(row: MeterBar) -> void:
+	if row.letters == Letra.size:
+		return
+	row.dress(Letra.size)
+	row.size = row.get_combined_minimum_size()
 
 
 ## Eyes open: the lines, the hour, the bars and the "z" go.

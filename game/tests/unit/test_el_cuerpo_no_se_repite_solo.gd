@@ -178,6 +178,9 @@ func test_each_player_has_a_count_of_their_own() -> void:
 	VoiceTurns.forget(state, 0, CONTENT, GameState.content)
 	assert_eq([turn.call(0, &"burnt"), turn.call(3, &"burnt")], [0, 2], "whoever takes the place of one who left starts anew")
 	assert_eq([turn.call(9, &"burnt"), turn.call(-1, &"burnt"), turn.call(0, &"no_such_set")], [0, 0, 0])
+	var unspoken: Dictionary = {}
+	VoiceTurns.forget(unspoken, 0, CONTENT, GameState.content)
+	assert_eq(unspoken, {}, "with nothing said there is nothing to forget, nor to tell a joiner")
 	for wrong: Variant in [null, "2", 3]:
 		state[VoiceTurns.COUNTS_KEY] = wrong
 		assert_eq(turn.call(1, &"burnt"), 0, str(wrong))
@@ -317,3 +320,20 @@ func test_a_friends_line_nobody_could_read_does_not_count_as_heard() -> void:
 		bubble._process(SpeechBubble.read_s(bubble.text) * 0.7)
 		assert_eq(RecuerdosKeeper.of(shell.session).heard().has(String(said[0])), not hidden)
 		bubble.free()
+
+
+# que-cuadre: what this screen has yet to show, read from the voices themselves.
+func test_what_waits_for_a_window_has_yet_to_be_said() -> void:
+	_start()
+	_said()
+	assert_false(shell.session.yet_to_say.call(body), "nothing to say")
+	voices.held = true
+	body.meters.thirst = 45.0
+	voices.tick(0.1)
+	assert_true(shell.session.yet_to_say.call(body), "it waits for the window")
+	voices.held = false
+	assert_ne(_said(), &"")
+	assert_true(shell.session.yet_to_say.call(body), "and while it is read")
+	body.get_node(NodePath(CoopSession.BUBBLE_NAME)).free()
+	voices.tick(0.1)
+	assert_false(shell.session.yet_to_say.call(body), "said")

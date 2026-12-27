@@ -337,16 +337,16 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_chair_2"
 speaker_id = &"narrator"
-text_es = "A los que faltan les sirven su café igual, y se arma la discusión de cuánta azúcar tomaban. La gana el que dijo cuatro cucharadas."
-text_en = "The ones who are missing get their coffee too, and an argument starts over how much sugar they took. Whoever said four spoonfuls wins."
+text_es = "A quien falta le sirven su café igual, y se arma la discusión de cuánta azúcar tomaba. La gana el que dijo cuatro cucharadas."
+text_en = "Whoever's missing gets coffee too, and an argument starts over how much sugar goes in it. Whoever said four spoonfuls wins."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_chair_3"]
 script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_chair_3"
 speaker_id = &"narrator"
-text_es = "Hacen un cuento de los que faltan, y otro, y otro. El café se acaba y los cuentos no."
-text_en = "Somebody tells a story about the ones who are missing, then another, then another. The coffee runs out and the stories don't."
+text_es = "Hacen un cuento de quien falta, y otro, y otro. El café se acaba y los cuentos no."
+text_en = "Somebody tells a story about whoever's missing, then another, then another. The coffee runs out and the stories don't."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_epilogue_galleguito_2"]

@@ -30,6 +30,12 @@ static func in_water(crossing: Crossing, peer: int) -> bool:
 	return crossing.rider_state(peer) == Crossing.Rider.IN_WATER
 
 
+## al-caido-lo-suyo: whether `peer` lies on the deck with no strength, or died: they can warn the rest and nothing else.
+static func is_down(crossing: Crossing, peer: int) -> bool:
+	var body := crossing.body_of(peer)
+	return body != null and (body.meters.downed or body.meters.last_stand or body.meters.dead)
+
+
 ## Whether a squall throws the untied riders of `route` in.
 static func squall_throws(route: RouteData) -> bool:
 	return route != null and route.dump_triggers.has(RouteData.DumpTrigger.SQUALL)
@@ -43,7 +49,7 @@ static func squall(crossing: Crossing, peer: int, text: CrossingText) -> PackedS
 		return text.squall_boat
 	if crossing.is_board_route():
 		return text.squall_board
-	return text.squall_near_tied if crossing.rider_state(peer) == Crossing.Rider.TIED else text.squall_near
+	return text.squall_near_tied if crossing.rider_state(peer) == Crossing.Rider.TIED or is_down(crossing, peer) else text.squall_near
 
 
 ## Whether the squall's call still asks something of `peer`: to tie down, or to be ready to climb back

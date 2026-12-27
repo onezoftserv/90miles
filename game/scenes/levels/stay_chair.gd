@@ -19,6 +19,8 @@ const SAID_OTHER: StringName = &"stay_said_other"
 ## de-a-dos: for whoever reads it as the last one who has not said it, as a friend is in a party of two.
 const SAID_LAST: StringName = &"stay_said_last"
 const TAKEN_BACK: StringName = &"stay_taken_back"
+## quien-fue: for the others, whatever took the word back.
+const TAKEN_BACK_OTHER: StringName = &"stay_taken_back_other"
 const ART: Texture2D = preload("res://assets/art/endings/silla.png")
 const ART_FOOT_PX: float = 6.0
 
@@ -134,42 +136,48 @@ func _on_interacted(by: Node) -> void:
 
 # Host: every peer hears `peer`'s word given or taken back.
 func _tell(peer: int, stays: bool) -> void:
-	_say(peer, stays, missing())
+	var body := _session.body(peer)
+	var died: bool = body != null and body.meters.dead
+	_say(peer, stays, missing(), died)
 	for other: int in CoopSession.run_peers(self):
-		receive_word.rpc_id(other, peer, stays, missing())
+		receive_word.rpc_id(other, peer, stays, missing(), died)
 
 
-## Clients, from the host: `peer`'s word was given (`stays`) or taken back; `left` have not said it.
+## Clients, from the host: `peer`'s word was given (`stays`) or taken back; `left` have not said it. quien-fue:
+## `died` says that a death took it back, which this peer's copy of that body may not know yet.
 @rpc("authority", "call_remote", "reliable")
-func receive_word(peer: int, stays: bool, left: int) -> void:
+func receive_word(peer: int, stays: bool, left: int, died: bool = false) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
 		return
 	if stays:
 		said[peer] = true
 	else:
 		said.erase(peer)
-	_say(peer, stays, clampi(left, 0, _session.peer_ids().size() if _session != null else 0))
+	_say(peer, stays, clampi(left, 0, _session.peer_ids().size() if _session != null else 0), died)
 
 
 ## The line this peer reads (Spanish, English): its own word waits for the others, a teammate's names
-## them (and says so when only this peer's is missing), a word taken back says so to its own player alone.
-func line_for(peer: int, stays: bool, left: int) -> Array[String]:
+## them (and says so when only this peer's is missing), and so does a teammate's word taken back. Whatever took it
+## back (they walked off, fell, or the guard has them) the words hold, but for a death (`died`), told as a death.
+func line_for(peer: int, stays: bool, left: int, died: bool = false) -> Array[String]:
 	var own: bool = peer == multiplayer.get_unique_id()
-	if not stays and not own:
+	if not stays and died:
 		return ["", ""]
-	if not stays:
+	if not stays and own:
 		return [words.line(TAKEN_BACK, "es"), words.line(TAKEN_BACK, "en")]
 	if own:
 		return [words.line(SAID, "es") % left, words.line(SAID, "en") % left]
 	var who: String = _session.player_name(peer)
+	if not stays:
+		return [words.line(TAKEN_BACK_OTHER, "es") % who, words.line(TAKEN_BACK_OTHER, "en") % who]
 	var line: StringName = SAID_LAST if left == 1 and _may_say(_session.body(multiplayer.get_unique_id())) and not said.has(multiplayer.get_unique_id()) else SAID_OTHER
 	return [words.line(line, "es") % who, words.line(line, "en") % who]
 
 
-func _say(peer: int, stays: bool, left: int) -> void:
+func _say(peer: int, stays: bool, left: int, died: bool = false) -> void:
 	if _session == null:
 		return
-	var line: Array[String] = line_for(peer, stays, left)
+	var line: Array[String] = line_for(peer, stays, left, died)
 	if not line[0].is_empty():
 		NoteLabel.show_read(_session, line[1] if CoopSession.locale_of(_session).begins_with("en") else line[0])
 

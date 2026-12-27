@@ -25,6 +25,8 @@ const WIDTH: float = 240.0
 ## comodidad: the card with large text, between the meters and the teammate list.
 const LARGE_LEFT: float = 152.0
 const LARGE_WIDTH: float = 336.0
+## que-se-vea-de-lejos: and under the clock's window, which does not close up then.
+const LARGE_TOP: float = 32.0
 ## Space inside the card's edge.
 const PADDING: Vector2 = Vector2(7.0, 5.0)
 const LINE_HEIGHT: float = 10.0
@@ -185,6 +187,10 @@ static func left() -> float:
 	return LARGE_LEFT if Letra.is_large() else POSITION.x
 
 
+static func top() -> float:
+	return LARGE_TOP if Letra.is_large() else POSITION.y
+
+
 static func width() -> float:
 	return LARGE_WIDTH if Letra.is_large() else WIDTH
 
@@ -213,7 +219,7 @@ func _lay_out() -> void:
 	close_label.text = _close_line()
 	var words: String = sign_node.line(CoopSession.locale_of(session))
 	var wide: float = snug_width(words, close_label.text)
-	var at := Vector2(left_of(wide), POSITION.y)
+	var at := Vector2(left_of(wide), top())
 	text_label.size = Vector2(wide, row)
 	text_label.text = words
 	var lines: int = maxi(text_label.get_line_count(), 1)

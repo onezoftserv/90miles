@@ -102,12 +102,78 @@ static func times(state: Dictionary, slot: int, common: StringName, id: StringNa
 	return counts[at] if at < counts.size() else 0
 
 
-## The player of look slot `slot` is gone from the run: whoever takes the slot starts to count anew.
+## The player of look slot `slot` is gone from the run: whoever takes the slot starts to count anew. A state in which
+## they never spoke stays as it is.
 static func forget(state: Dictionary, slot: int, common: StringName, catalog: ContentCatalog) -> void:
 	var row: int = _sets(common, catalog) if catalog != null else 0
 	var counts: PackedByteArray = _counts(state)
+	if counts.size() <= slot * row:
+		return
 	for at: int in range(slot * row, mini((slot + 1) * row, counts.size())):
 		counts[at] = 0
+	state[COUNTS_KEY] = counts
+
+
+## que-cuadre: whoever joins a run that has talked for a while, with look slot `slot`, goes on from the most any friend
+## has said of each set, or from the next place that is no friend's last line, nor the one after it where the set has
+## room: from zero they would say next what a friend has just said, `apart` or not. A row that has counts is left alone (they came back). What is said a given number of
+## times a run (`limited`) starts from none.
+static func join(state: Dictionary, slot: int, common: StringName, limited: Array[StringName], catalog: ContentCatalog) -> void:
+	var row: int = _sets(common, catalog) if catalog != null else 0
+	var counts: PackedByteArray = _counts(state)
+	if row == 0 or counts.is_empty() or slot < 0 or slot >= NetPeers.MAX_PLAYERS:
+		return
+	if counts.size() < (slot + 1) * row:
+		counts.resize((slot + 1) * row)
+	var skipped: Array[int] = []
+	for key: StringName in limited:
+		skipped.append(_index_of(common, common, key, catalog))
+	if range(row).any(func(at: int) -> bool: return counts[slot * row + at] > 0):
+		return
+	var sizes: PackedInt32Array = _sizes(common, catalog)
+	for at: int in row:
+		if skipped.has(at) or sizes[at] == 0:
+			continue
+		var said: Array[int] = []
+		var friends: Array[int] = []
+		for friend: int in counts.size() / row:
+			if counts[friend * row + at] > 0:
+				said.append(counts[friend * row + at])
+				friends.append(friend)
+		if not said.is_empty():
+			counts[slot * row + at] = _clear_of(said, friends, slot, sizes[at])
+	state[COUNTS_KEY] = counts
+
+
+# Where the player of look slot `slot` begins in a set of `size` lines that `friends` have said `said` times each.
+static func _clear_of(said: Array[int], friends: Array[int], slot: int, size: int) -> int:
+	var last: Array[int] = []
+	var next_up: Array[int] = []
+	for i: int in friends.size():
+		last.append((said[i] - 1 + apart(friends[i], size)) % size)
+		next_up.append((said[i] + apart(friends[i], size)) % size)
+	var most: int = said.max()
+	var clear: int = most
+	for from: int in range(most + size - 1, most - 1, -1):
+		var line: int = (from + apart(slot, size)) % size
+		if not last.has(line) and (not next_up.has(line) or clear == most):
+			clear = from
+	return mini(clear, 255)
+
+
+## que-cuadre: the host's counts, `told`, in `state`, but for the rows of the look slots in `waiting`: their players have
+## something to say that this screen has yet to show and the host has counted already.
+static func level(state: Dictionary, told: PackedByteArray, waiting: Array[int], common: StringName, catalog: ContentCatalog) -> void:
+	var row: int = _sets(common, catalog) if catalog != null else 0
+	var own: PackedByteArray = _counts(state)
+	var counts: PackedByteArray = told.duplicate()
+	for slot: int in waiting:
+		if slot < 0 or slot >= NetPeers.MAX_PLAYERS:
+			continue
+		if counts.size() < (slot + 1) * row:
+			counts.resize((slot + 1) * row)
+		for at: int in range(slot * row, (slot + 1) * row):
+			counts[at] = own[at] if at < own.size() else 0
 	state[COUNTS_KEY] = counts
 
 
@@ -117,11 +183,18 @@ static func _counts(state: Dictionary) -> PackedByteArray:
 
 # How many sets there are: the length of a player's row.
 static func _sets(common: StringName, catalog: ContentCatalog) -> int:
-	var sets: int = 0
+	return _sizes(common, catalog).size()
+
+
+# How many lines each set has, in the order of `next`.
+static func _sizes(common: StringName, catalog: ContentCatalog) -> PackedInt32Array:
+	var sizes := PackedInt32Array()
 	for id: StringName in dialogues(common, catalog):
 		var data := catalog.get_entry(DIALOGUE_TYPE, id) as DialogueData
-		sets += data.states.size() if data != null else 0
-	return sets
+		if data != null:
+			for state: DialogueStateData in data.states:
+				sizes.append(state.lines.size() if state != null else 0)
+	return sizes
 
 
 # The number of the set `key` of dialogue `id`, in the order of `next`; -1 when there is none.

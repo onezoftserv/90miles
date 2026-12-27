@@ -14,7 +14,7 @@ What a person or a companion shouts over its head from a state of one way whose 
 - **THEN** nothing counts as heard
 
 ### Requirement: A need told once
-A talk with a companion in need SHALL give the lines of its most pressing need: a night's rest, a fire that is missing, food, water, its pills. A need that companion told that player in a talk in the last 90 s SHALL be skipped, for its badge says it: the talk goes on to its next need, to its news or to small talk. When a loss holds for that player that the companion has not told them (a player dead, a companion dead, a player who came back, the raft broken, a companion left behind), its line SHALL come first and the need after it, in the same talk. Solo: the same with exactly 1 player, offline.
+A talk with a companion in need SHALL give the lines of its most pressing need: a night's rest, a fire that is missing, food, water (before food once its flask is empty and it is as thirsty as its badge says), its pills. A need that companion told that player in a talk in the last 90 s SHALL be skipped, for its badge says it: the talk goes on to its next need, to its news or to small talk. When a loss holds for that player that the companion has not told them (a player dead, a companion dead, a player who came back, the raft broken, a companion left behind), its line SHALL come first and the need after it, in the same talk. Solo: the same with exactly 1 player, offline.
 
 #### Scenario: Solo, a friend and an empty belly
 - **GIVEN** one offline player with a hungry Papo, whose companion El Chino has died on this island

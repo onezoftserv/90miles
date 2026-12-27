@@ -8,13 +8,8 @@ extends "res://tests/manual/run_bot_movie.gd"
 ##   godot --headless --path game --fixed-fps 30 res://tests/manual/screen_diary.tscn -- \
 ##     --name=uno --from=1 --runs=3 --policy=attentive --every=0.5 --lang=es --out=/tmp/diary
 ## Writes <out>/<name>_<run>_<lang>.tsv, one row a text: island (0 at sea and on the screens between), seconds
-## of the run, seconds it stayed, where, text. Numbers of the bars, the clock and the bag are left out.
+## of the run, seconds it stayed, where, who, text (ScreenRecorder).
 
-## Boxes whose texts are numbers or keys, by a piece of their path.
-const LEFT_OUT: PackedStringArray = ["/Bars/", "Clock/Left", "/Weight", "JourneyRow", "CardHint", "/Prompt", "TeammateBlock", "/Floats/", "CraftList", "NameTag", "/Strip/ItemLine", "Clock/Words/Day", "PauseMenu", "SiteArrow", "SignNote/Close", "/Integrity", "TitleScreen/", "/Buttons/", "LoadWait", "/Name", "LengthTotal"]
-## A text that comes back in the same place this soon is the same text still (a notice cut by an order).
-const SAME_S: float = 6.0
-const SEEN_ALPHA: float = 0.2
 const MATES: int = 2
 const MEET_S: float = 25.0
 
@@ -23,10 +18,8 @@ var runs: int = 1
 var out_dir: String = "user://"
 var social_every_s: float = 40.0
 var bot: RunBot
-var rows: Array[Dictionary] = []
+var recorder: ScreenRecorder = ScreenRecorder.new()
 
-# Path of a label -> the row it is on now.
-var _on: Dictionary[String, Dictionary] = {}
 var _done: Dictionary[String, int] = {}
 var _next_social_s: float = 0.0
 var _island: Node = null
@@ -35,9 +28,6 @@ var _read_left_s: float = 0.0
 var _piece_pick: int = -1
 var _run: int = 0
 var _waits: int = 0
-# What was shouted lately, as words alone -> whoever shouted it.
-var _shouted: Dictionary[String, String] = {}
-var _heard_session: CoopSession = null
 var _policies: PackedStringArray = []
 
 
@@ -76,11 +66,14 @@ func _main() -> void:
 	var shell := RunBot.SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child(shell)
+	recorder.clock = func() -> float: return bot.game_s
+	# The game waits while a talk or a sign is open, and the text stays.
+	recorder.stay_clock = func() -> float: return bot.game_s + every_s * float(_waits)
+	recorder.island = _island_now
 	await _frames_of(5)
 	for run: int in runs:
 		_run = run + 1
-		rows = []
-		_on = {}
+		recorder.start_again()
 		_done = {}
 		_next_social_s = 0.0
 		bot = RunBot.new()
@@ -126,9 +119,8 @@ func _frames_of(count: int) -> void:
 func _process(delta: float) -> void:
 	if bot == null:
 		return
-	if is_instance_valid(bot.session) and bot.session != _heard_session:
-		_heard_session = bot.session
-		_heard_session.call_shown.connect(_on_shout)
+	if is_instance_valid(bot.session):
+		recorder.listen(bot.session)
 	if _read_left_s > 0.0:
 		_read_left_s -= delta
 		if _read_left_s <= 0.0:
@@ -137,11 +129,14 @@ func _process(delta: float) -> void:
 		_put_back()
 		_be_sociable()
 	_hurry_bubbles(delta)
-	var now: Dictionary[String, bool] = {}
-	_look(get_tree().root, 1.0, now)
-	for path: String in _on.keys():
-		if not now.has(path):
-			_on.erase(path)
+	recorder.look(get_tree().root)
+
+
+# The island the party stands on; 0 at sea and on the screens between.
+func _island_now() -> int:
+	if not is_instance_valid(bot.shell) or bot.shell.travel == null or not bot.shell.crossings.is_empty() or bot.shell.flow != GameShell.Flow.RUN:
+		return 0
+	return bot.shell.travel.history.current_index()
 
 
 # A bubble counts the player's own seconds, and here each frame is half a second of theirs.
@@ -152,96 +147,9 @@ func _hurry_bubbles(delta: float) -> void:
 			bubble.set(&"_left_s", float(bubble.get(&"_left_s")) - (delta - EarClock.s(delta)))
 
 
-func _look(from: Node, alpha: float, now: Dictionary[String, bool]) -> void:
-	if from is CanvasItem:
-		if not (from as CanvasItem).visible:
-			return
-		alpha *= (from as CanvasItem).modulate.a
-		if alpha < SEEN_ALPHA:
-			return
-	if from is CanvasLayer and not (from as CanvasLayer).visible:
-		return
-	var text: String = LanguageWatch.shown_text(from)
-	if not text.strip_edges().is_empty():
-		_keep(from, text, now)
-	for child: Node in from.get_children(true):
-		_look(child, alpha, now)
-
-
-func _keep(from: Node, text: String, now: Dictionary[String, bool]) -> void:
-	var path: String = String(from.get_path())
-	for part: String in LEFT_OUT:
-		if path.contains(part):
-			return
-	var who: String = ""
-	var card: Node = from.get_parent()
-	if card is NpcTalkPanel or card is ScenePanel:
-		# The card's name and key are no texts of their own.
-		if text != String(card.call(&"shown_text")):
-			return
-		who = card.call(&"shown_name")
-	now[path] = true
-	var plain: String = _without_numbers(text)
-	var row: Dictionary = _on.get(path, {})
-	if not row.is_empty() and row["plain"] == plain:
-		row["stays"] = bot.game_s - float(row["at"]) + every_s * float(_waits - int(row["waits"]))
-		return
-	var place: String = "/".join(path.split("/").slice(-3))
-	var travel: IslandTravel = bot.shell.travel if is_instance_valid(bot.shell) else null
-	var ashore: bool = travel != null and bot.shell.crossings.is_empty() and bot.shell.flow == GameShell.Flow.RUN
-	for i: int in range(rows.size() - 1, maxi(rows.size() - 12, -1), -1):
-		if rows[i]["place"] == place and rows[i]["plain"] == plain and bot.game_s - float(rows[i]["at"]) - float(rows[i]["stays"]) < SAME_S:
-			_on[path] = rows[i]
-			return
-	if who.is_empty():
-		who = _who_says(from, text)
-	row = {"at": bot.game_s, "waits": _waits, "stays": 0.0, "place": place, "text": text, "plain": plain,
-		"island": travel.history.current_index() if ashore else 0, "who": who}
-	_on[path] = row
-	rows.append(row)
-
-
-# Whose words a bubble or a call window shows, when it can be told.
-func _who_says(from: Node, text: String) -> String:
-	if String(from.get_path()).contains("CallWindows"):
-		return _shouted.get(_words(text), "")
-	var at: Node = from
-	while at != null:
-		if at is SpeechBubble:
-			return String(at.get_parent().name)
-		at = at.get_parent()
-	return ""
-
-
-func _on_shout(by: Node2D, text: String) -> void:
-	if is_instance_valid(by):
-		_shouted[_words(text)] = String(by.name)
-
-
-static func _words(text: String) -> String:
-	return " ".join(text.replace("\n", " ").split(" ", false))
-
-
-static func _without_numbers(text: String) -> String:
-	var kept: String = ""
-	for i: int in text.length():
-		var letter: String = text[i]
-		if not (letter >= "0" and letter <= "9"):
-			kept += letter
-	return kept
-
-
 func _write() -> void:
-	DirAccess.make_dir_recursive_absolute(out_dir)
 	var path: String = out_dir.path_join("%s_%d_%s.tsv" % [profile_name, _run, language])
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		push_error("screen_diary: cannot write %s" % path)
-		return
-	for row: Dictionary in rows:
-		file.store_line("%d\t%.1f\t%.1f\t%s\t%s\t%s" % [row["island"], row["at"], row["stays"], row["place"], row["who"], String(row["text"]).replace("\n", " / ").replace("\t", " ")])
-	file.close()
-	print("DIARY %s: %d texts" % [path, rows.size()])
+	print("DIARY %s: %d texts" % [path, recorder.write(path)])
 
 
 # --- what a person does ashore ---------------------------------------------------------------------

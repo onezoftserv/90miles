@@ -10,8 +10,8 @@ extends Node
 ## - cada-cayo-suena: the bed of each ground that has one (MonteTuning.beds): the mangrove's by day and
 ##   its frogs at night, the waves on a cliff from the sea's side; los-rincones: the crackle of the reef flats, a
 ##   wreck's iron, the river on its own island, and the one cay where no compass settles.
-## On a crossing, and for a player who is dead or gone, all are silent (the sea loop of
-## RunSounds is the sea there). It writes nothing to the session or its bodies, adds no synced
+## On a crossing, and for a player who is dead with nobody to watch or gone, all are silent (the sea loop of
+## RunSounds is the sea there); a crab hears those of the beach it walks on. It writes nothing to the session or its bodies, adds no synced
 ## property or RPC and draws no random number, so it never changes the simulation and works the same
 ## solo and offline.
 
@@ -64,19 +64,19 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 func step() -> void:
 	if not _bound or tuning == null or not is_instance_valid(session):
 		return
-	var body: PlayerBody = _listener()
-	if body == null or body.terrain == null:
+	var ground: TerrainQuery = _ground()
+	if ground == null:
 		_send(0.0, 0.0, 0.0, 0.0)
 		_send_beds(false, false)
 		return
-	var cell: Vector2i = body.cell()
-	if not _has_reading or cell != _read_cell or body.terrain != _read_terrain:
-		reading = ShoreEar.read(body.terrain, cell, tuning)
+	var cell: Vector2i = EarSpot.cell(session, local_peer)
+	if not _has_reading or cell != _read_cell or ground != _read_terrain:
+		reading = ShoreEar.read(ground, cell, tuning)
 		_read_cell = cell
-		_read_terrain = body.terrain
+		_read_terrain = ground
 		_has_reading = true
 	var night: bool = phase_source.call() == DataEnums.DayPhase.NIGHT
-	_send(tuning.surf_at(reading.sea_tiles) * tuning.surf_through(body.terrain.terrain_at(cell)), tuning.surf_pan(reading.sea_lean),
+	_send(tuning.surf_at(reading.sea_tiles) * tuning.surf_through(ground.terrain_at(cell)), tuning.surf_pan(reading.sea_lean),
 		tuning.monte_at(reading.green_share, night), tuning.lagoon_at(reading.lagoon_tiles))
 	_send_beds(true, night)
 
@@ -115,8 +115,11 @@ func _send(surf: float, pan: float, monte: float, lagoon: float) -> void:
 		out.call(&"set_loop_level", tuning.lagoon_id, lagoon)
 
 
-# This peer's player while they stand on an island: alive, with a body, on no crossing.
-func _listener() -> PlayerBody:
+# The ground this peer hears, or null for none: that of its player while they stand on an island (alive, with a body, on
+# no crossing), or of whoever they watch. la-orilla-del-cangrejo: a crab is ashore, whomever its player watched.
+func _ground() -> TerrainQuery:
+	if EarSpot.as_crab(session, local_peer):
+		return session.terrain
 	var body: PlayerBody = EarSpot.body(session, local_peer)
 	if not is_instance_valid(body) or body.meters == null or body.meters.dead or body.left_island:
 		return null
@@ -124,4 +127,4 @@ func _listener() -> PlayerBody:
 		var crossing := node as Crossing
 		if crossing != null and not crossing.finished and not crossing.is_queued_for_deletion() and crossing.peers().has(EarSpot.peer(session, local_peer)):
 			return null
-	return body
+	return body.terrain

@@ -139,8 +139,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"yamile_la_lona_met_after_1"
 speaker_id = &"yamile"
-text_es = "Ya los tuyos nos trajeron la lona. Pregúntales a ellos, que tienen el manglar pintao en la libreta."
-text_en = "Your people already brought us the tarp. Ask them, they've got the mangrove drawn in the libreta."
+text_es = "Ya tu gente nos trajo la lona. Mira tu libreta, que ahí tienes el manglar pintao."
+text_en = "Your people already brought us the tarp. Check your libreta: the mangrove's drawn in there."
 emotion = 1
 
 [sub_resource type="Resource" id="State_yamile_la_lona_met_after"]
