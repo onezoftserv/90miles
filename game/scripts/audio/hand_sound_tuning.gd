@@ -32,6 +32,10 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var set_down_id: StringName = &"put_down"
 @export var hand_over_id: StringName = &"hand_over"
 @export var no_room_id: StringName = &"bag_full"
+## un-no-tambien-se-oye: what a friend holds out to somebody with a full bag is drunk there (CoopSession.item_sipped): it
+## is heard as the cup gets to their hands, and one thrown from further than a hand reaches leaves the thrower's first.
+@export var sip_id: StringName = &"drink_gulp"
+@export var thrown_id: StringName = &"throw_out"
 @export var hat_id: StringName = &"hat_off"
 ## lo-callado: the prompts that put what is in the hand away for good or bad (a pit, an open bundle, the cooler): a
 ## tool that goes there on its last use did not break.
@@ -70,6 +74,18 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var no_rest_notes: Array[int] = []
 ## A teammate's, against this player's own.
 @export var mate_db: float = -4.0
+
+@export_group("A no")
+## un-no-tambien-se-oye: a press that does nothing, whatever says so on the screen (the notice row, the prompt); and the
+## seconds from one such no to the next.
+@export var no_id: StringName = &"refuse"
+@export var no_gap_s: float = 1.0
+## The prompts that only say what is missing or being waited for: a press on them does nothing.
+@export var idle_prompts: Array[StringName] = []
+## What a dead player asks for (Anima.Act) is answered on every screen, or not at all: too soon, too far or with nothing
+## there. After so many seconds with no answer it was a no, this much softer than one to the living.
+@export var asked_wait_s: float = 0.5
+@export_range(-24.0, 0.0, 0.5) var asked_no_db: float = -6.0
 
 @export_group("Heavy finds")
 @export var lift_id: StringName = &"heavy_lift"
@@ -152,6 +168,11 @@ func problems() -> PackedStringArray:
 		found.append("an empty lamp is given no time to come")
 	if fed_gap_s < 0.0 or fed_after_s < 0.0 or own_fed_s <= fed_after_s:
 		found.append("one's own materials must be known for longer than a friend's wait")
+	if no_id.is_empty() or no_gap_s < 0.0 or asked_wait_s <= 0.0 or idle_prompts.is_empty():
+		found.append("a no needs a sound, its prompts and times that run forward")
+	for id: StringName in [no_id, sip_id, thrown_id]:
+		if bank.entry(id) == null:
+			found.append("%s is not in the sound bank" % id)
 	for note: int in no_rest_notes:
 		if not RestKeeper.NOTE_KEYS.has(note):
 			found.append("%d is no line of a rest" % note)

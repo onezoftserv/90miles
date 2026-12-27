@@ -1610,6 +1610,11 @@ func _enter_run() -> void:
 	hud.add_child(hand_sounds)
 	hand_sounds.bind(session, session.multiplayer.get_unique_id(), hud.prompt, hud.strip)
 	hud.worn_watch.blown_off.connect(hand_sounds.hat_gone)
+	# un-no-tambien-se-oye: a press that got a no, and what a dead player asks for (never solo).
+	hud.said_no.connect(hand_sounds.refused)
+	var anima_keys := hud.get_node_or_null(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
+	if anima_keys != null:
+		anima_keys.asks.connect(hand_sounds.anima_asked)
 	# los-avisos: what goes wrong and what goes right with this peer's player and their party; freed with the HUD.
 	var alarm_sounds := AlarmSounds.new()
 	hud.add_child(alarm_sounds)

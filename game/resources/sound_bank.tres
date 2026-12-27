@@ -123,12 +123,14 @@ script = ExtResource("2_data")
 id = &"thirst_low"
 file = "res://assets/audio/sfx/thirst_low.wav"
 bus = 0
-volume_db = -8.0
+volume_db = -2.5
 loop = false
 pitch_spread = 0.0
 min_interval_s = 1.0
 fade_s = 1.0
 generated = true
+caption_es = "Boca seca"
+caption_en = "Dry mouth"
 
 [sub_resource type="Resource" id="Resource_raft_hit"]
 script = ExtResource("2_data")
@@ -5493,8 +5495,6 @@ pickup_run_s = 1.6
 pickup_steps = PackedFloat32Array(0, 2, 4, 7, 9, 12)
 pickup_step_db = -1.0
 pickup_spread = 0.01
-thirst_low_at = 25.0
-thirst_rearm_above = 30.0
 thunder_gap_min_s = 9.0
 thunder_gap_max_s = 22.0
 thunder_far_db = -12.0

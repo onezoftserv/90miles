@@ -1257,8 +1257,11 @@ func show_note(note: int) -> void:
 	if not NOTE_KEYS.has(note):
 		return
 	last_note = note
+	var line: String = note_text(note)
+	# un-no-tambien-se-oye: whoever is down, held or on the next shore already is told nothing, so nobody has said a word.
+	if line.is_empty():
+		return
 	if overlay != null:
-		var line: String = note_text(note)
 		overlay.note(line, maxf(tuning.note_s, line.length() * tuning.note_glyph_s))
 	noted.emit(note)
 

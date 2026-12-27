@@ -6,9 +6,8 @@ extends Node
 ## random thunder gaps come from its own generator, so sound never changes the simulation.
 ## - Own events (this peer's player only): a bag that gains an item (pickup; lo-callado: not the lamp left
 ##   empty in the hand, which HandSounds tells; a-la-pelota: nor what another sound tells already, ToldGains;
-##   que-no-canse: one after another they climb a scale), thirst
-##   falling to the Sed bar's pulse step (thirst_low) and the broken compass's needle rattling (compass_rattle).
-##   The hurt and use cues come from MetersHud, which follows the body the meters show.
+##   que-no-canse: one after another they climb a scale) and the broken compass's needle rattling (compass_rattle).
+##   The hurt and use cues come from MetersHud, which follows the body the meters show, and low thirst from AlarmSounds.
 ## - World events (every peer, from synced state): the sea, wind and night loops; thunder when a
 ##   squall is warned (far), breaks, and now and then while it blows; the patrol motor (PatrolSwell,
 ##   the loudest boat) and what the patrol's news is to the ear (GuardWord); the end of this player's
@@ -22,7 +21,7 @@ extends Node
 ##   cutter has an engine and a siren of its own (CutterTuning "Sounds", lo-que-trae-la-mar).
 ## - lo-que-trae-la-mar: a lost ship's horn now and then in fog, on an island and at sea.
 ## - con-el-corazon-en-la-boca: under a roof the rain and the wind are further away.
-## The first state seen of a bag, thirst or boat only seeds, so a joiner hears nothing old;
+## The first state seen of a bag or boat only seeds, so a joiner hears nothing old;
 ## on a client, whose body or boat may show a default for a moment before the host's state
 ## lands, everything new only seeds for CLIENT_SETTLE_S.
 ## Freed with the HUD when the run ends, it lets the run's loops go out (AudioManager.stop_run_loops).
@@ -45,7 +44,7 @@ var local_peer: int = CoopSession.HOST_ID
 var bank: SoundBank = null
 ## Where the cues go: the AudioManager service unless a test hands each peer its own.
 var audio: Node = null
-## Seconds from first sight in which a new body's bag and thirst and a boat only seed:
+## Seconds from first sight in which a new body's bag and a boat only seed:
 ## below 0 (the default) picks it at bind, 0 on the host and solo, CLIENT_SETTLE_S on a client.
 var settle_s: float = -1.0
 ## This peer's sky, read each frame; tests replace them.
@@ -63,7 +62,6 @@ var guard := GuardWord.new()
 var gains := ToldGains.new()
 
 var _rng := RandomNumberGenerator.new()
-var _thirst: ThresholdCue = null
 var _bag := InventoryGain.new()
 # The bag gained something since the last step.
 var _gained: bool = false
@@ -121,7 +119,6 @@ func bind(run_session: CoopSession, peer_id: int, needle: CompassNeedle = null) 
 	if bank == null:
 		var service_bank: SoundBank = _out().get(&"bank") as SoundBank
 		bank = service_bank if service_bank != null else load(SoundBank.STANDARD_PATH) as SoundBank
-	_thirst = ThresholdCue.new(bank.thirst_low_at, bank.thirst_rearm_above)
 	if settle_s < 0.0:
 		settle_s = 0.0 if run_session.multiplayer.is_server() else CLIENT_SETTLE_S
 	_serials.settle_s = settle_s
@@ -168,20 +165,13 @@ func _follow_body() -> void:
 		_body = body
 		_body_since_s = _now_s
 		_inventory = body.inventory if body != null else null
-		_thirst.reset()
 		_bag.reset()
 		if _inventory != null:
 			_inventory.changed.connect(_on_bag_changed)
 			_bag.observe(InventoryGain.counts(_inventory))
-	if _body == null:
-		return
-	if _settling():
-		_thirst.reset()
-		_thirst.observe(_body.meters.thirst)
+	if _body != null and _settling():
 		_bag.reset()
 		_bag.observe(InventoryGain.counts(_inventory))
-	elif not _body.meters.dead and _thirst.observe(_body.meters.thirst):
-		_out().play_sfx(&"thirst_low")
 
 
 func _on_bag_changed() -> void:

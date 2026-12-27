@@ -97,14 +97,18 @@
     {
       "id": "thirst_low",
       "folder": "sfx",
-      "length_s": 0.52,
-      "about": "Thirst at the danger step: a thin falling two-note warning, a fifth down, with a dry wobble.",
+      "length_s": 0.95,
+      "about": "un-no-tambien-se-oye: dangerously thirsty: a dry tongue clicks twice against the roof of the mouth, a dry breath with nothing in it, and the muted voice that says uh oh for a low health, a fifth down.",
       "parts": [
-        {"wave": "square", "duty": 0.125, "freq": 880, "steps": [[0.17, 587.33]], "volume": 0.55,
-         "vibrato": {"rate": 9, "depth": 0.012},
-         "env": {"attack": 0.004, "decay": 0.06, "sustain": 0.65, "release": 0.2}},
-        {"wave": "triangle", "freq": 440, "steps": [[0.17, 293.66]], "volume": 0.5,
-         "env": {"attack": 0.004, "decay": 0.06, "sustain": 0.65, "release": 0.2}}
+        {"wave": "sine", "freq": 1500, "to": 900, "start": 0.0, "length": 0.022, "volume": 1.9, "env": {"attack": 0.001, "decay": 0.006, "sustain": 0.6, "release": 0.012}},
+        {"wave": "noise", "freq": 9000, "seed": 8861, "highpass": 1100, "lowpass": 3600, "poles": 2, "start": 0.0, "length": 0.014, "volume": 1.71, "env": {"attack": 0.001, "decay": 0.005, "sustain": 0.3, "release": 0.007}},
+        {"wave": "sine", "freq": 1400, "to": 840, "start": 0.11, "length": 0.022, "volume": 1.421, "env": {"attack": 0.001, "decay": 0.006, "sustain": 0.6, "release": 0.012}},
+        {"wave": "noise", "freq": 9000, "seed": 8862, "highpass": 1100, "lowpass": 3600, "poles": 2, "start": 0.11, "length": 0.014, "volume": 1.4535, "env": {"attack": 0.001, "decay": 0.005, "sustain": 0.3, "release": 0.007}},
+        {"wave": "noise", "freq": 6000, "to": 3000, "seed": 8863, "highpass": 1000, "lowpass": 2600, "poles": 2, "start": 0.19, "length": 0.2, "volume": 0.8, "env": {"attack": 0.03, "decay": 0.05, "sustain": 0.7, "release": 0.11}},
+        {"wave": "saw", "freq": 440, "to": 436, "highpass": 350, "lowpass": 2000, "poles": 2, "start": 0.4, "length": 0.13, "volume": 1.4, "env": {"attack": 0.012, "decay": 0.04, "sustain": 0.82, "release": 0.04}},
+        {"wave": "triangle", "freq": 440, "to": 436, "start": 0.4, "length": 0.13, "volume": 0.3, "env": {"attack": 0.012, "decay": 0.04, "sustain": 0.82, "release": 0.04}},
+        {"wave": "saw", "freq": 293.66, "to": 286, "vibrato": {"rate": 7, "depth": 0.014}, "highpass": 350, "lowpass": 2200, "poles": 2, "start": 0.56, "length": 0.36, "volume": 1.7, "env": {"attack": 0.012, "decay": 0.04, "sustain": 0.82, "release": 0.2}},
+        {"wave": "triangle", "freq": 293.66, "to": 286, "vibrato": {"rate": 7, "depth": 0.014}, "start": 0.56, "length": 0.36, "volume": 0.35, "env": {"attack": 0.012, "decay": 0.04, "sustain": 0.82, "release": 0.2}}
       ]
     },
     {

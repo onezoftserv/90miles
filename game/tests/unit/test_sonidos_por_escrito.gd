@@ -18,7 +18,8 @@ const UNWRITTEN: Array[StringName] = [
 	&"tune_sandbar", &"tune_coast_cay", &"tune_reef", &"tune_mangrove", &"tune_rocky", &"tune_lighthouse", &"tune_storm",
 	&"tune_wreck", &"tune_final", &"tune_pregon", &"tune_sucu", &"tune_siesta", &"radio_novela", &"radio_pelota",
 	# The player's own body: the meters, the hit marks and the ripple at their feet.
-	&"hurt_hit", &"hurt_big", &"hurt_drain", &"thirst_low", &"morale_up", &"morale_down", &"footstep", &"swim_stroke",
+	# 2026-12-27, change un-no-tambien-se-oye: a dry mouth is written like an empty belly and a tired body: "Boca seca".
+	&"hurt_hit", &"hurt_big", &"hurt_drain", &"morale_up", &"morale_down", &"footstep", &"swim_stroke",
 	&"step_rock", &"step_brush", &"step_mud", &"step_wet", &"step_wood", &"step_steel", &"jelly_sting",
 	# Work, fights and trades in front of them.
 	&"pickup", &"use_done", &"work_wood", &"work_sand", &"work_leaf", &"swing", &"hit_flesh", &"hit_shell", &"hit_fish",

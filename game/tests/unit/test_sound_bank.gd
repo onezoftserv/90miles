@@ -264,8 +264,10 @@ func test_every_entry_has_sane_numbers() -> void:
 
 
 func test_the_low_thirst_step_is_the_sed_bars_pulse_step() -> void:
-	assert_eq(bank.thirst_low_at, MeterBar.CRITICAL_LOW)
-	assert_gt(bank.thirst_rearm_above, bank.thirst_low_at)
+	# 2026-12-27, change un-no-tambien-se-oye: the steps are AlarmSounds' now, which says thirst in its turn.
+	var alarms := AlarmSoundTuning.standard()
+	assert_eq(alarms.thirst_low_at, MeterBar.CRITICAL_LOW)
+	assert_gt(alarms.thirst_rearm_above, alarms.thirst_low_at)
 
 
 func test_the_cue_numbers() -> void:

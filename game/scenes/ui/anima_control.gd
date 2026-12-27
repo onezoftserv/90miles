@@ -11,6 +11,10 @@ extends Control
 ## the watching panel's, with the keys as caps.
 ## quien-mira-se-entera: the notices stand over that window.
 
+## un-no-tambien-se-oye: the ánima asks the host for `act` (Anima.Act), told first: a host has its answer at once. For a
+## sound.
+signal asks(act: int)
+
 const NODE_NAME: StringName = &"AnimaControl"
 const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
 ## de-cangrejo: the key that turns the ánima into a crab and back, and what the three keys ask as one.
@@ -113,6 +117,7 @@ func ask(act: int) -> bool:
 		return true
 	var at: Vector2 = spot(_wanted())
 	asked.append([act, at])
+	asks.emit(act)
 	hud.session.ask_anima(act, at)
 	return true
 
