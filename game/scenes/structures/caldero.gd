@@ -293,7 +293,13 @@ func _physics_process(_delta: float) -> void:
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
-	_boil.show_state(_seen_on and fire_lit(), mini(_seen_in, 1), _fire_low())
+	_boil.show_state(_seen_on and _fire_seen_lit(), mini(_seen_in, 1), _fire_low())
+
+
+# de-la-mano-al-sitio: whether what is under it is seen to burn: a stove just lit waits for its wood.
+func _fire_seen_lit() -> bool:
+	var fire := get_parent()
+	return fire.call(&"seen_lit") if fire != null and fire.has_method(&"seen_lit") else fire_lit()
 
 
 # Whether the camp fire under it is seen burning low: near its end, or in a rain that will put it out (FireLook,

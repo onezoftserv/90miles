@@ -67,6 +67,11 @@ func can_light(by: Node) -> bool:
 	return player.inventory.count_id(tuning.stove_fuel_item_id) > 0 and player.inventory.count_tag(tuning.stove_tinder_tag) > 0
 
 
+## de-la-mano-al-sitio: whether it is seen to burn: with the wood in it, not while that is still on its way.
+func seen_lit() -> bool:
+	return lit and PutFly.landed(self, &"", 1) > 0
+
+
 ## Host: `player` lights it: one fuel and one tinder are spent and it burns the tuning's seconds.
 func light_by(player: PlayerBody) -> bool:
 	if not can_light(player):

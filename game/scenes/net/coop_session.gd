@@ -3445,13 +3445,14 @@ func _spawn_pickup(data: Variant) -> Node:
 
 
 # de-la-mano-al-sitio: `item` leaves the hands of the player of `peer_id`: it goes down on the side their figure faces on
-# this peer, and they bend. A joiner is sent all that ever lay here: nobody lets go of that now.
+# this peer, or the figure turns to the side it lies on, and they bend. A joiner is sent all that ever lay here: nobody
+# lets go of that now.
 func _let_go_of(item: WorldItem, peer_id: Variant) -> void:
 	var giver: PlayerBody = body(peer_id) if peer_id is int else null
 	if giver == null or (not multiplayer.is_server() and world_state.is_empty()):
 		return
 	item.low_hand = PutFly.low_hand(giver, item.position)
-	PutFly.bend(giver)
+	PutFly.bend(giver, Vector2(PutFly.down_way(giver, item.position)) * PlayerLook.FACE_PX)
 
 
 # Runs on every peer; the payload is checked because a client receives it: a kind of the fixed

@@ -179,8 +179,7 @@ func step(delta: float = INF) -> void:
 			var locker := structure as RaftLocker
 			_play(data.raft_locker, StructureArt.locker_frame(PutFly.landed(locker, &"", locker.used()), locker.slot_count()))
 		StructureArt.KIND_STOVE:
-			# de-la-mano-al-sitio: it catches with the wood in it, not while that is still on its way.
-			var burns: bool = (structure as RaftStove).lit and PutFly.landed(structure, &"", 1) > 0
+			var burns: bool = (structure as RaftStove).seen_lit()
 			_play(data.raft_stove, StructureArt.stove_frame(burns))
 			if stove_flame == null:
 				stove_flame = FlameOver.over(sprite)

@@ -36,7 +36,7 @@ const CHIPS_Z: int = 5
 const PROGRESS_EPSILON: float = 0.000001
 ## los-rincones: a job left for less than this goes on with its phrase where it was, and does not saw the first plank again.
 const PHRASE_KEPT_S: float = 6.0
-## el-rebote: a player this near a build whose progress rises counts as working it.
+## el-rebote: a player this near a thing that is worked and that nobody holds counts as working it.
 const WORKER_REACH_PX: float = 24.0
 ## faena-ajena: this peer's interactable within this distance of a shown hold's place is the thing
 ## worked (a pick-up or a structure stands on the same pixel on every peer).
@@ -337,17 +337,25 @@ func _land(thing: Node2D, prompt_id: StringName, beat: int) -> void:
 		ticked.emit(at, row.id)
 
 
-## el-rebote: the bodies working `thing` now: its holder, or for a build every player within
-## WORKER_REACH_PX of it.
+## el-rebote: the bodies working `thing` now: its holder, or every player within WORKER_REACH_PX of it.
+## de-la-mano-al-sitio: of a build, those whose hands are on it (BodyTask), however far off they work it from: a raft
+## job's frame is tiles from the work point, and a friend beside it may be doing nothing.
 func workers_of(thing: Node2D) -> Array[PlayerBody]:
 	var found: Array[PlayerBody] = []
 	var holder: PlayerBody = _holders.get(thing.get_instance_id())
 	if is_instance_valid(holder):
 		found.append(holder)
 		return found
+	var site := thing as BuildSite
 	for node: Node in session.players.get_children():
 		var body := node as PlayerBody
-		if body != null and not body.is_queued_for_deletion() and body.global_position.distance_to(thing.global_position) <= WORKER_REACH_PX:
+		if body == null or body.is_queued_for_deletion():
+			continue
+		var works: bool = body.global_position.distance_to(thing.global_position) <= WORKER_REACH_PX
+		if site != null:
+			var task: BodyTask = BodyTask.of(body)
+			works = task != null and task.is_on(site)
+		if works:
 			found.append(body)
 	return found
 

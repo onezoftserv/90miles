@@ -389,8 +389,8 @@ static func _in_a_fires_light(body: PlayerBody) -> bool:
 static func _job_of(body: PlayerBody, task: BodyTask) -> RecipeData:
 	if task.prompt_id == BodyTask.BENCH:
 		return body.crafter.recipe_for(task.recipe_id, false) if body.crafter != null else null
-	var site := BuildSite.standing_at(body.get_tree(), task.at)
-	return site.recipe if site != null else null
+	var site := BuildSite.standing_at(body.get_tree(), task.stands_at)
+	return site.recipe if site != null and task.is_on(site) else null
 
 
 # Whether the hour and the sky let `body` lie down (RestKeeper.kind_for and what it refuses), wherever it stands.

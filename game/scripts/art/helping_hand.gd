@@ -13,6 +13,7 @@ const NOWHERE: Vector2 = Vector2.INF
 
 ## Where the work it helps with stands (absolute px), or NOWHERE.
 var at: Vector2 = NOWHERE
+var _faces: Vector2 = NOWHERE
 var _ask_in_s: float = 0.0
 var _site: BuildSite = null
 var _progress: float = 0.0
@@ -37,6 +38,16 @@ func step(delta: float, body: CompanionBody) -> void:
 		_since_s = 0.0
 	_progress = _site.progress()
 	at = _site.global_position if _since_s < WORKED_S else NOWHERE
+	_faces = at
+
+
+## de-la-mano-al-sitio: what a companion drawn at `from` (absolute px) looks at while it helps there: the raft where it
+## lies drawn, and not the site's bare corner, which is where it steps up to. A site that is done is gone from under
+## its hands: it goes on looking there for the moment that is left.
+func looks_at(from: Vector2) -> Vector2:
+	if is_instance_valid(_site) and _site.is_inside_tree():
+		_faces = _site.aim_from(from)
+	return _faces
 
 
 func _near(body: CompanionBody) -> BuildSite:

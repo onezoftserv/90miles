@@ -10,3 +10,4 @@
 - [x] 8. The body works while the job goes on, and not at one that waits
 - [x] 9. `test_de_la_mano_al_sitio_solo.gd` (1 player) and `test_de_la_mano_al_sitio_net.gd` (host, client, a third who watches and one who joins later)
 - [x] 10. Watched in the running game, frame by frame, before and after, alone and from the screen of a guest (`docs/art-pass/de-la-mano-al-sitio/antes-y-despues.png`)
+- [x] 11. What a second reading found: "obra" beside the meters all the while the raft is built, the knock on a raft job for whoever works it, Papo turned to the raft, a fire, a stove's pot and a nasa that wait for what is on its way, what goes on a fire from below before the flame, and a thing set down after work from the hand on its side

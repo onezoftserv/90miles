@@ -18,6 +18,8 @@ const HOP_MAX_PX: float = 9.0
 ## The next kind leaves the hands this long after the one before.
 const NEXT_S: float = 0.1
 const OVER_Z: int = 3
+## A thing that lies nearer than this to the line down their middle lies on no side of them (`down_way`).
+const ASIDE_PX: float = 5.0
 ## The middle of a thing that names no place of its own for what goes into it (`put_spot`), from its cell's.
 const MIDDLE_PX: Vector2 = Vector2(0.0, -4.0)
 ## Where the thing is in the hands of a body bent to it, from its feet, by the way it faces.
@@ -74,18 +76,26 @@ static func landed(thing: Node, id: StringName, count: int) -> int:
 
 
 ## The hand a thing that `by` lets go of leaves, for a place `down` on the ground (both in the body's parent's coordinates): the
-## low one on the side their figure faces. Facing away it goes down beyond the body; where it cannot lie there, by its side.
+## low one on the side it lies on (`down_way`). Facing away it goes down beyond the body; where it cannot lie there, by its side.
 static func low_hand(by: PlayerBody, down: Vector2) -> Vector2:
+	return by.position + by.drawn_off + HANDS[down_way(by, down)] + Vector2(0.0, 3.0)
+
+
+## The way `by`'s figure is turned as it lays a thing `down`: as it stands, or to the side the thing lies on where that is not
+## the side it faces. The host lays it by the way they last walked, and their work may have turned the figure since.
+static func down_way(by: PlayerBody, down: Vector2) -> Vector2i:
 	var way: Vector2i = _faced(by)
-	if way == Vector2i.UP and down.y >= by.position.y:
-		way = Vector2i.RIGHT
-	return by.position + by.drawn_off + HANDS[way] + Vector2(0.0, 3.0)
+	var off: Vector2 = down - by.position - by.drawn_off
+	if off.dot(Vector2(way)) > 0.0 or (absf(off.x) < ASIDE_PX and way != Vector2i.UP):
+		return way
+	return Vector2i.LEFT if off.x < 0.0 else Vector2i.RIGHT
 
 
-## `by`'s figure bends, turned to `toward` from its feet (zero: as it stands).
+## `by`'s figure bends, turned to `toward` from its feet (zero: as it stands). One who crouches is bent already, and only turns.
 static func bend(by: PlayerBody, toward: Vector2 = Vector2.ZERO) -> void:
 	var look := by.get_node_or_null(^"Look") as PlayerLook
 	if look != null:
+		look.look_for(toward)
 		look.bounce_take(toward)
 
 
@@ -118,8 +128,9 @@ func step(delta: float) -> void:
 	if t >= 1.0:
 		_land()
 	_at = (from.lerp(place, t) + Vector2(0.0, -sin(PI * t) * height_px())).round()
-	# Its place among the others is where it lies on the ground: behind the giver's row while it is before them.
-	global_position = _at if z_index > 0 else Vector2(_at.x, minf(giver.global_position.y - 1.0, maxf(_at.y, place.y + 1.0)))
+	# Its place among the others is where it lies on the ground: behind the giver's row while it is before them, and before the
+	# row of what it goes into, however high in that its place is.
+	global_position = _at if z_index > 0 else Vector2(_at.x, minf(giver.global_position.y - 1.0, maxf(_at.y, maxf(place.y, _whole().global_position.y) + 1.0)))
 	visible = true
 	queue_redraw()
 
@@ -153,8 +164,18 @@ func _leave() -> void:
 		way = Facing.way_of(toward)
 	if from == Vector2.INF:
 		from = giver.global_position + giver.drawn_off + HANDS[way] + Vector2(0.0, look.hands_drop() if look != null else 0.0)
-	z_index = 0 if way == Vector2i.UP else OVER_Z
+	# A fire that is drawn over their feet is drawn over them, and then so is what goes on it.
+	var look_into := _whole().get_node_or_null(^"Look") as Node2D
+	z_index = 0 if way == Vector2i.UP and (look_into == null or look_into.z_index <= 0) else OVER_Z
 	bend(giver, toward)
+
+
+# What stands among the others where it goes: that thing, or what it is a part of (a pot's fire, a locker's raft).
+func _whole() -> Node2D:
+	var whole: Node2D = into
+	while whole.get_parent() is Node2D and not (whole.get_parent() as Node2D).y_sort_enabled:
+		whole = whole.get_parent() as Node2D
+	return whole
 
 
 # What draws the place has had its turn in this frame, so this lies there until the next.
