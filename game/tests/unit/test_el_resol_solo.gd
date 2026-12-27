@@ -22,6 +22,8 @@ func before_each() -> void:
 
 func after_each() -> void:
 	WeatherManager.stop()
+	# The sky outlives the run: the next script's sun is out.
+	WeatherManager.sky.set_norte(0)
 	NetManager.leave()
 	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
 		if FileAccess.file_exists(path):
