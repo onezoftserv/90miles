@@ -488,6 +488,8 @@ func test_the_first_esc_closes_it_and_the_second_pauses() -> void:
 
 func test_with_the_list_open_e_reaches_the_list_alone() -> void:
 	_run()
+	# lo-que-el-ciclon-se-lleva: a cell to the west, for the one south of the bench is behind the sign and takes no site.
+	body.global_position.x -= IslandLayout.TILE
 	body.inventory.add(&"driftwood", 3)
 	body.inventory.add(&"dry_grass", 1)
 	_open()

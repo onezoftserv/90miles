@@ -53,9 +53,21 @@ static func strength(time_s: float, x_px: float, period_s: float, speed_px_s: fl
 	return lerpf(WEAKEST, 1.0, float(TerrainArt.mix32(number * 0x9e3779b1 + 0x1b873593) % 1024) / 1023.0)
 
 
+## lo-que-el-ciclon-se-lleva: the front that is furthest on its way of those seen to come in, `blown_s` seconds after the
+## storm broke over a view that ended at `edge_x`: a gust already past it then was half way over the view in the storm's
+## first frame, all its pale rain at once, and the sea was seen to clear before it darkened.
+static func first_front(edge_x: float, blown_s: float, speed_px_s: float) -> float:
+	return edge_x - maxf(blown_s, 0.0) * speed_px_s
+
+
+## The right side of `view` for `first_front`: past where its lowest, most ragged row reaches.
+static func edge_of(view: Rect2) -> float:
+	return view.end.x + view.size.y * ROW_LEAN + ROW_RAGGED_PX
+
+
 ## Where the gusts are in `view` now, from each front's edge back to where it falls off: at most a few
-## bands, each as tall as the view, its front the left side.
-static func bands(time_s: float, view: Rect2, period_s: float, speed_px_s: float) -> Array[Rect2]:
+## bands, each as tall as the view, its front the left side. None whose front is west of `first_x` (`first_front`).
+static func bands(time_s: float, view: Rect2, period_s: float, speed_px_s: float, first_x: float = -INF) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	if period_s <= 0.0 or speed_px_s <= 0.0:
 		return found
@@ -65,17 +77,18 @@ static func bands(time_s: float, view: Rect2, period_s: float, speed_px_s: float
 	var front: float = -fposmod(time_s, period_s) * speed_px_s
 	front += ceilf((view.position.x - width - front) / apart) * apart
 	while front < view.end.x:
-		found.append(Rect2(roundf(front), view.position.y, width, view.size.y))
+		if front >= first_x:
+			found.append(Rect2(roundf(front), view.position.y, width, view.size.y))
 		front += apart
 	return found
 
 
 ## The gusts in `view` cut in rows, so a gust's edge leans and is ragged and never a straight line. Each
 ## row's raggedness belongs to its place in the world, so it does not swim as the view moves.
-static func rows(time_s: float, view: Rect2, period_s: float, speed_px_s: float) -> Array[Rect2]:
+static func rows(time_s: float, view: Rect2, period_s: float, speed_px_s: float, first_x: float = -INF) -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	var wide := view.grow_individual(view.size.y * ROW_LEAN + ROW_RAGGED_PX, 0.0, view.size.y * ROW_LEAN + ROW_RAGGED_PX, 0.0)
-	for band: Rect2 in bands(time_s, wide, period_s, speed_px_s):
+	for band: Rect2 in bands(time_s, wide, period_s, speed_px_s, first_x):
 		for row: int in range(floori(view.position.y / ROW_PX), ceili(view.end.y / ROW_PX)):
 			var aside: float = roundf((view.get_center().y - row * ROW_PX) * ROW_LEAN) + _ragged_px(row)
 			var part: Rect2 = Rect2(band.position.x + aside, row * ROW_PX, band.size.x, ROW_PX).intersection(view)

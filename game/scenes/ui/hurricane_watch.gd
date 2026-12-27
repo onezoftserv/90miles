@@ -12,6 +12,8 @@ extends Node
 ## un-texto-a-la-vez: that it passed is no danger: it waits for a talk or another bubble to end.
 ## a-su-hora: the warning says what is left to do. With the raft tied already it sends them to a roof alone, also when it
 ## still waits its turn behind another bubble as the raft gets tied.
+## lo-que-el-ciclon-se-lleva: the line that says the storm is in waits while its bubble would lie over what the storm is
+## taking (StormTaken), a second and a half at most.
 
 const WARNED: StringName = &"warned"
 const STARTED: StringName = &"started"
@@ -22,6 +24,8 @@ const COVERED: StringName = &"covered"
 const TIED: StringName = &"warned_tied"
 ## cada-loco-con-su-tema: and with no raft on the beach: it came apart on landing, or something else brought them.
 const NO_RAFT: StringName = &"warned_no_raft"
+## Where a player's bubble may lie, from their feet on the screen.
+const BUBBLE_PX: Rect2 = Rect2(-100.0, -96.0, 200.0, 70.0)
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -100,6 +104,8 @@ func step() -> void:
 	var now: StringName = moment()
 	if now == PASSED and _moment != PASSED and OwnVoice.must_wait(session, local_peer):
 		return
+	if now == STARTED and now != _moment and _covers_a_loss(keeper):
+		return
 	if now != _moment and not now.is_empty():
 		_announce(keeper, now)
 	_moment = now
@@ -168,6 +174,14 @@ func _raft_tied() -> bool:
 func _under_cover(player: PlayerBody) -> bool:
 	var cell: Vector2i = player.cell()
 	return player.terrain != null and player.terrain.is_sheltered(cell) and not Objective.cover_goes(session, cell)
+
+
+# Whether this peer's player would say it over what the storm is taking before their eyes.
+func _covers_a_loss(keeper: HurricaneKeeper) -> bool:
+	var player: PlayerBody = session.body(local_peer)
+	if player == null or not player.is_inside_tree() or keeper.elapsed_s() >= StormTaken.LONGEST_S:
+		return false
+	return StormTaken.covered(player, Rect2(player.get_global_transform_with_canvas().origin + BUBBLE_PX.position, BUBBLE_PX.size))
 
 
 func _keeper() -> HurricaneKeeper:

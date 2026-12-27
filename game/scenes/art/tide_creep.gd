@@ -157,6 +157,21 @@ func finish() -> void:
 	cells = []
 
 
+## lo-que-el-ciclon-se-lleva: whether the sea that is going out is still drawn over the middle of `cell`, for what lies
+## there and comes out with it.
+func still_over(cell: Vector2i) -> bool:
+	return way == Way.UNCOVER and _steps.has(cell) and _is_past(cell, _pixels())
+
+
+# How far in from the sea the edge stands, in whole pixels, and whether that is past the middle of `cell`.
+func _pixels() -> float:
+	return floorf(level * (_top - 1.0 + INTO) * CELL)
+
+
+func _is_past(cell: Vector2i, pixels: float) -> bool:
+	return pixels >= (float(_steps[cell]) - 0.5) * CELL
+
+
 ## How many cells each of `changed` is from the water of `ground` beside them, 1 at its edge.
 static func from_the_sea(changed: Array[Vector2i], ground: GridTerrain) -> Dictionary[Vector2i, int]:
 	var inside: Dictionary[Vector2i, bool] = {}
@@ -207,7 +222,7 @@ func _write() -> void:
 		_put_late()
 	elif _waiting.is_empty():
 		_take_late()
-	var pixels: float = floorf(level * (_top - 1.0 + INTO) * CELL)
+	var pixels: float = _pixels()
 	_drown(pixels)
 	var cut: float = (0.5 + pixels / CELL) / _top
 	if cut != _cut:
@@ -250,7 +265,7 @@ func _drown(pixels: float) -> void:
 	if not is_instance_valid(_brush):
 		return
 	for cell: Vector2i in _bushes:
-		var under: bool = pixels >= (float(_steps[cell]) - 0.5) * CELL
+		var under: bool = _is_past(cell, pixels)
 		if under == _drowned.has(cell):
 			continue
 		if under:

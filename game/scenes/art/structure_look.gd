@@ -16,8 +16,6 @@ const NODE_NAME: StringName = &"Look"
 ## SeeThrough, loaded when a palm is drawn and not named: it reads the players, whose scripts load the
 ## palm and site scenes that hold this look, so naming it here would load them in a cycle.
 const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
-## The least height of a sign that hides somebody (SeeThrough.TALL_PX).
-const TALL_SIGN_PX: int = 40
 ## The fire's light reaches as far as its company (art-mood-pass D2).
 const SURVIVAL_TUNING: SurvivalTuning = preload("res://resources/survival_tuning.tres")
 
@@ -56,6 +54,8 @@ var depth: float = 0.0
 var pieces: RaftPieces = null
 ## de-la-mano-al-sitio: this peer saw the site before half its work, as the host has it: what comes next, it sees come.
 var _saw_heap: bool = false
+## lo-que-el-ciclon-se-lleva: a tied raft's ropes, made when it is first drawn tied.
+var moorings: RaftMoorings = null
 var _art: ArtTuning = ArtTuning.standard()
 # Seconds since the palm was last shaken (`rattle`).
 var _rattled_s: float = INF
@@ -164,6 +164,7 @@ func step(delta: float = INF) -> void:
 		StructureArt.KIND_RAFT:
 			# By the share of its maximum, which a fitting raises (island-stop), leaning toward land (C14).
 			_play(data.raft, StructureArt.vessel_frame((structure as Raft).integrity, (structure as Raft).max_integrity), lean)
+			_moor(structure as Raft)
 		StructureArt.KIND_STAKE:
 			if StructureArt.site_marker_shown(site.built):
 				_show_still(data.still_for(kind))
@@ -172,9 +173,9 @@ func step(delta: float = INF) -> void:
 		StructureArt.KIND_SIGN:
 			# a-la-vista: words written on a thing (a boat's name, a paper on a door) are in the thing's picture.
 			_show_still(null if (structure as IslandSign).on_thing else data.sign_texture((structure as IslandSign).look))
-			# los-trastos-del-monte: a tall one (the buoy's, the piling's) opens round whoever is behind it.
-			if _still_on and still.material == null and still.texture.get_height() >= TALL_SIGN_PX:
-				(load(SEE_THROUGH_PATH) as GDScript).call(&"over", still)
+			# los-trastos-del-monte: it opens round whoever is behind it; lo-que-el-ciclon-se-lleva: and round what is, low or tall.
+			if _still_on and still.material == null:
+				(load(SEE_THROUGH_PATH) as GDScript).call(&"over_board", still, depth)
 		StructureArt.KIND_LOCKER:
 			var locker := structure as RaftLocker
 			_play(data.raft_locker, StructureArt.locker_frame(PutFly.landed(locker, &"", locker.used()), locker.slot_count()))
@@ -252,6 +253,18 @@ func spread(puff: BuildPuff) -> void:
 	var stages: SpriteFrames = data.site_frames_for(site.recipe.id) if site != null and site.recipe != null else null
 	if stages != null:
 		puff.spread_over(stages.get_frame_texture(StructureArt.SITE_HALF_BUILT, 0).get_size(), _lean(site, StructureArt.KIND_RAFT_SITE))
+
+
+# lo-que-el-ciclon-se-lleva: the ropes of a raft tied down, over it and under its fittings.
+func _moor(raft: Raft) -> void:
+	if moorings == null:
+		if not raft.tied:
+			return
+		moorings = RaftMoorings.new()
+		moorings.name = "Moorings"
+		add_child(moorings)
+	var session := CoopSession.of(raft)
+	moorings.follow(raft.tied, session.terrain if session != null else TerrainQuery.new(), raft.position, sprite.offset + sprite.sprite_frames.get_frame_texture(sprite.animation, 0).get_size() / 2.0)
 
 
 # a-la-primera: whether a player of this peer's world stands on `structure`, their feet at its middle or a

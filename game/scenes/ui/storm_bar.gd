@@ -6,6 +6,7 @@ extends Control
 ## this peer and changes nothing. la-cara-del-jefe: in the same window as a boss's (`BossPlate`), with the storm's
 ## own picture and a blue bar, because it is time and not health.
 ## la-pantalla-responde: it arrives and goes as the boss's bar does (BigBarCue).
+## lo-que-el-ciclon-se-lleva: it does not open over what the storm is taking (StormTaken): it comes when that has gone.
 
 const NODE_NAME: StringName = &"StormBar"
 
@@ -61,6 +62,9 @@ func step() -> void:
 	plate.face = keeper.tuning.bar_face
 	_longest = BossPlate.longest(PackedStringArray([keeper.tuning.bar_line(true, locale), keeper.tuning.bar_line(false, locale)]))
 	draw_as(rising)
+	if keeper.elapsed_s() < StormTaken.LONGEST_S and StormTaken.covered(self, plate.get_global_rect()):
+		shown = false
+		visible = false
 
 
 ## Its window with what it holds now. The sea takes minutes to come up, so its picture tells it and the window's

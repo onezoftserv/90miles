@@ -52,6 +52,10 @@ var _sprite: Node2D = null
 var _clear: bool = true
 # A low picture: it opens round what lies on the ground, never round who stands.
 var _low: bool = false
+# lo-que-el-ciclon-se-lleva: how far over its top it still hides somebody, and how far behind its foot a find is before
+# it opens for it.
+var _over_top: float = REACH
+var _find_px: float = BEHIND_PX
 
 
 ## Makes `sprite` (a Sprite2D, an AnimatedSprite2D or a node with a PICTURE of its own) see-through when it is tall enough to hide
@@ -69,6 +73,19 @@ static func over_finds(sprite: Node2D) -> SeeThrough:
 		return null
 	var tall: float = rect_of(sprite).size.y
 	return _on(sprite, true) if tall >= LOW_PX and tall < TALL_PX else null
+
+
+## lo-que-el-ciclon-se-lleva: a sign, whatever its height: a board on a post hid the fire and the fish right behind it. It
+## opens round whoever and whatever is behind where it is sorted, `back_px` from its foot (StructureLook.depth), a
+## fire at the first pixel, for a board is as thin as a thing on the ground. A low one is clear of whoever stands past its top.
+static func over_board(sprite: Node2D, back_px: float) -> void:
+	if sprite == null or sprite.has_node(NodePath(NODE)):
+		return
+	var node: SeeThrough = _on(sprite, false)
+	node.foot_px = -back_px
+	node._find_px = 0.0
+	if rect_of(sprite).size.y < TALL_PX:
+		node._over_top = 0.0
 
 
 ## Has `sprite`, which already turns see-through, open for whoever is anywhere past its foot, or on its row.
@@ -188,7 +205,7 @@ func finds_behind() -> PackedVector4Array:
 		elif is_equal_approx(at.y, foot):
 			if aside <= BESIDE or aside >= hides.size.x / 2.0 - REACH - BESIDE:
 				continue
-		elif not hides.has_point(at) or at.y + BEHIND_PX >= foot:
+		elif not hides.has_point(at) or at.y + _find_px >= foot:
 			continue
 		if not lies(thing as Node2D) or not (thing as Node2D).is_visible_in_tree():
 			continue
@@ -224,7 +241,7 @@ static func picture_of(thing: Node2D) -> Rect2:
 
 # The ground the picture can hide, in the world.
 func _hides() -> Rect2:
-	var hides: Rect2 = rect_of(_sprite).grow(REACH)
+	var hides: Rect2 = rect_of(_sprite).grow_individual(REACH, _over_top, REACH, REACH)
 	hides.position += _sprite.global_position
 	hides.end.y = _sprite.global_position.y + foot_px + maxf(-behind_px, 0.0)
 	return hides

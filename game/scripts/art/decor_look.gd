@@ -60,9 +60,14 @@ func corner_on(cell: Vector2i) -> Vector2:
 
 ## ultima-vuelta: how wide its picture is, in pixels.
 func width_px() -> float:
+	return size_px().x
+
+
+## lo-que-el-ciclon-se-lleva: how wide and how high it is.
+func size_px() -> Vector2:
 	if frames != null:
-		return frames.get_frame_texture(frames.get_animation_names()[0], 0).get_size().x
-	return texture.get_size().x if texture != null else 0.0
+		return frames.get_frame_texture(frames.get_animation_names()[0], 0).get_size()
+	return texture.get_size() if texture != null else Vector2.ZERO
 
 
 ## Whether the look draws anything at all.

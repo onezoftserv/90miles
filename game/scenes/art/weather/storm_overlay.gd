@@ -56,6 +56,8 @@ var _drawn: bool = false
 var _veil: CloudVeil = CloudVeil.new()
 var _litter: WindLitter = WindLitter.new()
 var _in_gust: bool = false
+# lo-que-el-ciclon-se-lleva: where the view ended as the storm broke in front of it (WindGust.first_front).
+var _broke_at_x: float = -INF
 # How far the storm's own tint has lifted since it left, 0 to 1.
 var _lifted: float = 1.0
 
@@ -108,6 +110,8 @@ func settle() -> void:
 	_veil.aim(_veil_goal(), _view, true)
 	if _stage == StormRamp.Stage.BLOW:
 		_veil.hand_over(1.0)
+	# What a fade covers was blowing before it lifts.
+	_broke_at_x = -INF
 
 
 ## The stage shown now.
@@ -203,6 +207,8 @@ func _follow(by: float) -> void:
 		elif _stage == StormRamp.Stage.PASSING:
 			_passing_left_s = maxf(_passing_left_s - by, 0.0)
 		now = StormRamp.Stage.PASSING if _passing_left_s > 0.0 else StormRamp.Stage.CLEAR
+	if now == StormRamp.Stage.BLOW and _stage != StormRamp.Stage.BLOW:
+		_broke_at_x = WindGust.edge_of(_view)
 	_stage = now
 	_lifted = maxf(_lifted, _tint_share())
 
@@ -310,6 +316,12 @@ func _cycle() -> WeatherCycle:
 	return from.weather if from != null else null
 
 
+# Seconds the weather that is on has blown.
+func _blown_s() -> float:
+	var cycle: WeatherCycle = _cycle()
+	return maxf(cycle.current.duration_s - cycle.current_left_s, 0.0) if cycle != null and cycle.current != null else 0.0
+
+
 func _day_s() -> float:
 	var from: WorldSky = _sky()
 	return from.clock.time_of_day_s if from != null else 0.0
@@ -332,11 +344,16 @@ func _draw() -> void:
 	flicker.draw(self, _view, tuning.flicker_color, _thin * (1.0 if _stage == StormRamp.Stage.BLOW else 0.5))
 
 
+## The gusts drawn in the view now, in rows: those that came into it since the storm broke.
+func gust_rows() -> Array[Rect2]:
+	return WindGust.rows(_day_s(), _view, tuning.gust_period_s, tuning.gust_px_s, WindGust.first_front(_broke_at_x, _blown_s(), tuning.gust_px_s))
+
+
 # The pale sheet of each gust in the view, laid three times, each a little narrower at both ends than the
 # one before, so it thickens from its edges in. Where the view cuts a row it has no edge.
 func _draw_gust_sheets() -> void:
 	var colour := Color(tuning.gust_sheet, tuning.gust_sheet.a * _thin / GUST_SHEETS)
-	for row: Rect2 in WindGust.rows(_day_s(), _view, tuning.gust_period_s, tuning.gust_px_s):
+	for row: Rect2 in gust_rows():
 		var front: float = GUST_SHEET_LAG_PX if row.position.x > _view.position.x else 0.0
 		var back: float = GUST_SHEET_LAG_PX if row.end.x < _view.end.x else 0.0
 		for sheet: int in GUST_SHEETS:

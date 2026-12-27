@@ -54,6 +54,8 @@ var ground_origin: Vector2 = Vector2.ZERO
 
 var _tuning: ArtTuning
 var _view: Rect2 = Rect2()
+# lo-que-el-ciclon-se-lleva: where the view ended as the storm broke in front of it (WindGust.first_front).
+var _broke_at_x: float = -INF
 # Seconds since the storm ended (`leave`), or below 0 while it falls.
 var _leaving_s: float = -1.0
 # The last elapsed time read while it fell.
@@ -82,6 +84,8 @@ func _ready() -> void:
 	_reads_ground = ground == null
 	_tuning = ArtTuning.standard()
 	_view = visible_rect()
+	if elapsed_s() < ENTER_S:
+		_broke_at_x = WindGust.edge_of(_view)
 	_splashes = Node2D.new()
 	_splashes.name = &"Splashes"
 	_splashes.draw.connect(_draw_splashes)
@@ -218,6 +222,12 @@ func _storm() -> StormRampTuning:
 	return StormRampTuning.for_weather(current.id) if current != null else null
 
 
+## The gusts of `storm` drawn in the view now, in rows: those that came into it since it broke.
+func gust_rows(storm: StormRampTuning) -> Array[Rect2]:
+	var now_s: float = sky.clock.time_of_day_s if sky != null else 0.0
+	return WindGust.rows(now_s, _view, storm.gust_period_s, storm.gust_px_s, WindGust.first_front(_broke_at_x, elapsed_s(), storm.gust_px_s))
+
+
 func _draw() -> void:
 	if _tuning == null or not _view.has_area():
 		return
@@ -225,7 +235,6 @@ func _draw() -> void:
 	if drawn <= 0.0:
 		return
 	var storm: StormRampTuning = _storm() if not HurtCues.reduce_flashes else null
-	var now_s: float = sky.clock.time_of_day_s if sky != null else 0.0
 	var heavy: float = heavy_share()
 	for plane: RainPlane in planes:
 		if plane == null:
@@ -233,7 +242,7 @@ func _draw() -> void:
 		if not plane.gust:
 			plane.draw(self, _view, time_s, drawn * (heavy if plane.heavy else 1.0))
 		elif storm != null:
-			for row: Rect2 in WindGust.rows(now_s, _view, storm.gust_period_s, storm.gust_px_s):
+			for row: Rect2 in gust_rows(storm):
 				plane.draw(self, _view, time_s, drawn, row)
 
 
