@@ -752,8 +752,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_thiev
 script = ExtResource("3_line")
 id = &"los_del_motor_call_storm_b_1"
 speaker_id = &"los_del_motor"
-text_es = "¡Oye! ¡Hay ciclón! ¡Se suspende la reunión!"
-text_en = "Hey! There's a hurricane! The meeting is adjourned!"
+text_es = "¡Oye! ¡Hay ciclón! ¡Y mi cuñado quiere prender el motor!"
+text_en = "Hey! There's a hurricane! And my brother-in-law wants to start the motor!"
 emotion = 4
 
 [sub_resource type="Resource" id="State_call_storm_b"]

@@ -404,8 +404,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_owed_1"), 
 script = ExtResource("3_dl")
 id = &"libreta_stop_2_1"
 speaker_id = &"player"
-text_es = "De noche, desde aquí todavía se ven las luces de la costa. Y to'as prendidas, por primera vez en la vida."
-text_en = "At night you can still see the lights of the coast from here. All of them on, for the first time in my life."
+text_es = "De noche, desde aquí todavía se ven las luces de la costa. Les dije adiós, y se fue la luz."
+text_en = "At night you can still see the lights of the coast from here. I waved goodbye, and the power went out."
 
 [sub_resource type="Resource" id="Line_libreta_stop_2_2"]
 script = ExtResource("3_dl")
@@ -1454,8 +1454,8 @@ text_en = "Ninth time. The neighbors back home sent me a list with the whole blo
 script = ExtResource("3_dl")
 id = &"libreta_landed_again_9"
 speaker_id = &"player"
-text_es = "Décima vez. El de la gasolinera me hizo una tarjeta: a las diez llegadas, el café va gratis. Sigue aguao."
-text_en = "Tenth time. The gas station guy made me a card: after ten landings, the coffee's free. It's still watery."
+text_es = "Décima vez. Alguien llegó detrás de mí y el café se lo brindé yo. Aguao: mejor que se entere por mí."
+text_en = "Tenth time. Somebody landed right behind me, and this time I poured the coffee. It's watery: I broke it to them gently."
 
 [sub_resource type="Resource" id="State_landed_again"]
 script = ExtResource("2_ds")

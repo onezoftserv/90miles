@@ -17,8 +17,8 @@ value = 0.5
 
 [resource]
 script = ExtResource("1_background")
-description_es = "Tres años de servicio cavando trincheras pa' una invasión que nunca llegó. Aprendió a callar, a esperar y a no preguntar."
-description_en = "Three years of service digging trenches for an invasion that never came. Learned to keep quiet, to wait and not to ask."
+description_es = "Tres años en el servicio cavando trincheras por la mañana y tapándolas por la tarde. Aprendió a callar y a no preguntar."
+description_en = "Three years in the army, digging trenches every morning and filling them in every afternoon. Learned to keep quiet and not to ask."
 skill_summary_es = "Sigilo y combate: hace menos ruido, pega más duro"
 skill_summary_en = "Stealth and combat: quieter, hits harder"
 dare_es = "{El|La} Ex-militar todavía no ha visto la Yuma, y eso que con dos palos y una soga te arma una pala."

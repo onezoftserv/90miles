@@ -564,7 +564,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"errand_title": PackedStringArray("Lo que te pidieron", "What they asked of you"),
 &"goal_title": PackedStringArray("Lo que hay pa' ganar", "Up for grabs"),
 &"fish_missed": PackedStringArray("Se te fue el pescao. Dale otra vez.", "It got away. Go again."),
-&"fish_no_bite": PackedStringArray("No picó na'. Dale otra vez.", "No bite. Go again.", "Los peces 'tán de reunión. Dale otra vez.", "The fish are in a meeting. Go again.", "Ni un jaloncito. Dale otra vez.", "Not even a nibble. Go again."),
+&"fish_no_bite": PackedStringArray("No picó na'. Dale otra vez.", "No bite. Go again.", "El anzuelo subió tan solo como bajó. Dale otra vez.", "The hook came up as lonely as it went down. Go again.", "Ni un jaloncito. Dale otra vez.", "Not even a nibble. Go again."),
 &"fish_net_empty": PackedStringArray("La atarraya salió vacía. Dale otra vez.", "The net came up empty. Go again."),
 &"fish_no_room": PackedStringArray("Picó, pero no te cabe: 'tá a tus pies.", "A catch, but no room for it: it's at your feet."),
 &"wait_nasa_empty": PackedStringArray("Nasa vacía: tráele carnada en la mano.", "Empty trap: bring bait in your hand."),

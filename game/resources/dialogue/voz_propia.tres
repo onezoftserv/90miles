@@ -655,8 +655,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_clima_squall_ashore_line_4"
 speaker_id = &"player"
-text_es = "Una vida pidiendo agua y viene toda junta. La candela, olvídala."
-text_en = "A lifetime asking for water and it comes all at once. Forget the fire."
+text_es = "¡Qué manera de caer agua! Ni los bomberos traían tanta. Aquí una candela no dura na'."
+text_en = "Look at it come down! The firemen back home never had this much. No fire will last."
 emotion = 5
 
 [sub_resource type="Resource" id="State_clima_squall_ashore_line"]

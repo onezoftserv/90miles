@@ -1692,8 +1692,8 @@ emotion = 4
 script = ExtResource("3_dl")
 id = &"heat_50_no_shade_4"
 speaker_id = &"player"
-text_es = "Esto es una sartén sin tapa. Pa' refrescarme, al agua."
-text_en = "This is a frying pan with no lid. One way to cool off: into the water."
+text_es = "El sol se me sentó al lao y cogió los dos asientos. Pa' refrescarme, al agua."
+text_en = "The sun sat down next to me and took both seats. One way to cool off: into the water."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_heat_50_no_shade_5"]
@@ -3177,8 +3177,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_poisoned_at_sea_1"), SubRe
 script = ExtResource("3_dl")
 id = &"heat_50_nublao_no_shade_1"
 speaker_id = &"player"
-text_es = "El cielo cerró por inventario y el calor sigue despachando. Techo no hay: al agua."
-text_en = "The sky's closed for inventory and the heat's still serving. No roof here: into the water."
+text_es = "El cielo se arropó hasta las orejas, y quien suda soy yo. Techo no hay: al agua."
+text_en = "The sky pulled the covers up, and I'm the one sweating. No roof here: into the water."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_heat_50_nublao_no_shade_2"]
@@ -3373,8 +3373,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"heat_25_preso_3"
 speaker_id = &"player"
-text_es = "O me sueltan o me viran, que de este lao ya 'toy."
-text_en = "Let me go or flip me over: this side's done."
+text_es = "¿Y a los presos no los ponen a la sombra? ¡Pues reclamo la mía!"
+text_en = "Don't they call jail the cooler? Then I demand to be cooled!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_heat_25_preso"]

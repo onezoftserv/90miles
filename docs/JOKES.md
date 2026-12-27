@@ -13,8 +13,8 @@ This list is not every joke. It is the ones that were told by several people unt
 | "On the ration book" for what falls from the sky | Delgado, Yunior |
 | American cars that do not sink, they get sunk | Tomás |
 | What goes in the minutes | the three with the motor; Fefa keeps it out of them |
-| Next month, says the State | Garrido |
-| Cooked by the sun | the player's own voice (mojo, no oil), the other balseros (the frying pan), Yunior (the egg) |
+| Next month, says the State | Garrido; the five-year plan is El Recomendado's |
+| Cooked by the sun | the player's own voice (mojo, no oil), the other balseros (the frying pan), Yunior (the egg), Gary (this side is done) |
 | The squall as a shower | Yamilé |
 | A black sky as a blackout | Tania |
 | The rain with no permit | Garrido |
@@ -22,7 +22,7 @@ This list is not every joke. It is the ones that were told by several people unt
 | "Closed for inventory" | the patrol boat's loudhailer |
 | Calling the roll and answering for those who are missing | Suset |
 | "Ten minutes and it's good as new" | Papo |
-| "Extra innings" | Yusnavy, once |
+| "Extra innings" | Yusnavy |
 | "He must be eating" | Ramón, only about Rolandito |
 | The enemy who never came | Tomás |
 | The meeting suspended for the weather | Fefa |
@@ -33,6 +33,15 @@ This list is not every joke. It is the ones that were told by several people unt
 | Free shade | El Loco |
 | A page of your own in somebody's book | Eusebio |
 | "That's not medicine, it's faith" | Alfredo |
+| The storm that makes a lot of noise and passes, like an official | Rosita (Caridad says it of a bad class) |
+| The hurricane, the only one who warns you to your face | El Chino |
+| The forecast that arrives when it is over | Rosita |
+| "The power's gone, and this time it's me" | the player's own voice |
+| All the lights on at once, unheard of | Tania |
+| The food is not missing, it is in a meeting | El Recomendado |
+| "Diagnosis: ... Treatment: ..." | Dayana |
+| A lifetime asking for water, and look when it comes | Dayana |
+| "Doesn't ask for your ID" | the sea, in what is said of a death; the sun, in the libreta |
 
 ## v2, written and not built
 
@@ -79,4 +88,4 @@ Each of these is fine once. They were counted several times in one run, so think
 - lists of three;
 - a second sentence that explains the first.
 
-`test_leido_en_frio_solo.gd` fails when two people of v1 end a line on the same four words, and lists the everyday exceptions with their reason.
+`test_leido_en_frio_solo.gd` fails when two people of v1 end a line on the same four words, and lists the everyday exceptions with their reason. For the jokes that have words of their own ("closed for inventory", "in a meeting") it also looks through every text of the game, and fails when somebody else says them: its list `TOLD_IN` names the files that may.
