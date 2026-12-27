@@ -194,6 +194,12 @@ func test_what_is_written_over_a_swimmer_goes_with_the_figure() -> void:
 	var bubble := crossing.session().show_bubble(body, "¡Oye!", null, 30.0)
 	bubble._place()
 	assert_eq(bubble.position.x, look.beside_px.x + look.water.lag().x, "the tail points at their head")
+	var prompt := (load("res://scenes/ui/interact_prompt.tscn") as PackedScene).instantiate() as InteractPrompt
+	add_child_autofree(prompt)
+	prompt.set_physics_process(false)
+	var head: float = (body.get_node(NodePath(NameTag.LOOK_NAME)) as BodyLook).head_y()
+	var shift: Vector2 = prompt._drawn_rect(body).position - body.get_global_transform_with_canvas() * Vector2(-InteractPrompt.BODY_HALF_WIDTH_PX, head)
+	assert_almost_eq(shift, look.position, Vector2(0.51, 0.51), "and a prompt looks for them where they are drawn, once")
 
 
 # --- marks where they belong ---------------------------------------------------------------------------

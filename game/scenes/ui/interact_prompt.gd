@@ -1450,13 +1450,14 @@ func _under_hull(hull: Rect2, box: Vector2) -> Rect2:
 	return rect
 
 
-# las-letras-en-su-sitio: `body_rect` where the figure is drawn, which beside a hull is not where the body is.
+# las-letras-en-su-sitio: `body_rect` where the figure is drawn on the sea, rocking with it. la-ultima-mirada: only by
+# what `body_rect` has not counted yet, or a swimmer beside a hull is looked for twice as far off.
 func _drawn_rect(player: PlayerBody) -> Rect2:
 	var rect: Rect2 = body_rect(player)
 	var look := player.get_node_or_null(^"Look") as PlayerLook
 	if look != null:
 		var canvas: Transform2D = player.get_global_transform_with_canvas()
-		rect.position += (to_hud.call(canvas * look.position) as Vector2) - (to_hud.call(canvas.origin) as Vector2)
+		rect.position += (to_hud.call(canvas * (look.position - PlayerLook.off_of(player))) as Vector2) - (to_hud.call(canvas.origin) as Vector2)
 	return rect
 
 
