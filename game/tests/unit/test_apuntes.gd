@@ -217,7 +217,10 @@ func test_solo_the_patrol_is_watched_only_with_the_eye_shut() -> void:
 	for heading: StringName in [&"SEARCH", &"POINT_SEARCH"]:
 		_state(soldier, heading)
 		keeper.step(0.1)
-		assert_eq(keeper.aware_marks, [soldier.global_position] as Array[Vector2], heading)
+		assert_eq(keeper.aware_marks.size(), 1, heading)
+		# se-ve-al-preso: over him as he is drawn, and clear of his cap.
+		assert_eq(keeper.marks()[0].x, soldier.global_position.x)
+		assert_lt(keeper.marks()[0].y + table.mark_px, soldier.global_position.y + SquadLook.soldier_top_y())
 	keeper.apuntes.toggle(SOLDIER)
 	keeper.step(0.1)
 	assert_eq(keeper.aware_marks.size(), 0, "a note kept out of use marks nothing")

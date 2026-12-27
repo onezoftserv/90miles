@@ -21,8 +21,8 @@ extends Node2D
 ## CreatureRig processes no frames, so tests drive `step` themselves.
 ## - te-llevan-preso: every soldier's place at the boat is the landing itself, the middle of its hull, so near it the
 ##   figure is drawn at a place of its own at the hull's side, where the crew that takes the boat out goes on from. The
-##   dinghy is let down at the side of the launch that looks to the beach and is taken up there. Soldiers stand in the
-##   water they are in (Wading).
+##   dinghy is let down at a side of the launch and is taken up there. Soldiers stand in the water they are in (Wading).
+## - se-ve-al-preso: the dinghy goes round the launch to a beach on its far side, in and out the same way.
 
 ## la-gente-tambien, the sounds' moments: this soldier saw a player and runs; it caught one; its boat's keel
 ## touched the sand.
@@ -58,6 +58,14 @@ const LOWER_STEPS: float = 5.0
 const BESIDE: Vector2 = Vector2(86.0, 52.0)
 const BESIDE_END: Vector2 = Vector2(62.0, 72.0)
 const BESIDE_Y: float = 30.0
+## se-ve-al-preso: the ends' other places, up by the far side; how far over the top of the hull's picture it goes past it;
+## how much longer a place with no water under it makes a way, and how many times longer a step over land; and how far
+## apart the way is looked over for that.
+const BESIDE_FAR_Y: float = -6.0
+const OVER_THE_TOP_PX: float = 8.0
+const DRY_PX: float = 1000.0
+const LAND_TIMES: float = 6.0
+const LOOK_PX: float = 8.0
 const HALF: Vector2 = Vector2(26.0, 0.0)
 
 ## True while the dinghy is drawn, and where (session pixels).
@@ -108,6 +116,9 @@ var _number: int = 0
 # dinghy goes down (Vector2.INF: nobody saw it let down).
 var _seen_whole: bool = false
 var _beside: Vector2 = Vector2.INF
+# se-ve-al-preso: the way from there to the landing (absolute px), and where the boat and the landing were for it.
+var _way: PackedVector2Array = []
+var _way_of: Rect2 = Rect2()
 
 
 func _ready() -> void:
@@ -146,9 +157,8 @@ func step(delta: float) -> void:
 		out = out and (dinghy_visible or creature.has_come())
 		dinghy_visible = out
 		if out:
-			if _seen_whole:
-				_seen_whole = false
-				_beside = _beside_of(creature)
+			_seen_whole = false
+			_find_way(creature)
 			dinghy_px = _way_px(creature) - Vector2(0.0, _aloft_px(creature))
 		_draw_dinghy(creature, out, delta)
 		_speak(creature)
@@ -173,6 +183,11 @@ func _draw() -> void:
 		RopeLine.draw(self, CaptiveLook.HAND, rope_to, CaptiveLook.SAG_PX)
 	if life != null and life.mark_s > 0.0:
 		CreatureTell.draw_exclamation(self, Vector2(0.0, roundf(_top_y - MARK_OVER_PX - life.life.bounce.hop_px()) + 1.0), MARK_LINE, MARK)
+
+
+## se-ve-al-preso: whether this soldier leads `who`, as it was last drawn.
+func leads(who: PlayerBody) -> bool:
+	return is_instance_valid(_leads) and _leads == who
 
 
 # The soldier's figure: its look on first use, then the pose and facing of its drawn motion now.
@@ -326,6 +341,7 @@ func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 		_row = null
 		_rowed_in_s = INF
 		_beside = Vector2.INF
+		_way_of = Rect2()
 		_seen_whole = creature.squad_state == PatrolRoute.Squad.NONE or (_seen_whole and not creature.has_come())
 		if dinghy != null and dinghy.visible:
 			if _seen_whole and not creature.dinghy_stolen:
@@ -336,7 +352,11 @@ func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 		dinghy = DinghyLook.new()
 		dinghy.name = DinghyLook.NODE_NAME
 		dinghy.add_to_group(&"art_view")
+		dinghy.visible = false
 		creature.add_child(dinghy)
+	if not dinghy.visible and not _way.is_empty():
+		# se-ve-al-preso: its bow is to the side it is going to go, from the first.
+		dinghy.mirrored = _way[_way.size() - 1].x < _way[0].x
 	var ashore: bool = creature.dinghy_t >= 1.0 and creature.squad_state == PatrolRoute.Squad.ASHORE
 	if _row == null and DrawnGlide.wanted(creature):
 		_row = DrawnGlide.new()
@@ -367,19 +387,65 @@ func _hand_over(creature: Creature) -> void:
 
 
 # te-llevan-preso: where beside the launch its dinghy goes to the water, from the boat's place: before its near side or
-# past one of its ends, whichever is nearest to the landing and has water under the whole of it. INF: nowhere.
-func _beside_of(creature: Creature) -> Vector2:
+# past one of its ends. se-ve-al-preso: with its way from there to the landing, that never crosses the hull but goes round
+# an end of it, and is the way out too: the shortest of them, over water where there is any. It comes from what every peer
+# has, so one who sees the boat only half way sees it on the same way.
+func _find_way(creature: Creature) -> void:
+	var here: Vector2 = creature.global_position
+	var beach: Vector2 = IslandLayout.cell_center(creature.landing)
+	if _way_of == Rect2(here, beach):
+		return
+	_way_of = Rect2(here, beach)
+	var landing: Vector2 = beach - here
 	var deck := creature.get_node_or_null(^"PatrolLook") as PatrolLook
-	var landing: Vector2 = IslandLayout.cell_center(creature.landing)
-	var by: Vector2 = BESIDE if deck == null or deck.view == CreatureAnim.SIDE else BESIDE_END
-	var best: Vector2 = Vector2.INF
-	for spot: Vector2 in [Vector2(0.0, by.y), Vector2(by.x, BESIDE_Y), Vector2(-by.x, BESIDE_Y)] as Array[Vector2]:
-		var at: Vector2 = creature.global_position + spot
-		if not (GroundLook.is_water(creature, at) and GroundLook.is_water(creature, at + HALF) and GroundLook.is_water(creature, at - HALF)):
-			continue
-		if not best.is_finite() or at.distance_to(landing) < (creature.global_position + best).distance_to(landing):
-			best = spot
-	return best
+	var hull: Rect2 = deck.lies_in(creature) if deck != null else Rect2()
+	var by: Vector2 = BESIDE if hull.size.x >= hull.size.y else BESIDE_END
+	var blocks: Rect2 = _room_round(hull, by, landing)
+	var best_px: float = INF
+	for spot: Vector2 in [Vector2(0.0, by.y), Vector2(by.x, BESIDE_Y), Vector2(-by.x, BESIDE_Y), Vector2(by.x, BESIDE_FAR_Y), Vector2(-by.x, BESIDE_FAR_Y)] as Array[Vector2]:
+		var past: PackedVector2Array = DinghyLook.way_past(spot, landing, blocks, blocks.grow(-1.0))
+		var px: float = 0.0 if _is_on_water(creature, here + spot) else DRY_PX
+		var last: Vector2 = here + spot
+		for at: Vector2 in past:
+			px += _leg_px(creature, last, here + at)
+			last = here + at
+		if px < best_px:
+			best_px = px
+			_beside = spot
+			_way = [here + spot]
+			for at: Vector2 in past:
+				_way.append(here + at if at != landing else beach)
+
+
+# What the dinghy's keel keeps out of round a hull that covers `hull`: room for all of the dinghy past its ends, and over
+# its top; and never the landing itself.
+static func _room_round(hull: Rect2, by: Vector2, landing: Vector2) -> Rect2:
+	if not hull.has_area():
+		return Rect2()
+	var room := Rect2(-by.x, hull.position.y - OVER_THE_TOP_PX, by.x * 2.0, by.y - hull.position.y + OVER_THE_TOP_PX)
+	if not room.has_point(landing):
+		return room
+	# A launch as near as that: it goes as near as the landing is.
+	var gaps: PackedFloat32Array = [landing.x - room.position.x, landing.y - room.position.y, room.end.x - landing.x, room.end.y - landing.y]
+	var least: float = minf(minf(gaps[0], gaps[1]), minf(gaps[2], gaps[3]))
+	if least == gaps[1]:
+		return room.grow_side(SIDE_TOP, -least)
+	if least == gaps[3]:
+		return room.grow_side(SIDE_BOTTOM, -least)
+	return room.grow_side(SIDE_LEFT if least == gaps[0] else SIDE_RIGHT, -least)
+
+
+# How long the leg from `from` to `to` counts: whoever rows it has to haul the boat over every bit of land on it.
+static func _leg_px(creature: Creature, from: Vector2, to: Vector2) -> float:
+	var steps: int = ceili(from.distance_to(to) / LOOK_PX)
+	var px: float = 0.0
+	for index: int in steps:
+		px += from.distance_to(to) / steps * (1.0 if GroundLook.is_water(creature, from.lerp(to, (index + 0.5) / steps)) else LAND_TIMES)
+	return px
+
+
+static func _is_on_water(creature: Creature, at: Vector2) -> bool:
+	return GroundLook.is_water(creature, at) and GroundLook.is_water(creature, at + HALF) and GroundLook.is_water(creature, at - HALF)
 
 
 # The seconds of the row the dinghy takes to go down, as a share of its way.
@@ -389,14 +455,21 @@ func _lowering(creature: Creature) -> float:
 
 
 # te-llevan-preso: the way the dinghy is drawn on: from beside the launch, once it is on the water, to its landing at the
-# moment the boat's rule has it there. Whoever saw nothing of its beginning sees it where the rule has it.
+# moment the boat's rule has it there.
 func _way_px(creature: Creature) -> Vector2:
-	var landing: Vector2 = IslandLayout.cell_center(creature.landing)
-	if not _beside.is_finite():
-		return creature.global_position.lerp(landing, clampf(creature.dinghy_t, 0.0, 1.0))
 	var down: float = _lowering(creature)
 	var share: float = clampf((clampf(creature.dinghy_t, 0.0, 1.0) - down) / (1.0 - down), 0.0, 1.0)
-	return (creature.global_position + _beside).lerp(landing, share)
+	var whole: float = 0.0
+	for index: int in range(1, _way.size()):
+		whole += _way[index - 1].distance_to(_way[index])
+	var left: float = whole * (1.0 - share)
+	# From the landing back.
+	for index: int in range(_way.size() - 1, 0, -1):
+		var leg: float = _way[index - 1].distance_to(_way[index])
+		if left <= leg:
+			return _way[index].move_toward(_way[index - 1], left)
+		left -= leg
+	return _way[0]
 
 
 # How far from its own way it is drawn while the launch that lowers it is itself still sailing in (PatrolLook.Trip.IN):

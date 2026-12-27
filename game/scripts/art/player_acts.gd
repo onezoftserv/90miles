@@ -94,7 +94,8 @@ func place(look: PlayerLook) -> void:
 		look.shadow.position = PersonLife.SHADOW
 		return
 	# It is the rope that brings them in, whatever else moves the look off its body meanwhile.
-	var off: Vector2 = aside - (look.position.round() if _haul_age_s < _haul_s else Vector2.ZERO)
+	# se-ve-al-preso: but for the place beside a hull that it comes to.
+	var off: Vector2 = aside - (look.position.round() - captive.apart_px if _haul_age_s < _haul_s else Vector2.ZERO)
 	off_px = off
 	look.sprite.position += off
 	look.shadow.position = PersonLife.SHADOW + Vector2(off.x, 0.0 if captive.seated else off.y)

@@ -102,8 +102,9 @@ static func behind_of(body: PlayerBody) -> Vector2:
 
 
 ## How far from the place of `body` its figure is drawn by both: behind the host's word of it, and behind whoever drags it.
+## se-ve-al-preso: or off the soldier who leads it on its feet.
 static func off_of(body: PlayerBody) -> Vector2:
-	return body.drawn_off + behind_of(body)
+	return body.drawn_off + behind_of(body) + CaptiveLook.apart_of(body)
 
 
 # Away from the puller while there is one, and where it was left once they let go. On its feet again it comes back to

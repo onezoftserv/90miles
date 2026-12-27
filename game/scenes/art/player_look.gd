@@ -171,6 +171,8 @@ func step(delta: float) -> void:
 	if body.look_slot != _slot or body.pinta != _pinta:
 		_pinta = body.pinta
 		_show_slot(body.look_slot)
+	# se-ve-al-preso: off whoever leads it, or beside the hull it got out of: where it stands is asked by all the rest.
+	acts.captive.follow(delta, body)
 	water.read(body, delta)
 	# camina-parejo: a figure let back to where its body stands walks nowhere, and turns to nothing.
 	var let_go: Vector2 = body.net.motion.let_go if body.net != null else Vector2.ZERO
@@ -178,9 +180,9 @@ func step(delta: float) -> void:
 	var dead: bool = meters != null and meters.dead
 	var down: bool = BodyLook.is_down(body)
 	facing.lies = down or dead
-	facing.observe(stance.of_its_own(body.global_position + body.drawn_off - let_go + water.way(), body, facing, delta), delta)
+	facing.observe(stance.of_its_own(body.global_position + body.drawn_off + acts.captive.apart - let_go + water.way(), body, facing, delta), delta)
 	water.face()
-	position = ride_px + body.drawn_off + water.lag()
+	position = ride_px + body.drawn_off + acts.captive.apart_px + water.lag()
 	pose = water.pose_for(PlayerPose.pick(body.movement_state, body.stealth_state, down, dead, facing.moving(), BodyLook.seat_of(body)))
 	acts.step(delta, self, body)
 	_step_fall(delta)
@@ -199,7 +201,7 @@ func step(delta: float) -> void:
 		z_index = UNDER_DECK_Z
 	else:
 		# se-te-ve-en-el-cuerpo: who is dragged lies behind whoever drags them.
-		z_index = DRAGGED_Z if acts.drag != null and acts.drag.puller != null else 0
+		z_index = DRAGGED_Z if acts.drag != null and acts.drag.puller != null else acts.captive.sorts_by(body)
 	water.finish(delta, _material, tube_back.visible)
 	_draw_bush_front(body)
 	_rustle(delta)
@@ -367,7 +369,7 @@ func _draw_bush_front(body: PlayerBody) -> void:
 	bush_cell = NO_BUSH
 	var brush := _brush_layer(body)
 	if brush != null and PlayerPose.shows_body(pose) and not PlayerPose.shows_water_line(pose):
-		var cell: Vector2i = brush.local_to_map(brush.to_local(body.global_position + body.drawn_off))
+		var cell: Vector2i = brush.local_to_map(brush.to_local(body.global_position + body.drawn_off + acts.captive.apart_px))
 		var source: int = brush.get_cell_source_id(cell)
 		var atlas_source := brush.tile_set.get_source(source) as TileSetAtlasSource if source >= 0 else null
 		# se-te-ve-en-el-cuerpo: a building's floor lies over the bushes that were there: none grows through it.
@@ -457,7 +459,11 @@ func _draw_tube(body: PlayerBody) -> void:
 
 ## la-ultima-mirada: how far from the place of `body` its figure is drawn, by all that takes it off it: whoever drags it,
 ## the hull it hangs on, its way over the side and back. What is written over it goes there; the rock of the sea stays out.
+## se-ve-al-preso: and whoever leads it, the hull it got out of, and the guard's boat it sits in.
 static func off_of(body: PlayerBody) -> Vector2:
+	var rider := BoatRider.of(body)
+	if rider != null:
+		return rider.off()
 	var off: Vector2 = DragLook.off_of(body)
 	var look := body.get_node_or_null(^"Look") as PlayerLook
 	if look == null or look.water == null:

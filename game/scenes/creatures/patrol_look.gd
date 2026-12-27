@@ -272,6 +272,7 @@ func take_aboard(rider: BoatRider) -> void:
 	if not is_instance_valid(rider):
 		return
 	rider.change_to(self)
+	rider.place = BoatRider.free_place(riders)
 	riders.append(rider)
 
 
@@ -297,6 +298,7 @@ func _step_deck(creature: Creature, delta: float) -> void:
 				continue
 			var made := BoatRider.board(body, self, true, not _seen_before)
 			if made != null:
+				made.place = BoatRider.free_place(riders)
 				riders.append(made)
 		# Taken, and no boat this peer sees has them, not even the dinghy that is about to: nobody who is gone stands on
 		# the beach.
@@ -304,17 +306,17 @@ func _step_deck(creature: Creature, delta: float) -> void:
 		if _unseated_s > UNSEATED_S:
 			IslandArrival.out_of_sight(waits)
 	_seen_before = true
-	for index: int in riders.size():
-		var seat: Vector2 = deck_px(index)
+	for rider: BoatRider in riders:
+		var seat: Vector2 = deck_px(rider.place)
 		var ground: float = hull.position.y + DECK_PX
-		riders[index].sit(delta, global_position + Vector2(seat.x, ground), ground - seat.y)
-		if riders[index].over >= 1.0 and riders[index].body.taken:
+		rider.sit(delta, global_position + Vector2(seat.x, ground), ground - seat.y)
+		if rider.over >= 1.0 and rider.body.taken:
 			# At the launch: whoever is taken watches somebody else from here on.
-			IslandArrival.out_of_sight(riders[index].body)
+			IslandArrival.out_of_sight(rider.body)
 	_show_near_side()
 
 
-## Where the one who came `index`th sits, from the boat's place, for the hull as it is drawn now.
+## Where whoever has place `index` on the deck sits, from the boat's place, for the hull as it is drawn now.
 func deck_px(index: int) -> Vector2:
 	if own_hull:
 		return Vector2(-OWN_STERN.x if mirrored else OWN_STERN.x, OWN_STERN.y) if view == CreatureAnim.SIDE else OWN_STERN_END
@@ -392,6 +394,22 @@ func _draw_hull(creature: Creature, delta: float) -> void:
 	if hull.sprite_frames.has_animation(animation) and (not hull.is_playing() or hull.animation != animation):
 		hull.play(animation)
 	BoatAfloat.put(hull, AFLOAT_PX if row > 0 else BoatAfloat.UNCUT_Y)
+
+
+## se-ve-al-preso: what the hull covers of the picture as it lies, down to its water line, from the boat's place: by the
+## way it faces, not by the turn it is still drawn in, and whichever way its bow is, so it is the same on every screen.
+func lies_in(creature: Creature) -> Rect2:
+	var side: bool = not _has_ends or CreatureAnim.facing_suffix(creature.facing) == CreatureAnim.SIDE
+	if own_hull or hull == null or hull.sprite_frames == null:
+		return Rect2()
+	if side:
+		var there: Vector2 = _art.hull_offset(false)
+		var back: Vector2 = _art.hull_offset(true)
+		return Rect2(there, Vector2(_art.hull_cell.x, _art.hull_water_row)).merge(Rect2(back, Vector2(_art.hull_cell.x, _art.hull_water_row)))
+	var up: bool = CreatureAnim.facing_suffix(creature.facing) == CreatureAnim.UP
+	var place: Vector3i = _art.hull_up_px if up else _art.hull_down_px
+	var size: Vector2 = hull.sprite_frames.get_frame_texture(&"idle_up" if up else &"idle_down", 0).get_size()
+	return Rect2(-Vector2(place.x, place.y), Vector2(size.x, place.z))
 
 
 # The pixel of the end view drawn that lies on the boat's position, and its water row.
