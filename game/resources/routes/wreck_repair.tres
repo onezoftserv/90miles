@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
 [ext_resource type="Script" path="res://scripts/data/care_step_data.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Resource_nails"]
 script = ExtResource("2_step")
@@ -20,6 +21,10 @@ script = ExtResource("2_step")
 item_ids = Array[StringName]([&"shovel_oar", &"bidon"])
 count = 1
 prompt_id = &"oar_wreck_repair"
+
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"almendron_motor"
 
 [resource]
 script = ExtResource("1_route")
@@ -49,7 +54,8 @@ duration_s = Vector2(60, 75)
 threat_multiplier = 0.5
 shark_multiplier = 0.5
 squall_damage_multiplier = 0.5
-launch_sound_id = &"launch_raft"
+launch_sound_id = &"motor_catch"
+ride_voice = SubResource("Resource_voice")
 id = &"wreck_repair"
 name_es = "La lancha varada"
 name_en = "The stranded launch"

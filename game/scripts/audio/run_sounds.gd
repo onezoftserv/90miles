@@ -11,7 +11,8 @@ extends Node
 ##   The hurt and use cues come from MetersHud, which follows the body the meters show.
 ## - World events (every peer, from synced state): the sea, wind and night loops; thunder when a
 ##   squall is warned (far), breaks, and now and then while it blows; the patrol motor (PatrolSwell,
-##   the loudest boat) and what the patrol's news is to the ear (GuardWord); the end of this player's
+##   the loudest boat) and what the patrol's news is to the ear (GuardWord), for whoever is on the island
+##   and not for whoever has left it (la-mar-con-lo-suyo); the end of this player's
 ##   crossing alive (arrival; tired and lower when the current carried them past, la-balsa-suena).
 ##   What the vessel itself does is SeaSounds'.
 ## - el-megafono: the coast guard cutter of the crossing this player rides (CutterSwell): its engine
@@ -305,6 +306,9 @@ func _say(id: StringName) -> void:
 func _step_patrol() -> void:
 	var ear: Variant = EarSpot.at(session, local_peer)
 	var eye: Vector2 = ear as Vector2 if ear != null else Vector2.ZERO
+	# la-mar-con-lo-suyo: a boat's horizon warning swells wherever the ear is, so it was heard far out at sea too, as if
+	# it were the cutter. The boats are still read there: what they called meanwhile is not news at the next landing.
+	var near_the_boats: bool = _hears_the_island()
 	var loudest: float = 0.0
 	# lo-que-no-suena: a patrol whose motor is another loop (the jet-ski) is heard on that loop,
 	# the loudest of its kind; every other loop heard before falls silent when none is near.
@@ -324,7 +328,11 @@ func _step_patrol() -> void:
 		boats.append(boat)
 		if _serials.observe(key, float(boat.alert_serial), _now_s) > 0.0:
 			# la-guardia-y-los-bichos: what it calls out about is told by ear too: it has seen somebody, or it has not.
-			_say(guard.of_call(boat))
+			var word: StringName = guard.of_call(boat)
+			if near_the_boats:
+				_say(word)
+		if not near_the_boats:
+			continue
 		var warning_s: float = boat.data.patrol.horizon_warning_s
 		var distance_tiles: float = boat.global_position.distance_to(eye) / TILE_PX
 		var level: float = PatrolSwell.level(boat.state_id, boat.route_t, warning_s, distance_tiles, bank)
@@ -334,7 +342,9 @@ func _step_patrol() -> void:
 		else:
 			others[motor] = maxf(others.get(motor, 0.0), level)
 	_serials.keep_only(seen)
-	_say(guard.due(boats))
+	var due: StringName = guard.due(boats)
+	if near_the_boats:
+		_say(due)
 	# el-megafono: the cutter of the crossing this player rides runs its own motor, the patrol's own on the
 	# Cuban one and another on the American (lo-que-trae-la-mar), and is heard from its side.
 	var ride: Crossing = riding()
@@ -360,6 +370,16 @@ func _step_patrol() -> void:
 		_out().set_loop_level(FISHERMAN_MOTOR, diesel)
 		_out().set_loop_pan(FISHERMAN_MOTOR, FishermanTow.motor_pan(ride, bank))
 	_diesel_heard = diesel > 0.0
+
+
+# Whether the ears are where the island's boats are: not on a route off it, nor waiting on the next shore. Whoever the
+# squad rowed out is aboard one of them, and hears it go.
+func _hears_the_island() -> bool:
+	var peer: int = EarSpot.peer(session, local_peer)
+	if session.has_left(peer):
+		return false
+	var body: PlayerBody = session.body(peer)
+	return not is_instance_valid(body) or not body.left_island or body.taken
 
 
 func _step_crossings() -> void:
