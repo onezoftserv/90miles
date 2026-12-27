@@ -37,12 +37,12 @@ void vertex() {
 void fragment() {
 	vec4 texel = art_swap_key(texture(TEXTURE, UV), ramps, slot_row);
 	if (water_line_on) {
-		float line_y = water_line_y;
+		float higher = 0.0;
 		float along = look_local_x * lying_water.x;
 		if (lying_water.x != 0.0 && along < LYING_HEAD_X) {
-			line_y -= along < LYING_CHEST_X ? lying_water.z : lying_water.y;
+			higher = along < LYING_CHEST_X ? lying_water.z : lying_water.y;
 		}
-		texel.a = art_local_y < line_y ? texel.a : 0.0;
+		texel.a = art_local_y < water_line_y - higher ? texel.a : 0.0;
 	}
 	if (hurt_white) {
 		texel.rgb = vec3(1.0);
