@@ -221,6 +221,9 @@ func test_solo_nobody_pays_for_a_thing_with_the_same_thing() -> void:
 		NpcKeeper.of(shell.session).panel.press()
 	assert_true(trades.panel.is_open())
 	assert_eq(trades.panel.row_texts()[2], "Soga x1: es lo mismo")
+	assert_false(trades.panel._gets.visible, "the pictures say no price either")
+	assert_eq(trades.panel._pays._shown_count, 1)
+	assert_eq(trades.panel.row_texts()[2 + TraderData.of(RAMON).offers.size()], "Regalar: Soga x1", "one rope is not «sogas»")
 	trades.advance(1.0)
 	assert_false(trades.panel.choose(0), "nobody is asked")
 	assert_eq(trades.panel.answer_text(), "Eso mismo es lo que tienes en la mano.")
@@ -232,6 +235,27 @@ func test_solo_nobody_pays_for_a_thing_with_the_same_thing() -> void:
 	assert_ne(trades.last_answer, TradeRules.Answer.NOT_NOW)
 
 
+func test_solo_a_price_of_one_names_no_plural() -> void:
+	var shell := rig.shell()
+	await rig.go_to(shell, 3)
+	var trades := NpcKeeper.of(shell.session).trade
+	var body := shell.session.body(1)
+	var ramon := NpcKeeper.of(shell.session).body_of(RAMON)
+	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
+	PeopleRig.hold(body, &"cuc_coin", 1)
+	body.global_position = ramon.global_position + Vector2(8.0, 0.0)
+	ramon.interactable.use(body)
+	for press: int in 24:
+		NpcKeeper.of(shell.session).panel.press()
+	assert_true(trades.panel.is_open())
+	var worth: int = TradeValues.standard().value_of(NpcRole.held_item(body))
+	for index: int in TraderData.of(RAMON).offers.size():
+		var row: String = trades.panel.row_texts()[2 + index]
+		var units: int = TradeRules.units_for(trades.price_of(RAMON, index), worth)
+		assert_true(row.ends_with(": con 1 basta") if units == 1 else row.ends_with(": %d chavitos" % units), row)
+	assert_eq(trades.panel.row_texts()[2], "Soga x1: con 1 basta", "one coin pays for his rope")
+
+
 func test_the_same_thing_is_told_in_one_row() -> void:
 	var words: HudText = HudText.load_default()
 	for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
@@ -240,9 +264,12 @@ func test_the_same_thing_is_told_in_one_row() -> void:
 			if not file.begins_with("npc_trader_"):
 				continue
 			for offer: TradeOfferData in (load("res://resources/" + file) as TraderData).offers:
-				for locale: String in ["es", "en"] if not offer.is_favour() else []:
-					var row: String = words.line(&"trade_row_same", locale) % [offer.display_name(locale), offer.count]
-					assert_eq(TradePanel.wrapped(row).size(), 1, "%s: %s" % [file, row])
+				for locale: String in ["es", "en"]:
+					for said: StringName in [&"trade_row_one", &"trade_row_same"] as Array[StringName]:
+						if said == &"trade_row_same" and offer.is_favour():
+							continue
+						var row: String = words.line(said, locale) % [offer.display_name(locale), offer.count]
+						assert_eq(TradePanel.wrapped(row).size(), 1, "%s: %s" % [file, row])
 		for locale: String in ["es", "en"]:
 			assert_lte(TradePanel.wrapped(words.line(&"trade_same", locale)).size(), TradePanel.ANSWER_LINES)
 

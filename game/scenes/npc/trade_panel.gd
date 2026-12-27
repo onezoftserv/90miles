@@ -129,7 +129,7 @@ func _is_same(index: int, held: ItemData) -> bool:
 	return TradeRules.is_same(trader.offers[index], held.id) and TradeRules.left(trader.offers[index], trades.sold_of(npc.id, index)) != 0
 
 
-# The item in hand as the bag names it: an unknown plant by its look (lo-de-la-mano).
+# The item in hand as the bag names it, for a price of two or more: an unknown plant by its look (lo-de-la-mano).
 func _held_name(held: ItemData) -> String:
 	return PlantLooks.shown_name(held, trades, locale) if PlantLooks.look_for(held, trades) != null else held.count_name(locale)
 
@@ -161,11 +161,12 @@ func _refresh() -> void:
 		else:
 			var units: int = TradeRules.units_for(trades.price_of(npc.id, index), unit)
 			var short: bool = body == null or body.inventory.count_id(held.id) < units
-			_set_row(row, text.line(&"trade_row", locale) % [named, offer.count, units, _held_name(held)], short or TradeKeeper.gives_nothing(offer, body), index == highlighted)
+			var said: String = text.line(&"trade_row", locale) % [named, offer.count, units, _held_name(held)] if units > 1 else text.line(&"trade_row_one", locale) % [named, offer.count]
+			_set_row(row, said, short or TradeKeeper.gives_nothing(offer, body), index == highlighted)
 		row += 1
 	var gift_at: int = trader.offers.size()
 	if held != null and unit > 0:
-		_set_row(row, text.line(&"trade_gift", locale) % _held_name(held), false, highlighted == gift_at)
+		_set_row(row, text.line(&"trade_gift", locale) % PlantLooks.shown_name(held, trades, locale), false, highlighted == gift_at)
 	else:
 		_set_row(row, text.line(&"trade_gift_none", locale), true, highlighted == gift_at)
 	row += 1
@@ -194,9 +195,9 @@ func hand_line() -> String:
 
 
 # con-su-dibujo: what the highlighted row takes and gives, as the strip shows them; a price the player cannot
-# pay is dimmed, and a gift gives nothing back.
+# pay is dimmed, and a gift gives nothing back. Nor does the same thing (una-cosa-por-otra), which has no price.
 func _show_slots(body: PlayerBody, held: ItemData, unit: int) -> void:
-	var offer: TradeOfferData = trader.offers[highlighted] if highlighted < trader.offers.size() else null
+	var offer: TradeOfferData = trader.offers[highlighted] if highlighted < trader.offers.size() and not _is_same(highlighted, held) else null
 	var units: int = TradeRules.units_for(trades.price_of(npc.id, highlighted), unit) if offer != null and unit > 0 else 1
 	_pays.show_picture(PlantLooks.shown_icon(held, trades) if held != null and unit > 0 else null, units)
 	_pays.set_dimmed(body != null and held != null and body.inventory.count_id(held.id) < units)
@@ -205,7 +206,7 @@ func _show_slots(body: PlayerBody, held: ItemData, unit: int) -> void:
 	if offer == null:
 		return
 	_gets.show_picture(offer.icon if offer.is_favour() else HudText.item_picture(offer.item_id), offer.count)
-	_gets.set_dimmed(TradeRules.left(offer, trades.sold_of(npc.id, highlighted)) == 0 or _is_same(highlighted, held))
+	_gets.set_dimmed(TradeRules.left(offer, trades.sold_of(npc.id, highlighted)) == 0)
 
 
 ## `line` broken at words into rows that end before the slots (la-primera-pagina).

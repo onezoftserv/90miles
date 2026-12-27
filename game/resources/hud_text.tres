@@ -501,6 +501,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"trade_nothing": PackedStringArray("No ofreces na' que valga", "You offer nothing of value"),
 &"trade_offering": PackedStringArray("Ofreces: %s (vale %d)", "You offer: %s (worth %d)"),
 &"trade_row": PackedStringArray("%s x%d: %d %s", "%s x%d: %d %s"),
+&"trade_row_one": PackedStringArray("%s x%d: con 1 basta", "%s x%d: one will do"),
 &"trade_row_out": PackedStringArray("%s: se acabó", "%s: all gone"),
 &"trade_row_plain": PackedStringArray("%s x%d", "%s x%d"),
 &"trade_row_same": PackedStringArray("%s x%d: es lo mismo", "%s x%d: same as yours"),
