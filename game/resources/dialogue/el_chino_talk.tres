@@ -373,7 +373,7 @@ script = ExtResource("3_line")
 id = &"el_chino_fed_1"
 speaker_id = &"el_chino"
 text_es = "¡Eso, socio! Esto no venía ni por la libreta."
-text_en = "That's it, socio! This never came even on the ration book."
+text_en = "That's it, socio! This never even came on the ration book."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_el_chino_fed_2"]

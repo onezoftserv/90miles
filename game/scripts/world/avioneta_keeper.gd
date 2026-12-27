@@ -63,6 +63,8 @@ var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 var _exposed_s: Dictionary[PlayerBody, float] = {}
 var _fire_s: float = 0.0
 var _seen_at: Vector2 = Vector2.INF
+# lo-que-hay-aqui: what this peer read as it came, which asks whether to hide; "" once it is off the row.
+var _asked: String = ""
 
 
 ## Every peer: the plane of the island `index` (1-based) of `session`'s run, on `built` of `chain`, or
@@ -128,6 +130,13 @@ func setup(session: CoopSession, index: int, run_seed: int = 0, island_middle: V
 
 func _physics_process(delta: float) -> void:
 	step(delta)
+	_take_back()
+
+
+func _exit_tree() -> void:
+	if not _asked.is_empty():
+		NoteLabel.take_off(_session, _asked)
+	_asked = ""
 
 
 func is_host() -> bool:
@@ -379,6 +388,18 @@ func _say(key: StringName) -> void:
 		return
 	said.append(key)
 	NoteLabel.show_in(_session, words.line(key, "es"), words.line(key, "en"))
+	if key == CAME_LINE:
+		_asked = words.line(key, "en" if CoopSession.locale_of(_session).begins_with("en") else "es")
+
+
+# lo-que-hay-aqui: whoever has put to sea has nowhere to hide: the question goes off their row.
+func _take_back() -> void:
+	if _asked.is_empty() or _session == null or not is_instance_valid(_session) or not _session.is_inside_tree():
+		return
+	if DroneKeeper.on_the_island(_session.body(_session.multiplayer.get_unique_id())):
+		return
+	NoteLabel.take_off(_session, _asked)
+	_asked = ""
 
 
 # Host: a joiner or a player back in the run hears of the pass it flies, after the world state that

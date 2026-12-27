@@ -126,6 +126,102 @@ func test_solo_every_call_is_read_however_they_pile_up() -> void:
 				crossing.queue_free()
 
 
+# la-ola-manda: a swell sweeps off whoever lets go, so its last seconds are not a newer call's.
+func test_solo_a_swell_about_to_land_keeps_the_row_from_a_newer_call() -> void:
+	var swell: SwellTuning = SwellTuning.standard()
+	var beats: Array[RefCounted] = [CrossingBeat.create(20.0, K.SWELL, 0, EAST), CrossingBeat.create(23.0, K.SHARK_PASS, 0, WEST)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	var hud := _hud(crossing)
+	_to(crossing, 18.3)
+	assert_eq(hud.current_line("es"), swell.from_east[0], "the fin was called 2 s before the wave: it waits")
+	_to(crossing, 19.4)
+	assert_eq(hud.current_line("es"), swell.from_east[0], "to the last")
+	CrossingRig.hold(crossing, crossing.body_of(1), 0.8)
+	assert_eq(crossing.rider_state(1), Crossing.Rider.ABOARD, "they held on")
+	assert_eq(hud.current_line("es"), text.fin_west[0], "the wave has passed: the fin, with time left to shoo it")
+
+
+func test_solo_a_call_before_the_swells_last_seconds_is_read_first() -> void:
+	var swell: SwellTuning = SwellTuning.standard()
+	var beats: Array[RefCounted] = [CrossingBeat.create(20.0, K.SWELL, 0, EAST), CrossingBeat.create(21.0, K.SHARK_PASS, 0, WEST)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	var hud := _hud(crossing)
+	_to(crossing, 16.2)
+	assert_eq(hud.current_line("es"), text.fin_west[0], "called just now")
+	_to(crossing, 20.0 - text.grip_s - 0.1)
+	assert_eq(hud.current_line("es"), text.fin_west[0], "2 s and more to read it")
+	_to(crossing, 20.0 - text.grip_s + 0.1)
+	assert_eq(hud.current_line("es"), swell.from_east[0], "and the wave has the end")
+
+
+func test_solo_a_hole_opened_under_a_swell_is_told_as_it_passes() -> void:
+	var swell: SwellTuning = SwellTuning.standard()
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, [CrossingBeat.create(20.0, K.SWELL, 0, EAST)] as Array[RefCounted])
+	var hud := _hud(crossing)
+	_watch(crossing, hud, 18.5)
+	crossing.leaks.open(0, false, 3)
+	_watch(crossing, hud, 19.4)
+	assert_eq(hud.current_line("es"), swell.from_east[0], "hold on first")
+	CrossingRig.hold(crossing, crossing.body_of(1), 0.7)
+	assert_eq(crossing.rider_state(1), Crossing.Rider.ABOARD, "they held on")
+	var read_s: float = 0.0
+	while crossing.elapsed_s < 24.0:
+		_watch(crossing, hud, crossing.elapsed_s + 0.1)
+		read_s += 0.1 if hud.current_line("es") == text.leak[0] else 0.0
+	assert_gt(read_s, text.line_s - 0.3, "then the hole, with its whole time")
+
+
+func test_solo_a_line_the_wave_put_off_leaves_the_end_to_what_lands_next() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(20.0, K.SWELL, 0, EAST), CrossingBeat.create(23.0, K.SHARK_PASS, 0, WEST)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	var hud := _hud(crossing)
+	_watch(crossing, hud, 18.5)
+	crossing.leaks.open(0, false, 3)
+	_watch(crossing, hud, 19.4)
+	CrossingRig.hold(crossing, crossing.body_of(1), 0.8)
+	hud._process(0.0)
+	assert_eq(hud.current_line("es"), text.leak[0], "the hole, as the wave has passed")
+	_watch(crossing, hud, 23.0 - text.grip_s + 0.1)
+	assert_eq(hud.current_line("es"), text.fin_west[0], "and the fin before it strikes")
+
+
+func test_solo_a_fish_draws_a_shark_as_a_wave_comes_and_the_wave_has_the_end() -> void:
+	var swell: SwellTuning = SwellTuning.standard()
+	var beats: Array[RefCounted] = [CrossingBeat.create(19.2, K.SHARK_PASS, 0, WEST), CrossingBeat.create(20.0, K.SWELL, 0, EAST)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	var hud := _hud(crossing)
+	_to(crossing, 18.3)
+	assert_eq(hud.current_line("es"), text.fin_west[0])
+	_to(crossing, 18.7)
+	assert_eq(hud.current_line("es"), swell.from_east[0], "its last seconds are its own")
+
+
+func test_solo_a_squall_that_asks_nothing_is_read_after_the_wave() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(20.0, K.SWELL, 0, EAST), CrossingBeat.create(20.0 + text.squall_near_s - 2.5, K.SQUALL, 0)]
+	var crossing := CrossingRig.make(self, &"fishing_boat", 1, 100.0, 60.0, beats)
+	var hud := _hud(crossing)
+	assert_false(CrossingCalls.squall_asks(crossing, 1), "it throws nobody from this boat")
+	_watch(crossing, hud, 19.4)
+	assert_eq(hud.current_line("es"), SwellTuning.standard().from_east[0])
+	CrossingRig.hold(crossing, crossing.body_of(1), 0.7)
+	assert_eq(crossing.rider_state(1), Crossing.Rider.ABOARD, "they held on")
+	var read_s: float = 0.0
+	while crossing.elapsed_s < 24.0:
+		_watch(crossing, hud, crossing.elapsed_s + 0.1)
+		read_s += 0.1 if hud.current_line("es") == CrossingCalls.squall(crossing, 1, text)[0] else 0.0
+	assert_gt(read_s, text.line_s - 0.3, "its whole time, once")
+
+
+func test_solo_whoever_is_tied_reads_the_newer_call_at_once() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(20.0, K.SWELL, 0, EAST), CrossingBeat.create(23.0, K.SHARK_PASS, 0, WEST)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	var hud := _hud(crossing)
+	_to(crossing, 14.0)
+	crossing.tie(1)
+	_to(crossing, 18.3)
+	assert_eq(hud.current_line("es"), text.fin_west[0], "the wave asks nothing of them")
+
+
 func test_each_of_four_reads_their_own_need() -> void:
 	var crossing := CrossingRig.make(self, &"raft", 4, 100.0, 60.0, [CrossingRig.beat(20.0, K.SQUALL)])
 	_to(crossing, 15.0)

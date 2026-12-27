@@ -51,6 +51,17 @@ static func shows(run_session: CoopSession, text: String) -> bool:
 		return note != null and note.session == run_session and note.shown_text() == text)
 
 
+## lo-que-hay-aqui: takes `text` off every HUD bound to `run_session` that has it up: what it asks is past.
+static func take_off(run_session: CoopSession, text: String) -> void:
+	if run_session == null or not is_instance_valid(run_session) or not run_session.is_inside_tree():
+		return
+	for node: Node in run_session.get_tree().get_nodes_in_group(GROUP):
+		var note := node as NoteLabel
+		if note != null and note.session == run_session and note.shown_text() == text:
+			note.time_left_s = 0.0
+			note.visible = false
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

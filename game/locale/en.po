@@ -26,7 +26,7 @@ msgid " · Álbum: %d de %d"
 msgstr " · Album: %d of %d"
 
 msgid "%d a salvo, %d sin llegar"
-msgstr "%d safe, %d lost on the way"
+msgstr "%d safe, %d never got there"
 
 msgid "%d · %s, día %d"
 msgstr "%d · %s, day %d"
