@@ -20,7 +20,7 @@ func update(held: bool, delta: float, by: Node, candidate: Interactable) -> bool
 	if not held:
 		_reset(by)
 		return false
-	if not is_instance_valid(target):
+	if _is_gone(by):
 		# No press in progress, or the target was freed under it: start over.
 		target = null
 		progress_s = 0.0
@@ -48,6 +48,12 @@ func update(held: bool, delta: float, by: Node, candidate: Interactable) -> bool
 ## Drops the press in progress (the target went out of reach) without using it.
 func cancel(by: Node) -> void:
 	_reset(by)
+
+
+# Whether there is nothing held, or it is no longer there for `by`. se-la-lleva-el-viento: what is taken out of the world
+# (the raft a hurricane breaks) is freed only as the tick ends, and a hold that ended in between used it.
+func _is_gone(by: Node) -> bool:
+	return not is_instance_valid(target) or (by != null and by.is_inside_tree() and not target.is_inside_tree())
 
 
 func _reset(by: Node) -> void:

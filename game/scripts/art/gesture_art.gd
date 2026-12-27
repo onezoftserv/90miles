@@ -8,6 +8,8 @@ extends Resource
 
 const STANDARD_PATH: String = "res://assets/art/characters/gestures.tres"
 
+static var _standard: GestureArt = null
+
 ## A frame's numbers, in the order the builder writes them: the frame-layout cells its torso, head and
 ## legs come from, whether the head is mirrored, how far each moves (px), the arm drawing's cell on `arms`
 ## (-1: the arms are the source cell's own), whether the arms are painted before the head, whether the eyes
@@ -34,8 +36,11 @@ const COLUMNS: int = 10
 @export var gestures: Dictionary[StringName, Array] = {}
 
 
+## una-sola-lectura: read from disk once and kept, for it is asked for many times a second.
 static func standard() -> GestureArt:
-	return load(STANDARD_PATH) as GestureArt
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as GestureArt
+	return _standard
 
 
 ## The frames of the animation `name`; empty for one there is none of.

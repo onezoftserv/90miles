@@ -8,6 +8,8 @@ const STANDARD_PATH: String = "res://resources/crossing_tuning.tres"
 ## The flotsam table's id for a plank, which is lashed on at once instead of carried.
 const PLANK_ID: StringName = &"plank"
 
+static var _standard: CrossingTuning = null
+
 ## Vessel integrity lost to a squall (times the route's squall factor), a shark hit and a rock.
 @export var squall_hit: float
 @export var shark_hit: float
@@ -210,8 +212,11 @@ const PLANK_ID: StringName = &"plank"
 @export var encounters: Array[EncounterTuning] = []
 
 
+## una-sola-lectura: read from disk once and kept, for it is asked for many times a second.
 static func standard() -> CrossingTuning:
-	return load(STANDARD_PATH) as CrossingTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as CrossingTuning
+	return _standard
 
 
 ## The weight of `kind` (ROCK, DEBRIS or FLOTSAM) on `band` at ramp `stage`, never below 0.

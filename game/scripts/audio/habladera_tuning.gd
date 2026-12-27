@@ -6,6 +6,8 @@ extends Resource
 
 const STANDARD_PATH: String = "res://resources/habladera_tuning.tres"
 
+static var _standard: HabladeraTuning = null
+
 ## The players' instruments and how high each plays theirs, by their place in the party.
 @export var player_sound_ids: Array[StringName] = []
 @export var player_pitches: PackedFloat32Array = PackedFloat32Array()
@@ -24,8 +26,11 @@ const STANDARD_PATH: String = "res://resources/habladera_tuning.tres"
 @export var bubble_db: float = -2.0
 
 
+## una-sola-lectura: read from disk once and kept, for it is asked for many times a second.
 static func standard() -> HabladeraTuning:
-	return load(STANDARD_PATH) as HabladeraTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as HabladeraTuning
+	return _standard
 
 
 func player_sound(slot: int) -> StringName:

@@ -6,6 +6,8 @@ extends Resource
 
 const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 
+static var _standard: CrossingText = null
+
 ## Shown this many seconds before a squall's hit: the far line, then the near one.
 @export var squall_far_s: float
 @export var squall_near_s: float
@@ -141,8 +143,11 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var raft_refused: PackedStringArray
 
 
+## una-sola-lectura: read from disk once and kept, for it is asked for many times a second.
 static func standard() -> CrossingText:
-	return load(STANDARD_PATH) as CrossingText
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as CrossingText
+	return _standard
 
 
 ## `pair` in `locale`: the Spanish line, or the English one for "en". mijo-y-mija: as it is said to this
