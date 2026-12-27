@@ -47,6 +47,20 @@ func _floats_on(session: CoopSession) -> ChangeFloats:
 	return floats
 
 
+# What flies to `catcher` on the screen of `session`, or null.
+func _in_the_air(session: CoopSession, catcher: PlayerBody) -> TakeFly:
+	for node: Node in session.get_children():
+		var fly := node as TakeFly
+		if fly != null and fly.target == catcher and not fly.is_queued_for_deletion():
+			return fly
+	return null
+
+
+# How much of its way `fly` has done, 0 to 1: 1 once it has landed and is gone.
+func _done(fly: Variant) -> float:
+	return (fly as TakeFly).progress() if is_instance_valid(fly) and not (fly as TakeFly).is_queued_for_deletion() else 1.0
+
+
 func test_the_plus_of_a_throw_is_written_as_it_lands_on_both_screens() -> void:
 	var pair := await _pair()
 	if pair.is_empty():
@@ -56,28 +70,26 @@ func test_the_plus_of_a_throw_is_written_as_it_lands_on_both_screens() -> void:
 	var cid: int = net.peer_id(client)
 	var screens: Array[ChangeFloats] = [_floats_on(host), _floats_on(client)]
 	var catchers: Array[PlayerBody] = [host.body(CoopSession.HOST_ID), client.body(CoopSession.HOST_ID)]
-	var least_s: float = TossTuning.standard().fly_s(host.body(cid).global_position.distance_to(catchers[0].global_position))
-	assert_gt(least_s, 0.1, "it is in the air for a while")
-	# For each screen: the drawn seconds since it was told of the throw, and since then until the "+1".
-	var told: Array[float] = [-1.0, -1.0]
-	var landed: Array[float] = [-1.0, -1.0]
+	# On each screen: the picture of the throw, and how much of its way it had done when "+1" was seen.
+	var flies: Array[TakeFly] = [null, null]
+	var flew: Array[bool] = [false, false]
+	var done: Array[float] = [-1.0, -1.0]
 	for screen: int in 2:
 		var on: CoopSession = pair[screen]
-		on.item_tossed.connect(func(_from: int, _to: int, _item: StringName, _caught: bool) -> void: told[screen] = 0.0)
+		on.item_tossed.connect(func(_from: int, _to: int, _item: StringName, _caught: bool) -> void:
+			flies[screen] = _in_the_air(on, catchers[screen])
+			flew[screen] = flies[screen] != null)
 	host.body(cid).inventory.add(&"coco", 1)
 	client.toss_item(0, CoopSession.HOST_ID)
 	var watch := func() -> bool:
-		var delta: float = get_process_delta_time()
 		for screen: int in 2:
-			if told[screen] < 0.0 or landed[screen] >= 0.0:
-				continue
-			told[screen] += delta
-			if screens[screen].texts_over(catchers[screen]).has(PLUS):
-				landed[screen] = told[screen]
-		return landed[0] >= 0.0 and landed[1] >= 0.0
-	assert_true(await wait_until(watch, TIMEOUT_S), "written on both: %s" % [landed])
+			if done[screen] < 0.0 and screens[screen].texts_over(catchers[screen]).has(PLUS):
+				done[screen] = _done(flies[screen])
+		return done[0] >= 0.0 and done[1] >= 0.0
+	assert_true(await wait_until(watch, TIMEOUT_S), "written on both: %s" % [done])
 	for screen: int in 2:
-		assert_gte(landed[screen], least_s - 0.1, "not while it is still in the air")
+		assert_true(flew[screen], "its picture flew")
+		assert_gte(done[screen], 0.9, "not while it is still in the air")
 	assert_eq(catchers[0].inventory.count_id(&"coco"), 1)
 
 
