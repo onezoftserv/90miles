@@ -5,7 +5,8 @@ extends Node
 ## - What to dodge, while there is time: a waterspout turning nearer, and the water breaking on a rock the vessel
 ##   runs into if nobody paddles (CrossingCourse), gone the moment it is clear. Both are loops that grow.
 ## - A fin coming up, the tiger's own sting, the lunge, and the tail of one that was shooed. cuando-toca-el-agua: the
-##   lunge as the shark is drawn to rush, and its jaws as they shut on somebody in the water (CrossingSharks).
+##   lunge as the shark is drawn to rush, and its jaws as they shut on somebody in the water (CrossingSharks), or at once
+##   when that bite is their end.
 ## - The lookout's whistle when they call something early; a mat of sargassum taking hold.
 ## - Who and what comes by (EncounterTuning "Sounds"): another raft, a castaway, a turtle, dolphins.
 ## - recien-llegao: what they say: a line of the crossing's strip in quotes is somebody's own words, and is talked on
@@ -52,6 +53,11 @@ var _struck: Dictionary[int, bool] = {}
 var _shooed: Dictionary[int, bool] = {}
 var _early: Dictionary[int, bool] = {}
 var _mats: Dictionary[int, bool] = {}
+# cuando-toca-el-agua: seconds this has listened, and when jaws were last heard as they were drawn shut, and as somebody
+# died of them.
+var _now_s: float = 0.0
+var _jaws_s: float = -INF
+var _last_bite_s: float = -INF
 var _met: Dictionary[StringName, int] = {}
 var _seen: Dictionary[StringName, bool] = {}
 # recien-llegao: the strip's line as last read, the ones already said on this crossing, and who is talking.
@@ -105,6 +111,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
 		return
+	_now_s += delta
 	var crossing: Crossing = Crossing.ridden_by(session, _ear_peer())
 	if crossing == null or crossing.plan == null or crossing.rider_state(_ear_peer()) == Crossing.Rider.DEAD:
 		_key = 0
@@ -227,12 +234,30 @@ func _follow_sharks(crossing: Crossing) -> void:
 	var sharks: CrossingSharks = CrossingSharks.of(crossing)
 	if sharks != null and not sharks.bit.is_connected(_on_bit):
 		sharks.bit.connect(_on_bit.bind(crossing.get_instance_id()))
+	for peer: int in crossing.peers():
+		var body: PlayerBody = crossing.body_of(peer)
+		if is_instance_valid(body) and not body.meters.died.is_connected(_on_died):
+			body.meters.died.connect(_on_died.bind(body))
 
 
 # `at` is in the session's own coordinates. The hull that is bitten says so itself (SeaSounds).
 func _on_bit(at: Vector2, swimmer: bool, crossing_key: int) -> void:
-	if swimmer and crossing_key == _key and is_instance_valid(session):
+	if swimmer and crossing_key == _key and is_instance_valid(session) and _now_s - _last_bite_s > tuning.struck_within_s:
+		_jaws_s = _now_s
 		out.place(tuning.bite_id, session.to_global(at))
+
+
+# At once, and not as they are drawn: alone at sea a bite can be the last, and the death that ends a run takes the HUD
+# with it, and this listener too, before the next picture (as AlarmSounds has the bells). Whoever was down before it died
+# of nobody coming, and those jaws were heard in their time.
+func _on_died(body: PlayerBody) -> void:
+	if not is_instance_valid(session) or not is_instance_valid(body) or body.meters.downed or body.meters.last_stand:
+		return
+	if Crossing.ridden_by(session, session.peer_of(body)) == null or not GameState.content.has_entry(&"creatures", body.meters.death_cause):
+		return
+	if _now_s - _jaws_s > tuning.struck_within_s:
+		_last_bite_s = _now_s
+		out.place((GameState.content.get_entry(&"creatures", body.meters.death_cause) as CreatureData).bite_sound_id, body.global_position)
 
 
 func _step_watch(crossing: Crossing, fresh: bool) -> void:

@@ -1,8 +1,9 @@
 extends GutTest
-## cuando-toca-el-agua ashore (audio "A fall is heard as the body reaches the water", "One shark sounds like one", "A tile
-## and a flare land when they are seen to", "Wading is walked", "The tide says one true thing, in time") with exactly 1
-## player, offline, in a run started from the shell; and with a friend in the same session where one is heard. The sea's
-## side of it is in test_cuando_toca_el_agua_solo.gd. Sound only.
+## cuando-toca-el-agua ashore (audio "A fall is heard as the body reaches the water", "Wading is walked", "What is slapped
+## down or thrown is heard to land when it is seen to", "Every animal has a voice of its own", "Places are heard", "The
+## tide is heard", "A friend who swims is heard"; guardacostas-stealth "Pisadas") with exactly 1 player, offline, in a run
+## started from the shell; and with a friend in the same session where one is heard. The sea's side of it is in
+## test_cuando_toca_el_agua_solo.gd. Sound only.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const HANDS: HandSoundTuning = preload("res://resources/hand_sounds.tres")
@@ -146,12 +147,12 @@ func _ground(columns: Dictionary) -> GridTerrain:
 	return grid
 
 
-func _stand(who: PlayerBody, on: GridTerrain, column: float) -> void:
+func _stand(who: PlayerBody, on: GridTerrain, column: float, drawn: bool = true) -> void:
 	who.terrain = on
 	who.global_position = Vector2(column, 5.5) * TILE
 	who.net.landed(who.position)
 	who.movement_state = Move.WALK
-	for i: int in 3:
+	for i: int in 3 if drawn else 0:
 		(who.get_node(^"Look") as PlayerLook).step(STEP_S)
 	_run(0.2)
 	ear.shots.clear()
@@ -166,6 +167,24 @@ func _way(who: PlayerBody, px_s: Vector2, seconds: float, drawn: bool = true) ->
 	for i: int in roundi(seconds / STEP_S):
 		who.global_position += px_s * STEP_S
 		who.movement_state = Move.SWIM if TerrainQuery.is_water(who.terrain.terrain_at(who.cell())) else Move.WALK
+		if drawn:
+			(who.get_node(^"Look") as PlayerLook).step(STEP_S)
+		_run(STEP_S)
+
+
+# A patrol boat that hears whoever is in the water within 6 tiles (its data), held still beside this island.
+func _patrol() -> Creature:
+	var data := GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData
+	var boat := session.spawn_creature(data, session.to_local(body.global_position) + Vector2(20.0 * TILE, 0.0))
+	boat.set_physics_process(false)
+	return boat
+
+
+# `who` goes by their own legs (or fins) for `seconds`: the rules, then their picture, then the ears.
+func _live(who: PlayerBody, intent: MoveIntent, seconds: float, drawn: bool = true) -> void:
+	who.intent = intent
+	for i: int in roundi(seconds / STEP_S):
+		who.advance(STEP_S)
 		if drawn:
 			(who.get_node(^"Look") as PlayerLook).step(STEP_S)
 		_run(STEP_S)
@@ -218,6 +237,53 @@ func test_solo_a_fall_that_is_told_is_heard_once_drawn_or_not() -> void:
 	assert_eq(ear.count(HANDS.fall_in_id), 1, "one fall")
 
 
+func test_solo_over_the_edge_with_crouch_held_is_one_splash_and_no_dive() -> void:
+	_run(HANDS.settle_s + 0.2)
+	for drawn: bool in [true, false]:
+		_stand(body, _ground({0: T.CLIFF, 6: T.DEEP}), 5.6)
+		body.meters.energy = 100.0
+		var seen: Array[float] = []
+		var plunged := func(_at: Vector2, _hard: bool) -> void: seen.append(ear.now_s)
+		_water(body).plunged.connect(plunged)
+		_live(body, MoveIntent.create(Vector2.RIGHT, false, true), 2.0, drawn)
+		_water(body).plunged.disconnect(plunged)
+		assert_eq(body.movement_state, Move.DIVE, "they are under water from the edge on")
+		assert_eq([ear.count(HANDS.fall_in_id), ear.count(HANDS.dive_id)], [1, 0], "drawn: %s, one sound for one fall: %s" % [drawn, ear.shots])
+		if drawn:
+			assert_eq(seen.size(), 1, "the fall is seen")
+			assert_almost_eq(ear.at(HANDS.fall_in_id), seen[0], STEP_S * 1.5, "in the frame of the picture")
+		# And up again as after any dive.
+		_live(body, MoveIntent.new(), 1.0, drawn)
+		assert_eq(ear.count(HANDS.surface_id), 1)
+		_live(body, MoveIntent.create(Vector2.ZERO, false, true), 0.5, drawn)
+		assert_eq([ear.count(HANDS.fall_in_id), ear.count(HANDS.dive_id)], [1, 1], "a dive of their own is one")
+
+
+func test_solo_whoever_steps_in_off_a_rock_and_dives_is_heard_to_dive() -> void:
+	# No splash is heard there that could say it for them, however soon they duck.
+	_run(HANDS.settle_s + 0.2)
+	for held_from_s: float in [0.0, 0.1]:
+		_stand(body, _ground({0: T.ROCK, 6: T.DEEP}), 5.9)
+		body.meters.energy = 100.0
+		_live(body, MoveIntent.create(Vector2.RIGHT), held_from_s)
+		_live(body, MoveIntent.create(Vector2.RIGHT, false, true), 1.0)
+		assert_eq([ear.count(HANDS.fall_in_id), ear.count(HANDS.dive_id)], [0, 1], "from %.1f s on: %s" % [held_from_s, ear.shots])
+		_live(body, MoveIntent.new(), 1.0)
+
+
+func test_solo_nobody_swims_or_walks_through_the_air() -> void:
+	_stand(body, _ground({0: T.CLIFF, 6: T.DEEP}), 5.9)
+	var seen: Array[float] = []
+	_water(body).plunged.connect(func(_at: Vector2, _hard: bool) -> void: seen.append(ear.now_s))
+	# Fast enough for a whole stroke on the way down.
+	assert_gt(96.0 * WaterTuning.standard().cliff_s, PISADAS.stroke_tiles * TILE)
+	_go(body, 96.0, 1.5)
+	assert_eq(seen.size(), 1)
+	assert_gt(ear.count(PISADAS.water_cue_id), 0, "in the water they swim")
+	assert_gte(ear.at(PISADAS.water_cue_id), seen[0], "and not over it: %s" % [ear.shots])
+	assert_eq(ear.count(PISADAS.step_wading_sound_id), 0)
+
+
 func test_solo_nothing_splashes_over_a_fall_that_was_the_last() -> void:
 	_stand(body, _ground({0: T.CLIFF, 6: T.DEEP}), 5.9)
 	body.fell.emit()
@@ -234,6 +300,19 @@ func test_a_friend_off_a_cliff_is_heard_softer() -> void:
 	_go(friend, 40.0, 2.0)
 	assert_eq(ear.count(HANDS.fall_in_id), 1, "%s" % [ear.shots])
 	assert_lt(float(ear.of(HANDS.fall_in_id)[0][1]), 0.0)
+
+
+func test_a_friend_makes_no_stroke_in_the_air() -> void:
+	var friend := _friend()
+	var ground := _ground({0: T.CLIFF, 6: T.DEEP})
+	_stand(body, ground, 5.0)
+	_stand(friend, ground, 5.9)
+	assert_gt(96.0 * WaterTuning.standard().cliff_s, COMPANY.swim_stride_tiles * TILE)
+	_go(friend, 96.0, 1.2)
+	assert_eq(ear.count(HANDS.fall_in_id), 1)
+	assert_gt(ear.count(PISADAS.water_cue_id), 0, "%s" % [ear.shots])
+	assert_gte(ear.at(PISADAS.water_cue_id), ear.at(HANDS.fall_in_id))
+	assert_eq(ear.count(PISADAS.step_wading_sound_id), 0)
 
 
 # --- by the shore ----------------------------------------------------------------------------------
@@ -265,16 +344,99 @@ func test_solo_whoever_wades_walks_and_whoever_swims_strokes() -> void:
 
 
 func test_solo_what_gives_them_away_is_what_it_was() -> void:
-	_stand(body, _ground({0: T.BEACH, 4: T.SHALLOWS, 14: T.DEEP}), 4.6)
-	var reach: Array[Array] = []
+	var boat: PatrolData = _patrol().data.patrol
+	assert_eq([boat.water_spot_radius_tiles, boat.noise_alert_min_radius_tiles], [6.0, 8.0])
+	# The same way along the beach: walked by the figure on its feet, and by a body whose figure is not there.
+	var ripples: Array[Array] = []
 	for drawn: bool in [true, false]:
-		_go(body, 48.0, 0.1, drawn)
-		var heard: StepNoise.Heard = cues.heard_now()
-		reach.append([heard.reach_tiles, heard.loudness, body.movement_state])
-	assert_eq(reach[0], reach[1], "the noise is the movement's and not the picture's")
-	assert_eq(reach[0][2], Move.SWIM, "to the rules they swim, as before")
-	# Nor is a wader ever softer to their own ear than the stroke that said how loud they are.
-	assert_gte(PISADAS.wading_level_db(-3.0, false), -3.0)
+		if not drawn:
+			body.get_node(^"Look").free()
+		_stand_in_the_shallows(drawn)
+		var pulses: Array[float] = []
+		var steps: int = 0
+		for i: int in roundi(2.0 / STEP_S):
+			var before: int = cues.ring.pulse_count()
+			_way(body, Vector2(0.0, 48.0), STEP_S, drawn)
+			steps = ear.count(PISADAS.step_wading_sound_id) + ear.count(PISADAS.water_cue_id)
+			if cues.ring.pulse_count() > before:
+				pulses.append(cues.ring.pulse_reach(before))
+			assert_eq(pulses.size(), steps, "a ripple with each")
+		assert_eq(cues.heard_now().loudness, 0.75, "to the rules they swim, as before")
+		ripples.append(pulses)
+		assert_eq(ear.count(PISADAS.water_cue_id if drawn else PISADAS.step_wading_sound_id), 0)
+	for pulses: Array in ripples:
+		assert_gt(pulses.size(), 3)
+		for reach: float in pulses:
+			assert_almost_eq(reach, 6.0 * TILE, 0.01, "as far as the boat hears a swimmer, on their feet or not")
+
+
+# In water to their knees, with the shore beside them, and nothing heard or rippling.
+func _stand_in_the_shallows(drawn: bool = true) -> void:
+	_stand(body, _ground({0: T.BEACH, 4: T.SHALLOWS, 14: T.DEEP}), 3.8, drawn)
+	_go(body, 48.0, 0.4, drawn)
+	if drawn:
+		assert_true(_water(body).passage.wading())
+	cues.ring.advance(10.0)
+	ear.shots.clear()
+
+
+# How loud `id` is in the game at `db` over its own level: the loudest twentieth of a second of its file, as the mix
+# measures it (tools/audio/mix.py), and its level in the bank.
+func _loudness_db(id: StringName, db: float) -> float:
+	var sound: SoundData = ear.bank.entry(id)
+	var raw: PackedByteArray = FileAccess.get_file_as_bytes(sound.file)
+	var window: int = roundi(float(raw.decode_u32(24)) * 0.05)
+	var best: float = 0.0
+	var sum: float = 0.0
+	for index: int in (raw.size() - 44) / 2:
+		var sample: float = float(raw.decode_s16(44 + index * 2)) / 32768.0
+		sum += sample * sample
+		if index % window == window - 1:
+			best = maxf(best, sum / float(window))
+			sum = 0.0
+	return linear_to_db(sqrt(best)) + sound.volume_db + db
+
+
+func test_solo_near_a_patrol_a_wet_step_is_as_loud_as_the_stroke_it_stands_for() -> void:
+	_patrol()
+	_stand_in_the_shallows()
+	_way(body, Vector2(0.0, 48.0), 2.0)
+	var stroke: float = _loudness_db(PISADAS.water_cue_id, StepNoise.level_db(cues.heard_now().loudness, PISADAS))
+	assert_gt(ear.count(PISADAS.step_wading_sound_id), 3)
+	for shot: Array in ear.of(PISADAS.step_wading_sound_id):
+		assert_almost_eq(_loudness_db(PISADAS.step_wading_sound_id, float(shot[1])), stroke, 0.25, "either foot, to the ear and not only on paper")
+	# Where nobody is there to hear them it is a walker's step, and the other foot is softer.
+	for node: Node in session.entities.get_children():
+		if node is Creature:
+			node.free()
+	ear.shots.clear()
+	_way(body, Vector2(0.0, -48.0), 2.0)
+	var levels: Array[float] = []
+	for shot: Array in ear.of(PISADAS.step_wading_sound_id):
+		levels.append(float(shot[1]))
+	levels.sort()
+	assert_eq([levels[0], levels[-1]], [PISADAS.walk_db + PISADAS.other_foot_db, PISADAS.walk_db])
+
+
+func test_solo_whoever_stands_still_in_the_shallows_takes_no_step() -> void:
+	_patrol()
+	_stand_in_the_shallows()
+	body.movement_state = Move.FLOAT
+	var ripples: int = 0
+	for i: int in roundi(5.0 / STEP_S):
+		cues.ring.advance(STEP_S)
+		var before: int = cues.ring.pulse_count()
+		(body.get_node(^"Look") as PlayerLook).step(STEP_S)
+		_run(STEP_S)
+		ripples += maxi(cues.ring.pulse_count() - before, 0)
+	assert_true(_water(body).passage.wading(), "on their feet all the while")
+	assert_eq(ear.ids(), NONE, "their feet do not move and nobody swims")
+	assert_eq(ripples, floori(5.0 / PISADAS.still_ripple_s), "but they are seen all the same, and the ripple says so")
+	# Out of their depth they tread water, as before.
+	_stand(body, _ground({0: T.DEEP}), 6.0)
+	body.movement_state = Move.FLOAT
+	_run(5.0)
+	assert_eq(ear.count(PISADAS.water_cue_id), floori(5.0 / PISADAS.still_ripple_s))
 
 
 func test_solo_a_fast_screen_hears_the_same_steps() -> void:

@@ -232,7 +232,8 @@ func _step_swell(delta: float) -> void:
 		var swept: Array = crossing.swell.landed[index]
 		if swept.has(ear_peer):
 			_swept.expect(body)
-	if crossing.rider_state(ear_peer) != Crossing.Rider.IN_WATER:
+	# A vessel that comes apart is everybody's splash (SeaSounds), by the very swell that sweeps them as well.
+	if crossing.rider_state(ear_peer) != Crossing.Rider.IN_WATER or crossing.vessel_of(ear_peer).broken:
 		_swept.forget(body)
 	for _reached: PlayerBody in _swept.landed(delta, tuning.splash_late_s):
 		_play(tuning.swell_swept_id)

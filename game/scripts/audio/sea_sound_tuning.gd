@@ -18,7 +18,8 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export var hit_sticks_id: StringName = &"hit_palos"
 @export var hit_rock_id: StringName = &"hit_rock"
 @export var hit_big_id: StringName = &"hit_big"
-## What struck is the beat of the plan nearest in time, within this many seconds.
+## What struck is the beat of the plan nearest in time, within this many seconds. cuando-toca-el-agua: and jaws that are
+## drawn shut within as many of a death by them are the same bite.
 @export var struck_within_s: float = 0.6
 ## A fall in integrity beyond what its open leaks explain, and over this, is a hit.
 @export var hit_over: float = 0.6

@@ -14,7 +14,8 @@ extends Node
 ##   A player who keeps still and still gives themselves away (floating near a patrol) ripples every
 ##   `still_ripple_s`. Nothing plays for a player who is dead, downed, captive, dragged or gone.
 ##   cuando-toca-el-agua: to the rules whoever is in the water swims, but by the shore they are drawn on their feet
-##   (WaterPassage.wading): they are heard to walk in it, as far as ever; and in the air over it nothing is.
+##   (WaterPassage.wading): they are heard to walk in it, as far as ever, and to stand still there with a ripple and no
+##   sound; and in the air over it nothing is heard.
 
 const TILE_PX: float = 16.0
 
@@ -160,7 +161,11 @@ func _step_pisadas(delta: float) -> void:
 		return
 	if _still_s >= tuning.still_ripple_s:
 		_still_s = 0.0
-		_sound(heard, water, wades)
+		if wades:
+			# Their feet are on the bottom and do not move: they are seen, and nobody hears a step.
+			_ripple(heard)
+		else:
+			_sound(heard, water, false)
 
 
 # One step or stroke: its cue at the movement's level, and the ripple out to its reach.
@@ -169,11 +174,15 @@ func _sound(heard: StepNoise.Heard, water: bool, wades: bool) -> void:
 		_out().play_sfx_at(tuning.water_cue_id, StepNoise.level_db(heard.loudness, tuning))
 	else:
 		var level: float = tuning.ground_level_db(_body.movement_state, _other_foot)
-		if wades:
-			level = tuning.wading_level_db(StepNoise.level_db(heard.loudness, tuning), _other_foot)
+		if wades and heard.reach_tiles > 0.0:
+			level = maxf(level, tuning.wading_level_db(StepNoise.level_db(heard.loudness, tuning)))
 		_out().play_sfx_at(tuning.step_wading_sound_id if wades else _ground_cue(), level,
 			0.0, tuning.other_foot_pitch if _other_foot else 1.0)
 		_other_foot = not _other_foot
+	_ripple(heard)
+
+
+func _ripple(heard: StepNoise.Heard) -> void:
 	if is_instance_valid(ring):
 		ring.pulse(heard.reach_tiles * TILE_PX)
 

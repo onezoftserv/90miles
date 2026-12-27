@@ -1,9 +1,12 @@
 extends GutTest
-## cuando-toca-el-agua at sea (audio "A fall is heard as the body reaches the water", "A thing is heard in the water when
-## it is in it", "One shark sounds like one") with exactly 1 player, offline, and with friends in one session without a
-## network: every drawing and every listener is stepped by hand, a sixtieth of a second at a time, so the times are exact.
+## cuando-toca-el-agua at sea (audio "A fall is heard as the body reaches the water", "Riders are heard", "People and places
+## are heard", "What is slapped down or thrown is heard to land when it is seen to", "What has no room at sea is heard
+## falling in", "Fins, mats and the current are heard", "Creature voices are data") with exactly 1 player, offline, and with
+## friends in one session without a network: every drawing and every listener is stepped by hand, a sixtieth of a second at
+## a time, so the times are exact.
 ## The island's side of the change is in test_cuando_toca_el_agua_isla_solo.gd. Sound only.
 
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const SEA: SeaSoundTuning = preload("res://resources/sea_sounds.tres")
 const BEASTS: CreatureSoundTuning = preload("res://resources/creature_sounds.tres")
 const STEP_S: float = 1.0 / 60.0
@@ -45,6 +48,7 @@ class Ear extends Node:
 		return float(of(id)[0][3]) if count(id) > 0 else -1.0
 
 
+var settings_path: String = UserTmp.path("test_cuando_toca_el_agua_solo.cfg")
 var ear: Ear
 var hull: SeaSounds
 var signs: SeaSigns
@@ -66,6 +70,9 @@ func after_each() -> void:
 	WeatherManager.stop()
 	FixtureRoutes.take_out()
 	NetManager.leave()
+	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 # A raft with `players` aboard, heard by the first of them with all that listens at sea. Nothing runs by itself.
@@ -195,6 +202,19 @@ func test_solo_the_raft_that_breaks_under_a_falling_rider_is_everybodys_splash()
 	_run(crossing, 2.0)
 	assert_eq(ear.count(SEA.break_id), 1)
 	assert_eq(ear.count(SEA.fall_id), 0, "%s" % [ear.shots])
+
+
+func test_solo_a_swell_that_breaks_the_raft_splashes_for_whoever_it_sweeps() -> void:
+	for drawn: bool in [true, false]:
+		var crossing := _raft(1, [CrossingBeat.create(4.0, CrossingBeat.Kind.SWELL, 0, E)] as Array[RefCounted])
+		crossing.integrity.value = 10.0
+		_run(crossing, 7.0, drawn)
+		assert_true(crossing.integrity.broken, "its blow is more than she had left")
+		assert_eq(crossing.rider_state(HOST), Rider.IN_WATER)
+		assert_eq([ear.count(BEASTS.swell_crash_id), ear.count(SEA.break_id)], [1, 1])
+		assert_eq([ear.count(BEASTS.swell_swept_id), ear.count(SEA.fall_id)], [0, 0], "drawn: %s, the raft that comes apart is their splash: %s" % [drawn, ear.shots])
+		_put_away(crossing)
+		ear.shots.clear()
 
 
 func test_a_friend_in_the_same_session_falls_in_softer_and_in_time_too() -> void:
@@ -329,6 +349,112 @@ func test_solo_jaws_shut_on_a_swimmer_as_they_are_seen_to() -> void:
 	assert_gt(ear.at(SEA.bite_id), ear.at(SEA.lunge_id), "it comes, and then it bites")
 
 
+# One player's raft, launched from the shell as a player does it, with one shark on its way.
+func _shell_with_a_shark(at_s: float) -> GameShell:
+	var shell := SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	WeatherManager.stop()
+	var body := shell.session.body(HOST)
+	body.player_input.enabled = false
+	var site := shell.session.get_node("RaftSite") as BuildSite
+	body.global_position = site.global_position
+	body.inventory.add(&"driftwood", 6)
+	body.inventory.add(&"inner_tube", 2)
+	body.inventory.add(&"rope", 3)
+	site.deposit(body)
+	site.work(1.0)
+	(shell.session.get_node("Raft") as Raft).interactable.interacted.emit(body)
+	var crossing := shell.crossings[0] as Crossing
+	crossing.set_physics_process(false)
+	crossing.plan = CrossingPlan.create(60.0, [CrossingBeat.create(at_s, CrossingBeat.Kind.SHARK_PASS, 0, E)] as Array[RefCounted])
+	return shell
+
+
+# In the water, bleeding, with less health than a bite takes.
+func _at_its_mercy(crossing: Crossing, peer: int) -> PlayerBody:
+	var body := crossing.body_of(peer)
+	crossing.throw_in(peer)
+	body.global_position = Vector2(crossing.deck_rect().end.x + 3.0, crossing.deck_center().y)
+	body.meters.set_status(DataEnums.Status.BLEEDING, true)
+	body.meters.health = crossing.tuning.shark_swimmer_damage - 5.0
+	body.meters.solo = true
+	return body
+
+
+func test_solo_the_bite_that_ends_the_run_is_heard_though_the_hud_goes_with_it() -> void:
+	# A hair past a step of the clock, as nearly every beat is.
+	var shell := _shell_with_a_shark(6.01)
+	var crossing := shell.crossings[0] as Crossing
+	await wait_physics_frames(3)
+	var body := crossing.body_of(HOST)
+	body.auto_advance = false
+	body.set_physics_process(false)
+	var sharks := CrossingSharks.of(crossing)
+	sharks.set_process(false)
+	signs = shell.hud.get_node("SeaSigns") as SeaSigns
+	signs.set_process(false)
+	signs.out.audio = ear
+	_at_its_mercy(crossing, HOST)
+	var seen := _shark_seen(crossing)
+	for i: int in roundi(8.0 / STEP_S):
+		# The rules, and only then what is drawn and heard.
+		crossing.advance(STEP_S)
+		if body.meters.dead:
+			break
+		sharks.step(STEP_S)
+		signs.step(STEP_S)
+	assert_true(body.meters.dead, "alone at sea nobody has a second wind")
+	assert_eq(shell.flow, GameShell.Flow.SUMMARY)
+	assert_eq(seen[&"bit"].size(), 0, "its jaws are not drawn shut yet")
+	await wait_process_frames(2)
+	assert_false(is_instance_valid(signs), "and the HUD is gone, with whoever listened to that")
+	for i: int in 30:
+		sharks.step(STEP_S)
+	assert_eq(seen[&"bit"].size(), 1, "the last picture shows them")
+	assert_eq(ear.count(SEA.bite_id), 1, "%s" % [ear.shots])
+
+
+func test_solo_a_last_bite_is_heard_once_where_the_ears_live_on() -> void:
+	# The rules bite and the jaws are drawn in one frame.
+	var crossing := _shark(6.01)
+	var body := _at_its_mercy(crossing, HOST)
+	var seen := _shark_seen(crossing)
+	_run(crossing, 9.0)
+	assert_true(body.meters.dead)
+	assert_eq([seen[&"bit"].size(), ear.count(SEA.bite_id)], [1, 1], "%s" % [ear.shots])
+
+
+func test_solo_any_other_death_in_the_water_has_no_jaws() -> void:
+	for how: StringName in [DeathCause.DROWNING, CreatureThreats.SHARK_ID]:
+		var crossing := _shark(60.0)
+		var body := _at_its_mercy(crossing, HOST)
+		_run(crossing, 1.0)
+		if how == CreatureThreats.SHARK_ID:
+			# Bitten some time ago, and it is only now that nobody came.
+			body.meters.downed_bonus_s = 1.0
+		body.meters.harm(100.0, how)
+		if how == CreatureThreats.SHARK_ID:
+			assert_true(body.meters.last_stand)
+			body.meters._die(how)
+		_run(crossing, 1.0)
+		assert_true(body.meters.dead)
+		assert_eq(ear.count(SEA.bite_id), 0, how)
+		_put_away(crossing)
+		ear.shots.clear()
+
+
+func test_whoever_watches_the_last_of_their_party_hears_the_bite_that_takes_them() -> void:
+	var crossing := _shark(6.0, 2)
+	var body := _at_its_mercy(crossing, MATE)
+	crossing.body_of(HOST).meters.dead = true
+	crossing.session().watched = body
+	_run(crossing, 9.0)
+	assert_true(body.meters.dead)
+	assert_eq(ear.count(SEA.bite_id), 1, "%s" % [ear.shots])
+
+
 func test_solo_a_shark_with_nobody_to_bite_never_goes_for_them() -> void:
 	var crossing := _shark(6.0)
 	crossing.hit_vessel(crossing.integrity.value)
@@ -345,13 +471,18 @@ func test_solo_a_pass_that_is_not_drawn_goes_by_its_clock() -> void:
 	assert_almost_eq(ear.at(SEA.lunge_id), 6.0 - SEA.lunge_lead_s, STEP_S * 10.0)
 
 
+# The animal the rules keep for the pass that is drawn, or null.
+func _stand_in(crossing: Crossing) -> Creature:
+	for node: Node in crossing.session().entities.get_children():
+		if node is Creature and CrossingSharks.stands_in(crossing.session(), node as Creature):
+			return node as Creature
+	return null
+
+
 func test_solo_the_animal_of_a_pass_is_still_heard_hurt() -> void:
 	var crossing := _shark(6.0)
 	_run(crossing, 5.6)
-	var stands: Creature = null
-	for node: Node in crossing.session().entities.get_children():
-		if node is Creature and CrossingSharks.stands_in(crossing.session(), node as Creature):
-			stands = node
+	var stands := _stand_in(crossing)
 	assert_not_null(stands, "the rules keep an animal for the pass")
 	if stands == null:
 		return
@@ -360,6 +491,27 @@ func test_solo_the_animal_of_a_pass_is_still_heard_hurt() -> void:
 	_run(crossing, 0.3)
 	var hurt: StringName = stands.data.hurt_sound_id if not stands.data.hurt_sound_id.is_empty() else BEASTS.default_hurt_id
 	assert_eq(ear.count(hurt), 1, "%s" % [ear.shots])
+
+
+func test_solo_a_shark_killed_in_its_pass_is_heard_to_die_and_not_to_rush() -> void:
+	var crossing := _shark(6.0)
+	_run(crossing, 5.0)
+	var stands := _stand_in(crossing)
+	assert_not_null(stands)
+	if stands == null:
+		return
+	# Its own look has a picture by then, as in the game.
+	(stands.get_node(^"Look") as CreatureLook).step(STEP_S)
+	var died: StringName = stands.data.death_sound_id
+	assert_false(died.is_empty())
+	ear.shots = ear.shots.filter(func(shot: Array) -> bool: return shot[0] != died)
+	stands.struck(9999.0, crossing.body_of(HOST))
+	await wait_process_frames(2)
+	assert_true(CrossingSharks.of(crossing).shown(0).felled)
+	# Past the moment of its strike.
+	_run(crossing, 5.0)
+	assert_eq(_said(), [1, 0, 0], "nothing goes for them: %s" % [ear.shots])
+	assert_eq(ear.count(died), 1, "the rider killed it, and hears that")
 
 
 func test_solo_a_hammerhead_that_swims_under_the_raft_speaks_for_itself() -> void:

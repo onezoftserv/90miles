@@ -180,7 +180,9 @@ STRUCK = ("hit_flesh", "hit_shell", "hit_fish", "hit_rock", "hit_big", "hit_meta
           "wings_down", "sand_dig", "skid", "box_lands", "find_box", "machete_cut", "net_over", "moray_bite",
           "mate_hurt", "grip_tug", "anima_nudge",
           # 2026-12-23, change a-la-pelota.
-          "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call")
+          "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call",
+          # 2026-12-27, change cuando-toca-el-agua: a body and a thing as they reach the water, a tile as it is slapped down.
+          "fall_in", "big_splash", "drop_plop", "ficha_domino")
 
 
 class VoiceTest(unittest.TestCase):

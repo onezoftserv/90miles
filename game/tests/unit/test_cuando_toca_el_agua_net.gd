@@ -2,8 +2,8 @@ extends GutTest
 ## cuando-toca-el-agua over ENet on localhost (NetHarness), a host and a guest, each listening for its own player in the
 ## engine's own frames, each with its own drawing of everybody: a rider who falls in is heard by both as each sees them
 ## reach the water; a swell's splash is the swept one's own and softer for the friend; a thing thrown over plops for both
-## where it lands; a shark's jaws shut on the guest for both; a wading friend is heard walking; one goes off a cliff; and
-## the flood is told to both before it is there. Sound only.
+## where it lands; a shark's jaws shut on the guest for both; a wading friend is heard walking; one goes off a cliff, with
+## crouch held too; and the flood is told to both before it is there. Sound only.
 
 const PROMPT_SCENE: PackedScene = preload("res://scenes/ui/interact_prompt.tscn")
 const STRIP_SCENE: PackedScene = preload("res://scenes/ui/inventory_strip.tscn")
@@ -12,6 +12,7 @@ const BEASTS: CreatureSoundTuning = preload("res://resources/creature_sounds.tre
 const COMPANY: CompanySoundTuning = preload("res://resources/company_sounds.tres")
 const PISADAS: PatrolCueTuning = preload("res://resources/patrol_cue_tuning.tres")
 const SEA: SeaSoundTuning = preload("res://resources/sea_sounds.tres")
+const SANDBAR: IslandLayoutData = preload("res://resources/islands/sandbar.tres")
 const T := DataEnums.Terrain
 const HOST: int = CoopSession.HOST_ID
 const TIMEOUT_S: float = 8.0
@@ -92,9 +93,17 @@ func _shore(session: CoopSession) -> void:
 	session.terrain = grid
 
 
-func _pair() -> bool:
-	host = net.add_host(_shore)
-	guest = await net.join(_shore)
+# The sandbar and its tide, in the small hours of low water, the same on both screens.
+func _sandbar(session: CoopSession) -> void:
+	var built := IslandLayout.build(SANDBAR)
+	session.terrain = built.terrain
+	session.climate.time_of_day_s = 100.0
+	TideKeeper.furnish(session, built, SANDBAR, 0)
+
+
+func _pair(ground: Callable = _shore) -> bool:
+	host = net.add_host(ground)
+	guest = await net.join(ground)
 	assert_not_null(guest)
 	if guest == null or not await net.settle():
 		return false
@@ -287,6 +296,51 @@ func test_the_guest_hears_the_host_wade_and_then_go_off_a_cliff() -> void:
 	await wait_seconds(1.5)
 	assert_eq([guest_ear.count(HANDS.fall_in_id), host_ear.count(HANDS.fall_in_id)], [1, 1], "%s" % [guest_ear.shots])
 	assert_gt(host_ear.db(HANDS.fall_in_id), guest_ear.db(HANDS.fall_in_id))
+
+
+func test_one_who_goes_over_with_crouch_held_is_one_splash_to_both() -> void:
+	if not await _pair():
+		return
+	var edge := Vector2(35.6 * TILE, 72.0)
+	var diver: PlayerBody = host.body(HOST)
+	var friend: PlayerBody = guest.body(HOST)
+	_stand(HOST, edge)
+	_stand(guest_id, edge + Vector2(-3.0 * TILE, 0.0))
+	await wait_seconds(0.5)
+	_hush()
+	diver.intent = MoveIntent.create(Vector2.RIGHT, false, true)
+	await _soon(func() -> bool: return diver.movement_state == MovementStep.Move.DIVE and friend.movement_state == MovementStep.Move.DIVE, "under water on both screens")
+	await _soon(func() -> bool: return guest_ear.count(HANDS.fall_in_id) == 1 and host_ear.count(HANDS.fall_in_id) == 1, "both hear them go in")
+	await wait_seconds(1.2)
+	for ear: Ear in [host_ear, guest_ear]:
+		assert_eq([ear.count(HANDS.fall_in_id), ear.count(HANDS.dive_id)], [1, 0], "one fall, one sound: %s" % [ear.shots])
+
+
+func test_the_flood_is_told_to_both_before_it_is_there() -> void:
+	if not await _pair(_sandbar):
+		return
+	var keepers: Array[TideKeeper] = [TideKeeper.of(host), TideKeeper.of(guest)]
+	assert_eq([keepers[0].low, keepers[1].low], [true, true])
+	var ears: Array[Ear] = [host_ear, guest_ear]
+	var sand: Vector2 = IslandLayout.cell_center(WorldSounds.tidal_cells(keepers[0])[0])
+	_stand(HOST, sand)
+	_stand(guest_id, sand + Vector2(TILE, 0.0))
+	var turn_s: float = keepers[0].time_s() + keepers[0].next_turn_in_s()
+	# How long before the turn each heard it.
+	var left_s: Array[float] = [-1.0, -1.0]
+	var now_s: float = turn_s - 9.0
+	while now_s < turn_s + 3.0:
+		for session: CoopSession in [host, guest]:
+			session.climate.time_of_day_s = now_s
+		await wait_process_frames(1)
+		for index: int in 2:
+			if left_s[index] < 0.0 and ears[index].count(&"tide_flood") == 1:
+				left_s[index] = turn_s - now_s
+		now_s += 0.1
+	assert_eq([keepers[0].low, keepers[1].low], [false, false], "it came in on both")
+	for index: int in 2:
+		assert_eq(ears[index].count(&"tide_flood"), 1, "once, and not again at the turn: %s" % [ears[index].shots])
+		assert_almost_eq(left_s[index], TideCreep.TURN_S, 0.35, "while there is time to move")
 
 
 func test_the_host_with_nobody_joined_hears_their_own_fall() -> void:

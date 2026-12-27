@@ -254,6 +254,9 @@ func _read_ground(body: PlayerBody) -> void:
 	var was: WaterPassage.In = _now.is_in
 	if body.stealth_state == MovementStep.Stealth.SUBMERGED or body.movement_state == MovementStep.Move.DIVE:
 		_now.is_in = WaterPassage.In.UNDER
+		if was == WaterPassage.In.DRY and _on_cliff:
+			# cuando-toca-el-agua: whoever goes over with crouch held is under from the first instant, and falls all the same.
+			_now.by = WaterPassage.By.CLIFF
 	elif body.movement_state == MovementStep.Move.SWIM or body.movement_state == MovementStep.Move.FLOAT:
 		if was == WaterPassage.In.DRY and WadeDepth.by_water(body) and not TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
 			# Its body stepped back onto the sand before its state did: no way into the water.

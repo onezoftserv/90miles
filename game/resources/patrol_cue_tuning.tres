@@ -13,6 +13,7 @@ pan_max = 0.85
 land_cue_id = &"footstep"
 water_cue_id = &"swim_stroke"
 step_wading_sound_id = &"step_wet"
+wading_lift_db = 4.1
 ground_cue_ids = Dictionary[int, StringName]({
 5: &"step_mud",
 6: &"step_rock",

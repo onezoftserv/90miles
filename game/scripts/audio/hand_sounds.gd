@@ -20,7 +20,8 @@ extends Node
 ## - quien-toca-se-oye: what a friend puts in a build or in a job on the raft, as every peer's copy of it fills up; and a
 ##   heavy find that goes in one, or that a boatman takes for his motor, falls with its weight, once, whoever brought it.
 ## - cuando-toca-el-agua: anybody who goes off a cliff into the sea, as they are seen to reach it (BodyWater.plunged).
-##   Whoever steps off the sand or a rock makes no splash, and on a crossing SeaSounds has it.
+##   Whoever steps off the sand or a rock makes no splash, and on a crossing SeaSounds has it. That splash is the whole
+##   of it for one who goes over with crouch held: no dive is heard with it.
 ## Solo and on the host a tap has done its work before this looks: the physics of a frame come first. So a press is
 ## judged by what the prompt offered just before it (Offer), and before the bag is read.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
@@ -350,12 +351,19 @@ func _step_moves(peer: int, body: PlayerBody) -> void:
 	var now: int = int(body.movement_state)
 	var was: int = _moves.get(peer, now)
 	_moves[peer] = now
-	if now == was or body.left_island or not _seen.settled(peer, _now_s):
+	if now == was or body.left_island or not _seen.settled(peer, _now_s) or _falls_in(peer, body):
 		return
 	if now == MovementStep.Move.DIVE:
 		out.place(tuning.dive_id, body.global_position, _of(peer))
 	elif was == MovementStep.Move.DIVE:
 		out.place(tuning.surface_id, body.global_position, _of(peer))
+
+
+# cuando-toca-el-agua: whether this player is in the air on the way to a splash that is heard. With crouch held they are
+# under the water to the rules already, and one splash says both.
+func _falls_in(peer: int, body: PlayerBody) -> bool:
+	var water: BodyWater = BodyWater.of(body)
+	return _splash_due_s.has(peer) or (water != null and water.passage.aloft() and water.passage.hard)
 
 
 func _step_rest(peer: int, body: PlayerBody) -> void:

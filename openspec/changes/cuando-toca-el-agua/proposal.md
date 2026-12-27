@@ -18,5 +18,5 @@ No new sound: every one is of the bank, and two recipes change.
 ## Impact
 
 - Specs: `audio` (three requirements added and nine older ones brought up to date) and `guardacostas-stealth` (Pisadas).
-- Code: `SeaSounds`, `SeaSigns`, `WorldSounds`, `CreatureSounds`, `HandSounds`, `PatrolCues`, `CompanySounds` and their tunings; a small helper, `PlungeWatch`; a public read each in `CrossingSharks` and `BodyWater`, and one more key in what `TideKeeper.coming_flood` answers. The data of the four sharks. The recipes of `flare_throw` and `tide_surge`.
+- Code: `SeaSounds`, `SeaSigns`, `WorldSounds`, `CreatureSounds`, `HandSounds`, `PatrolCues`, `CompanySounds` and their tunings; a small helper, `PlungeWatch`; a public read each in `CrossingSharks` and `BodyWater`, the fall of one who goes off a cliff with crouch held drawn by `BodyWater`, the killed shark of a pass laid on the water by `CoopSession.draw_kill` (both as the art spec already asks), and one more key in what `TideKeeper.coming_flood` answers. The data of the four sharks. The recipes of `flare_throw` and `tide_surge`.
 - Nothing in the simulation, the saves or the network changes, and nothing that a creature or a guard hears.

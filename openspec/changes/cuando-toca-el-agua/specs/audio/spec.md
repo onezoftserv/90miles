@@ -4,6 +4,7 @@
 - The splash of a player who falls into the water SHALL be heard by each peer as its own drawing of that player goes through the water, and not as the fall begins. When no such drawing comes, it SHALL be heard `splash_late_s` after the fall began, which SHALL be longer than the longest drawn fall. Each fall SHALL be heard once.
 - Whoever is aboard again before they reached the water SHALL make no splash.
 - Off a crossing, `fall_in` SHALL be heard for whoever goes off a cliff into the sea, a teammate's softer. Whoever steps in off a rock, a dock or the sand makes none, and nothing SHALL splash for a fall that puts a player down or kills them.
+- Whoever goes over an edge with the dive held SHALL be heard to splash as anybody else, once, and no `dive_under` with it. One who steps in off a rock with it held is heard to dive.
 
 #### Scenario: Solo, off the raft
 - **GIVEN** one offline player on a raft
@@ -14,6 +15,11 @@
 - **GIVEN** one offline player who runs over the edge of a cliff
 - **WHEN** they fall into the sea
 - **THEN** one `fall_in` is heard as they reach it, and none when they walk into it from a rock or from the sand
+
+#### Scenario: Solo, over the edge with crouch held
+- **GIVEN** one offline player with breath to dive who crouches at the edge of a cliff
+- **WHEN** they go over it into the sea with crouch held
+- **THEN** one `fall_in` is heard as they are seen to reach the water, and no `dive_under`
 
 #### Scenario: Solo, a fall that is not drawn
 - **GIVEN** one offline player whose figure shows no fall
@@ -26,7 +32,7 @@
 - **THEN** each of the two hears one splash, as their own screen shows it, the host a softer one
 
 ### Requirement: Wading is walked
-Whoever is drawn on their feet in the water SHALL be heard to walk in it: `step_wading_sound_id` for each stride of a walker, one foot and then the other, for this peer's own player and, softer, for a teammate near. Strokes SHALL be heard only from whoever is drawn swimming, or has no figure. What a patrol, a creature or a guard hears SHALL be the movement's noise as before, whatever is drawn.
+Whoever is drawn on their feet in the water SHALL be heard to walk in it: `step_wading_sound_id` for each stride of a walker, one foot and then the other, for this peer's own player and, softer, for a teammate near. One who stands still there SHALL make no step and no stroke. Strokes SHALL be heard only from whoever is drawn swimming, or has no figure. What a patrol, a creature or a guard hears SHALL be the movement's noise as before, whatever is drawn.
 
 #### Scenario: Solo, along the beach
 - **GIVEN** one offline player with the water to their knees
@@ -97,7 +103,7 @@ A set piece, a standing POI and the dominoes table MAY name a voice in their dat
 - **THEN** it is heard 6 to 10 times, always from the right, and the game's dice have not moved
 
 ### Requirement: People and places are heard
-Each peer SHALL play, from the state it already holds: the swell's call once as it is called, panned toward its side, and its crash once as it lands, with a splash if this peer's player was swept, as they are seen to reach the water ("A fall is heard as the body reaches the water"); a boatman's motor once as it catches; a bell for each flower and for the cross laid at a rite point; a crackle as the scrub starts to smoulder and a louder one as it flares; a creature's voice as its voice count grows; and, on the peer that asked, a coin clink for a trade taken or given and the refuse sound for any other answer. What a person says over their head is heard as "People talk with an instrument" says. The first state seen of anything only seeds. Every id SHALL be a one-shot of the standard sound bank.
+Each peer SHALL play, from the state it already holds: the swell's call once as it is called, panned toward its side, and its crash once as it lands, with a splash if this peer's player was swept, as they are seen to reach the water ("A fall is heard as the body reaches the water"), and none when their vessel comes apart under it ("Riders are heard"); a boatman's motor once as it catches; a bell for each flower and for the cross laid at a rite point; a crackle as the scrub starts to smoulder and a louder one as it flares; a creature's voice as its voice count grows; and, on the peer that asked, a coin clink for a trade taken or given and the refuse sound for any other answer. What a person says over their head is heard as "People talk with an instrument" says. The first state seen of anything only seeds. Every id SHALL be a one-shot of the standard sound bank.
 
 #### Scenario: A swell from the east
 - **GIVEN** one player riding a raft with a swell from the east at 20 s
@@ -155,15 +161,20 @@ A tide first seen (a new island) only seeds. Every id SHALL be a one-shot of the
 - **THEN** nothing is played
 
 ### Requirement: Riders are heard
-Going into the water, climbing back aboard, being tied down and being let loose SHALL be heard for every rider from where they are, a teammate's softer than the player's own, the splash as they reach the water ("A fall is heard as the body reaches the water"). A rider the vessel's own crash or a swell already splashed SHALL not splash again, nor one who was falling as the vessel came apart.
+Going into the water, climbing back aboard, being tied down and being let loose SHALL be heard for every rider from where they are, a teammate's softer than the player's own, the splash as they reach the water ("A fall is heard as the body reaches the water"). A rider the vessel's own crash or a swell already splashed SHALL not splash again, nor one who was falling as the vessel came apart, whatever threw them.
 
 #### Scenario: Solo, off the edge
 - **GIVEN** one offline player who walks off the raft
 - **WHEN** they fall in and climb back
 - **THEN** a belly flop is heard, and then somebody dripping on the planks
 
+#### Scenario: Solo, the swell that breaks the raft
+- **GIVEN** one offline player who holds on to nothing, on a raft with less left than a swell takes
+- **WHEN** the swell lands
+- **THEN** one `swell_crash` and one `raft_break` are heard, and neither `big_splash` nor `fall_in`
+
 ### Requirement: Fins, mats and the current are heard
-Each peer SHALL hear, once each and from where it is: a fin as it comes up (the tiger's with her own sting), its lunge as the shark of the pass is drawn to rush, or its leaving when a rider shooed it; its jaws (`bite_id`) as they are seen to shut on somebody in the water; the lookout's whistle for each thing they call early; a mat of sargassum that catches the vessel; and the current as it starts to push the vessel past its warning. A bite on the hull SHALL have the hull's sound and no jaws. Where no pass is drawn the lunge SHALL come just before the pass lands. A shark that was killed, or that finds nobody and no hull to bite, SHALL not be heard to lunge.
+Each peer SHALL hear, once each and from where it is: a fin as it comes up (the tiger's with her own sting), its lunge as the shark of the pass is drawn to rush, or its leaving when a rider shooed it; its jaws (`bite_id`) as they are seen to shut on somebody in the water, or at once when that bite is a death with no time on the ground before it, since the end of a run is the end of its sounds; the lookout's whistle for each thing they call early; a mat of sargassum that catches the vessel; and the current as it starts to push the vessel past its warning. A bite on the hull SHALL have the hull's sound and no jaws. Where no pass is drawn the lunge SHALL come just before the pass lands. A shark that was killed, or that finds nobody and no hull to bite, SHALL not be heard to lunge.
 
 #### Scenario: Solo, shooed
 - **GIVEN** one offline player and a fin beside their raft
@@ -174,6 +185,16 @@ Each peer SHALL hear, once each and from where it is: a fin as it comes up (the 
 - **GIVEN** one offline player on a raft
 - **WHEN** a shark comes, circles and bites the hull
 - **THEN** one `fin_rise`, one `shark_lunge` and the hull's blow are heard, and no `jaws_snap`
+
+#### Scenario: Solo, the last bite
+- **GIVEN** one offline player who bleeds in the water with less health than a bite takes
+- **WHEN** a shark bites them and the run ends
+- **THEN** one `jaws_snap` is heard, though the HUD goes with the run before the jaws are drawn shut
+
+#### Scenario: Solo, killed in its pass
+- **GIVEN** one offline player and a shark that circles their raft
+- **WHEN** they kill it before it strikes
+- **THEN** it is heard to die, once, and neither to lunge nor to bite
 
 #### Scenario: A guest in the water
 - **GIVEN** a host on the raft and a guest who bleeds in the water beside it
