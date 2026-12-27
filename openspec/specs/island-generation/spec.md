@@ -254,7 +254,7 @@ The coast cay SHALL have a landing of 4 beach cells, every pair at most 5 tiles 
 - THEN there are 4, all beach, every pair at most 5 tiles apart, and the first is where a lone arrival stands
 
 ### Requirement: Coast cay contents
-The coast cay's standard face (the bunker) SHALL hold the observation post on the rocky point (4 nails, 1 mirror; a dead radio and two wall slogans as signs; the only shade), the lagoon, 4 aloe on a dune, a rope cache on the north dune (4 rope, 1 lighter, a crossed-stick sign), a flotsam line (2 inner tubes, 2 plastic jugs), 8 driftwood, 2 dry grass on the dune beside the workbench, 5 palms with 10 coconuts and the raft build site. This changes the counts in `docs/ISLANDS.md` §2, which listed no dry grass. Flotsam and driftwood return after a squall; the dry grass does not. Counts are fixed, not scaled by party size. Under the post's second slogan a scratched note SHALL warn of the coast guard cutter that waits on the crossing out of the coast, and name a rider's two answers to its light: tie down flat on the raft, or paddle for the dark side (la-garita). The line fits the sign note in both languages. The fishing village (`caserio`) keeps all of these but the post and holds its own instead. Exactly 1 player finds the same counts.
+The coast cay's standard face (the bunker) SHALL hold the observation post on the rocky point (4 nails, 1 mirror; a dead radio and two wall slogans as signs; the only shade), the lagoon, 4 aloe on a dune, a rope cache on the north dune (4 rope, 1 lighter, a crossed-stick sign), a flotsam line (2 inner tubes, 2 plastic jugs), 8 driftwood, 2 dry grass on the dune beside the workbench, 5 palms with 10 coconuts and the raft build site. This changes the counts in `docs/ISLANDS.md` §2, which listed no dry grass. Flotsam and driftwood return after a squall; the dry grass does not. Counts are fixed, not scaled by party size. Under the post's second slogan a scratched note SHALL warn of the coast guard cutter that waits on the crossing out of the coast, and name a rider's two answers to its light: tie down flat on the raft, or paddle out of it, words that hold by day too (la-garita). The line fits the sign note in both languages. The fishing village (`caserio`) keeps all of these but the post and holds its own instead. Exactly 1 player finds the same counts.
 
 #### Scenario: The coast cay loads
 - GIVEN the coast cay layout file
@@ -264,7 +264,7 @@ The coast cay's standard face (the bunker) SHALL hold the observation post on th
 #### Scenario: Solo reads the warning at the post
 - **GIVEN** one offline player on the coast cay, standing at the post's second slogan
 - **WHEN** they press E
-- **THEN** the sign note shows the slogan and, under it, the warning naming the guardacostas, tying down and the dark side, within the note's eight lines
+- **THEN** the sign note shows the slogan and, under it, the warning naming the guardacostas, tying down and paddling out of the light, within the note's eight lines
 
 ### Requirement: Coast cay reach
 Every pick-up, palm, sign, the lagoon shore and the raft build site on the coast cay SHALL be reachable on foot or wading from every landing cell, and a lone arrival's walks SHALL fit the bands below, so exactly 1 player, offline, can reach and take all of it and build a raft alone.
@@ -1153,7 +1153,7 @@ On one island of each run, picked from the run seed among the islands `island_mi
 - **THEN** the page is found on neither peer
 
 ### Requirement: Painted slogans
-An island the slogan table names SHALL carry `per_island` of the table's slogans, each a sign drawn as a painted slogan on a free dry cell a player can walk to, and one found note. Which slogans, where, and the order the note gives SHALL be picked by the host from the run seed and the island's number after the island is built, without changing the generated island, and told to every peer and to each joiner, so every peer stands the same signs with the same words. Slogans keep the table's distances from the landing and from each other where the island allows. Every slogan is invented, in formal Spanish with an English translation, and shows a small mark under it; the note names the marks in order in the spoken voice. Reading a slogan or the note is the sign note and changes nothing by itself. A returning party finds them where they were.
+An island the slogan table names SHALL carry `per_island` of the table's slogans, each a sign drawn as a painted slogan on a free dry cell a player can walk to, and one found note. Which slogans, where, and the order the note gives SHALL be picked by the host from the run seed and the island's number after the island is built, without changing the generated island, and told to every peer and to each joiner, so every peer stands the same signs with the same words. Slogans keep the table's distances from the landing and from each other where the island allows. Every slogan is invented, in formal Spanish with an English translation, and shows a small mark under it; the note names the marks in order in the spoken voice. The first slogan a player reads in a run SHALL say how its mark was painted, "Abajo, chiquito y a brocha gorda, alguien pintó <mark>.", and says it whenever they read it again; every other one SHALL say it short, "Abajo, de la misma brocha: <mark>." Reading a slogan or the note is the sign note and changes nothing by itself. A returning party finds them where they were.
 
 #### Scenario: Solo lands on the island of the slogans
 - **GIVEN** one offline player arriving on island 5
@@ -1168,6 +1168,11 @@ An island the slogan table names SHALL carry `per_island` of the table's slogans
 #### Scenario: Another island
 - **GIVEN** the party is on island 4
 - **THEN** no slogan and no note of this table stands there
+
+#### Scenario: Solo, one slogan after another
+- **GIVEN** one offline player on island 5 who has read one slogan this run
+- **WHEN** they read a second one, and then the first again
+- **THEN** the second names its mark with the short words, and the first says what it said
 
 ### Requirement: The order and the cache
 When a player reads a slogan, their peer SHALL tell the host, which counts the reading only if that player is alive, standing and within `reach_tiles` of that slogan, at most one per `read_gap_s`. The host SHALL follow the party's readings: the next slogan of the note's order moves the order on, any other reading starts it over (at one if it is the order's first slogan). A reading out of order SHALL change nothing else: no meter, no item, no patrol. When the order has been read whole the host SHALL tell every peer, and a buried cache SHALL show within `cache_tiles` of the order's last slogan. It is dug as any buried cache is (the same hold, the same cost by hand, the same tool verb), once, by the host, which lays the table's contents round the hole and tells every peer. One offline player can read the note, the order and dig; in co-op any player's reading counts.
@@ -1215,7 +1220,7 @@ After an island is built (handmade or generated), its tide band SHALL be worked 
 - **THEN** the cell reads as shallows, and the player's energy and morale are what they were
 
 ### Requirement: The low-tide chamber
-An island whose layout has shaded cells on rock (the reef's limestone cave) SHALL get an inner chamber: up to `chamber_cells` (3) joined rock cells, each 2 to 4 tiles from the cave's shade, outside the shade, reachable on foot from the first landing cell and clear of everything that stands on the island, picked from the layout's rows and the island's place in the journey so every peer picks the same cells. At low tide the chamber is dry rock and its cache, a crevice on its first cell, can be searched with a `cache_hold_s` (4 s) hold, once: the host lays `cache_rolls` (2) different rows of `cache_loot` beside it, the same whoever searches, and every client and any later joiner sees it searched. At high tide the chamber is deep water and the cache cannot be searched. When the chamber floods, the host charges each living player standing in it: `caught_meters` (energy -12, morale -8) at once and, with chance `sweep_chance` (0.5), `sweep_units` (1) of what is in their hand, which is left as a pick-up in the chamber with the uses and the freshness it had. What is worn is on the body, not in the hand, and stays; a sealed bundle stays in the hand, since no pick-up carries what is inside. A tide mark stands on a rock cell beside the chamber and shows the waterline and the warning steps. An island with no such cave (the sandbar, the coast cay, the journey's first reef) has no chamber. All of it works for exactly 1 player offline: one player searches alone and, caught, swims out alone.
+An island whose own layout has shaded cells on rock (the cave of the reef and of El Loco's key, the coast cay's guard post, the houses of its fishing village, the lighthouse keeper's house) SHALL get an inner chamber where there is room: up to `chamber_cells` (3) joined rock cells, each 2 to 4 tiles from that shade, outside the shade, reachable on foot from the first landing cell and clear of everything that stands on the island, picked from the layout's rows and the island's place in the journey so every peer picks the same cells. At low tide the chamber is dry rock and its cache, a crevice on its first cell, can be searched with a `cache_hold_s` (4 s) hold, once: the host lays `cache_rolls` (2) different rows of `cache_loot` beside it, the same whoever searches, and every client and any later joiner sees it searched. At high tide the chamber is deep water and the cache cannot be searched. When the chamber floods, the host charges each living player standing in it: `caught_meters` (energy -12, morale -8) at once and, with chance `sweep_chance` (0.5), `sweep_units` (1) of what is in their hand, which is left as a pick-up in the chamber with the uses and the freshness it had. What is worn is on the body, not in the hand, and stays; a sealed bundle stays in the hand, since no pick-up carries what is inside. A tide mark stands on a rock cell beside the chamber and shows the waterline and the warning steps. An island with no such shade (the sandbar, a reef that drew no cave, the blue hole), and one with a ship aground ("A ship's shade is no cave"), has no chamber. All of it works for exactly 1 player offline: one player searches alone and, caught, swims out alone.
 
 #### Scenario: Reef chambers
 - **GIVEN** generated reefs at island 4 for run seeds 1 to 12
@@ -2529,7 +2534,7 @@ A chain route row MAY mark its starter POI as required (`starter_required`). Whe
 ### Requirement: The drone over the far islands
 On an on-graph island whose chain fits the drone's set piece (`the_drone`: the far and final bands, so the storm key, the shipwreck, the last bar and the buoy; content-data "A set piece's place filters"), the drone SHALL come when the piece's roll holds for that island: `chance` 0.1 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island`, so every peer knows it with no message and no other roll of the island moves. It comes once in the stay, at a moment on dice of its own between 40 and 100 s (data) after the island is furnished; while no player is on the island (every one put to sea, gone by a route or dead) the moment waits, and it waits too while the weather keeps the patrol boats in port (a squall, the hurricane) or blinds a lookout (fog). The host starts its pass then: with those dice it picks the player it comes for among the players out on the island (on their feet, nobody's captive, not taken, not at sea), or the middle of the island when nobody is out, a heading and a turn. The drone flies in along the heading at 2.5 tiles a second (data) to a circle of 5 tiles round that point, circles it for 18 s and flies off along the heading, 28 tiles in and out; every player on the island reads that a US Coast Guard drone has come and the question: wave or hide.
 
-While it flies, a player out in the open (out on the island, on a cell that no roof or dry pit shelters, not swimming or diving) whose place is within 9 tiles (data) of the point under the drone MAY hold interact 1.5 s to wave at it; the prompt offers it only when nothing else is in reach. The first wave held to its end while that holds SHALL be seen: the drone blinks and dips, the host sets the run flag `pescador_dron` (its line: content-data "Flag lines"; what it brings: crossing "The Miami fisherman on the Strait"), and no later wave on that pass does anything. A player who hides or does not wave changes nothing. The drone calls no patrol, lays nothing and moves nothing of the island's. When it has flown off with no wave seen, every player on the island reads that it went north; a player off the island reads neither line. Solo: the one offline player is the one it comes for and waves alone.
+While it flies, a player out in the open (out on the island, on a cell that no roof or dry pit shelters, not swimming or diving) whose place is within 9 tiles (data) of the point under the drone MAY hold interact 1.5 s to wave at it; the prompt offers it only when nothing else is in reach. The first wave held to its end while that holds SHALL be seen: the drone, which has blinked with one lamp till then, keeps two lit and dips, the host sets the run flag `pescador_dron` (its line: content-data "Flag lines"; what it brings: crossing "The Miami fisherman on the Strait"), and no later wave on that pass does anything. A player who hides or does not wave changes nothing. The drone calls no patrol, lays nothing and moves nothing of the island's. When it has flown off with no wave seen, every player on the island reads that it went north; a player off the island reads neither line. Solo: the one offline player is the one it comes for and waves alone.
 
 #### Scenario: Solo, the wave
 - **GIVEN** one offline player on the storm key (island 5), the drone's roll holding there
@@ -2570,6 +2575,11 @@ While it flies, a player out in the open (out on the island, on a cell that no r
 - **GIVEN** one offline player on the storm key, the drone's roll holding there and its moment come in fog, in a squall or in the hurricane
 - **WHEN** the weather clears
 - **THEN** it did not come before, nothing was read of it, and it comes now
+
+#### Scenario: Seen, whatever the eyes
+- **GIVEN** a solo player, offline, who cannot tell red from green, under the drone
+- **WHEN** their wave is held to its end
+- **THEN** the one lamp that blinked is two that stay lit
 
 ### Requirement: The radio contest at El Loco's cave
 On an on-graph island whose chain fits the radio contest's set piece (`radio_contest`: the rocky key by its chain id, in both its looks, the colony and the quarry; content-data "A set piece's place filters") and that holds the piece's POI (the radio cave), the contest SHALL stand when the piece's roll holds for that island: `chance` 0.5 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island`, so every peer knows it with no message and no other roll of the island moves. A run in which the contest was won (its choice's run flag) never stands it again.
@@ -2828,7 +2838,7 @@ A player who is swimming and can act (alive, on their feet, nobody's captive) MA
 ### Requirement: Someone else's signal fire
 On an on-graph island whose own family (`IslandLayoutData.chain_family`: the drawn sandbar and coast cay have one too) fits the signal fire's set piece (`others_fire`: the sandbar, the coast cay, the mangrove, the reef and the rocky key, the families whose patrol lands squads; content-data "A set piece's place filters"), the signal fire SHALL stand when the piece's roll holds for that island: `chance` 0.2 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island` (2), so every peer knows it with no message and no other roll of the island moves. A run in which the fire has been lit (the run flag `set_piece:others_fire:lit`) never lights it again: on a later island whose roll holds, the keeper stands on every peer and the host lights nothing (the flag is read by the host at the moment, never at the furnish, so a joiner whose flags come before its island is built still has the keeper the host's messages are for).
 
-The host SHALL light it once in the stay, at a moment on dice of its own between 30 and 90 s (data) after the island is furnished; while no player is on the island (every one put to sea, gone by a route or dead), and while the weather puts fires out (a squall, in which a fire lit would be out in seconds), the moment waits. It is an ordinary fire (the `fire` recipe's structure, spawned lit as a built one is) that burns 420 s (data): it keeps company, cooks, takes wood when low, goes out in a squall and is put out by anyone with the fire's own hold. It stands on the far point: among the cells where a fire may stand (land that is not the mangrove's roots, not sand the tide takes back, with no site or structure on it), under no roof and within 2 tiles (data) of the open sea, so that its smoke draws a boat in sight by day and by night, the cell whose distance to the nearest of the players on the island and the raft site is greatest; a tie goes to the first cell in reading order. With no such cell it is not lit and the run flag is not set. Lit, it sets the run flag, and every player on the island reads where the smoke rose by the compass point (north, south, east or west, the larger of the two offsets) from their own place: «¡Humo pa'l norte! Alguien prendió una candela en la punta y eso trae a la guardia.»
+The host SHALL light it once in the stay, at a moment on dice of its own between 30 and 90 s (data) after the island is furnished; while no player is on the island (every one put to sea, gone by a route or dead), and while the weather puts fires out (a squall, in which a fire lit would be out in seconds), the moment waits. It is an ordinary fire (the `fire` recipe's structure, spawned lit as a built one is) that burns 420 s (data): it keeps company, cooks, takes wood when low, goes out in a squall and is put out by anyone with the fire's own hold. It stands on the far point: among the cells where a fire may stand (land that is not the mangrove's roots, not sand the tide takes back, with no site or structure on it), under no roof and within 2 tiles (data) of the open sea, so that its smoke draws a boat in sight by day and by night, the cell whose distance to the nearest of the players on the island and the raft site is greatest; a tie goes to the first cell in reading order. With no such cell it is not lit and the run flag is not set. Lit, it sets the run flag, and every player on the island reads where the fire is by the compass point (north, south, east or west, the larger of the two offsets) from their own place, with a word that is not the smoke's, whose sign at the edge of the view points at people (ui-shell "Smoke inland"): «¡Candela pa'l norte! Alguien la prendió en la punta y eso trae a la guardia.»
 
 When the fire still burns 45 s (data) after it was lit and no boat has docked for it, the host SHALL bring the patrol sooner by the informer's means (guardacostas-stealth "A set piece that reports the party"): the island's boats that are away come to their horizon now, and an island whose patrol roll left it no boat gets the boats its patrol rule names. From there the patrol's own smoke rule answers the fire. When the fire goes out (put out, rained out or burnt down) before any boat docked for it, every player on the island reads «La candela de la punta se apagó antes de que la vieran.» once. The fire calls no patrol of its own beyond that, lays nothing and moves nothing of the island's. Solo: the one offline player reads it, and puts it out or lets it burn alone.
 
@@ -2842,10 +2852,10 @@ When the fire still burns 45 s (data) after it was lit and no boat has docked fo
 - **WHEN** the fire is lit
 - **THEN** it stands on a cell where a fire may stand, within 2 tiles of the open sea and under no roof, and no such cell lies farther from both the player and the raft site
 
-#### Scenario: Where the smoke rose
+#### Scenario: Where the fire is
 - **GIVEN** the fire lit 30 tiles north of one player and 5 tiles east of them
 - **WHEN** the player reads the line
-- **THEN** it says the smoke rose to the north
+- **THEN** it says the fire is to the north
 
 #### Scenario: It draws the patrol
 - **GIVEN** the fire lit on a reef whose patrol roll left it no boat
@@ -2880,7 +2890,7 @@ When the fire still burns 45 s (data) after it was lit and no boat has docked fo
 ### Requirement: The patrol dinghy
 On an on-graph island whose own family (`IslandLayoutData.chain_family`: the drawn sandbar and coast cay have one too) fits the patrol dinghy's set piece (`patrol_dinghy`: the sandbar, the coast cay, the mangrove, the reef and the rocky key, the families whose patrol lands squads; content-data "A set piece's place filters", read by the island's own family), the patrol dinghy SHALL stand when the piece's roll holds for that island: `chance` 0.5 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island` (2), so every peer knows it with no message and no other roll of the island moves. A run that stole a dinghy (the run flag `set_piece:patrol_dinghy:robada`) never meets it again: on a later island whose roll holds, the keeper stands on every peer and the host offers nothing (the flag is read by the host at the moment, never at the furnish).
 
-On an island where it stands, the host SHALL watch for the dinghy left alone: the first time a patrol boat of the island has its squad ashore and searching (not heading back to the dinghy, the dinghy not stolen) with every soldier of that squad more than 10 tiles (data) from the dinghy's landing cell, while a player is on the island, the host offers the guard's dinghy as a route (escape-routes "Steal the guard's dinghy"), and every player on the island reads where it lies by the compass point (north, south, east or west, the larger of the two offsets) from their own place: «La guardia dejó su chalupa sola en la orilla del norte. Con los remos puestos.» When that squad heads back to its dinghy, rows out or is gone with its boat before anyone took it, the dinghy is no longer offered, and every player on the island reads «La guardia vuelve a su chalupa.» once. It is offered at most once a stay: a later squad of the same stay leaves nothing to take. It lays nothing and moves nothing of the island's. Solo: the one offline player reads it and takes it or leaves it alone.
+On an island where it stands, the host SHALL watch for the dinghy left alone: the first time a patrol boat of the island has its squad ashore and searching (not heading back to the dinghy, the dinghy not stolen) with every soldier of that squad more than 10 tiles (data) from the dinghy's landing cell, while a player is on the island, the host offers the guard's dinghy as a route (escape-routes "Steal the guard's dinghy"), and every player on the island reads where it lies by the compass point (north, south, east or west, the larger of the two offsets) from their own place: «La guardia dejó su chalupa sola en la orilla, pa'l norte. Con los remos puestos.» When that squad heads back to its dinghy, rows out or is gone with its boat before anyone took it, the dinghy is no longer offered, and every player on the island reads «La guardia vuelve a su chalupa.» once. It is offered at most once a stay: a later squad of the same stay leaves nothing to take. It lays nothing and moves nothing of the island's. Solo: the one offline player reads it and takes it or leaves it alone.
 
 #### Scenario: Solo, left alone
 - **GIVEN** one offline player on the coast cay (island 2), the patrol dinghy's roll holding there, a boat's squad ashore searching
@@ -2974,7 +2984,7 @@ The funeral's set piece (`the_funeral`) SHALL stand once for every companion who
 - **THEN** no grave stands
 
 ### Requirement: The patrol that stops
-The set piece `patrol_stops` SHALL stand on an island whose own chain family is one whose patrol lands squads (sandbar, coast, mangrove, reef or rocky key), from island 2, never off the graph, on its own dice with chance 0.25, never at run seed 0. Where it stands, the host SHALL anchor the island's first boat with a squad the first time that boat is on its lap (not alerting, not in port, its dinghy not stolen), no squad is ashore on the island, a living player is on the island, the sun gets through the weather (`direct_sun`: not in fog, not in a squall, not in the hurricane; nor under a norte's closed sky, from its cloud level on) and the day clock is in the DAY phase before 14:00, unless the run already holds the flag `set_piece:patrol_stops:anclada`, which the host reads at that moment and then sets. Every player on the island SHALL read «¡La lancha de la guardia echó el ancla! La tripulación se tiró al agua y Rodríguez se acostó en la proa a coger sol.». The boat stays anchored where it stood until dusk (18:00) unless something wakes it (guardacostas-stealth "A boat at anchor"). Once a stay and once a run. Solo: the one offline player meets it the same way.
+The set piece `patrol_stops` SHALL stand on an island whose own chain family is one whose patrol lands squads (sandbar, coast, mangrove, reef or rocky key), from island 2, never off the graph, on its own dice with chance 0.25, never at run seed 0. Where it stands, the host SHALL anchor the island's first boat with a squad the first time that boat is on its lap (not alerting, not in port, its dinghy not stolen), no squad is ashore on the island, a living player is on the island, the sun gets through the weather (`direct_sun`: not in fog, not in a squall, not in the hurricane; nor under a norte's closed sky, from its cloud level on) and the day clock is in the DAY phase before 14:00, unless the run already holds the flag `set_piece:patrol_stops:anclada`, which the host reads at that moment and then sets. Every player on the island SHALL read «¡La lancha de la guardia echó el ancla! La tripulación se tiró al agua y el capitán se acostó en la proa a coger sol.», which gives nobody's name: they may never have met him. The boat stays anchored where it stood until dusk (18:00) unless something wakes it (guardacostas-stealth "A boat at anchor"). Once a stay and once a run. Solo: the one offline player meets it the same way.
 
 #### Scenario: Solo, the anchor
 - **GIVEN** one offline player on the coast cay at 09:00, the piece standing and the boat coming onto its lap
@@ -3522,10 +3532,10 @@ A paraje MAY be marked as met once a run. The parajes of a chain so marked SHALL
 - **THEN** each island is dealt three, all nine are dealt in every run, and each scene comes to each island on some run
 
 ### Requirement: A roof is no cave
-The low-tide chamber SHALL open only beside a cave the island was generated or drawn with. The shade of a route's starter (the car run aground) and of a paraje SHALL open none, on whatever ground it falls. The same with exactly 1 player, offline.
+The low-tide chamber SHALL open only beside shade over rock that the island itself was generated or drawn with: a cave, or a building of its own, where it is told as a hollow in the rocks (weather-daynight "A hollow with no cave is told as one"). The shade of a route's starter (the car run aground) and of a paraje SHALL open none, on whatever ground it falls. The same with exactly 1 player, offline.
 
 #### Scenario: Solo by the stranded car
-- **GIVEN** one offline player on a blue-hole reef, which has no cave, with a stranded car whose shade falls on rock
+- **GIVEN** one offline player on a blue-hole reef, which has neither a cave nor a building of its own, with a stranded car whose shade falls on rock
 - **WHEN** the tide comes in
 - **THEN** no cell of rock near the car floods
 
@@ -3543,7 +3553,7 @@ A shape family MAY have a name and a landing line in both languages, and the sta
 - **THEN** it is named "El hoyo azul"
 
 ### Requirement: Another sign on the next island
-A paraje MAY list further signs, each in Spanish with its English. The run seed SHALL roll which of its signs comes first, by a seeded integer draw, and each island of the journey SHALL take the next, so two islands in a row that stand the same paraje never say the same, on every peer alike. The camp of the ones who left, the stranded boat and the raft for sale have three signs each. The same with exactly 1 player, offline.
+A paraje MAY list further signs, each in Spanish with its English. The run seed SHALL roll which of its signs comes first, by a seeded integer draw, and each island of the journey SHALL take the next, so two islands in a row that stand the same paraje never say the same, on every peer alike. A paraje met once a run stands with its first sign. What a player reads there is the one of its signs they have not read ("What a sign says next time"), looking from the one that stands. The camp of the ones who left has five signs; the stranded boat and the raft for sale have three each. A sign SHALL promise nothing that may not lie there: the raft for sale says of its rope, which half of them have, that it may be gone. The same with exactly 1 player, offline.
 
 #### Scenario: Solo at the second camp
 - **GIVEN** one offline player who read the camp's sign on island 1
@@ -3554,6 +3564,11 @@ A paraje MAY list further signs, each in Spanish with its English. The run seed 
 - **GIVEN** a paraje that lists no further signs
 - **WHEN** it stands on any island
 - **THEN** it says its one sign
+
+#### Scenario: Solo at the camp in the next run
+- **GIVEN** one offline player who read one of the camp's signs in an earlier run
+- **WHEN** they read a camp that the run seed gives the same sign
+- **THEN** they read another one's
 
 ### Requirement: Nothing to read under the raft
 The ground the raft is drawn over SHALL be the four cells from its site toward the land beside it and the four behind them. On a chain whose raft is tied at the water's edge (the buoy), the raft's site SHALL be one from which that ground holds no cell as far from the water as the signature POI asks for, so the mast is never hidden. The domino box and its clue SHALL never be laid on that ground. The same with exactly 1 player, offline.
@@ -3798,7 +3813,7 @@ A find that the map of a drawn island (the sandbar, the coast cay, the secret ca
 - **THEN** the words over them offer the raft, and the crust lies farther along the water
 
 ### Requirement: What left in a friend's bag
-When a player leaves an island with raft materials in their bag and no raft of it goes with them (rowed away by the guard, gone from the run, or off by another route), while living players stay and no raft stands there, the host SHALL lay again as many of those materials as left, and no more than the players who stay fall short of a raft with what the site holds, what they carry and what lies on the island. One rowed away by the guard, who comes back, counts among them. The pieces SHALL lie on the cells the island first laid them on. Everybody on the island SHALL read "La marea trajo de vuelta lo que Papo llevaba pa' la balsa." when something was laid. An island that never laid all of a raft's materials brings nothing. Solo: nobody stays, so nothing is laid and nothing is said.
+When a player leaves an island with raft materials in their bag and no raft of it goes with them (rowed away by the guard, gone from the run, or off by another route), while living players stay and no raft stands there, the host SHALL lay again as many of those materials as left, and no more than the players who stay fall short of a raft with what the site holds, what they carry and what lies on the island. Everyone rowed away from this island by the guard, who comes back, counts among them. The pieces SHALL lie on the cells the island first laid them on. Everybody on the island SHALL read "La marea trajo de vuelta lo que Papo llevaba pa' la balsa." when something was laid. One who quits and comes back later still has what they left with. An island that never laid all of a raft's materials brings nothing. Solo: nobody stays, so nothing is laid and nothing is said.
 
 #### Scenario: Caught with the tubes
 - **GIVEN** three friends on the lighthouse key, Papo with 2 inner tubes, chela with 1 and none on the ground
@@ -3814,3 +3829,60 @@ When a player leaves an island with raft materials in their bag and no raft of i
 - **GIVEN** exactly one player, offline
 - **WHEN** their run ends
 - **THEN** the island lays nothing
+
+#### Scenario: Two caught together
+- **GIVEN** three friends on the lighthouse key, whose raft for three takes 5 rope, two of them with 3 each and none on the ground
+- **WHEN** the guard rows both away in one boat
+- **THEN** 5 rope lie on the island
+
+### Requirement: What a sign says next time
+Whoever reads a sign with more than one text SHALL get, on their own screen, the first of its texts they never read, in this run or an earlier one of their profile, looking from the one it stands with on, and once all were read the one read longest ago. Read again in the same run, after a capture or in a run gone on with too, it SHALL say what it said the first time. Signs that stand with the same words are one sign. Nothing is sent. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, the first board run after run
+- **GIVEN** one offline player with a new profile
+- **WHEN** they read the first board in each of four runs, on either sandbar
+- **THEN** it says its plain text, then the second, then the third, then the plain one again, each with the ninety miles, the raft's parts and the night
+
+#### Scenario: Solo, back on the coast cay
+- **GIVEN** one offline player who read the crossed sticks, was captured and sent back, and lands on the coast cay again
+- **WHEN** they read the sticks
+- **THEN** they say what they said the first time
+
+#### Scenario: Solo, two niches in one run
+- **GIVEN** one offline player who read the Virgin's niche on island 3
+- **WHEN** they look at another one on island 5
+- **THEN** its text is another
+
+#### Scenario: Two players at one board
+- **GIVEN** a host with a new profile and a client whose player read the first board in an earlier run
+- **WHEN** each reads it
+- **THEN** the host's player reads the plain text, the client's the second, and nothing is sent
+
+### Requirement: Every text of a sign says what it teaches
+A sign's further texts SHALL be data of the sign, outside the island's own text and hash, in Spanish and English, each whole in the sign note. What is painted there and what the sign teaches SHALL be in every one of them. The sandbar's first board, the Virgin's niche and the broken raft SHALL have three texts; the coast cay's and the fishing village's signs, the twin sandbars' channel, the antenna, the pole of names, the dead light, the refrigerator and the blue hole two each.
+
+#### Scenario: Solo, the wall that tells of the light
+- **GIVEN** one offline player who read the guard post's wall in an earlier run
+- **WHEN** they read it in this one
+- **THEN** the painted slogan is the same, what is scratched under it is other words, and they still say to tie down flat or paddle out of the light when it finds you
+
+### Requirement: Who opened the locked box
+When the locked box opens, whoever opened it SHALL read what the lock did, and every other player on the island SHALL read who opened it, that it was the domino padlock, and whether it was opened without a sound or broken with a noise, each in their own language. A player off the island SHALL read nothing. The message SHALL carry the peer, never the words. Solo: the lone player reads what the lock did.
+
+#### Scenario: A friend dials the code
+- **GIVEN** a host and a client, Papo, on the box's island
+- **WHEN** Papo sets the right faces
+- **THEN** he reads "El candado cedió sin un ruido." and the host reads "Papo abrió una caja con candado de dominó, sin un ruido."
+
+#### Scenario: Solo opens it
+- **GIVEN** one offline player at the box
+- **WHEN** they set the right faces, or break it
+- **THEN** they read "El candado cedió sin un ruido." or "El candado saltó. Lo oyó medio cayo."
+
+### Requirement: Each box its own paper
+The clue of each dominoes box of a run SHALL be worded in a way that no other box of that run has, while there are as many ways as boxes. The run seed draws the first, so another run starts with another. Every peer reads the same one. Solo, offline, the same.
+
+#### Scenario: Solo finds two boxes in a run
+- **GIVEN** one offline player who reaches two islands with a box
+- **WHEN** they read the paper by each
+- **THEN** the two are worded in different ways

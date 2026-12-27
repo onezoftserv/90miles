@@ -104,7 +104,7 @@ On its first launch on a phone the game SHALL use large letters and "one press i
 - **THEN** it is still off
 
 ### Requirement: Menus for a finger
-On a phone a menu SHALL be read in the large letters, and whatever is pressed in it SHALL be at least 32 pixels of the picture high and wide, with none over another. Nothing in a menu SHALL be cut or off the picture, in Spanish or in English. On a computer the same windows SHALL stay as their scenes draw them.
+On a phone a menu SHALL be read in the large letters, and whatever is pressed in it SHALL be at least 32 pixels of the picture high and wide, with none over another. Nothing in a menu SHALL be cut or off the picture, in Spanish or in English. On a computer with "Normal" the same windows SHALL stay as their scenes draw them; with "Grande" they have a layout of their own ("Menus in large letters on a computer", ui-shell).
 
 #### Scenario: Alone, from the name to the run
 - **GIVEN** exactly 1 player on a phone, with no network
@@ -112,6 +112,7 @@ On a phone a menu SHALL be read in the large letters, and whatever is pressed in
 - **THEN** the run starts, and each tap was on something at least 32 pixels high
 
 #### Scenario: A computer
+- **GIVEN** "Normal" in "Tamaño de la letra"
 - **WHEN** the oficio window opens on Windows
 - **THEN** its place, its size, its letters and its buttons are the ones they were
 
@@ -311,7 +312,7 @@ On a phone, the shaders that a run needs after its first picture (the night, the
 - **THEN** its shader was compiled already
 
 ### Requirement: The end of a run under a finger
-On a phone the run summary SHALL take the whole picture, with its list scrolling under a finger and every button in sight without scrolling, at least 32 pixels high. "Otra vez" and "Volver al inicio" SHALL stand apart from the buttons that open a page. On a computer the summary SHALL stay as its scene draws it.
+On a phone the run summary SHALL take the whole picture, with its list scrolling under a finger and every button in sight without scrolling, at least 32 pixels high. "Otra vez" and "Volver al inicio" SHALL stand apart from the buttons that open a page. On a computer with "Normal" the summary SHALL stay as its scene draws it; with "Grande" it has a layout of its own ("Menus in large letters on a computer", ui-shell).
 
 #### Scenario: Alone, after a long run
 - **GIVEN** exactly 1 player on a phone, with no network, whose run won three prizes and wrote five pages of libreta
@@ -381,7 +382,7 @@ On a phone "Contar un fallo" SHALL take the whole picture, in the large letters,
 - **THEN** the text is copied, and the window says where to paste it
 
 ### Requirement: Settings, joining and credits for a finger
-On a phone Ajustes, Sonido, Comodidad, Unirse, the credits and the lost connection SHALL be read in the large letters, with whatever is pressed at least 32 pixels of the picture high and wide and nothing cut, whatever they say, in Spanish and in English, from the title and in a run. On a computer they SHALL stay as their scenes draw them.
+On a phone Ajustes, Sonido, Comodidad, Unirse, the credits and the lost connection SHALL be read in the large letters, with whatever is pressed at least 32 pixels of the picture high and wide and nothing cut, whatever they say, in Spanish and in English, from the title and in a run. On a computer with "Normal" they SHALL stay as their scenes draw them; with "Grande" they have a layout of their own ("Menus in large letters on a computer", ui-shell).
 
 #### Scenario: Alone in a run
 - **GIVEN** exactly 1 player in a run on a phone, with no network
@@ -393,6 +394,7 @@ On a phone Ajustes, Sonido, Comodidad, Unirse, the credits and the lost connecti
 - **THEN** all of its line is in the window, and "Conectar" and "Volver" are still in it
 
 #### Scenario: A computer
+- **GIVEN** "Normal" in "Tamaño de la letra"
 - **WHEN** Ajustes opens on Windows
 - **THEN** its place, its letters and its buttons are the ones they were
 
@@ -401,7 +403,7 @@ On a phone Ajustes, Sonido, Comodidad, Unirse, the credits and the lost connecti
 - **THEN** it is 100 % or 10 %, and neither "+", "-" nor the box under it is pressed
 
 ### Requirement: The title, the lobby and the pause menu for a finger
-On a phone the title SHALL have what is played alone under the left thumb and with others under the right one, and the title, the lobby and the pause menu SHALL have whatever is pressed at least 32 pixels of the picture high and wide, with none over another and nothing cut, however much they hold, in Spanish and in English. On a computer they SHALL stay as their scenes draw them.
+On a phone the title SHALL have what is played alone under the left thumb and with others under the right one, and the title, the lobby and the pause menu SHALL have whatever is pressed at least 32 pixels of the picture high and wide, with none over another and nothing cut, however much they hold, in Spanish and in English. On a computer with "Normal" they SHALL stay as their scenes draw them; with "Grande" they have a layout of their own ("Menus in large letters on a computer", ui-shell).
 
 #### Scenario: Alone, out of a run and back
 - **GIVEN** exactly 1 player in a run on a phone, with no network
@@ -414,6 +416,7 @@ On a phone the title SHALL have what is played alone under the left thumb and wi
 - **THEN** the run's line, the goal and what went wrong are read whole, and none of them is over a button
 
 #### Scenario: A computer
+- **GIVEN** "Normal" in "Tamaño de la letra"
 - **WHEN** the title opens on Windows
 - **THEN** its menu is one column where it was, with its hint beside the focused button
 
@@ -448,7 +451,7 @@ A phone's copy SHALL show, from its credits and with no network, the whole text 
 
 #### Scenario: A computer
 - **WHEN** the credits open on Windows
-- **THEN** they are as they were, with only "Volver" at their foot
+- **THEN** only "Volver" is at their foot
 
 #### Scenario: Looking for another one
 - **GIVEN** a long licence read halfway
@@ -465,7 +468,7 @@ A phone's copy SHALL say, from its credits and with no network, what it keeps on
 
 #### Scenario: A computer
 - **WHEN** the credits open on Windows
-- **THEN** they are as they were, with only "Volver" at their foot
+- **THEN** only "Volver" is at their foot
 
 ### Requirement: An even pace on every phone
 A phone SHALL be asked for 60 pictures a second, or for 30: until the game is closed once it has drawn fewer than 50 a second for 8 seconds in a row of play, while "Gastar menos batería" is ticked, and while nobody touches it (`telefono-humilde`). Menus and loads SHALL NOT count. The world SHALL move at the same speed at either. A computer SHALL draw as it did.
@@ -569,7 +572,7 @@ On Android the game SHALL let the phone's own backup keep its files, so that a c
 - **THEN** their files stay on that phone alone, as before
 
 ### Requirement: A phone left on a menu may put its screen out
-On a phone the game SHALL keep the screen lit in play, with other players in the run and in a lobby. On any menu, alone, it SHALL let the phone put the screen out after 3 minutes with no touch, key or gamepad, and SHALL ask for it lit again at the next one.
+On a phone the game SHALL keep the screen lit in play, with other players in the run, in a lobby and while a join is under way ("Knocking from a phone"). On any other menu, alone, it SHALL let the phone put the screen out after 3 minutes with no touch, key or gamepad, and SHALL ask for it lit again at the next one.
 
 #### Scenario: Alone, the phone is put down
 - **GIVEN** exactly 1 player with the pause menu open and no network
@@ -582,7 +585,7 @@ On a phone the game SHALL keep the screen lit in play, with other players in the
 - **THEN** the screen stays lit
 
 ### Requirement: The map under fingers
-On a phone, the map page SHALL open with all that is known of the island in sight, as near as that allows. One finger SHALL drag it, never past its edge. Two fingers SHALL bring it nearer or farther round what is between them, and "+" and "-" round the middle, from the whole island in sight to 12 pixels a cell. Each cell SHALL always take a whole number of pixels. On a computer the page SHALL be as before.
+On a phone, the map page SHALL open with all that is known of the island in sight, as near as that allows. One finger SHALL drag it, never past its edge. Two fingers SHALL bring it nearer or farther round what is between them, and "+" and "-" round the middle, from the whole island in sight to 12 pixels a cell. Each cell SHALL always take a whole number of pixels. On a computer with "Normal" the page SHALL be as before; with "Grande" it has a layout of its own ("Menus in large letters on a computer", ui-shell).
 
 #### Scenario: Just landed, exactly 1 player, offline
 - **GIVEN** a player alone on a phone who has just landed
@@ -606,7 +609,7 @@ On a phone, the map's list SHALL name in large letters each kind of mark that is
 - **THEN** the chart moves to the raft, with a ring round it
 
 ### Requirement: The libreta under a finger
-On a phone, every word of the libreta SHALL be in large letters, the route's too, with no word over another whatever the run was dealt. Its writing SHALL move under a finger, and each note and the way out SHALL be at least 32 of the picture's pixels high. On a computer the page SHALL be as before.
+On a phone, every word of the libreta SHALL be in large letters, the route's too, with no word over another whatever the run was dealt. Its writing SHALL move under a finger, and each note and the way out SHALL be at least 32 of the picture's pixels high. On a computer with "Normal" the page SHALL be as before; with "Grande" it has a layout of its own ("Menus in large letters on a computer", ui-shell).
 
 #### Scenario: Four islands in, exactly 1 player, offline
 - **GIVEN** a player alone on a phone, on the fourth island, who saw the way ahead from a lookout
@@ -712,3 +715,133 @@ On a phone's glass, what is heard SHALL be written at the edge of the picture on
 - **GIVEN** exactly 1 player on a silent 16:9 phone with the crafting list open
 - **WHEN** a patrol's motor and a dog are heard
 - **THEN** both are written between the list and the bag, for either hand
+
+### Requirement: The bag on the glass answers
+On a phone's glass the picture in a slot SHALL move as the strip's own does: a shake when the item is refused and a dip when one is used. The bag SHALL come up with a run's first picture and not over the dark before it.
+
+#### Scenario: Something that cannot be used
+- **GIVEN** exactly 1 player on a phone with an item in hand that cannot be used now
+- **WHEN** they press "usar"
+- **THEN** that item shakes in its slot on the glass, and the line that says why is on show
+
+#### Scenario: A run begins
+- **GIVEN** 1 player who starts a run from the title of a phone
+- **WHEN** the title goes dark
+- **THEN** the bag is not on show until the island is
+
+### Requirement: The arrow to the raft makes room
+On a phone's glass the arrow to the raft site SHALL step along the picture's edge when written sounds, a window or speech stand in its place, and SHALL hide only where no place is free. Over a roof the goal leads to it SHALL hide instead. With a gamepad or keys in hand it hides as on a computer.
+
+#### Scenario: A patrol's motor is written
+- **GIVEN** exactly 1 player on a silent phone, with the raft off the screen to the west
+- **WHEN** the motor of a patrol is written over the stick, where the arrow would stand
+- **THEN** the arrow is on show beside the words and covers none of them
+
+### Requirement: What large letters cover
+On a phone with large letters a launch's prompt SHALL have at most seven rows as far as leaving out the raft's fittings, the advice to sail by night and the sail's line can do it; its warnings stay. Why nobody can lie down now, with what helps meanwhile, SHALL end clear of the rest button on a screen with no bars, in both languages.
+
+#### Scenario: A worn raft by day
+- **GIVEN** exactly 1 player on a phone, tired and thirsty, beside a raft at 42 with a sail and an awning, by day with a patrol about
+- **WHEN** they stand where she sails from
+- **THEN** the prompt says how to mend her, how worn she is, that the patrol sees her and that they are weak and should drink, and leaves their face alone
+
+### Requirement: Nothing on the glass that does nothing
+While a window of a run is open, the arrows up and down SHALL be on the glass only when it has rows to go along; a talk and a paper have none. On a phone a talk's box SHALL stand clear of a notice of two rows, at either size of letters.
+
+#### Scenario: A talk that ends in a question
+- **GIVEN** exactly 1 player on a phone who talks to somebody
+- **WHEN** the talk goes on line by line
+- **THEN** the hand and back are on the glass and the arrows are not
+- **AND** once there is an answer to choose, the arrows are there
+
+### Requirement: Knocking from a phone
+On a phone "Toc, toc" SHALL open the phone's own menu for sending, as the invitation does, and its steps SHALL say to come back to the game, which answers nobody while it is out of sight. With no Wi-Fi it SHALL say that by the phone's data one seldom gets in, and offer no router to ask. While the host is waited for, the first back after each trip out of the game SHALL say that leaving makes the message useless, and the second SHALL leave. From a join's start until it ends or is given up the phone SHALL keep its screen lit. A phone that comes back from a call to a game it got in by "Toc, toc" SHALL go out by the same port, with no new message, for as long as the body waits.
+
+#### Scenario: Ten minutes at the door
+- **GIVEN** exactly 1 player on a phone who has sent the host a "Toc, toc"
+- **WHEN** 3 minutes pass with no touch
+- **THEN** the screen stays lit, and once they press "Volver" it may go dark again
+
+#### Scenario: One back too many
+- **GIVEN** exactly 1 player on a phone who has sent a "Toc, toc" and comes back from the chat
+- **WHEN** they make the back gesture once
+- **THEN** the window stays, still waiting, and says what leaving would cost
+- **AND** a second back closes it, or, after another trip to the chat, warns once more
+
+#### Scenario: By the phone's own data
+- **GIVEN** exactly 1 player on a phone with no Wi-Fi, in the window of "Toc, toc"
+- **WHEN** they read it
+- **THEN** it says to find a Wi-Fi first and has no button to ask a router
+- **AND** once the phone is on a Wi-Fi the button is there
+
+#### Scenario: A call after getting in
+- **GIVEN** a friend on a phone who came in by "Toc, toc"
+- **WHEN** they come back after a minute and the first try gets no answer
+- **THEN** the join screen says to press "Conectar" again, and that goes by the same way
+
+### Requirement: The thumb looks for the spot
+On a phone played with fingers, while a player helps a friend from where they are (as an ánima, or alive from the next shore), the stick on the glass SHALL lean as far as the thumb is from its middle, so that any spot between the friend and seven and a half tiles from them can be looked at. The farthest spot SHALL be one that the host takes with the friend walking, on a steady line of up to 200 ms there and back. On their own feet and as a crab the stick SHALL walk as ever.
+
+#### Scenario: A coconut four tiles away
+- **GIVEN** two players, one of them out of the run and on a phone, and a coconut four tiles from the friend they watch
+- **WHEN** they push the stick part of the way towards it and press the button that pushes
+- **THEN** the coconut comes closer to the friend
+
+#### Scenario: The thumb as far as it goes
+- **WHEN** they push the stick to the edge of the glass, any way, and press the button that points
+- **THEN** the mark is shown there
+
+#### Scenario: The friend walks the other way
+- **GIVEN** a guest on a phone, with a line of 200 ms there and back, and the friend they watch walking away from the spot
+- **WHEN** they push the stick to the edge of the glass and press the button that points
+- **THEN** the mark is shown there
+
+#### Scenario: Turning into a crab with the thumb down
+- **WHEN** they become a crab with the thumb on the stick
+- **THEN** the crab walks that way
+
+#### Scenario: Alone
+- **GIVEN** exactly 1 player on a phone
+- **WHEN** they push the stick a little
+- **THEN** they walk at their usual pace, and run when they push it well past its ring
+
+### Requirement: A called player's phone shakes
+While a phone shows the window that asks whether its player is still there (ui-shell "Called back to the game"), the phone SHALL shake for half a second with each stroke of the bell, unless "Vibración" is off. It is the phone that shakes also when it is played with a gamepad or with keys, which nobody holds then: the one exception to "The phone shakes". A computer only rings.
+
+#### Scenario: On a table
+- **GIVEN** a phone nobody holds, and friends who ask to go on
+- **WHEN** the bell rings
+- **THEN** the phone shakes for half a second, and again with each stroke
+
+#### Scenario: Played with a gamepad
+- **GIVEN** a phone played with a gamepad, both left on the table
+- **WHEN** the bell rings
+- **THEN** the phone shakes
+
+#### Scenario: No shaking, please
+- **GIVEN** "Vibración" off
+- **WHEN** the bell rings
+- **THEN** the phone lies still
+
+#### Scenario: Alone
+- **GIVEN** exactly 1 player on a phone
+- **WHEN** they leave it alone for an hour
+- **THEN** nobody calls them and nothing shakes
+
+### Requirement: The friends and the buttons under them
+On a phone whose glass the picture fills, the menu, map, rest and chat buttons SHALL stand under the window of three friends in large letters, clear of it and of every other button. For a left-handed player the stick, which is at that side, begins under them. With exactly 1 player there is no such window and the buttons stand in the same place.
+
+#### Scenario: Three friends on a 16:9 phone
+- **GIVEN** a 16:9 phone with large letters and three friends in the party
+- **WHEN** the run shows
+- **THEN** none of the four buttons touches the friends' window
+
+#### Scenario: Solo
+- **GIVEN** exactly 1 player, offline, on a 16:9 phone
+- **WHEN** the run shows
+- **THEN** the menu, map and rest buttons are where they are with friends, and there is no chat button
+
+#### Scenario: Solo, a left-handed player
+- **GIVEN** exactly 1 player, offline, on a 16:9 phone with "Modo zurdo"
+- **WHEN** a thumb lands on the map's button
+- **THEN** the map opens, and one that lands anywhere under it walks

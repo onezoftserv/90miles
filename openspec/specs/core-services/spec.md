@@ -159,7 +159,7 @@ The game SHALL keep the solo run being played in one file beside the profile, at
 - **THEN** the run is in the profile, once, also if the disk was full before the run began and it was never kept
 
 ### Requirement: Going on undoes nothing
-A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger and Ánimo SHALL be the lower of the arrival's and the last ones. Energy SHALL be the lower of the last one and the arrival's plus what lying down has given since: a rest is paid in hours, thirst and hunger, and those stay spent, while what a meal gave goes as the meal comes back. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. Nothing else gained on the island SHALL be kept. A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
+A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger and Ánimo SHALL be the lower of the arrival's and the last ones, but for what "The lost work is given back" gives. Energy SHALL be, with the same exception, the lower of the last one and the arrival's plus what lying down has given since: a rest is paid in hours, thirst and hunger, and the hours stay spent, and the thirst and hunger too but for that same exception, while what a meal gave goes as the meal comes back. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. Nothing else gained on the island SHALL be kept. A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
 
 #### Scenario: A bad stay
 - **GIVEN** a solo player who landed with 80 health, 2 coconuts and 3 ropes
@@ -333,3 +333,21 @@ A new run whose file another run still has SHALL be kept from the moment the fil
 - **GIVEN** a title that offers a run, and the same run gone on with and ended in another window
 - **WHEN** the player picks "Jugar a solas"
 - **THEN** nothing is asked, and the offer is no longer there
+
+### Requirement: The lost work is given back
+Whoever goes on with a run SHALL have at least the tuning's share (`work_back_share`, 0.85) of the thirst, hunger and energy with which the island last began for them, as they landed or as they last went on, and each companion of its thirst and hunger, because what they built is lost. Health, Ánimo, wounds and hours SHALL give nothing back, and whoever lay dying SHALL get nothing. The same alone, offline, and for each player of a party.
+
+#### Scenario: Solo, left with the raft half built
+- **GIVEN** a solo player, offline, who landed with 100 thirst, hunger and energy and worked down to 36, 60 and 11
+- **WHEN** they save, leave and go on
+- **THEN** they stand on the shore with 85 of each, the raft unbuilt and the clock where it was
+
+#### Scenario: Solo, left again and again
+- **GIVEN** the same player, who has gone on once with 85 thirst
+- **WHEN** they leave the same island once more, dry
+- **THEN** they go on with 72, less each time
+
+#### Scenario: Solo, closed in a last stand
+- **GIVEN** a solo player in a last stand with no thirst left
+- **WHEN** they close the game and go on
+- **THEN** they are in the same last stand, as dry as they were

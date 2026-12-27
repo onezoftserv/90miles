@@ -39,7 +39,7 @@ A join request SHALL reclaim a player only when it is proven to come from a play
 - **THEN** he takes back the same body
 
 ### Requirement: Coming back to the party's run
-A run gone on with SHALL begin with whoever is in the lobby, the host alone included. A player proven to be one of its players ("Player identity"), or who comes by Steam from the account noted in that player's part ("The account of whoever comes by Steam"), who joins at the start or later, SHALL take back that player's part on the shore of the island the party is on. The dead SHALL come back dead, and whether they have already returned once in the run is kept. The part of somebody who has not come SHALL wait in the file, and they are not counted as dead. A host dead in the run SHALL not start it until somebody alive has joined.
+A run gone on with SHALL begin with whoever is in the lobby, the host alone included. A player proven to be one of its players ("Player identity"), or who comes by Steam from the account noted in that player's part ("The account of whoever comes by Steam"), who joins at the start or later, SHALL take back that player's part on the shore of the island the party is on. The dead SHALL come back dead, and whether they have already returned once in the run is kept. The part of somebody who has not come SHALL wait in the file, and they are not counted as dead, unless they had died or been taken out of the run before it was left ("A friend who leaves first"). A host dead in the run SHALL not start it until somebody alive has joined.
 
 #### Scenario: One of two comes back
 - **GIVEN** a run kept with Papo and Yeny in it

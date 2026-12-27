@@ -1,2 +1,0 @@
-## 5. Milestone C
-- [x] `los-menus-en-grande` (2026-12-27): with "Grande", every window of the shell is in large letters on a computer too, with the layouts the phone has and every button and setting that a computer has, walked with keys or a gamepad; the first window has a "Letra grande" button; the size is seen as soon as it is picked, also in a run; one push of a stick is one step in a long text, and holding it goes on; with "Normal" every window is the one its scene draws

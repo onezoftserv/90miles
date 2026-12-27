@@ -18,7 +18,7 @@ Each player SHALL have a `SurvivalMeters` node holding six floats (0–100): thi
 - **THEN** thirst, hunger, energy, morale and health are 100 and heat is 0
 
 ### Requirement: Thirst
-Thirst SHALL drain 0.1/s (6/min) at rest, ×2 in direct sun (day phase, on land, not in shade), ×3 while swimming instead of the sun factor, ×0.9 at night (a-solas; it was ×0.5). A player with nobody else in the run, alive or dead, SHALL drain ×1.2 (`thirst_lone_factor`) at every hour, and the night SHALL take nothing off it (×1, `thirst_lone_night_factor`, in place of ×0.9); the last one left of a party drains as the party did. Work on a build that names a thirst cost adds that cost on top (a raft stage: +0.25/s, crafting-inventory "Work costs"). At 0, health drains 2/s. Coconut +15, rain cup +25, still cup +40, well cup +30. Seawater +10 then −30 over 120 s. (Base rate changed from 1/min in `docs/GAME_DESIGN.md` §4; the work cost adds to §4.)
+Thirst SHALL drain 0.1/s (6/min) at rest, ×2 in direct sun (day phase, on land, not in shade), ×3 while swimming instead of the sun factor, ×0.9 at night (a-solas; it was ×0.5). A player with nobody else in the run, alive or dead, and who has had nobody in it, SHALL drain ×1.2 (`thirst_lone_factor`) at every hour, and the night SHALL take nothing off it (×1, `thirst_lone_night_factor`, in place of ×0.9); the last one left of a party drains as the party did, also once the others have left the game, and in a run kept for another day while the others are not back in it. Work on a build that names a thirst cost adds that cost on top (a raft stage: +0.25/s, crafting-inventory "Work costs"). At 0, health drains 2/s. Coconut +15, rain cup +25, still cup +40, well cup +30. Seawater +10 then −30 over 120 s. (Base rate changed from 1/min in `docs/GAME_DESIGN.md` §4; the work cost adds to §4.)
 
 #### Scenario: Seawater
 - GIVEN a player of a party of two resting in shade at night with thirst 50
@@ -59,6 +59,16 @@ Thirst SHALL drain 0.1/s (6/min) at rest, ×2 in direct sun (day phase, on land,
 - **GIVEN** two players, one of them dead, and a night on land
 - **WHEN** 60 s pass for the living one with thirst 80
 - **THEN** thirst is 74.6
+
+#### Scenario: Two friends, and one dies and leaves the game
+- **GIVEN** a host whose only friend died, closed the game and was taken out of the run
+- **WHEN** 60 s of night on land pass with thirst 80
+- **THEN** thirst is 74.6, as with the friend there
+
+#### Scenario: A kept run, and nobody else is back yet
+- **GIVEN** a run of two kept for another day, and the host who goes on with it alone
+- **WHEN** they land
+- **THEN** they drain as a party does, and the host of a kept run that never had anybody else drains as whoever plays alone
 
 ### Requirement: Hunger
 Hunger SHALL drain 0.05/s (3/min), ×2 while crafting or swimming. At 0, the energy cap is 50: energy above 50 drops to 50 and cannot rise past it until hunger is above 0; and health drains 0.2/s (`starving_health_per_s` in `survival_tuning.tres`) until hunger is above 0, so a full-health player lasts 500 s on an empty stomach. Hunger empties from full in about 33 minutes at rest, so the drain is a late-run cost, never a timer on the first islands. Foods restore per `docs/GAME_DESIGN.md`. Raw crab and raw fish have a 30% poison chance (−20 health over 30 s) unless the eater is a Pescador. (Rate changed from 0.5/min in `docs/GAME_DESIGN.md` §4.) The same holds with exactly 1 player, whose health reaching 0 is a last stand as from any other cause.
@@ -1278,12 +1288,17 @@ The host SHALL write the burn's time left to the player's synced `burn_left_s` w
 - **THEN** the client's "Quemao" row shows with the host's time
 
 ### Requirement: A burn is said
-When a player's burn starts, every peer SHALL put one of the `burnt` lines of the meter voices over that player in the quick-chat bubble (with its cure in the bag, a line that names the cure: "A wound is said"), once per burn, as soon as the player can speak. A burn that starts with less than half of a sun burn's time is a plant's (the guao, a manchineel's drip): it SHALL be said with one of the `burnt_sap` lines instead, which say that a plant burned them, never name it and never send anybody into the shade. A burn already on, also when a run is taken up again or a friend joins, says nothing more. Feedback only. Alone, the one player says it.
+When a player's burn starts, every peer SHALL put one of the `burnt` lines of the meter voices (by night one of `burnt_noche`, which name the cure and send nobody to a shade) over that player in the quick-chat bubble (with its cure in the bag, a line that names the cure: "A wound is said"), once per burn, as soon as the player can speak, and on their own screen not while somebody is talking to them (ui-shell "Your own head waits its turn"). The sun burns whoever it strikes in the same moment: a burn of the sun's that came with a sunstroke SHALL be said once the stroke has passed, if it is still there, and by day in the water with one of the `burnt_in_water` lines, which name the cure and send nobody to a shade. A burn that starts with less than half of a sun burn's time is a plant's (the guao, a manchineel's drip): it SHALL be said with one of the `burnt_sap` lines instead, which say that a plant burned them, never name it and never send anybody into the shade. A burn already on, also when a run is taken up again or a friend joins, says nothing more. Feedback only. Alone, the one player says it.
 
 #### Scenario: Solo, said once
 - **GIVEN** one offline player
-- **WHEN** the sun burns them and they stay burnt for a minute
-- **THEN** one `burnt` line was shown over them, once
+- **WHEN** the sun burns them with a stroke, they cool off in the shade and stay burnt for a minute more
+- **THEN** the stroke was said first, and then, once it had passed, one `burnt` line, once
+
+#### Scenario: Solo, told by night
+- **GIVEN** one offline player whose burn is told after nightfall
+- **WHEN** the line shows
+- **THEN** it is one of the three `burnt_noche` lines, and names aloe and no shade
 
 #### Scenario: Solo, a guao at night
 - **GIVEN** one offline player with no sábila
@@ -1600,17 +1615,17 @@ By dawn, day or dusk, while the island's raft is built, or another way off is re
 - **THEN** they read "Todavía no: se duerme de noche (en 5h). Mientras, párate a coger aire y come algo."; with 60 energy it ends "Mientras, un bocao da fuerza.", and with 100 it says the hour alone
 
 ### Requirement: The health still to be lost
-The Salud bar SHALL draw the last part of its fill dark: the whole points of health that the bleeding, the draining statuses and the losses spread over time on that body will still take if nothing changes. Bleeding and draining statuses stop at 1 health, so they never owe that last point; a loss spread over time can owe the whole bar. The host works the number out and syncs it to every peer. A cure takes its share off at once. With exactly 1 player, offline, the bar shows the same and nothing is sent.
+The Salud bar SHALL draw the last part of its fill hollow, dark between one row of the fill's own colour over it and one under it: the whole points of health that the bleeding, the draining statuses and the losses spread over time on that body will still take if nothing changes. Bleeding and draining statuses stop at 1 health, so they never owe that last point; a loss spread over time can owe the whole bar. The host works the number out and syncs it to every peer. A cure takes its share off at once. With exactly 1 player, offline, the bar shows the same and nothing is sent.
 
 #### Scenario: Solo, a bite
 - **GIVEN** one offline player at 100 health who starts bleeding (0.1 a second for 120 s)
 - **WHEN** the HUD is drawn
-- **THEN** the fill's last 12 points are dark, and none are once the bleeding ends
+- **THEN** the fill's last 12 points are hollow, and none are once the bleeding ends
 
 #### Scenario: Poison near death
 - **GIVEN** one offline player at 10 health with a poison that would take 50
 - **WHEN** the HUD is drawn
-- **THEN** 9 points are dark and 1 stays bright
+- **THEN** 9 points are hollow and 1 stays whole
 
 #### Scenario: A client's bar
 - **GIVEN** a client poisoned on the host
@@ -1726,12 +1741,22 @@ A wait for the dark SHALL be refused, with a line saying why, in the sun, in the
 - **THEN** they get up, and a new wait is refused until it blows
 
 ### Requirement: What a night's sleep pays is said
-The hint to lie down SHALL say how much energy doing it now gives, and how much Salud to whoever is hurt, as every price is written and in whole points rounded down: what is missing, or what the hours left of the night (or of the siesta) have time for, or with no roof overhead what the last fire in reach has left to burn, or the Sed, which gets a sleeper up when it is gone and which a siesta takes faster; and nothing when there is none to gain. The Salud counts no further than the stomach pays for, less what a wound or a poison has yet to take. Where nobody else is near it SHALL also say the Ánimo that the hours with no fire will take ("Ánimo -25 a oscuras"): under a roof with none, the whole night left; with one that dies before dawn, the hours after it. The host tells every client the tens of seconds of wood each fire has left, rounded down, so a client's number is what the host's own would be or a few points under it, never over; with less than ten seconds left it offers none. The wait for the dark promises no number, since nobody knows when the sky will clear. Over closed eyes the energy bar shows it filling (ui-shell "Eyes closed"); once the energy of a sleeper or a siesta has nothing left to gain one line says so, and that the Salud still rises when it does. A hurt sleeper too hungry for the rest to heal reads that, and one with an empty stomach that hunger is eating their Salud and to get up and eat; one asleep, or waiting, inside a cloud of mosquitoes or sand flies reads that the insects are feasting on them, and to light a fire or lie down elsewhere. In co-op these lines follow the party's count, in two rows where one is too narrow, and are read the same with an eye open while a friend is still up. In a bed that cares for its sleeper none is said. The line does not send them off: health and the night go on. Dawn says how many hours were slept when it was less than a whole night's sleep, or that it was hardly any when it was less than one. Hours in that line are the game's (30 s each) and round down; each peer SHALL know its own player's: the host tells it when the player lies down, gets up or joins, and the clock adds the rest. With exactly one player, offline, all of this is the same.
+The hint to lie down SHALL say how much energy doing it now gives, and how much Salud to whoever is hurt, as every price is written and in whole points rounded down: what is missing, or what the hours left of the night (or of the siesta) have time for, or with no roof overhead what the last fire in reach has left to burn (until it burns low for whoever carries wood for it, who is woken then to feed it; until the rain that falls or is called puts it out), or the ground before the tide comes in over it, or the storm that a siesta waits out, or the Sed, which gets a sleeper up when it is gone and which a siesta takes faster; and nothing when there is none to gain. What it says SHALL be worked out by the rules that the rest itself runs on, all of them at once and in the order they come: the Salud, what the rest and the body's own mending give for as long as the stomach pays, less what a wound or a poison takes in that time; the energy, less what a sunk Ánimo takes while it is sunk, one that sinks in that night's dark or that the fire lifts included; what the background wears away; the songs that play; and the Sed that a sting, a poison, a glass of sea water or a swig of rum still takes. It does not count on being stood up by a medal or a promise. A stomach that is empty, or will be before the rest ends, holds the energy at half and takes Salud: the hint counts both, no further than their Salud lasts, and the energy may then be below 0 ("Salud -20 de hambre"; with a wound that takes more meanwhile, the sum of the two and no "de hambre"). A wound alone is not said: it goes on as it would on their feet, and the bar marks it. Where nobody else is near it SHALL also say the Ánimo that the hours with no fire will take ("Ánimo -25 a oscuras"): under a roof with none, the whole night left; with one that dies before dawn, the hours after it. The host tells every client the tens of seconds of wood each fire has left, rounded down, so a client's number is what the host's own would be or a few points under it, never over; a stomach that may empty in the ten seconds a client does not know counts as empty there; how fast a wound goes a client takes from what it still owes in all, at its worst; a glass of sea water or a swig of rum, which only the host knows, a client does not count, and to a player whom what is already on them will put down it offers no number; with less than ten seconds left it offers none. The wait for the dark promises no number, since nobody knows when the sky will clear; that it gives strength is said only to whoever would have more by nightfall. Insects are not in the numbers, since a cloud drifts on: they are said over closed eyes. Over closed eyes the energy bar shows it filling (ui-shell "Eyes closed"); once the energy of a sleeper or a siesta has nothing left to gain one line says so, and that the Salud still rises when it does. A hurt sleeper too hungry for the rest to heal reads that, and one with an empty stomach that hunger is eating their Salud and to get up and eat; one asleep, or waiting, inside a cloud of mosquitoes or sand flies reads that the insects are feasting on them, and to light a fire or lie down elsewhere. In co-op these lines follow the party's count, in two rows where one is too narrow, and are read the same with an eye open while a friend is still up. In a bed that cares for its sleeper none is said. The line does not send them off: health and the night go on. Dawn says how many hours were slept when it was less than a whole night's sleep, or that it was hardly any when it was less than one. Hours in that line are the game's (30 s each) and round down; each peer SHALL know its own player's: the host tells it when the player lies down, gets up or joins, and the clock adds the rest. With exactly one player, offline, all of this is the same.
 
 #### Scenario: Solo, what lying down gives
 - **GIVEN** one offline player with energy 40 by a lit fire at nightfall
 - **WHEN** they stand there
 - **THEN** the hint reads "[R] Acostarte a dormir (Energía +60)"; with one hour of night left it reads "(Energía +21)", with 70 health "(Energía +60, Salud +30)", and with energy 100 only "[R] Acostarte a dormir"
+
+#### Scenario: Solo, to bed with an empty stomach
+- **GIVEN** one offline player with energy 40 and hunger 10 by a fire that lasts the night, at nightfall
+- **WHEN** they read the hint and lie down
+- **THEN** it reads "[R] Acostarte a dormir (Energía +10, Salud -20 de hambre)", and dawn finds them with 50 energy and 20 Salud less
+
+#### Scenario: Solo, a stomach that the background empties sooner
+- **GIVEN** one offline Maestro with energy 40 and hunger 16 by a fire that lasts the night, at nightfall
+- **WHEN** they read the hint and lie down
+- **THEN** it reads "[R] Acostarte a dormir (Energía +10, Salud -6 de hambre)", and that is what dawn finds; anybody else with hunger 16 reads "(Energía +60)"
 
 #### Scenario: Solo, a dying fire
 - **GIVEN** one offline player with energy 0 at midnight, with no roof and a fire that has 30 s left
@@ -1990,7 +2015,7 @@ While every living player on the island rests with their eyes closed (a siesta, 
 - has thirst 0 or hunger 0 and its health at or under the line at which its badge says "'Tá mal": "¡%s 'tá en las últimas! Agua o comida, y que sea ya.";
 - dies: "%s no despertó. Ya le debe 'tar haciendo el cuento entero a San Pedro."
 
-Each SHALL be told once: whoever lies down again sleeps on until it gets worse, and lying down is never refused for it. A trouble that ends is told again if it comes back. While any player on the island is up nobody is woken for it, and a death that somebody was awake for is not told later. With several companions in trouble at once the worst off is named. The host decides and tells each client which companion it was. A companion's drains and what they cost do not change. The rule is the same with exactly one player, offline.
+Each SHALL be told once: whoever lies down again sleeps on until it gets worse, and lying down is never refused for it. A trouble that ends is told again if it comes back. While any player on the island is up nobody is woken for it, and a death that somebody was awake for wakes nobody later: whoever slept reads it on the notice row once they are up (ui-shell "A companion's death is told"). With several companions in trouble at once the worst off is named. The host decides and tells each client which companion it was. A companion's drains and what they cost do not change. The rule is the same with exactly one player, offline.
 
 #### Scenario: Solo, she runs dry
 - **GIVEN** one offline player asleep by a fire, and El Chino beside them with thirst 1 and an empty flask
@@ -2018,7 +2043,7 @@ Each SHALL be told once: whoever lies down again sleeps on until it gets worse, 
 - **THEN** both wake, and both read her name
 
 ### Requirement: Shade with no roof
-A place whose data says that what shades its cells is open to the sky SHALL be shade from the sun and nothing else to a player: whoever stands there is out of the sun, gets wet in the rain, and is not sheltered from the hurricane, from lightning or from what does not follow a player under a roof. The beached almendrón is one. What is placed, laid or dressed by the roofs of an island SHALL read those cells as before, so no island changes. The same with exactly 1 player, offline.
+A place whose data says that what shades its cells is open to the sky SHALL be shade and no roof to a player: whoever stands there is out of the sun and out of a patrol's sight, and may lie down to sleep there when no hurricane blows, but gets wet in the rain and is not sheltered from the hurricane or from lightning. Where another rule shelters or keeps dry whoever stands on a roofed cell, these cells are not one. The beached almendrón is one. What is placed, laid or dressed by the roofs of an island SHALL read those cells as before, so no island changes. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, by the beached car
 - **GIVEN** exactly one offline player at the half-built hotel, standing by the beached almendrón
@@ -2029,3 +2054,89 @@ A place whose data says that what shades its cells is open to the sky SHALL be s
 - **GIVEN** the same player under the rental shack's roof
 - **WHEN** the rain falls and the hurricane blows
 - **THEN** they are dry and sheltered
+
+### Requirement: What goes on beside a sleeper is in the offer
+What the hint to lie down says ("What a night's sleep pays is said") SHALL count the tide that comes back into a cave's low-tide chamber as it counts the one that comes over the beach, less the energy that the chamber's flood takes from whoever it catches. It SHALL count the work that goes on by itself beside whoever lies down: a craft at a bench, and a build that asks for no holding, each for the seconds it still takes them alone, with the hunger of working and whatever its recipe costs. A build with stages stops as its builder lies down and is not counted. A fire that is not lit yet is not promised: the offer counts the ones that burn. A client counts the same from what it is sent. With exactly one player, offline, all of this is the same.
+
+#### Scenario: Solo, on the chamber's dry rock
+- **GIVEN** one offline player with no energy on the rock of a cave's low-tide chamber, by a fire that lasts the night, seventy seconds before the tide turns
+- **WHEN** they read the hint and lie down
+- **THEN** it reads "[R] Acostarte a dormir (Energía +37)" and not "(Energía +100)": seventy seconds of sleep give 49 and the flood takes 12
+- **AND** that is what they get up with
+
+#### Scenario: Solo, a Fogata goes on being built
+- **GIVEN** one offline player whose hunger would just last until dawn, by a fire that lasts the night, with a second Fogata just begun in reach and everything in it
+- **WHEN** they read the hint and lie down
+- **THEN** it counts the hunger of building it, and what it says is what dawn finds
+
+### Requirement: Heat under a grey sky, and with a wound
+The heat and burn sets of "Spoken meter lines" SHALL have words of their own (at least one each, a set named with `_nublao`) for while a norte's clouds cover the sky: they say that the heat goes on although no sun is seen. While the player bleeds, the heat sets' `_bleeding` words SHALL be said in place of any other on an island: they name shade, and never send anybody into the water. On an island where no cell gives shade both SHALL have words of their own (`_nublao_no_shade`, `_bleeding_no_shade`) that send nobody to a roof or to shade: under the grey sky they name the water, and while the player bleeds they name the cut first, and the water only for after it is closed. A speaker with their own set of lines keeps it. A player in the water or on a crossing keeps the words of those places, but for the first Calor step on a crossing, which has its own for that sky (ui-shell "Heat at sea under a grey sky"). One whom the guard holds has only the words of ui-shell "Heat in the guard's hands". Words only: the meters are the same. Solo the same.
+
+#### Scenario: Solo, hot under a norte
+- **GIVEN** exactly one player, offline, on a reef under a norte's clouds
+- **WHEN** their Calor passes 50
+- **THEN** what they say calls the sky grey and names a roof or the water
+
+#### Scenario: Solo, hot and bleeding
+- **GIVEN** exactly one player, offline, who bleeds in the sun
+- **WHEN** their Calor passes 50
+- **THEN** what they say sends them to the shade and not to the water
+
+### Requirement: Nobody lies down in the hurricane's wind
+While the hurricane blows, nobody SHALL lie down on a cell that does not shelter from it, by a lit fire or by the beached almendrón either, by day or by night: the rest is refused with the line that says the wind will take them, also where the sea has come in. A cell whose cover the surge will take SHALL not be refused while it is dry, but no hint SHALL offer to lie down there, since the goal sends them on. Whoever lies there as the cell stops sheltering SHALL be woken with that line; whoever the surge reaches under a roof that still shelters SHALL be woken with the line about sleeping in the water, which sends nobody out. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, by the car in the storm
+- **GIVEN** one offline player by the beached almendrón while the hurricane blows, at siesta time and then at night
+- **WHEN** they would lie down
+- **THEN** no hint offers it, and the refusal reads "Aquí afuera el viento te lleva: busca un techo o un hueco."; on a night with no storm they sleep there
+
+#### Scenario: Solo, the sea comes in under the roof
+- **GIVEN** one offline player lying under the rental shack's roof while the hurricane blows
+- **WHEN** the surge reaches their cell
+- **THEN** they are awake with "En el agua no se duerme.", and the goal reads "Aguanta aquí a que pase"
+
+#### Scenario: Solo, a pit on the beach
+- **GIVEN** one offline player in a pit that the surge will fill, a second into the storm
+- **WHEN** the HUD is drawn, and later the sea fills the pit
+- **THEN** the goal leads to a roof and no hint offers to lie down; if they had lain down there anyway, they are woken with the wind's line, and asking again there gives the same one
+
+### Requirement: The hour a bed lets go
+The line a player reads while they lie in a bed SHALL name the hour at which the bed lets them go, and SHALL say that it is tomorrow's ("Te levantas mañana a las 22:30" / "You get up tomorrow at 22:30") until midnight. Once midnight has passed it SHALL say the hour alone. In co-op it is read once everybody on the island lies down (ui-shell "Eyes close together"). Each player's own screen works it out; the same with exactly 1 player, offline.
+
+#### Scenario: Solo, to bed late at night
+- **GIVEN** one offline player who lay down in the family's bed at 22:30
+- **WHEN** the clock reads 22:57
+- **THEN** the line says they get up tomorrow at 22:30
+
+#### Scenario: Solo, after midnight in the same bed
+- **GIVEN** that player still asleep
+- **WHEN** midnight has passed
+- **THEN** the line says they get up at 22:30
+
+#### Scenario: Solo, to bed before dawn
+- **GIVEN** one offline player who lay down in the family's bed at 05:30
+- **WHEN** the clock reads 06:05
+- **THEN** the line says they get up tomorrow at 05:30
+
+### Requirement: Company aboard
+On a crossing, whoever rides the player's own vessel and is no player, a companion or a man pulled out of the water, SHALL keep that player company as a teammate does: the company aura, measured from the middle of the deck and counted once however many ride. So the night takes no Ánimo for being alone, and no word beside Ánimo says that the player is. The same on every peer, and with exactly 1 player, offline.
+
+#### Scenario: Solo, at night with Papo aboard
+- **GIVEN** one offline player on a raft at night, with Papo aboard
+- **WHEN** their Ánimo is reckoned
+- **THEN** it does not fall for being alone, and rises as it does beside a friend
+
+#### Scenario: Solo, with nobody aboard
+- **GIVEN** one offline player on a raft at night, with nobody else
+- **WHEN** their Ánimo is reckoned
+- **THEN** it falls as on any night alone, and the word says so
+
+#### Scenario: Somebody else's companion
+- **GIVEN** a companion who boarded another crossing with another player
+- **WHEN** this player's Ánimo is reckoned
+- **THEN** that companion keeps them no company
+
+#### Scenario: Solo, with Papo's flask empty
+- **GIVEN** one offline player on a raft with Papo, whose flask is empty and ashore would sink their Ánimo
+- **WHEN** their Ánimo is reckoned
+- **THEN** he is only company, because his needs wait at sea

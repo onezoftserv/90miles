@@ -221,7 +221,7 @@ A run started from the game shell (solo, host or joined client) SHALL run on the
 - **THEN** the host's clock starts, and the client's session holds the same sky with weather rolls off, its clock runs between the host's resyncs (which only correct drift) and a client joining mid-run keeps the host's time of day
 
 ### Requirement: Weather label
-While the weather is not a clear one, each peer's HUD SHALL show that weather's name from its data, in the session's language, in a small window of its own inside the day phase's band, overlapping no other HUD element: meters, day phase, teammates, compass needle, sign note, note label or crossing HUD. A clear weather in which sails work (the trade wind) names itself in the same window while no squall forecast is shown (el-alisio); any other clear weather shows none, and a new weather needs no script. The label only reads the sky. A solo player sees the same label.
+While the weather is not a clear one and no countdown holds the window (ui-shell "A countdown is never covered"), each peer's HUD SHALL show that weather's name from its data, in the session's language, in a small window of its own inside the day phase's band, overlapping no other HUD element: meters, day phase, teammates, compass needle, sign note, note label or crossing HUD. A clear weather in which sails work (the trade wind) names itself in the same window while nothing else is shown there: a countdown, a squall forecast, the last tide's word or a norte level (el-alisio); any other clear weather shows none, and a new weather needs no script. The label only reads the sky. A solo player sees the same label.
 
 #### Scenario: A solo player sees the squall named
 - **GIVEN** one offline player on the sandbar, language Spanish, in calm weather
@@ -310,7 +310,7 @@ The host SHALL keep a hidden squall pressure for the run. It starts at 0 when a 
 - **THEN** no squall is warned before the hurricane has passed and the rest time after it has gone by, and the pressure is 0 when the hurricane starts
 
 ### Requirement: Squall forecast
-A squall SHALL be forecast before its horizon line. When the pressure is within the data's forecast lead (90 s) of breaking at its current pace, the sky's forecast flag goes up and `weather_forecast` is emitted once; the flag stays up through the warning and goes down when the squall starts. On every peer, when the flag goes up, that peer's own player, if standing, says one of the data's handwritten lines (4 to 9, Spanish with English beside, in Cuban voice) in a bubble only that peer sees, in the session's language and never the same line twice running; a peer whose player cannot speak (downed, in a last stand, dead) reads the short hint on the notice row instead. A quiet rumble plays once. While the flag is up and the weather is clear, the HUD's weather window reads the hint ("Viene agua" / "Rain coming"); once the squall falls it reads the squall's name. Nothing is said while a screen covers the run. The forecast is drawing and sound only: it changes no meter and nothing in the simulation. With exactly 1 player, offline, the one player says the line; nothing here needs a teammate.
+A squall SHALL be forecast before its horizon line. When the pressure is within the data's forecast lead (90 s) of breaking at its current pace, the sky's forecast flag goes up and `weather_forecast` is emitted once; the flag stays up through the warning and goes down when the squall starts. On every peer, when the flag goes up, that peer's own player, if standing, says one of the data's handwritten lines (4 to 10, Spanish with English beside, in Cuban voice) in a bubble only that peer sees, in the session's language and never the same line twice running (those that are not true under a norte, or only true under one, wait for their sky: "A squall over a norte"); a peer whose player cannot speak (downed, in a last stand, dead) reads the short hint on the notice row instead. A quiet rumble plays once. While the flag is up, the weather is clear and no countdown holds the window (ui-shell "A countdown is never covered"), the HUD's weather window reads the hint ("Viene agua" / "Rain coming"); once the squall falls it reads the squall's name, by the same rule. Nothing is said while a screen covers the run. The rumble is heard at once, but the words wait while somebody is talking to that player or another bubble is over them, and go unsaid once the forecast is over (ui-shell "Your own head waits its turn"). The forecast is drawing and sound only: it changes no meter and nothing in the simulation. With exactly 1 player, offline, the one player says the line; nothing here needs a teammate.
 
 #### Scenario: Solo feels it coming
 - **GIVEN** one offline player in open sky, with no bubble and no weather window
@@ -336,6 +336,11 @@ A squall SHALL be forecast before its horizon line. When the pressure is within 
 - **GIVEN** four forecasts in one run
 - **WHEN** the same player speaks at each
 - **THEN** no line follows itself
+
+#### Scenario: Solo, in the middle of a talk
+- **GIVEN** one offline player with a talk open
+- **WHEN** the forecast begins, and they close the talk 20 s later
+- **THEN** the rumble plays as it begins, no bubble shows over the talk, and the line is said once it closes
 
 ### Requirement: No tint blend behind a fade
 While the screen fade fully covers the screen, the `CanvasModulate` of the run SHALL take the current day phase's own colour (times the weather's tint, which is the sky's at once) with no blend from the phase before, and SHALL keep it for the rest of that phase, so a phase or a weather that began or was still blending in the dark is not seen blending when the fade clears; no rain that is over and no veil on its way is left either. From the next phase on the tint blends as before. This is drawing on this peer only: the clock, the phase and what the host sends are unchanged. Exactly 1 player, offline, sees the same.
@@ -634,7 +639,7 @@ In the dark phases each peer's player who rides a crossing under way SHALL have 
 - **THEN** the lamp's pool is clear and the glints past the limit are the ones left out
 
 ### Requirement: El norte
-On an island at ramp stage 1 or later (island 3, the first reef, and every island after it), the sea SHALL build with the party's stay there: the seconds with a raft on the beach that la-vigilancia counts (`CreatureWorld.stay_s`; the time it takes to build a raft does not count, a raft beached on landing counts from the landing; the waits the game itself asks for, for the dark and for the hurricane to pass, do not count). The norte level is the number of thresholds in the data (`norte_tuning.tres` `after_s`, rising: 120, 240 and 360 s) the stay has reached, from 0 (calm) to the number of thresholds; islands before the first reef never build. For a party of more than one, every threshold comes later by the data's `party_stretch` (0.5) of it for each player past the first, counted from the players alive when the island began (a death on the island does not bring the norte on sooner): four players' levels come at 300, 600 and 900 s. The host writes the level on the sky (`WorldSky.norte`) whenever it changes, and the sky's state carries it to clients under the optional key `norte` (a host state without it reads 0; one whose value is not an integer is refused). A new island, a restarted one included, starts at 0. Ashore only the grey sky reads it ("The norte's grey sky"): no meter, creature or patrol does. With exactly 1 player, offline, the same holds.
+On an island at ramp stage 1 or later (island 3, the first reef, and every island after it), the sea SHALL build with the party's stay there: the seconds with a raft on the beach that la-vigilancia counts (`CreatureWorld.stay_s`; the time it takes to build a raft does not count, a raft beached on landing counts from the landing; the waits the game itself asks for, for the dark and for the hurricane to pass, do not count). The norte level is the number of thresholds in the data (`norte_tuning.tres` `after_s`, rising: 120, 240 and 360 s) the stay has reached, from 0 (calm) to the number of thresholds; islands before the first reef never build. For a party of more than one, every threshold comes later by the data's `party_stretch` (0.5) of it for each player past the first, counted from the players alive when the island began (a death on the island does not bring the norte on sooner): four players' levels come at 300, 600 and 900 s. The host writes the level on the sky (`WorldSky.norte`) whenever it changes, and the sky's state carries it to clients under the optional key `norte` (a host state without it reads 0; one whose value is not an integer is refused). A new island, a restarted one included, starts at 0. Ashore only the grey sky reads it ("The norte's grey sky"): no meter or creature does. With exactly 1 player, offline, the same holds.
 
 #### Scenario: Solo on a reef
 - **GIVEN** one offline player on island 3 with a raft on the beach
@@ -667,7 +672,7 @@ On an island at ramp stage 1 or later (island 3, the first reef, and every islan
 - **THEN** the norte level is 0, the weather window reads "Brisa" and a raft launched now is rolled at the island's own stage
 
 ### Requirement: The norte's grey sky
-From the cloud level in the data (`norte_tuning.tres` `cloud_from_level`, 2) the sky SHALL close over: while the norte level on the sky is at it or above, a solar still and a drying rack count no sun (`crafting-inventory` "The solar still", "Drying rack"; they keep what they counted), and the sky's CanvasModulate colour is multiplied by the data's `cloud_tint` (drawing only). Below the cloud level, and on a new island, the sun is as before. Clients read the level from the sky's state, so they draw the same sky. Nothing else reads the grey sky: no meter, creature, patrol, crossing or other structure. With exactly 1 player, offline, the same holds.
+From the cloud level in the data (`norte_tuning.tres` `cloud_from_level`, 2) the sky SHALL close over: while the norte level on the sky is at it or above, a solar still and a drying rack count no sun (`crafting-inventory` "The solar still", "Drying rack"; they keep what they counted), and the sky's CanvasModulate colour is multiplied by the data's `cloud_tint` (drawing only). Below the cloud level, and on a new island, the sun is as before. Clients read the level from the sky's state, so they draw the same sky. Nothing else reads the grey sky: no meter, creature, crossing or other structure; but the patrol boat that would stop to swim does not anchor under it (island-generation "The patrol that stops"), and Caridad asks for no star (npcs-dialogue "Caridad asks at night"). With exactly 1 player, offline, the same holds.
 
 #### Scenario: Solo's still under the grey sky
 - **GIVEN** one offline player's still on a reef in clear day
@@ -680,7 +685,7 @@ From the cloud level in the data (`norte_tuning.tres` `cloud_from_level`, 2) the
 - **THEN** the fish is not dry
 
 ### Requirement: Telling the norte
-When the norte level on the sky a peer holds rises, that peer's own player, if standing, SHALL say the new level's handwritten line (one per level, Spanish with English beside, in Cuban voice: level 1 says clouds are coming, level 2 that the sky has closed and no water comes from the sun) in a bubble only that peer sees, in the session's language; a peer whose player cannot speak (downed, in a last stand, dead) reads the level's short hint on the notice row instead. A far rumble plays once per rise. A fall (a new island) says nothing. While a level holds and the weather is clear with no squall forecast, the HUD's weather window reads the level's hint ("Mar picado", "Norte nublado", "Norte duro" / "Choppy sea", "Overcast norte", "Hard norte"); a squall's name and the squall forecast's hint come first. Nothing is said while a screen covers the run. Telling is drawing and sound only. With exactly 1 player, offline, the one player says the line; nothing here needs a teammate.
+When the norte level on the sky a peer holds rises, that peer's own player, if standing, SHALL say the new level's handwritten line (one per level, Spanish with English beside, in Cuban voice: level 1 says clouds are coming, level 2 that the sky has closed and no water comes from the sun; a level that comes by night may have a line of its own, and level 2's has: it speaks of the moon and of tomorrow's still, and never of a sun that is not up) in a bubble only that peer sees, in the session's language; a peer whose player cannot speak (downed, in a last stand, dead) reads the level's short hint on the notice row instead. A far rumble plays once per rise, at once. The words wait while somebody is talking to that player or another bubble is over them, or while their screen is covered (ui-shell "The sky's words wait for open eyes"), and those of the first two levels, which tell of its clouds, wait for the rain to stop as well ("No clouds on their way under a downpour"); what still waits when the player leaves the island goes unsaid; a higher level that comes meanwhile is said in their place. A fall (a new island) says nothing. While a level holds and the weather is clear with no squall forecast, the HUD's weather window reads the level's hint ("Mar picado", "Norte nublado", "Norte duro" / "Choppy sea", "Overcast norte", "Hard norte"); a countdown (ui-shell "A countdown is never covered"), a squall's name, the squall forecast's hint and the last tide's word come first. Nothing is said while a screen covers the run. Telling is drawing and sound only. With exactly 1 player, offline, the one player says the line; nothing here needs a teammate.
 
 #### Scenario: Solo hears the sea build
 - **GIVEN** one offline player whose island's norte level goes from 0 to 1
@@ -691,6 +696,16 @@ When the norte level on the sky a peer holds rises, that peer's own player, if s
 - **GIVEN** a solo player who is downed
 - **WHEN** the level rises
 - **THEN** no bubble shows, the rumble plays and the notice row reads the level's hint
+
+#### Scenario: Solo, the sky closes at night
+- **GIVEN** one offline player at 22:00
+- **WHEN** the level goes from 1 to 2
+- **THEN** the player says a line about the moon or the stars and tomorrow's still, and nothing about the sun
+
+#### Scenario: Solo, in a downpour
+- **GIVEN** one offline player under a squall
+- **WHEN** the level goes from 1 to 2, and the rain stops a minute later
+- **THEN** the rumble plays as the level rises, and the line is said when the rain has stopped
 
 ### Requirement: Reading the norte ahead
 `NorteTuning` SHALL tell the seconds of stay still to go before a norte level comes on an island at a ramp stage for a party size (`seconds_to`): 0 for level 0 or once the stay has reached the level's threshold (with the party stretch), INF on an island before `from_stage` or for a level past the last threshold, and otherwise the level's stretched threshold less the stay. `seconds_to_clouds` gives the same for `cloud_from_level`, and INF when the tuning has no cloud level. They agree with `level_for`: at the returned stay the level has come, and one second before it has not. They change no rule of the game. With exactly 1 player, offline, the same holds.
@@ -706,7 +721,7 @@ When the norte level on the sky a peer holds rises, that peer's own player, if s
 - **THEN** `seconds_to(1, 0, 0, 1)` is INF
 
 ### Requirement: The heat dome
-On reef islands only, by day, the weather roll SHALL sometimes bring the heat dome: a clear, windless sky in which heat rises as in the calm and thirst drains at the weather's thirst factor by day for a player out of the water, shaded or not. Swimmers and the night SHALL drain as before. Each player SHALL say once that it is a heat dome when it starts.
+On reef islands, and on the crossing out of one, by day, the weather roll SHALL sometimes bring the heat dome: a clear, windless sky in which heat rises as in the calm and thirst drains at the weather's thirst factor by day for a player out of the water, shaded or not. Swimmers and the night SHALL drain as before. Each player SHALL say once that it is a heat dome when it starts, or, under a norte's grey sky, that the day is muggy with its clouds and all.
 
 #### Scenario: A lone player on a reef morning under the heat dome
 - **GIVEN** one offline player on a reef island when the heat dome starts
@@ -714,9 +729,14 @@ On reef islands only, by day, the weather roll SHALL sometimes bring the heat do
 - **THEN** their thirst drains twice as fast as under the calm, and they said it is a heat dome
 
 #### Scenario: Never off the reef
-- **GIVEN** the sandbar, the coast cay, the mangrove or the open sea
+- **GIVEN** the sandbar, the coast cay, the mangrove, or the crossing out of any of them
 - **WHEN** the day's weather is rolled
 - **THEN** the heat dome is never the roll
+
+#### Scenario: Under the norte
+- **GIVEN** one player, offline, whose norte has closed the sky
+- **WHEN** the heat dome starts, ashore or at sea
+- **THEN** they say that one sweats today clouds and all, and nothing of the shade
 
 ### Requirement: The red tide
 On about one run in five, decided by the run seed, the reef islands SHALL carry a red tide for the party's stay: eating oysters, fish (raw or cooked), lobster or conch there SHALL poison on a 60% roll, while crabs, eggs, coconuts and fruit stay safe. Each player SHALL hear, once on each island that has it, that the water smells of it: the words SHALL name fish, oysters, conch and lobster and speak of this cay, not of a day. Any other island SHALL be clear of it, and nothing SHALL be said there.
@@ -737,7 +757,7 @@ On about one run in five, decided by the run seed, the reef islands SHALL carry 
 - **THEN** they say it again, for this cay
 
 ### Requirement: The king tide
-On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from midday to dusk (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, except what floats (a tied bundle, a cooler), which stays where it lies. Each player SHALL hear it coming once before each king tide. Any other island and any other run SHALL be unchanged.
+On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from midday to dusk (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, except what floats (a tied bundle, a cooler), which stays where it lies. Each player ashore SHALL hear it coming once before each king tide, after any screen that is over the run, in words that are true at midday: the first time on an island the full moon was last night, and from the second on the tide comes again (`marea_viva_again`), with no word of last night. Any other island and any other run SHALL be unchanged.
 
 #### Scenario: A lone player keeps their things by the palms
 - **GIVEN** one offline player on a king-tide run on the sandbar, with a rope left on open sand and another by a palm
@@ -748,6 +768,21 @@ On about one run in four, decided by the run seed, the sandbar SHALL be under a 
 - **GIVEN** the same island under the king tide
 - **WHEN** dusk comes
 - **THEN** the ground is as it was built
+
+#### Scenario: Solo, the moon was last night
+- **GIVEN** one offline player on that island, late in the morning
+- **WHEN** the king tide is about to come in
+- **THEN** they say that the moon was full last night and that what is loose on the sand goes up by the palms
+
+#### Scenario: Solo, already at sea
+- **GIVEN** the same player on a raft that left the sandbar before midday
+- **WHEN** the king tide is about to come in there
+- **THEN** they say nothing of it
+
+#### Scenario: Solo, the second day of it
+- **GIVEN** the same player, still on that island the next morning
+- **WHEN** the king tide is about to come in again
+- **THEN** they say that it comes again, that things go up by the palms, and nothing of last night's moon
 
 ### Requirement: Nothing is built on tidal ground
 The sand the low tide uncovers (the tide band) SHALL refuse every build site and ground craft at every hour. On a run with the king tide, the sandbar's flood ground SHALL refuse them too for the whole run. Other runs SHALL build there freely.
@@ -876,7 +911,7 @@ The night's tint and darkness SHALL NOT darken the plate or the words of a speec
 - **THEN** less than half of the dark is held off where the plate is, and none once the line is gone
 
 ### Requirement: What the weather is good for
-As a squall starts, each peer's own player ashore SHALL say one line by what is on the island: with a raft on the beach that may leave (one at 30 or more) and a patrol, that the patrol does not go out and now is the time to leave, with its cost; with a patrol and no raft, or one too loose to leave, that fires go out and the patrol is in port; with no patrol, that no fire will last. As the trade wind starts, a player whose raft has a sail and may leave SHALL say that now is the time where the island offers a way out on the raft that needs that wind, unless a launch there must wait for the dark, and not to a player who could ride the Gulf Stream (escape-routes "Ride the Gulf Stream"), whose crossing is shorter and whose place a breeze takes. With no sail, or where no way out needs the wind, nothing is said: the sail pulls the same in any weather. At sea neither is said. It is drawing only and changes nothing in the simulation. With exactly 1 player, offline, it SHALL be the same.
+As a squall starts, each peer's own player ashore SHALL say one line by what is on the island. While the guard has people ashore it is that they are still there ("The rain hides a launch once the guard has left"); otherwise: with a raft on the beach that may leave (one at 30 or more) and a patrol, that the patrol does not go out and now is the time to leave, with its cost; with a patrol and no raft, or one too loose to leave, that fires go out and the patrol is in port; with no patrol, that no fire will last. As the trade wind starts, a player whose raft has a sail and may leave SHALL say that now is the time where the island offers a way out on the raft that needs that wind, unless a launch there must wait for the dark, and not to a player who could ride the Gulf Stream (escape-routes "Ride the Gulf Stream"), whose crossing is shorter and whose place a breeze takes. With no sail, or where no way out needs the wind, nothing is said: the sail pulls the same in any weather. At sea neither is said. It is drawing only and changes nothing in the simulation. With exactly 1 player, offline, it SHALL be the same.
 
 #### Scenario: Solo, a raft and a patrol
 - **WHEN** a squall starts on a patrolled island where a lone player has a raft on the beach
@@ -962,7 +997,7 @@ Going on with a kept run SHALL not be a restart of the island. A squall SHALL co
 - **THEN** the tied boat is still tied and carries them once the storm has passed, and the lost one is still gone
 
 ### Requirement: Rain with the sun out
-When a squall's first drops are drawn while the noon sun is still out, a peer's own player who stands in it, in the open, SHALL say one of the data's handwritten lines, once a run, in turn after whatever they are saying: that the sun burns as before. It SHALL be the one they have not heard, or heard longest ago. In the shade, in the water, outside 10:00 to 16:00, under a screen or before a hurricane nothing is said. No meter changes. With exactly 1 player, offline, the one player says it.
+When a squall's first drops are drawn while the noon sun is still out, a peer's own player who stands in it, in the open, SHALL say one of the data's handwritten lines, once a run, in turn after whatever they are saying: that the sun burns as before. It SHALL be the one they have not heard, or heard longest ago. In the shade, in the water, outside 10:00 to 16:00, under the grey sky of a norte, under a screen or before a hurricane nothing is said. No meter changes. With exactly 1 player, offline, the one player says it.
 
 #### Scenario: Solo, drops at noon
 - **GIVEN** one offline player in the open at 11:00 with a squall 40 s away
@@ -978,6 +1013,11 @@ When a squall's first drops are drawn while the noon sun is still out, a peer's 
 - **GIVEN** one offline player in the open at noon on the storm key
 - **WHEN** the hurricane is 8 s away and its first drops fall
 - **THEN** they say nothing of the sun, and a later squall still gets its line
+
+#### Scenario: Solo under a norte
+- **GIVEN** one offline player in the open at noon while a norte has the sky grey
+- **WHEN** the first drops fall
+- **THEN** they say nothing of the sun
 
 ### Requirement: The first picture is as dark as its hour
 The first picture a player sees of a run SHALL be as dark as the clock and the sky say, with no change of its own before or after. Only what changes afterwards SHALL come little by little. The same with exactly 1 player, offline.
@@ -1012,3 +1052,48 @@ Where the tide's inner chamber lies beside a roof and not a cave (the coast cay'
 - **GIVEN** 1 player, offline, 1 tile from the crevice by the reef's cave
 - **WHEN** the tide is high, and then low
 - **THEN** they say it of the back of the cave
+
+### Requirement: A squall over a norte
+The lines of the squall's forecast that speak of a still or a blue sky (`still_air`) SHALL NOT be said while a norte blows, and those written for a norte (`in_norte`) only then; each kind has at least one line left at any time. The rest take turns as before. Solo the same.
+
+#### Scenario: Solo, rain on top of the wind
+- **GIVEN** exactly one player, offline, on a reef where the norte already blows
+- **WHEN** a squall is forecast
+- **THEN** what they say does not praise the calm, and with the norte's own line the wind is named
+
+### Requirement: The rain hides a launch once the guard has left
+A weather that keeps the patrol in port SHALL say so to each player who may launch (`launch_line`) only when no boat has its people on the island or rowing in or out. While one has, that player SHALL be told so instead (`guard_ashore_line`), once, and the other line when they have gone if the weather still holds. Solo the same.
+
+#### Scenario: Solo, a squad in the rain
+- **GIVEN** exactly one player, offline, with a finished raft and a squad ashore as a squall begins
+- **WHEN** the squall falls, and later the squad has rowed off with the rain still falling
+- **THEN** they read first that the guards are still there, and then that nobody will see them go
+
+### Requirement: No clouds on their way under a downpour
+The lines of the norte that tell of its clouds SHALL wait while it rains and be said once the rain has stopped, for the level that holds then. The line of the last level, which names no clouds, SHALL NOT wait for it. What still waits when the player leaves the island SHALL go unsaid. Solo, offline, the same.
+
+#### Scenario: Solo, a squall over the first clouds
+- **GIVEN** exactly one player, offline, under a squall when the norte's first level is reached
+- **WHEN** the rain stops
+- **THEN** they tell of the clouds then
+
+#### Scenario: Solo, gone before the rain stops
+- **GIVEN** the same player, who sets off under the squall
+- **WHEN** the rain stops at sea
+- **THEN** nothing is said of the norte's clouds
+
+### Requirement: The guards in the rain send nobody back
+What the player says of a squall while the patrol's people are on the island SHALL give no order to wait for them, for the goal may say to set off. The hint of a route that needs the breeze SHALL say to leave while it blows, and never to wait for it, since it is read as the breeze starts. Solo, offline, the same.
+
+#### Scenario: Solo, the goal says to go
+- **GIVEN** exactly one player, offline, on a beach with a guard squad ashore and a squall starting
+- **WHEN** they say so
+- **THEN** no way of the line tells them to let the guards leave first
+
+### Requirement: The calm before the hurricane
+When the host warns the hurricane at the party's landing, whatever weather was running SHALL end there and give way to calm, on every peer, with nothing laid again on the island for its end. This is the one case in which a squall ends before its time and no trade wind follows it: the exception to "Weather states", "Calm and squall data" and "Trade wind after the squall". The warning keeps its whole time. A warning or a storm that a saved run comes back with is left as it was. Solo, offline, the same.
+
+#### Scenario: Solo lands in a squall
+- **GIVEN** one offline player who reaches the storm key under a squall
+- **WHEN** they land
+- **THEN** the rain stops, no bolt falls until the storm's own, 30 s before it, and the hurricane comes in 150 s after the landing

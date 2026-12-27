@@ -50,7 +50,7 @@ Today `RaidDirector._gather_spots` shuffles the open cells round the nest, and o
 
 - The first at (2, 1), beside the plates. The row runs away from the nest, five crabs, one a cell. The sixth stands in the cell under the last one, at the turn; the next row comes back two cells lower, with its own turn, and so on. `queue()` in the painter is the whole rule.
 - Each looks at the one ahead: rows that go out look left, rows that come back look right. The first one, with the paper, looks at the nest.
-- A row ends before the first cell that is not open ground (water, thicket, rock, a fire's light), and turns there. With no open ground on that side the whole queue goes to the other. If it runs out, the rest take today's cells.
+- A row ends before the first cell that is not open ground (water, thicket, rock, a fire's light), and turns there. With no open ground on that side the whole queue goes to the other. If it runs out, the rest take today's cells, but never the tile from which one pays.
 - Four are one straight row and twelve are two rows and their turns. The front, where one stands to pay, is always free.
 
 ## Choices to keep
