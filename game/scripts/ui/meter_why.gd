@@ -51,7 +51,7 @@ const HURT_POINTS: float = 10.0
 const WORK_SHOWS: float = 1.4
 ## The most that a poison takes off Sed, as a share of the rest: what falls faster yet is the sea water's.
 const POISON_MOST: float = 2.1
-## What the place takes is said before a poison when it is more than this many times what the poison takes: where they are
+## What the place, or the job, takes is said before a poison when it is more than this many times what the poison takes: where they are
 ## even, as in plain sun, the poison is the news.
 const PLACE_OVER_POISON: float = 1.2
 ## Thirst, hunger and the hurricane are why Salud falls while it falls no more than this many times as fast as they do.
@@ -59,8 +59,6 @@ const HEALTH_SHARE: float = 2.0
 ## And its energy when Energía falls this much faster, points a second, than what else wears it: half of what
 ## the lightest paid job takes. Most crafts cost none, and are not why.
 const WORK_ENERGY_SHOWS: float = 0.15
-## How near, pixels, the site a body works at stands to where the work is said to be.
-const AT_SITE_PX: float = 2.0
 ## Slack for float sums at a cap.
 const AT_CAP: float = 0.5
 
@@ -70,8 +68,8 @@ var context: MeterContext = null
 var auras: AnimoAuras.Sum = null
 var move: MovementStep.Move = MovementStep.Move.WALK
 var working: bool = false
-## Whether that job costs Sed (the raft's site), and whether it costs energy.
-var thirsty_work: bool = false
+## The Sed that job takes, points a second (the raft's site), and whether it costs energy.
+var job_thirst_per_s: float = 0.0
 var tiring_work: bool = false
 ## Whether the poison on the body can be what dries it: the host knows which do, any other peer takes it that it is.
 var poison_dries: bool = true
@@ -110,7 +108,7 @@ static func of(of_meters: SurvivalMeters, body: PlayerBody) -> MeterWhy:
 	var task := BodyTask.of(body)
 	look.working = task != null and (task.prompt_id == &"" or task.prompt_id == BodyTask.BENCH or task.prompt_id == BodyTask.SITE)
 	var job: RecipeData = _job_of(body, task) if look.working else null
-	look.thirsty_work = job != null and job.work_thirst_per_s > 0.0
+	look.job_thirst_per_s = job.work_thirst_per_s if job != null else 0.0
 	look.tiring_work = job != null and job.work_energy_per_s > 0.0
 	look.poison_dries = not body.multiplayer.is_server() or of_meters.drain_boost(DataEnums.Meter.THIRST) > 1.0
 	look.bites = bites_on(body)
@@ -225,10 +223,14 @@ func _thirst(falls_by: float) -> StringName:
 	if in_a_siesta:
 		ordinary += RestTuning.standard().siesta_thirst_per_s
 	if pace_known and falls_by > ordinary * WORK_SHOWS:
-		if thirsty_work:
+		# What the job takes is known too, and it hides neither the salt nor a poison that takes about as much or more.
+		if job_thirst_per_s > 0.0 and falls_by <= (ordinary + job_thirst_per_s) * WORK_SHOWS:
 			return WORK
+		falls_by -= job_thirst_per_s
 		if not poison_dries or not meters.has_status(DataEnums.Status.POISON) or falls_by > ordinary * POISON_MOST:
 			return SALT
+		if job_thirst_per_s > (falls_by - ordinary) * PLACE_OVER_POISON:
+			return WORK
 		# Swimming, or the sun of a scorching day, may still take clearly more than the poison does.
 		var at_rest := MeterContext.new()
 		at_rest.phase = context.phase
@@ -379,11 +381,8 @@ static func _in_a_fires_light(body: PlayerBody) -> bool:
 static func _job_of(body: PlayerBody, task: BodyTask) -> RecipeData:
 	if task.prompt_id == BodyTask.BENCH:
 		return body.crafter.recipe_for(task.recipe_id, false) if body.crafter != null else null
-	for node: Node in body.get_tree().get_nodes_in_group(BuildSite.GROUP):
-		var site := node as BuildSite
-		if site != null and site.recipe != null and site.global_position.distance_to(task.at) <= AT_SITE_PX:
-			return site.recipe
-	return null
+	var site := BuildSite.standing_at(body.get_tree(), task.at)
+	return site.recipe if site != null else null
 
 
 # Whether the hour and the sky let `body` lie down (RestKeeper.kind_for and what it refuses), wherever it stands.

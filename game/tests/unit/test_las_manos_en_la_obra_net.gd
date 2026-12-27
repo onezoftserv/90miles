@@ -145,7 +145,10 @@ func test_the_client_sees_who_works_a_build_itself_included() -> void:
 	for id: int in [CoopSession.HOST_ID, own_id]:
 		var builder := host.body(id)
 		var site := builder.crafter.place_site(GameState.content.get_entry(&"recipes", &"fire") as RecipeData, builder.position + Vector2(0.0, -10.0), host.entities)
-		site.put_in({&"driftwood": 9, &"dry_leaves": 9, &"stone": 9, &"coconut_husk": 9})
+		site.put_in({&"driftwood": 9})
+		assert_true(builder.crafter.start_work(site))
+		assert_true(WorkShown.craft_to_net(builder.crafter).is_empty(), "nobody works at what waits for its tinder")
+		site.tags_deposited[DataEnums.ItemTag.TINDER] = 1
 		var who: String = "the client itself" if id == own_id else "the host's player"
 		assert_true(builder.crafter.start_work(site), who)
 		var drawn := client.body(id)
