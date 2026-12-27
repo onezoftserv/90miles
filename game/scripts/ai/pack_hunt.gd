@@ -218,7 +218,7 @@ func fed(creature: Creature, by: PlayerBody, counter: CreatureCounterData) -> bo
 	if item == null or creature.world == null:
 		return false
 	var stack: InventorySlot = by.inventory.slots[ToolVerbs.held_slot(by)]
-	creature.carry(item.id, 1, stack.uses_left, stack.spoil_left_s)
+	creature.carry(item.id, 1, stack.uses_left, stack.spoil_left_s, by)
 	_begin_feast(creature, creature.world, counter.duration_s)
 	return true
 
@@ -471,7 +471,7 @@ func _land(creature: Creature, world: CreatureWorld, target: PlayerBody) -> void
 	if counter != null and counter.response == CreatureCounterData.Response.DECOY:
 		var stack: InventorySlot = target.inventory.slots[ToolVerbs.held_slot(target)].copy()
 		target.inventory.take_from_hand(ToolVerbs.held_slot(target), 1)
-		creature.carry(item.id, 1, stack.uses_left, stack.spoil_left_s)
+		creature.carry(item.id, 1, stack.uses_left, stack.spoil_left_s, target)
 		_begin_feast(creature, world, counter.duration_s)
 		return
 	world.pinch(target, creature.data)
@@ -768,6 +768,7 @@ func _fetch(creature: Creature, world: CreatureWorld, item: WorldItem, delta: fl
 	if taken <= 0:
 		return
 	creature.carried[id] = creature.carried.get(id, 0) + taken
+	creature.took(id)
 	var counter := CreatureBrain.counter_for(creature.data, CreatureCounterData.Trigger.ITEM_FED)
 	_begin_feast(creature, world, counter.duration_s if counter != null else creature.data.retreat_time_s)
 

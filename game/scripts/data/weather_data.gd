@@ -83,6 +83,8 @@ enum Hazard {
 @export var launch_line: PackedStringArray = PackedStringArray()
 ## The same with a sail on that raft, for a weather that fills it, when no patrol would see it leave.
 @export var sail_line: PackedStringArray = PackedStringArray()
+## donde-se-lee: said in place of all of them while a norte has the sky grey, for a weather that talks of the sun.
+@export var clouded_line: PackedStringArray = PackedStringArray()
 
 @export_group("Kind")
 ## STATE (the one sky state), MODIFIER (overlay) or HAZARD (spawned).

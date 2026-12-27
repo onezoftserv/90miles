@@ -68,7 +68,7 @@ func test_a_run_left_on_the_first_island_goes_on() -> void:
 	assert_true(_shell.go_on_solo())
 	assert_eq(_shell.travel.run_seed(), 7)
 	assert_almost_eq(_body().meters.health, 60.0, 0.5)
-	assert_almost_eq(_body().meters.thirst, 40.0, 0.5)
+	assert_almost_eq(_body().meters.thirst, 100.0 * RunSaveTuning.standard().work_back_share, 0.5, "la-obra-perdida: the raft half built is lost, and most of what it cost comes back")
 	assert_eq(WeatherManager.sky.clock.day, 2)
 	await wait_process_frames(4)
 

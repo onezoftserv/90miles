@@ -211,6 +211,11 @@ func test_a_hidden_scorpion_stings_through_sandals_and_is_seen_once_out() -> voi
 	album.step(AlbumKeeper.LOOK_S)
 	var data := GameState.content.get_entry(&"creatures", SCORPION) as CreatureData
 	assert_eq(album.said, [data.sight_line_es] as Array[String], "its line once it shows")
+	# bicho-que-se-ve-venir: nobody takes notes with the sting still burning; the scorpion stays out for longer than that.
+	notes.step(0.1)
+	assert_false(notes.apuntes.has(SCORPION), "not while it burns")
+	assert_gt(data.retreat_time_s, notes.table.calm_after_s + notes.table.watch_s, "there is time for it on the same sting")
+	notes.step(notes.table.calm_after_s)
 	notes.step(10.0)
 	assert_true(notes.apuntes.has(SCORPION), "the libreta writes it after 10 s watched while it is out")
 

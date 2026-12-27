@@ -173,6 +173,9 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 			continue
 		place_at = body
 		enter(State.PINCH)
+		# bicho-que-se-ve-venir: turned to the one it pinches, who need not be the nearest: every screen draws it so.
+		if body.global_position != creature.position:
+			creature.facing = (body.global_position - creature.position).normalized()
 		_adjacent_s += delta
 		creature.windup = windup_of(creature.data, _adjacent_s)
 		var due_s: float = creature.data.attack_cooldown_s + world.line_wait_s(body)

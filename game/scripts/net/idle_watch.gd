@@ -17,9 +17,16 @@ func stir(peer_id: int) -> void:
 	_still_s[peer_id] = 0.0
 
 
+## cada-uno-en-su-puesto: whether `body` waits out the hurricane of `session`'s island where it does no harm, under a
+## roof or in a dry pit: the goal itself says to stay there until it passes.
+static func waits_out_the_storm(session: CoopSession, body: PlayerBody) -> bool:
+	var storm := HurricaneKeeper.of(session)
+	return storm != null and storm.is_blowing() and body.terrain != null and body.terrain.is_sheltered(body.cell())
+
+
 ## `delta` more seconds of `body`, `peer_id`'s player. Asleep, on the ground or held by the guard there is nothing
-## to do, so it does not count; nor does `still_on_purpose`: at sea, where the lookout's job is to stand still, or
-## hidden while the guard or a raid is about.
+## to do, so it does not count; nor does `still_on_purpose`: at sea, where the lookout's job is to stand still,
+## hidden while the guard or a raid is about, or under a roof while the hurricane blows.
 func step(peer_id: int, body: PlayerBody, delta: float, still_on_purpose: bool = false) -> void:
 	var has: Array = [body.held_slot, body.intent.crouch, body.intent.run]
 	var busy: bool = body.intent.direction != Vector2.ZERO or body.intent.interact_held or has != _had.get(peer_id, [])

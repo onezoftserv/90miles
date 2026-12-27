@@ -13,6 +13,8 @@ const PATH: String = "res://resources/apuntes.tres"
 @export var max_in_use: int = 0
 ## The watcher counts as standing still under this speed, in pixels a second.
 @export var still_px_per_s: float = 0.0
+## bicho-que-se-ve-venir: seconds, by the player's clock, in which nobody takes notes after they were hurt or swung.
+@export var calm_after_s: float = 0.0
 ## One row per creature kind.
 @export var rows: Array[Apunte] = []
 
