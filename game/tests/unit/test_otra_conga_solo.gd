@@ -18,6 +18,8 @@ const FAR_TILES: float = 60.0
 const FORGOTTEN_S: float = 75.0
 
 var settings_path: String = UserTmp.path("test_otra_conga.cfg")
+## The seed of the next run: each has its own. Two with one seed inside a second are one to the kept run's file.
+var next_seed: int = 7
 var shell: GameShell
 var session: CoopSession
 var me: PlayerBody
@@ -30,6 +32,7 @@ func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	_forget()
+	next_seed = 7
 	out = _service()
 
 
@@ -63,7 +66,7 @@ func _service() -> Node:
 func _start() -> void:
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
-	shell.seed_source = func() -> int: return 7
+	shell.seed_source = _deal_seed
 	add_child_autofree(shell)
 	(shell.screen as TitleScreen).solo_requested.emit()
 	session = shell.session
@@ -83,6 +86,11 @@ func _start() -> void:
 			else:
 				creature.state_id = 0
 	_put(boat, PatrolRoute.State.AWAY, FAR_TILES)
+
+
+func _deal_seed() -> int:
+	next_seed += 1
+	return next_seed - 1
 
 
 func _hold(peer: int) -> PlayerBody:
@@ -214,6 +222,26 @@ func test_the_dice_are_its_own_and_say_which_begins() -> void:
 	assert_eq(turns.now(), &"")
 
 
+## And so it is in a run: whatever begins one binds its DangerMusic and names no tune.
+func test_solo_a_run_begins_with_whichever_tune_and_march_the_dice_say() -> void:
+	await _start()
+	seed(5)
+	var expected: int = randi()
+	seed(5)
+	var begun: Dictionary[StringName, int] = {}
+	for i: int in 40:
+		var music := DangerMusic.new()
+		music.audio = out
+		add_child(music)
+		music.set_process(false)
+		music.bind(session, HOST)
+		for id: StringName in [music.danger_turns.now(), music.patrol_turns.now()] as Array[StringName]:
+			begun[id] = begun.get(id, 0) + 1
+		music.free()
+	assert_eq(randi(), expected, "none of the game's own dice")
+	assert_eq(begun.size(), 4, "each tune and each march opens a run now and then: %s" % begun)
+
+
 func test_solo_the_same_danger_has_the_same_tune_and_another_one_the_other() -> void:
 	await _start()
 	for first: int in 2:
@@ -275,25 +303,81 @@ func test_solo_in_a_long_danger_they_change_at_the_seam() -> void:
 	assert_almost_eq(least[0], 1.0, 0.001, "and never a hole")
 
 
-## What counts is what is heard: under a boss the tune stands, and it does not grow old standing.
-func test_solo_a_tune_that_is_not_heard_does_not_grow_old() -> void:
-	var turns := TuneTurns.new()
-	turns.begin(DANGER.danger_tunes(), 0)
-	var play := func(seconds: float) -> void:
-		for i: int in roundi(seconds / STEP_S):
-			turns.step(out, true, STEP_S)
-			for id: StringName in turns.tunes:
-				out.set_music_level(id, 1.0 if id == turns.now() else 0.0)
-			out.step_loops(STEP_S)
-	play.call(20.0)
-	out.set_music_level(DANGER.boss_id, 1.0)
-	play.call(200.0)
-	assert_eq(turns.now(), DANGER.danger_id, "nobody heard it")
-	out.set_music_level(DANGER.boss_id, 0.0)
-	play.call(_length(DANGER.danger_id) - 26.0)
-	assert_eq(turns.now(), DANGER.danger_id, "it goes on to its end")
-	play.call(8.0)
-	assert_eq(turns.now(), DANGER.danger_others[0])
+# A boss beside the player (its bar shows) or gone off, and what is heard a moment later.
+func _boss(bar: BossBar, near: bool) -> void:
+	(bar.get_parent() as Creature).position = me.global_position + Vector2((5.0 if near else 40.0) * TILE, 0.0)
+	bar.step()
+	assert_eq(bar.shown, near)
+
+
+## Under a boss nobody asks for the danger's tune. It keeps its place for a minute, as after any danger, and does not grow
+## old meanwhile; after a longer fight it is the other's turn, and the hunt starts from the top.
+func test_solo_under_a_boss_the_tune_keeps_its_place_for_a_minute() -> void:
+	await _start()
+	var bar := _add(&"el_tigre", 40.0, 0).get_node(NodePath(String(BossBar.NODE_NAME))) as BossBar
+	me.player_input.enabled = true
+	var conga: StringName = DANGER.danger_id
+	var other: StringName = DANGER.danger_others[0]
+	assert_eq(out.bank.entry(conga).keeps_place_s, 60.0)
+	for fight_s: float in [40.0, 180.0]:
+		var music := _listen()
+		_put(boat, PatrolRoute.State.CHASE, 8.0)
+		_boss(bar, false)
+		_run(music, 20.0)
+		assert_eq(_asked(music), [conga] as Array[StringName])
+		var player: int = out.loop_player(conga).get_instance_id()
+		_boss(bar, true)
+		_run(music, fight_s)
+		assert_eq(_asked(music), [DANGER.boss_id] as Array[StringName], "the boss alone")
+		_boss(bar, false)
+		_run(music, 1.0)
+		if fight_s < 60.0:
+			assert_eq(_asked(music), [conga] as Array[StringName], "the one that stood")
+			assert_eq(out.loop_player(conga).get_instance_id(), player, "from where it was")
+			_run(music, _length(conga) - 27.0)
+			assert_eq(_asked(music), [conga] as Array[StringName], "to its end: a fight that nobody heard it in is no part of it")
+			_run(music, 8.0)
+			assert_eq(_asked(music), [other] as Array[StringName])
+		else:
+			assert_eq(_asked(music), [other] as Array[StringName], "after three minutes the other")
+			assert_null(out.loop_player(conga), "whose place is lost")
+		music.free()
+		out.stop_loops()
+	# People who look, and a fight in the middle of it.
+	var music := _listen()
+	_put(boat, PatrolRoute.State.ALERT_SEARCH, 8.0)
+	_run(music, 20.0)
+	for fight_s: float in [40.0, 180.0]:
+		var tiptoe: int = out.loop_player(DANGER.hunt_id).get_instance_id()
+		_boss(bar, true)
+		_run(music, fight_s)
+		_boss(bar, false)
+		_run(music, 1.0)
+		assert_eq(_asked(music), [DANGER.hunt_id] as Array[StringName])
+		assert_eq(out.loop_player(DANGER.hunt_id).get_instance_id() == tiptoe, fight_s < 60.0, "%d s of it" % int(fight_s))
+	me.player_input.enabled = false
+
+
+## A tune that is asked for and stands under another's turn does not grow old either. No number of today's asks for that; one
+## that let the march be asked for under the danger would.
+func test_solo_a_march_that_stands_under_the_danger_does_not_grow_old() -> void:
+	await _start()
+	var music := _listen()
+	music.tuning = DANGER.duplicate() as DangerMusicTuning
+	music.tuning.patrol_level_in_danger = 0.5
+	_put(boat, PatrolRoute.State.LAP, 6.0)
+	_run(music, 20.0)
+	var player: AudioStreamPlayer = out.loop_player(DANGER.patrol_id)
+	boat.state_id = PatrolRoute.State.CHASE
+	_run(music, 100.0)
+	assert_eq(out.music_target(DANGER.patrol_id), 0.5, "asked for")
+	assert_true(player.stream_paused, "and not heard")
+	boat.state_id = PatrolRoute.State.LAP
+	_run(music, DANGER.calm_after_s + 5.0)
+	assert_eq(_asked(music), [DANGER.patrol_id] as Array[StringName], "it goes on to its end")
+	assert_same(out.loop_player(DANGER.patrol_id), player)
+	_run(music, _length(DANGER.patrol_id) - 20.0)
+	assert_eq(_asked(music), [DANGER.patrol_others[0]] as Array[StringName])
 
 
 func test_solo_a_boss_replaces_them_all() -> void:
@@ -413,12 +497,18 @@ func test_solo_a_beast_is_no_search_and_the_danger_ends_as_it_was() -> void:
 	_run(music, 2.0)
 	assert_eq(_asked(music), [DANGER.danger_id] as Array[StringName])
 	crab.state_id = 0
-	soldier.state_id = SearchCapture.State.RETURN
 	var heard: Array[StringName] = []
-	_run(music, DANGER.calm_after_s + 5.0, func() -> void:
+	var listen := func() -> void:
 		for id: StringName in _asked(music):
 			if not heard.has(id):
-				heard.append(id))
+				heard.append(id)
+	# He looks about for half of `hunt_after_s` more and goes: the hunt would come in halfway through the last wait.
+	_run(music, DANGER.hunt_after_s * 0.5, listen)
+	soldier.state_id = SearchCapture.State.RETURN
+	_run(music, DANGER.calm_after_s - 1.0, listen)
+	assert_true(music.in_danger())
+	assert_eq(heard, [DANGER.danger_id] as Array[StringName], "no tiptoe only to stop")
+	_run(music, 6.0, listen)
 	assert_eq(heard, [DANGER.danger_id] as Array[StringName], "the conga to its end")
 	assert_false(music.in_danger())
 	# The next one is a search alone from its first bar, if nobody was chased a moment ago.
@@ -442,6 +532,107 @@ func test_solo_the_hunt_does_not_ease_and_the_march_waits_under_it() -> void:
 	assert_eq(out.music_target(DANGER.danger_id), DANGER.danger_level)
 
 
+## The seconds of the hunt do not count towards that easing: a raid that marches far off after two minutes of search is news.
+func test_solo_a_raid_after_a_long_search_is_whole() -> void:
+	await _start()
+	var music := _listen()
+	var soldier := _add(&"shore_soldier", 30.0, SearchCapture.State.SEARCH)
+	_run(music, DANGER.ease_after_s + DANGER.ease_over_s + 35.0)
+	assert_eq(_asked(music), [DANGER.hunt_id] as Array[StringName])
+	var raider := _add(&"raid_crab", 30.0, NightRaid.State.MARCH)
+	music.step(STEP_S)
+	assert_eq(music.threat_kind(), DangerMusic.Threat.FAR)
+	assert_eq(out.music_target(DANGER.danger_id), DANGER.danger_level, "in full, far as it is")
+	_run(music, DANGER.ease_after_s - 1.0)
+	assert_eq(out.music_target(music.danger_turns.now()), DANGER.danger_level)
+	_run(music, DANGER.ease_over_s + 2.0)
+	assert_almost_eq(out.music_target(music.danger_turns.now()), DANGER.danger_level * DANGER.ease_level, 0.0001, "and then its own minute has gone by")
+	raider.free()
+	soldier.free()
+
+
+# --- a light on you ----------------------------------------------------------------------------------------
+
+# The boat's light, turned `off_deg` away from the player.
+func _aim(off_deg: float) -> void:
+	boat.light_on = true
+	boat.beam = rad_to_deg((me.position - boat.position).angle()) + off_deg
+
+
+## A boat with its squad ashore holds its light on whoever it sees, and its state says only that it is docked.
+func test_solo_the_light_of_a_docked_boat_is_no_search() -> void:
+	await _start()
+	var music := _listen()
+	_add(&"shore_soldier", 30.0, SearchCapture.State.SEARCH)
+	_put(boat, PatrolRoute.State.DOCKED, 8.0)
+	_run(music, 5.0)
+	assert_eq(_asked(music), [DANGER.hunt_id] as Array[StringName], "by day it has no light")
+	assert_eq(music.threat_kind(), DangerMusic.Threat.FAR)
+	_aim(5.0)
+	music.step(STEP_S)
+	assert_eq(_asked(music), [DANGER.danger_id] as Array[StringName], "in the light, at once")
+	assert_eq(music.threat_kind(), DangerMusic.Threat.NEAR)
+	_run(music, DANGER.ease_after_s + DANGER.ease_over_s + 5.0, func() -> void:
+		assert_eq([_asked(music).size(), out.music_target(music.danger_turns.now())], [1, DANGER.danger_level], "for as long as it is on you, and whole"))
+	# Out of it, or in a bush, they only look for you.
+	for how: String in ["it turns away", "in a bush", "too far", "put out"]:
+		_put(boat, PatrolRoute.State.DOCKED, 30.0 if how == "too far" else 8.0)
+		_aim(90.0 if how == "it turns away" else 0.0)
+		boat.light_on = how != "put out"
+		me.stealth_state = MovementStep.Stealth.HIDDEN if how == "in a bush" else MovementStep.Stealth.VISIBLE
+		_run(music, DANGER.hunt_after_s + 1.0)
+		assert_eq(_asked(music), [DANGER.hunt_id] as Array[StringName], how)
+		me.stealth_state = MovementStep.Stealth.VISIBLE
+		_put(boat, PatrolRoute.State.DOCKED, 8.0)
+		_aim(0.0)
+		music.step(STEP_S)
+		assert_does_not_have(_asked(music), DANGER.hunt_id)
+
+
+## Whatever the boat is at, a light on you is a light on you. By itself it is no danger: nobody has seen you yet.
+func test_solo_a_boat_that_searches_and_lights_you_up_is_no_search() -> void:
+	await _start()
+	var music := _listen()
+	_put(boat, PatrolRoute.State.ALERT_SEARCH, 8.0)
+	_aim(90.0)
+	_run(music, 5.0)
+	assert_eq(_asked(music), [DANGER.hunt_id] as Array[StringName])
+	_aim(0.0)
+	music.step(STEP_S)
+	assert_eq(_asked(music), [DANGER.danger_id] as Array[StringName])
+	music.free()
+	out.stop_loops()
+	music = _listen()
+	boat.state_id = PatrolRoute.State.LAP
+	_run(music, 5.0)
+	assert_eq(_asked(music), [DANGER.patrol_id] as Array[StringName], "on its lap it has its march")
+
+
+## The real boat, at night: what it publishes for every peer has whoever it is locked on in its light, step by step.
+func test_solo_the_boats_own_light_follows_whoever_it_sees() -> void:
+	await _start()
+	WeatherManager.sky.start_at(450.0)
+	var brain := boat.brain as PatrolRoute
+	brain.set_clock(boat.data.patrol.horizon_warning_s + 5.0)
+	boat.advance(0.0)
+	assert_eq(boat.state_id, PatrolRoute.State.LAP)
+	boat.world.phase = DataEnums.DayPhase.NIGHT
+	boat.world.island_age_s = boat.data.patrol.landing_squad_grace_s + 1.0
+	boat.position = me.position + Vector2(6.0 * TILE, 0.0)
+	brain.spot(me, &"sight")
+	assert_eq(boat.state_id, PatrolRoute.State.DOCKED, "it lands its squad")
+	assert_eq(brain.locked, me)
+	var music := _listen()
+	_add(&"shore_soldier", 30.0, SearchCapture.State.SEARCH)
+	for i: int in 30:
+		me.position += Vector2(0.0, 1.5)
+		boat.advance(STEP_S)
+		assert_true(DangerMusic.in_light(boat, me), "step %d" % i)
+		_run(music, STEP_S)
+	assert_eq(brain.locked, me, "still on them")
+	assert_eq(_asked(music), [DANGER.danger_id] as Array[StringName])
+
+
 func test_solo_with_no_hunt_in_the_data_a_search_is_the_danger() -> void:
 	await _start()
 	var music := _listen()
@@ -450,6 +641,25 @@ func test_solo_with_no_hunt_in_the_data_a_search_is_the_danger() -> void:
 	_add(&"shore_soldier", 9.0, SearchCapture.State.SEARCH)
 	_run(music, 10.0)
 	assert_eq(_asked(music), [DANGER.danger_id] as Array[StringName])
+
+
+## Whoever sits in the boat that hauled them out is looked for by nobody.
+func test_solo_whoever_is_caught_hears_no_search() -> void:
+	await _start()
+	var music := _listen()
+	_put(boat, PatrolRoute.State.CHASE, 4.0)
+	_run(music, 5.0)
+	me.set_captive(true, boat, true)
+	boat.state_id = PatrolRoute.State.ALERT_SEARCH
+	var heard: Array[StringName] = []
+	_run(music, DANGER.hunt_after_s * 2.0, func() -> void:
+		for id: StringName in _asked(music):
+			if not heard.has(id):
+				heard.append(id))
+	assert_eq(heard, [DANGER.danger_id] as Array[StringName])
+	me.set_captive(false)
+	_run(music, DANGER.hunt_after_s + 1.0)
+	assert_eq(_asked(music), [DANGER.hunt_id] as Array[StringName], "let go, it is one again")
 
 
 # --- the marches -----------------------------------------------------------------------------------------
@@ -527,6 +737,7 @@ func test_solo_which_run_this_is() -> void:
 	perfil.log_run(1, 1, false, "")
 	assert_eq(perfil.run_number(7), 1)
 	assert_eq(perfil.run_number(8), 3, "one that ended is over: the same seed again is another run")
+	assert_eq(perfil.run_number(6), 3, "one that has waited since before those two moves up with every run that is counted")
 	perfil.run_key = 7
 	assert_false(perfil.recount_cut_run().is_empty())
 	assert_eq(perfil.run_number(9), 2, "one that is counted anew left its place")
@@ -618,6 +829,26 @@ func test_solo_a_run_gone_on_with_opens_as_it_did() -> void:
 	assert_eq(_opener()[0], &"tune_sandbar", "and the next run has the other")
 
 
+## The turn is the number of the run in the player's own log. A run that never gets into it does not turn it: one given up
+## on the first island, and one left for later whose place another takes.
+func test_solo_a_run_that_is_not_counted_does_not_turn_the_morning() -> void:
+	RunSave.enabled = true
+	await _start()
+	assert_eq(_opener()[0], &"tune_sandbar")
+	shell._abandon()
+	await wait_until(func() -> bool: return shell.flow == GameShell.Flow.TITLE, 5.0)
+	assert_eq(Perfil.load_from(Perfil.path_beside(settings_path)).runs, 0, "a run hardly begun")
+	await _another_run()
+	assert_eq(_opener()[0], &"tune_sandbar", "the same morning")
+	await _lose()
+	await _another_run()
+	assert_eq(_opener()[0], &"tune_sandbar_tres")
+	assert_true(RunSaveKeeper.of(session).leave(), "left for later")
+	shell.back_to_title()
+	await _another_run()
+	assert_eq(_opener()[0], &"tune_sandbar_tres", "and never gone on with: a new one took its place")
+
+
 # --- it only listens -------------------------------------------------------------------------------------
 
 func test_solo_it_writes_nothing_to_anybody() -> void:
@@ -668,6 +899,43 @@ func test_with_a_friend_her_chase_is_my_search() -> void:
 	assert_eq(_asked(mine), [DANGER.danger_id] as Array[StringName], "she needs you")
 
 
+## He has sat her in the dinghy and looks for me. She can still be freed, so it is no time to keep still; and she is their
+## prisoner, whom nobody looks for. Once nobody can free her it is the search for me again.
+func test_with_a_friend_who_sits_in_the_dinghy_it_is_no_search() -> void:
+	await _start()
+	var tita := _friend(TITA, 30.0)
+	var mine := _listen()
+	var hers := _listen(TITA)
+	var soldier := _add(&"shore_soldier", 28.0, SearchCapture.State.SEARCH)
+	var both := func(seconds: float) -> void:
+		_run(mine, seconds)
+		_run(hers, seconds)
+	both.call(5.0)
+	assert_eq([_asked(mine), _asked(hers)], [[DANGER.hunt_id], [DANGER.hunt_id]] as Array)
+	tita.set_captive(true, soldier)
+	soldier.state_id = SearchCapture.State.ESCORT
+	both.call(5.0)
+	assert_eq([_asked(mine), _asked(hers)], [[DANGER.danger_id], [DANGER.danger_id]] as Array)
+	tita.seat_captive(tita.position)
+	soldier.state_id = SearchCapture.State.SEARCH
+	both.call(DANGER.hunt_after_s + 2.0)
+	assert_eq(_asked(mine), [DANGER.danger_id] as Array[StringName], "she can still be freed")
+	assert_eq(_asked(hers), [DANGER.danger_id] as Array[StringName], "and nobody looks for her")
+	for why: String in ["hauled aboard", "her player is gone", "dead", "free"]:
+		tita.set_captive(why != "free", soldier, why == "hauled aboard")
+		tita.meters.dead = why == "dead"
+		if why == "her player is gone":
+			session._dropped[TITA] = 0.0
+		_run(mine, DANGER.hunt_after_s + 1.0)
+		assert_eq(_asked(mine), [DANGER.hunt_id] as Array[StringName], why)
+		session._dropped.erase(TITA)
+		tita.meters.dead = false
+		tita.set_captive(true, soldier)
+		mine.step(STEP_S)
+		assert_does_not_have(_asked(mine), DANGER.hunt_id)
+	tita.set_captive(false)
+
+
 func test_with_a_friend_a_dead_one_hears_none_of_it() -> void:
 	await _start()
 	var tita := _friend(TITA, 6.0)
@@ -678,6 +946,12 @@ func test_with_a_friend_a_dead_one_hears_none_of_it() -> void:
 	_run(hers, 2.0)
 	assert_eq(_asked(hers).size(), 1)
 	tita.meters.dead = true
-	# Whoever watches a friend hears with them (EarSpot), so it is her own ears that are asked here.
-	assert_eq(hers.pursued(), hers._viewer() != null)
+	assert_false(hers.pursued())
+	_run(hers, DANGER.min_danger_s + DANGER.calm_after_s + 1.0)
+	assert_eq(_asked(hers), [] as Array[StringName], "with her own ears she hears none")
 	assert_true(mine.pursued())
+	# Whoever watches a friend hears with them (EarSpot).
+	session.watched = me
+	_run(hers, 2.0)
+	assert_eq(_asked(hers), [DANGER.danger_id] as Array[StringName], "and with mine, my danger")
+	session.watched = null

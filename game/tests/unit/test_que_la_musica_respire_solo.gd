@@ -196,7 +196,8 @@ func test_the_numbers_are_sound_and_bad_ones_are_named() -> void:
 
 ## The Vitrola counts how long a tune is, and a bed or a motor has no first bar to miss.
 # 2026-12-23, change otra-conga: the danger and the march have a second tune each, and people who look one of their own.
-func test_only_the_march_and_the_conga_keep_their_place() -> void:
+# 2026-12-27: and the test has a name that says so.
+func test_only_the_tunes_of_the_danger_and_of_the_patrol_keep_their_place() -> void:
 	var kept: Array[StringName] = []
 	for sound: SoundData in out.bank.entries:
 		if sound.keeps_place_s > 0.0:

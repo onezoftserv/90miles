@@ -4,8 +4,9 @@ extends Node
 ## peer already holds (the host's synced creature states, positions and crossing) and works out, here
 ## on this peer, whether a real threat is engaged and how near the patrol is; then it asks
 ## AudioManager for the level of the danger stem and of the patrol layer. It writes nothing to the
-## session, its bodies, creatures or crossings, adds no synced property or RPC and draws no random
-## number, so the music never changes the simulation and works the same solo and offline.
+## session, its bodies, creatures or crossings, adds no synced property or RPC and draws none of the
+## game's random numbers (which tune a run begins with is this peer's own dice, TuneTurns), so the
+## music never changes the simulation and works the same solo and offline.
 ## - A threat (DangerMusicTuning): a creature in a `near_states` state within reach of the viewer,
 ##   a creature in an `island_states` state anywhere on the viewer's island, or, on a crossing, a
 ##   warned shark fin not yet shooed. The viewer is this peer's own player; one who is dead or gone
@@ -189,7 +190,8 @@ func threat_now() -> bool:
 	return threat_kind() != Threat.NONE
 
 
-## The nearest kind of threat engaged on this peer's player now.
+## The nearest kind of threat engaged on this peer's player now. otra-conga: one that is far is near to whoever stands in
+## a boat's light; the light alone is none.
 func threat_kind() -> Threat:
 	if tuning == null or not is_instance_valid(session):
 		return Threat.NONE
@@ -200,6 +202,7 @@ func threat_kind() -> Threat:
 	if crossing != null and shark_near(crossing, tuning):
 		return Threat.NEAR
 	var found: Threat = Threat.NONE
+	var lit: bool = false
 	var reach_px: float = (tuning.disengage_tiles if state.danger else tuning.engage_tiles) * TILE_PX
 	for node: Node in session.entities.get_children():
 		var creature := node as Creature
@@ -213,16 +216,20 @@ func threat_kind() -> Threat:
 			if away_px <= tuning.ease_beyond_tiles * TILE_PX:
 				return Threat.NEAR
 			found = Threat.FAR
-	return found
+		lit = lit or crossing == null and in_light(creature, body)
+	return Threat.NEAR if lit and found == Threat.FAR else found
 
 
 ## otra-conga: whether something is after somebody now: a beast, a chase, a capture. Whoever looks (`search_states`) is
 ## after nobody yet. And no guard keeps anybody in sight from as far as `ease_beyond_tiles`, so one who has somebody
-## (`sight_states`) farther off than that is after a friend, and for this player there is only the search.
+## (`sight_states`) farther off than that is after a friend, and for this player there is only the search. But it is no
+## search to whoever the guards hold, nor to anybody while a friend can still be freed, nor to whoever a boat's light is on.
 func pursued() -> bool:
 	var body: PlayerBody = _viewer()
 	if body == null:
 		return false
+	if body.captive or _somebody_to_free():
+		return true
 	var crossing: Crossing = _riding()
 	if crossing != null and shark_near(crossing, tuning):
 		return true
@@ -231,6 +238,8 @@ func pursued() -> bool:
 		var creature := node as Creature
 		if creature == null or creature.is_queued_for_deletion() or creature.data == null:
 			continue
+		if crossing == null and in_light(creature, body):
+			return true
 		var key: StringName = key_of(creature)
 		if tuning.search_states.has(key):
 			continue
@@ -238,6 +247,24 @@ func pursued() -> bool:
 		if _near.has(key) and away_px <= reach_px:
 			return true
 		if crossing == null and _island.has(key) and (away_px <= tuning.ease_beyond_tiles * TILE_PX or not tuning.sight_states.has(key)):
+			return true
+	return false
+
+
+## otra-conga: whether `boat` has its light on `body` in plain view, by what every peer holds. Whom a docked boat's light
+## follows is known to the host alone, and its state says only that it is docked.
+static func in_light(boat: Creature, body: PlayerBody) -> bool:
+	if not boat.light_on or not boat.is_patrol() or body.stealth_state != MovementStep.Stealth.VISIBLE:
+		return false
+	return Searchlight.at_level(boat.data.patrol, boat.vigilance).is_lit(body.position / TILE_PX, boat.position / TILE_PX, boat.beam)
+
+
+# otra-conga: whether the guards have a player whom a friend may still free, on the way to the dinghy or sitting in it: as
+# the goal reads it that sends the others there (Objective.free_friend).
+func _somebody_to_free() -> bool:
+	for peer: int in session.peer_ids():
+		var other: PlayerBody = session.body(peer)
+		if other.can_be_freed() and not other.meters.dead and not session.is_dropped(peer):
 			return true
 	return false
 

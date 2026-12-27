@@ -152,6 +152,52 @@ func test_whoever_he_runs_after_hears_the_conga_and_the_other_the_search() -> vo
 	assert_eq(_asked(on_guest), [DANGER.danger_others[0]] as Array[StringName], "a friend who is taken away is everybody's hurry")
 
 
+## The soldier has sat the host in the dinghy and looks for the guest, forty tiles off. The host is his prisoner and the
+## guest can still free them: each knows it from the capture that every peer is told of.
+func test_a_friend_who_sits_in_the_dinghy_is_no_search_for_either() -> void:
+	var guest: CoopSession = await _pair()
+	var host: CoopSession = net.sessions[0]
+	var caught: PlayerBody = host.body(HOST)
+	var pair: Array[Creature] = await _spawn(guest, &"shore_soldier", caught.global_position + Vector2(4.0 * TILE, 0.0), SearchCapture.State.ESCORT)
+	var soldier: Creature = pair[0]
+	caught.set_captive(true, soldier)
+	var both: Array[DangerMusic] = [_music(host, 0), _music(guest, 1)]
+	var conga: Array = [[DANGER.danger_id], [DANGER.danger_others[0]]]
+	_run(both, 2.0)
+	assert_eq(both.map(_asked), conga, "led away")
+	caught.seat_captive(caught.global_position)
+	soldier.state_id = SearchCapture.State.SEARCH
+	await _seen(guest, soldier)
+	await _soon(func() -> bool: return guest.body(HOST).can_be_freed(), "the guest knows that they are held")
+	_run(both, DANGER.hunt_after_s + 2.0)
+	assert_eq(both.map(_asked), conga, "and sat down there")
+	caught.set_captive(false)
+	await _soon(func() -> bool: return not guest.body(HOST).captive, "the guest knows that they are free")
+	_run(both, DANGER.hunt_after_s + 1.0)
+	assert_eq(both.map(_asked), [[DANGER.hunt_id], [DANGER.hunt_id]] as Array, "free again, both are looked for")
+
+
+## A docked boat has its light on the guest, and its squad looks for people elsewhere. Whom the light follows is the host's
+## alone to know; that it is on the guest, the guest sees.
+func test_the_light_of_a_docked_boat_is_a_search_only_for_whoever_is_out_of_it() -> void:
+	var guest: CoopSession = await _pair()
+	var host: CoopSession = net.sessions[0]
+	var there: Vector2 = host.body(HOST).global_position + Vector2(40.0 * TILE, 0.0)
+	await _spawn(guest, &"shore_soldier", there + Vector2(0.0, 40.0 * TILE), SearchCapture.State.SEARCH)
+	var pair: Array[Creature] = await _spawn(guest, &"patrol_boat", there + Vector2(6.0 * TILE, 0.0), PatrolRoute.State.DOCKED)
+	var boat: Creature = pair[0]
+	boat.beam = 180.0
+	boat.light_on = true
+	await _soon(func() -> bool: return pair[1].light_on and is_equal_approx(pair[1].beam, 180.0), "the light on both")
+	var both: Array[DangerMusic] = [_music(host, 0), _music(guest, 1)]
+	_run(both, DANGER.hunt_after_s + 2.0)
+	assert_eq(both.map(_asked), [[DANGER.hunt_id], [DANGER.danger_others[0]]] as Array, "it is on the guest")
+	boat.beam = 0.0
+	await _soon(func() -> bool: return is_zero_approx(pair[1].beam), "the light turns away on both")
+	_run(both, DANGER.hunt_after_s + 1.0)
+	assert_eq(both.map(_asked), [[DANGER.hunt_id], [DANGER.hunt_id]] as Array, "and has gone on")
+
+
 func test_a_boat_far_from_one_and_near_the_other() -> void:
 	var guest: CoopSession = await _pair()
 	var host: CoopSession = net.sessions[0]
