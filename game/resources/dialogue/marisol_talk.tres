@@ -1789,6 +1789,25 @@ state = &"guardia_en_tierra"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_guardia_en_tierra_1"), SubResource("Line_marisol_guardia_en_tierra_2")])
 
+[sub_resource type="Resource" id="Condition_presento"]
+script = ExtResource("k_condition")
+kind = 32
+amount = 2.0
+
+[sub_resource type="Resource" id="Line_marisol_presento_1"]
+script = ExtResource("3_line")
+id = &"marisol_presento_1"
+speaker_id = &"marisol"
+text_es = "Marisol, siete meses. Tu gente nos hizo sitio. Yo consigo cocos, tomo por dos, y el que nada es el polizón."
+text_en = "Marisol, seven months. Your people made room for us. I find coconuts, I drink for two, and the stowaway does the swimming."
+emotion = 5
+
+[sub_resource type="Resource" id="State_presento"]
+script = ExtResource("2_state")
+state = &"presento"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_presento")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_presento_1")])
+
 [sub_resource type="Resource" id="Line_marisol_prompt_flask"]
 script = ExtResource("3_line")
 id = &"marisol_prompt_flask"
@@ -1878,5 +1897,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_flask_empty_1"),
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_baby_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_ending_deck_b"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_baby_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_ending_deck_b"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_presento"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
 id = &"marisol_talk"

@@ -45,12 +45,17 @@ The notice of whoever starts to see things (`seeing_things`) SHALL have at least
 ## MODIFIED Requirements
 
 ### Requirement: Telling the last tide
-On an island that floods (weather-daynight "The last tide") this peer's own player SHALL say on landing that the tide is rising and to get to the raft, and at each step the step's line, once (the notice row when they cannot speak). At the last step a player whose raft the water floated off with them aboard SHALL say a line for it instead, on the bank and on the buoy: they are aboard and it is time to row, with no choice between the raft and the water. A step under a screen or in the dark breaks its wave then and is told after it, as the tide then stands. The weather window counts the time the ground has left, with the step's hint; the tide mark lights a pip per step to come. A step that comes when this peer's player has already left the island is told to nobody: no line and no wave; the last step, which floats a loose raft off with them, is told. The norte says nothing there. The same with exactly 1 player, offline.
+On an island that floods (weather-daynight "The last tide") this peer's own player SHALL say on landing that the tide is rising and to get to the raft, and at each step the step's line, once (the notice row when they cannot speak). At the last step a player whose raft the water floated off with them aboard SHALL say a line for it instead, on the bank and on the buoy: they are aboard and it is time to row, with no choice between the raft and the water. A step under a screen or in the dark breaks its wave then and is told after it, as the tide then stands. The weather window counts the time the ground has left, with the step's hint, or with "Marea" alone where the hint and the time would reach under the teammates' window; the tide mark lights a pip per step to come. A step that comes when this peer's player has already left the island is told to nobody: no line and no wave; the last step, which floats a loose raft off with them, is told. The norte says nothing there. The same with exactly 1 player, offline.
 
 #### Scenario: Solo hears the tide rise
 - **GIVEN** a solo player on a final bar
 - **WHEN** the first step floods ring 1
 - **THEN** the player's bubble says the first step's line once, the weather window reads "Sube la marea 3:00" and the tide mark lights two pips
+
+#### Scenario: Four on the bar
+- **GIVEN** a host and three clients on a final bar, their windows of teammates on show
+- **WHEN** the first step floods ring 1
+- **THEN** each of them reads "Marea" with all the numbers of the time that is left, clear of the teammates' window
 
 #### Scenario: The norte keeps quiet on the bar
 - **GIVEN** a solo player on a final bar whose norte level rises to 1

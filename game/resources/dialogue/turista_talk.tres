@@ -134,8 +134,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"turista_el_coco_met_after_1"
 speaker_id = &"turista"
-text_es = "¿Tú también vienes por el teléfono? La rayita se murió. Tus amigos lloraron muy bien."
-text_en = "You come for the phone too? The bar died. Your friends cried very well."
+text_es = "¿Tú también vienes por el teléfono? La rayita se murió. Tu gente lloró muy bien."
+text_en = "You come for the phone too? The bar died. Your people cried very well."
 emotion = 2
 
 [sub_resource type="Resource" id="State_turista_el_coco_met_after"]

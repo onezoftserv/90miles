@@ -50,10 +50,15 @@ extends RefCounted
 ## the one they never heard, or heard longest ago, this run included, whether it was talked or shouted
 ## (`heard_call`). And the greeting of somebody who landed with the NPC (LANDED_WITH) is said once: heard, it
 ## lets the other greetings go on.
+## la-gente-distingue (npcs-dialogue "Whoever a friend brought along says who they are"): a player whose first talk with a
+## companion comes when it already goes with the party never heard its greeting nor its deal: it says both in one line,
+## the state `presento`, once (`introduction`). Whoever it knows from an earlier run is owed nothing.
 
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
 const NEWS: StringName = &"noticias"
+## la-gente-distingue: who they are and what the deal is, for whoever did not hear it when the party took them along.
+const PRESENTO: StringName = &"presento"
 ## hablando-se-entiende (npcs-dialogue "Two companions talk"): the state with what this companion says to
 ## the one named, and the other's answer (that line's `speaker_id` is the other).
 const EXCHANGE: String = "con_%s"
@@ -100,6 +105,8 @@ var _heard: Dictionary[String, bool] = {}
 var _asked: Dictionary[StringName, bool] = {}
 # se-corrio-la-bola: "topic|player key" -> that player was told about it.
 var _told: Dictionary[String, bool] = {}
+# la-gente-distingue: player key -> their first talk was with somebody already along, who has not said who they are.
+var _owed: Dictionary[int, bool] = {}
 # lo-que-si-hay: the favours the island the NPC stands on has nothing for.
 var _not_here: Array[StringName] = []
 
@@ -281,6 +288,23 @@ func mark_met(key: int) -> bool:
 	var first: bool = not has_met(key)
 	_met[key] = true
 	return first
+
+
+## la-gente-distingue: the player `key`, who never talked with this companion before it came along, is still to be told
+## who it is. Its first talk may be about something that cannot wait, so this is kept apart from the meeting.
+func owe_introduction(key: int) -> void:
+	_owed[key] = true
+
+
+## la-gente-distingue: what this companion says of itself to `key` when it owes it; nothing once said, nor to a player
+## alone, who took it along (the state's own condition, read for `actor`).
+func introduction(key: int, actor: PlayerBody) -> Array[StringName]:
+	var lines: Array[StringName] = []
+	if _owed.has(key):
+		lines = _lines_of(PRESENTO, key, actor)
+	if not lines.is_empty():
+		_owed.erase(key)
+	return lines
 
 
 ## The ids `key` hears from the state `named` (a role's own states), by the state's pick rule;

@@ -49,6 +49,9 @@ const ANSWER_MIN_S: float = 2.5
 var spoken: Dictionary[StringName, int] = {}
 ## Host, lo-que-hicimos: the topics a companion has called out on this island: nobody calls out the same thing here.
 var aired: Array[StringName] = []
+## Host, que-cuadre: "companion|topic" of what each told somebody in a talk on this island: said over their head a
+## minute later, whoever heard it read the same words again.
+var in_talks: Dictionary[String, bool] = {}
 ## Host: the pairs who have had their exchange this run, "opener|other".
 var chatted: Array[String] = []
 ## Host: the party lost somebody on this island or on the way to it, so no two companions joke before the
@@ -76,6 +79,7 @@ func island_ready() -> void:
 	_answer_s = 0.0
 	mourning = false
 	aired.clear()
+	in_talks.clear()
 	_look_round()
 	_hush()
 	var broke: bool = keeper.travel != null and (keeper.travel.came_in_pieces or keeper.travel.landed_results.any(func(each: CrossingResult) -> bool: return each.broken))
@@ -148,10 +152,16 @@ func _has_happened(line: DialogueLineData) -> bool:
 		return session().body(peer_id) != null and ConditionCheck.all_hold(deeds, session().body(peer_id)))
 
 
-# The topics companion `id` does not call out: those called out on this island and those from before it came.
+## Host: companion `id` told `topic` to somebody in a talk just now.
+func told_in_talk(id: StringName, topic: StringName) -> void:
+	in_talks["%s|%s" % [id, topic]] = true
+
+
+# The topics companion `id` does not call out: those called out on this island, those it told in a talk and those
+# from before it came.
 func _not_for(id: StringName) -> Array[StringName]:
 	var out: Array[StringName] = aired.duplicate()
-	for each: String in known_before:
+	for each: String in known_before.keys() + in_talks.keys():
 		if each.get_slice("|", 0) == String(id):
 			out.append(StringName(each.get_slice("|", 1)))
 	return out

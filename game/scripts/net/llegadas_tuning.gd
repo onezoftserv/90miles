@@ -23,6 +23,9 @@ const PATH: String = "res://resources/llegadas_tuning.tres"
 @export var own_ashore: PackedStringArray = PackedStringArray()
 @export var own_aboard: PackedStringArray = PackedStringArray()
 @export var own_ahead: PackedStringArray = PackedStringArray()
+## quien-fue: the same with the name of the one friend there is, for the %s. Aboard needs none: who saw them is not said.
+@export var own_ashore_one: PackedStringArray = PackedStringArray()
+@export var own_ahead_one: PackedStringArray = PackedStringArray()
 
 static var _standard: LlegadasTuning
 
@@ -47,14 +50,14 @@ func of_them(how: Llegadas.How, nth: int, named: String, locale: String) -> Stri
 	return "" if es.is_empty() else Habla.of_lists(es, en, posmod(nth, es.size()), locale) % named
 
 
-func of_self(how: Llegadas.How, locale: String) -> String:
-	var pair: PackedStringArray = own_ashore
-	match how:
-		Llegadas.How.ABOARD:
-			pair = own_aboard
-		Llegadas.How.AHEAD:
-			pair = own_ahead
-	return in_locale(pair, locale)
+## What the newcomer reads, who came `how`. quien-fue: `other` is the one friend there is, "" with more.
+func of_self(how: Llegadas.How, locale: String, other: String = "") -> String:
+	if how == Llegadas.How.ABOARD:
+		return in_locale(own_aboard, locale)
+	var ahead: bool = how == Llegadas.How.AHEAD
+	if other.is_empty():
+		return in_locale(own_ahead if ahead else own_ashore, locale)
+	return in_locale(own_ahead_one if ahead else own_ashore_one, locale) % other
 
 
 static func in_locale(pair: PackedStringArray, locale: String) -> String:

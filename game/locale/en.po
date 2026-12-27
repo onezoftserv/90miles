@@ -493,6 +493,9 @@ msgstr "You died in this run: wait for somebody alive to join."
 msgid "En la luna"
 msgstr "Zoned out"
 
+msgid "En la mar"
+msgstr "At sea"
+
 msgid "En la orilla. Esperando a: %s"
 msgstr "On the shore. Waiting for: %s"
 
@@ -1545,6 +1548,9 @@ msgstr "You know everybody now. The coffee's on you."
 
 msgid "Ya conoces: %s."
 msgstr "Now you know: %s."
+
+msgid "Ya cruzó"
+msgstr "Across"
 
 msgid "Ya es la balsa mejor puesta del Estrecho."
 msgstr "She's the best-dressed raft in the Straits."

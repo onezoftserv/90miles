@@ -45,7 +45,12 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"down_drink"
 ## prompt) and a craft does ("Toma %d s", in the list), and the word of visions that Ánimo did not bring.
 ## primero-el-remiendo adds what the player already has of a missing input ("%s (traes %d)") and what a press put
 ## in a build ("Pusiste: %s"), with how many more kinds when they do not all fit ("y %d más").
-const LINES: Array[StringName] = [&"craft_dropped", &"raft_loosened", &"storm_took_raft", &"storm_shook_raft", &"storm_took_gear", &"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"sail_breeze", &"sail_calm", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds", &"missing_have", &"put_in", &"put_in_more", &"raft_board", &"stage_price", &"hold_wet", &"raft_mend"]
+## quien-fue adds the lines that name the one friend a line used to count or leave unsaid ("%s" is the name).
+## la-gente-distingue adds what a friend did ashore, their name in it: an errand paid (the second "%s" is whose), a
+## domino padlock opened or broken, a camp robbed (BalserosData.robbed_by_line). que-cuadre adds a friend whom the
+## smugglers robbed. al-caido-lo-suyo adds the friend who comes back no more, the one who is back to a reader on the
+## ground, and the one who lies across the sea and will need a drink.
+const LINES: Array[StringName] = [&"craft_dropped", &"raft_loosened", &"storm_took_raft", &"storm_shook_raft", &"storm_took_gear", &"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"sail_breeze", &"sail_calm", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds", &"missing_have", &"put_in", &"put_in_more", &"raft_board", &"stage_price", &"hold_wet", &"raft_mend", &"mate_stripped", &"errand_paid_by", &"domino_opened_by", &"domino_forced_by", &"camp_robbed_by", &"motor_robbed_by", &"friend_wait_over", &"gone_without_you", &"gone_without_you_more", &"rest_at_sea_one", &"rest_party_one", &"rumbo_held_one", &"rumbo_held_needle_one", &"stay_taken_back_other", &"friend_returns_no_more", &"returned_friend_down", &"friend_across_down"]
 ## The clock row's words (hud-clarity, ui-shell "Clock strip" and "Phase words"): the phase words
 ## ("Amanecer", "Mañana" 08-10, "Mediodía" 10-16, "Tarde" 16-18, "Atardecer", "Noche"), the day
 ## count ("Día %d") and the time left in in-game hours and minutes ("%dh", "%dm").
@@ -53,7 +58,7 @@ const CLOCK_WORDS: Array[StringName] = [&"dawn", &"morning", &"midday", &"aftern
 ## The objective row's lines (ui-shell "Objective row"), each at most 216 px once filled: a count
 ## ("Arma la balsa: %d/%d %s": have, need, the item's short name), take it all to the raft, work it
 ## ("Dale a la balsa: %d%%"), wait for the dark, the default launch line and at sea.
-const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wait_dark", &"launch_default", &"at_sea", &"storm_tie", &"storm_roof", &"storm_pit", &"storm_hold", &"storm_wait", &"way_fix", &"way_back", &"way_leave", &"fallen_wait", &"fallen_drink", &"fallen_dry", &"fallen_sea", &"raise", &"raise_dry", &"awaited_one", &"free", &"caught", &"caught_aboard"]
+const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wait_dark", &"launch_default", &"at_sea", &"storm_tie", &"storm_roof", &"storm_pit", &"storm_hold", &"storm_wait", &"way_fix", &"way_back", &"way_leave", &"fallen_wait", &"fallen_drink", &"fallen_dry", &"fallen_sea", &"raise", &"raise_dry", &"awaited_one", &"free", &"caught", &"caught_aboard", &"down_across", &"raise_sea", &"watched_down"]
 
 ## Verb per ItemUseData.UseAction ("Beber").
 @export var use_verbs: Dictionary[ItemUseData.UseAction, PackedStringArray] = {}
@@ -93,6 +98,9 @@ const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wa
 @export var clock_words: Dictionary[StringName, PackedStringArray] = {}
 ## The objective row's lines by key (OBJECTIVE_LINES).
 @export var objective_lines: Dictionary[StringName, PackedStringArray] = {}
+## al-caido-lo-suyo (ui-shell "What whoever died reads"): the goal lines, by the same keys and with the same slots, of
+## whoever died and looks on: what the party is about, and never an order. A goal that is not here reads the same.
+@export var watcher_lines: Dictionary[StringName, PackedStringArray] = {}
 ## el-canal-68 (content-data "Flag lines"): the line every player in the run reads once when the host
 ## sets a run flag during play, by flag id (Spanish, English): the fisherman's answer on the radio.
 @export var flag_lines: Dictionary[StringName, PackedStringArray] = {}
@@ -250,6 +258,18 @@ func wasted_status(status: DataEnums.Status, locale: String = Habla.locale) -> S
 
 func clock_word(key: StringName, locale: String = Habla.locale) -> String:
 	return pick(clock_words.get(key, PackedStringArray()), locale)
+
+
+var _for_watcher: HudText = null
+
+
+## al-caido-lo-suyo: this same text, but for the goal lines that whoever looks on reads as news (`watcher_lines`).
+func for_watcher() -> HudText:
+	if _for_watcher == null:
+		_for_watcher = duplicate() as HudText
+		_for_watcher.objective_lines = objective_lines.duplicate()
+		_for_watcher.objective_lines.merge(watcher_lines, true)
+	return _for_watcher
 
 
 func objective_line(key: StringName, locale: String = Habla.locale) -> String:

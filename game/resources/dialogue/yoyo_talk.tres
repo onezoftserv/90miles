@@ -278,6 +278,12 @@ emotion = 7
 slot = &"murio"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_murio")])
 
+[sub_resource type="Resource" id="Cond_motor_roto"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"lanchero_tow"
+negate = true
+
 [sub_resource type="Resource" id="Cond_noticias_turbonada"]
 script = ExtResource("k_condition")
 kind = 23
@@ -291,7 +297,7 @@ text_es = "Con esta agua se me ahoga el motor. Menos mal que ya 'taba roto."
 text_en = "This rain'll flood the motor. Good thing it was already broken."
 emotion = 5
 slot = &"turbonada"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada"), SubResource("Cond_motor_roto")])
 
 [sub_resource type="Resource" id="Cond_noticias_neblina"]
 script = ExtResource("k_condition")
@@ -356,7 +362,7 @@ text_es = "Día perfecto pa' un viaje discreto. Na' más falta el motor. Y saber
 text_en = "Perfect day for a discreet trip. All I'm missing is the motor. And knowing which way."
 emotion = 5
 slot = &"neblina"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina"), SubResource("Cond_motor_roto")])
 
 [sub_resource type="Resource" id="Line_yoyo_noticias_caloron_b"]
 script = ExtResource("3_line")
@@ -366,7 +372,7 @@ text_es = "Me senté en el motor y me quemé. Es lo más que ha calentao en un m
 text_en = "I sat on the motor and burned myself. That's the hottest it's run in a month."
 emotion = 5
 slot = &"caloron"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron"), SubResource("Cond_motor_roto")])
 
 [sub_resource type="Resource" id="Line_yoyo_noticias_acta_b"]
 script = ExtResource("3_line")
@@ -407,8 +413,41 @@ script = ExtResource("2_state")
 state = &"call_hurry"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_call_hurry_c_1")])
 
+[sub_resource type="Resource" id="Condition_greet_remolque"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"lanchero_tow"
+
+[sub_resource type="Resource" id="Line_yoyo_greet_remolque_1"]
+script = ExtResource("3_line")
+id = &"yoyo_greet_remolque_1"
+speaker_id = &"yoyo"
+text_es = "¡Psst! Tu gente ya me trajo las piezas y el motor camina. Cuando zarpes, amarra la balsa a mi popa."
+text_en = "Psst! Your people already brought me the parts and the motor runs. When you set off, tie the raft to my stern."
+emotion = 1
+
+[sub_resource type="Resource" id="State_greet_remolque"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_greet_remolque")])
+priority = 3
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_greet_remolque_1")])
+
+[sub_resource type="Resource" id="Line_yoyo_sin_remolque_1"]
+script = ExtResource("3_line")
+id = &"yoyo_sin_remolque_1"
+speaker_id = &"yoyo"
+text_es = "¡Psst! El motor camina, pero el remolque de hoy ya se lo llevó tu gente. Así es la cola: el último coge el cuento."
+text_en = "Psst! The motor runs, but your people already took today's tow. That's a line for you: whoever's last gets the story."
+emotion = 5
+
+[sub_resource type="Resource" id="State_sin_remolque"]
+script = ExtResource("2_state")
+state = &"sin_remolque"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_sin_remolque_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yoyo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_prompt"), SubResource("State_parts_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_hurry_b"), SubResource("State_call_hurry_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_prompt"), SubResource("State_parts_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_hurry_b"), SubResource("State_call_hurry_c"), SubResource("State_greet_remolque"), SubResource("State_sin_remolque")])
 id = &"yoyo_talk"

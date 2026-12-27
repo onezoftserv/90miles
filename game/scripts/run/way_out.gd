@@ -43,7 +43,7 @@ static func raft_line(session: CoopSession, peer: int, layout: IslandLayoutData,
 	var body := session.body(peer)
 	var counts: PackedStringArray = []
 	if site != null and not site.built and site.recipe != null:
-		counts = counts_of(site, body.inventory if body != null else null, text, locale)
+		counts = counts_of(site, body.inventory if body != null and not body.meters.dead else null, text, locale)
 	if not counts.is_empty():
 		return text.line(&"way_out_raft", locale) % ", ".join(counts)
 	var goal := Objective.from(session, peer, layout, text, locale, false)

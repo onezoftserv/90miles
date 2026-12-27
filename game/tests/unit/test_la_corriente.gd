@@ -188,6 +188,25 @@ func test_solo_routes_with_their_own_current_and_swimmers_keep_theirs() -> void:
 	assert_eq(swim.route.current_tiles_per_s, 0.0)
 
 
+# al-caido-lo-suyo: alone in a last stand from the first seconds, nothing tells them to hold the course.
+func test_solo_the_opening_asks_nothing_of_whoever_is_down() -> void:
+	var crossing := _launch(BAND.MID)
+	var hud := _hud(crossing)
+	var asked: PackedStringArray = []
+	for second: int in 14:
+		crossing.body_of(1).meters.last_stand = false
+		asked.append(hud._opening_line(crossing, "es"))
+		crossing.body_of(1).meters.last_stand = true
+		assert_eq(hud._opening_line(crossing, "es"), "", "second %d" % second)
+		crossing.body_of(1).meters.last_stand = false
+		CrossingRig.run(crossing, 1.0)
+	assert_true(text.stream_opening.has(asked[0]), asked[0])
+	crossing.drift.mode = CrossingDrift.Mode.HELD
+	crossing.body_of(1).meters.last_stand = true
+	hud._opening_held_s = crossing.elapsed_s
+	assert_true(text.stream_opening_crew.has(hud._opening_line(crossing, "es")), "with the course held they read that, which asks nothing")
+
+
 func test_solo_the_hud_opens_with_the_streams_line_and_the_gauge() -> void:
 	var crossing := _launch(BAND.MID)
 	var hud := _hud(crossing)

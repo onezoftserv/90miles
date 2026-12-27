@@ -30,6 +30,8 @@ const PATH: String = "res://resources/overboard_tuning.tres"
 @export var max_adrift: int = 8
 ## How long the rider's own line shows.
 @export var line_s: float = 3.0
+## a-bordo-con-nombre: Spanish then English: a floating thing's name with its owner's, to another rider.
+@export var whose: PackedStringArray = PackedStringArray()
 ## Spanish then English: the line a rider reads when what they held went into the water, and when
 ## it sank.
 @export var dropped: PackedStringArray = PackedStringArray()

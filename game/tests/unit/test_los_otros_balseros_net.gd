@@ -3,8 +3,9 @@ extends GutTest
 ## shells over ENet on localhost (ShellHarness, as test_el_fardo_net.gd): Yuni hosting and Papo land on
 ## the coast cay with the camp there; Papo sees the same people at the same spots with the same pile; a
 ## mate's walk shows on Papo's screen and what it brings shows in Papo's pile; Papo's hold on the pile
-## robs it on the host, both lose the Ánimo and both read the notice; Tito, joining after, finds the
-## camp robbed with no line read, and whoever of it is out gathering out there. The 1-player cases are in test_los_otros_balseros_solo.gd.
+## robs it on the host, both lose the Ánimo and both read the notice, Yuni with Papo's name in it
+## (la-gente-distingue); Tito, joining after, finds the camp robbed with no line read, and whoever of it is out
+## gathering out there. The 1-player cases are in test_los_otros_balseros_solo.gd.
 
 const GROUP: StringName = &"otros_balseros"
 const PIECE: StringName = &"balseros_camp"
@@ -118,7 +119,22 @@ func test_the_camp_a_find_a_robbery_and_a_joiner() -> void:
 		return not papos.pile_of(GROUP).enabled and not papos.last_notice.is_empty() and papos.was_robbed(GROUP) \
 			and papo.session.body(papo_id).inventory.count_id(TUBE) == 2
 	assert_true(await shells.wait(told, SYNC_S), "the pile gone, the notice read and the tubes in Papo's bag on Papo's screen")
-	assert_false(hosts.last_notice.is_empty())
+	# la-gente-distingue: whoever did it reads that they did, and the others who it was.
+	assert_eq(papos.last_notice, "Les robaste a los otros balseros. A nadie le cae bien.")
+	assert_eq(hosts.last_notice, "Papo le robó a la gente del campamento. Eso no le cayó bien a nadie.")
+	hosts.tell_robbed.rpc(String(MOTOR), 1)
+	assert_eq(hosts.last_notice, "Les robaste las cámaras. Por fin se callaron los tres.")
+	assert_true(await shells.wait(func() -> bool: return papos.last_notice == "Yuni les robó las cámaras a los del motor. Por fin se callaron los tres.", SYNC_S), papos.last_notice)
+	# At sea Papo reads nothing: he pays nothing for it either. The host's next word tells when the first has come.
+	var after: Array[StringName] = []
+	papos.keeper.favour_changed.connect(func(_id: StringName, quest_id: StringName, _done: bool) -> void: after.append(quest_id))
+	papos.last_notice = ""
+	papo.session.body(papo_id).left_island = true
+	hosts.tell_robbed.rpc(String(MOTOR), 1)
+	hosts.keeper.set_favour.rpc("ramon", "ramon_la_foto", false)
+	assert_true(await shells.wait(func() -> bool: return not after.is_empty(), SYNC_S))
+	assert_eq(papos.last_notice, "", "off the island")
+	papo.session.body(papo_id).left_island = false
 	# con-algo-en-la-mano: Tito joins after, with one of them out.
 	camp.wait_s = 0.0
 	hosts.step(0.1)

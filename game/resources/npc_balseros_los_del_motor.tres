@@ -13,3 +13,4 @@ favour_empties = true
 with_raft = true
 argue_state = &"pelea"
 robbed_flag = &"otra_balsa_robada"
+robbed_by_line = &"motor_robbed_by"

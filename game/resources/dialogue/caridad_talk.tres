@@ -326,8 +326,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_el_queroseno_aft
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_met_after_1"
 speaker_id = &"caridad"
-text_es = "Sus amigos ya me trajeron el queroseno. Esta noche el faro prende, y ustedes salen debajo de la luz."
-text_en = "Your friends already brought me the kerosene. Tonight the lighthouse is lit, and you set out under its light."
+text_es = "Su gente ya me trajo el queroseno. Esta noche el faro prende, y ustedes salen debajo de la luz."
+text_en = "Your people already brought me the kerosene. Tonight the lighthouse is lit, and you set out under its light."
 emotion = 1
 
 [sub_resource type="Resource" id="State_10_caridad_el_queroseno_met_after"]
@@ -443,8 +443,8 @@ choices = Array[ExtResource("5_choice")]([SubResource("Choice_verdad"), SubResou
 script = ExtResource("3_line")
 id = &"caridad_la_carta_after_1"
 speaker_id = &"caridad"
-text_es = "¿Todavía tiene la carta? Cuídela del agua. Lo demás lo aguanta: ya ha esperado bastante."
-text_en = "Do you still have the letter? Keep it out of the water. It can take the rest: it has waited long enough."
+text_es = "Que la carta para mi hermano Octavio no se moje. Lo demás lo aguanta: ya ha esperado bastante."
+text_en = "Do not let the letter to my brother Octavio get wet. It can take the rest: it has waited long enough."
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_after_2"]
 script = ExtResource("3_line")
@@ -479,8 +479,8 @@ choices = Array[ExtResource("5_choice")]([SubResource("Choice_verdad"), SubResou
 script = ExtResource("3_line")
 id = &"caridad_la_carta_after_told_1"
 speaker_id = &"caridad"
-text_es = "Lleve la carta igual. Ya se lo dije: léala en voz alta donde esté él."
-text_en = "Take the letter anyway. I told you already: read it aloud wherever he lies."
+text_es = "La carta para mi hermano va igual, aunque Octavio ya no esté. Y que se lea en voz alta, donde él descanse."
+text_en = "The letter to my brother goes all the same, even with Octavio gone. And let it be read aloud, wherever he lies."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_after_told_2"]
@@ -1156,7 +1156,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_credits_los_que_llegamos_b"
 speaker_id = &"narrator"
 text_es = "En el cayo del faro, Caridad guardó un asiento al lao de la lámpara y dejó la puerta sin tranca. A quien falta ella no le pone cero: le pone «pendiente»."
-text_en = "On the lighthouse cay, Caridad kept a seat by the lamp and left the door unbarred. She doesn't fail the ones who are missing. She marks them \"incomplete.\""
+text_en = "On the lighthouse cay, Caridad kept a seat by the lamp and left the door unbarred. She never fails whoever's missing: she writes \"incomplete.\""
 emotion = 2
 
 [sub_resource type="Resource" id="State_34_ending_credits_los_que_llegamos_b"]

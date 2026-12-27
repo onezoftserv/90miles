@@ -552,8 +552,73 @@ conditions = Array[ExtResource("k_condition")]([SubResource("Condition_hubo_mult
 priority = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_multa_1"), SubResource("Line_garrido_greet_multa_2")])
 
+[sub_resource type="Resource" id="Line_garrido_greet_bribed_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_bribed_1"
+speaker_id = &"garrido"
+text_es = "Inspector Garrido, Inspección Pesquera. Su grupo ya abonó por adelantado. Reciba un saludo revolucionario: va incluido."
+text_en = "Inspector Garrido, Fisheries Inspection. Your group has settled in advance. Receive a revolutionary greeting: it is included."
+
+[sub_resource type="Resource" id="Line_garrido_greet_bribed_2"]
+script = ExtResource("3_line")
+id = &"garrido_greet_bribed_2"
+speaker_id = &"garrido"
+text_es = "Hasta el amanecer, la langosta que porte es asunto suyo. Después vuelve a ser del Estado: decomiso, multa y, si corre, la lancha."
+text_en = "Until dawn, any lobster you carry is your own affair. After that it is State property again: confiscation, a fine and, if you run, the patrol boat."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_bribed"]
+script = ExtResource("2_state")
+state = &"greet_bribed"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_bribed_1"), SubResource("Line_garrido_greet_bribed_2")])
+
+[sub_resource type="Resource" id="Line_garrido_greet_bribed_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_bribed_otra_vez_1"
+speaker_id = &"garrido"
+text_es = "Su cara ya consta en mis registros. Su grupo abonó por adelantado, así que hoy consta que no la he visto."
+text_en = "Your face is already in my records. Your group has settled in advance, so today the record shows that I have not seen it."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_bribed_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet_bribed"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_bribed_otra_vez_1"), SubResource("Line_garrido_greet_bribed_2")])
+
+[sub_resource type="Resource" id="Line_garrido_greet_bribed_multa_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_bribed_multa_1"
+speaker_id = &"garrido"
+text_es = "Inspector Garrido. Ya consta una multa en mi libro, y con eso sobran las presentaciones. Su grupo, además, abonó por adelantado. Así da gusto: pagan antes y pagan después."
+text_en = "Inspector Garrido. There is already a fine in my book, which makes introductions unnecessary. Your group has also settled in advance. A pleasure: you pay before and you pay after."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_bribed_multa"]
+script = ExtResource("2_state")
+state = &"greet_bribed"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_hubo_multa")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_bribed_multa_1"), SubResource("Line_garrido_greet_bribed_2")])
+
+[sub_resource type="Resource" id="Line_garrido_greet_bribed_fuga_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_bribed_fuga_1"
+speaker_id = &"garrido"
+text_es = "Inspector Garrido. Consta una fuga, y quien huyó se le parece muchísimo. Su grupo abonó por adelantado, así que hoy el parecido es pura casualidad."
+text_en = "Inspector Garrido. A flight is on record, and the fugitive looks a lot like you. Your group has settled in advance, so today the likeness is pure coincidence."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_bribed_fuga"]
+script = ExtResource("2_state")
+state = &"greet_bribed"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_se_dio_a_la_fuga")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_bribed_fuga_1"), SubResource("Line_garrido_greet_bribed_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"garrido"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_multa"), SubResource("State_greet_fuga"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_halt_b"), SubResource("State_call_halt_c"), SubResource("State_call_seize_b"), SubResource("State_call_seize_c"), SubResource("State_call_no_fine_b"), SubResource("State_call_no_fine_c"), SubResource("State_call_clean_b"), SubResource("State_call_clean_c"), SubResource("State_call_ran_b"), SubResource("State_call_ran_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_multa"), SubResource("State_greet_fuga"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_halt_b"), SubResource("State_call_halt_c"), SubResource("State_call_seize_b"), SubResource("State_call_seize_c"), SubResource("State_call_no_fine_b"), SubResource("State_call_no_fine_c"), SubResource("State_call_clean_b"), SubResource("State_call_clean_c"), SubResource("State_call_ran_b"), SubResource("State_call_ran_c"), SubResource("State_greet_bribed"), SubResource("State_greet_bribed_otra_vez"), SubResource("State_greet_bribed_multa"), SubResource("State_greet_bribed_fuga")])
 id = &"garrido_talk"

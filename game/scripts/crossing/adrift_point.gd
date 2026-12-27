@@ -138,8 +138,17 @@ func prompt_id_for(_by: Node) -> StringName:
 	return PROMPT_ID
 
 
-func prompt_target(_by: Node, locale: String) -> String:
-	return PlantLooks.shown_name(_item(), self, locale)
+## a-bordo-con-nombre: what fell from another rider's hands, or had no room in their bag, is named as theirs, so whoever
+## fishes it out knows whom to give it back to; what they threw over they let go.
+func prompt_target(by: Node, locale: String) -> String:
+	var called: String = PlantLooks.shown_name(_item(), self, locale)
+	var session := crossing.session() if is_instance_valid(crossing) else null
+	if thrown or called.is_empty() or session == null or not by is PlayerBody:
+		return called
+	var owner_peer: int = overboard.thing(thing_id)["owner"]
+	if owner_peer == crossing.peer_of(by as PlayerBody):
+		return called
+	return CrossingText.pick(overboard.tuning.whose, locale).replace("{cosa}", called).replace("{nombre}", session.player_name(owner_peer))
 
 
 ## bota-algo: it goes back in the bag, so the prompt says when there is no room.

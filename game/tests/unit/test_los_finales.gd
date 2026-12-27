@@ -308,7 +308,7 @@ func test_el_nino_reads_like_the_other_landings() -> void:
 	# The count stops only over someone lost.
 	var lost := _pages(DataEnums.Ending.EL_NINO, {}, [], DataEnums.Vessel.RAFT, 1)
 	assert_eq(lost.size(), pages.size() + 1, "a drowned teammate stops his count")
-	assert_true(lost[3].begins_with("Cuando llega a los que faltan"))
+	assert_true(lost[3].begins_with("Cuando llega a quien falta"))
 	# Every page in both languages; no real person named.
 	for state: DialogueStateData in scene.states:
 		for line: DialogueLineData in state.lines:

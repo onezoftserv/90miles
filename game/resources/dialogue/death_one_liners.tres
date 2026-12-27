@@ -532,16 +532,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_death_waterspout_1"), SubR
 script = ExtResource("3_dl")
 id = &"death_raid_crab_1"
 speaker_id = &"narrator"
-text_es = "Salieron to's juntos, como cuando llega el pollo a la bodega. El pollo eras tú."
-text_en = "They all came out at once, like when chicken reaches the bodega. You were the chicken."
+text_es = "Salieron to's juntos, como cuando llega el pollo a la bodega. Y como siempre, no alcanzó pa' to's."
+text_en = "They all came out at once, like when chicken reaches the bodega. And as usual, there wasn't enough to go around."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_death_raid_crab_2"]
 script = ExtResource("3_dl")
 id = &"death_raid_crab_2"
 speaker_id = &"narrator"
-text_es = "Los coloraos llegaron en marcha, sin consigna y sin merienda. La merienda la pusiste tú."
-text_en = "The red ones came marching, no slogan and no snack. You brought the snack."
+text_es = "Los coloraos llegaron en marcha, sin consigna y sin merienda. La merienda la encontraron aquí."
+text_en = "The red ones came marching, no slogan and no snack. They found the snack here."
 emotion = 6
 
 [sub_resource type="Resource" id="State_raid_crab"]

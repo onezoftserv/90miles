@@ -86,11 +86,11 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"gritos", &"_note_for", &"_note_state", &"roles", &"trade",
 		&"informers", &"boatmen", &"locks", &"comite", &"inspectors", &"smugglers", &"consignas", &"balseros",
 		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"news", &"sea_talk", &"_cells", &"_drawn", &"_pages",
-		&"_talking_to", &"_errand_text"],
+		&"_talking_to", &"_errand_text", &"last_notice", &"_hud"],
 	&"Npcs/Chivato": [&"watches"],
 	&"Npcs/Lanchero": [&"jobs", &"last_notice", &"_hud"],
 	&"Npcs/Trade": [&"panel", &"last_answer", &"_asked_at", &"_now_s"],
-	&"Npcs/Candados": [&"table", &"panel", &"last_score", &"noises", &"_tried_at", &"_now_s", &"_noise_in_s",
+	&"Npcs/Candados": [&"table", &"panel", &"last_score", &"last_notice", &"noises", &"_tried_at", &"_now_s", &"_noise_in_s",
 		&"_last_guess", &"_hud"],
 	&"Npcs/Carrier": [&"_routes"],
 	&"Npcs/FavourLays": [&"_standing", &"_island_id"],
@@ -101,7 +101,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Npcs/Balseros": [&"last_notice", &"last_argued", &"_camps", &"_grid", &"_hud"],
 	&"Npcs/Companions": [&"members", &"last_call", &"_loads", &"_was_night", &"_badge_tuning", &"_hud_text"],
 	&"Npcs/SignTalk": [&"_readers", &"_lines", &"_npc_id", &"_reader_peer", &"_wait_s", &"_hud"],
-	&"Npcs/Noticias": [&"_wait_s", &"_answer", &"_answer_s"],
+	&"Npcs/Noticias": [&"in_talks", &"_wait_s", &"_answer", &"_answer_s"],
 	&"Npcs/CharlaDeMar": [&"_trips", &"_wait_s"],
 	&"Npcs/Leccion": [&"tuning", &"panel", &"offered", &"_talker", &"_was_met", &"_favour_talk"],
 	&"Npcs/Choices": [&"panel", &"_offered"],
@@ -120,7 +120,7 @@ const LEFT: Dictionary[StringName, Array] = {
 
 ## The parts that are one player's own; every other is the run's, or the host's own book.
 const OWN: Array[StringName] = [PLAYER, METERS, OFICIO, PRACTICA, SABOR, FECHORIAS]
-const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_turns", &"_heard", &"_asked", &"_told"]
+const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_turns", &"_heard", &"_asked", &"_told", &"_owed"]
 const JOB: Array[StringName] = [&"given", &"fixed", &"stayed_s", &"hurried", &"gone", &"kept_until_s"]
 const WATCH: Array[StringName] = [&"state", &"due_s", &"day", &"tells", &"signal_s", &"known", &"rained", &"wet_s"]
 const BOOK: Array[StringName] = [&"day", &"bribed", &"called", &"signal_s"]

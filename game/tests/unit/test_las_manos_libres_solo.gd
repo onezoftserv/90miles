@@ -105,4 +105,6 @@ func test_the_watch_taken_is_not_offered() -> void:
 	var crossing := _quiet(4)
 	_hud(crossing, 1)
 	crossing.body_of(3).global_position = crossing.bow_spot(3)
-	assert_eq(_watch(crossing, 60.0), PackedStringArray([text.lookout_on[0], text.job_paddle[0], text.job_rope[0]]))
+	# a-bordo-con-nombre: whoever is not the lookout reads who is.
+	var watching: String = text.lookout_friend[0] % crossing.session().player_name(3)
+	assert_eq(_watch(crossing, 60.0), PackedStringArray([watching, text.job_paddle[0], text.job_rope[0]]))

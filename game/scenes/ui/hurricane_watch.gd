@@ -48,7 +48,8 @@ func _process(_delta: float) -> void:
 
 
 ## Follows `run_session`'s island from now on as `peer_id`'s player, writing on `row` when that player
-## cannot speak. A moment already reached when it binds (a rejoin mid-storm) is not told again.
+## cannot speak. A moment already reached when it binds (a rejoin mid-storm) is not told again; quien-fue: but for the
+## warning, which whoever joins before the storm is in time to heed.
 func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 	session = run_session
 	local_peer = peer_id
@@ -56,6 +57,8 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 	var keeper: HurricaneKeeper = _keeper()
 	_keeper_id = keeper.get_instance_id() if keeper != null else 0
 	_moment = moment()
+	if _moment == WARNED:
+		_moment = &""
 
 
 ## The hurricane's moment on this peer's island: &"" where there is none, then WARNED, STARTED and

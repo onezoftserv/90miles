@@ -49,6 +49,8 @@ const ACTA_FLAG: StringName = &"ya_hay_acta"
 ## gente-con-memoria: the run flag the host keeps while the last whole-party capture was a cutter's at sea: the
 ## party that left the first cay has a cay to go back to, the one caught on it does not.
 const SEA_FLAG: StringName = &"captura_en_el_mar"
+## que-cuadre: ... while part of that party was on no crossing when the cutter rammed the rest.
+const APART_FLAG: StringName = &"captura_por_separado"
 const DEFAULT_SCENE_ID: StringName = &"beat_la_captura"
 const REVEAL_CHARS_PER_S: float = 40.0
 const LINE_HOLD_S: float = 2.0
@@ -187,6 +189,13 @@ func on_rowed_out(captives: Array[PlayerBody], landing_px: Vector2) -> void:
 	queue_check()
 
 
+## que-cuadre: whether `peer_id`, in a party a cutter caught whole, was aboard what it rammed: whoever was tied up,
+## down or rowed away on the island comes to the same scene by another road.
+static func caught_at_sea(session: CoopSession, peer_id: int) -> bool:
+	var body := session.body(peer_id)
+	return body != null and session.has_left(peer_id) and not body.taken
+
+
 # Host (lo-vivido-cuenta): the run remembers that the coast guard took somebody, freed later or not.
 func _mark_caught() -> void:
 	if _session != null and _is_host():
@@ -220,6 +229,10 @@ func _begin() -> void:
 		_session.run_record.clear_flag(SEA_FLAG)
 	else:
 		_session.run_record.set_flag(SEA_FLAG)
+	if _next_backdrop != Backdrop.ISLAND and _party.any(func(body: PlayerBody) -> bool: return not caught_at_sea(_session, _session.peer_of(body))):
+		_session.run_record.set_flag(APART_FLAG)
+	else:
+		_session.run_record.clear_flag(APART_FLAG)
 	_lines = _resolve(scene)
 	_index = -1
 	begin_scene.rpc(_next_backdrop)

@@ -239,6 +239,41 @@ func test_solo_under_a_grey_sky_on_the_bar_the_water_is_named_alone() -> void:
 	assert_eq(_next(), &"heat_25_nublao_no_shade")
 
 
+# al-caido-lo-suyo: whoever the guard holds can go under no roof nor into the water, whatever they burn with.
+func test_solo_in_the_guards_hands_nobody_is_sent_under_a_roof() -> void:
+	_start()
+	body.set_captive(true)
+	body.meters.heat = 60.0
+	assert_eq(_next(), &"heat_50_preso")
+	body.meters.heat = 80.0
+	assert_eq(_next(), &"heat_25_preso")
+	_strike()
+	assert_eq(_next(), &"sunstroke_preso")
+	body.meters.sunstroke = false
+	body.meters.heat = 0.0
+	body.inventory.add(&"aloe", 1)
+	_burn()
+	assert_eq(_next(), &"burnt_preso", "nor told to use what tied hands cannot")
+	body.set_captive(false)
+	assert_eq(_next(), &"", "a burn is told once")
+	var lines := _lines()
+	for key: StringName in [&"heat_50_preso", &"heat_25_preso", &"sunstroke_preso", &"burnt_preso"] as Array[StringName]:
+		assert_eq(lines.count(key), 3, key)
+		for line: DialogueLineData in lines.pool(key):
+			for order: String in ["techo", "al agua", "chapuzón", "coco"]:
+				assert_false(line.text_es.to_lower().contains(order), line.text_es)
+			for order: String in ["roof", "into the water", "dip", "coconut"]:
+				assert_false(line.text_en.to_lower().contains(order), line.text_en)
+
+
+func test_solo_in_the_guards_hands_under_a_grey_sky_the_heat_goes_unsaid() -> void:
+	_start()
+	body.set_captive(true)
+	session.sky.set_norte(NorteTuning.standard().cloud_from_level)
+	body.meters.heat = 60.0
+	assert_eq(_next(), &"", "they speak of a sun in sight")
+
+
 func test_the_warning_of_a_stroke_under_a_grey_sky_comes_before_it() -> void:
 	for line: DialogueLineData in _lines().pool(&"heat_25_nublao"):
 		if line.text_es.contains("insolación"):

@@ -22,6 +22,8 @@ extends Node
 ## role may answer a talk in place of NpcTalk, word the prompt, and hear where an NPC was stood.
 ## la-farera: a talk's last line may end with choices (NpcChoices, the last role): the host notes it
 ## for the player who talked, whose peer opens the choice panel when the talk has run to its end.
+## la-gente-distingue: a favour's word to every peer carries who paid it, so whoever was asked for it too
+## and is still at it reads that a friend did it (`last_notice`).
 
 ## Every peer: an NPC stands on this island.
 signal placed(npc_id: StringName)
@@ -41,6 +43,8 @@ const LIBRETA_ID: String = "%s_libreta"
 const LIBRETA_STATE: StringName = &"met"
 ## otra-vez-en-la-libreta: the same for a player who met them in an earlier run.
 const LIBRETA_KNOWN_STATE: StringName = &"known"
+## la-gente-distingue: a friend paid the errand this player was asked for (HudText).
+const ERRAND_PAID: StringName = &"errand_paid_by"
 const NOTE_KEY: String = "npc_%s"
 ## cuento-completo: the state of that dialogue for a first talk that opens in the talk state it names (Ramón by his
 ## boat, `met_esperanza_ii_greet`), with a note of its own; without one the talk writes the lines of any first meeting.
@@ -64,6 +68,8 @@ var last_heard: Array[StringName] = []
 var offers_heard: Dictionary[StringName, bool] = {}
 ## This peer: the id of the line an NPC last called out over its head.
 var last_call: StringName = &""
+## la-gente-distingue, this peer: what it read last about an errand a friend paid.
+var last_notice: String = ""
 ## a-grito-limpio, this peer: which words each shout ashore shows in here.
 var gritos := Gritos.new()
 # Every peer: NPC id -> {index: int, position: Vector2, layout: StringName}, as the host said.
@@ -117,6 +123,7 @@ var _granted: Dictionary[StringName, Dictionary] = {}
 var _errand_text: HudText = HudText.load_default()
 # This peer: the NPC whose talk its panel is playing.
 var _talking_to: StringName = &""
+var _hud: RunHud = null
 
 
 ## Makes the keeper of `to`'s run and, on the host, places the NPCs of the island it is on.
@@ -146,6 +153,7 @@ static func of(of_session: CoopSession) -> NpcKeeper:
 ## The run's HUD is up: the talk panel goes on it. While it shows, the HUD's prompt hides as it
 ## does under a sign note.
 func open(hud: RunHud) -> void:
+	_hud = hud
 	panel = NpcTalkPanel.new()
 	hud.add_child(panel)
 	panel.bind(session, hud)
@@ -328,7 +336,12 @@ func grant_route(route_id: StringName, npc_id: StringName, near: Vector2i) -> bo
 
 ## Every peer: NPC `id` is gone from the island (the boatman left): its body goes and a later
 ## island load does not stand it again.
-func withdraw(id: StringName) -> void:
+func withdraw(id: StringName, joins: bool = false) -> void:
+	# que-cuadre: they stand beside whoever was hearing them out, so the talk goes on to its last line.
+	if joins and panel != null and is_instance_valid(panel):
+		panel.go_on_without(body_of(id), func() -> bool:
+			var joined: CompanionKeeper.Member = companions.members.get(id)
+			return joined == null or joined.where == CompanionKeeper.Where.ISLAND)
 	_placements.erase(id)
 	_cells.erase(id)
 	_drawn.erase(id)
@@ -672,10 +685,11 @@ func settle_favour(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vec
 	var id: StringName = talk.npc.id
 	_pay(talk, favour, player, at)
 	# la-foto: the first favour keeps its own message; a later one has its own.
+	var payer: int = session.peer_of(player)
 	if favour == talk.quest:
-		set_quest.rpc(String(id), true)
+		set_quest.rpc(String(id), true, payer)
 	else:
-		set_favour.rpc(String(id), String(favour.id), true)
+		set_favour.rpc(String(id), String(favour.id), true, payer)
 	for role: NpcRole in roles:
 		role.favour_done(id)
 
@@ -729,25 +743,49 @@ func _pay(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vector2) -> 
 	session.run_record.set_flag(talk.done_flag(favour))
 
 
-## Every peer, from the host: NPC `npc_id`'s favour is done (or not) for the party.
+## Every peer, from the host: NPC `npc_id`'s favour is done (or not) for the party. `payer`: whose player
+## just paid it; 0 for nobody now (a joiner is told what was done before).
 @rpc("authority", "call_local", "reliable")
-func set_quest(npc_id: String, done: bool) -> void:
+func set_quest(npc_id: String, done: bool, payer: int = 0) -> void:
 	var talk := talk_of(StringName(npc_id)) if _is_from_host() else null
 	if talk == null:
 		return
 	talk.quest_done = done
+	_tell_paid(talk, talk.quest, payer)
 	quest_changed.emit(talk.npc.id, done)
 
 
 ## Every peer, from the host, la-foto: NPC `npc_id`'s later favour `quest_id` is done (or not) for
-## the party. An id the NPC has no favour of is ignored.
+## the party, paid by `payer`'s player (as `set_quest`). An id the NPC has no favour of is ignored.
 @rpc("authority", "call_local", "reliable")
-func set_favour(npc_id: String, quest_id: String, done: bool) -> void:
+func set_favour(npc_id: String, quest_id: String, done: bool, payer: int = 0) -> void:
 	var talk := talk_of(StringName(npc_id)) if _is_from_host() else null
 	if talk == null or talk.favour(StringName(quest_id)) == null:
 		return
 	talk.set_done(StringName(quest_id), done)
+	_tell_paid(talk, talk.favour(StringName(quest_id)), payer)
 	favour_changed.emit(talk.npc.id, StringName(quest_id), done)
+
+
+# la-gente-distingue: `payer`'s player paid `favour`: a player who was asked for it too, and may be out looking for
+# what it takes, is told who did it and whose it was. Nobody else is: what they never heard of, or keeps a choice
+# quiet (Yunior's watch), stays with whoever did it. At sea there are no errands (Encargos).
+func _tell_paid(talk: NpcTalk, favour: QuestData, payer: int) -> void:
+	var own: int = session.multiplayer.get_unique_id()
+	if payer == 0 or payer == own or favour == null or session.off_island(own):
+		return
+	if not offers_heard.has(favour.id):
+		return
+	var locale: String = CoopSession.locale_of(session)
+	var whose: String = talk.npc.get_display_name(locale)
+	var words: PackedStringArray = whose.split(" ")
+	if words.size() > 1 and words[1] == words[1].to_lower():
+		# Not a name of their own but what they are, article first: "lo de los balseros", "lo del turista".
+		whose = whose.left(1).to_lower() + whose.substr(1)
+	var line: String = (_errand_text.line(ERRAND_PAID, locale) % ["%s", whose]).replace("de el ", "del ")
+	last_notice = line % session.player_name(payer)
+	if is_instance_valid(_hud) and _hud.notice != null:
+		_hud.notice.show_line(last_notice, HudNotice.AUTO_S, HudNotice.Priority.NEWS)
 
 
 ## The peer whose player talked, from the host: the lines NPC `npc_id` says to them, in order.
@@ -831,8 +869,9 @@ func _note_offer(talk: NpcTalk, line_id: StringName) -> void:
 	var entry := talk.entry_of(line_id)
 	if entry == null:
 		return
+	var plain: StringName = inspectors.unwatched(talk.npc.id, entry.state)
 	for favour: QuestData in talk.favours:
-		if entry.state in [StringName(NpcTalk.OFFER % favour.id), StringName(NpcTalk.ACTIVE % favour.id)]:
+		if plain in [StringName(NpcTalk.OFFER % favour.id), StringName(NpcTalk.ACTIVE % favour.id)]:
 			offers_heard[favour.id] = true
 
 

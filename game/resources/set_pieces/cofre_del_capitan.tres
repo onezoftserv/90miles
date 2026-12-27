@@ -16,8 +16,8 @@ id = &"prismaticos"
 label_es = "Los prismáticos: pa' ver la próxima cayería"
 label_en = "The binoculars: to see the next cay"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_prismaticos")])
-outcome_es = "Los prismáticos. Las otras dos gavetas hicieron clac: el capitán no comparte ni muerto."
-outcome_en = "The binoculars. The other two drawers went clack: even dead, the captain doesn't share."
+outcome_es = "Los prismáticos del capitán. Las otras dos gavetas del cofre hicieron clac: ese no comparte ni muerto."
+outcome_en = "The captain's binoculars. The chest's other two drawers went clack: even dead, he doesn't share."
 outcome_sound_id = &"chest_open"
 
 [sub_resource type="Resource" id="Effect_atarraya"]
@@ -31,8 +31,8 @@ id = &"atarraya"
 label_es = "La atarraya: pescao en el bajo, cangrejos de noche"
 label_en = "The cast net: fish in the shallows, crabs at night"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_atarraya")])
-outcome_es = "La atarraya, sin un hueco. Las otras dos gavetas hicieron clac, y ya no hay quien las abra."
-outcome_en = "The cast net, not a hole in it. The other two drawers went clack, and nobody opens them now."
+outcome_es = "La atarraya del capitán, sin un hueco. Las otras dos gavetas del cofre hicieron clac, y ya no hay quien las abra."
+outcome_en = "The captain's cast net, not a hole in it. The chest's other two drawers went clack, and nobody opens them now."
 outcome_sound_id = &"chest_open"
 
 [sub_resource type="Resource" id="Effect_cargador"]

@@ -53,6 +53,80 @@ func test_a_fin_and_a_leak_are_called_out() -> void:
 	assert_eq(hud.current_line(), "¡Un hueco! Tápalo.")
 
 
+# al-caido-lo-suyo: whoever lies on the deck shoos nothing and plugs nothing: they read what comes, and can say so.
+func test_whoever_is_down_reads_the_danger_and_no_order() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(30.0, K.SHARK_PASS, 0, CrossingBeat.Side.WEST), CrossingBeat.create(50.0, K.SQUALL, 0)]
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 90.0, beats)
+	crossing.body_of(2).meters.downed = true
+	var hud := _hud(crossing)
+	CrossingRig.run(crossing, 25.1)
+	hud.local_peer = 2
+	assert_eq(hud.current_line("es"), "¡Aleta por la izquierda!")
+	assert_eq(hud.current_line("en"), "Fin on the left!")
+	hud.local_peer = 1
+	assert_eq(hud.current_line("es"), "¡Aleta por la izquierda! ¡Ve pa'llá y mantén pa' espantarla!", "whoever stands reads it whole")
+	CrossingRig.run(crossing, 41.0 - crossing.elapsed_s)
+	hud.local_peer = 2
+	assert_eq(hud.current_line("es"), "¡Ahí viene!")
+	crossing.body_of(2).meters.downed = false
+	crossing.body_of(2).meters.dead = true
+	assert_eq(hud.current_line("es"), "¡Ahí viene!", "nor is whoever died told to tie down")
+
+
+func test_whoever_is_down_in_the_water_is_not_told_to_climb() -> void:
+	var fin: Array[RefCounted] = [CrossingBeat.create(30.0, K.SHARK_PASS, 0, CrossingBeat.Side.WEST)]
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 90.0, fin)
+	var hud := _hud(crossing)
+	hud.local_peer = 2
+	crossing.body_of(2).meters.downed = true
+	for slot: InventorySlot in crossing.body_of(2).inventory.slots:
+		slot.clear()
+	crossing.body_of(2).inventory.add(&"pliers", 1)
+	crossing.body_of(2).held_slot = 0
+	CrossingRig.run(crossing, 10.0)
+	crossing.throw_in(2)
+	hud._refresh()
+	assert_true(crossing.overboard.dropped_at.has(2), "what they held went in too")
+	assert_eq(hud.current_line("es"), "¡Al agua!")
+	CrossingRig.run(crossing, 25.1 - crossing.elapsed_s)
+	assert_eq(hud.current_line("es"), "¡Aleta por la izquierda!")
+
+
+# What asks nothing is said whole: "¡Golpe de mar!" alone would leave out that the rope holds them.
+func test_whoever_is_down_reads_whole_what_asks_nothing() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 90.0, [CrossingBeat.create(20.0, K.SWELL, 0, CrossingBeat.Side.WEST)])
+	var hud := _hud(crossing)
+	hud.local_peer = 2
+	crossing.tie(2)
+	crossing.body_of(2).meters.downed = true
+	CrossingRig.run(crossing, 20.0 - crossing.swell.lead_s(crossing) + 0.1)
+	assert_eq(hud.current_line("es"), SwellTuning.standard().tied[0])
+
+
+# The swell's side comes before its order, in both languages: whoever lies there can still shout it.
+func test_whoever_is_down_reads_which_side_the_swell_comes_from() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 90.0, [CrossingBeat.create(20.0, K.SWELL, 0, CrossingBeat.Side.WEST)])
+	var hud := _hud(crossing)
+	hud.local_peer = 2
+	crossing.body_of(2).meters.downed = true
+	CrossingRig.run(crossing, 20.0 - crossing.swell.lead_s(crossing) + 0.1)
+	assert_eq(hud.current_line("es"), "¡Golpe de mar, izquierda!")
+	assert_eq(hud.current_line("en"), "Swell on the left!")
+
+
+# With the seconds their years give (downed_bonus_s) somebody alone lies on the deck too, in a last stand.
+func test_solo_on_the_deck_in_a_last_stand_reads_no_order() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0, [CrossingBeat.create(30.0, K.SHARK_PASS, 0, CrossingBeat.Side.WEST)])
+	var hud := _hud(crossing)
+	hud.local_peer = 1
+	CrossingRig.run(crossing, 25.1)
+	assert_eq(hud.current_line("es"), "¡Aleta por la izquierda! ¡Ve pa'llá y mantén pa' espantarla!")
+	assert_false(crossing.troll._only_watches(crossing, 1), "alone, a bite is theirs, with or without a line")
+	crossing.body_of(1).meters.last_stand = true
+	assert_eq(hud.current_line("es"), "¡Aleta por la izquierda!")
+	assert_true(crossing.troll._only_watches(crossing, 1), "and in a last stand it is nobody's")
+
+
 func test_the_hud_sits_clear_of_the_sign_note() -> void:
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)
 	var hud := _hud(crossing)

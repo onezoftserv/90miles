@@ -114,7 +114,7 @@ func nothing_asked() -> bool:
 func next_job() -> Job:
 	if _is_open(Job.THIRSTY):
 		return Job.THIRSTY
-	var seat: int = Objective.seat_of(session, local_peer)
+	var seat: int = _seat()
 	for i: int in ORDER.size():
 		var job: Job = ORDER[(seat + i) % ORDER.size()]
 		if _is_open(job):
@@ -156,14 +156,28 @@ func _is_open(job: Job) -> bool:
 		Job.SPARES:
 			return ready and (_count(WOOD) == 0 or _count(ROPE) == 0)
 		Job.LOOKOUT:
-			return party and not LaunchSight.boats_of(session).is_empty()
+			# que-cuadre: one pair of eyes is enough, and in a squall there is no boat to watch for.
+			return party and _on_their_feet().back() == local_peer and not LaunchSight.boats_of(session).is_empty() and not LaunchSight.in_port(session)
 		Job.DECOY:
-			return party and ready and Objective.launch_waits(session) and LaunchSight.lured_boat(session) == null
+			# ... and one to light the fire; the rest stay by the raft.
+			return party and _on_their_feet().front() == local_peer and ready and Objective.launch_waits(session) and LaunchSight.lured_boat(session) == null
 		Job.FISH:
 			return session.body(local_peer).inventory.capability_slot(DataEnums.Capability.LINE_FISH) >= 0
 		Job.PLAY:
 			return _playmate() != 0
 	return false
+
+
+# This player's place among the hands on the island.
+func _seat() -> int:
+	return Objective.seat_of(session, local_peer)
+
+
+# que-cuadre: the hands who are up, by their place: whoever lies down neither watches the sea nor lights a fire.
+func _on_their_feet() -> Array[int]:
+	var up: Array[int] = Objective.hands(session).filter(func(peer: int) -> bool: return peer == local_peer or session.body(peer).rest_state == 0)
+	up.sort_custom(func(a: int, b: int) -> bool: return Objective.seat_of(session, a) < Objective.seat_of(session, b))
+	return up
 
 
 # Whether soldiers are on the island: hiding is the job then. Read from the boats every peer sees.

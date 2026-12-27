@@ -543,6 +543,9 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	var status: CompanionStatusData = CompanionVitals.status_cured_by(member.state, block, item.id) if item != null else null
 	# los-encargos: the favour `by` can pay now, asked before the hand-over is changed by anything else.
 	var favour: QuestData = npc_talk.payable(by)
+	# la-gente-distingue: they never talked before a friend brought it along, nor in an earlier run ("NPC memory").
+	if npc_talk.mark_met(key) and by.known_by.get(body.npc_id, 0) <= 0:
+		npc_talk.owe_introduction(key)
 	if CompanionVitals.stays(member.state, block):
 		# tomas: insisted he comes; it weighs on everyone.
 		for stay: CompanionStatusData in CompanionNeed.active_statuses(member.state, block):
@@ -589,18 +592,24 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	if lines.is_empty() and not member.hushed and LaunchSight.squad_out(session()):
 		member.hushed = true
 		lines = npc_talk.state_lines(GUARD_ASHORE, key)
-	if lines.is_empty():
-		lines = _chat_with_other(member, npc_talk, key)
 	# tania: she reads the patrol's log: when the boat comes round.
 	var watch: StringName = _forecast(body, block)
+	var boat_near: bool = watch == FORECAST_SOON or watch == FORECAST_HERE
+	if lines.is_empty() and not boat_near and not _too_grave(npc_talk, key, by):
+		# la-gente-distingue: who it is comes after what cannot wait and before the small talk.
+		lines = npc_talk.introduction(key, by)
+	if lines.is_empty():
+		lines = _chat_with_other(member, npc_talk, key)
 	# la-ultima-lectura: at anchor it stays the rest of the day: that is a word before her small talk, not all she says.
-	if lines.is_empty() and (watch == FORECAST_SOON or watch == FORECAST_HERE):
+	if lines.is_empty() and boat_near:
 		lines = npc_talk.state_lines(watch, key)
 	if lines.is_empty():
 		# se-corrio-la-bola: what just happened comes before the sky and the small talk, never before a boat about to show.
 		var line := npc_talk.fresh_news(key, by)
 		if line != null:
 			npc_talk.mark_told(line, key)
+			if keeper.news != null:
+				keeper.news.told_in_talk(body.npc_id, line.slot)
 			lines.append(line.id)
 	if lines.is_empty() and not watch.is_empty():
 		# con-otras-palabras: with the boat far off, or its crew having a swim, there is time for the small talk as well.
@@ -609,11 +618,12 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	if lines.is_empty():
 		# la-foto: for the player who talks, so a chat variant holds (Ramón's companion chat).
 		lines = npc_talk.state_lines(CHAT, key, by)
-	keeper.say_to(by, body.npc_id, lines, npc_talk.mark_met(key))
+	# la-gente-distingue: no first meeting for the libreta, whose pages tell of somebody found standing on a cay.
+	keeper.say_to(by, body.npc_id, lines, false)
 
 
 # en-la-cosa: what `member` tells the player `key` that it needs, the most pressing first: a night's rest, no fire,
-# food, water, its pills. One it told them moments ago is on its badge already, so the talk goes on to the next, or
+# food, water (que-cuadre: before food once thirst is what kills it, as its badge says), its pills. One it told them moments ago is on its badge already, so the talk goes on to the next, or
 # to anything else (nothing here). A loss nobody has spoken of with them comes before it, in the same talk.
 func _need_lines(member: Member, npc_talk: NpcTalk, key: int, by: PlayerBody) -> Array[StringName]:
 	var lines: Array[StringName] = []
@@ -631,9 +641,19 @@ func _need_lines(member: Member, npc_talk: NpcTalk, key: int, by: PlayerBody) ->
 		var loss := npc_talk.fresh_news(key, by, [] as Array[StringName], true)
 		if loss != null:
 			npc_talk.mark_told(loss, key)
+			if keeper.news != null:
+				keeper.news.told_in_talk(member.npc.id, loss.slot)
 			lines.push_front(loss.id)
 		return lines
 	return lines
+
+
+# la-gente-distingue: no moment for the player `key` to hear who somebody is: a loss nobody has spoken of with them,
+# or the hurricane on top of them all.
+func _too_grave(npc_talk: NpcTalk, key: int, by: PlayerBody) -> bool:
+	if session().climate != null and session().climate.weather_id == NewsKeeper.QUIET_WEATHER:
+		return true
+	return npc_talk.fresh_news(key, by, [] as Array[StringName], true) != null
 
 
 # The dialogue states of what `member` needs now, the most pressing first.
@@ -644,9 +664,12 @@ func _needs_of(member: Member) -> Array[StringName]:
 		found.append(REST_NEEDED)
 	if member.state.afraid:
 		found.append(FIRE_AFRAID)
+	var parched: bool = block.has_meters and member.state.flask_empty() and member.state.thirst <= _thirst_line()
+	if parched:
+		found.append(FLASK_EMPTY)
 	if block.has_meters and member.state.hunger <= _hunger_line():
 		found.append(HUNGRY)
-	if member.state.flask_empty():
+	if member.state.flask_empty() and not parched:
 		found.append(FLASK_EMPTY)
 	if member.state.out_of_doses():
 		found.append(NO_DOSES_TALK)
@@ -1174,7 +1197,7 @@ func _join(id: StringName, at: Vector2, gain: float = 0.0, feeder: PlayerBody = 
 	session().run_record.set_flag(StringName(ALIVE_FLAG % id))
 	if not session().multiplayer.get_peers().is_empty():
 		joined_party.rpc(String(id))
-	keeper.withdraw(id)
+	keeper.withdraw(id, true)
 	_spawn(member, at)
 
 
@@ -1573,6 +1596,11 @@ func _hunger_line() -> float:
 	return _badge_tuning.hunger_need_at if _badge_tuning != null else 30.0
 
 
+# que-cuadre: the thirst at or under which its badge asks for water.
+func _thirst_line() -> float:
+	return _badge_tuning.thirst_need_at if _badge_tuning != null else 30.0
+
+
 # en-la-cosa: how far over that line a companion must have eaten to be hungry anew.
 func _hunger_rearm() -> float:
 	return _badge_tuning.hunger_rearm if _badge_tuning != null else 15.0
@@ -1592,7 +1620,7 @@ func joined_party(npc_id: String) -> void:
 		return
 	var id := StringName(npc_id)
 	_member_of(id)
-	keeper.withdraw(id)
+	keeper.withdraw(id, true)
 
 
 ## Every peer, from the host (yusnavy): companion `npc_id` calls out line `index` (wrapping) of its

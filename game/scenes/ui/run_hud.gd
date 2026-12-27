@@ -175,6 +175,8 @@ var _return_said: String = ""
 # The seconds `_return_said` still needs on the row, and whether another alert already took the row from it once.
 var _return_left_s: float = 0.0
 var _return_again: bool = false
+# quien-fue: the line of who left without this player, which waits for an alert said once and does not cover it.
+var _left_said: String = ""
 ## la-ultima-lectura: this peer started seeing things and the notice has not said it yet.
 var _visions_untold: bool = false
 # cabos-de-los-textos: looks to let go by first: the body tells of its stroke in its own turn.
@@ -315,6 +317,20 @@ static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) 
 	if player.net != null and player.net.net_idle:
 		return TeammateBlock.IDLE_WORD
 	return ""
+
+
+## quien-fue: where teammate `peer_id` is when the party has parted, as `viewer`'s player sees it: "En la mar" on a
+## crossing `viewer` is not on, "Ya cruzó" once across while `viewer` is still on the island, else "".
+static func away_word(run_session: CoopSession, peer_id: int, viewer: int) -> String:
+	if not run_session.has_left(peer_id):
+		return ""
+	var ride := Crossing.ridden_by(run_session, peer_id)
+	if ride != null:
+		return "" if ride.peers().has(viewer) else TeammateBlock.AT_SEA_WORD
+	if run_session.has_left(viewer):
+		return ""
+	# A client hears that they left before it hears of their crossing: across is only who is held on the next shore.
+	return TeammateBlock.ACROSS_WORD if run_session.body(peer_id).left_island else TeammateBlock.AT_SEA_WORD
 
 
 func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
@@ -1249,6 +1265,8 @@ func refresh() -> void:
 			state = Habla.t(state, player.is_woman())
 			if gasoline != null and gasoline.waits(player) and gasoline.left_s(player) > 0.0:
 				state = "%s %d s" % [state, ceili(gasoline.left_s(player))]
+		elif state.is_empty():
+			state = away_word(session, others[i], local_peer)
 		var block := _teammates.get_child(i) as TeammateBlock
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot, errands.get(others[i], ""))
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
@@ -1307,7 +1325,7 @@ func refresh_objective(locale: String) -> void:
 	_guide_arrow(goal)
 	if paper_over_rows():
 		goal = Objective.Goal.new()
-	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE, Objective.Step.CAPTIVE, Objective.Step.FREE])
+	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE, Objective.Step.CAPTIVE, Objective.Step.FREE, Objective.Step.WATCHED])
 
 
 # no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft;
@@ -1717,15 +1735,23 @@ func _on_raft_salvaged() -> void:
 		notice.show_line(_text.line(&"raft_salvaged", CoopSession.locale_of(session)), SALVAGE_NOTICE_S, HudNotice.Priority.ALERT)
 
 
-# el-que-vuelve: a teammate died and may come back; the living read it once the moment has passed.
+# el-que-vuelve: a teammate died; the living read whether they may come back once the moment has passed
+# (al-caido-lo-suyo: also when they may not).
 func _on_moment(peer_id: int, dead: bool) -> void:
 	if solo or not dead or peer_id == local_peer:
 		return
 	await get_tree().create_timer(RETURN_WORD_AFTER_S, false).timeout
 	if not is_instance_valid(session) or not is_instance_valid(_local_body) or _local_body.meters.dead:
 		return
-	if ComeBack.waits(session.body(peer_id)) and ComeBack.has_landing(session):
-		_say_return(&"friend_returns_next", session.player_name(peer_id))
+	var friend := session.body(peer_id)
+	if friend == null or not friend.meters.dead:
+		return
+	var may: bool = ComeBack.waits(friend)
+	# From the last island a restart after a capture can still bring them back: nothing is said for sure. And nobody
+	# watches from a game that is gone.
+	if session.is_dropped(peer_id) or (may and not ComeBack.has_landing(session)):
+		return
+	_say_return(&"friend_returns_next" if may else &"friend_returns_no_more", session.player_name(peer_id))
 
 
 # el-que-vuelve: who came back with this landing.
@@ -1735,7 +1761,22 @@ func _on_friends_back(peers: Array[int]) -> void:
 		if peer_id == local_peer:
 			_say_return(&"returned_self")
 		else:
-			_say_return(&"returned_friend", session.player_name(peer_id))
+			_say_return(&"returned_friend_down" if _is_down() else &"returned_friend", session.player_name(peer_id))
+
+
+## al-caido-lo-suyo: `riders` reached the next island while this peer's player is still on this one, and those of them
+## on the ground will need a drink from whoever lands after.
+func friends_across(riders: Array[int]) -> void:
+	if solo or not is_instance_valid(_local_body) or _local_body.meters.dead or session.off_island(local_peer) or ComeBack.ends_here(session):
+		return
+	for peer_id: int in riders:
+		var friend := session.body(peer_id)
+		if friend != null and not friend.captive and friend.meters.downed and not friend.meters.dead:
+			_say_return(&"friend_across_down", session.player_name(peer_id))
+
+
+func _is_down() -> bool:
+	return is_instance_valid(_local_body) and (_local_body.meters.downed or _local_body.meters.last_stand) and not _local_body.meters.dead
 
 
 # de-cangrejo: the others read it once for each death.
@@ -1753,9 +1794,39 @@ func _on_arrived(peer_id: int, how: Llegadas.How, nth: int, brought: bool) -> vo
 	if peer_id != local_peer:
 		_return_lines.append(words.of_them(how, nth, session.player_name(peer_id), locale))
 		return
-	_return_lines.append(words.of_self(how, locale))
+	_return_lines.append(words.of_self(how, locale, _only_friend()))
 	if brought:
 		_return_lines.append(LlegadasTuning.in_locale(words.gift_line, locale))
+
+
+# quien-fue: the name of the one other living player of the run, "" with none or more.
+func _only_friend() -> String:
+	var others: Array[int] = session.peer_ids().filter(func(peer_id: int) -> bool: return peer_id != local_peer and not session.body(peer_id).meters.dead)
+	return session.player_name(others[0]) if others.size() == 1 else ""
+
+
+## quien-fue: `peer_ids` have just left the island by some route. Whoever is alive and still on it reads who, once: not
+## when the raft's note (SandbarIsland) or the line of the heading that holds (RumboWords) has just named them.
+func tell_who_left(peer_ids: Array[int]) -> void:
+	if peer_ids.is_empty() or peer_ids.has(local_peer) or session.off_island(local_peer):
+		return
+	if not is_instance_valid(_local_body) or _local_body.meters.dead:
+		return
+	var locale: String = CoopSession.locale_of(session)
+	var names := PackedStringArray()
+	for peer_id: int in peer_ids:
+		names.append(session.player_name(peer_id))
+		# Too late to run for it.
+		notice.drop_line(RouteRefusal.line(RouteRefusal.GOING, StringName(names[-1]), 0, _text, locale))
+	var who: String = RouteStay.said(names, locale)
+	var more: bool = names.size() > 1
+	# The note's time runs out behind closed eyes; the row's does not.
+	var resting := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	if (resting == null or not resting.sleeps_on()) and NoteLabel.shows(session, _text.line(&"left_behind_more" if more else &"left_behind", locale) % who):
+		return
+	if more or rumbo_words.named_left != peer_ids[0]:
+		_say_return(&"gone_without_you_more" if more else &"gone_without_you", who)
+		_left_said = _return_lines[-1]
 
 
 # sin-gasolina: the coast guard rowed a friend away; whoever it took reads the wait instead.
@@ -1802,6 +1873,9 @@ func _say_returns(delta: float = 0.0) -> void:
 				_return_lines.push_front(_return_said)
 				_return_again = true
 			_return_left_s = 0.0
+	# quien-fue: "left without you" is no news to whoever has left too, or died.
+	if is_instance_valid(session) and (session.off_island(local_peer) or not is_instance_valid(_local_body) or _local_body.meters.dead):
+		_return_lines.erase(_left_said)
 	if _return_lines.is_empty() or screen_covered() or notice.shown_priority() > HudNotice.Priority.ALERT:
 		return
 	if notice.shown_priority() == HudNotice.Priority.ALERT:
@@ -1809,6 +1883,9 @@ func _say_returns(delta: float = 0.0) -> void:
 			return
 		# una-pagina-tras-otra: a page nobody has read comes back by itself.
 		if not notice.pages.will_repeat(notice.shown_text()):
+			# quien-fue: what threatens now is read first: nothing can be done any more about who left.
+			if _return_lines[0] == _left_said:
+				return
 			_return_lines.append(notice.shown_text())
 	var line: String = _return_lines.pop_front()
 	_return_again = _return_again and line == _return_said
@@ -1833,7 +1910,8 @@ func _on_animo_mark(word: String) -> void:
 		# al-despertar: a word alone is no news: what the state does, and what lifts it. Not at sea, where nobody
 		# lights a fire nor finds company.
 		var tier: AnimoTier = meters.shown().animo_tier_data()
-		if not session.has_left(local_peer) and tier != null and tier.display_name(locale) == word and not tier.means(locale).is_empty():
+		# al-caido-lo-suyo: nor whoever lies on the ground, who can only wait for a drink.
+		if not session.has_left(local_peer) and not _is_down() and tier != null and tier.display_name(locale) == word and not tier.means(locale).is_empty():
 			line = "%s. %s" % [line, tier.means(locale)]
 		notice.show_line(line, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
 		return

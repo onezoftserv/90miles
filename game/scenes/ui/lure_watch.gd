@@ -63,7 +63,9 @@ func step() -> void:
 			_say(NOISE_LINE if PatrolData.ALERT_CAUSES[_boat.alert_cause] == &"noise" else SMOKE_LINE)
 		elif Objective.raft_built(session) and not _is_others_fire():
 			_say(NEAR_LINE)
-	elif was_open and (was == null or was.squad_state == PatrolRoute.Squad.NONE):
+	# que-cuadre: a sweep may leave from the boat in the frame its squad is back (and always, for a client, in one word
+	# from the host): nobody was seen, the guard did go back aboard first.
+	elif was_open and (was == null or was.squad_state == PatrolRoute.Squad.NONE or was.alert_cause == PatrolData.ALERT_CAUSES.find(&"sweep")):
 		_say(WATCHING_LINE)
 	elif was_open:
 		_say(SPOTTED_LINE)

@@ -1,0 +1,2 @@
+## 7. Milestone E
+- [x] `la-gente-distingue` (2026-12-27): the people tell one friend from the other: a companion somebody brought along says who it is and what the deal is to whoever never talked with it, an errand a friend did is told by name to who was asked for it too, the domino padlock and a robbed camp say who did it, and Yoyo, Eusebio and Garrido ask nothing of whoever comes after a friend settled
