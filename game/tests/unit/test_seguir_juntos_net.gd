@@ -294,6 +294,7 @@ func test_the_host_goes_on_alone() -> void:
 	assert_true(await shells.begin_run())
 	assert_eq(host.travel.history.current_index(), 2)
 	assert_eq(host.session.removed_names(), [] as Array[String], "who has not come back is not dead")
+	assert_false(host.session.body(CoopSession.HOST_ID)._meter_context().lone, "el-que-quedo: nor was the host ever alone")
 	# On to the next island and out again: Papo's part is still there.
 	host.travel.travel(host.travel.next_id())
 	await wait_process_frames(3)

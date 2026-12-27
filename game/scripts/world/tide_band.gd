@@ -94,10 +94,11 @@ static func mangrove_rim(built: IslandLayout, tiles: int) -> Array[Vector2i]:
 	return rim
 
 
-## The cave of a layout: its shaded cells that lie on rock (the reef's limestone cave). Empty on an
-## island with no cave (the sandbar's shade is a hut on sand). una-vez-por-viaje: a roof is no cave, so
-## neither a route's starter (the car run aground) nor what a dressing shades opens a chamber beside it,
-## whatever ground its shade falls on.
+## The shade the tide opens its chamber beside: the island's own shaded cells that lie on rock (the cave of the reef
+## and of El Loco's key; the coast cay's guard post, its village's houses and the lighthouse keeper's, where
+## TideKeeper.in_cave is false). Empty on an island with none (the sandbar's shade is a hut on sand).
+## una-vez-por-viaje: neither a route's starter (the car run aground) nor what a dressing shades opens one, whatever
+## ground its shade falls on.
 static func cave_cells(built: IslandLayout) -> Array[Vector2i]:
 	var cave: Array[Vector2i] = []
 	if built == null:
@@ -143,9 +144,9 @@ static func behind_cave(built: IslandLayout) -> Dictionary[Vector2i, bool]:
 	return hidden
 
 
-## The cave's inner chamber for `chamber_seed`: up to `chamber_cells` joined rock cells between the
-## tuning's distances from the cave's shade, reachable on foot from the first landing cell and clear
-## of everything that stands on the island. Empty with no cave or no room. The first cell holds the
+## The inner chamber beside the shade of `cave_cells` for `chamber_seed`: up to `chamber_cells` joined rock cells
+## between the tuning's distances from that shade, reachable on foot from the first landing cell and clear
+## of everything that stands on the island. Empty with no such shade or no room. The first cell holds the
 ## cache. la-cueva-se-ve: never behind the cave's rock, where nobody would see it, unless there is no other room.
 static func chamber(built: IslandLayout, tuning: TideTuning, chamber_seed: int) -> Array[Vector2i]:
 	var picked: Array[Vector2i] = []
