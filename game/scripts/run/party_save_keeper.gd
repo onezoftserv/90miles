@@ -38,6 +38,8 @@ func go_on(run: Dictionary) -> void:
 	for other: String in run["players"]:
 		if other != id:
 			_away[other] = true
+	# el-que-quedo: from the first second, and not from when the first of them comes in.
+	session.had_company = session.had_company or run.get("company", false) or not _away.is_empty()
 	_arrival = {"players": run["players"]}
 	session.restore_removed(run["removed"], run["causes"])
 	for other: String in _away:
@@ -195,6 +197,7 @@ func _cost() -> Dictionary:
 		if at >= 0:
 			names.remove_at(at)
 			causes.remove_at(at)
+	out["company"] = travel.session.had_company
 	out["removed"] = names
 	out["causes"] = causes
 	return out

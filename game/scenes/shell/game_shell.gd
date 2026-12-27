@@ -158,7 +158,6 @@ var _giving_up: bool = false
 var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
 var _display_applied: Vector2i = Vector2i(-1, -1)
-## While the local rider waits on the shore: who is still playing (null outside a run).
 # This shell's last host or join request (pending, or ready with its peer installed), or null.
 var _request: NetRequest
 # el-que-se-va-primero: when this evening's play began, or the player last heard that a stop costs nothing.

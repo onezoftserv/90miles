@@ -375,6 +375,8 @@ var _taking_over: Dictionary[int, bool] = {}
 var _spawn_peer: Dictionary[int, int] = {}
 ## Names of the players removed after their 90 s, in removal order (on every peer).
 var _removed: Array[String] = []
+## el-que-quedo, host: somebody else is in this run or was, on another evening too: whoever is left is not `lone`.
+var had_company: bool = false
 ## Why each of them is gone, parallel to `_removed` (a DeathCause id).
 var _removed_causes: Array[StringName] = []
 # seguir-juntos, host: the peers whose player was given back the part the run kept.
@@ -710,6 +712,7 @@ func has_returned(peer_id: int) -> bool:
 ## seguir-juntos, host: players of the kept run who are not in it any more (as `removed_names`). Whoever waited in
 ## the lobby hears it now (quien-ya-no-viene); a later joiner does as they join (receive_lobby).
 func restore_removed(names: Array, causes: Array) -> void:
+	had_company = had_company or not names.is_empty()
 	for index: int in names.size():
 		_removed.append(names[index])
 		_removed_causes.append(causes[index])
@@ -3029,6 +3032,7 @@ func _add_player(peer_id: int) -> void:
 	if not spawn_points.is_empty():
 		spot = spawn_points[_joined % spawn_points.size()]
 	_joined += 1
+	had_company = had_company or peer_id != HOST_ID
 	_limits[peer_id] = PeerLimits.new()
 	var slot: int = _look_slot_for(peer_id)
 	if peer_id != multiplayer.get_unique_id():

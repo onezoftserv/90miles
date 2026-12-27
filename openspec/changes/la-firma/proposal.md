@@ -8,7 +8,7 @@ It is what anybody does with a signature: you sign in front of whoever asks, and
 
 ## What Changes
 
-- **Each copy of the game gets a key of its own**, made the first time it opens. It never leaves the computer.
+- **Each copy of the game gets a key of its own**, made the first time it opens. The game sends it to nobody (a phone's own backup takes it along with the rest: phone-play).
 - **Whoever hosts asks a fresh question each time, and the friend's game signs it.** What a host keeps of a friend is no longer enough to be that friend anywhere else, nor there on another day.
 - **Nobody loses anything on the day of the update.** Ids stay. A party's trip kept before it gives each friend their part back.
 - **Whoever died and left has their part kept in their name too.** Until now, after the 90 seconds, that part went to anybody who said the id.

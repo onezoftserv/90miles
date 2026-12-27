@@ -160,6 +160,10 @@ enum BossKind {
 ## goes for blood; it comes before the night's. Empty says the line of the hour.
 @export_multiline var bleeding_sight_line_es: String = ""
 @export_multiline var bleeding_sight_line_en: String = ""
+## en-primera-persona: what they say instead when they are worn out that first time (`low_energy_threshold`), for a
+## kind that goes for whoever is (LOW_ENERGY); after the bleeding's and before the night's.
+@export_multiline var worn_sight_line_es: String = ""
+@export_multiline var worn_sight_line_en: String = ""
 ## la-lancha-con-foco: a big kind that keeps its distance is seen as soon as it is well inside the
 ## view (AlbumKeeper.VIEW_TILES), not at a creature's few tiles.
 @export var seen_from_afar: bool = false

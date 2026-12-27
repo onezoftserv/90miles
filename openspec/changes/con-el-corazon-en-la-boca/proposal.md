@@ -6,7 +6,7 @@ The picture says some things that the ear does not, and the ear says one thing t
 
 - **A heart beats as life runs out**, in step with the breath of the red edge, at every other one at first, then at every breath and louder. Only when at that pace nothing would be left in 25 seconds. A player who is hurt and safe hears three soft beats and then nothing.
 - **The three newest places answer**: boards come apart at the raft that never sailed, the suitcase opens, and something is found in the time capsule.
-- **A knot that holds** is a rope pulled tight, a boat bailed out or a car on its wheels is a job done, and only the turtle's net is cut. **A boat that the hurricane took** is heard to go.
+- **A knot that holds** is a rope pulled tight, a boat bailed out or a car's drive shaft freed is a job done, and only the turtle's net is cut. **A boat that the hurricane took** is heard to go.
 - **Under a roof the rain and the wind are further away.**
 - **Ánimo that climbs back into a better tier**, by a fire or in company, is heard once, as a joke that lifts it is.
 

@@ -397,7 +397,7 @@ func _step_sightings() -> void:
 
 
 # con-el-corazon-en-la-boca: what is heard as `route`'s carrier is freed: a rope snaps for the turtle in her net, and
-# nothing snaps as a boat is tied down, bailed out or put on its wheels.
+# nothing snaps as a boat is tied down or bailed out, or a car's drive shaft comes free.
 func _freed_id(route: RouteData) -> StringName:
 	if route.storm_tie:
 		return tuning.carrier_tied_id
