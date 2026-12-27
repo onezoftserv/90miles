@@ -58,6 +58,7 @@ head_px = 12.0
 mark_from = 1.0
 bite_px = 8.0
 mouth_px = 6.0
+carry_px = Vector2(0, -9)
 
 [sub_resource type="Resource" id="Resource_rata"]
 script = ExtResource("2_entry")
@@ -72,6 +73,8 @@ head_px = 12.0
 mark_from = 0.0
 bite_px = 8.0
 mouth_px = 12.0
+carry_px = Vector2(12, 0)
+carry_front = true
 
 [sub_resource type="Resource" id="Resource_jibaro"]
 script = ExtResource("2_entry")
@@ -87,6 +90,8 @@ mouth_px = 16.0
 bite_states = PackedStringArray("back", "home")
 startle_states = PackedStringArray("growl")
 leap_states = PackedStringArray("dart")
+carry_px = Vector2(17, 0)
+carry_front = true
 
 [sub_resource type="Resource" id="Resource_nest"]
 script = ExtResource("2_entry")
@@ -106,6 +111,9 @@ perch_lift_px = 68.0
 idle_rest_s = Vector2(0.8, 2.6)
 head_px = 15.0
 glide_frame = 0
+carry_px = Vector2(8, -3)
+carry_fly_px = Vector2(8, 5)
+carry_front = true
 
 [sub_resource type="Resource" id="Resource_galleguito"]
 script = ExtResource("2_entry")
@@ -119,6 +127,9 @@ perch_lift_px = 24.0
 idle_rest_s = Vector2(0.8, 2.6)
 head_px = 15.0
 glide_frame = 0
+carry_px = Vector2(8, -3)
+carry_fly_px = Vector2(8, 5)
+carry_front = true
 
 [sub_resource type="Resource" id="Resource_hutia"]
 script = ExtResource("2_entry")
@@ -376,6 +387,8 @@ head_px = 26.0
 mark_from = 0.35
 glide_frame = 3
 dive_state = &"dive"
+carry_px = Vector2(18, -7)
+carry_front = true
 
 [sub_resource type="Resource" id="Resource_pez_leon"]
 script = ExtResource("2_entry")

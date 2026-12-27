@@ -94,6 +94,15 @@ enum Death {PUFF, FALL, SINK, FLOAT, BIG}
 ## The state that is its dive.
 @export var dive_state: StringName = &""
 
+@export_group("What it carries off")
+## bicho-que-se-ve-venir: where the foot of what it stole stands (CarriedLook), from the middle of its picture's
+## lower edge, as it looks right; mirrored as it looks left, in the middle as it looks up or down. ZERO: it is not
+## seen on it (a bird that swallows it, a fish under the water). In the air it may hang somewhere else.
+@export var carry_px: Vector2 = Vector2.ZERO
+@export var carry_fly_px: Vector2 = Vector2.ZERO
+## It is held before the body, and not on its back behind its eyes and claws.
+@export var carry_front: bool = false
+
 @export_group("Death")
 @export var death: Death = Death.FALL
 

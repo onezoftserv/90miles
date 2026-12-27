@@ -143,6 +143,7 @@ func _make_hull(patrol: PatrolData) -> void:
 		own_hull = true
 	_has_ends = hull.sprite_frames != null and SideTurn.has_views(hull.sprite_frames.get_animation_names(), MOVE)
 	_turn.through_s = COMES_ROUND_S
+	_turn.lasts_s = 0.0
 	hull.visible = false
 	# Under the searchlight's own child, which lights the sand and not the hull.
 	add_child(hull)

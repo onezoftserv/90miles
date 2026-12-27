@@ -13,7 +13,7 @@ text_en = "At night the crab goes for the food you left lying around; what you c
 perk = 1
 perk_es = "Marca al cangrejo que persigue a alguien o que lo va a pellizcar."
 perk_en = "Marks a crab chasing someone or about to pinch them."
-aware_states = Array[StringName]([&"STEAL", &"PINCH", &"CHASE"])
+aware_states = Array[StringName]([&"STEAL", &"FLEE", &"PINCH", &"LIGHT_FLEE", &"CHASE"])
 mark_states = Array[StringName]([&"PINCH", &"CHASE"])
 
 [sub_resource type="Resource" id="Apunte_raid_crab"]
@@ -24,7 +24,7 @@ text_en = "The red crabs don't come one by one: first they gather, like a bread 
 perk = 1
 perk_es = "Marca a los coloraos mientras se juntan."
 perk_en = "Marks the red crabs while they gather."
-aware_states = Array[StringName]([&"PINCH", &"STEAL", &"HOLD"])
+aware_states = Array[StringName]([&"PINCH", &"STEAL", &"HOLD", &"RETREAT"])
 mark_states = Array[StringName]([&"GATHER"])
 
 [sub_resource type="Resource" id="Apunte_crab_nest"]
@@ -43,7 +43,7 @@ text_en = "The shark doesn't strike right away: it circles, like a neighbor who 
 perk = 1
 perk_es = "Marca al tiburón cuando empieza a rondar."
 perk_en = "Marks the shark when it starts to prowl."
-aware_states = Array[StringName]([&"CIRCLE", &"STRIKE"])
+aware_states = Array[StringName]([&"CIRCLE", &"STRIKE", &"RETREAT", &"LEAVE"])
 mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
 
 [sub_resource type="Resource" id="Apunte_seagull"]
@@ -131,7 +131,7 @@ text_en = "The moray doesn't come looking: it waits in its hole for you to pass 
 perk = 1
 perk_es = "Marca el hueco de la morena mientras espera."
 perk_en = "Marks the moray's hole while it waits."
-aware_states = Array[StringName]([&"RISE"])
+aware_states = Array[StringName]([&"RISE", &"SINK", &"HOLD"])
 mark_states = Array[StringName]([&"HIDDEN"])
 
 [sub_resource type="Resource" id="Apunte_el_tigre"]
@@ -142,7 +142,7 @@ text_en = "El Tigre circles the cay like the neighborhood cop: big, slow and not
 perk = 1
 perk_es = "Marca al Tigre cuando empieza a rondar."
 perk_en = "Marks El Tigre when it starts to circle."
-aware_states = Array[StringName]([&"CIRCLE", &"STRIKE"])
+aware_states = Array[StringName]([&"CIRCLE", &"STRIKE", &"RETREAT", &"LEAVE", &"DRIVEN_OFF"])
 mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
 
 [sub_resource type="Resource" id="Apunte_cocodrilo"]
@@ -153,7 +153,7 @@ text_en = "The crocodile hunts at night and hugs the bank. Throw a crab or a fis
 perk = 1
 perk_es = "Marca los ojitos del cocodrilo en el canal."
 perk_en = "Marks the crocodile's eyes in the channel."
-aware_states = Array[StringName]([&"RISE"])
+aware_states = Array[StringName]([&"RISE", &"SINK", &"HOLD"])
 mark_states = Array[StringName]([&"HIDDEN"])
 
 [sub_resource type="Resource" id="Apunte_el_viejo"]
@@ -164,7 +164,7 @@ text_en = "El Viejo never leaves the boat, but when evening falls it goes huntin
 perk = 1
 perk_es = "Marca al Viejo mientras guarda el nido."
 perk_en = "Marks El Viejo while it guards the nest."
-aware_states = Array[StringName]([&"RISE"])
+aware_states = Array[StringName]([&"RISE", &"SINK", &"HUNT", &"DRIVEN_OFF"])
 mark_states = Array[StringName]([&"GUARD"])
 
 [sub_resource type="Resource" id="Apunte_aguaviva"]
@@ -185,6 +185,7 @@ text_en = "Urchins don't move: whoever gets pricked wasn't looking. To cross the
 perk = 1
 perk_es = "Marca los erizos en la orilla."
 perk_en = "Marks the urchins in the shallows."
+aware_states = Array[StringName]([&"BRISTLE"])
 mark_states = Array[StringName]([&"SET", &"BRISTLE"])
 
 [sub_resource type="Resource" id="Apunte_hormigas"]
@@ -195,6 +196,7 @@ text_en = "Fire ants live on the dune, in a little pile of sand. They sting and 
 perk = 1
 perk_es = "Marca los hormigueros en la duna."
 perk_en = "Marks the ant mounds on the dune."
+aware_states = Array[StringName]([&"BRISTLE"])
 mark_states = Array[StringName]([&"SET", &"BRISTLE"])
 
 [sub_resource type="Resource" id="Apunte_serpiente"]
@@ -205,7 +207,7 @@ text_en = "The sea snake sleeps in the coral of the far cays. It bites lightly, 
 perk = 1
 perk_es = "Marca el coral donde espera la serpiente."
 perk_en = "Marks the coral where the sea snake waits."
-aware_states = Array[StringName]([&"RISE"])
+aware_states = Array[StringName]([&"RISE", &"SINK", &"HOLD"])
 mark_states = Array[StringName]([&"HIDDEN"])
 
 [sub_resource type="Resource" id="Apunte_boa"]
@@ -216,7 +218,7 @@ text_en = "The boa sleeps in the old garden's scrub and grabs whoever walks upri
 perk = 1
 perk_es = "Marca la maleza donde duerme el majá."
 perk_en = "Marks the scrub where the boa sleeps."
-aware_states = Array[StringName]([&"RISE"])
+aware_states = Array[StringName]([&"RISE", &"SINK", &"HOLD"])
 mark_states = Array[StringName]([&"HIDDEN"])
 
 [sub_resource type="Resource" id="Apunte_raya"]
@@ -227,6 +229,7 @@ text_en = "The stingray hides in the shallows. Crouch and shuffle your feet and 
 perk = 1
 perk_es = "Marca las rayas en el bajo."
 perk_en = "Marks the stingrays in the shallows."
+aware_states = Array[StringName]([&"BRISTLE"])
 mark_states = Array[StringName]([&"SET", &"BRISTLE"])
 
 [sub_resource type="Resource" id="Apunte_mosquitos"]
@@ -237,6 +240,7 @@ text_en = "Mosquitoes come out of the brush when the sun goes down. Fire, water,
 perk = 1
 perk_es = "Marca las nubes de mosquitos."
 perk_en = "Marks the mosquito clouds."
+aware_states = Array[StringName]([&"BITE"])
 mark_states = Array[StringName]([&"HOVER", &"BITE"])
 
 [sub_resource type="Resource" id="Apunte_manzanillo"]
@@ -247,6 +251,7 @@ text_en = "The manchineel looks like good shade and gives none. And when it rain
 perk = 1
 perk_es = "Marca los manzanillos."
 perk_en = "Marks the manchineel trees."
+aware_states = Array[StringName]([&"BITE"])
 mark_states = Array[StringName]([&"HOVER", &"BITE"])
 
 [sub_resource type="Resource" id="Apunte_jejenes"]
@@ -257,6 +262,7 @@ text_en = "Sand flies belong to the beach, at dusk. They do no real harm, but th
 perk = 1
 perk_es = "Marca los jejenes en la playa."
 perk_en = "Marks the sand flies on the beach."
+aware_states = Array[StringName]([&"BITE"])
 mark_states = Array[StringName]([&"HOVER", &"BITE"])
 
 [sub_resource type="Resource" id="Apunte_picua"]
@@ -267,7 +273,7 @@ text_en = "Barracudas don't look at you: they look at what shines. Whoever wades
 perk = 1
 perk_es = "Marca dónde andan las picúas."
 perk_en = "Marks where the barracudas school."
-aware_states = Array[StringName]([&"DART", &"BACK"])
+aware_states = Array[StringName]([&"DART", &"BACK", &"SCATTER"])
 mark_states = Array[StringName]([&"MILL"])
 
 [sub_resource type="Resource" id="Apunte_pelican"]
@@ -275,14 +281,14 @@ script = ExtResource("2_row")
 creature_id = &"pelican"
 text_es = "El pelícano no se apura: se te para encima y cuenta. Si demoras en sacar el pez, el pez es suyo."
 text_en = "The pelican is in no hurry: it hovers over you and counts. If you're slow to land the fish, it's the pelican's."
-aware_states = Array[StringName]([&"WATCH", &"DIVE"])
+aware_states = Array[StringName]([&"WATCH", &"DIVE", &"FLEE"])
 
 [sub_resource type="Resource" id="Apunte_rabihorcado"]
 script = ExtResource("2_row")
 creature_id = &"rabihorcado"
 text_es = "El rabihorcado cuenta menos que el pelícano y después de robar se pierde. Lo que no hace nunca es mojarse."
 text_en = "The frigatebird counts less than the pelican and vanishes after a theft. What it never does is get wet."
-aware_states = Array[StringName]([&"WATCH", &"DIVE"])
+aware_states = Array[StringName]([&"WATCH", &"DIVE", &"FLEE"])
 
 [sub_resource type="Resource" id="Apunte_remora"]
 script = ExtResource("2_row")
@@ -292,6 +298,7 @@ text_en = "The remora sticks to the hull and takes the fish. One swat over the s
 perk = 1
 perk_es = "Marca la rémora pegada al casco."
 perk_en = "Marks the remora on the hull."
+aware_states = Array[StringName]([&"OFF"])
 mark_states = Array[StringName]([&"CLING"])
 
 [sub_resource type="Resource" id="Apunte_medusas"]
@@ -305,6 +312,7 @@ script = ExtResource("2_row")
 creature_id = &"agujon"
 text_es = "El agujón brinca a la candela, nada más que de noche. Con el fogón apagado no hay brinco."
 text_en = "The needlefish leaps at fire, and only at night. With the stove out it never leaps."
+aware_states = Array[StringName]([&"LEAP"])
 
 [sub_resource type="Resource" id="Apunte_cornuda"]
 script = ExtResource("2_row")
@@ -314,6 +322,7 @@ text_en = "The hammerhead escorts the raft and never bites aboard. Whoever falls
 perk = 1
 perk_es = "Marca la cornuda cuando ronda a alguien en el agua."
 perk_en = "Marks the hammerhead when it circles someone in the water."
+aware_states = Array[StringName]([&"STALK", &"STRIKE", &"RETREAT"])
 mark_states = Array[StringName]([&"STALK"])
 
 [sub_resource type="Resource" id="Apunte_cachalote"]
@@ -358,7 +367,7 @@ text_en = "By day the feral dogs lie by the generator shed and growl at whoever 
 perk = 1
 perk_es = "Marca al perro que se agacha pa' tirarse."
 perk_en = "Marks the dog that crouches to spring."
-aware_states = Array[StringName]([&"GROWL", &"STALK", &"SET", &"DART", &"BACK"])
+aware_states = Array[StringName]([&"GROWL", &"STALK", &"SET", &"DART", &"BACK", &"LIGHT_FLEE"])
 mark_states = Array[StringName]([&"SET"])
 
 [sub_resource type="Resource" id="Apunte_tiburon_toro"]
@@ -369,7 +378,7 @@ text_en = "The bull shark comes up the river even when the water is brown. Whoev
 perk = 1
 perk_es = "Marca al toro que te está dando vueltas."
 perk_en = "Marks the bull shark that's circling you."
-aware_states = Array[StringName]([&"CIRCLE", &"STRIKE"])
+aware_states = Array[StringName]([&"CIRCLE", &"STRIKE", &"RETREAT", &"LEAVE"])
 mark_states = Array[StringName]([&"CIRCLE"])
 
 [sub_resource type="Resource" id="Apunte_pez_leon"]
@@ -380,6 +389,7 @@ text_en = "The lionfish doesn't move or chase you: it hangs still in the water w
 perk = 1
 perk_es = "Marca los peces león en el agua."
 perk_en = "Marks the lionfish in the water."
+aware_states = Array[StringName]([&"BRISTLE"])
 mark_states = Array[StringName]([&"SET", &"BRISTLE"])
 
 [sub_resource type="Resource" id="Apunte_lancha_de_las_seis"]
@@ -396,12 +406,14 @@ script = ExtResource("2_row")
 creature_id = &"pajarito"
 text_es = "El pajarito llega de madrugada, lejos de la costa, y se duerme en el remo. Con cualquier ruido se va: si lo quieres ahí, la boca cerrada."
 text_en = "The little bird comes at dawn, far from the coast, and falls asleep on the oar. Any noise sends it off: if you want it there, keep your mouth shut."
+aware_states = Array[StringName]([&"LEAVE"])
 
 [sub_resource type="Resource" id="Apunte_pajaro_bobo"]
 script = ExtResource("2_row")
 creature_id = &"pajaro_bobo"
 text_es = "El pájaro bobo se sube sin pedir permiso y no le tiene miedo a nadie. Lo único que lo bota de la balsa es la turbonada."
 text_en = "The booby climbs aboard without asking and fears nobody. The only thing that gets it off the raft is the squall."
+aware_states = Array[StringName]([&"LEAVE"])
 
 [sub_resource type="Resource" id="Apunte_rata"]
 script = ExtResource("2_row")
@@ -411,7 +423,7 @@ text_en = "The ship rat goes straight for food left lying near the hull. If I se
 perk = 1
 perk_es = "Marca al ratón en cuanto va por la comida."
 perk_en = "Marks a rat the moment it goes for the food."
-aware_states = Array[StringName]([&"STEAL", &"PINCH", &"CHASE"])
+aware_states = Array[StringName]([&"STEAL", &"FLEE", &"PINCH", &"LIGHT_FLEE", &"CHASE"])
 mark_states = Array[StringName]([&"SEEK", &"CHASE"])
 
 [sub_resource type="Resource" id="Apunte_galleguito"]
@@ -426,6 +438,7 @@ watch_s = 10.0
 sight_tiles = 9.0
 max_in_use = 3
 still_px_per_s = 2.0
+calm_after_s = 3.0
 rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_serpiente"), SubResource("Apunte_boa"), SubResource("Apunte_el_ciclon"), SubResource("Apunte_alacran"), SubResource("Apunte_iguana"), SubResource("Apunte_perro_jibaro"), SubResource("Apunte_tiburon_toro"), SubResource("Apunte_pez_leon"), SubResource("Apunte_pelican"), SubResource("Apunte_rabihorcado"), SubResource("Apunte_lancha_de_las_seis"), SubResource("Apunte_jet_ski"), SubResource("Apunte_remora"), SubResource("Apunte_medusas"), SubResource("Apunte_agujon"), SubResource("Apunte_cornuda"), SubResource("Apunte_cachalote"), SubResource("Apunte_rata"), SubResource("Apunte_pajarito"), SubResource("Apunte_pajaro_bobo"), SubResource("Apunte_galleguito"), SubResource("Apunte_cocodrilo")])
 scrap = ExtResource("3_scrap")
 pencil = ExtResource("4_pencil")

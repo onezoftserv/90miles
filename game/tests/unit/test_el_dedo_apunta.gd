@@ -30,6 +30,8 @@ func after_each() -> void:
 	if is_instance_valid(controls):
 		controls.let_all_go()
 		_heard()
+		# The next script's sounds are written in their own corner again.
+		controls.place_written(false)
 		controls.shell = null
 	TouchNames.on = false
 	if is_instance_valid(shell):
