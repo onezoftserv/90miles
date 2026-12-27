@@ -679,6 +679,14 @@ func recount_cut_run() -> Dictionary:
 	return {}
 
 
+## en-la-cosa: what run `key`, counted as it stood and not closed since, has added to the counts already.
+func counts_paid(key: int) -> Dictionary:
+	for entry: Dictionary in run_log:
+		if key != 0 and entry.get("run", 0) == key and entry.get(LOG_CUT, false):
+			return entry.get(LOG_PAID, {}).get(PAID_COUNTS, {})
+	return {}
+
+
 ## aunque-se-caiga: this peer's player is in run `key` again, but not in the body that was counted: what that one
 ## learned is carried like anything learned before, and this one starts from there.
 func forget_counted_body(key: int) -> void:

@@ -4,7 +4,7 @@ A whole run read picture by picture (2026-12-23, seed 5402, English, one player)
 
 ## What Changes
 
-- The lines for Calor, a burn and sunstroke have a set of their own at sea. They name what there is: land ahead, and the awning the next raft can carry. Nothing in the bag can be drunk or put on once the party has set off, so no line asks for a coconut or for aloe out there.
+- The lines for Calor, a burn and sunstroke have a set of their own at sea. They name what there is, the sun, the land ahead and the awning the next raft can carry, and leave for the shore what is only of use there.
 
 ## Capabilities
 
@@ -14,4 +14,4 @@ A whole run read picture by picture (2026-12-23, seed 5402, English, one player)
 
 ## Impact
 
-`game/scenes/ui/meter_voices.gd`, `game/resources/dialogue/meter_voices.tres` (twelve lines in Spanish and English). No number changes and nothing goes on the wire.
+`game/scenes/ui/meter_voices.gd`, `game/resources/dialogue/meter_voices.tres` (three ways or more for each, in Spanish and English). No number changes and nothing goes on the wire.

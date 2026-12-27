@@ -400,7 +400,7 @@ func test_his_greeting_in_the_roots_and_place_neutral_words() -> void:
 	assert_false(where.negate)
 	assert_eq(roots.lines[0].id, &"el_chino_greet_roots_1")
 	assert_eq(roots.lines[0].speaker_id, CHINO)
-	assert_true(roots.lines[0].text_es.contains("raíces") and roots.lines[0].text_en.contains("roots"), "it speaks of the roots")
+	assert_true(roots.lines[0].text_es.contains("mangle") and roots.lines[0].text_en.contains("mangrove"), "it speaks of the mangrove")
 	assert_eq(plain.lines[0].id, &"el_chino_greet_1", "elsewhere his greeting opens as before")
 	assert_eq(roots.lines.slice(1), plain.lines.slice(1), "the rest of his greeting unchanged")
 	var libreta := catalog.get_entry(&"dialogue", &"el_chino_libreta") as DialogueData

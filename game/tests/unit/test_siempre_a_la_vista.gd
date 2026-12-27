@@ -143,7 +143,7 @@ func test_solo_the_list_says_only_what_is_worth_reading() -> void:
 	made.endings_total = 6
 	made.experiencia_before = 0
 	made.experiencia_after = 0
-	made.has_landed = true
+	made.landings = 1
 	var said: String = "\n".join(SummaryScreen.won_lines(made))
 	assert_false("Solo" in said)
 	assert_false("Ayuda del mar" in said, said)

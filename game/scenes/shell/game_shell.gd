@@ -1077,7 +1077,8 @@ func _on_host_lost() -> void:
 		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED), NetFailure.Reason.JOIN_DROPPED)
 		return
 	_was_in = _request.target.label if _request != null and _request.target != null else ""
-	_way_back_until_s = float(clock.call()) + CoopSession.DISCONNECT_DOWNED_S
+	var kept_s: float = session.place_kept_s(_own_body()) if is_instance_valid(session) else CoopSession.DISCONNECT_DOWNED_S
+	_way_back_until_s = float(clock.call()) + kept_s
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
@@ -1113,7 +1114,7 @@ func _on_host_lost() -> void:
 	host_lost_screen.back_requested.connect(_leave_host_lost)
 	if way_back != null and not called_off:
 		host_lost_screen.return_requested.connect(_return_to_run.bind(way_back))
-		host_lost_screen.offer_return(dead, returns)
+		host_lost_screen.offer_return(dead, returns, kept_s)
 	if session != null and session.put_away:
 		host_lost_screen.tell_put_away(dead, returns)
 	elif called_off:
@@ -1371,8 +1372,11 @@ func _give_up() -> void:
 	_keep_words()
 
 
-# el-cuerpo-no-se-repite: what was read in the run was read, whatever becomes of it.
+# el-cuerpo-no-se-repite: what was read in the run was read, and (en-la-cosa) whoever was met was met, whatever becomes of it.
 func _keep_words() -> void:
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null:
+		recuerdos.keep_people()
 	var libreta := LibretaKeeper.of(session)
 	if libreta != null:
 		libreta.give_up()
@@ -1471,8 +1475,11 @@ func _build_run(as_client: bool = false) -> void:
 		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
 		session.world_state[Finales.TELLINGS_KEY] = Finales.next_tellings(host_perfil)
+		session.world_state[CoopSession.LANDED_KEY] = Finales.landings(host_perfil)
 		if _going_on.is_empty() and saves_runs():
 			_read_before(run_save() if solo else group_save(), host_perfil)
+			if solo:
+				_count_met(run_save(), host_perfil)
 		session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, VoiceTurns.place_in(host_perfil), GameState.content)
 		# aunque-se-vaya-la-luz: how far the run had sailed before it was left for later.
 		sea_mile = _going_on.get("mile", 0)
@@ -1503,6 +1510,8 @@ func _build_run(as_client: bool = false) -> void:
 	travel.leaves_threads = true
 	travel.island_loaded.connect(_on_island_loaded)
 	travel.left_the_chain.connect(_check_run_over)
+	# seguir-sin: past the last island there is no travel to wait for: the friend carried over ends the run.
+	SeguirSin.of(session).brought.connect(func(_peers: Array[int]) -> void: _check_run_over())
 	# la-travesia: this peer's libreta (its profile sits beside the settings file).
 	LibretaKeeper.attach(travel, Perfil.path_beside(settings_path))
 	# travel-fade: an island's line is also read on the fade that brings the island in.
@@ -1718,6 +1727,20 @@ func _read_before(save: RunSave, perfil: Perfil) -> void:
 		perfil.save()
 
 
+# en-la-cosa: whoever was met in the run kept in `save`, which a new one replaces, was met, however it was left.
+func _count_met(save: RunSave, perfil: Perfil) -> void:
+	var kept: Dictionary = _kept_in(save)
+	var people: PackedStringArray = kept.get("now", {}).get("people", PackedStringArray())
+	# Another window may be playing it still: that one counts them as its run ends, and a count is not to be kept twice.
+	if save.in_use(kept):
+		people.clear()
+	for id: String in people:
+		if Conocidos.remembers(StringName(id)):
+			perfil.add_count(Conocidos.COUNT_KEY % id)
+	if not people.is_empty():
+		perfil.save()
+
+
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
 # engine errors.
 func _end_run() -> void:
@@ -1779,6 +1802,10 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 	if _peer_id == multiplayer.get_unique_id():
 		apply_own_look()
 		_choose_oficio(body)
+		# en-la-cosa: a lobby opened over a kept run and left again took nobody's place. A run that begins does, and its
+		# player comes into it knowing who they met in the one before.
+		if not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer) and multiplayer.is_server() and _going_on.is_empty() and saves_runs():
+			_count_met(group_save(), Perfil.load_from(Perfil.path_beside(settings_path)))
 		# los-recuerdos: this peer's player brings the keepsakes its profile chose.
 		var recuerdos := RecuerdosKeeper.of(session)
 		if recuerdos != null:
@@ -1956,7 +1983,7 @@ func _check_run_over(fell: PlayerBody = null) -> void:
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
 	var tellings: Variant = session.world_state.get(Finales.TELLINGS_KEY, 0)
-	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0)
+	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0, Finales.landed_before(session.world_state.get(CoopSession.LANDED_KEY)))
 	# lo-ganado: the ending read is kept, then the summary says what is closest now.
 	var libreta := LibretaKeeper.of(session)
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))

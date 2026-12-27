@@ -52,9 +52,9 @@ func test_thirst_names_the_sea_the_sun_and_the_job() -> void:
 	assert_eq(look.reason(M.THIRST, MARK.DOWN_FAST, -sun), MeterWhy.SUN)
 	look.working = true
 	assert_eq(look.reason(M.THIRST, MARK.DOWN_FAST, -sun), MeterWhy.SUN, "a job that costs no thirst is not why")
-	look.thirsty_work = true
+	look.job_thirst_per_s = 0.25
 	assert_eq(look.reason(M.THIRST, MARK.DOWN_FAST, -sun - 0.25), MeterWhy.WORK, "the raft's is")
-	look.thirsty_work = false
+	look.job_thirst_per_s = 0.0
 	look.working = false
 	meters.set_status(DataEnums.Status.STUNG, true)
 	assert_eq(look.reason(M.THIRST, MARK.DOWN_FAST, -sun * tuning.stung_thirst_factor), MeterWhy.SUN, "the sun doubles it, the sting adds half")
@@ -97,9 +97,9 @@ func test_sea_water_and_a_poison_are_why_and_no_job_is_blamed_for_them() -> void
 		assert_eq(look.reason(M.THIRST, MARK.DOWN_FAST, -place * 2.0), MeterWhy.SALT, "the host knows that bad food dries nobody")
 		look.poison_dries = true
 		assert_eq(look.reason(M.THIRST, MARK.DOWN_FAST, -place - 0.25), MeterWhy.SALT, "the strongest poison doubles it, no more")
-		look.thirsty_work = true
+		look.job_thirst_per_s = 0.25
 		assert_eq(look.reason(M.THIRST, MARK.DOWN_FAST, -place - 0.25), MeterWhy.WORK, "the raft's does")
-		look.thirsty_work = false
+		look.job_thirst_per_s = 0.0
 		look.working = false
 		meters.set_status(DataEnums.Status.POISON, false)
 	# In the water too: the swim takes 0.2 over the resting pace, and the salt 0.25.
@@ -401,6 +401,81 @@ func test_the_words_of_the_top_rows_end_where_the_tide_mark_begins() -> void:
 			var word: String = MeterWhy.word(key, locale)
 			# The last pixel is the plate's dark edge, which the mark's own may share.
 			assert_lte(ceilf(HudStyle.text_px(word)) + WhyTags.PAD_PX.x * 2.0, room + 1.0, word)
+
+
+# The raft's work takes 0.25 a second, what a glass of the sea takes: it is no reason to keep quiet about the salt.
+func test_the_rafts_work_does_not_hide_the_salt() -> void:
+	var tuning := meters.tuning
+	look.context.phase = DataEnums.DayPhase.DAY
+	look.working = true
+	look.job_thirst_per_s = (load("res://resources/recipes/raft.tres") as RecipeData).work_thirst_per_s
+	assert_gt(look.job_thirst_per_s, 0.0)
+	for lone: bool in [true, false]:
+		look.context.lone = lone
+		for shaded: bool in [true, false]:
+			look.context.shaded = shaded
+			var known: float = SurvivalRules.thirst_drain(look.context, tuning) + look.job_thirst_per_s
+			for cups: int in 3:
+				var why: String = "%d cups, %s, %s" % [cups, "alone" if lone else "in a party", "shade" if shaded else "sun"]
+				assert_eq(look.reason(M.THIRST, MARK.DOWN_FAST, -known - 0.25 * cups), MeterWhy.SALT if cups > 0 else MeterWhy.WORK, why)
+	# Nor a poison that takes more than the job: the sun of a scorching day, doubled.
+	look.context.shaded = false
+	look.context.thirst_factor = 1.5
+	meters.set_status(DataEnums.Status.POISON, true)
+	var hot: float = SurvivalRules.thirst_drain(look.context, tuning)
+	assert_eq(look.reason(M.THIRST, MARK.DOWN_FAST, -hot * 2.0 - look.job_thirst_per_s), MeterWhy.POISON)
+	# One that takes clearly less than the job is not why: in plain sun, doubled, 0.24 alone and 0.2 with company to the
+	# raft's 0.25.
+	look.context.thirst_factor = 1.0
+	assert_eq(_poisoned_at_the_raft(true), MeterWhy.POISON, "alone it takes as much as the job")
+	assert_eq(_poisoned_at_the_raft(false), MeterWhy.WORK)
+
+
+# What Sed's row says by day in plain sun with a poison that doubles the thirst, at the raft's work.
+func _poisoned_at_the_raft(alone: bool) -> StringName:
+	look.context.lone = alone
+	var plain: float = SurvivalRules.thirst_drain(look.context, meters.tuning)
+	return look.reason(M.THIRST, MARK.DOWN_FAST, -plain * 2.0 - look.job_thirst_per_s)
+
+
+# The note under the clock can be as wide as the words begin: a word it would cut in half waits until it has gone, and
+# comes back as fresh as it was. One that it only comes near stays.
+func test_a_note_never_cuts_a_word_in_half() -> void:
+	const WIDE: String = "Esas cámaras tienen aire del 94, y el que lo echó ya ni se acuerda de la goma ni del camión que se quedó sin ella."
+	var run := (load("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+	add_child_autofree(run)
+	run.set_process(false)
+	run.meters.set_process(false)
+	await wait_process_frames(2)
+	var tags := run.meters.why_tags()
+	tags.say(M.MORALE, "soledad", HudStyle.ORANGE)
+	tags.say(M.ENERGY, "come o duerme", HudStyle.CREAM, true)
+	tags.say(M.THIRST, "sed", HudStyle.ORANGE)
+	run.meters._place_why(0.0)
+	assert_eq(tags.word_of(M.MORALE), "soledad", "no note, no harm")
+	run.note_label.show_text(WIDE)
+	run.meters._place_why(0.0)
+	assert_eq(tags.word_of(M.MORALE), "")
+	assert_true(tags.is_waiting(M.MORALE))
+	assert_eq(tags.word_of(M.ENERGY), "come o duerme", "the note begins under its letters")
+	assert_eq(tags.word_of(M.THIRST), "sed", "the one it does not touch stays")
+	assert_eq(tags.plates_shown().size(), 2)
+	run.meters._place_why(WhyTags.FRESH_S + 1.0)
+	assert_eq(tags.color_of(M.THIRST), HudStyle.QUIET)
+	run.note_label.cover(true)
+	run.meters._place_why(0.0)
+	assert_eq(tags.word_of(M.MORALE), "soledad", "a note that another window covers hides nothing")
+	assert_eq(tags.color_of(M.MORALE), HudStyle.ORANGE, "nobody had read it yet")
+	# A sign's card, which is as wide as this only with large letters, does as the note does.
+	run.sign_note._open = true
+	run.sign_note.card.position = Vector2(152.0, 22.0)
+	run.sign_note.card.size = Vector2(336.0, 60.0)
+	run.meters._place_why(0.0)
+	assert_eq(tags.word_of(M.MORALE), "")
+	assert_eq(tags.word_of(M.ENERGY), "", "and it stands higher")
+	run.sign_note._open = false
+	run.meters._place_why(0.0)
+	assert_eq(tags.word_of(M.MORALE), "soledad")
 
 
 func test_a_word_goes_when_its_reason_does() -> void:

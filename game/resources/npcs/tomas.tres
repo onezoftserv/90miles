@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
 [ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="4_status"]
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
-[ext_resource type="Texture2D" path="res://assets/art/endings/gorra.png" id="chair_icon"]
+[ext_resource type="Texture2D" path="res://assets/art/endings/sombrero.png" id="chair_icon"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="9_condition"]
 
 [sub_resource type="Resource" id="Rule_wreck"]

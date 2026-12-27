@@ -83,7 +83,8 @@ enum Coast {
 ## English line.
 @export_multiline var sign_en: String = ""
 ## otro-cartel: what the sign says on the other islands of a run that stand this paraje (`sign_on`), so
-## the second camp of the run was somebody else's.
+## the second camp of the run was somebody else's. letra-fresca: and what the reader gets of them all is the one
+## they have not read (Letreros), so add at the end. What the sign teaches is in every one.
 @export var more_signs_es: PackedStringArray = PackedStringArray()
 ## English lines, one for each of the Spanish.
 @export var more_signs_en: PackedStringArray = PackedStringArray()
@@ -98,9 +99,12 @@ enum Coast {
 
 ## otro-cartel: the sign's line in `locale` ("es" or "en") on island `index` of the run `run_seed`. The
 ## run seed rolls which of the paraje's lines comes first and each island takes the next, so two islands
-## in a row never say the same (with one line, every island says it).
+## in a row never say the same (with one line, every island says it). letra-fresca: a place met once a run
+## stands with its plain line, and its reader gets the others in other runs.
 func sign_on(run_seed: int, index: int, locale: String) -> String:
 	var lines: PackedStringArray = PackedStringArray([sign_es if locale == "es" else sign_en])
+	if once_per_run:
+		return lines[0]
 	lines.append_array(more_signs_es if locale == "es" else more_signs_en)
 	var first: int = IslandSeeds.rng_for(run_seed, 0, id, 0, SIGN_STAGE).randi_range(0, lines.size() - 1)
 	return lines[(first + index) % lines.size()]

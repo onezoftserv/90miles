@@ -82,21 +82,24 @@ func step(delta: float) -> void:
 	_now_s += delta
 	_step_ashore()
 	_step_soon(delta)
-	var about: bool = false
-	var chasing: bool = false
-	for node: Node in session.entities.get_children():
+	var about: Array[Creature] = guards_about(session)
+	var chasing: bool = about.any(func(guard: Creature) -> bool:
+		return guard.state_id == (PatrolRoute.State.CHASE if guard.is_patrol() else SearchCapture.State.CHASE))
+	_step_eye(not about.is_empty())
+	var caught: bool = _step_captives()
+	_step_chase(chasing, caught, delta)
+
+
+## The guards about `run_session`'s island now: the soldiers ashore and the boats in sight.
+static func guards_about(run_session: CoopSession) -> Array[Creature]:
+	var found: Array[Creature] = []
+	for node: Node in run_session.entities.get_children():
 		var guard := node as Creature
 		if guard == null or guard.data == null or guard.is_queued_for_deletion():
 			continue
-		if guard.is_patrol():
-			about = about or PatrolRoute.is_in_sight_state(guard.state_id)
-			chasing = chasing or guard.state_id == PatrolRoute.State.CHASE
-		elif guard.data.behavior == CreatureData.Behavior.SEARCH_CAPTURE:
-			about = true
-			chasing = chasing or guard.state_id == SearchCapture.State.CHASE
-	_step_eye(about)
-	var caught: bool = _step_captives()
-	_step_chase(chasing, caught, delta)
+		if PatrolRoute.is_in_sight_state(guard.state_id) if guard.is_patrol() else guard.data.behavior == CreatureData.Behavior.SEARCH_CAPTURE:
+			found.append(guard)
+	return found
 
 
 # --- this player ----------------------------------------------------------------------------------

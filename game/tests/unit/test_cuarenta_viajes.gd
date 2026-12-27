@@ -123,7 +123,7 @@ func test_a_friends_medal_is_their_own_business() -> void:
 func _landing(nth: int, before: int, after: int) -> String:
 	var made := RunSummary.new()
 	made.nth_landing = nth
-	made.has_landed = true
+	made.landings = nth
 	made.experiencia_before = before
 	made.experiencia_after = after
 	return SummaryScreen.experiencia_text(made)

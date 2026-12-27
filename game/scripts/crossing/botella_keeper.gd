@@ -113,10 +113,10 @@ func lay() -> Vector2i:
 	if not _is_host() or travel.island == null:
 		return NO_CELL
 	var index: int = travel.history.current_index()
-	if not owed and not _on_wreck_island():
+	if not owed and not on_wreck_island():
 		return NO_CELL
 	var built: IslandLayout = travel.island.built
-	var cell: Vector2i = wreck_cell if _on_wreck_island() else pick_cell(built, travel.run_seed() ^ (index * 7919) ^ SEED_SALT, _cache_cells())
+	var cell: Vector2i = wreck_cell if on_wreck_island() else pick_cell(built, travel.run_seed() ^ (index * 7919) ^ SEED_SALT, _cache_cells())
 	if cell == NO_CELL:
 		return NO_CELL
 	owed = false
@@ -215,15 +215,15 @@ func _on_island_loaded(_loaded: SandbarIsland) -> void:
 	_show_wreck()
 
 
-# Whether the island loaded now is the wreck's. A wreck with no layout (a run saved before it was
+## Whether the island loaded now is the wreck's (InlandSign asks it by name). A wreck with no layout (a run saved before it was
 # kept) is known by its index alone.
-func _on_wreck_island() -> bool:
+func on_wreck_island() -> bool:
 	return wreck_index == travel.history.current_index() and (wreck_layout.is_empty() or wreck_layout == travel.history.current_id())
 
 
 # Every peer: the pole on the wreck's island, and the libreta's line about it once.
 func _show_wreck() -> void:
-	if travel.island == null or not _on_wreck_island() or wreck_cell == NO_CELL:
+	if travel.island == null or not on_wreck_island() or wreck_cell == NO_CELL:
 		return
 	if not is_instance_valid(_marker):
 		_marker = BottleWreckLook.new()
@@ -238,7 +238,7 @@ func _show_wreck() -> void:
 
 
 func _note_wreck(index: int) -> void:
-	if not is_instance_valid(travel) or travel.island == null or wreck_index != index or not _on_wreck_island():
+	if not is_instance_valid(travel) or travel.island == null or wreck_index != index or not on_wreck_island():
 		return
 	var which: int = way(travel.island.built, wreck_cell)
 	var pair := PackedStringArray([

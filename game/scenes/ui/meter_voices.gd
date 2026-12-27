@@ -8,6 +8,12 @@ extends Node
 ## Every peer runs this over every player it sees, from the meters the host already replicates, so
 ## a teammate's line shows over them with no message sent; alone it is the same over the one player.
 ## Feedback only: it reads the meters and adds a bubble, never changes the simulation.
+## un-texto-a-la-vez: while somebody is talking to this screen's player, only what cannot wait is said over them:
+## a meter at its lowest step, what is killing them, a poison, a bleeding or a sunstroke.
+## la-ultima-lectura (ui-shell "One sunstroke, told once" and "The body knows where the water is"): a stroke is one
+## piece of news: no heat step is said while it lasts, and the burn that came with it is told once it has passed.
+## Nobody complains of the sun in the rain, and whoever is thirsty in it wants something to catch it with; at sea
+## nobody asks for a well.
 
 ## A line was put over `peer_id`'s player: its set's key and the line's id.
 signal line_spoken(peer_id: int, key: StringName, line_id: StringName)
@@ -20,6 +26,8 @@ const FAR_OUT_TILES: int = 3
 const WINDED_KEY: StringName = &"winded"
 ## quemao (survival-meters "A burn is said"): said once as a burn starts.
 const BURNT_KEY: StringName = &"burnt"
+## un-texto-a-la-vez: the same told by night: the sun is gone, and there is no shade to run to.
+const BURNT_NIGHT_KEY: StringName = &"burnt_noche"
 ## una-mata-no-es-el-sol (survival-meters "A burn is said"): said in its place when a plant's sap burned
 ## them: a sun burn starts with a day to go, a plant's with seconds.
 const SAP_KEY: StringName = &"burnt_sap"
@@ -34,6 +42,11 @@ const WOUND_KEYS: Dictionary[StringName, DataEnums.Status] = {
 	SUNSTROKE_KEY: DataEnums.Status.NONE,
 	&"stung": DataEnums.Status.STUNG,
 }
+## la-ultima-lectura: the sets said in any water ashore, wading too: a burn told after a stroke finds its owner
+## there. At sea they have words of their own.
+const WET_KEYS: Array[StringName] = [BURNT_KEY]
+## un-texto-a-la-vez: the wounds whose line waits for a talk to end.
+const PATIENT_WOUNDS: Array[StringName] = [BURNT_KEY, &"stung"]
 const CURE_KEYS: Dictionary[StringName, StringName] = {
 	&"aloe": &"cure_aloe",
 	&"noni": &"cure_noni",
@@ -51,11 +64,18 @@ const HEALTH_KEYS: String = "health_"
 ## al-agua (ui-shell "Heat where there is no shade"): added to a line set's key, the set said in its place on
 ## an island with no shade at all, where only the sea cools.
 const NO_SHADE_SUFFIX: String = "_no_shade"
+## lo-que-acaba-de-pasar: the ones for under a norte's grey sky, where nobody complains of a sun they cannot see (the
+## heat goes on all the same), and for somebody bleeding, who is not sent into the water.
+const CLOUDED_SUFFIX: String = "_nublao"
+const BLEEDING_SUFFIX: String = "_bleeding"
+## la-ultima-lectura: ashore in the rain, where what a thirsty player lacks is a tarp or a rain catcher.
+const RAINING_SUFFIX: String = "_lloviendo"
+## habla-claro and sombra-en-el-mar (ui-shell "Heat at sea"): said by a rider on a crossing, where there is neither a
+## roof nor a tree to send them to, the water is no place to cool and nothing in the bag can be used, and
+## (por-que-se-mueve) where nothing comes back.
+const AT_SEA_SUFFIX: String = "_at_sea"
 ## a-nado: the same for a line set said by a player who is in the water.
 const IN_WATER_SUFFIX: String = "_in_water"
-## sombra-en-el-mar (ui-shell "Heat at sea"): the same for a line set said by a rider on a crossing, where there is
-## neither a roof nor a tree to send them to, and (por-que-se-mueve) where nothing comes back.
-const AT_SEA_SUFFIX: String = "_at_sea"
 ## bajo-techo (ui-shell "A palm is no roof"): the set said once a run in place of a heat step's by a player who
 ## stands by a palm, waiting for a shade it does not give.
 const PALM_KEY: StringName = &"heat_by_palm"
@@ -153,12 +173,23 @@ func tick(delta: float) -> void:
 		var key: StringName = _water_key(peer_id, player)
 		if key == &"":
 			key = _wound_key(peer_id, player)
-		if key == &"":
+		if key != &"":
+			# la-ultima-lectura: the meter that a wound or a swim moves speaks of the same thing right after it.
+			voice.rest()
+		else:
 			key = _draining_key(peer_id, player)
+			if key != &"":
+				# la-ultima-lectura: the health that goes with it speaks of the same thirst, and not in the same breath;
+				# and nobody who said it is killing them says after that they are thirsty.
+				voice.rest()
+				voice.cover(DataEnums.Meter.THIRST if key == DRY_KEY else DataEnums.Meter.HUNGER, MeterVoice.read(meters))
 		if key == &"":
 			key = _know_how_key(peer_id, player)
 		if key == &"":
-			key = voice.observe(MeterVoice.read(meters), _quiet(player), delta)
+			var values: Dictionary[DataEnums.Meter, float] = MeterVoice.read(meters)
+			if meters.sunstroke or session.climate.rain:
+				voice.cover(DataEnums.Meter.HEAT, values)
+			key = voice.observe(values, _quiet(player), delta, _in_talk(player))
 			if key.begins_with(HEALTH_KEYS) and draining_of(meters) != &"":
 				key = draining_of(meters)
 		if key == &"":
@@ -196,26 +227,55 @@ func _slot_taken(slot: int) -> bool:
 		return player != null and player.look_slot == slot)
 
 
-# `key`, or the set `spoken` has in its place for where the player is: in the water, at sea, by a palm, or on an
-# island with no shade (never at sea, where the water is no place to cool). por-que-se-mueve: a swimmer's set may
-# have its own twin for a crossing, where nothing in the bag stops the blood.
+# `key`, or the set `spoken` has in its place for where the player is and how: in the water, at sea, bleeding, in the
+# rain, under a grey sky, by a palm, or on an island with no shade. por-que-se-mueve: a swimmer's set may have its own
+# twin for a crossing, where nothing in the bag stops the blood.
 func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: PlayerBody) -> StringName:
 	var wet := StringName(key + IN_WATER_SUFFIX)
 	var swims: bool = spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM
-	if swims:
-		key = wet
-	var afloat := StringName(key + AT_SEA_SUFFIX)
-	if spoken.count(afloat) > 0 and session.off_island(peer_id):
-		return afloat
-	if swims:
-		return key
+	if session.off_island(peer_id):
+		# What a swimmer says ashore serves out there too, but for the sets that tell them to stay in the water.
+		if swims and spoken.count(StringName(wet + AT_SEA_SUFFIX)) > 0:
+			return StringName(wet + AT_SEA_SUFFIX)
+		if swims and not WET_KEYS.has(key):
+			return wet
+		var afloat := StringName(key + AT_SEA_SUFFIX)
+		var overcast := StringName(afloat + CLOUDED_SUFFIX)
+		if spoken.count(overcast) > 0 and _overcast():
+			return overcast
+		return afloat if spoken.count(afloat) > 0 else key
+	if swims or (spoken.count(wet) > 0 and WET_KEYS.has(key) and _wades(player)):
+		return wet
+	var open: bool = session.terrain != null and not session.terrain.has_shade()
+	var bleeding := StringName(key + BLEEDING_SUFFIX)
+	if spoken.count(bleeding) > 0 and player.meters.has_status(DataEnums.Status.BLEEDING):
+		return _open_key(spoken, bleeding, open)
+	var rained := StringName(key + RAINING_SUFFIX)
+	if spoken.count(rained) > 0 and session.climate.rain:
+		return rained
+	var clouded := StringName(key + CLOUDED_SUFFIX)
+	if spoken.count(clouded) > 0 and _overcast():
+		return _open_key(spoken, clouded, open)
 	if key.begins_with(HEAT_KEYS) and spoken.count(PALM_KEY) > 0 and not _palm_said.has(peer_id) and _by_palm(peer_id, player):
 		_palm_said[peer_id] = true
 		key = PALM_KEY
+	return _open_key(spoken, key, open)
+
+
+# `key`, or on an island with no shade (`open`) the set `spoken` has for there: it names no roof to go to.
+func _open_key(spoken: DeathLines, key: StringName, open: bool) -> StringName:
 	var bare := StringName(key + NO_SHADE_SUFFIX)
-	if spoken.count(bare) > 0 and session.terrain != null and not session.off_island(peer_id) and not session.terrain.has_shade():
-		return bare
-	return key
+	return bare if open and spoken.count(bare) > 0 else key
+
+
+# Whether a norte has the sky grey.
+func _overcast() -> bool:
+	return session.sky != null and NorteTuning.standard().clouds(session.sky.norte)
+
+
+# la-ultima-lectura: whether `player` stands in the island's water.
+func _wades(player: PlayerBody) -> bool:
+	return session.terrain != null and TerrainQuery.is_water(session.terrain.terrain_at(player.cell()))
 
 
 # bajo-techo: whether `player` stands on the island's sand within the tuning's tiles of a palm, under no roof.
@@ -279,7 +339,10 @@ func _lesson_key(peer_id: int, player: PlayerBody, delta: float) -> StringName:
 		return &""
 	var due: StringName = _lessons.due(MeterWhy.of(player.meters, player), _lesson_look_s, _lesson_said.bind(peer_id))
 	_lesson_look_s = 0.0
-	if due == &"" or _quiet(player) or (_since_line_s < LESSON_GAP_S and due != MeterLessons.SPENT):
+	# la-ultima-lectura: a fire is no company while the guard looks for whoever lit it: that one waits until they are gone.
+	if due == MeterLessons.ALONE and not GuardSounds.guards_about(session).is_empty():
+		return &""
+	if due == &"" or _quiet(player) or _in_talk(player) or (_since_line_s < LESSON_GAP_S and due != MeterLessons.SPENT):
 		return &""
 	_lessons.said(due)
 	_hints_said[_hint_key(peer_id, due, _lesson_place(due))] = true
@@ -299,7 +362,8 @@ func _lesson_place(key: StringName) -> int:
 ## started on `player` (from the synced statuses, so every peer says it over the same player). With its
 ## cure in a bag this peer knows, the line names it, each time; without, what cures it or how it passes:
 ## a burn each time (quemao; a plant's in its own words), the others once an island. One that starts while the player cannot speak is
-## said once they can, if it is still on. "" otherwise.
+## said once they can, if it is still on; la-ultima-lectura: and the sun's burn once the stroke that came with it has
+## passed. "" otherwise.
 func _wound_key(peer_id: int, player: PlayerBody) -> StringName:
 	var due: StringName = &""
 	for wound: StringName in WOUND_KEYS:
@@ -309,14 +373,18 @@ func _wound_key(peer_id: int, player: PlayerBody) -> StringName:
 		if not on:
 			_wounds_said.erase(mark)
 			continue
-		if due != &"" or _wounds_said.has(mark) or _quiet(player, true):
+		if wound == BURNT_KEY and player.meters.sunstroke and not burnt_by_a_plant(player.meters):
+			continue
+		if due != &"" or _wounds_said.has(mark) or _quiet(player, true) or (PATIENT_WOUNDS.has(wound) and _in_talk(player)):
 			continue
 		_wounds_said[mark] = true
 		var cure: StringName = cure_key(player, status)
 		if cure != &"":
 			due = cure
 		elif wound == BURNT_KEY:
-			due = SAP_KEY if burnt_by_a_plant(player.meters) else wound
+			due = BURNT_NIGHT_KEY if _is_night() else wound
+			if burnt_by_a_plant(player.meters):
+				due = SAP_KEY
 		elif not _said(peer_id, wound, _island_number()):
 			_hints_said[_hint_key(peer_id, wound, _island_number())] = true
 			due = wound
@@ -387,30 +455,37 @@ func _draining_key(peer_id: int, player: PlayerBody) -> StringName:
 ## agua-dulce (ui-shell "Spoken water know-how"): the line that tells `player` how to make water with
 ## what they carry, each due once per island (the rain line once per squall warning): RAIN_HINT_KEY in
 ## a squall's warning with the packed catcher in the bag; STILL_HINT_KEY thirsty with a nailon and a
-## jug, no still standing and sun for one (el-destilador-a-su-hora); DISTIL_HINT_KEY thirsty near a lit fire with a jug and the pot (carried
-## or standing on that fire). "" when none is due or the player cannot speak now. A peer reads the
-## bag it knows (its own player's; every bag on the host).
+## jug and no still standing, with sun for one (el-destilador-a-su-hora), on ground that takes one and is not going under
+## and never more often in a run than it has ways (la-ultima-lectura); DISTIL_HINT_KEY thirsty near a lit fire with a
+## jug and the pot (carried or standing on that fire). "" when none is due or the player cannot speak now. A peer reads
+## the bag it knows (its own player's; every bag on the host). habla-claro: the last two wait for land, where the sun
+## and the sand to build on are.
 func _know_how_key(peer_id: int, player: PlayerBody) -> StringName:
 	var warned: bool = _squall_warned()
 	if not warned:
 		_rain_said.clear()
-	if _quiet(player) or player.inventory == null:
+	if _quiet(player) or player.inventory == null or _in_talk(player):
 		return &""
 	var bag: Inventory = player.inventory
 	# A catcher stands on the ground too (el-destilador-a-su-hora): aboard the raft there is nowhere to set it up.
 	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0 and not session.off_island(peer_id) and _ground_takes(player, CATCHER_RECIPE_ID):
 		_rain_said[peer_id] = true
 		return RAIN_HINT_KEY
-	if player.meters.thirst >= tuning.hint_thirst or bag.count_id(JUG_ID) <= 0:
+	if player.meters.thirst >= tuning.hint_thirst or bag.count_id(JUG_ID) <= 0 or session.off_island(peer_id):
 		return &""
 	var island: int = _island_number()
-	if bag.count_id(NAILON_ID) > 0 and not _said(peer_id, STILL_HINT_KEY, island) and not _still_standing() and _sun_for_a_still(peer_id, player):
+	if bag.count_id(NAILON_ID) > 0 and not _said(peer_id, STILL_HINT_KEY, island) and not _still_standing() \
+			and _sun_for_a_still(peer_id, player) and not _going_under() and _has_ways_left(STILL_HINT_KEY, player):
 		_hints_said[_hint_key(peer_id, STILL_HINT_KEY, island)] = true
 		return STILL_HINT_KEY
 	if not _said(peer_id, DISTIL_HINT_KEY, island) and _pot_fire_near(player, bag.count_id(POT_ID) > 0):
 		_hints_said[_hint_key(peer_id, DISTIL_HINT_KEY, island)] = true
 		return DISTIL_HINT_KEY
 	return &""
+
+
+func _is_night() -> bool:
+	return session.sky != null and session.sky.clock.phase() == DataEnums.DayPhase.NIGHT
 
 
 # Whether a squall is warned and not yet falling (the sky every peer holds).
@@ -467,6 +542,23 @@ func _ground_takes(player: PlayerBody, id: StringName) -> bool:
 # Whether a solar still stands on the island now.
 func _still_standing() -> bool:
 	return not get_tree().get_nodes_in_group(SolarStill.GROUP).is_empty() if is_inside_tree() else false
+
+
+# la-ultima-lectura: whether the island is the last bar, which the tide takes before a still has dripped a cup.
+func _going_under() -> bool:
+	var tide := TideKeeper.of(session)
+	return tide != null and tide.bar_floods
+
+
+# la-ultima-lectura: whether `player` has spoken from the common set `key` fewer times this run than it has lines,
+# and one of them is not yet among what this peer's player has heard: a run left for later and taken up again keeps
+# that, not the count.
+func _has_ways_left(key: StringName, player: PlayerBody) -> bool:
+	if VoiceTurns.times(session.world_state, player.look_slot, CONTENT_ID, CONTENT_ID, key, GameState.content) >= lines.count(key):
+		return false
+	var recuerdos := RecuerdosKeeper.of(session)
+	var heard: PackedStringArray = recuerdos.heard() if recuerdos != null else PackedStringArray()
+	return lines.pool(key).any(func(line: DialogueLineData) -> bool: return not heard.has(String(line.id)))
 
 
 # Whether a lit fire stands within the tuning's tiles of `player` with a pot on it, or any pot at
@@ -546,8 +638,13 @@ func _waits_a_turn(player: PlayerBody) -> bool:
 			and friend.is_visible_in_tree() and friend.global_position.distance_to(player.global_position) <= reach_px)
 
 
-# Whether `player` cannot speak now: down, hidden (at sea, staged), asleep, already speaking, beside a
-# friend who is speaking, or held. `cuts_in`: what they say now does not wait for a line that waited its own turn.
+# un-texto-a-la-vez: whether somebody is talking to `player` on this screen.
+func _in_talk(player: PlayerBody) -> bool:
+	return player == session.body(local_peer) and OwnVoice.in_talk(session)
+
+
+# Whether `player` cannot speak now: down, hidden (at sea, staged), asleep, already speaking, beside a friend who
+# is speaking, or held. `cuts_in`: what they say now does not wait for a line that waited its own turn.
 func _quiet(player: PlayerBody, cuts_in: bool = false) -> bool:
 	var meters: SurvivalMeters = player.meters
 	var asleep: bool = player.rest_state != 0 and player.rest_state != PlayerBody.REST_TABLE

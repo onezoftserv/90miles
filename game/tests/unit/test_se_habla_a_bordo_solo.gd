@@ -81,7 +81,7 @@ func _moments(told: Array[String]) -> Array[String]:
 func test_a_companion_speaks_as_the_crossing_goes() -> void:
 	var crossing := _sail()
 	var told := _go(crossing, LENGTH_S)
-	assert_eq(_moments(told), ["salida", "calma", "calma"] as Array[String], "%s: three from one companion at most" % [told])
+	assert_eq(_moments(told), ["salida", "calma", "tierra"] as Array[String], "%s: small talk once, and a word kept for land" % [told])
 	assert_eq(told[0], "papo_mar_salida_1 at 3")
 	assert_eq(said.size(), 3)
 	assert_eq(said[0], "Primera, segunda... y sin freno de mano, mijo.")
@@ -114,16 +114,16 @@ func test_no_line_comes_twice_in_a_run() -> void:
 	var crossing := _sail()
 	var talk := _people().sea_talk
 	var told: Array[String] = []
-	for trip: int in 4:
+	for trip: int in 5:
 		talk._trips.clear()
 		crossing.elapsed_s = 0.0
 		told.append_array(_go(crossing, 5.0))
-	assert_eq(told.size(), 3, "three ways to set off, and then none: %s" % [told])
-	assert_eq(talk.said.size(), 3)
+	assert_eq(told.size(), 4, "four ways to set off, and then none: %s" % [told])
+	assert_eq(talk.said.size(), 4)
 	var once: Dictionary = {}
 	for id: StringName in talk.said:
 		once[id] = true
-	assert_eq(once.size(), 3)
+	assert_eq(once.size(), 4)
 
 
 func test_a_line_from_an_earlier_run_waits_for_the_others() -> void:

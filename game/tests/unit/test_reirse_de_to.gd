@@ -9,6 +9,8 @@ extends GutTest
 const DIALOGUE: String = "res://resources/dialogue"
 const MOURNING_LINES: String = "duelo_lines"
 const LIBRETA_LINES: String = "libreta_lines"
+## en-la-cosa: the word that a companion died.
+const GONE_LINES: String = "se_nos_fue"
 ## The words of a death, of weeping and of nobody answering. "Ni muerto" is only a stubborn no. A letter
 ## with an accent ends no word for `\b` ("cruzó"), so the ends are told by hand.
 const HEAVY: String = "(?i)(?<!\\p{L})((?<!ni )muert|muri|morir|llor|lápida|tumba(?!\\p{L})|enterr|entierro|ahogad|ahogó|cruz(?!\\p{L})|callad|silenci|nadie (dice|dijo|habl)|no dije(?!\\p{L})|luto(?!\\p{L}))"
@@ -17,6 +19,7 @@ const BY_KIND: Array[DialogueData.Kind] = [DialogueData.Kind.DEATH_LINES, Dialog
 ## Each heavy line, with what it laughs at or how it goes on.
 const LAUGHS: Dictionary[StringName, String] = {
 	&"alfredo_noticias_avioneta": "he is not crying, it is the sodium",
+	&"papo_mar_lancha_3": "he nearly cries for envy of an engine",
 	&"papo_noticias_yates": "a minute of silence, and it is for six engines",
 	&"papo_noticias_chapuzon": "the patrol boat had better not come crying about its mirror",
 	&"alfredo_greet_1": "he came back for his mother's funeral and got stuck: the next line laughs at it",
@@ -46,7 +49,9 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"morale_25_at_sea_3": "nobody can tell, it is one more drop of salt water: singing is better",
 	&"arrival_esperanza_ii_2": "nobody mentions the first one",
 	&"arrival_wreck_repair_1": "what died was the boat, and it rose again",
-	&"tomas_refuse_vessel_2": "to drown he would have stayed in Cojímar",
+	&"se_nos_fue_1": "they still tell you off for not eating, from up there",
+	&"se_nos_fue_2": "tell their stories wrong, and they will come down to correct you",
+	&"se_nos_fue_3": "the name goes along on the raft: it takes no seat and pays no fare",
 	&"turista_el_coco_done_2": "he cried without understanding a word",
 	&"turista_el_coco_after_3": "what died was the signal: his sister asks who is crying on his phone",
 	&"turista_el_coco_met_after_1": "what died was the phone's battery",
@@ -68,13 +73,14 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"duelo_cruz_visit_1": "pauses left for the one who always interrupted",
 	&"duelo_cruz_visit_2": "would say the other way was shorter",
 	&"duelo_cruz_visit_3": "left in charge of the cay, and no credit",
-	&"duelo_cruz_before_1": "a whole cay for one, where Havana would fit four families",
+	&"duelo_cruz_before_1": "a sea view for one, where Havana would have moved four families in",
 	&"duelo_cruz_before_2": "was also told it was right over there",
 	&"duelo_cruz_before_3": "a hard head and an open hand",
 	&"libreta_landed_often_3": "she does not cry any more: she has the shopping list ready",
 	&"libreta_mourning_1": "even the fights over who got up first are missed",
 	&"libreta_mourning_2": "their water, drunk in their name: wasting it is a sin",
 	&"libreta_mourning_3": "shouted on landing: they never could arrive quietly",
+	&"tomas_guardia_en_tierra_2": "nobody died: he played the part in a drill, and he snored",
 }
 
 var heavy: RegEx = RegEx.create_from_string(HEAVY)
@@ -109,7 +115,7 @@ func test_a_lone_player_hears_no_heavy_line_that_nobody_looked_at() -> void:
 		if talk == null or BY_KIND.has(talk.kind):
 			continue
 		for state: DialogueStateData in talk.states:
-			var mourns: bool = file.get_basename() == MOURNING_LINES \
+			var mourns: bool = [MOURNING_LINES, GONE_LINES].has(file.get_basename()) \
 					or (file.get_basename() == LIBRETA_LINES and state.state == Libreta.MOURNING)
 			for line: DialogueLineData in state.lines:
 				if _needs_a_party(state.conditions) or _needs_a_party(line.conditions):

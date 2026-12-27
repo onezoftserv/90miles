@@ -144,6 +144,8 @@ func open(hud: RunHud) -> void:
 	hud.add_child(panel)
 	panel.bind(session, hud)
 	hud.follow_list(panel)
+	# en-la-cosa: a death is not told over a talk.
+	hud.mate_watch.talking = panel.is_open
 	panel.closed.connect(_after_talk)
 	panel.finished.connect(_talk_finished)
 	for role: NpcRole in roles:
@@ -677,6 +679,8 @@ func settle_favour(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vec
 func say_to(player: PlayerBody, id: StringName, line_ids: Array[StringName], first: bool) -> void:
 	if player == null or line_ids.is_empty() or not session.multiplayer.is_server():
 		return
+	if news != null:
+		news.talked()
 	var lines := PackedStringArray()
 	for line_id: StringName in line_ids:
 		lines.append(String(line_id))
@@ -762,7 +766,20 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 	var line := gritos.line(session, talk, StringName(state_name), index)
 	if line != null:
 		last_call = line.id
+		note_call(talk, StringName(state_name), index)
 		session.call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session)))
+
+
+## Host, en-la-cosa: `talk`'s person shouted line `index` of `state_name`: whoever is there to read it has heard that
+## line, so the talk after it says another one (npcs-dialogue "A shout and the talk after it"). The companions'
+## shouts come this way too.
+func note_call(talk: NpcTalk, state_name: StringName, index: int) -> void:
+	if not session.multiplayer.is_server():
+		return
+	for peer_id: int in session.peer_ids():
+		var player := session.body(peer_id)
+		if player != null and not session.off_island(peer_id):
+			talk.heard_call(state_name, index, player.get_instance_id())
 
 
 # --- hearing (the peer that talked) ----------------------------------------------------------------

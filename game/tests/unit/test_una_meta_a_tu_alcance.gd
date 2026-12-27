@@ -113,7 +113,7 @@ func _moved(before: int, after: int, landed: bool = false) -> RunSummary:
 	var made := RunSummary.new()
 	made.experiencia_before = before
 	made.experiencia_after = after
-	made.has_landed = landed
+	made.landings = 1 if landed else 0
 	return made
 
 

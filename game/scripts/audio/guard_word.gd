@@ -7,8 +7,9 @@ extends RefCounted
 ##   que-la-musica-respire: that one a moment later, and not at all if a boat has raised the alarm by then or still hunts.
 ## - The squad went ashore after something else and nobody watches the sea: the sea opens, a breath after the alarm that
 ##   brought them. When it ends the sea shuts, and that is heard in place of the all-clear that falls on it. The party's
-##   own smoke or noise holds the guard until somebody is seen; somebody else's signal fire until its squad is back
-##   aboard, whoever is seen meanwhile (LaunchSight).
+##   own smoke or noise holds the guard until somebody is seen; somebody else's signal fire until its squad has been
+##   back aboard for a while, whoever is seen meanwhile (LaunchSight).
+##   lo-que-acaba-de-pasar: in a squall the guard goes back to port and watches nothing, so the sea is not heard to shut.
 ## - The boat goes on its way with a friend aboard: they are rowed off, in place of the all-clear, once for each.
 ## While the scene of a party that was caught plays, the boat's going says nothing. It reads what this peer already
 ## holds and writes nothing.
@@ -116,7 +117,10 @@ func of_call(boat: Creature) -> StringName:
 		_calm_at_s = INF
 		return tuning.rowed_off_id
 	# This is the boat whose squad was away, whether the line that says so came before it or is still to come.
-	if (_open or _shut_at_s < INF) and boat.squad_state == PatrolRoute.Squad.NONE and _was_out(boat):
+	# un-texto-a-la-vez: at somebody else's fire the guard is back at sea a while after its squad (Humareda.back_after_s):
+	# the boat's call is its all-clear, and the sea is heard to shut with the line that says so.
+	var still_away: bool = _others_fire and Humareda.of(_session) != null and Humareda.of(_session).busy
+	if (_open or _shut_at_s < INF) and not still_away and not LaunchSight.in_port(_session) and boat.squad_state == PatrolRoute.Squad.NONE and _was_out(boat):
 		_forget_the_sea()
 		_said_s = _now_s
 		_calm_at_s = INF
@@ -165,9 +169,11 @@ func _shut(spotted: bool) -> void:
 	# What was not heard to open is not heard to shut: then the boat's own call says it all.
 	var heard: bool = _open
 	_forget_the_sea()
-	if heard or spotted:
+	# lo-que-acaba-de-pasar: in a squall there is no sea watched to be shut: the boat's own all-clear stands.
+	var port: bool = LaunchSight.in_port(_session)
+	if spotted or (heard and not port):
 		_calm_at_s = INF
-	if not heard:
+	if not heard or port:
 		return
 	if not spotted:
 		# The boat's call may be a moment behind, and it may have a friend aboard.

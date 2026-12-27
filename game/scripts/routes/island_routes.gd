@@ -107,6 +107,8 @@ var _clock_s: float = 0.0
 var _seen_warned_s: Dictionary[int, float] = {}
 # uno-se-apura: the same for the warning of a friend who would stay ashore.
 var _leaves_warned_s: Dictionary[int, float] = {}
+# lo-prometido: whom that warning named, by peer.
+var _leaves_named: Dictionary[int, Array] = {}
 
 var _session: CoopSession
 # las-nasas: the island's ground and size (place_sightings), where a granted carrier is put on the host.
@@ -667,9 +669,15 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		return false
 	# uno-se-apura: a launch that would leave a friend ashore is only a warning the first time (nothing spent).
 	var left: Array[PlayerBody] = RouteStay.friends(_session, _on_island(), riders)
-	if not left.is_empty() and not _confirms(_leaves_warned_s, peer):
-		_warn_of(left, peer, route_id)
-		return false
+	if not left.is_empty():
+		# lo-prometido: a second press means the friends the first one named, and nobody else.
+		var named: Array = _leaves_named.get(peer, [])
+		if left.any(func(friend: PlayerBody) -> bool: return not named.has(peer_of(friend))):
+			_leaves_warned_s.erase(peer)
+		if not _confirms(_leaves_warned_s, peer):
+			_leaves_named[peer] = left.map(func(friend: PlayerBody) -> int: return peer_of(friend))
+			_warn_of(left, peer, route_id)
+			return false
 	# fishing-boat: the carrier may not stop; it is asked once an in-game hour, and a refusal spends nothing.
 	# la-candela-del-farallon: unless its sure conditions hold for the hailer (a beacon on the cliffs).
 	# que-te-vean: a hail made with the horn in hand is blown: the noise is heard, by the guard too.
@@ -1025,6 +1033,14 @@ func discover_check() -> void:
 ## almendrón behind the hotel). el-caserio: before both, the island's own route rows (a hand-drawn
 ## island's, such as Ramón's cove, or the fishing village's almendrón behind the houses).
 func hint_of(route_id: StringName, locale: String = Habla.locale) -> String:
+	var row := hint_row(route_id)
+	if row == null:
+		return ""
+	return Habla.both(row.hint_es, row.hint_en, locale)
+
+
+## The row of a chain's routes that has `route_id`'s hint here, or null.
+func hint_row(route_id: StringName) -> ChainRouteEntryData:
 	var layout: IslandLayoutData = ChainVariants.layout_on(_session)
 	var rows: Array[ChainRouteEntryData] = []
 	if layout != null:
@@ -1038,11 +1054,9 @@ func hint_of(route_id: StringName, locale: String = Habla.locale) -> String:
 		if chain != null and chain != own:
 			rows.append_array(chain.routes)
 	for row: ChainRouteEntryData in rows:
-		if row != null and row.route_id == route_id:
-			var hint: String = Habla.both(row.hint_es, row.hint_en, locale)
-			if not hint.is_empty():
-				return hint
-	return ""
+		if row != null and row.route_id == route_id and not (row.hint_es.is_empty() and row.hint_en.is_empty()):
+			return row
+	return null
 
 
 ## rutas-claras, host: `peer` tried a care step of `route_id`'s carrier with nothing it takes in hand;

@@ -175,6 +175,8 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 	# el-cuerpo-no-se-repite: nobody reads again what was said on the island (a run kept before does not say).
 	if now.has("heard") and run["state"].has(HEARD_PART):
 		run["state"][HEARD_PART][&"_heard"] = now["heard"]
+	if now.has("signs_read") and run["state"].has(HEARD_PART):
+		run["state"][HEARD_PART][&"signs_read"] = now["signs_read"]
 	run["sky"] = now["sky"]
 	run["squall"] = now.get("squall", {})
 	run["storm_passed"] = now.get("storm_passed", false)

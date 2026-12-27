@@ -19,7 +19,7 @@ id = &"carta_1980"
 heading_es = "Cayo Hueso, mayo de 1980"
 heading_en = "Key West, May 1980"
 body_es = "Mamá: llegamos. Tío Rafael nos sacó del Mariel en un camaronero. En el acto de repudio nos tiraron huevos. ¡Huevos, Mamá, con las colas que hiciste por uno! Julio."
-body_en = "Mamá: we made it. Uncle Rafael got us out of Mariel on a shrimp boat. At the acto de repudio they threw eggs at us. Eggs, Mamá, after the lines you stood in for one! Julio."
+body_en = "Mamá: we made it. Uncle Rafael got us out of Mariel on a shrimp boat. At the acto de repudio, with the whole block sent to scream at our door, they threw eggs at us. Eggs, Mamá, after the lines you stood in for one! Julio."
 
 [sub_resource type="Resource" id="Entry_carta_1994"]
 script = ExtResource("2_entry")

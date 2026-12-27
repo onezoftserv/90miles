@@ -85,7 +85,8 @@ func reset() -> void:
 
 ## One drawn frame: the wellness `values` by meter, whether the player cannot speak now (`quiet`:
 ## down, hidden, already speaking) and the frame's seconds. Returns the key due now, or &"".
-func observe(values: Dictionary[DataEnums.Meter, float], quiet: bool, delta: float) -> StringName:
+## un-texto-a-la-vez: with `worst_only` (somebody is talking to them) a step above the lowest one waits as well.
+func observe(values: Dictionary[DataEnums.Meter, float], quiet: bool, delta: float, worst_only: bool = false) -> StringName:
 	if tuning == null:
 		return &""
 	var step: float = maxf(delta, 0.0)
@@ -119,7 +120,8 @@ func observe(values: Dictionary[DataEnums.Meter, float], quiet: bool, delta: flo
 				due_meter = meter
 				due_threshold = threshold
 				due_value = value
-	if due_meter == DataEnums.Meter.NONE or quiet or _cooldown_left_s > 0.0:
+	if due_meter == DataEnums.Meter.NONE or quiet or _cooldown_left_s > 0.0 \
+			or (worst_only and due_threshold > _lowest()):
 		return &""
 	# The step said covers every higher step of the same meter.
 	for threshold: int in tuning.thresholds:
@@ -130,3 +132,24 @@ func observe(values: Dictionary[DataEnums.Meter, float], quiet: bool, delta: flo
 	_repeat_left_s[due] = tuning.repeat_s
 	said_counts[due] = said_counts.get(due, 0) + 1
 	return due
+
+
+## la-ultima-lectura: every step `meter` is under in `values` counts as said without a word: something else has told it
+## (a sunstroke, the rain, a thirst that kills). It is said again as any other, once the wellness has climbed back.
+func cover(meter: DataEnums.Meter, values: Dictionary[DataEnums.Meter, float]) -> void:
+	for threshold: int in tuning.thresholds:
+		if values.get(meter, INF) < float(threshold):
+			_said[key(meter, threshold)] = true
+
+
+## la-ultima-lectura: the player has just spoken of something that is no step: the next step waits its cooldown.
+func rest() -> void:
+	_cooldown_left_s = tuning.cooldown_s
+
+
+# The step nobody waits on: the lowest there is.
+func _lowest() -> int:
+	var lowest: int = tuning.thresholds[0]
+	for threshold: int in tuning.thresholds:
+		lowest = mini(lowest, threshold)
+	return lowest

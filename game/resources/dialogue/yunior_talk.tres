@@ -217,6 +217,107 @@ priority = 2
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_4"), SubResource("Line_yunior_chat_lied_1"), SubResource("Line_yunior_chat_5")])
 
+[sub_resource type="Resource" id="Cond_companion_alive"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"companion_yunior_alive"
+
+[sub_resource type="Resource" id="Line_yunior_chat_companion_1"]
+script = ExtResource("3_line")
+id = &"yunior_chat_companion_1"
+speaker_id = &"yunior"
+text_es = "Te apuesto a que aguanto un minuto sin hablar. ¡Ya! ¿Cuánto llevo? Eso no cuenta, asere, que era pregunta."
+text_en = "Bet you I can go a whole minute without talking. Go! How long so far? That doesn't count, asere, it was a question."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_companion_2"]
+script = ExtResource("3_line")
+id = &"yunior_chat_companion_2"
+speaker_id = &"yunior"
+text_es = "Cuando tú trabajas yo te narro bajito: «Agarra la soga, hace el nudo... ¡qué técnica, señores!». Vas ganando, pero el partido 'tá lento."
+text_en = "When you work, I do the play-by-play under my breath: \"Grabs the rope, ties the knot... what technique, folks!\" You're winning, but it's a slow game."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_companion_3"]
+script = ExtResource("3_line")
+id = &"yunior_chat_companion_3"
+speaker_id = &"yunior"
+text_es = "Yo no creo en el ratoncito Pérez, que ya tengo doce. Pero tengo un diente flojo, y quiero saber si ese ratón reparte en la Yuma."
+text_en = "I don't believe in the Tooth Mouse. I'm twelve. But I've got a loose tooth, and I'd like to know if that mouse delivers to la Yuma."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_companion_4"]
+script = ExtResource("3_line")
+id = &"yunior_chat_companion_4"
+speaker_id = &"yunior"
+text_es = "Mi mamá viene conmigo: una foto de carné, en la bolsa. Cuando voy a decir una mala palabra, la viro bocabajo. La pobre, casi no ve el mar."
+text_en = "My mom's coming with us: an ID photo, in my bag. When I'm about to say a bad word, I turn it facedown. Poor thing, she hardly ever gets to see the ocean."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_companion_5"]
+script = ExtResource("3_line")
+id = &"yunior_chat_companion_5"
+speaker_id = &"yunior"
+text_es = "Me mido contigo, asere. Cuando te conocí te llegaba al hombro. Ahora también, pero ya sin empinarme."
+text_en = "I measure myself against you, asere. When we met, I came up to your shoulder. I still do, but now I'm not on tiptoe."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_companion_6"]
+script = ExtResource("3_line")
+id = &"yunior_chat_companion_6"
+speaker_id = &"yunior"
+text_es = "A mi mamá le voy a decir que tú me obligabas a lavarme los dientes. Si te pregunta, di que sí y no te rías."
+text_en = "I'm telling my mom you made me brush my teeth. If she asks, say yes, and don't laugh."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_companion_7"]
+script = ExtResource("3_line")
+id = &"yunior_chat_companion_7"
+speaker_id = &"yunior"
+text_es = "¿Tú sabes por qué hablo tanto? Once días hablándoles a los cangrejos, y ninguno me contestó ni una vez. Se me acumuló."
+text_en = "You know why I talk so much? Eleven days of talking to crabs, and not one of them ever answered. It all piled up."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_companion_8"]
+script = ExtResource("3_line")
+id = &"yunior_chat_companion_8"
+speaker_id = &"yunior"
+text_es = "Si alguien pregunta, tú y yo somos primos. Ya lo dije por ahí, asere. Tuve que inventar cómo se llama tu mamá."
+text_en = "If anybody asks, you and me are cousins. I've been telling people, asere. I had to make up your mom's name."
+emotion = 5
+
+[sub_resource type="Resource" id="State_chat_companion"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_companion_alive")])
+priority = 3
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_companion_1"), SubResource("Line_yunior_chat_3"), SubResource("Line_yunior_chat_companion_2"), SubResource("Line_yunior_chat_5"), SubResource("Line_yunior_chat_companion_3"), SubResource("Line_yunior_chat_companion_4"), SubResource("Line_yunior_chat_companion_5"), SubResource("Line_yunior_chat_companion_6"), SubResource("Line_yunior_chat_companion_7"), SubResource("Line_yunior_chat_companion_8"), SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_4")])
+
+[sub_resource type="Resource" id="State_chat_companion_phone"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_companion_alive"), SubResource("Condition_phone_done")])
+priority = 4
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_3b"), SubResource("Line_yunior_chat_companion_1"), SubResource("Line_yunior_chat_5"), SubResource("Line_yunior_chat_companion_2"), SubResource("Line_yunior_chat_companion_3"), SubResource("Line_yunior_chat_companion_4"), SubResource("Line_yunior_chat_companion_5"), SubResource("Line_yunior_chat_companion_6"), SubResource("Line_yunior_chat_companion_7"), SubResource("Line_yunior_chat_companion_8"), SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_4")])
+
+[sub_resource type="Resource" id="State_chat_companion_told"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_companion_alive"), SubResource("Condition_told")])
+priority = 5
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_told_1"), SubResource("Line_yunior_chat_told_2"), SubResource("Line_yunior_chat_companion_1"), SubResource("Line_yunior_chat_companion_2"), SubResource("Line_yunior_chat_companion_3"), SubResource("Line_yunior_chat_companion_4"), SubResource("Line_yunior_chat_companion_5"), SubResource("Line_yunior_chat_companion_6"), SubResource("Line_yunior_chat_companion_7"), SubResource("Line_yunior_chat_companion_8"), SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_4")])
+
+[sub_resource type="Resource" id="State_chat_companion_lied"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_companion_alive"), SubResource("Condition_lied"), SubResource("Condition_not_told")])
+priority = 5
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_lied_1"), SubResource("Line_yunior_chat_companion_1"), SubResource("Line_yunior_chat_companion_2"), SubResource("Line_yunior_chat_companion_3"), SubResource("Line_yunior_chat_companion_4"), SubResource("Line_yunior_chat_companion_5"), SubResource("Line_yunior_chat_companion_6"), SubResource("Line_yunior_chat_companion_7"), SubResource("Line_yunior_chat_companion_8"), SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_4"), SubResource("Line_yunior_chat_5")])
+
 [sub_resource type="Resource" id="Line_yunior_flask_filled_1"]
 script = ExtResource("3_line")
 id = &"yunior_flask_filled_1"
@@ -687,6 +788,28 @@ script = ExtResource("2_state")
 state = &"join"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_join_2")])
 
+[sub_resource type="Resource" id="Cond_noticias_huracan"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"huracan"
+
+[sub_resource type="Resource" id="Cond_noticias_no_huracan"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"huracan"
+negate = true
+
+[sub_resource type="Resource" id="Cond_noticias_caught"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"companion_yunior_caught"
+
+[sub_resource type="Resource" id="Cond_noticias_not_caught"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"companion_yunior_caught"
+negate = true
+
 [sub_resource type="Resource" id="Cond_noticias_murio"]
 script = ExtResource("4_condition")
 kind = 5
@@ -741,8 +864,8 @@ ref_id = &"squall"
 script = ExtResource("3_line")
 id = &"yunior_noticias_turbonada"
 speaker_id = &"yunior"
-text_es = "¡Aguacero! ¡A jugar en el fango! Bueno, primero los pomos. Pero después, fango."
-text_en = "It's pouring! Let's play in the mud! Okay, bottles first. But then, mud."
+text_es = "¡Aguacero! ¡A jugar en el fango! Bueno, primero la lona. Pero después, fango."
+text_en = "It's pouring! Let's play in the mud! Okay, tarp first. But then, mud."
 emotion = 5
 slot = &"turbonada"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
@@ -871,7 +994,7 @@ text_es = "Vamos pa' dentro, que ese cielo 'tá feo. No es miedo, eh. Es estrate
 text_en = "Let's go inside, that sky's ugly. It's not that I'm scared. It's strategy."
 emotion = 5
 slot = &"cielo"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_cielo"), SubResource("Cond_noticias_cielo_2")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_cielo"), SubResource("Cond_noticias_cielo_2"), SubResource("Cond_noticias_no_huracan")])
 
 [sub_resource type="Resource" id="Cond_noticias_manglar"]
 script = ExtResource("4_condition")
@@ -939,8 +1062,8 @@ chain_family = 7
 script = ExtResource("3_line")
 id = &"yunior_noticias_turbonada_b"
 speaker_id = &"yunior"
-text_es = "¡A que tomo lluvia más rápido que tú! Tú llena los pomos, que yo practico."
-text_en = "Bet I can drink rain faster than you! You fill the bottles, I'll practice."
+text_es = "¡A que tomo lluvia más rápido que tú! Tú pon la lona, que yo practico."
+text_en = "Bet I can drink rain faster than you! You set up the tarp, I'll practice."
 emotion = 5
 slot = &"turbonada"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
@@ -973,7 +1096,7 @@ text_es = "¿Te sacaron tarjeta? ¿Amarilla o roja? Si 'tás aquí, fue amarilla
 text_en = "They showed you a card? Yellow or red? If you're here, it was yellow. Play on!"
 emotion = 5
 slot = &"acta"
-conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta"), SubResource("Cond_noticias_not_caught")])
 
 [sub_resource type="Resource" id="Line_yunior_noticias_final_b"]
 script = ExtResource("3_line")
@@ -1231,6 +1354,16 @@ emotion = 1
 slot = &"favor"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_favor")])
 
+[sub_resource type="Resource" id="Line_yunior_noticias_favor_b"]
+script = ExtResource("3_line")
+id = &"yunior_noticias_favor_b"
+speaker_id = &"yunior"
+text_es = "¿Hiciste un favor y no pediste na', asere? ¿Ni un chicle? Yo hubiera pedido un chicle."
+text_en = "You did a favor and didn't ask for anything, asere? Not even gum? I'd have asked for gum."
+emotion = 1
+slot = &"favor"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_favor")])
+
 [sub_resource type="Resource" id="Cond_noticias_concurso"]
 script = ExtResource("4_condition")
 kind = 5
@@ -1387,10 +1520,45 @@ emotion = 5
 slot = &"multa"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_multa")])
 
+[sub_resource type="Resource" id="Line_yunior_noticias_huracan"]
+script = ExtResource("3_line")
+id = &"yunior_noticias_huracan"
+speaker_id = &"yunior"
+text_es = "¡Agárrame por el cinto, asere! Yo peso poquito, y con este viento llego a la Yuma antes que tú."
+text_en = "Grab my belt, asere! I don't weigh much, and this wind's going to get me to la Yuma before you."
+emotion = 4
+slot = &"huracan"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_huracan")])
+
+[sub_resource type="Resource" id="Line_yunior_noticias_acta_c"]
+script = ExtResource("3_line")
+id = &"yunior_noticias_acta_c"
+speaker_id = &"yunior"
+text_es = "¡Nos cogieron, asere! Pero el capitán me dibujó en la planilla y salí altísimo. Me paré en puntica."
+text_en = "They caught us, asere! But the captain drew me on the form and I came out really tall. I was on tiptoe."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta"), SubResource("Cond_noticias_caught")])
+
+[sub_resource type="Resource" id="Cond_noticias_asalto"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"lancheros_robbed"
+
+[sub_resource type="Resource" id="Line_yunior_noticias_asalto"]
+script = ExtResource("3_line")
+id = &"yunior_noticias_asalto"
+speaker_id = &"yunior"
+text_es = "¿Se llevaron to' y no dejaron ni una postalita repetida? Asere, así no se cambia."
+text_en = "They took everything and didn't even leave you a double? Asere, that's not how you trade cards."
+emotion = 5
+slot = &"asalto"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_asalto")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_noticias_murio"), SubResource("Line_yunior_noticias_companero_murio"), SubResource("Line_yunior_noticias_volvio"), SubResource("Line_yunior_noticias_turbonada"), SubResource("Line_yunior_noticias_turbonada_b"), SubResource("Line_yunior_noticias_neblina"), SubResource("Line_yunior_noticias_neblina_b"), SubResource("Line_yunior_noticias_caloron"), SubResource("Line_yunior_noticias_caloron_b"), SubResource("Line_yunior_noticias_rota"), SubResource("Line_yunior_noticias_companero_quedo"), SubResource("Line_yunior_noticias_acta"), SubResource("Line_yunior_noticias_acta_b"), SubResource("Line_yunior_noticias_ciclon"), SubResource("Line_yunior_noticias_tigre"), SubResource("Line_yunior_noticias_cocodrilo"), SubResource("Line_yunior_noticias_chalupa"), SubResource("Line_yunior_noticias_chapuzon"), SubResource("Line_yunior_noticias_robo"), SubResource("Line_yunior_noticias_boda"), SubResource("Line_yunior_noticias_favor"), SubResource("Line_yunior_noticias_concurso"), SubResource("Line_yunior_noticias_avioneta"), SubResource("Line_yunior_noticias_fardo"), SubResource("Line_yunior_noticias_nevera"), SubResource("Line_yunior_noticias_sala"), SubResource("Line_yunior_noticias_cola"), SubResource("Line_yunior_noticias_domino"), SubResource("Line_yunior_noticias_multa"), SubResource("Line_yunior_noticias_final"), SubResource("Line_yunior_noticias_final_b"), SubResource("Line_yunior_noticias_cielo"), SubResource("Line_yunior_noticias_manglar"), SubResource("Line_yunior_noticias_manglar_b"), SubResource("Line_yunior_noticias_faro"), SubResource("Line_yunior_noticias_faro_b"), SubResource("Line_yunior_noticias_piedra"), SubResource("Line_yunior_noticias_piedra_b"), SubResource("Line_yunior_noticias_naufragio"), SubResource("Line_yunior_noticias_naufragio_b"), SubResource("Line_yunior_noticias_yates")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_noticias_murio"), SubResource("Line_yunior_noticias_companero_murio"), SubResource("Line_yunior_noticias_volvio"), SubResource("Line_yunior_noticias_rota"), SubResource("Line_yunior_noticias_companero_quedo"), SubResource("Line_yunior_noticias_huracan"), SubResource("Line_yunior_noticias_cielo"), SubResource("Line_yunior_noticias_turbonada"), SubResource("Line_yunior_noticias_turbonada_b"), SubResource("Line_yunior_noticias_neblina"), SubResource("Line_yunior_noticias_neblina_b"), SubResource("Line_yunior_noticias_caloron"), SubResource("Line_yunior_noticias_caloron_b"), SubResource("Line_yunior_noticias_acta"), SubResource("Line_yunior_noticias_acta_b"), SubResource("Line_yunior_noticias_acta_c"), SubResource("Line_yunior_noticias_asalto"), SubResource("Line_yunior_noticias_ciclon"), SubResource("Line_yunior_noticias_tigre"), SubResource("Line_yunior_noticias_cocodrilo"), SubResource("Line_yunior_noticias_chalupa"), SubResource("Line_yunior_noticias_chapuzon"), SubResource("Line_yunior_noticias_robo"), SubResource("Line_yunior_noticias_boda"), SubResource("Line_yunior_noticias_favor"), SubResource("Line_yunior_noticias_favor_b"), SubResource("Line_yunior_noticias_concurso"), SubResource("Line_yunior_noticias_avioneta"), SubResource("Line_yunior_noticias_fardo"), SubResource("Line_yunior_noticias_nevera"), SubResource("Line_yunior_noticias_sala"), SubResource("Line_yunior_noticias_cola"), SubResource("Line_yunior_noticias_domino"), SubResource("Line_yunior_noticias_multa"), SubResource("Line_yunior_noticias_final"), SubResource("Line_yunior_noticias_final_b"), SubResource("Line_yunior_noticias_manglar"), SubResource("Line_yunior_noticias_manglar_b"), SubResource("Line_yunior_noticias_faro"), SubResource("Line_yunior_noticias_faro_b"), SubResource("Line_yunior_noticias_piedra"), SubResource("Line_yunior_noticias_piedra_b"), SubResource("Line_yunior_noticias_naufragio"), SubResource("Line_yunior_noticias_naufragio_b"), SubResource("Line_yunior_noticias_yates")])
 
 [sub_resource type="Resource" id="Line_yunior_fed_3"]
 script = ExtResource("3_line")
@@ -1422,6 +1590,28 @@ state = &"fed"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_fed_1"), SubResource("Line_yunior_fed_2"), SubResource("Line_yunior_fed_3"), SubResource("Line_yunior_fed_4"), SubResource("Line_yunior_fed_5")])
 
+[sub_resource type="Resource" id="Line_yunior_fed_poco_1"]
+script = ExtResource("3_line")
+id = &"yunior_fed_poco_1"
+speaker_id = &"yunior"
+text_es = "Ese bocao se me quedó a medio camino, asere. ¡Tírale otro pa' que lo empuje!"
+text_en = "That bite got stuck halfway down, asere. Send another one to push it!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_fed_poco_2"]
+script = ExtResource("3_line")
+id = &"yunior_fed_poco_2"
+speaker_id = &"yunior"
+text_es = "Con eso me llené hasta las rodillas, asere. Sigue, que falta subir."
+text_en = "That filled me up to my knees, asere. Keep going, there's a lot of me left."
+emotion = 5
+
+[sub_resource type="Resource" id="State_fed_poco"]
+script = ExtResource("2_state")
+state = &"fed_poco"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_fed_poco_1"), SubResource("Line_yunior_fed_poco_2")])
+
 [sub_resource type="Resource" id="Line_yunior_hungry_3"]
 script = ExtResource("3_line")
 id = &"yunior_hungry_3"
@@ -1438,11 +1628,32 @@ text_es = "Ya extraño hasta el almuerzo de la escuela. ¡El de la escuela, aser
 text_en = "I'm so hungry I miss school lunch. School lunch, asere!"
 emotion = 5
 
+[sub_resource type="Resource" id="Line_yunior_hungry_5"]
+script = ExtResource("3_line")
+id = &"yunior_hungry_5"
+speaker_id = &"yunior"
+text_es = "¿Oíste mi barriga? Oye, oye... ¡Ahí! Dijo tu nombre, asere."
+text_en = "Did you hear my belly? Listen, listen... There! It said your name, asere."
+
+[sub_resource type="Resource" id="Line_yunior_hungry_6"]
+script = ExtResource("3_line")
+id = &"yunior_hungry_6"
+speaker_id = &"yunior"
+text_es = "¿Hay algo cocinao? 'Toy creciendo, asere, y sin comida crezco pa' dentro."
+text_en = "Got anything cooked? I'm still growing, asere, and with no food I grow inward."
+
+[sub_resource type="Resource" id="Line_yunior_hungry_7"]
+script = ExtResource("3_line")
+id = &"yunior_hungry_7"
+speaker_id = &"yunior"
+text_es = "No quiero molestar. No quiero molestar. No quiero molestar. ¿Ya molesté? Tengo hambre."
+text_en = "I don't want to be a pest. I don't want to be a pest. I don't want to be a pest. Am I one yet? I'm hungry."
+
 [sub_resource type="Resource" id="State_hungry"]
 script = ExtResource("2_state")
 state = &"hungry"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_hungry_1"), SubResource("Line_yunior_hungry_2"), SubResource("Line_yunior_hungry_3"), SubResource("Line_yunior_hungry_4")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_hungry_1"), SubResource("Line_yunior_hungry_2"), SubResource("Line_yunior_hungry_3"), SubResource("Line_yunior_hungry_4"), SubResource("Line_yunior_hungry_5"), SubResource("Line_yunior_hungry_6"), SubResource("Line_yunior_hungry_7")])
 
 [sub_resource type="Resource" id="Line_yunior_flask_filled_3"]
 script = ExtResource("3_line")
@@ -1805,6 +2016,15 @@ text_en = "A shower with no soap! My mom can't find out."
 emotion = 5
 slot = &"turbonada"
 
+[sub_resource type="Resource" id="Line_yunior_mar_turbonada_2"]
+script = ExtResource("3_line")
+id = &"yunior_mar_turbonada_2"
+speaker_id = &"yunior"
+text_es = "¡Otra vez, otra vez! Bueno, no. ¡Pero qué buena, asere!"
+text_en = "Again, again! Okay, no. But that was a good one, asere!"
+emotion = 5
+slot = &"turbonada"
+
 [sub_resource type="Resource" id="Line_yunior_mar_tierra_1"]
 script = ExtResource("3_line")
 id = &"yunior_mar_tierra_1"
@@ -1877,10 +2097,73 @@ text_en = "I'm not scared! It's water in my eyes!"
 emotion = 4
 slot = &"agua"
 
+[sub_resource type="Resource" id="Line_yunior_mar_salida_4"]
+script = ExtResource("3_line")
+id = &"yunior_mar_salida_4"
+speaker_id = &"yunior"
+text_es = "¿Puedo llevar yo el rumbo, asere? ¿Y ahora? ¿Y ahora?"
+text_en = "Can I steer, asere? How about now? How about now?"
+emotion = 1
+slot = &"salida"
+
+[sub_resource type="Resource" id="Line_yunior_mar_calma_5"]
+script = ExtResource("3_line")
+id = &"yunior_mar_calma_5"
+speaker_id = &"yunior"
+text_es = "Asere, ¿a qué hora es el recreo?"
+text_en = "Asere, what time's recess?"
+emotion = 5
+slot = &"calma"
+
+[sub_resource type="Resource" id="Line_yunior_mar_estrecho_1"]
+script = ExtResource("3_line")
+id = &"yunior_mar_estrecho_1"
+speaker_id = &"yunior"
+text_es = "Ya practiqué el inglés, asere: jelou. Eso es to'."
+text_en = "I practiced my English, asere: hello. That's all of it."
+emotion = 1
+slot = &"estrecho"
+
+[sub_resource type="Resource" id="Line_yunior_mar_lancha_1"]
+script = ExtResource("3_line")
+id = &"yunior_mar_lancha_1"
+speaker_id = &"yunior"
+text_es = "No estornudé, asere. ¡Y mira que quería!"
+text_en = "I didn't sneeze, asere. And I really had to!"
+emotion = 5
+slot = &"lancha"
+
+[sub_resource type="Resource" id="Line_yunior_mar_lancha_2"]
+script = ExtResource("3_line")
+id = &"yunior_mar_lancha_2"
+speaker_id = &"yunior"
+text_es = "¡Ganamos a los escondidos, asere! Que cuenten otra vez."
+text_en = "We won at hide-and-seek, asere! Let them count again."
+emotion = 5
+slot = &"lancha"
+
+[sub_resource type="Resource" id="Line_yunior_mar_lancha_3"]
+script = ExtResource("3_line")
+id = &"yunior_mar_lancha_3"
+speaker_id = &"yunior"
+text_es = "¿Viste, asere? Me hice chiquitico. Más, digo."
+text_en = "See that, asere? I made myself tiny. Tinier, I mean."
+emotion = 5
+slot = &"lancha"
+
+[sub_resource type="Resource" id="Line_yunior_mar_naufrago_1"]
+script = ExtResource("3_line")
+id = &"yunior_mar_naufrago_1"
+speaker_id = &"yunior"
+text_es = "¿Tú juegas fútbol? Nos falta un portero."
+text_en = "Do you play soccer? We need a goalie."
+emotion = 5
+slot = &"naufrago"
+
 [sub_resource type="Resource" id="State_mar"]
 script = ExtResource("2_state")
 state = &"mar"
-lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_mar_salida_1"), SubResource("Line_yunior_mar_salida_2"), SubResource("Line_yunior_mar_salida_3"), SubResource("Line_yunior_mar_calma_1"), SubResource("Line_yunior_mar_calma_2"), SubResource("Line_yunior_mar_calma_3"), SubResource("Line_yunior_mar_calma_4"), SubResource("Line_yunior_mar_tiburon_1"), SubResource("Line_yunior_mar_tiburon_2"), SubResource("Line_yunior_mar_golpe_1"), SubResource("Line_yunior_mar_golpe_2"), SubResource("Line_yunior_mar_turbonada_1"), SubResource("Line_yunior_mar_tierra_1"), SubResource("Line_yunior_mar_tierra_2"), SubResource("Line_yunior_mar_tierra_3"), SubResource("Line_yunior_mar_yuma_1"), SubResource("Line_yunior_mar_borda_1"), SubResource("Line_yunior_mar_borda_2"), SubResource("Line_yunior_mar_agua_1"), SubResource("Line_yunior_mar_agua_2")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_mar_salida_1"), SubResource("Line_yunior_mar_salida_2"), SubResource("Line_yunior_mar_salida_3"), SubResource("Line_yunior_mar_calma_1"), SubResource("Line_yunior_mar_calma_2"), SubResource("Line_yunior_mar_calma_3"), SubResource("Line_yunior_mar_calma_4"), SubResource("Line_yunior_mar_tiburon_1"), SubResource("Line_yunior_mar_tiburon_2"), SubResource("Line_yunior_mar_golpe_1"), SubResource("Line_yunior_mar_golpe_2"), SubResource("Line_yunior_mar_turbonada_1"), SubResource("Line_yunior_mar_turbonada_2"), SubResource("Line_yunior_mar_tierra_1"), SubResource("Line_yunior_mar_tierra_2"), SubResource("Line_yunior_mar_tierra_3"), SubResource("Line_yunior_mar_yuma_1"), SubResource("Line_yunior_mar_borda_1"), SubResource("Line_yunior_mar_borda_2"), SubResource("Line_yunior_mar_agua_1"), SubResource("Line_yunior_mar_agua_2"), SubResource("Line_yunior_mar_salida_4"), SubResource("Line_yunior_mar_calma_5"), SubResource("Line_yunior_mar_estrecho_1"), SubResource("Line_yunior_mar_lancha_1"), SubResource("Line_yunior_mar_lancha_2"), SubResource("Line_yunior_mar_lancha_3"), SubResource("Line_yunior_mar_naufrago_1")])
 
 [sub_resource type="Resource" id="Line_yunior_ending_chair_b"]
 script = ExtResource("3_line")
@@ -2004,8 +2287,50 @@ script = ExtResource("2_state")
 state = &"ending_deck_quiet"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_deck_quiet_b")])
 
+[sub_resource type="Resource" id="Cond_landed_with"]
+script = ExtResource("4_condition")
+kind = 43
+ref_id = &"yunior"
+
+[sub_resource type="Resource" id="Line_yunior_greet_llegamos_1"]
+script = ExtResource("3_line")
+id = &"yunior_greet_llegamos_1"
+speaker_id = &"yunior"
+text_es = "¡Asere! La otra vez le ganamos uno a cero al mar. ¡Dale, que quiere la revancha!"
+text_en = "Asere! Last time we beat the sea one-nothing. Come on, it wants a rematch!"
+emotion = 1
+
+[sub_resource type="Resource" id="State_greet_llegamos"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_landed_with")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_greet_llegamos_1")])
+
+[sub_resource type="Resource" id="Line_yunior_guardia_en_tierra_1"]
+script = ExtResource("3_line")
+id = &"yunior_guardia_en_tierra_1"
+speaker_id = &"yunior"
+text_es = "Yo soy una estatua, asere. Si me pica la nariz, ráscamela tú."
+text_en = "I'm a statue, asere. If my nose itches, you scratch it."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_guardia_en_tierra_2"]
+script = ExtResource("3_line")
+id = &"yunior_guardia_en_tierra_2"
+speaker_id = &"yunior"
+text_es = "No te muevas y no me mires, asere, que si me miras me da risa."
+text_en = "Don't move and don't look at me, asere: if you look at me I'll crack up."
+emotion = 5
+
+[sub_resource type="Resource" id="State_guardia_en_tierra"]
+script = ExtResource("2_state")
+state = &"guardia_en_tierra"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_guardia_en_tierra_1"), SubResource("Line_yunior_guardia_en_tierra_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yunior"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ask_food"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_chat_phone"), SubResource("State_chat_told"), SubResource("State_chat_lied"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_shark_panic"), SubResource("State_refuse_vessel"), SubResource("State_ending_chair"), SubResource("State_ending_last_wall"), SubResource("State_yunior_el_telefono_prompt"), SubResource("State_yunior_el_telefono_done"), SubResource("State_yunior_tio_prompt"), SubResource("State_yunior_tio_done"), SubResource("State_yunior_tio_callado_prompt"), SubResource("State_yunior_tio_callado_done"), SubResource("State_phone_call"), SubResource("State_ending_chair_charged"), SubResource("State_ending_beach_phone"), SubResource("State_ending_beach_watch"), SubResource("State_ending_beach_cap"), SubResource("State_ending_deck_call"), SubResource("State_ending_table"), SubResource("State_ending_deck_quiet"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_el_chino"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_yusnavy"), SubResource("State_con_ramon"), SubResource("State_mar"), SubResource("State_ending_chair_b"), SubResource("State_ending_chair_charged_b"), SubResource("State_ending_last_wall_b"), SubResource("State_ending_beach_phone_b"), SubResource("State_ending_beach_watch_b"), SubResource("State_ending_beach_cap_b"), SubResource("State_ending_deck_call_b"), SubResource("State_ending_table_b"), SubResource("State_ending_deck_quiet_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ask_food"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_chat_phone"), SubResource("State_chat_told"), SubResource("State_chat_lied"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_shark_panic"), SubResource("State_refuse_vessel"), SubResource("State_ending_chair"), SubResource("State_ending_last_wall"), SubResource("State_yunior_el_telefono_prompt"), SubResource("State_yunior_el_telefono_done"), SubResource("State_yunior_tio_prompt"), SubResource("State_yunior_tio_done"), SubResource("State_yunior_tio_callado_prompt"), SubResource("State_yunior_tio_callado_done"), SubResource("State_phone_call"), SubResource("State_ending_chair_charged"), SubResource("State_ending_beach_phone"), SubResource("State_ending_beach_watch"), SubResource("State_ending_beach_cap"), SubResource("State_ending_deck_call"), SubResource("State_ending_table"), SubResource("State_ending_deck_quiet"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_el_chino"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_yusnavy"), SubResource("State_con_ramon"), SubResource("State_mar"), SubResource("State_ending_chair_b"), SubResource("State_ending_chair_charged_b"), SubResource("State_ending_last_wall_b"), SubResource("State_ending_beach_phone_b"), SubResource("State_ending_beach_watch_b"), SubResource("State_ending_beach_cap_b"), SubResource("State_ending_deck_call_b"), SubResource("State_ending_table_b"), SubResource("State_ending_deck_quiet_b"), SubResource("State_chat_companion"), SubResource("State_chat_companion_phone"), SubResource("State_chat_companion_told"), SubResource("State_chat_companion_lied"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra")])
 id = &"yunior_talk"

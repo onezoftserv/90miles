@@ -10,7 +10,7 @@ script = ExtResource("3_line")
 id = &"el_loco_greet_1"
 speaker_id = &"el_loco"
 text_es = "¡Shh! 'Tán dando el parte. ...Na', era el viento. Siéntate, que aquí la sombra es gratis. Es lo único que es gratis."
-text_en = "Shh! They're reading the bulletin. ...Nothing, it was the wind. Sit down, the shade here is free. It's the only thing that is."
+text_en = "Shh! The forecast's on. ...Nothing, it was the wind. Sit down, the shade here is free. It's the only thing that is."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_loco_greet_2"]
@@ -77,7 +77,7 @@ script = ExtResource("3_line")
 id = &"el_loco_chat_6"
 speaker_id = &"el_loco"
 text_es = "Cuidao arriba en el risco, que con un paso de más te vas, y abajo no hay arena: hay agua honda. Si una gaviota te dice que se puede, ojo: ella tiene alas."
-text_en = "Careful up on the cliff: one step too many and off you go, and down below there's no sand, there's deep water. If a gull tells you it's fine, watch it: she's got wings."
+text_en = "Careful up on the cliff: one step too many and off you go, and it's deep water down there, no sand. If a gull tells you it's fine, remember: she's got wings."
 
 [sub_resource type="Resource" id="Line_el_loco_chat_7"]
 script = ExtResource("3_line")
@@ -109,7 +109,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_prompt_1")])
 script = ExtResource("4_condition")
 kind = 22
 ref_id = &"el_loco"
-amount = 4.0
+amount = 3.0
 
 [sub_resource type="Resource" id="Line_el_loco_greet_de_siempre_1"]
 script = ExtResource("3_line")
@@ -350,8 +350,93 @@ script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_noticias_murio"), SubResource("Line_el_loco_noticias_turbonada"), SubResource("Line_el_loco_noticias_turbonada_b"), SubResource("Line_el_loco_noticias_neblina"), SubResource("Line_el_loco_noticias_neblina_b"), SubResource("Line_el_loco_noticias_caloron"), SubResource("Line_el_loco_noticias_caloron_b"), SubResource("Line_el_loco_noticias_acta"), SubResource("Line_el_loco_noticias_acta_b")])
 
+[sub_resource type="Resource" id="Condition_turbonada"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Condition_noche"]
+script = ExtResource("4_condition")
+kind = 25
+phase = 3
+
+[sub_resource type="Resource" id="Line_el_loco_greet_otra_vez_turbonada_2"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_otra_vez_turbonada_2"
+speaker_id = &"el_loco"
+text_es = "Métete, que el techo sigue gratis. Hoy tiene goteras, pero esas también son gratis."
+text_en = "Get in, the roof's still free. It leaks today, but the leaks are free too."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_turbonada"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_turbonada"), SubResource("Condition_otra_vez")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_otra_vez_1"), SubResource("Line_el_loco_greet_otra_vez_turbonada_2")])
+
+[sub_resource type="Resource" id="Line_el_loco_greet_turbonada_1"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_turbonada_1"
+speaker_id = &"el_loco"
+text_es = "¡Shh! 'Tán dando el parte. ...Na', era un trueno. Métete, que aquí el techo es gratis. Es lo único que es gratis."
+text_en = "Shh! The forecast's on. ...Nah, it was thunder. Get in, the roof's free here. It's the only thing that is."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_turbonada"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_turbonada")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_turbonada_1"), SubResource("Line_el_loco_greet_2"), SubResource("Line_el_loco_greet_3")])
+
+[sub_resource type="Resource" id="Line_el_loco_greet_noche_1"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_noche_1"
+speaker_id = &"el_loco"
+text_es = "¡Shh! 'Tán dando el parte. ...Na', era un grillo. Siéntate, que a esta hora hay sombra pa' to' el mundo. Y sigue gratis."
+text_en = "Shh! The forecast's on. ...Nah, it was a cricket. Sit down: at this hour there's shade for everybody. And it's still free."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_noche"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_noche")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_noche_1"), SubResource("Line_el_loco_greet_2"), SubResource("Line_el_loco_greet_3")])
+
+[sub_resource type="Resource" id="Line_el_loco_greet_otra_vez_noche_2"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_otra_vez_noche_2"
+speaker_id = &"el_loco"
+text_es = "Siéntate y habla bajito, que de noche Radio Bemba transmite en onda corta."
+text_en = "Sit down, and keep it down: at night Radio Bemba's on shortwave."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_noche"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_noche"), SubResource("Condition_otra_vez")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_otra_vez_1"), SubResource("Line_el_loco_greet_otra_vez_noche_2")])
+
+[sub_resource type="Resource" id="Line_el_loco_greet_otra_vez_noche_b_2"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_otra_vez_noche_b_2"
+speaker_id = &"el_loco"
+text_es = "De noche la sombra viene incluida, y el asiento también. Acomódate, que ahorita empieza la novela."
+text_en = "At night the shade's included, and so is the seat. Get comfortable: the novela's about to start."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_noche_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_noche"), SubResource("Condition_otra_vez")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_de_siempre_b_1"), SubResource("Line_el_loco_greet_otra_vez_noche_b_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_loco"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias"), SubResource("State_greet_otra_vez_turbonada"), SubResource("State_greet_turbonada"), SubResource("State_greet_noche"), SubResource("State_greet_otra_vez_noche"), SubResource("State_greet_otra_vez_noche_b")])
 id = &"el_loco_talk"

@@ -227,6 +227,7 @@ func test_the_landing_warns_it_rosita_says_it_and_the_hud_counts_it_down() -> vo
 	assert_eq(sky_of(shell).weather.current.id, &"brisa", "the trade wind follows it")
 	assert_true(shell.session.run_record.has_flag(HurricaneKeeper.PASSED_FLAG))
 	assert_false(keeper.sea_closed(), "the sea opens")
+	AlbumRig.free_bubble_in(shell.session)
 	hud.hurricane_watch.step()
 	assert_eq(hud.hurricane_watch.told, [HurricaneWatch.WARNED, HurricaneWatch.STARTED, HurricaneWatch.PASSED] as Array[StringName], "each moment told once")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")

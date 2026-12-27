@@ -15,8 +15,8 @@ text_en = "Drink before thirst reaches zero: coconut, well or rain. From the sea
 script = ExtResource("3_dl")
 id = &"tip_thirst_2"
 speaker_id = &"narrator"
-text_es = "Toma bien antes de zarpar: en la mar no hay pozo, y a bordo no se toma na' de lo que llevas."
-text_en = "Drink up before you set off: there's no well at sea, and aboard you can't drink what you carry."
+text_es = "Toma bien en cada cayo, antes de que te lo pida el cuerpo: a bordo no se toma na' de lo que llevas."
+text_en = "Drink up on every cay before your body asks for it: aboard you can't drink any of what you carry."
 
 [sub_resource type="Resource" id="Line_tip_thirst_3"]
 script = ExtResource("3_dl")
@@ -30,7 +30,7 @@ script = ExtResource("3_dl")
 id = &"tip_thirst_4"
 speaker_id = &"narrator"
 text_es = "Cuando avisen que viene agua, ten armao el recogedor de lluvia: una turbonada te llena tres vasos."
-text_en = "When a squall is called, have the rain catcher up: it fills three cups."
+text_en = "When a squall is coming, have the rain catcher up: it fills three cups."
 
 [sub_resource type="Resource" id="Line_tip_thirst_5"]
 script = ExtResource("3_dl")
@@ -71,7 +71,7 @@ script = ExtResource("3_dl")
 id = &"tip_hunger_3"
 speaker_id = &"narrator"
 text_es = "Con nylon y anzuelo comes donde lo hondo llegue cerca de la orilla. El cangrejo se acaba; el mar, no."
-text_en = "A fishing line and hook feed you wherever the deep comes close to shore. Crabs run out; the sea doesn't."
+text_en = "A fishing line and hook feed you wherever deep water comes close to shore. Crabs run out; the sea doesn't."
 
 [sub_resource type="Resource" id="State_hunger"]
 script = ExtResource("2_ds")
@@ -105,7 +105,7 @@ script = ExtResource("3_dl")
 id = &"tip_drowning_4"
 speaker_id = &"narrator"
 text_es = "Cuando griten la turbonada, amárrate, o acabas nadando."
-text_en = "When the squall is called, tie yourself down: it throws whoever is loose into the water."
+text_en = "When a squall is coming, tie yourself down: it throws whoever is loose into the water."
 
 [sub_resource type="Resource" id="Line_tip_drowning_5"]
 script = ExtResource("3_dl")
@@ -145,8 +145,8 @@ text_en = "When you hear the cutter's coming, tie yourself down, and get anybody
 script = ExtResource("3_dl")
 id = &"tip_devuelto_2"
 speaker_id = &"narrator"
-text_es = "Si la luz te cogió, todavía hay chance: rema en seguida pa'l lado oscuro, y se quedan alumbrando el agua."
-text_en = "If the light catches you, there's still a chance: paddle for the dark at once, and they're left lighting up empty water."
+text_es = "Si la luz te cogió, todavía hay chance: rema en seguida pa' fuera, y se quedan alumbrando el agua."
+text_en = "If the light catches you, there's still a chance: paddle out of it at once, and they're left lighting up empty water."
 
 [sub_resource type="Resource" id="State_devuelto"]
 script = ExtResource("2_ds")
@@ -211,7 +211,7 @@ script = ExtResource("3_dl")
 id = &"tip_fall_1"
 speaker_id = &"narrator"
 text_es = "No camines por el borde del farallón. Y si una plancha cruje, a ese paso te vas pa'bajo: agáchate, o crúzala corriendo."
-text_en = "Don't walk along the cliff's edge. And if a plate creaks, walking will put you through it: crouch, or run across."
+text_en = "Don't walk along the cliff's edge. And if a deck plate creaks, walking will put you through it: crouch, or run across."
 
 [sub_resource type="Resource" id="State_fall"]
 script = ExtResource("2_ds")

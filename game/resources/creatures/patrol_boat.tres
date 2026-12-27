@@ -134,6 +134,8 @@ vigil_lines_es = PackedStringArray("Atención. Por disposición del mando, se re
 vigil_lines_en = PackedStringArray("Attention. By order of command, surveillance of this sector is reinforced.", "Notice: this sector is under permanent surveillance. The coast will be searched.")
 vigil_more_es = Array[PackedStringArray]([PackedStringArray("Atención. Se refuerza la vigilancia por su tranquilidad, que es obligatoria.", "Atención. Se refuerza la vigilancia. A partir de ahora miramos con los dos ojos."), PackedStringArray("Aviso: la vigilancia se queda. Se va a registrar la costa, grano a grano.", "Aviso: vigilancia permanente. Se va a registrar la costa y se agradece el café.")])
 vigil_more_en = Array[PackedStringArray]([PackedStringArray("Attention. Surveillance is increased for your peace of mind, which is mandatory.", "Attention. Surveillance is reinforced. From now on we are using both eyes."), PackedStringArray("Notice: surveillance is here to stay. The coast will be searched, grain by grain.", "Notice: permanent surveillance. The coast will be searched. Coffee is welcome.")])
+vigil_echo_es = "¡Lo mismo que dijo la otra lancha!"
+vigil_echo_en = "What the other boat said!"
 
 [resource]
 script = ExtResource("1_creature")

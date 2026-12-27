@@ -20,9 +20,11 @@ const LAMP: StringName = &"test_los_finales_lamp"
 const GULL: StringName = &"galleguito_a_bordo"
 const CAR: StringName = &"almendron_a_bordo"
 const SUNK: StringName = &"almendron_hundido"
-const GULL_ES: String = "El galleguito se baja primero y sube la playa caminando, como si la playa fuera suya."
+const GULL_ES: String = "El galleguito ni saluda: sube la playa caminando, como si fuera suya."
 const CAR_ES: String = "Del almendrón quedan la llave en el bolsillo y el olor a gasolina en la ropa."
-const PILOTE_ES: String = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
+const PILOTE_ES: String = "Pisamos arena. Ahora faltan los papeles, que nadan más despacio que nosotros."
+## letra-fresca: whoever lands alone is told so.
+const PILOTE_SOLO_ES: String = "Pisas arena. Ahora faltan los papeles, que nadan más despacio que tú."
 const GULL_RETURNED_ES: String = "Al galleguito nadie lo devuelve: se va volando pa'l norte, sin papeles y sin acta."
 const CAR_RETURNED_ES: String = "Del almendrón te queda la llave en el bolsillo. En el guardacostas nadie te la pide."
 const SUNK_ES: String = "El almendrón se queda en el fondo, con la llave puesta y las ventanillas abiertas, como en la cuadra."
@@ -187,14 +189,15 @@ func test_a_condition_an_ending_cannot_read_never_holds() -> void:
 func test_the_epilogue_lines_wait_for_their_flags() -> void:
 	for ending: int in LANDINGS:
 		var plain := _pages(ending)
-		assert_true(plain.has(PILOTE_ES), "%s: the piling line needs no flag" % EndingScene.IDS[ending])
+		var piling: String = PILOTE_SOLO_ES if ending == DataEnums.Ending.SOLO else PILOTE_ES
+		assert_true(plain.has(piling), "%s: the piling line needs no flag" % EndingScene.IDS[ending])
 		assert_false(plain.has(GULL_ES) or plain.has(CAR_ES), "and nothing else without a flag")
 		var gull := _pages(ending, {}, [GULL])
 		assert_eq(gull.size(), plain.size() + 1, "the gull adds one line")
-		assert_eq(gull.find(GULL_ES), gull.find(PILOTE_ES) - 1, "right before the piling")
+		assert_eq(gull.find(GULL_ES), gull.find(piling) - 1, "right before the piling")
 		var both := _pages(ending, {}, [GULL, CAR])
 		assert_eq(both.size(), plain.size() + 2)
-		assert_eq(both.slice(both.find(GULL_ES), both.find(GULL_ES) + 3), [GULL_ES, CAR_ES, PILOTE_ES] as Array[String], "the gull, the car, the piling")
+		assert_eq(both.slice(both.find(GULL_ES), both.find(GULL_ES) + 3), [GULL_ES, CAR_ES, piling] as Array[String], "the gull, the car, the piling")
 		assert_false(_pages(ending, {}, [SUNK]).has(CAR_ES), "a sunk car alone says nothing on land")
 
 
@@ -218,7 +221,7 @@ func test_the_epilogue_comes_before_the_pages_a_companion_owns() -> void:
 	for ending: int in [DataEnums.Ending.LOS_QUE_LLEGAMOS, DataEnums.Ending.SOLO]:
 		var wall := _pages(ending, lost, [GULL])
 		assert_true(wall[-1].begins_with("En una pared de la garita"), "%s: her wall is last" % EndingScene.IDS[ending])
-		assert_eq(wall.find(PILOTE_ES), wall.size() - 2, "the piling right before it")
+		assert_eq(wall.find(PILOTE_SOLO_ES if ending == DataEnums.Ending.SOLO else PILOTE_ES), wall.size() - 2, "the piling right before it")
 	# Yunior has the last word of El Niño.
 	var kid := _pages(DataEnums.Ending.EL_NINO, {}, [GULL])
 	assert_true(kid[-1].begins_with("—Y ahora los créditos"), "his own credits close the scene")
@@ -259,8 +262,8 @@ func test_every_epilogue_line_is_written_in_both_languages() -> void:
 		# Re-pinned 2026-12-14 (el-trato): Rodríguez's favour (`captura_trato`) adds a fourth.
 		assert_eq(epilogue, 4, "%s: four epilogue lines" % EndingScene.IDS[ending])
 	var english := _pages(DataEnums.Ending.SOLO, {}, [GULL, CAR], DataEnums.Vessel.RAFT, 0, "en")
-	assert_true(english.has("We're on the sand. Now the other line starts: the one for papers."), "the piling in English")
-	assert_true(english.has("The gull gets off first and walks up the beach, as if the beach were his."))
+	assert_true(english.has("You're on the sand. Now for the papers: they swim slower than you do."), "the piling in English")
+	assert_true(english.has("The gull doesn't even say hello: he strolls up the beach like he owns it."))
 
 
 func test_every_scene_has_a_credits_slot_before_its_last_page() -> void:
@@ -288,7 +291,7 @@ func test_el_nino_reads_like_the_other_landings() -> void:
 	var pages := _pages(DataEnums.Ending.EL_NINO)
 	assert_eq(pages[0], "El Niño.", "the title first")
 	assert_eq(pages[1], "—¡La balsa tocó fondo, asere! ¡Fondo de verdad, con arena y to'!", "the raft in his voice")
-	assert_eq(_pages(DataEnums.Ending.EL_NINO, {}, [], DataEnums.Vessel.RAFT, 0, "en")[0], "El Niño.", "the title stays in English")
+	assert_eq(_pages(DataEnums.Ending.EL_NINO, {}, [], DataEnums.Vessel.RAFT, 0, "en")[0], "El Niño (the kid).", "the title stays Spanish, with what it means beside it")
 	# A line for each vessel and one that names none; only the raft's says "balsa".
 	var seen: Dictionary[String, bool] = {}
 	for vessel: int in VESSEL_KINDS:

@@ -13,6 +13,8 @@ extends Control
 ## el-fallo: opening it tells its sign (`IslandSign.note_opened`), and a POI's sign whose reading lands
 ## something (the piling's board) tells the host; every other sign does nothing.
 
+## letra-fresca: the note is about to open at `at`: what it says to this peer's player is settled now.
+signal opening(at: IslandSign)
 signal opened
 signal closed
 
@@ -109,6 +111,7 @@ func is_open() -> bool:
 func open(at: IslandSign) -> void:
 	if not is_instance_valid(body) or not is_instance_valid(at) or screen_shown or not input_open.call():
 		return
+	opening.emit(at)
 	sign_node = at
 	_hold()
 	_open = true

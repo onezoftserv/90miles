@@ -86,9 +86,13 @@ enum Trouble {
 	LOST,
 }
 
+## en-la-cosa: how long a companion who told a player what it needs has time for something else with them.
+const NEED_AGAIN_S: float = 90.0
 ## The run flags (npcs-dialogue "Ending flags"): set when it joins, and when it is lost.
 const ALIVE_FLAG: String = "companion_%s_alive"
 const LEFT_FLAG: String = "companion_%s_left_behind"
+## en-la-cosa: set when the coast guard takes the party with it along: it was there, nobody told it.
+const CAUGHT_FLAG: String = "companion_%s_caught"
 ## tomas: set when it stays on the last island of its own will.
 const STAYED_FLAG: String = "companion_%s_stayed"
 ## Dialogue states of the companion's own talk file.
@@ -117,6 +121,13 @@ const ROPE_CALL: StringName = &"rope"
 ## when talked back out of the water, and what she calls out as she runs into it.
 const FORECAST_SOON: StringName = &"forecast_soon"
 const FORECAST_LATER: StringName = &"forecast_later"
+## en-la-cosa: the same with the boat already there.
+const FORECAST_HERE: StringName = &"forecast_here"
+## lo-que-acaba-de-pasar: the same while the weather keeps the guard in port, and with the boat at anchor and its crew in the water; and what a companion says, once a
+## landing, to whoever talks to it while the guard is on this island.
+const FORECAST_PORT: StringName = &"forecast_port"
+const FORECAST_ANCHORED: StringName = &"forecast_anchored"
+const GUARD_ASHORE: StringName = &"guardia_en_tierra"
 const FORECAST_SOON_S: float = 45.0
 const TALKED_BACK: StringName = &"talked_back"
 const FLEE_CALL: StringName = &"flee"
@@ -130,6 +141,8 @@ const DOSE_FULL: StringName = &"dose_full"
 const NO_DOSES_TALK: StringName = &"no_pills_talk"
 const DOSE_CALL: StringName = &"pill"
 const NO_DOSE_CALL: StringName = &"no_pill"
+## lo-que-acaba-de-pasar: what it shouted stands this long before it says a word about its pill over it.
+const DOSE_AFTER_S: float = 6.0
 ## tomas: the routes he names on arrival (`%s`: their names), his ask to stay on the last island, his
 ## wave as the party leaves him there, and his answer when a talk insists.
 const REVEAL_CALL: StringName = &"reveal"
@@ -139,6 +152,8 @@ const INSISTED: StringName = &"insisted"
 ## la-jama: what a companion says when it is fed, when it is full, when it turns food down (spoiled,
 ## unknown, harmful), and when it is hungry (a talk, and its call as its hunger falls through the line).
 const FED: StringName = &"fed"
+## en-la-cosa: the same for a bite that leaves it about as hungry (`CompanionBadgeTuning.hunger_rearm`).
+const FED_POCO: StringName = &"fed_poco"
 const FOOD_FULL: StringName = &"food_full"
 const FOOD_REFUSED: StringName = &"food_refused"
 ## lo-que-dice-la-tarjeta: good food from the sea, turned down for the red tide and for nothing else.
@@ -212,6 +227,16 @@ class Member extends RefCounted:
 	var panicked: Dictionary[int, bool] = {}
 	## los-encargos, host: it has made its last-island call (once a run; a reload does not repeat it).
 	var last_called: bool = false
+	## lo-que-acaba-de-pasar, host: the seconds since its last shout, and the word about its pill that waits for them.
+	var quiet_s: float = DOSE_AFTER_S
+	var dose_call: StringName = &""
+	## Host: its hunger is to be called out once the guard has left; and it has said to be quiet this landing.
+	var hunger_waits: bool = false
+	var hushed: bool = false
+	## en-la-cosa, host: it has said it is hungry and has not eaten enough since to say it again.
+	var hunger_said: bool = false
+	## Host: "need state|player key" -> the seconds left in which it does not tell that player the same need again.
+	var needs_told: Dictionary[String, float] = {}
 
 
 ## Every peer: NPC id -> record, for every companion that has joined this run.
@@ -559,22 +584,18 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 		lines = npc_talk.state_lines(StringName(NpcTalk.DONE % favour.id), key, by)
 	elif fill > 0.0:
 		lines = npc_talk.state_lines(FLASK_FULL, key)
-	elif CompanionVitals.resting(member.state, block):
-		lines = npc_talk.state_lines(REST_NEEDED, key)
-	elif member.state.afraid:
-		lines = npc_talk.state_lines(FIRE_AFRAID, key)
-	elif block.has_meters and member.state.hunger <= _hunger_line():
-		lines = npc_talk.state_lines(HUNGRY, key)
-	elif member.state.flask_empty():
-		lines = npc_talk.state_lines(FLASK_EMPTY, key)
-	elif member.state.out_of_doses():
-		lines = npc_talk.state_lines(NO_DOSES_TALK, key)
+	if lines.is_empty():
+		lines = _need_lines(member, npc_talk, key, by)
+	if lines.is_empty() and not member.hushed and LaunchSight.squad_out(session()):
+		member.hushed = true
+		lines = npc_talk.state_lines(GUARD_ASHORE, key)
 	if lines.is_empty():
 		lines = _chat_with_other(member, npc_talk, key)
 	# tania: she reads the patrol's log: when the boat comes round.
 	var watch: StringName = _forecast(body, block)
-	if lines.is_empty() and watch == FORECAST_SOON:
-		lines = npc_talk.state_lines(FORECAST_SOON, key)
+	# la-ultima-lectura: at anchor it stays the rest of the day: that is a word before her small talk, not all she says.
+	if lines.is_empty() and (watch == FORECAST_SOON or watch == FORECAST_HERE):
+		lines = npc_talk.state_lines(watch, key)
 	if lines.is_empty():
 		# se-corrio-la-bola: what just happened comes before the sky and the small talk, never before a boat about to show.
 		var line := npc_talk.fresh_news(key, by)
@@ -582,7 +603,7 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 			npc_talk.mark_told(line, key)
 			lines.append(line.id)
 	if lines.is_empty() and not watch.is_empty():
-		# con-otras-palabras: with the boat far off there is time for the small talk as well.
+		# con-otras-palabras: with the boat far off, or its crew having a swim, there is time for the small talk as well.
 		lines = npc_talk.state_lines(watch, key)
 		lines.append_array(npc_talk.state_lines(CHAT, key, by))
 	if lines.is_empty():
@@ -591,13 +612,62 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	keeper.say_to(by, body.npc_id, lines, npc_talk.mark_met(key))
 
 
-# tania: which forecast `body` has for whoever asks: a boat about to show, one far off, or none (&"").
+# en-la-cosa: what `member` tells the player `key` that it needs, the most pressing first: a night's rest, no fire,
+# food, water, its pills. One it told them moments ago is on its badge already, so the talk goes on to the next, or
+# to anything else (nothing here). A loss nobody has spoken of with them comes before it, in the same talk.
+func _need_lines(member: Member, npc_talk: NpcTalk, key: int, by: PlayerBody) -> Array[StringName]:
+	var lines: Array[StringName] = []
+	for need: StringName in _needs_of(member):
+		var told: String = "%s|%d" % [need, key]
+		if member.needs_told.has(told):
+			continue
+		lines = npc_talk.state_lines(need, key)
+		if lines.is_empty():
+			continue
+		member.needs_told[told] = NEED_AGAIN_S
+		if need == HUNGRY:
+			# lo-que-acaba-de-pasar: told now, so not shouted as soon as the guard leaves.
+			member.hunger_waits = false
+		var loss := npc_talk.fresh_news(key, by, [] as Array[StringName], true)
+		if loss != null:
+			npc_talk.mark_told(loss, key)
+			lines.push_front(loss.id)
+		return lines
+	return lines
+
+
+# The dialogue states of what `member` needs now, the most pressing first.
+func _needs_of(member: Member) -> Array[StringName]:
+	var block: CompanionData = member.npc.companion
+	var found: Array[StringName] = []
+	if CompanionVitals.resting(member.state, block):
+		found.append(REST_NEEDED)
+	if member.state.afraid:
+		found.append(FIRE_AFRAID)
+	if block.has_meters and member.state.hunger <= _hunger_line():
+		found.append(HUNGRY)
+	if member.state.flask_empty():
+		found.append(FLASK_EMPTY)
+	if member.state.out_of_doses():
+		found.append(NO_DOSES_TALK)
+	return found
+
+
+# tania: which forecast `body` has for whoever asks: a boat in sight, one about to show, one far off, or none (&"").
 func _forecast(body: CompanionBody, block: CompanionData) -> StringName:
 	if not block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
 		return &""
 	var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(body))
 	if seconds < 0.0:
 		return &""
+	# lo-que-acaba-de-pasar: its clock stands still in a squall, with the boat tied up in port. In the hurricane
+	# there is something else to talk about.
+	if LaunchSight.tied_up(session()):
+		return FORECAST_PORT if session().climate != null and session().climate.weather_id != NewsKeeper.QUIET_WEATHER else &""
+	if PatrolForecast.boats_of(body).any(func(boat: Node) -> bool: return boat.get(&"state_id") == PatrolRoute.State.ANCHORED):
+		return FORECAST_ANCHORED
+	if seconds <= 0.0:
+		return FORECAST_HERE
 	return FORECAST_SOON if seconds <= FORECAST_SOON_S else FORECAST_LATER
 
 
@@ -699,18 +769,36 @@ func _physics_process(delta: float) -> void:
 	if members.is_empty():
 		return
 	var squad: bool = _squad_landed()
+	var guard: bool = LaunchSight.squad_out(session())
 	for id: StringName in members:
 		var member: Member = members[id]
 		if member.where != Where.ISLAND or not is_instance_valid(member.body) or member.body.is_queued_for_deletion():
 			continue
 		if not member.state.alive:
 			continue
+		member.quiet_s += delta
+		# lo-que-acaba-de-pasar: nobody shouts about their pill or their stomach with the guard on the beach.
+		if not guard:
+			member.hushed = false
+			_tell_dose(member)
 		var block: CompanionData = member.npc.companion
 		var hunger_before: float = member.state.hunger
+		for told: String in member.needs_told.keys():
+			member.needs_told[told] -= delta
+			if member.needs_told[told] <= 0.0:
+				member.needs_told.erase(told)
 		member.flask = CompanionVitals.step(member.state, member.flask, block, delta)
-		# la-jama: it says so once as its hunger falls through the line.
-		if block.has_meters and member.state.alive and hunger_before > _hunger_line() and member.state.hunger <= _hunger_line():
-			_call(member, HUNGRY)
+		# la-jama: it says so once as its hunger falls through the line; en-la-cosa: and not again until it has eaten well.
+		if hunger_before > _hunger_line() + _hunger_rearm():
+			member.hunger_said = false
+		if block.has_meters and member.state.alive and hunger_before > _hunger_line() and member.state.hunger <= _hunger_line() and not member.hunger_said:
+			member.hunger_said = true
+			member.hunger_waits = true
+		# And not over what it has just shouted.
+		if member.hunger_waits and not guard and member.quiet_s >= DOSE_AFTER_S:
+			member.hunger_waits = false
+			if member.state.alive and member.state.hunger <= _hunger_line():
+				_call(member, HUNGRY)
 		# el-chino: a lit fire near him at night frightens him (his aura sinks the party's Ánimo).
 		if block.fire_fear_tiles > 0.0:
 			member.state.afraid = member.state.alive and CompanionVitals.frightened(block, member.body.global_position, _is_night(), _fires(member.body))
@@ -915,15 +1003,30 @@ func _take_dose(member: Member) -> void:
 		return
 	if member.state.doses > 0:
 		member.state.doses -= 1
-		_call(member, DOSE_CALL)
+		# Nobody says good morning with the roof flying off.
+		var storm: HurricaneKeeper = HurricaneKeeper.of(session())
+		if storm == null or not storm.is_blowing():
+			member.dose_call = DOSE_CALL
 	else:
 		member.state.health = maxf(member.state.health - block.daily_miss_health, 0.0)
 		if member.state.health <= 0.0:
 			member.state.alive = false
-		_call(member, NO_DOSE_CALL)
+		member.dose_call = NO_DOSE_CALL
+	if not member.state.alive or not LaunchSight.squad_out(session()):
+		_tell_dose(member, not member.state.alive)
 	member.body.show_state(member.state)
 	if not member.state.alive:
 		_died(member)
+
+
+# lo-que-acaba-de-pasar, host: `member`'s word about this dawn's pill, once what it shouted last has been read (at
+# once when it is its last word).
+func _tell_dose(member: Member, now: bool = false) -> void:
+	if member.dose_call.is_empty() or (member.quiet_s < DOSE_AFTER_S and not now):
+		return
+	var state: StringName = member.dose_call
+	member.dose_call = &""
+	_call(member, state)
 
 
 # Host, yunior: each creature `member` fears that has come near it and has not frightened it yet
@@ -1063,7 +1166,11 @@ func _join(id: StringName, at: Vector2, gain: float = 0.0, feeder: PlayerBody = 
 	member.state.hunger = minf(member.state.hunger + maxf(gain, 0.0), CompanionState.FULL)
 	member.feeder = feeder if is_instance_valid(feeder) else null
 	member.flask = member.npc.companion.flask_max
+	# lo-que-acaba-de-pasar: whoever joins with the guard already ashore has made up their mind to stay.
+	member.calmed = _squad_landed()
 	members[id] = member
+	if keeper.news != null:
+		keeper.news.joined(id)
 	session().run_record.set_flag(StringName(ALIVE_FLAG % id))
 	if not session().multiplayer.get_peers().is_empty():
 		joined_party.rpc(String(id))
@@ -1209,9 +1316,7 @@ func _weigh(weight: float) -> void:
 func _lost_at_sea(member: Member) -> void:
 	member.state.alive = false
 	member.where = Where.GONE
-	member.fate = EndingRoleData.NpcEndState.DIED
-	session().run_record.clear_flag(StringName(ALIVE_FLAG % member.npc.id))
-	_tell(member)
+	_died(member)
 
 
 # marisol: whether `member` came through its crossing afloat: true unless its vessel broke (the
@@ -1260,7 +1365,12 @@ func _carry_all(_onward: bool) -> void:
 			peers.append(peer_id)
 	for id: StringName in members:
 		var member: Member = members[id]
-		if member.where != Where.ISLAND or member.fate != EndingRoleData.NpcEndState.ANY or not _alive(member):
+		if member.fate != EndingRoleData.NpcEndState.ANY or not _alive(member):
+			continue
+		# Taken with everybody on the beach, or on the vessel with whoever it rode with.
+		if member.where == Where.ISLAND or (member.where == Where.ABOARD and member.riders.any(func(peer: int) -> bool: return peers.has(peer))):
+			session().run_record.set_flag(StringName(CAUGHT_FLAG % id))
+		if member.where != Where.ISLAND:
 			continue
 		member.where = Where.ABOARD
 		member.night_ashore = false
@@ -1273,10 +1383,24 @@ func _carry_all(_onward: bool) -> void:
 		_tell(member)
 
 
+## Host, seguir-sin: the party goes on from here without a friend who is away. Every living companion on the island
+## comes too, but one who asked to stay, who stays as when the last player crosses.
+func go_along() -> void:
+	if not is_host():
+		return
+	for id: StringName in members:
+		var member: Member = members[id]
+		if member.where == Where.ISLAND and member.fate == EndingRoleData.NpcEndState.ANY and _alive(member) and _asked_to_stay(member):
+			_leave_behind(member)
+	_carry_all(true)
+
+
 func _died(member: Member) -> void:
 	member.fate = EndingRoleData.NpcEndState.DIED
 	session().run_record.clear_flag(StringName(ALIVE_FLAG % member.npc.id))
 	_tell(member)
+	# en-la-cosa: this peer's player reads it; the others hear of it in `receive_member`.
+	session().companion_died.emit(member.npc.id)
 
 
 ## Host, el-entierro (npcs-dialogue "A buried companion's body"): companion `id`, dead, was laid in its
@@ -1409,7 +1533,8 @@ func _feed(member: Member, by: PlayerBody, item: ItemData, gain: float) -> Strin
 	if block.follow_mode == CompanionData.FollowMode.FIRST_FEEDER and _feeder_of(member) == null:
 		member.feeder = by
 		member.feeder_key = 0
-	return FED
+	# en-la-cosa: a bite that leaves it about as hungry as before is no meal.
+	return FED if member.state.hunger > _hunger_line() + _hunger_rearm() else _state_or(member, FED_POCO, FED)
 
 
 # Host, la-jama: whether a companion eats `item` from `by`'s hand: nothing harmful (raw, poisonous),
@@ -1448,6 +1573,11 @@ func _hunger_line() -> float:
 	return _badge_tuning.hunger_need_at if _badge_tuning != null else 30.0
 
 
+# en-la-cosa: how far over that line a companion must have eaten to be hungry anew.
+func _hunger_rearm() -> float:
+	return _badge_tuning.hunger_rearm if _badge_tuning != null else 15.0
+
+
 # --- every peer ------------------------------------------------------------------------------------
 
 func _tell(member: Member) -> void:
@@ -1484,8 +1614,11 @@ func call_out(npc_id: String, state_name: String, index: int) -> void:
 	if line == null:
 		return
 	last_call = line.id
+	keeper.note_call(npc_talk, StringName(state_name), index)
 	if line.speaker_id != id and members.has(line.speaker_id):
 		body = body_of(line.speaker_id)
+	if members.has(body.npc_id if body != null else id):
+		members[body.npc_id if body != null else id].quiet_s = 0.0
 	if body != null:
 		session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
 
@@ -1532,9 +1665,13 @@ func _asked_to_stay(member: Member) -> bool:
 func receive_member(npc_id: String, where: int, fate: int, riders: PackedInt32Array, stays: bool) -> void:
 	if not _is_from_host() or where < 0 or where >= Where.size() or fate < 0 or fate >= EndingRoleData.NpcEndState.size() or riders.size() > MAX_RIDERS:
 		return
+	var known: bool = members.has(StringName(npc_id))
 	var member := _member_of(StringName(npc_id))
 	if member == null:
 		return
+	# en-la-cosa: a joiner told of one who died before they came reads nothing.
+	if known and fate == EndingRoleData.NpcEndState.DIED and member.fate != fate:
+		session().companion_died.emit(member.npc.id)
 	member.where = where as Where
 	member.fate = fate
 	member.stays = stays

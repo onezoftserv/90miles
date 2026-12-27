@@ -11,6 +11,8 @@ const EPSILON: float = 0.000001
 const MOST_LEGS: int = 64
 ## A rate that takes all there is at once: a wound of which only the least it takes is known.
 const AT_ONCE_PER_S: float = 1000.0
+## What comes as the rest ends is counted this much before it.
+const DUE_SLACK_S: float = 0.001
 ## What is synced of a wound is in whole points: this much of it may be missing.
 const ROUNDING: float = 0.5
 
@@ -161,8 +163,15 @@ func _count(seconds: float) -> Outcome:
 	return out
 
 
-# What is left of the bench work that goes on beside them: the hunger of working, and what the recipe asks. On a
-# client the host's row on the player says what it is and how far along.
+## `points` of `meter` that come, or go, all at once in `in_s` seconds.
+## A hair sooner: what comes with the very end of the rest is still in it, and a Vector3 keeps fewer figures than the clock.
+func add_due(in_s: float, meter: DataEnums.Meter, points: float) -> void:
+	_due.append(Vector3(maxf(in_s - DUE_SLACK_S, 2.0 * EPSILON), float(meter), points))
+
+
+# What is left of the work that goes on beside them, at a bench or on a build that asks for no holding (a Fogata): the
+# hunger of working, and what the recipe asks. On a client the host's row on the player says what it is, and how far
+# along unless it is a build, which says that itself. Friends at the same build may stop: it is counted as theirs alone.
 func _add_the_job(body: PlayerBody) -> void:
 	var recipe: RecipeData = body.crafter.recipe_at_bench() if body.crafter != null else null
 	var left_s: float = body.crafter.bench_time_s() - body.crafter.bench_worked_s() if recipe != null else 0.0
@@ -170,6 +179,11 @@ func _add_the_job(body: PlayerBody) -> void:
 	if recipe == null and body.crafter != null and row.active() and row.prompt_id == BodyTask.BENCH:
 		recipe = body.crafter.recipe_for(row.recipe_id, false)
 		left_s = row.duration_s * (1.0 - row.fraction()) if recipe != null else 0.0
+	if recipe == null and body.crafter != null and (body.crafter.is_at_site() or (row.active() and row.prompt_id == BodyTask.SITE)):
+		var site := BuildSite.standing_at(body.get_tree(), body.crafter.work_at() if body.crafter.is_at_site() else row.at)
+		if site != null and not site.recipe.is_staged():
+			recipe = site.recipe
+			left_s = body.crafter.recipe_time(recipe) * site.work_room()
 	if left_s <= EPSILON:
 		return
 	for cost: Array in [[DataEnums.Meter.HUNGER, _drains_hunger * (tuning.hunger_work_factor - 1.0)], [DataEnums.Meter.ENERGY, recipe.work_energy_per_s], [DataEnums.Meter.THIRST, recipe.work_thirst_per_s]]:

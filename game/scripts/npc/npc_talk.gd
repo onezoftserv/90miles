@@ -46,6 +46,10 @@ extends RefCounted
 ## se-corrio-la-bola (npcs-dialogue "Word gets round"): the lines of the state `noticias` are what the NPC has to say about
 ## what is going on: each names its topic (`slot`) and when it holds (`conditions`), and a player is told a
 ## topic once a run by each NPC (`fresh_news`, `mark_told`, `with_news`).
+## en-la-cosa (npcs-dialogue "A shout and the talk after it"): of a state whose lines take turns, a player hears
+## the one they never heard, or heard longest ago, this run included, whether it was talked or shouted
+## (`heard_call`). And the greeting of somebody who landed with the NPC (LANDED_WITH) is said once: heard, it
+## lets the other greetings go on.
 
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
@@ -55,6 +59,8 @@ const NEWS: StringName = &"noticias"
 const EXCHANGE: String = "con_%s"
 ## Talk a role words with something to know in it: the news goes before it, not in its place.
 const TELLS: Array[StringName] = [&"waiting", &"demand", &"chat_paid", &"chat_bribed"]
+## en-la-cosa: the topics of `noticias` that tell of a loss: a companion says them before what it needs.
+const LOSSES: Array[StringName] = [&"murio", &"companero_murio", &"volvio", &"rota", &"companero_quedo"]
 ## The prompt's words, with one %s for the NPC's name: talking, and handing over the favour.
 const PROMPT: StringName = &"prompt"
 const QUEST_PROMPT: String = "%s_prompt"
@@ -86,6 +92,8 @@ var _done: Dictionary[StringName, bool] = {}
 var _met: Dictionary[int, bool] = {}
 # "state|player key" -> how many times that player has been given a line of that state.
 var _visits: Dictionary[String, int] = {}
+# en-la-cosa: "line id|player key" -> when they heard it this run, counting from 1: the lines of the states that take turns.
+var _turns: Dictionary[String, int] = {}
 # las-nasas: "quest id|player key" -> that player heard the favour's offer.
 var _heard: Dictionary[String, bool] = {}
 # las-nasas: quest id -> someone in the party heard its offer.
@@ -281,13 +289,25 @@ func state_lines(named: StringName, key: int, actor: PlayerBody = null) -> Array
 	return _lines_of(named, key, actor)
 
 
+## en-la-cosa: the player `key` heard the NPC shout line `index` of the state `named`. Of lines that take turns
+## the shout says what Gritos picks on that player's screen, by the same rule, so the talk after it goes on
+## with another one.
+func heard_call(named: StringName, index: int, key: int) -> void:
+	var said := ways(named)
+	if index < 0 or said.size() != 1 or said[0].pick != DialogueStateData.Pick.CYCLE:
+		return
+	var lines: Array[DialogueLineData] = said[0].lines
+	_take_turn(_next_of(lines, key, index), key)
+
+
 ## se-corrio-la-bola: what the NPC has to say to `actor` about what is going on: a line of the first topic, in file
 ## order, that holds for them and that the player `key` was not told; of a topic's ways to say it, the one
 ## not heard yet, or heard longest ago. Null with nothing new. lo-que-hicimos: the topics in `aired` are left out.
-func fresh_news(key: int, actor: PlayerBody, aired: Array[StringName] = []) -> DialogueLineData:
+## en-la-cosa: with `losses_only`, only of the topics that tell of a loss.
+func fresh_news(key: int, actor: PlayerBody, aired: Array[StringName] = [], losses_only: bool = false) -> DialogueLineData:
 	var best: DialogueLineData = null
-	for line: DialogueLineData in _news_lines():
-		if (best != null and line.slot != best.slot) or aired.has(line.slot):
+	for line: DialogueLineData in news_lines():
+		if (best != null and line.slot != best.slot) or aired.has(line.slot) or (losses_only and not LOSSES.has(line.slot)):
 			continue
 		if _told.has("%s|%d" % [line.slot, key]) or not ConditionCheck.all_hold(line.conditions, actor):
 			continue
@@ -303,7 +323,7 @@ func mark_told(line: DialogueLineData, key: int) -> void:
 
 ## se-corrio-la-bola: the place of `line` in the state `noticias` (a call over the head names it so).
 func news_index(line: DialogueLineData) -> int:
-	return _news_lines().find(line)
+	return news_lines().find(line)
 
 
 ## hablando-se-entiende: what this companion says to `other` and the answer; empty when it never opens with them.
@@ -324,7 +344,7 @@ func with_news(lines: Array[StringName], key: int, actor: PlayerBody) -> Array[S
 	# A chat with conditions is already about this very moment (the hurricane blowing).
 	if not ((opens.state == CHAT and opens.conditions.is_empty()) or TELLS.has(opens.state) or (opens.state == GREET and known)):
 		return lines
-	var line := fresh_news(key, actor)
+	var line := fresh_news(key, actor, _already_in(opens))
 	if line == null:
 		return lines
 	mark_told(line, key)
@@ -410,7 +430,7 @@ func done_flag(of_favour: QuestData = null) -> StringName:
 
 
 # se-corrio-la-bola: every line of the state `noticias`, in file order.
-func _news_lines() -> Array[DialogueLineData]:
+func news_lines() -> Array[DialogueLineData]:
 	var state := _state(NEWS)
 	return state.lines if state != null else [] as Array[DialogueLineData]
 
@@ -466,10 +486,29 @@ func _asked_first(actor: PlayerBody) -> QuestData:
 	return null
 
 
+# en-la-cosa: the topics a greeting already speaks of: the weather it hangs on (Papo shouts in the hurricane).
+func _already_in(opens: DialogueStateData) -> Array[StringName]:
+	var found: Array[StringName] = []
+	if opens.state != GREET:
+		return found
+	for line: DialogueLineData in news_lines():
+		if _weather_of(line.conditions) != &"" and _weather_of(line.conditions) == _weather_of(opens.conditions):
+			found.append(line.slot)
+	return found
+
+
+static func _weather_of(conditions: Array[ConditionData]) -> StringName:
+	for condition: ConditionData in conditions:
+		if condition.kind == ConditionData.Kind.WEATHER_IS and not condition.negate:
+			return condition.ref_id
+	return &""
+
+
 ## The entry of state `named` that plays for `actor`: of those whose conditions hold for them, the
 ## one with the highest priority, the first in file order on a tie. An entry with no conditions
 ## always holds; with no actor, only those do. Null when the dialogue has no such state. nadie-empieza-de-cero: of
 ## the entries tied under the same conditions, the one the player `key` has not heard, or heard longest ago.
+## en-la-cosa: one that hangs on having landed together and was heard in an earlier run is over.
 func _state(named: StringName, actor: PlayerBody = null, key: int = 0) -> DialogueStateData:
 	if dialogue == null:
 		return null
@@ -478,6 +517,8 @@ func _state(named: StringName, actor: PlayerBody = null, key: int = 0) -> Dialog
 		if state == null or state.state != named or (best != null and state.priority < best.priority):
 			continue
 		if best != null and state.priority == best.priority and not _fresher(state, best, key):
+			continue
+		if _is_over(state, key):
 			continue
 		if state.conditions.is_empty() or (actor != null and ConditionCheck.all_hold(state.conditions, actor)):
 			best = state
@@ -489,6 +530,35 @@ func _fresher(state: DialogueStateData, best: DialogueStateData, key: int) -> bo
 	if state.lines.is_empty() or best.lines.is_empty() or state.conditions != best.conditions:
 		return false
 	return YaDicho.place_for(key, state.lines[0].id) < YaDicho.place_for(key, best.lines[0].id)
+
+
+# en-la-cosa: whether `state` hangs on having landed with the NPC and the player `key` heard it in a run before.
+static func _is_over(state: DialogueStateData, key: int) -> bool:
+	return not state.lines.is_empty() and state.conditions.any(func(each: ConditionData) -> bool:
+		return each.kind == ConditionData.Kind.LANDED_WITH and not each.negate) \
+			and YaDicho.place_for(key, state.lines[0].id) > 0
+
+
+# en-la-cosa: how lately the player `key` heard line `id`: 0 for never, this run's after every other run's (as
+# RecuerdosKeeper.said_place answers on their own machine).
+func _place_of(id: StringName, key: int) -> int:
+	var now: int = _turns.get("%s|%d" % [id, key], 0)
+	return YaDicho.MAX_LINES + now if now > 0 else YaDicho.place_for(key, id)
+
+
+# en-la-cosa: of `lines`, the one the player `key` never heard, looking from `from` on, else the one heard longest ago.
+func _next_of(lines: Array[DialogueLineData], key: int, from: int = 0) -> DialogueLineData:
+	var best: DialogueLineData = lines[posmod(from, lines.size())]
+	for step: int in range(1, lines.size()):
+		var each: DialogueLineData = lines[posmod(from + step, lines.size())]
+		if _place_of(each.id, key) < _place_of(best.id, key):
+			best = each
+	return best
+
+
+func _take_turn(line: DialogueLineData, key: int) -> void:
+	var last: int = _turns.values().max() if not _turns.is_empty() else 0
+	_turns["%s|%d" % [line.id, key]] = last + 1
 
 
 # The ids `key` hears from the state `named`: all of a SEQUENCE in order; of a CYCLE the next
@@ -503,11 +573,13 @@ func _lines_of(named: StringName, key: int, actor: PlayerBody = null) -> Array[S
 		for found: DialogueLineData in state.lines:
 			ids.append(found.id)
 		return ids
+	if state.pick == DialogueStateData.Pick.CYCLE:
+		var next: DialogueLineData = _next_of(state.lines, key)
+		_take_turn(next, key)
+		ids.append(next.id)
+		return ids
 	var count_key: String = "%s|%d" % [named, key]
 	var visit: int = _visits.get(count_key, 0)
 	_visits[count_key] = visit + 1
-	if state.pick == DialogueStateData.Pick.RANDOM_ONE:
-		ids.append(state.lines[absi(hash(Vector3i(run_seed, key, visit))) % state.lines.size()].id)
-	else:
-		ids.append(YaDicho.in_order(state.lines, key)[visit % state.lines.size()].id)
+	ids.append(state.lines[absi(hash(Vector3i(run_seed, key, visit))) % state.lines.size()].id)
 	return ids

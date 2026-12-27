@@ -112,6 +112,23 @@ static func weather_of(session: CoopSession) -> WeatherData:
 	return WeatherManager.sky.weather.current
 
 
+## lo-que-acaba-de-pasar: whether the weather over `session`'s island keeps the guard in port (a squall): no boat sees a
+## launch, comes by, or goes back to watching the sea.
+static func in_port(session: CoopSession) -> bool:
+	var weather: WeatherData = weather_of(session) if is_instance_valid(session) else null
+	return weather != null and weather.patrols_in_port
+
+
+## Whether the boat is not here at all for that: one with its people ashore waits for them at the beach, rain or no rain.
+static func tied_up(session: CoopSession) -> bool:
+	return in_port(session) and not squad_out(session)
+
+
+## Whether a boat of `session`'s island has its people ashore, or rowing in or out.
+static func squad_out(session: CoopSession) -> bool:
+	return is_instance_valid(session) and boats_of(session).any(func(boat: Creature) -> bool: return boat.squad_state != PatrolRoute.Squad.NONE)
+
+
 static func _sees(boat: Creature, phase: DataEnums.DayPhase, point_px: Vector2) -> bool:
 	if boat == null or not is_instance_valid(boat) or boat.is_queued_for_deletion() or not boat.is_patrol():
 		return false

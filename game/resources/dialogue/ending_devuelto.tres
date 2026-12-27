@@ -10,7 +10,7 @@ script = ExtResource("3_dl")
 id = &"ending_devuelto_title"
 speaker_id = &"narrator"
 text_es = "{Devuelto|Devuelta}."
-text_en = "{Devuelto|Devuelta}."
+text_en = "{Devuelto|Devuelta} (sent back)."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_wave"]

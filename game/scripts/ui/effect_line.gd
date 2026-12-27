@@ -2,7 +2,7 @@ class_name EffectLine
 extends RefCounted
 ## inventory-hud "Effect line" (damage-feedback design D11): what a use does, said before it is used,
 ## built from that use's own effects by the rules the host applies, so the text never drifts from
-## them: "Sed +15 · Hambre +5 · Energía +10" (a hunger gain at once is a meal), "Sed +15 (+6 útil)"
+## them: "Sed +15 · Hambre +5 · Energía +10" (a hunger gain at once is a meal), "Sed +15 (cabían 6)"
 ## when only part fits (Brogue's food check), "Salud -50 en 60 s", "Cura quemadura y sangrado",
 ## "Levanta", "Hace ruido", "Navegación +2" (la-leccion). It knows exactly the kinds EffectApplier
 ## interprets (HANDLED, kept equal by a test);
@@ -39,7 +39,7 @@ static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wor
 
 ## item-card: the line's parts, one per thing the use does, uncut ("Sed +15", "Calor -20"); empty
 ## with no action. The item card wraps them over its own rows. `plain` leaves out how much of a
-## gain would land now ("(+6 útil)"): the card says what the item is worth, whoever holds it.
+## gain would land now ("(cabían 6)"): the card says what the item is worth, whoever holds it.
 ## `brief` (detalles-de-la-fauna: a line too long for the notice row) names one cured status, the
 ## first the taker has or else the first of all, and "y más" for the rest; and it says the harm first
 ## (el-ingles-al-dia), and what the use takes from you (lo-que-dice-la-tarjeta), so what a raw or a
@@ -231,7 +231,7 @@ static func _meter_part(effect: EffectData, useful: float, words: HudText, local
 	return part
 
 
-# "Sed +15", with "(+6 útil)" when less than all of it would land.
+# "Sed +15", with "(cabían 6)" when less than all of it would land.
 static func _change(meter: DataEnums.Meter, amount: float, useful: float, words: HudText, locale: String) -> String:
 	var part: String = _signed(meter, amount, words, locale)
 	if roundi(useful) < roundi(amount):

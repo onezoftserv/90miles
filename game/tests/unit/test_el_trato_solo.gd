@@ -15,7 +15,7 @@ const FLAG: StringName = &"captura_trato"
 const FAVOUR: Array[StringName] = [&"captura_trato_sobre", &"captura_trato_libro", &"captura_trato_carta_singular",
 	&"captura_trato_singular", &"captura_puerto", &"captura_trato_acta"]
 const STAR_ES: String = "Esa noche, en su puente, Rodríguez abre el libro viejo de la maestra y dibuja una estrellita en el margen, como las que ella les ponía a los que aprendían."
-const PILOTE_ES: String = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
+const PILOTE_ES: String = "Pisas arena. Ahora faltan los papeles, que nadan más despacio que tú."
 
 var settings_path: String = UserTmp.path("test_el_trato_solo_settings.cfg")
 var shell: GameShell

@@ -17,7 +17,7 @@ const STREET: Array[StringName] = [&"eusebio", &"lancheros", &"lancheros_del_far
 const QUARREL: StringName = &"pelea"
 const HAIL: StringName = &"call_hail"
 ## Heard once in many runs: two ways are enough.
-const RARE: Array[StringName] = [&"call_storm", &"call_thieves", &"call_robbed"]
+const RARE: Array[StringName] = [&"call_storm", &"call_thieves", &"call_robbed", &"call_morning", &"call_rain"]
 
 var rig: PeopleRig
 var shell: GameShell
@@ -80,7 +80,9 @@ func test_every_shout_ashore_has_other_ways() -> void:
 						assert_lte(CallWindows.rows(text).size(), MAX_ROWS, "%s: %s" % [line.id, text])
 					for textbook: String in PeopleRig.TEXTBOOK if STREET.has(who) else [] as Array[String]:
 						assert_false((" %s " % line.text_es).to_lower().contains(textbook), "%s says%s" % [line.id, textbook])
-	assert_eq(shouts, 30, "read every one of them")
+	# gente-con-memoria: and the balseros' friends, and what the motor people say as a squad lands and leaves.
+	# la-ultima-lectura: Eusebio's on a later day and in a squall too.
+	assert_eq(shouts, 36, "read every one of them")
 
 
 func test_solo_another_way_in_each_run_and_then_the_one_read_longest_ago() -> void:

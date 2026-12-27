@@ -454,7 +454,9 @@ func _step_morale_rest(meters: SurvivalMeters, delta: float) -> void:
 func _step_why(meters: SurvivalMeters, delta: float) -> void:
 	for meter: int in _sudden_s:
 		_sudden_s[meter] = maxf(_sudden_s[meter] - delta, 0.0)
-	_bill.step(meters.get_parent() as PlayerBody if meters != null else null, meters, EarClock.s(delta), _dark_look)
+	# What a rest did is said for its seconds, and not to nobody: under a note they do not run.
+	var unread: bool = bars().any(func(bar: MeterBar) -> bool: return _why.is_waiting(bar.meter) and _bill.change_of(bar.meter) != 0)
+	_bill.step(meters.get_parent() as PlayerBody if meters != null else null, meters, EarClock.s(delta), _dark_look, unread)
 	_look_left_s -= delta
 	if _look_left_s > 0.0:
 		return

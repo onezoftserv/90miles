@@ -7,6 +7,9 @@ extends RefCounted
 
 ## Beats this near in time are dodged together (the reef line's two rocks).
 const TOGETHER_S: float = 1.5
+## con-los-ojos-en-el-mar: a way called stays the way until the other one is shorter by this much. The current
+## alone takes the vessel back across the middle, and the riders were told left and right in one breath.
+const SWITCH_TILES: float = 2.0
 
 
 ## Whether `beat` is a rock or debris to dodge: not a waterspout, which has its own call, nor a sargassum
@@ -25,19 +28,25 @@ static func hits(crossing: Crossing, beat: CrossingBeat) -> bool:
 
 
 ## The way to paddle round `beat` and what comes with it: CrossingSteer.EAST or WEST, the shorter one
-## that the vessel's limits allow.
-static func way_round(crossing: Crossing, beat: CrossingBeat) -> int:
+## that the vessel's limits allow; the one `called` already (0 for none) while it holds.
+static func way_round(crossing: Crossing, beat: CrossingBeat, called: int = 0) -> int:
 	var east: float = _first_free(crossing, beat, CrossingSteer.EAST)
 	var west: float = _first_free(crossing, beat, CrossingSteer.WEST)
 	var limit: float = crossing.tuning.max_offset_tiles
 	if (east <= limit) != (west >= -limit):
 		return CrossingSteer.EAST if east <= limit else CrossingSteer.WEST
-	return CrossingSteer.EAST if east - crossing.steer.position <= crossing.steer.position - west else CrossingSteer.WEST
+	var east_longer: float = (east - crossing.steer.position) - (crossing.steer.position - west)
+	if called == CrossingSteer.EAST:
+		east_longer -= SWITCH_TILES
+	elif called == CrossingSteer.WEST:
+		east_longer += SWITCH_TILES
+	return CrossingSteer.EAST if east_longer <= 0.0 else CrossingSteer.WEST
 
 
 ## a-nado: the way for a swimmer at `at` to get out of the lane of `beat` (a rock, a waterspout or debris),
-## the nearer side that the sea leaves room on; 0 when it passes them by, or has passed them already.
-static func swim_side(crossing: Crossing, beat: CrossingBeat, at: Vector2) -> int:
+## the nearer side that the sea leaves room on, and the one `called` already (0 for none) while it holds; 0 when it
+## passes them by, or has passed them already.
+static func swim_side(crossing: Crossing, beat: CrossingBeat, at: Vector2, called: int = 0) -> int:
 	if not is_obstacle(beat) and not beat.is_waterspout():
 		return 0
 	var center: Vector2 = crossing.beat_center(beat)
@@ -49,7 +58,19 @@ static func swim_side(crossing: Crossing, beat: CrossingBeat, at: Vector2) -> in
 	var west_free: bool = center.x - half_px > sea.position.x
 	if east_free != west_free:
 		return CrossingSteer.EAST if east_free else CrossingSteer.WEST
-	return CrossingSteer.EAST if at.x >= center.x else CrossingSteer.WEST
+	return _away((at.x - center.x) / Crossing.TILE_PX, called)
+
+
+## la-tromba: the way to paddle from the waterspout `beat`, away from the side it bears down on; the one `called`
+## already (0 for none) while it holds.
+static func spout_way(crossing: Crossing, beat: CrossingBeat, called: int = 0) -> int:
+	return _away(crossing.steer.position - beat.lane, called)
+
+
+# la-ultima-lectura: the way out for whoever is `offset_tiles` east of the middle of what comes. The other way is as
+# much longer as they are off the middle, twice, so SWITCH_TILES measures it as it does a rock.
+static func _away(offset_tiles: float, called: int) -> int:
+	return CrossingSteer.EAST if 2.0 * offset_tiles + SWITCH_TILES * called >= 0.0 else CrossingSteer.WEST
 
 
 # The nearest lateral position on `side` of where the vessel is now that nothing round `beat` takes.

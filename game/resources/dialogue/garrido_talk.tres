@@ -9,8 +9,8 @@
 script = ExtResource("3_line")
 id = &"garrido_greet_1"
 speaker_id = &"garrido"
-text_es = "Buenos días. Inspector Garrido, Inspección Pesquera. Proceda a no alarmarse."
-text_en = "Good morning. Inspector Garrido, Fisheries Inspection. Proceed not to be alarmed."
+text_es = "Reciba un saludo revolucionario. Inspector Garrido, Inspección Pesquera. Proceda a no alarmarse."
+text_en = "Receive a revolutionary greeting. Inspector Garrido, Fisheries Inspection. Proceed not to be alarmed."
 
 [sub_resource type="Resource" id="Line_garrido_greet_2"]
 script = ExtResource("3_line")
@@ -79,7 +79,7 @@ script = ExtResource("3_line")
 id = &"garrido_bribed_2"
 speaker_id = &"garrido"
 text_es = "Mañana la norma vuelve a entrar en vigor. La norma descansa poco."
-text_en = "Tomorrow the regulation comes back into force. The regulation rests little."
+text_en = "Tomorrow the regulation comes back into force. It takes very few days off."
 
 [sub_resource type="Resource" id="State_bribed"]
 script = ExtResource("2_state")
@@ -199,8 +199,8 @@ ref_id = &"garrido"
 script = ExtResource("3_line")
 id = &"garrido_greet_otra_vez_1"
 speaker_id = &"garrido"
-text_es = "Buenos días. Usted ya figura en mis registros. Proceda a no alarmarse, igual que la vez anterior."
-text_en = "Good morning. You already appear in my records. Proceed not to be alarmed, as on the previous occasion."
+text_es = "Reciba otro saludo. Usted ya figura en mis registros. Proceda a no alarmarse, igual que la vez anterior."
+text_en = "Receive another greeting. You already appear in my records. Proceed not to be alarmed, as on the previous occasion."
 
 [sub_resource type="Resource" id="Line_garrido_greet_otra_vez_2"]
 script = ExtResource("3_line")
@@ -498,8 +498,62 @@ script = ExtResource("2_state")
 state = &"call_ran"
 lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_ran_c_1")])
 
+[sub_resource type="Resource" id="Condition_se_dio_a_la_fuga"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"inspector_called"
+
+[sub_resource type="Resource" id="Line_garrido_greet_fuga_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_fuga_1"
+speaker_id = &"garrido"
+text_es = "Inspector Garrido, Inspección Pesquera. Consta una fuga, y quien huyó se le parece muchísimo. Proceda a no alarmarse: a la lancha ya se le avisó."
+text_en = "Inspector Garrido, Fisheries Inspection. A flight is on record, and the fugitive looks a lot like you. Do not be alarmed: the boat has been told."
+
+[sub_resource type="Resource" id="Line_garrido_greet_fuga_2"]
+script = ExtResource("3_line")
+id = &"garrido_greet_fuga_2"
+speaker_id = &"garrido"
+text_es = "La langosta es del Estado: portarla es decomiso y multa. Quien abona por adelantado, en la mano, ese día puede correr por deporte."
+text_en = "The lobster is State property: carrying it means confiscation and a fine. Whoever settles in advance, in hand, may run that day for exercise."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_fuga"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_se_dio_a_la_fuga")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_fuga_1"), SubResource("Line_garrido_greet_fuga_2")])
+
+[sub_resource type="Resource" id="Condition_hubo_multa"]
+script = ExtResource("k_condition")
+kind = 5
+ref_id = &"inspector_fined"
+
+[sub_resource type="Resource" id="Line_garrido_greet_multa_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_multa_1"
+speaker_id = &"garrido"
+text_es = "Inspector Garrido. Ya consta una multa en mi libro, y con eso sobran las presentaciones. Reciba, con retraso, un saludo revolucionario."
+text_en = "Inspector Garrido. There is already a fine in my book, which makes introductions unnecessary. Receive, somewhat late, a revolutionary greeting."
+
+[sub_resource type="Resource" id="Line_garrido_greet_multa_2"]
+script = ExtResource("3_line")
+id = &"garrido_greet_multa_2"
+speaker_id = &"garrido"
+text_es = "La norma, otra vez: langosta es decomiso y multa; correr, la lancha. A quien abona por adelantado, en la mano, ese día no se le inspecciona."
+text_en = "The regulation, once more: lobster means confiscation and a fine; running, the patrol boat. Settle in advance, in hand, and that day I do not inspect."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_multa"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_hubo_multa")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_multa_1"), SubResource("Line_garrido_greet_multa_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"garrido"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_halt_b"), SubResource("State_call_halt_c"), SubResource("State_call_seize_b"), SubResource("State_call_seize_c"), SubResource("State_call_no_fine_b"), SubResource("State_call_no_fine_c"), SubResource("State_call_clean_b"), SubResource("State_call_clean_c"), SubResource("State_call_ran_b"), SubResource("State_call_ran_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_multa"), SubResource("State_greet_fuga"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_halt_b"), SubResource("State_call_halt_c"), SubResource("State_call_seize_b"), SubResource("State_call_seize_c"), SubResource("State_call_no_fine_b"), SubResource("State_call_no_fine_c"), SubResource("State_call_clean_b"), SubResource("State_call_clean_c"), SubResource("State_call_ran_b"), SubResource("State_call_ran_c")])
 id = &"garrido_talk"

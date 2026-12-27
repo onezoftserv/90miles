@@ -97,7 +97,7 @@ func test_the_first_press_warns_and_the_second_goes() -> void:
 	assert_false(routes.start_for(1, &"raft"), "the first press is a warning")
 	assert_eq(heard["Yuni"], ["¿Y Papo? Se queda en tierra. Si es de verdad, dale otra vez."])
 	assert_true(await shells.wait(func() -> bool: return not heard["Papo"].is_empty(), SYNC_S))
-	assert_eq(heard["Papo"], ["Yuni se va ya. ¡Corre o pega un grito, que te deja!"])
+	assert_eq(heard["Papo"], ["Yuni se va ya. ¡Pega un grito, que te deja!"])
 	assert_eq(heard["chela"], [], "chela rides: nothing to read")
 	_body(chela).global_position = far
 	_body(papo).global_position = raft.global_position
@@ -107,6 +107,94 @@ func test_the_first_press_warns_and_the_second_goes() -> void:
 	assert_true(routes.start_for(1, &"raft"), "the second press goes")
 	var line: String = HudText.load_default().line(SandbarIsland.LEFT_BEHIND_MORE, "es") % "Yuni y chela"
 	assert_true(await shells.wait(func() -> bool: return _reads(papo, line), SYNC_S), "Papo reads who went")
+
+
+# lo-prometido: the second press means the friends the first one named.
+func test_a_second_press_that_would_leave_another_friend_warns_again() -> void:
+	assert_true(await _three_ashore(), "three on the lighthouse key")
+	for shell: GameShell in [host, papo, chela]:
+		shell.island.beach_raft(100.0)
+	WeatherManager.sky.weather.start_weather(&"calm")
+	var raft := host.session.get_node(NodePath(SandbarIsland.RAFT_NAME)) as Raft
+	var routes := host.session.get_node(^"Routes") as IslandRoutes
+	var far: Vector2 = raft.global_position + Vector2(20.0 * PlayerBody.TILE_SIZE, 0.0)
+	_body(host).global_position = raft.global_position
+	_body(chela).global_position = raft.global_position
+	_body(papo).global_position = far
+	assert_false(routes.start_for(1, &"raft"), "Papo would stay")
+	_body(papo).global_position = raft.global_position
+	_body(chela).global_position = far
+	assert_false(routes.start_for(1, &"raft"), "now it is chela, who has read nothing")
+	assert_true(await shells.wait(func() -> bool: return not heard["chela"].is_empty(), SYNC_S))
+	assert_eq(heard["chela"], ["Yuni se va ya. ¡Pega un grito, que te deja!"])
+	assert_true(routes.start_for(1, &"raft"), "and the next one goes")
+
+
+func test_whoever_cannot_leave_themselves_leaves_nobody() -> void:
+	assert_true(await _three_ashore(), "three on the lighthouse key")
+	var swim := GameState.content.get_entry(&"routes", &"binoculars_swim") as RouteData
+	_body(host).meters.energy = 99.0
+	assert_eq(RouteStay.names(swim, _body(host), host.session, "es"), PackedStringArray(), "tired: the binoculars say what they do")
+	_body(host).meters.energy = 100.0
+	_body(papo).meters.energy = 50.0
+	assert_has(Array(RouteStay.names(swim, _body(host), host.session, "es")), "Papo")
+
+
+func test_two_rowed_away_together_both_count_for_the_raft() -> void:
+	assert_true(await _three_ashore(), "three on the lighthouse key")
+	await _clear_beach()
+	var recipe := GameState.content.get_entry(&"recipes", &"raft") as RecipeData
+	var asked: int = DifficultyScaling.for_players(3).crewed(recipe).inputs[&"rope"]
+	for body: PlayerBody in [_body(host), _body(papo), _body(chela)]:
+		body.inventory.remove_id(&"rope", 99)
+	for shell: GameShell in [papo, chela]:
+		_body(shell).inventory.add(&"rope", 3)
+		_body(shell).set_captive(true, null, false)
+	_scene().on_rowed_out([_body(papo), _body(chela)] as Array[PlayerBody], _body(papo).global_position)
+	assert_eq(_lying(&"rope"), mini(asked, 6), "a raft for the three who will be there")
+
+
+# A friend whom the cutter rammed at sea waits for the next island, not for this one.
+func test_a_friend_rammed_at_sea_does_not_count_for_the_raft() -> void:
+	assert_true(await _three_ashore(), "three on the lighthouse key")
+	await _clear_beach()
+	var recipe := GameState.content.get_entry(&"recipes", &"raft") as RecipeData
+	for body: PlayerBody in [_body(host), _body(papo), _body(chela)]:
+		body.inventory.remove_id(&"rope", 99)
+	(host.session.get_node(^"Routes") as IslandRoutes).departed[shells.peer_id(chela)] = &"raft"
+	_body(chela).taken = true
+	_body(papo).inventory.add(&"rope", 6)
+	_body(papo).set_captive(true, null, false)
+	_scene().on_rowed_out([_body(papo)] as Array[PlayerBody], _body(papo).global_position)
+	var two: int = DifficultyScaling.for_players(2).crewed(recipe).inputs[&"rope"]
+	assert_lt(two, DifficultyScaling.for_players(3).crewed(recipe).inputs[&"rope"])
+	assert_eq(_lying(&"rope"), two, "a raft for two")
+
+
+func test_a_note_waits_for_whoever_reads_the_libreta() -> void:
+	assert_true(await _three_ashore(), "three on the lighthouse key")
+	papo.hud.pause_menu.open()
+	papo.hud.pause_menu.open_libreta()
+	assert_not_null(papo.hud.pause_menu.view)
+	NoteLabel.show_read(papo.session, "Yuni se llevó la balsa.")
+	await wait_process_frames(2)
+	assert_true(papo.hud.note_label.is_covered())
+	papo.hud.note_label._process(60.0)
+	papo.hud.pause_menu.resume()
+	await wait_process_frames(2)
+	assert_true(_reads(papo, "Yuni se llevó la balsa."), "still there to read")
+
+
+func test_whoever_loses_the_line_reads_the_time_they_have() -> void:
+	assert_true(await _three_ashore(), "three on the lighthouse key")
+	var own: PlayerBody = papo.session.body(shells.peer_id(papo))
+	assert_eq(papo.session.place_kept_s(own), CoopSession.DISCONNECT_DOWNED_S)
+	IslandArrival.hold(papo.session.body(shells.peer_id(host)))
+	assert_eq(papo.session.place_kept_s(own), CoopSession.DISCONNECT_DOWNED_S, "chela still plays here")
+	IslandArrival.hold(papo.session.body(shells.peer_id(chela)))
+	assert_eq(papo.session.place_kept_s(own), IslandTravel.DROPPED_HOLD_S, "everybody waits for him")
+	(papo.session.get_node(^"Routes") as IslandRoutes).departed[shells.peer_id(papo)] = &"raft"
+	assert_eq(papo.session.place_kept_s(own), CoopSession.DISCONNECT_DOWNED_S, "at sea he has all of it")
 
 
 # el-del-telefono-tambien: whoever left the game for a message is ashore too, and may be back in a moment.

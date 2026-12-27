@@ -31,8 +31,8 @@ text_en = "Bring me three parts and I'll tow you a good stretch of the crossing.
 script = ExtResource("3_line")
 id = &"yoyo_greet_4"
 speaker_id = &"yoyo"
-text_es = "Pero apúrate: cuando el sol toque el agua me voy, con motor o a remo. De noche aquí alumbran demasiao."
-text_en = "But hurry: when the sun touches the water I'm gone, motor or oars. At night there's far too much searchlight around here."
+text_es = "Pero apúrate: de noche aquí alumbran demasiao y a mí no me cogen. Me voy, con motor o a remo."
+text_en = "But hurry: at night it's all searchlights around here, and nobody's catching me. Motor or oars, I'm gone."
 emotion = 4
 
 [sub_resource type="Resource" id="State_greet"]
@@ -58,8 +58,8 @@ text_en = "There are parts scattered around the cay from a launch that ran agrou
 script = ExtResource("3_line")
 id = &"yoyo_waiting_3"
 speaker_id = &"yoyo"
-text_es = "El sol no espera, y yo tampoco."
-text_en = "The sun won't wait, and neither will I."
+text_es = "La guagua no espera, y yo tampoco."
+text_en = "The guagua doesn't wait, and neither do I."
 emotion = 4
 
 [sub_resource type="Resource" id="State_waiting"]
@@ -136,8 +136,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_after_1"), SubResou
 script = ExtResource("3_line")
 id = &"yoyo_call_hurry_1"
 speaker_id = &"yoyo"
-text_es = "¡Apúrate, que el sol ya 'tá bajando!"
-text_en = "Hurry up, the sun's already going down!"
+text_es = "¡Apúrate, que ya casi me voy!"
+text_en = "Hurry up, I'm almost gone!"
 
 [sub_resource type="Resource" id="State_call_hurry"]
 script = ExtResource("2_state")
@@ -148,8 +148,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_call_hurry_1")])
 script = ExtResource("3_line")
 id = &"yoyo_left_notice_1"
 speaker_id = &"yoyo"
-text_es = "Yoyo se fue a remo con la caída del sol."
-text_en = "Yoyo rowed off as the sun went down."
+text_es = "Yoyo se fue a remo. El motor va con él, de pasajero."
+text_en = "Yoyo rowed off. The motor went along as a passenger."
 
 [sub_resource type="Resource" id="State_left_notice"]
 script = ExtResource("2_state")
@@ -209,8 +209,8 @@ emotion = 4
 script = ExtResource("3_line")
 id = &"yoyo_greet_otra_vez_2"
 speaker_id = &"yoyo"
-text_es = "El motor sigue igualito: tres piezas y te remolco un buen tramo. Una batería o un motor valen por dos. Y cuando el sol toque el agua, me voy."
-text_en = "The motor hasn't changed: three parts and I'll tow you a good stretch. A battery or a motor counts for two. And when the sun touches the water, I'm gone."
+text_es = "El motor sigue igualito: tres piezas y te remolco un buen tramo. Una batería o un motor valen por dos. Y apúrate, que a mí de noche aquí no me cogen."
+text_en = "The motor hasn't changed: three parts and I'll tow you a good stretch. A battery or a motor counts for two. And hurry: nobody's catching me here at night."
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
 script = ExtResource("2_state")
@@ -231,8 +231,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"yoyo_greet_otra_vez_b_2"
 speaker_id = &"yoyo"
-text_es = "Lo mismo de siempre: tráeme tres piezas, y si es batería o motor vale por dos. Te llevo a remolque, pero antes de que el sol toque el agua."
-text_en = "Same as always: bring me three parts, and a battery or a motor counts for two. I'll tow you, but only before the sun touches the water."
+text_es = "Lo mismo de siempre: tráeme tres piezas, y si es batería o motor vale por dos. Te llevo a remolque, pero rápido: de noche aquí alumbran hasta los pensamientos."
+text_en = "Same as always: bring me three parts, and a battery or a motor counts for two. I'll tow you, but fast: at night they put a searchlight on your thoughts around here."
 
 [sub_resource type="Resource" id="State_greet_otra_vez_b"]
 script = ExtResource("2_state")
@@ -253,8 +253,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"yoyo_greet_otra_vez_c_2"
 speaker_id = &"yoyo"
-text_es = "Ya tú sabes el precio del remolque: tres piezas, y la batería o el motor cuentan doble. Cuando el sol toque el agua me voy, contigo atrás o a remo."
-text_en = "You know what the tow costs: three parts, and a battery or a motor counts double. When the sun touches the water I'm off, towing you or rowing alone."
+text_es = "Ya tú sabes el precio del remolque: tres piezas, y la batería o el motor cuentan doble. Y de noche no me quedo aquí: me voy contigo atrás o a remo."
+text_en = "You know what the tow costs: three parts, and a battery or a motor counts double. And I don't stay here nights: I'm leaving, with you in tow or rowing alone."
 
 [sub_resource type="Resource" id="State_greet_otra_vez_c"]
 script = ExtResource("2_state")
@@ -387,8 +387,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_noticias_murio"), S
 script = ExtResource("3_line")
 id = &"yoyo_call_hurry_b_1"
 speaker_id = &"yoyo"
-text_es = "¡Corre, que el sol no da prórroga!"
-text_en = "Run! The sun doesn't grant extensions!"
+text_es = "¡Corre, que ya 'toy recogiendo la soga!"
+text_en = "Run! I'm already pulling in the rope!"
 
 [sub_resource type="Resource" id="State_call_hurry_b"]
 script = ExtResource("2_state")

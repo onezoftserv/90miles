@@ -15,7 +15,7 @@ text_en = "Doctor Alfredo. Twenty-five years in Hialeah and he says so every thi
 script = ExtResource("3_line")
 id = &"alfredo_libreta_2"
 speaker_id = &"player"
-text_es = "El corazón de Alfredo: ni corre ni nada. Una pastilla al día o se apaga. Cualquier pastilla vencida, pa' él."
+text_es = "El corazón de Alfredo no da pa' correr ni pa' nadar. Una pastilla al día o se apaga. Cualquier pastilla vencida, pa' él."
 text_en = "Alfredo's heart: no running, no swimming. One pill a day or his lights go out. Any expired pills go to him."
 
 [sub_resource type="Resource" id="State_met"]

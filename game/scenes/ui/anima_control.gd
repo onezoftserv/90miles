@@ -215,7 +215,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var act: int = act_of(event)
 	# seguir-sin: whether anybody is away is the keeper's to say.
-	if from_afar() and not event is InputEventJoypadMotion and event.is_action_pressed(GO_ON_ACTION):
+	if from_afar() and event.is_action_pressed(GO_ON_ACTION) and (not event is InputEventJoypadMotion or Input.is_action_just_pressed_by_event(GO_ON_ACTION, event)):
 		SeguirSin.of(hud.session).ask()
 		get_viewport().set_input_as_handled()
 		return

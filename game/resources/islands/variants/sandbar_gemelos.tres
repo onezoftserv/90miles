@@ -82,6 +82,8 @@ script = ExtResource("4_sign")
 glyph = "m"
 text_es = "Por aquí se cruza seco cuando la marea 'tá baja. Si 'tá alta, arrastra los pies, que el canal 'tá lleno de rayas."
 text_en = "You cross here dry when the tide's out. When it's in, shuffle your feet: the channel's full of stingrays."
+more_texts = PackedStringArray("Con la marea baja el canal se cruza seco. Con la marea alta, arrastra los pies: 'tá lleno de rayas, y el que pisó la primera todavía 'tá brincando.", "At low tide you cross the channel dry. At high tide, shuffle your feet: it's full of stingrays, and whoever stepped on the first one is still hopping.")
+text_id = &"paso_del_canal"
 
 [sub_resource type="Resource" id="Resource_parajes"]
 script = ExtResource("9_parajes")
@@ -96,8 +98,8 @@ script = ExtResource("10_route")
 route_id = &"fishing_boat"
 chance = 0.3
 starter_npc_id = &"ramon"
-hint_es = "Hay noches que Ramón pasa con su barco por el banco: temprano y de madrugada. Candela en la orilla. Al mediodía también pasa, pero sin un espejo ni te mira."
-hint_en = "Some nights Ramón's boat passes the sandbar, right after dark and again before dawn. Light a fire on the shore. He passes at noon too, but without a mirror he won't even look."
+hint_es = "Un pescador pasa por aquí en su barco. Al mediodía, sin un espejo, ni te mira. De noche, temprano o de madrugada, te ve si prendes candela en la orilla."
+hint_en = "A fisherman takes his boat past the sandbar. At noon, without a mirror, he won't even look at you. Just after dark or just before dawn, he'll see you if you light a fire on the shore."
 
 [resource]
 script = ExtResource("1_layout")
@@ -120,8 +122,8 @@ signs = Array[ExtResource("4_sign")]([SubResource("Resource_sign_n"), SubResourc
 route_ids = Array[StringName]([&"raft", &"binoculars_swim"])
 route_rows = Array[ExtResource("10_route")]([SubResource("Resource_ramon_boat")])
 next_island = &"coast_cay"
-launch_line_es = "Zarpa pa'l cayo"
-launch_line_en = "Set off for the cay"
+launch_line_es = "Zarpa pa'l próximo cayo"
+launch_line_en = "Set off for the next cay"
 pickups = Array[ExtResource("2_glyph")]([SubResource("Resource_t_hut"), SubResource("Resource_d_hut"), SubResource("Resource_k_hut"), SubResource("Resource_q_hut"), SubResource("Resource_u_flotsam"), SubResource("Resource_j_flotsam"), SubResource("Resource_r_flotsam"), SubResource("Resource_w_beach"), SubResource("Resource_y_dune")])
 parajes = SubResource("Resource_parajes")
 creature_glyphs = Dictionary[String, StringName]({

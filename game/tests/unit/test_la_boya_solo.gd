@@ -283,4 +283,6 @@ func test_at_the_last_step_a_loose_raft_leaves_with_the_lone_player() -> void:
 	keeper.advance_bar(360.0 - keeper.bar_clock_s)
 	assert_true(routes.has_left(1), "the sea takes the buoy and the raft leaves with the lone player")
 	assert_eq(routes.route_left_by(1), &"raft")
+	shell.hud.flood_watch.step()
+	assert_eq(shell.hud.flood_watch.last_line, buoy.flood_off_es, "aboard, there is nothing left to choose")
 	assert_true(await wait_until(func() -> bool: return Crossing.ridden_by(shell.session, 1) != null, 5.0), "and the last crossing starts")
