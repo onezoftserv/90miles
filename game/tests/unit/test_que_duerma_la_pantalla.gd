@@ -149,6 +149,13 @@ func test_the_first_back_at_the_door_says_what_it_would_cost_and_the_second_goes
 	assert_eq(join.knock_screen, knock, "still at the door")
 	assert_eq(knock.status.text, PhoneNet.STILL_WAITING)
 	assert_true(frame.shell.is_joining())
+	# To the chat once more, and once more a back too many.
+	knock.notification(NOTIFICATION_APPLICATION_PAUSED)
+	assert_eq(knock.status.text, TocTocScreen.WAITING)
+	frame.go_back()
+	await wait_process_frames(4)
+	assert_eq(join.knock_screen, knock, "every trip has its own warning")
+	assert_eq(knock.status.text, PhoneNet.STILL_WAITING)
 	frame.go_back()
 	await wait_process_frames(4)
 	assert_null(join.knock_screen)
@@ -208,4 +215,5 @@ func test_after_ten_minutes_a_phone_reads_to_send_another() -> void:
 	for locale: String in Habla.LOCALES:
 		var line: String = NetManager.failure_text(NetFailure.Reason.NOBODY_CALLED, [], locale)
 		assert_true(line.contains("manda otro") or line.contains("send another"), line)
+		assert_true(line.contains("Wi-Fi"), "the router's button is there only on one: %s" % line)
 		assert_false(line.contains("copia") or line.contains("copy"), line)

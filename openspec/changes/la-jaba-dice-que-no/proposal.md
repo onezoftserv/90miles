@@ -11,6 +11,7 @@ On a phone alone:
 - The arrow to the raft steps along the edge when written sounds or another window stand in its place, as the arrows to friends do.
 - The arrows up and down are on the glass only while there are rows to go along.
 - A talk's box stands clear of a notice of two rows.
+- A launch's prompt with large letters leaves out what is no warning when it would cover the player's face, and the answer to the rest button ends before that button.
 
 And where written sounds have less room, a warning makes way for the rest, and every row that fits is used.
 
@@ -20,8 +21,8 @@ And where written sounds have less room, a warning makes way for the rest, and e
 - none
 
 ### Modified Capabilities
-- `phone-play`: "The bag on the glass answers", "The arrow to the raft makes room" and "Nothing on the glass that does nothing" are new.
+- `phone-play`: "The bag on the glass answers", "The arrow to the raft makes room", "What large letters cover" and "Nothing on the glass that does nothing" are new.
 
 ## Impact
 
-- `TouchBag`, `TouchControls`, `SiteArrow.tick`, `NpcTalkPanel`, `WrittenSounds.step`. On a computer the arrow still hides under a window, and written sounds never have less room, so nothing changes there.
+- `InteractPrompt`, `PhoneWords`, `TouchBag`, `TouchControls`, `SiteArrow.tick`, `NpcTalkPanel`, `WrittenSounds.step`. On a computer the arrow still hides under a window, and written sounds never have less room, so nothing changes there.

@@ -187,7 +187,7 @@ func show_failed(text: String) -> void:
 	if _router != null:
 		_show_router()
 	# The next message goes by another port: a router that opened for this one has to be asked again.
-	(router_button if _was_opened else copy_button).grab_focus()
+	(router_button if _was_opened and router_button.visible else copy_button).grab_focus()
 
 
 func _refuse(why: String) -> void:
@@ -198,6 +198,12 @@ func _refuse(why: String) -> void:
 func _say(text: String, error: bool) -> void:
 	status.text = text
 	status.theme_type_variation = ERROR_STYLE if error else STATUS_STYLE
+
+
+# Every way out of a phone's game may end in one back too many, so each one is warned of.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED and TouchNames.on and _is_waiting:
+		_say(WAITING, false)
 
 
 func _unhandled_input(event: InputEvent) -> void:

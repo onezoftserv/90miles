@@ -109,6 +109,32 @@ func test_the_first_press_warns_and_the_second_goes() -> void:
 	assert_true(await shells.wait(func() -> bool: return _reads(papo, line), SYNC_S), "Papo reads who went")
 
 
+# el-del-telefono-tambien: whoever left the game for a message is ashore too, and may be back in a moment.
+func test_a_friend_at_their_phone_is_warned_of_too() -> void:
+	assert_true(await _three_ashore(), "three on the lighthouse key")
+	for shell: GameShell in [host, papo, chela]:
+		shell.island.beach_raft(100.0)
+	WeatherManager.sky.weather.start_weather(&"calm")
+	var raft := host.session.get_node(NodePath(SandbarIsland.RAFT_NAME)) as Raft
+	var routes := host.session.get_node(^"Routes") as IslandRoutes
+	var route := GameState.content.get_entry(&"routes", &"raft") as RouteData
+	var stays := func() -> bool:
+		return InteractPrompt.companion_lines(route, raft.global_position, _body(host), host.session, HudText.load_default(), "es").has("Papo se queda")
+	_body(host).global_position = raft.global_position
+	_body(chela).global_position = raft.global_position + Vector2(PlayerBody.TILE_SIZE, 0.0)
+	_body(papo).global_position = raft.global_position + Vector2(20.0 * PlayerBody.TILE_SIZE, 0.0)
+	papo.session.say_away(true)
+	assert_true(await shells.wait(func() -> bool: return host.session.is_away(shells.peer_id(papo)), SYNC_S))
+	assert_true(stays.call(), "the prompt names him")
+	_body(papo).net.net_away = false
+	assert_true(host.session.is_dropped(shells.peer_id(papo)))
+	assert_false(stays.call(), "whose line fell and said nothing cannot come")
+	_body(papo).net.net_away = true
+	assert_false(routes.start_for(1, &"raft"), "the first press is a warning")
+	assert_eq(heard["Yuni"], ["¿Y Papo? Se queda en tierra. Si es de verdad, dale otra vez."])
+	assert_true(routes.start_for(1, &"raft"), "the second press goes")
+
+
 func test_what_leaves_in_one_bag_comes_back_with_the_tide() -> void:
 	assert_true(await _three_ashore(), "three on the lighthouse key")
 	await _clear_beach()

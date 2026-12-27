@@ -21,6 +21,14 @@ On a phone's glass the arrow to the raft site SHALL step along the picture's edg
 - **WHEN** the motor of a patrol is written over the stick, where the arrow would stand
 - **THEN** the arrow is on show beside the words and covers none of them
 
+### Requirement: What large letters cover
+On a phone with large letters a launch's prompt SHALL have at most seven rows as far as leaving out the raft's fittings, the advice to sail by night and the sail's line can do it; its warnings stay. Why nobody can lie down now, with what helps meanwhile, SHALL end clear of the rest button on a screen with no bars, in both languages.
+
+#### Scenario: A worn raft by day
+- **GIVEN** exactly 1 player on a phone, tired and thirsty, beside a raft at 42 with a sail and an awning, by day with a patrol about
+- **WHEN** they stand where she sails from
+- **THEN** the prompt says how to mend her, how worn she is, that the patrol sees her and that they are weak and should drink, and leaves their face alone
+
 ### Requirement: Nothing on the glass that does nothing
 While a window of a run is open, the arrows up and down SHALL be on the glass only when it has rows to go along; a talk and a paper have none. On a phone a talk's box SHALL stand clear of a notice of two rows, at either size of letters.
 

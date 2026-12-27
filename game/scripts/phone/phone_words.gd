@@ -25,6 +25,9 @@ const MENUS: Dictionary[String, Array] = {
 ## The same for the lines of hud_text.tres.
 const LINES: Dictionary[StringName, Array] = {
 	&"rest_get_up": ["Toca pa' levantarte", "Tap to get up"],
+	# With large letters the whole line would run on under the button that was just touched.
+	&"rest_meanwhile_eat": ["Mientras, un bocao da fuerza.", "A bite to eat gives you strength."],
+	&"rest_meanwhile_still": ["Párate a coger aire y come algo.", "Stand still for breath and eat."],
 	&"sky_arrows_gamepad": ["Dedo", "Finger"],
 	&"rest_table_get_up": ["Toca pa' levantarte (se acaba la partida)", "Tap to get up (the game ends)"],
 }
@@ -32,7 +35,7 @@ const LINES: Dictionary[StringName, Array] = {
 const FAILURES: Dictionary[int, Array] = {
 	NetFailure.Reason.TIMED_OUT: ["Nadie respondió en esa dirección. Revisa que la partida esté abierta y que los dos estén en la misma wifi; si hospeda una computadora, que Windows deje pasar el juego. Si están en casas distintas, pídele la invitación de «Desde otra casa».", "Nobody answered at that address. Check that the game is open and that you are both on the same Wi-Fi; if a computer hosts, that Windows lets the game through. If you are in different houses, ask for the invitation from \"From another house.\""],
 	NetFailure.Reason.PORT_UNAVAILABLE: ["No se pudo abrir el puerto %d. Si hay otra partida abierta en este teléfono, ciérrala y prueba otra vez.", "Could not open port %d. If another game is open on this phone, close it and try again."],
-	NetFailure.Reason.NOBODY_CALLED: ["En diez minutos no llamó nadie, y ese «Toc, toc» ya no sirve: manda otro. Si lo habían pegado con la partida abierta, y la invitación y tu IP son de hoy, dale antes a «Preguntarle a mi router». Si ya lo hiciste, entre esas dos casas no hay paso: que hospede alguien más, o que abran allá el puerto a mano.", "Nobody called in ten minutes, and that \"Knock, knock\" is no good now: send another. If they had pasted it with the game open, and the invitation and your IP are today's, press \"Ask my router\" first. If you already did, there is no way through between those two houses: have somebody else host, or have them forward the port by hand."],
+	NetFailure.Reason.NOBODY_CALLED: ["En diez minutos no llamó nadie, y ese «Toc, toc» ya no sirve: manda otro. Si lo habían pegado con la partida abierta, y la invitación y tu IP son de hoy, conéctate a una Wi-Fi y dale antes a «Preguntarle a mi router». Si ya lo hiciste, entre esas dos casas no hay paso: que hospede alguien más, o que abran allá el puerto a mano.", "Nobody called in ten minutes, and that \"Knock, knock\" is no good now: send another. If they had pasted it with the game open, and the invitation and your IP are today's, get on Wi-Fi and press \"Ask my router\" first. If you already did, there is no way through between those two houses: have somebody else host, or have them forward the port by hand."],
 }
 
 const LOCALES: PackedStringArray = ["es", "en"]

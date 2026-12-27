@@ -282,6 +282,20 @@ func test_with_no_bars_no_button_covers_the_windows_or_another_button() -> void:
 				assert_true(one.center.distance_to(other.center) >= one.radius + other.radius, "%s and %s apart" % [one.id, other.id])
 
 
+# The answer to the button that was just touched, whose thumb is still over it.
+func test_why_nobody_sleeps_now_is_clear_of_the_rest_button() -> void:
+	await _run(SHORT_PHONE)
+	assert_true(Letra.is_large())
+	var rest: TouchButton = frame.controls.button(&"rest")
+	var left: float = frame.fit.to_picture((rest.center - Vector2(rest.radius, 0.0)) * frame.fit.scale).x
+	var words: HudText = HudText.load_default()
+	for locale: String in Habla.LOCALES:
+		for hour: StringName in [&"rest_before_siesta", &"rest_after_siesta"]:
+			for helps: StringName in [&"rest_meanwhile_eat", &"rest_meanwhile_still"]:
+				var line: String = words.line(hour, locale) % ("en 45m" if locale == "es" else "in 45m") + " " + words.line(helps, locale)
+				assert_lt(320.0 + Letra.width_px(line) / 2.0 + HudStyle.WORDS_PAD, left, line)
+
+
 func test_the_arrows_at_the_edge_keep_clear_of_the_buttons() -> void:
 	for screen: Vector2 in [SHORT_PHONE, WIDE_PHONE]:
 		await _run(screen)

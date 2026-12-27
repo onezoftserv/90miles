@@ -15,3 +15,5 @@
 **D3. Warnings are trimmed first, among themselves.** Trimmed by size first, what had just been heard went, and then a warning as well.
 
 **D4. The arrows follow the list, not the talk.** They are shown while a window with rows is open, and not hidden while a talk is: a finger still down when a list closes would otherwise see them come and go. When a talk ends in a question the arrows come in with it, which also says that there is something to choose.
+
+**D5. What is left out of a tall prompt is no warning.** Eight rows of 16 pixels do not fit between the goal's row and the hat, and pushed down they lie on the face for as long as the player stands there. The fittings are read in the raft's own list too, the sail pulls with no breeze as well, and "Sal de noche" only answers the row above it. A prompt with room for all of it says all of it, so a phone with small letters and a computer read what they did.

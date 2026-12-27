@@ -18,14 +18,15 @@ static func route_of(item: ItemData, use_index: int) -> RouteData:
 
 
 ## uno-se-apura: the friends among `candidates` whom a launch with `riders` would leave ashore though they
-## could still come: living, in play, free and connected. One who is down counts: they need the others most.
+## could still come: living, in play, free, and connected or at their phone (a phone says when its player leaves the
+## game for a moment). One who is down counts: they need the others most.
 static func friends(run_session: CoopSession, candidates: Array[PlayerBody], riders: Array[PlayerBody]) -> Array[PlayerBody]:
 	var left: Array[PlayerBody] = []
 	for other: PlayerBody in candidates:
 		if other == null or riders.has(other) or other.meters.dead or other.captive or other.taken:
 			continue
 		var peer: int = run_session.peer_of(other)
-		if not run_session.off_island(peer) and not run_session.is_dropped(peer):
+		if not run_session.off_island(peer) and (not run_session.is_dropped(peer) or run_session.is_away(peer)):
 			left.append(other)
 	return left
 
