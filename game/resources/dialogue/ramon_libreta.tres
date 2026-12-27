@@ -31,6 +31,19 @@ state = &"met"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_libreta_1"), SubResource("Line_ramon_libreta_2"), SubResource("Line_ramon_libreta_3")])
 
+[sub_resource type="Resource" id="Line_ramon_libreta_bote_1"]
+script = ExtResource("3_line")
+id = &"ramon_libreta_bote_1"
+speaker_id = &"player"
+text_es = "Ramón, pescador, y La Esperanza II: con tres clavos navega. Lo único que él tiene en regla es la soga de amarrarla."
+text_en = "Ramón, fisherman, and La Esperanza II: three nails and she sails. Her mooring is the only thing he's got in order."
+
+[sub_resource type="Resource" id="State_met_esperanza_ii_greet"]
+script = ExtResource("2_state")
+state = &"met_esperanza_ii_greet"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_libreta_bote_1")])
+
 [sub_resource type="Resource" id="Line_ramon_libreta_known_1"]
 script = ExtResource("3_line")
 id = &"ramon_libreta_known_1"
@@ -61,5 +74,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_libreta_known_1"),
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"ramon"
-states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_known")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_met_esperanza_ii_greet"), SubResource("State_known")])
 id = &"ramon_libreta"

@@ -241,6 +241,9 @@ func _line(data: CreatureData, watcher: PlayerBody) -> String:
 	# en-primera-persona: nor "easy" for whoever has no strength left, the other one it goes for.
 	if not data.worn_sight_line_es.is_empty() and watcher.meters.energy < data.low_energy_threshold:
 		return Habla.both(data.worn_sight_line_es, data.worn_sight_line_en, locale)
+	# a-su-hora: nor "by a fire" under a rain that no fire stands.
+	if session.climate.rain and not data.rain_sight_line_es.is_empty():
+		return Habla.both(data.rain_sight_line_es, data.rain_sight_line_en, locale)
 	if session.climate.phase == DataEnums.DayPhase.NIGHT and not data.night_sight_line_es.is_empty():
 		return Habla.both(data.night_sight_line_es, data.night_sight_line_en, locale)
 	return Habla.both(data.sight_line_es, data.sight_line_en, locale)

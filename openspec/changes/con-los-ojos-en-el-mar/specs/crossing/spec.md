@@ -38,7 +38,7 @@ On the crossing HUD's line row a danger that was called and has not landed SHALL
 
 #### Scenario: Solo, launched under a squall in the Gulf Stream
 - **GIVEN** a 1-player raft crossing in the Gulf Stream whose squall hits at 10 s
-- **WHEN** the crossing starts
+- **WHEN** the crossing starts, and they tie down before it hits
 - **THEN** "¡Amárrate, que ahí viene!" shows from the start, and the Stream's opening shows after the squall for its 6 s
 
 #### Scenario: Solo, a fin while a mat floats by
@@ -65,7 +65,7 @@ While the crossing's line row says something else, the words for how an encounte
 - **THEN** the row then says that the castaway fell behind, for its usual time, and once only
 
 ### Requirement: What a crossing says every time, in other words
-The cutter that closes the coast SHALL have at least 27 hails for its sweep. These lines of a crossing SHALL have at least three ways each, in Spanish and in English: the cutter's warning, the Gulf Stream's line, a squall still far, the paddle, the watch at the bow, the hand line and the ropes named to free hands, a rock that hit, the course taken up again, and a swell being held through, held and lost; those a run shows several times (a rock that hit, the Gulf Stream's line, the watch at the bow, a swell held through and held) SHALL have at least six. The Straits' opening SHALL have at least three ways of its pages, and as many as they read when the fisherman is coming; both pages shown are of one way. The texts other requirements quote for these are the first ways.
+The cutter that closes the coast SHALL have at least 27 hails for its sweep. These lines of a crossing SHALL have at least three ways each, in Spanish and in English: the cutter's warning in clear air, the Gulf Stream's line, a squall still far, the paddle, the watch at the bow, the hand line and the ropes named to free hands, a rock that hit, the course taken up again, and a swell being held through, held and lost; those a run shows several times (a rock that hit, the Gulf Stream's line, the watch at the bow, a swell held through and held) SHALL have at least six. The Straits' opening SHALL have at least three ways of its pages, and as many as they read when the fisherman is coming; both pages shown are of one way. The texts other requirements quote for these are the first ways.
 
 Each player's own game SHALL show the first way they have not read, in this run or an earlier one of their profile, the first way before the others, and once all were read the one read longest ago. A way stays the same while it shows. When the same thing happens again on one crossing (another rock, another swell, the course lost and taken up again), it SHALL be told in the next way and not in the words of the time before.
 
@@ -73,7 +73,7 @@ Every way SHALL give the same instruction as the first where the first gives one
 
 #### Scenario: Solo, three crossings
 - **GIVEN** exactly one player, offline, on a new profile
-- **WHEN** three crossings open with the cutter's warning
+- **WHEN** three crossings open in clear air with the cutter's warning
 - **THEN** the first is warned as always, and the second and the third in two other ways, each of which says to tie down or paddle out of the light
 
 #### Scenario: Solo, the second rock

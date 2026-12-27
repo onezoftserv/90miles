@@ -223,6 +223,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# (it preloads the island, whose raft reads the routes, which read this class).
 		var stage: int = 0
 		var final: bool = false
+		var sand_ahead: bool = true
 		var closes_act: int = -1
 		# el-fardo: the island left (1-based) keys the bale's dice, and says who may be met; no keeper, island 1.
 		var left_index: int = 1
@@ -234,6 +235,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 					closes_act = child.call(&"closes_act")
 				if child.has_method(&"journey_index"):
 					left_index = child.call(&"journey_index")
+				if child.has_method(&"sand_ahead"):
+					sand_ahead = child.call(&"sand_ahead")
 				break
 		# el-norte: the sea the party waited into on the island it leaves rolls the crossing rougher.
 		stage += norte_stages(session)
@@ -244,7 +247,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# first stretch too, on its one jug of fuel.
 		rolled = MotorPush.applied(rolled, fitted, crossing.tuning)
 		# botella-al-mar: a run that already found its bottle meets no other, and the last crossing none.
-		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning, final)
+		# cuento-completo: nor does one that lands on a buoy, where nobody can have planted a pole.
+		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning, final or not sand_ahead)
 		# el-fardo: set piece 10, the bale adrift, on its own dice; before the cutter's, the Strait's and
 		# the tiger's passes, which may clear it from their windows.
 		var run_seed_value: Variant = session.world_state.get("run_seed", 0)
@@ -1062,9 +1066,12 @@ func encounter_of(piece: StringName) -> CrossingEncounter:
 	return null
 
 
-## la-ultima-lectura: the call that somebody out there needs help, the first encounter's that is due in `locale`, or "".
-func sight_call(locale: String) -> String:
+## la-ultima-lectura: the call of whoever is out there, the first encounter's that is due in `locale`, or "".
+## a-su-hora: `in_trouble`, only of somebody who needs help.
+func sight_call(locale: String, in_trouble: bool = false) -> String:
 	for encounter: CrossingEncounter in encounters:
+		if in_trouble and not encounter.tuning.needs_help:
+			continue
 		var line: String = encounter.sight_for(self, locale)
 		if not line.is_empty():
 			return line

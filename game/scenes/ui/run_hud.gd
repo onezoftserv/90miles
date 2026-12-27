@@ -426,10 +426,12 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	raid_warning.bind(session, notice, local_peer_id)
 	# squall-pressure: the local player feels a squall coming before the horizon line.
 	squall_forecast = SquallForecast.new()
+	squall_forecast.covered = screen_covered
 	add_child(squall_forecast)
 	squall_forecast.bind(session, local_peer_id, notice)
 	# el-norte: the local player tells the island's sea building.
 	norte_watch = NorteWatch.new()
+	norte_watch.covered = screen_covered
 	add_child(norte_watch)
 	norte_watch.bind(session, local_peer_id, notice)
 	# vuelve-a-entrar: a client is told when the host goes silent.
@@ -490,6 +492,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	add_child(marea_watch)
 	marea_watch.bind(session, local_peer_id, notice)
 	weather_watch = WeatherWatch.new()
+	weather_watch.covered = screen_covered
 	add_child(weather_watch)
 	weather_watch.bind(session, local_peer_id, notice)
 	lure_watch = LureWatch.new()

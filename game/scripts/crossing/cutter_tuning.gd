@@ -62,6 +62,10 @@ const AMERICAN_PATH: String = "res://resources/cutter_us_tuning.tres"
 @export var called_east: PackedStringArray = PackedStringArray()
 @export var called_board_west: PackedStringArray = PackedStringArray()
 @export var called_board_east: PackedStringArray = PackedStringArray()
+## a-su-hora: the warning and the shouts in fog, which its light does not get through: nobody hides from it.
+@export var warn_fog: PackedStringArray = PackedStringArray()
+@export var called_fog_west: PackedStringArray = PackedStringArray()
+@export var called_fog_east: PackedStringArray = PackedStringArray()
 ## atencion-atencion: what the loudhailer says, and how a pass ends, has several ways: pairs, Spanish then
 ## English, flattened, the plain one first (add at the end: each player's game remembers which it has shown).
 ## The riders' own orders (above, and `spotted`) have one wording, read at a glance.
