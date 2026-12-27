@@ -18,10 +18,10 @@ The name over a dead teammate's crab SHALL lie on no other name and on no health
 - **WHEN** the picture is drawn
 - **THEN** the words are read whole with no piece of a name beside them, and the name is back when they go
 
-#### Scenario: Both called to the same friend
-- **GIVEN** two dead teammates who watch the same friend, who stands still
-- **WHEN** both press the crab's key
-- **THEN** the two crabs come up on one point, and the name of the one drawn behind is a row over the other's
+#### Scenario: Two crabs on one point
+- **GIVEN** two crabs that stand on the same point
+- **WHEN** a living one looks at them
+- **THEN** the name of the one drawn over the other keeps its place, and the other's is a row above it
 
 #### Scenario: The list open
 - **GIVEN** a crab, or a hurt friend, whose name the open crafting list or a sign's paper would cut in two

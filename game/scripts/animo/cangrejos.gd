@@ -22,7 +22,10 @@ const SEND_EVERY_S: float = 0.1
 const QUIET_S: float = 1.5
 ## A walk not said again in this long has stopped.
 const WALK_HOLDS_S: float = 0.5
-const BESIDE_PX: Vector2 = Vector2(10.0, 4.0)
+## Where one comes up beside a friend, in order: the next side while another crab stands on the one before.
+const BESIDE_PX: PackedVector2Array = [Vector2(10.0, 4.0), Vector2(-10.0, 4.0), Vector2(0.0, 9.0)]
+## Nearer than this, one crab hides the other.
+const APART_PX: float = 8.0
 
 
 ## Host: one player's crab.
@@ -155,7 +158,7 @@ func _come(peer_id: int, beside: int) -> bool:
 	if friend == null or friend == asker or friend.meters.dead or session.off_island(beside):
 		friend = near_living(asker, asker.position)
 	var crab := Crab.new()
-	crab.at = _beside(friend)
+	crab.at = _beside(friend, crab)
 	crab.dry_at = crab.at
 	_crabs[peer_id] = crab
 	_send_in_s = 0.0
@@ -200,7 +203,7 @@ func step(delta: float) -> void:
 			continue
 		crab.toward_left_s -= delta
 		if friend.position.distance_to(crab.at) > tuning.left_behind_tiles * TILE_PX:
-			crab.at = _beside(friend)
+			crab.at = _beside(friend, crab)
 		elif crab.toward_left_s > 0.0:
 			var speed: float = tuning.speed_tiles if crab.load.is_empty() else tuning.loaded_speed_tiles
 			crab.at = stepped(crab.at, crab.toward * speed * TILE_PX * delta, friend)
@@ -234,9 +237,18 @@ static func _treads(at: Vector2, friend: PlayerBody) -> bool:
 	return IslandLayout.WALKABLE.has(ground) and not TerrainQuery.blocks(ground)
 
 
-func _beside(friend: PlayerBody) -> Vector2:
-	var at: Vector2 = friend.position + BESIDE_PX
-	return at if _treads(at, friend) else friend.position
+# cada-nombre-se-lee: two dead friends who watch the same living one came up on one point, one crab over the other.
+func _beside(friend: PlayerBody, mine: Crab) -> Vector2:
+	var first: Vector2 = Vector2.INF
+	for side: Vector2 in BESIDE_PX:
+		var at: Vector2 = friend.position + side
+		if not _treads(at, friend):
+			continue
+		if first == Vector2.INF:
+			first = at
+		if not _crabs.values().any(func(other: Crab) -> bool: return other != mine and other.at.distance_to(at) < APART_PX):
+			return at
+	return first if first != Vector2.INF else friend.position
 
 
 # The loose thing by the crab goes on its back: the pick-up leaves the ground and what it had is kept.

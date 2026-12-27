@@ -263,19 +263,44 @@ func test_two_crabs_side_by_side_have_two_names() -> void:
 	assert_false(Rect2(near._name.global_position, near._name.size).intersects(Rect2(far._name.global_position, far._name.size)))
 
 
-# Two dead friends watch the same living one, who stands still: the host puts both crabs on one point.
-func test_two_crabs_called_to_the_same_friend_have_two_names() -> void:
+# Two dead friends watch the same living one, who stands still: one crab came up on top of the other.
+func test_two_crabs_called_to_the_same_friend_stand_apart() -> void:
+	_party([TITA, 12, 15])
+	for peer: int in [TITA, 12, 15] as Array[int]:
+		session.body(peer).meters._die(DeathCause.OTHER)
+		assert_true(crabs.answer(peer, K.COME, HOST))
+	for far: bool in [false, true]:
+		if far:
+			# A landing leaves them all behind at once: each is brought beside.
+			session.body(HOST).position = HOME + Vector2(400.0, 0.0)
+		crabs.step(0.2)
+		for peer: int in [TITA, 12, 15] as Array[int]:
+			assert_lte(crabs._crabs[peer].at.distance_to(session.body(HOST).position), TILE)
+			for other: int in [TITA, 12, 15] as Array[int]:
+				if other != peer:
+					assert_gte(crabs._crabs[peer].at.distance_to(crabs._crabs[other].at), Cangrejos.APART_PX, "both are seen")
+	session.body(HOST).position = HOME
+	ground.fill_rect(LAND, DataEnums.Terrain.DEEP)
+	ground.fill_rect(Rect2i(12, 12, 1, 2), DataEnums.Terrain.BEACH)
+	assert_true(crabs._treads(crabs._beside(session.body(HOST), crabs._crabs[TITA]), session.body(HOST)), "never where it cannot walk")
+
+
+# With no room for that both may stand on one point: neither is nearer the viewer.
+func test_two_crabs_on_one_point_have_two_names() -> void:
 	_party([TITA, 12])
 	for peer: int in [TITA, 12] as Array[int]:
 		session.body(peer).meters._die(DeathCause.OTHER)
 		assert_true(crabs.answer(peer, K.COME, HOST))
 	crabs.step(0.2)
+	await wait_process_frames(2)
 	var one: CangrejoLook = crabs.looks[TITA]
 	var two: CangrejoLook = crabs.looks[12]
+	two.position = one.position
+	two.target = one.position
 	for _frame: int in 3:
 		one._process(0.0)
 		two._process(0.0)
-	assert_eq(one.position, two.position, "the staging is right")
+	assert_true(one._name.visible and two._name.visible)
 	assert_false(Rect2(one._name.global_position, one._name.size).intersects(Rect2(two._name.global_position, two._name.size)))
 	assert_eq(two._name.position.y, two._name_y(CangrejoLook.NAME_TOP_PX), "the one drawn over the other keeps its place")
 

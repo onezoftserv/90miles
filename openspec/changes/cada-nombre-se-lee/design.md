@@ -15,7 +15,7 @@
 1. **The crab gives way to the living, never the other way round.** A name over a hurt friend is there because somebody must find them. So the tags stay as they are, and the crab asks where they stand.
 2. **One rule, asked from two places.** What `NameTag` did inside itself (how far up a name goes, whether words or a sign cover it) is now asked with a rectangle, and the crab asks it with its own. A second copy of the rule would drift.
 3. **Up and not down or to a side.** What a crab carries is under its name, and what it says goes over the name wherever that stands (`el-letrero-vacio`).
-4. **Two crabs on one point.** The host brings a crab to the friend its player watches, always to the same side, so two dead players who watch one friend stand on one point. Neither is nearer the viewer: the one drawn over the other keeps its place, as the eye has it.
+4. **Two crabs on one point.** The host brought a crab to the friend its player watches, always to the same side, so two dead players who watched one friend stood on one point, one crab hidden by the other. Now the next one takes the next side, three in all, for a party has at most three dead with one alive. With no room for that (a rock in the sea) they may still share a point; neither is nearer the viewer then, and the one drawn over the other keeps its name's place, as the eye has it.
 5. **The cross has one place, worked out in one function**, every frame: its start, its rise and where the figure is drawn, a dragged one's too.
 
 Reference games:
