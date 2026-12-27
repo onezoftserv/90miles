@@ -9,7 +9,7 @@ extends Node
 ## already holds and writes nothing to the run, so it is the same on the host, a client and a
 ## solo player, and never changes the simulation.
 ## un-texto-a-la-vez: the rumble is heard at once; the words wait for a talk or another bubble to end, and go
-## unsaid if the squall is here by then.
+## unsaid if the squall is here by then. a-su-hora: and for a sleeper to open their eyes.
 ## la-hija-del-diablo: once a run, when the squall's first drops fall on them with the noon sun still out,
 ## the player says so: it rains, and the sun burns as before until the squall itself is here.
 
@@ -21,6 +21,9 @@ var tuning: SquallPressureTuning = preload("res://resources/squall_pressure.tres
 var audio: Node = null
 ## Nothing is said while a screen is over the run.
 var screen_shown: bool = false
+## a-su-hora: whether this peer's screen is anything but clear now, as with a sleeper's eyes closed (RunHud answers): the
+## words wait for it.
+var covered: Callable = func() -> bool: return false
 ## The line said last ("" before the first), for tests and for never repeating it at once.
 var last_line: String = ""
 
@@ -67,10 +70,12 @@ func step() -> void:
 		_untold = not screen_shown
 	_was_forecast = now
 	_untold = _untold and now
-	if _untold and not screen_shown and not OwnVoice.busy(session, local_peer):
+	if screen_shown or covered.call():
+		return
+	if _untold and not OwnVoice.busy(session, local_peer):
 		_untold = false
 		_announce()
-	if not _said_sunshower and not screen_shown and _in_a_sunshower():
+	if not _said_sunshower and _in_a_sunshower():
 		_say_sunshower()
 
 

@@ -104,8 +104,7 @@ func _draw_window(whole: Rect2) -> Rect2:
 
 # Fog and a squall hide it (what keeps a launch from being seen, as LaunchSight has it).
 func _blind() -> bool:
-	var weather: WeatherData = WeatherManager.sky.weather.current
-	return weather != null and (weather.patrols_in_port or weather.disabled_senses.has(DataEnums.Sense.SIGHT))
+	return LaunchSight.blind_in(WeatherManager.sky.weather.current)
 
 
 func _follow_island(delta: float) -> void:

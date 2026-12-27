@@ -2850,6 +2850,56 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_done_b_1"), SubResource("Line_ramon_la_nasa_done_b_2"), SubResource("Line_ramon_la_nasa_done_b_3")])
 
+[sub_resource type="Resource" id="Condition_marea_roja"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"marea_roja"
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_done_2_roja"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_done_2_roja"
+speaker_id = &"ramon"
+text_es = "Toma: soga de la buena, y una langosta que no pasó por ningún papel. Con marea roja ni la pruebes: guárdala pa' un cayo de agua limpia."
+text_en = "Here: good rope, and a lobster that never went through any paperwork. With the red tide, not one bite: save it for a cay with clean water."
+emotion = 5
+
+[sub_resource type="Resource" id="State_ramon_la_nasa_done_roja"]
+script = ExtResource("2_state")
+state = &"ramon_la_nasa_done"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_marea_roja")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_done_1"), SubResource("Line_ramon_la_nasa_done_2_roja"), SubResource("Line_ramon_la_nasa_done_teach"), SubResource("Line_ramon_la_nasa_done_3")])
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_done_b_2_roja"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_done_b_2_roja"
+speaker_id = &"ramon"
+text_es = "Toma, tu soga y tu langosta. Con marea roja esa no se come, se mira, como la carne en el noticiero. Donde el agua esté limpia ya es comida."
+text_en = "Here, your rope and your lobster. In a red tide you don't eat it, you look at it, like the beef on the evening news. Where the water's clean, it's food."
+emotion = 5
+
+[sub_resource type="Resource" id="State_ramon_la_nasa_done_b_roja"]
+script = ExtResource("2_state")
+state = &"ramon_la_nasa_done"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"), SubResource("Condition_marea_roja")])
+priority = 3
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_done_b_1"), SubResource("Line_ramon_la_nasa_done_b_2_roja"), SubResource("Line_ramon_la_nasa_done_b_3")])
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_done_2_roja"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_la_nasa_done_2_roja"
+speaker_id = &"ramon"
+text_es = "Toma la soga. Y esto otro guárdalo ya, que tiene antenas y ese las cuenta. Escóndelo lejos, y con esta marea roja ni lo pruebes: espera un cayo de agua limpia."
+text_en = "Take the rope. And put this other thing away now: it has antennae and he counts them. Hide it far off, and with this red tide, not a bite: wait for a cay with clean water."
+emotion = 4
+
+[sub_resource type="Resource" id="State_watched_ramon_la_nasa_done_roja"]
+script = ExtResource("2_state")
+state = &"watched_ramon_la_nasa_done"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_marea_roja")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_la_nasa_done_1"), SubResource("Line_ramon_watched_ramon_la_nasa_done_2_roja"), SubResource("Line_ramon_watched_ramon_la_nasa_done_3")])
+
 [sub_resource type="Resource" id="Line_ramon_greet_otra_vez_b_3"]
 script = ExtResource("3_line")
 id = &"ramon_greet_otra_vez_b_3"
@@ -3105,5 +3155,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_presento_1")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"ramon"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_rode"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_ramon_las_nasas_offer"), SubResource("State_ramon_las_nasas_offer_held"), SubResource("State_ramon_las_nasas_active"), SubResource("State_ramon_las_nasas_done"), SubResource("State_ramon_las_nasas_after"), SubResource("State_ramon_las_nasas_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_watched_chat"), SubResource("State_watched_ramon_la_nasa_offer"), SubResource("State_watched_ramon_la_nasa_active"), SubResource("State_watched_ramon_la_nasa_done"), SubResource("State_watched_ramon_la_nasa_after"), SubResource("State_watched_ramon_las_nasas_offer"), SubResource("State_watched_ramon_las_nasas_active"), SubResource("State_watched_ramon_las_nasas_done"), SubResource("State_esperanza_ii_greet"), SubResource("State_esperanza_ii_ready"), SubResource("State_esperanza_ii_ready_day"), SubResource("State_esperanza_ii_chat"), SubResource("State_greet_photo"), SubResource("State_ramon_la_foto_offer"), SubResource("State_ramon_la_foto_done"), SubResource("State_ramon_la_foto_prompt"), SubResource("State_chat_companion"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_left_behind"), SubResource("State_ending_deck"), SubResource("State_ending_boat"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_ending_alone"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias"), SubResource("State_ramon_la_nasa_offer_b"), SubResource("State_ramon_la_nasa_offer_c"), SubResource("State_watched_ramon_la_nasa_offer_b"), SubResource("State_esperanza_ii_greet_b"), SubResource("State_esperanza_ii_greet_c"), SubResource("State_con_papo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_fed"), SubResource("State_hungry"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_mar"), SubResource("State_ending_beach_b"), SubResource("State_ending_pier_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_left_behind_b"), SubResource("State_ending_deck_b"), SubResource("State_ending_boat_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_esperanza_ii_greet_met"), SubResource("State_greet_bote_otra_vez"), SubResource("State_greet_bote"), SubResource("State_esperanza_ii_chat_caserio"), SubResource("State_ramon_la_nasa_done_b"), SubResource("State_chat_companion_final"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_presento")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_rode"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_done_roja"), SubResource("State_ramon_la_nasa_done_b_roja"), SubResource("State_watched_ramon_la_nasa_done_roja"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_ramon_las_nasas_offer"), SubResource("State_ramon_las_nasas_offer_held"), SubResource("State_ramon_las_nasas_active"), SubResource("State_ramon_las_nasas_done"), SubResource("State_ramon_las_nasas_after"), SubResource("State_ramon_las_nasas_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_watched_chat"), SubResource("State_watched_ramon_la_nasa_offer"), SubResource("State_watched_ramon_la_nasa_active"), SubResource("State_watched_ramon_la_nasa_done"), SubResource("State_watched_ramon_la_nasa_after"), SubResource("State_watched_ramon_las_nasas_offer"), SubResource("State_watched_ramon_las_nasas_active"), SubResource("State_watched_ramon_las_nasas_done"), SubResource("State_esperanza_ii_greet"), SubResource("State_esperanza_ii_ready"), SubResource("State_esperanza_ii_ready_day"), SubResource("State_esperanza_ii_chat"), SubResource("State_greet_photo"), SubResource("State_ramon_la_foto_offer"), SubResource("State_ramon_la_foto_done"), SubResource("State_ramon_la_foto_prompt"), SubResource("State_chat_companion"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_left_behind"), SubResource("State_ending_deck"), SubResource("State_ending_boat"), SubResource("State_call_sign_el_pilote"), SubResource("State_ending_table"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_ending_alone"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias"), SubResource("State_ramon_la_nasa_offer_b"), SubResource("State_ramon_la_nasa_offer_c"), SubResource("State_watched_ramon_la_nasa_offer_b"), SubResource("State_esperanza_ii_greet_b"), SubResource("State_esperanza_ii_greet_c"), SubResource("State_con_papo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_fed"), SubResource("State_hungry"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_mar"), SubResource("State_ending_beach_b"), SubResource("State_ending_pier_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_left_behind_b"), SubResource("State_ending_deck_b"), SubResource("State_ending_boat_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_esperanza_ii_greet_met"), SubResource("State_greet_bote_otra_vez"), SubResource("State_greet_bote"), SubResource("State_esperanza_ii_chat_caserio"), SubResource("State_ramon_la_nasa_done_b"), SubResource("State_chat_companion_final"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_presento")])
 id = &"ramon_talk"

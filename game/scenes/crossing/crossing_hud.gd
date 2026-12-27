@@ -426,7 +426,8 @@ func current_line(locale: String = Habla.locale) -> String:
 	var rope_line: String = crossing.ropes.line_for(crossing, locale) if _swimmer(crossing) == null else ""
 	if not rope_line.is_empty():
 		return rope_line
-	var opening: String = _opening_line(crossing, locale)
+	# a-su-hora: "stay aboard" is not for whoever the sea has: the pages wait until they are back on deck.
+	var opening: String = _opening_line(crossing, locale) if not _overboard(crossing) else ""
 	if not opening.is_empty() and opening != _opening_read:
 		return opening
 	# el-guardacostas: the cutter's loudhailer and how its pass ended.
@@ -478,13 +479,14 @@ func current_line(locale: String = Habla.locale) -> String:
 
 # la-ultima-lectura: what the row says of what is called now: the dangers, and right after them that somebody out
 # there needs help, who is gone in a few seconds: so they come before a danger already told that is still far
-# (`_presses`). Nobody stops for them with the cutter's light on the raft.
+# (`_presses`). Nobody stops for them with the cutter's light on the raft. a-su-hora: the dolphins and another raft need
+# nobody: "get close" waits until no danger has the row.
 func _call_line(crossing: Crossing, locale: String) -> String:
 	var danger: String = danger_line(locale)
 	if crossing.finished or crossing.cutter.phase(crossing) == CrossingCutter.Phase.CHASE:
 		return danger
 	# al-caido-lo-suyo: whoever lies on the deck lets go of no turtle.
-	var sight: String = crossing.sight_call(locale) if not _is_down(crossing) else ""
+	var sight: String = crossing.sight_call(locale, not danger.is_empty()) if not _is_down(crossing) else ""
 	return danger if sight.is_empty() or _presses(crossing, locale) else sight
 
 
@@ -855,6 +857,14 @@ func _in_other_words(stem: String, pairs: PackedStringArray, locale: String, tim
 # The opening's clock waits for what is called over it, so its pages are read after that. A page cut short comes back
 # whole, and one that was up long enough to read does not come back (con-los-ojos-en-el-mar).
 func _hold_opening(crossing: Crossing, locale: String, passed_s: float) -> void:
+	if passed_s > 0.0 and _overboard(crossing):
+		if _opening_up_s >= text.read_s:
+			_opening_read = _opening_page
+		else:
+			_opening_held_s += _opening_up_s
+		_opening_up_s = 0.0
+		_opening_held_s += passed_s
+		return
 	var page: String = _opening_line(crossing, locale)
 	if page != _opening_page:
 		_opening_page = page
@@ -868,6 +878,12 @@ func _hold_opening(crossing: Crossing, locale: String, passed_s: float) -> void:
 	else:
 		_opening_held_s += passed_s + _opening_up_s
 		_opening_up_s = 0.0
+
+
+# a-su-hora: whether the viewer is in the water on a crossing that is not swum, or dead.
+func _overboard(crossing: Crossing) -> bool:
+	var state: Crossing.Rider = crossing.rider_state(_viewer())
+	return state == Crossing.Rider.DEAD or (state == Crossing.Rider.IN_WATER and not crossing.route.riders_swim)
 
 
 # Whether the viewer has a vessel afloat to hold on to: the shared one, or their own board.

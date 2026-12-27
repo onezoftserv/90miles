@@ -83,7 +83,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	LIBRETA: [&"lines", &"run_seed"],
 	APUNTES: [&"table", &"version"],
 	PLANTS: [&"session", &"tuning", &"seed_override", &"looks", &"_drawn", &"_drawn_seed", &"_check_left_s"],
-	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"gritos", &"_note_for", &"roles", &"trade",
+	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"gritos", &"_note_for", &"_note_state", &"roles", &"trade",
 		&"informers", &"boatmen", &"locks", &"comite", &"inspectors", &"smugglers", &"consignas", &"balseros",
 		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"news", &"sea_talk", &"_cells", &"_drawn", &"_pages",
 		&"_talking_to", &"_errand_text", &"last_notice", &"_hud"],

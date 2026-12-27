@@ -13,7 +13,7 @@ script = ExtResource("3_line")
 id = &"alfredo_greet_1"
 speaker_id = &"alfredo"
 text_es = "Doctor Alfredo Pérez, a sus órdenes. Me fui en el noventa y cuatro, viví veinticinco años en Hialeah, y volví en el diecinueve a enterrar a mi mamá."
-text_en = "Doctor Alfredo Pérez, at your service. I left in ninety-four, lived twenty-five years in Hialeah, and came back in nineteen to bury my mother."
+text_en = "Doctor Alfredo Pérez, at your service. I left in ninety-four, lived twenty-five years in Hialeah, and came back in twenty nineteen to bury my mother."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_alfredo_greet_2"]

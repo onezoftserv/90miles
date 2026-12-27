@@ -164,6 +164,10 @@ enum BossKind {
 ## kind that goes for whoever is (LOW_ENERGY); after the bleeding's and before the night's.
 @export_multiline var worn_sight_line_es: String = ""
 @export_multiline var worn_sight_line_en: String = ""
+## a-su-hora: what they say instead when it rains that first time, for a kind that a fire keeps away: no fire stands
+## the rain. After the worn one's and before the night's.
+@export_multiline var rain_sight_line_es: String = ""
+@export_multiline var rain_sight_line_en: String = ""
 ## la-lancha-con-foco: a big kind that keeps its distance is seen as soon as it is well inside the
 ## view (AlbumKeeper.VIEW_TILES), not at a creature's few tiles.
 @export var seen_from_afar: bool = false

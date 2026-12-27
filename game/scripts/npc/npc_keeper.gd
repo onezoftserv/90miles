@@ -46,6 +46,10 @@ const LIBRETA_KNOWN_STATE: StringName = &"known"
 ## la-gente-distingue: a friend paid the errand this player was asked for (HudText).
 const ERRAND_PAID: StringName = &"errand_paid_by"
 const NOTE_KEY: String = "npc_%s"
+## cuento-completo: the state of that dialogue for a first talk that opens in the talk state it names (Ramón by his
+## boat, `met_esperanza_ii_greet`), with a note of its own; without one the talk writes the lines of any first meeting.
+const LIBRETA_MET_AT: String = "met_%s"
+const NOTE_KEY_AT: String = "npc_%s_%s"
 ## A sanity bound on a host message.
 const MAX_HEARD: int = 16
 ## los-pies-de-el-loco: how many cells round a heavy find nobody stands on.
@@ -75,6 +79,8 @@ var _stood_on: Dictionary[StringName, Array] = {}
 # This peer: the NPCs its own player has met, and the one whose libreta line waits for the panel.
 var _met_here: Dictionary[StringName, bool] = {}
 var _note_for: StringName = &""
+# cuento-completo: the state that first talk opened in.
+var _note_state: StringName = &""
 ## The role keepers, in the order they are asked: the informer, the boatman, the trader, the locks,
 ## the skipper by his boat (la-caleta), then the rest.
 var roles: Array[NpcRole] = []
@@ -847,6 +853,8 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 		recuerdos.note_said(ids)
 	if first:
 		_note_for = id
+		var opened: DialogueStateData = talk.entry_of(ids[0])
+		_note_state = opened.state if opened != null else &""
 	heard.emit(id, ids, first)
 	_talking_to = id
 	if panel != null and is_instance_valid(panel):
@@ -887,13 +895,17 @@ func _after_talk() -> void:
 		return
 	# otra-vez-en-la-libreta: somebody this peer's player met in an earlier run is not written down as new.
 	var known: bool = pool.count(LIBRETA_KNOWN_STATE) > 0 and libreta.perfil != null and Conocidos.of_profile(libreta.perfil).has(id)
-	var found: Array[DialogueLineData] = pool.pool(LIBRETA_KNOWN_STATE if known else LIBRETA_STATE)
+	# cuento-completo: what a talk by his boat never told is not written after it.
+	var met_at := StringName(LIBRETA_MET_AT % _note_state)
+	var apart: bool = not known and pool.count(met_at) > 0
+	var key: String = NOTE_KEY_AT % [id, _note_state] if apart else NOTE_KEY % id
+	var found: Array[DialogueLineData] = pool.pool(LIBRETA_KNOWN_STATE if known else (met_at if apart else LIBRETA_STATE))
 	var ids: Array[StringName] = []
 	for line: DialogueLineData in found:
 		ids.append(line.id)
 	var own := session.body(session.multiplayer.get_unique_id())
 	var slot: int = own.look_slot if own != null else 0
-	libreta.note_fresh(StringName(NOTE_KEY % id), ids, func(at: int) -> DialogueLineData: return found[at], travel.run_seed() + slot)
+	libreta.note_fresh(StringName(key), ids, func(at: int) -> DialogueLineData: return found[at], travel.run_seed() + slot)
 
 
 # The talk ran to its last line (not closed early): a role may follow it (the trade panel).

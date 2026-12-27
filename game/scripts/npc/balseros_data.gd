@@ -36,6 +36,8 @@ const PATH: String = "res://resources/npc_balseros_%s.tres"
 @export var argue_every_s: float = 7.0
 ## la-ultima-lectura: and from the last word of a round (an entry of that state) to the next round.
 @export var argue_rest_s: float = 50.0
+## cuento-completo: and once every round was told on the island, before they start over.
+@export var argue_again_s: float = 300.0
 @export var argue_tiles: float = 7.0
 
 @export_group("Competing")

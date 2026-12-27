@@ -96,8 +96,10 @@ static func fin(crossing: Crossing, peer: int, east: bool, boss: bool, text: Cro
 
 
 ## The cutter's warning as the crossing starts. A cutter whose warning says nothing of hiding has one for
-## everybody.
+## everybody. a-su-hora: in fog no light finds anybody, so there is nothing to hide from.
 static func cutter_warning(crossing: Crossing, peer: int, tuning: CutterTuning) -> PackedStringArray:
+	if CrossingCutter.fogged() and not tuning.warn_fog.is_empty():
+		return tuning.warn_fog
 	var words := PackedStringArray()
 	if in_water(crossing, peer):
 		words = tuning.warn_start_swim
@@ -108,6 +110,8 @@ static func cutter_warning(crossing: Crossing, peer: int, tuning: CutterTuning) 
 
 ## The riders' shout as the cutter shows from the `east` or the west.
 static func cutter_called(crossing: Crossing, peer: int, tuning: CutterTuning, east: bool) -> PackedStringArray:
+	if CrossingCutter.fogged() and not tuning.called_fog_east.is_empty():
+		return tuning.called_fog_east if east else tuning.called_fog_west
 	if in_water(crossing, peer):
 		var text := CrossingText.standard()
 		return text.cutter_swim_east if east else text.cutter_swim_west

@@ -57,6 +57,7 @@ const ROUTES_NAME: NodePath = ^"Routes"
 const LOOKS_ON: int = -1
 ## What a mend is tied with, the recipe that braids one, and the mechanic's mend, which takes neither.
 const ROPE: StringName = &"rope"
+const DRIFTWOOD: StringName = &"driftwood"
 const BRAID: StringName = &"rope_braid"
 const CAULK: StringName = &"raft_calafateo"
 
@@ -295,15 +296,24 @@ static func _awaited(session: CoopSession, peer: int, text: HudText, locale: Str
 ## be let go: always. One that may leave with a warning: also, except on an island that keeps a rope only for
 ## the first (`ChainData.loose_raft_kit`, the last bar) while nobody there has what a mend takes. "Mend the
 ## raft" stood there until the tide took the sand, over a raft that could leave.
+## a-su-hora: the rope of a mend may be in it already: until that one is done the goal stays, for a launch would undo it.
 static func mend_first(session: CoopSession, peer: int, raft: Raft, layout: IslandLayoutData) -> bool:
 	if raft.max_integrity <= 0.0 or not IslandRoutes.loose(raft.integrity):
 		return false
-	if IslandRoutes.too_loose(raft.integrity) or not _bare_of_rope(layout):
+	if IslandRoutes.too_loose(raft.integrity) or not _bare_of_rope(layout) or _mend_in_hand(raft):
 		return true
 	var body := session.body(peer)
 	if body != null and not body.meters.dead and (_holds_a_mend(body.inventory) or (body.crafter != null and body.crafter.recipe_for(CAULK) != null and _covers(body.inventory, CAULK))):
 		return true
 	return mates_bags(session, peer).any(_holds_a_mend)
+
+
+# Whether a mend of `raft` is under way that has all it takes but, perhaps, the driftwood of the beach.
+static func _mend_in_hand(raft: Raft) -> bool:
+	var job: RaftJob = raft.job
+	if job == null or job.recipe == null or job.recipe.output_kind != RecipeData.OutputKind.VESSEL_REPAIR or not job.missing_tags().is_empty():
+		return false
+	return job.missing_items().keys().all(func(id: StringName) -> bool: return id == DRIFTWOOD)
 
 
 # Whether the island `layout` lays a rope only beside a raft too worn to leave.
