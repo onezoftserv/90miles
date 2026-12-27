@@ -1855,22 +1855,29 @@ func give_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 
 
 # Host: `target_peer`, whose bag is full, drinks what `peer` holds out (`HandOver.sip`), and every peer is told.
-func _sip_for(peer: int, slot: int, target_peer: int) -> bool:
+# la-mano-a-la-vista: or what they threw (`thrown`).
+func _sip_for(peer: int, slot: int, target_peer: int, thrown: bool = false) -> bool:
 	var id: StringName = HandOver.sip(body(peer), slot, body(target_peer))
 	if id.is_empty():
 		return false
 	Fechorias.tally(body(peer), Fechorias.Deed.GAVE)
-	show_sipped.rpc(peer, target_peer, String(id))
+	show_sipped.rpc(peer, target_peer, String(id), thrown)
 	return true
 
 
-## Every peer: `to_peer` drank one `item_id` out of `from_peer`'s hand.
+## Every peer: `to_peer` drank one `item_id` out of `from_peer`'s hand. la-mano-a-la-vista: `thrown`, it comes as any throw does.
 @rpc("authority", "call_local", "reliable")
-func show_sipped(from_peer: int, to_peer: int, item_id: String) -> void:
+func show_sipped(from_peer: int, to_peer: int, item_id: String, thrown: bool = false) -> void:
 	if not _is_from_host() or item_id.length() > 64:
 		return
 	item_sipped.emit(from_peer, to_peer, StringName(item_id))
-	TakeFly.hand_over(self, body(from_peer), body(to_peer), StringName(item_id))
+	var giver := body(from_peer)
+	var to := body(to_peer)
+	if thrown and giver != null and to != null:
+		_swing_at(giver, to, StringName(item_id))
+		_draw_caught(StringName(item_id), giver, to)
+	else:
+		TakeFly.hand_over(self, giver, to, StringName(item_id))
 
 
 ## Every peer: the host moved one unit of `item_id` from `from_peer` to `to_peer`.
@@ -1929,7 +1936,7 @@ func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 		Fechorias.tally(giver, Fechorias.Deed.THREW)
 		return HandOver.Reason.OK
 	var caught: bool = Toss.catches(to)
-	if caught and _sip_for(peer, slot, target_peer):
+	if caught and _sip_for(peer, slot, target_peer, true):
 		return HandOver.Reason.OK
 	if caught:
 		if HandOver.give(giver, slot, to).is_empty():
@@ -1955,20 +1962,32 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 	if giver == null or to == null:
 		return
 	var tuning := TossTuning.standard()
-	var look := giver.get_node_or_null(^"Look")
-	if look != null and look.has_method(&"bounce_swing"):
-		look.call(&"bounce_swing", giver.global_position.direction_to(to.global_position))
+	_swing_at(giver, to, StringName(item_id))
 	var now: float = clock.call()
 	if now >= _toss_call_at.get(from_peer, -INF):
 		_toss_call_at[from_peer] = now + tuning.call_every_s
 		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self), giver.is_woman()))
 	if caught:
-		var toward: Vector2 = to.global_position - giver.global_position
-		_fly_to(StringName(item_id), TakeFly.thrown_from(giver, toward), to, tuning.fly_s(toward.length()), tuning.hop_px, false, Facing.way_of(-toward))
+		_draw_caught(StringName(item_id), giver, to)
 	else:
 		# Nobody complains before it has landed on them.
 		create_tween().tween_callback(_say_missed.bind(to, nth)).set_delay(WorldItem.FLY_S)
 	item_tossed.emit(from_peer, to_peer, StringName(item_id), caught)
+
+
+# The arm of `giver` goes back and over: they throw an `item_id` to `to`.
+func _swing_at(giver: PlayerBody, to: PlayerBody, item_id: StringName) -> void:
+	var look := giver.get_node_or_null(^"Look") as PlayerLook
+	if look != null:
+		look.bounce_swing(giver.global_position.direction_to(to.global_position))
+		look.let_go_of(item_id)
+
+
+# What `giver` throws flies out of that hand into the near one of `to`, in a throw's own time and as high.
+func _draw_caught(item_id: StringName, giver: PlayerBody, to: PlayerBody) -> void:
+	var tuning := TossTuning.standard()
+	var toward: Vector2 = to.global_position - giver.global_position
+	_fly_to(item_id, TakeFly.thrown_from(giver, toward), to, tuning.fly_s(toward.length()), tuning.hop_px, false, Facing.way_of(-toward))
 
 
 func _say_missed(to: PlayerBody, nth: int) -> void:

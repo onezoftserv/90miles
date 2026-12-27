@@ -9,12 +9,22 @@ extends Node2D
 const HELD: Dictionary[Vector2i, Array] = {
 	Vector2i.RIGHT: [Vector2(9.0, -7.0), Vector2(11.0, -6.0)],
 	Vector2i.DOWN: [Vector2(1.0, -4.0), Vector2(1.0, -2.0)],
-	Vector2i.UP: [Vector2(3.0, -14.0), Vector2(3.0, -16.0)],
+	# la-mano-a-la-vista: beside the head and not behind it, on the side of whoever it is for (`reach`).
+	Vector2i.UP: [Vector2(9.0, -14.0), Vector2(9.0, -16.0)],
 }
 ## On a knee the hands are so much lower.
 const KNEE_PX: float = 3.0
 ## de-mano-a-mano: beside a body that is in the water its middle is no lower than this: held over the water line, not in it.
 const DRY_Y: float = -3.0
+## la-mano-a-la-vista: beside one who swims it is held this high: only a head is out of the water, with the eyes right over
+## the line, and lower it would lie on them.
+const OVER_EYES_Y: float = -6.0
+const DEEP_PX: float = 8.0
+## la-mano-a-la-vista: beside whoever stands or swims close by it is held no nearer to the middle of them than MEET_PX, and no
+## nearer to the giver's than CLOSE_PX: between the two, and not over their face. So near it is held at NEAR_Y.
+const MEET_PX: float = 10.0
+const CLOSE_PX: float = 8.0
+const NEAR_Y: float = -5.0
 ## And of who swims and faces us only the head shows: so much further on it is off their face, before the ring of foam.
 const CLEAR_PX: float = 6.0
 const FPS: float = 3.0
@@ -50,9 +60,31 @@ func kneels() -> bool:
 static func point(way: Vector2i, far: bool, low: float) -> Vector2:
 	var at: Vector2 = HELD[Vector2i.RIGHT if way.x != 0 else way][1 if far else 0]
 	if way.x != 0:
-		return Vector2(at.x * way.x, minf(at.y + low, DRY_Y))
-	var clear: float = CLEAR_PX if way == Vector2i.DOWN and low >= PlayerPose.SWIM_DROP_PX - 2.0 else 0.0
+		return Vector2(at.x * way.x, dry_y(at.y + low, low))
+	var clear: float = CLEAR_PX if way == Vector2i.DOWN and is_deep(low) else 0.0
 	return at + Vector2(0.0, low + clear)
+
+
+## la-mano-a-la-vista: the same for somebody who stands `toward` from the body: nearer when they are close by, and past the
+## side of the head they are on when they stand above. `lies`: they are on the ground, and it is held over them.
+static func reach(toward: Vector2, way: Vector2i, far: bool, low: float, lies: bool = false) -> Vector2:
+	var at: Vector2 = point(way, far, low)
+	if way == Vector2i.UP and toward.x <= -PlayerLook.FACE_PX:
+		at.x = -at.x
+	var room: float = maxf(absf(toward.x) - MEET_PX, CLOSE_PX)
+	if way.x != 0 and not lies and room < absf(at.x):
+		return Vector2(room * way.x, dry_y(NEAR_Y + low, low)).round()
+	return at
+
+
+## How low a thing at `y` may be held beside a body whose hands are `low` px lower than on one who stands on dry ground.
+static func dry_y(y: float, low: float) -> float:
+	return OVER_EYES_Y if is_deep(low) else minf(y, DRY_Y)
+
+
+## Whether of a body whose hands are `low` px lower only the head is out of the water: a swimmer, or who wades up to the neck.
+static func is_deep(low: float) -> bool:
+	return low >= DEEP_PX
 
 
 ## Where the thing that `body` hands on leaves their hand (global px): where this peer last drew it, or where the arm
@@ -60,11 +92,11 @@ static func point(way: Vector2i, far: bool, low: float) -> Vector2:
 static func hand_of(body: PlayerBody, toward: Vector2) -> Vector2:
 	var look := body.get_node_or_null(^"Look") as PlayerLook
 	if look == null:
-		return body.global_position + body.drawn_off + point(_or_down(toward), true, 0.0)
+		return body.global_position + body.drawn_off + reach(toward, _or_down(toward), true, 0.0)
 	var held: OfferLook = look.hands.offered
 	if held.visible and not held._shown.is_empty():
-		return held.to_global(point(held._way, held._shown[3], held._shown[2]))
-	return look.global_position + point(_or_down(toward), true, look.hands_drop())
+		return held.to_global(held._shown[4])
+	return look.global_position + reach(toward, _or_down(toward), true, look.hands_drop())
 
 
 static func _or_down(toward: Vector2) -> Vector2i:
@@ -82,7 +114,7 @@ func hold(look: PlayerLook) -> void:
 	_way = Facing.way_of(look.facing_way())
 	z_index = 0 if _way == Vector2i.UP else OVER_Z
 	var low: float = look.hands_drop() if look.hands_drop() > 0.0 else KNEE_PX if kneels() else 0.0
-	var now: Array = [gift.item, _way, low, reaches()]
+	var now: Array = [gift.item, _way, low, reaches(), reach(look.hands.toward, _way, reaches(), low, gift.low)]
 	if now != _shown:
 		_shown = now
 		queue_redraw()
@@ -94,4 +126,4 @@ func _draw() -> void:
 	var icon: Texture2D = PlantLooks.shown_icon(gift.item, self)
 	if icon == null:
 		return
-	draw_texture(icon, (point(_way, _shown[3], _shown[2]) - icon.get_size() / 2.0).round())
+	draw_texture(icon, (_shown[4] as Vector2 - icon.get_size() / 2.0).round())
