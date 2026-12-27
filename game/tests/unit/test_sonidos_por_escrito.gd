@@ -132,6 +132,20 @@ func test_a_bark_is_written_with_its_side_and_goes() -> void:
 	assert_false(written.visible)
 
 
+# viene-un-rayo: the warning is the same sound on the storm key and under a squall at sea, where there is no ground to
+# crackle: its words say what comes, on either.
+func test_a_bolts_warning_says_what_comes_ashore_and_at_sea() -> void:
+	var sounds := load(IslandSoundTuning.STANDARD_PATH) as IslandSoundTuning
+	for reading: Array in [["es", "Viene un rayo"], ["en", "Bolt coming"]]:
+		Habla.set_locale(reading[0])
+		written.step(WrittenSounds.SHOW_S)
+		_now_s += 5.0
+		AudioManager.play_sfx_at(sounds.mark_id, 0.0, 0.7)
+		written.step(0.0)
+		assert_eq(written.texts(), [reading[1]] as Array[String])
+		assert_eq(written.side_of(reading[1]), 1, "from the side it will fall")
+
+
 func test_a_sound_all_around_has_no_side_and_a_hand_at_work_no_words() -> void:
 	AudioManager.play_sfx(&"thunder")
 	AudioManager.play_sfx(&"pickup")

@@ -2860,8 +2860,8 @@ pitch_spread = 0.02
 min_interval_s = 0.3
 fade_s = 1.0
 generated = true
-caption_es = "Cruje el suelo"
-caption_en = "Ground crackles"
+caption_es = "Viene un rayo"
+caption_en = "Bolt coming"
 rumble = Vector2(0.2, 0.1)
 rumble_s = 0.3
 
