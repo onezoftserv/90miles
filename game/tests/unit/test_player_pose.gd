@@ -14,6 +14,7 @@ const F := Facing.Dir
 ## design.md C1 D1: frames drawn with centered off at (-16, -27), so row 30 ends at +4.
 const OFFSET: Vector2 = Vector2(-16.0, -27.0)
 const SWIM_DROP_PX: float = 12.0
+const LIE_DROP_PX: float = 3.0
 const FACINGS: Array[Facing.Dir] = [Facing.Dir.DOWN, Facing.Dir.UP, Facing.Dir.LEFT, Facing.Dir.RIGHT]
 
 
@@ -111,9 +112,9 @@ func test_every_named_animation_is_in_the_template_or_a_gesture() -> void:
 	assert_false(frames.has_animation(&"dive"), "the dive ripple is fx/dive_ripple.tres, not a template animation")
 
 
-func test_swim_and_float_are_drawn_12_px_lower_through_the_offset() -> void:
+func test_who_swims_or_lies_is_drawn_lower_through_the_offset() -> void:
 	for pose: PlayerPose.Pose in P.values():
-		var lower: float = SWIM_DROP_PX if pose == P.SWIM or pose == P.FLOAT else 0.0
+		var lower: float = SWIM_DROP_PX if pose == P.SWIM or pose == P.FLOAT else LIE_DROP_PX if PlayerPose.lies(pose) else 0.0
 		assert_eq(PlayerPose.sprite_offset(pose), OFFSET + Vector2(0.0, lower), P.keys()[pose])
 
 

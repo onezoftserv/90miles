@@ -461,11 +461,9 @@ FOLDS = {
 
 
 # --- whoever lies on a chair ------------------------------------------------------------------------------------------
-# The cell of a player who lies is the game's DEAD one (player_pose.gd): the head is upright, cut flat under the mouth and
-# two pixels apart from the shirt. On a chair two towels go over it: one rolled under the head, that rises at both ends
-# round the jaw, and one spread on the chest, down over the side of the chair. They close both cuts, and say that somebody
-# has made themselves comfortable. The roll's inner line lies on the jaw's own, pixel for pixel, so the
-# round of the face is seen, also of a brown head under brown hair. Both are one picture, 23x18.
+# The cell of a player who lies is the game's DEAD one (player_pose.gd), on their back with their eyes shut. On a chair
+# two towels go over it: one rolled round the head as a pillow, that rises at both ends, and one spread on the chest,
+# down over the side of the chair. They say that somebody has made themselves comfortable. Both are one picture, 23x18.
 
 ROLL = (
     ".kk............kk.",
@@ -511,8 +509,8 @@ def towels_of_sleep():
 
 def asleep(figure):
     """The cell of somebody who lies on a chair, out of their whole sheet: its place in it is `FEET`, which goes
-    `LIE_AT` from the chair's. The roll goes three pixels under their cell, so the picture is taller than it."""
-    return over(over(canvas(32, 38), kit.cut(figure, 64, 96, 32, 32)), towels_of_sleep(), *ROLL_AT)
+    `LIE_AT` from the chair's. The roll goes three pixels under the cell of one who stands, so the picture is taller than it."""
+    return over(over(canvas(32, 38), kit.pose(figure, "dead")), towels_of_sleep(), *ROLL_AT)
 
 
 # --- the lifeguard's chair --------------------------------------------------------------------------------------------

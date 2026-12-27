@@ -240,14 +240,14 @@ class ItemTest(unittest.TestCase):
         return [(x, y) for y in range(poses.CELL) for x in range(poses.CELL) if cell.alpha(x, y)]
 
     def test_the_flask_hangs_at_the_hip_in_every_walk_frame(self):
-        # Below the shoulders (the neck row and the two under it) and above the feet, so it never
+        # Below the shoulders (rows 18 to 21) and above the feet, so it never
         # covers the head, the hands' top or the shoes.
         for row, facing in enumerate(poses.FACINGS):
             for column in range(poses.WALK_FRAMES):
                 with self.subTest(facing=facing, frame=column):
                     drawn = self._drawn(column, row)
                     self.assertEqual(len(drawn), 16)
-                    self.assertGreaterEqual(min(y for _, y in drawn), poses.NECK_ROW + 4)
+                    self.assertGreaterEqual(min(y for _, y in drawn), 22)
                     self.assertLessEqual(max(y for _, y in drawn), 27)
 
     def test_a_walk_frame_is_frame_0_raised_by_the_bob_with_the_belt(self):

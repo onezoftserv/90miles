@@ -301,7 +301,7 @@ func _step_death(delta: float, shift: Vector2) -> bool:
 	if shadow != null:
 		shadow.visible = true
 		shadow.position = shift + PersonLife.SHADOW
-		shadow.size = DropShadow.Size.LYING if share >= 1.0 else DropShadow.Size.LARGE
+		shadow.size = DropShadow.Size.BODY if share >= 1.0 else DropShadow.Size.LARGE
 	sprite.scale = Vector2.ONE
 	sprite.position = shift
 	if share < 1.0:
@@ -319,6 +319,7 @@ func _step_death(delta: float, shift: Vector2) -> bool:
 		if _dry(_body.global_position):
 			BeastFx.stamp(_body, _body.position + shift + Vector2(side * 6.0, FEET_LINE_PX), BeastFx.Kind.PUFF)
 	sprite.rotation = 0.0
+	sprite.position = shift + Vector2(0.0, PlayerPose.LIE_DROP_PX)
 	sprite.texture = NpcLookData.frames_of(_body.npc_id).get_frame_texture(&"dead", 0)
 	sprite.flip_h = _body.facing_left
 	sprite.modulate = _body.DEAD_TINT if _fall_s >= _needs.fall_s + _tuning.pale_after_s else Color.WHITE

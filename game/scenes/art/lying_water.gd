@@ -2,14 +2,15 @@ class_name LyingWater
 extends Node2D
 ## se-te-ve-en-el-cuerpo (art-pass "Whoever lies over water lies in it"): the water round somebody who lies: how
 ## much of the figure it covers, the foam round it and its slow bob. A child of the look, under its figure; BodyWater
-## steps it. The face is at the lowest rows of the lying picture, so the line across it goes in three steps: it takes
-## no more than the chin of the head, half the chest and the whole of the legs. Read from the ground or the crossing
-## every peer has; it moves no body. Drawing only.
+## steps it. The head rests lower than the chest in the lying picture and the legs hang, so the line across it goes in
+## three steps: it takes no more than the near cheek, half the chest and the whole of the legs. Read from the ground or
+## the crossing every peer has; it moves no body. Drawing only.
 
-## The water over the figure when it floats, in px of `depth`, and the most of it over the chest and over the chin.
+## The water over the figure when it floats, in px of `depth`, and the most of it over the chest (above the line at the
+## head) and over the near cheek.
 const FULL: int = WaterTuning.SWIM_SINK
-const CHEST_PX: int = 6
-const CHIN_PX: int = 1
+const CHEST_PX: int = 4
+const CHEEK_PX: int = 3
 ## Who lies in water this deep for a wader (WadeDepth) floats: a body on its back needs less than a standing one.
 const AT_LEAST: int = 2
 const PER_WADE_PX: int = 2
@@ -95,7 +96,7 @@ func place(look: PlayerLook, material: ShaderMaterial) -> void:
 	if not shown:
 		return
 	look.shadow.visible = false
-	look.sprite.offset.y = PlayerPose.OFFSET.y + minf(floorf(depth), CHIN_PX) - (1.0 if bobs_up() else 0.0)
+	look.sprite.offset.y = PlayerPose.sprite_offset(PlayerPose.Pose.DOWNED).y + minf(floorf(depth), CHEEK_PX) - (1.0 if bobs_up() else 0.0)
 	_side = -1.0 if look.sprite.flip_h else 1.0
 	position = look.acts.aside + Vector2(MIDDLE.x * _side, MIDDLE.y)
 	var now: Array = [floori(_clock_s * FPS) % DASH, visible]

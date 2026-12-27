@@ -301,7 +301,7 @@ func _draw_pose(heavy: bool = false) -> void:
 	var body_shown: bool = PlayerPose.shows_body(pose)
 	sprite.visible = body_shown
 	shadow.visible = PlayerPose.shows_shadow(pose) and not acts.captive.seated
-	var shadow_size: DropShadow.Size = DropShadow.Size.LYING if PlayerPose.lies(pose) else DropShadow.Size.LARGE
+	var shadow_size: DropShadow.Size = DropShadow.Size.BODY if PlayerPose.lies(pose) else DropShadow.Size.LARGE
 	if shadow.size != shadow_size:
 		shadow.size = shadow_size
 	_show_ripple(PlayerPose.shows_ripple(pose))

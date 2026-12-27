@@ -38,8 +38,10 @@ const GULL_TURN_S: float = 4.0
 const GULL_FRAME_S: float = 0.15
 ## Above the players and what stands near the grave (relative to the grave's own -1).
 const GULL_Z: int = 3
-## The figure: the companion's own frame lying on its side, greyed, as a dead companion is drawn.
-const FIGURE_OFFSET: Vector2 = Vector2(-16.0, -27.0)
+## The figure: the companion's own lying frame, eyes shut, greyed, as a dead companion is drawn, with its head away
+## from the pit.
+const FIGURE_LOOK: StringName = &"dead"
+const FIGURE_AT: Vector2 = Vector2(-11.0, 0.0)
 const FIGURE_TINT: Color = Color(0.75, 0.75, 0.75)
 
 ## The companion buried here.
@@ -111,7 +113,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	if figure:
-		_figure_texture = NpcLookData.frame_of(npc_id)
+		_figure_texture = NpcLookData.pose_frame_of(npc_id, FIGURE_LOOK)
 	_gull_layer = Node2D.new()
 	_gull_layer.name = "Gulls"
 	_gull_layer.z_index = GULL_Z
@@ -185,8 +187,8 @@ func _draw() -> void:
 		PropLook.draw(self, PIT_ART, PIT_LOOK, PIT_FOOT_PX)
 		draw_set_transform(Vector2.ZERO)
 	if figure and _figure_texture != null:
-		draw_set_transform(Vector2.ZERO, -PI / 2.0)
-		draw_texture(_figure_texture, FIGURE_OFFSET, FIGURE_TINT)
+		draw_set_transform(FIGURE_AT, 0.0, Vector2(-1.0, 1.0))
+		draw_texture(_figure_texture, PlayerPose.sprite_offset(PlayerPose.Pose.DEAD), FIGURE_TINT)
 		draw_set_transform(Vector2.ZERO)
 
 

@@ -468,15 +468,15 @@ func test_no_lying_figure_has_its_head_off() -> void:
 	assert_eq(broken.size(), 0, "an empty column between head and shoulders: %s" % ", ".join(broken.slice(0, 5)))
 
 
-# Where the middle of the drawn head is now, from the body's place: on its feet the rows over the neck, lying what is
-# past the shoulders.
+# Where the middle of the drawn head is now, from the body's place: on its feet the rows over the shoulders, lying the
+# columns past them.
 func _head_of(cell: Vector2i) -> Vector2:
 	var figure: Image = _sheet("%s.png" % look.look_data.body_id)
 	var stands: bool = cell.y == 0
 	var box := Rect2()
 	for x: int in CELL:
 		for y: int in CELL:
-			if (y < 18 if stands else x > 11) and figure.get_pixel(cell.x * CELL + x, cell.y * CELL + y).a > 0.5:
+			if (y < 18 if stands else x > 13) and figure.get_pixel(cell.x * CELL + x, cell.y * CELL + y).a > 0.5:
 				var at := Vector2((CELL - 1 - x) if look.sprite.flip_h else x, y)
 				box = box.merge(Rect2(at, Vector2.ONE)) if box.has_area() else Rect2(at, Vector2.ONE)
 	return look.sprite.transform * (look.sprite.offset + box.get_center())

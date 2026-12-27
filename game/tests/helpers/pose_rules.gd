@@ -10,11 +10,10 @@ extends RefCounted
 ## - crouch, from walk frames 0 and 1: frame rows 21-23 and 27-29 deleted, rows above 21 down
 ##   6 px, rows 24-26 down 3 px, the feet row 30 kept;
 ## - swim: copies of walk frames 1 and 3 (art-sprite-polish D1: a 1 px bob above the line);
-## - downed (art-sprite-polish D8, LIE): from the down-facing walk frame 0, the rows below the
-##   shoulders (20 on) turned 90 degrees clockwise ((x, y) -> (31 - y, x)) and moved 8 px down, the
-##   head block with its neck row (rows 0-17) moved by (3, 13) unturned, and the shoulder rows 18-19
-##   left out; its second frame lifts the turned body's columns 7-11 (the chest) by 1 px, not the hair or the
-##   hat over them (se-te-ve-en-el-cuerpo);
+## - downed (tendio-en-la-arena, LIE): the down-facing walk frame 0 turned 90 degrees clockwise
+##   ((x, y) -> (31 - y, x)) and moved down, the crown (rows 0-13) by 5 px, the face, neck and shoulders
+##   (14-19) by 4 and the rest by 3, the far half (x under 16) of the feet rows (28 on) 1 px less; its second
+##   frame lifts the chest (rows 18-24) by 1 px, not the head;
 ## - dead: downed frame 0.
 
 const CELL: int = 32
@@ -22,12 +21,12 @@ const SHEET_SIZE: Vector2i = Vector2i(320, 128)
 const FACING_ROWS: int = 3
 const WALK_FRAMES: int = 6
 const CROUCH_DELETED_ROWS: Array[int] = [21, 22, 23, 27, 28, 29]
-const DOWNED_DROP: int = 8
-const NECK_ROW: int = 18
-const LIE_DELETED_ROWS: Array[int] = [18, 19]
-const HEAD_SHIFT: Vector2i = Vector2i(3, 13)
-const CHEST_FIRST: int = 7
-const CHEST_LAST: int = 11
+## How low each row lies: (its first row, px), the last that begins at or before it.
+const LIE_DROPS: Array[Vector2i] = [Vector2i(0, 5), Vector2i(14, 4), Vector2i(20, 3)]
+const FOOT_ROW: int = 28
+const FAR_HALF: int = 16
+const CHEST_FIRST: int = 18
+const CHEST_LAST: int = 24
 const NEIGHBOURS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 ## Pose family -> its cells (column, row) on the layout.
 const FAMILIES: Array[StringName] = [&"walk", &"crouch", &"swim", &"downed", &"dead"]
@@ -35,18 +34,13 @@ const FAMILIES: Array[StringName] = [&"walk", &"crouch", &"swim", &"downed", &"d
 ## part's with three torso rows taken out (BOY_SHRINK_ROWS on a frame at rest, one row higher on a
 ## raised one, WALK_BOBS), everything above them down; his pose rules are the grown ones moved to his
 ## rows: the crouch deletes rows 23 and 27-29, rows above 23 down 4 px and rows 24-26 down 3 px; lying,
-## his head block (rows 0-20) moves by (3, 10) unturned, his neck row 21 is left out, and the rows
-## below turn to (33 - y, x + 8); the breath frame lifts columns 9-11.
+## his face begins at row 17 and his chest at row 22; the breath frame lifts rows 21-24.
 const BOY: StringName = &"boy"
 const WALK_BOBS: Array[int] = [0, -1, -1, 0, -1, -1]
 const BOY_SHRINK_ROWS: Array[int] = [19, 21, 23]
 const BOY_CROUCH_DELETED_ROWS: Array[int] = [23, 27, 28, 29]
-const BOY_NECK_ROW: int = 21
-const BOY_LIE_DELETED_ROWS: Array[int] = [21]
-const BOY_HEAD_SHIFT: Vector2i = Vector2i(3, 10)
-const BOY_TURN_END: int = 33
-const BOY_CHEST_FIRST: int = 9
-const BOY_CHEST_LAST: int = 11
+const BOY_LIE_DROPS: Array[Vector2i] = [Vector2i(0, 5), Vector2i(17, 4), Vector2i(22, 3)]
+const BOY_CHEST_FIRST: int = 21
 ## la-panza: the figure of a woman seven months pregnant (Marisol's), copied from tools/art/poses.py.
 ## Her walk frames are a grown part's with the recipe's belly laid on (moved by each frame's bob); her
 ## rules are the grown ones but for the crouch, which deletes the chest rows 19-21 and 27-29, moves
@@ -54,7 +48,7 @@ const BOY_CHEST_LAST: int = 11
 const PANZA: StringName = &"panza"
 const PANZA_CROUCH_DELETED_ROWS: Array[int] = [19, 20, 21, 27, 28, 29]
 
-enum Rule { CROUCH, TURN_DOWN, LIE_BREATH, LIE, CROUCH_BOY, LIE_BOY, LIE_BREATH_BOY, SHRINK_REST, SHRINK_RAISED, CROUCH_PANZA }
+enum Rule { CROUCH, LIE_BREATH, LIE, CROUCH_BOY, LIE_BOY, LIE_BREATH_BOY, SHRINK_REST, SHRINK_RAISED, CROUCH_PANZA }
 
 
 ## The cells of a pose family on the frame layout.
@@ -115,17 +109,10 @@ static func map_pixel(rule: Rule, at: Vector2i) -> Vector2i:
 			if at.y < 27:
 				return at + Vector2i(0, 3)
 			return at
-		Rule.TURN_DOWN:
-			return Vector2i(CELL - 1 - at.y, at.x + DOWNED_DROP)
-		Rule.LIE_BREATH:
-			var laid: Vector2i = map_pixel(Rule.LIE, at)
-			return laid + Vector2i(0, -1) if at.y >= NECK_ROW and laid.x >= CHEST_FIRST and laid.x <= CHEST_LAST else laid
 		Rule.LIE:
-			if LIE_DELETED_ROWS.has(at.y):
-				return Vector2i(-1, -1)
-			if at.y < NECK_ROW:
-				return at + HEAD_SHIFT
-			return Vector2i(CELL - 1 - at.y, at.x + DOWNED_DROP)
+			return _laid(at, LIE_DROPS)
+		Rule.LIE_BREATH:
+			return _laid(at, LIE_DROPS) - Vector2i(0, 1 if at.y >= CHEST_FIRST and at.y <= CHEST_LAST else 0)
 		Rule.CROUCH_BOY:
 			if BOY_CROUCH_DELETED_ROWS.has(at.y):
 				return Vector2i(-1, -1)
@@ -135,14 +122,9 @@ static func map_pixel(rule: Rule, at: Vector2i) -> Vector2i:
 				return at + Vector2i(0, 3)
 			return at
 		Rule.LIE_BOY:
-			if BOY_LIE_DELETED_ROWS.has(at.y):
-				return Vector2i(-1, -1)
-			if at.y < BOY_NECK_ROW:
-				return at + BOY_HEAD_SHIFT
-			return Vector2i(BOY_TURN_END - at.y, at.x + DOWNED_DROP)
+			return _laid(at, BOY_LIE_DROPS)
 		Rule.LIE_BREATH_BOY:
-			var laid_boy: Vector2i = map_pixel(Rule.LIE_BOY, at)
-			return laid_boy + Vector2i(0, -1) if at.y >= BOY_NECK_ROW and laid_boy.x >= BOY_CHEST_FIRST and laid_boy.x <= BOY_CHEST_LAST else laid_boy
+			return _laid(at, BOY_LIE_DROPS) - Vector2i(0, 1 if at.y >= BOY_CHEST_FIRST and at.y <= CHEST_LAST else 0)
 		Rule.CROUCH_PANZA:
 			if PANZA_CROUCH_DELETED_ROWS.has(at.y):
 				return Vector2i(-1, -1)
@@ -161,6 +143,17 @@ static func map_pixel(rule: Rule, at: Vector2i) -> Vector2i:
 					below += 1
 			return at + Vector2i(0, below)
 	return at
+
+
+# Where the lying rule with these `drops` sends the pixel at `at`.
+static func _laid(at: Vector2i, drops: Array[Vector2i]) -> Vector2i:
+	var low: int = 0
+	for step: Vector2i in drops:
+		if at.y >= step.x:
+			low = step.y
+	if at.y >= FOOT_ROW and at.x < FAR_HALF:
+		low -= 1
+	return Vector2i(CELL - 1 - at.y, at.x + low)
 
 
 ## A 32x32 cell with `rules` applied in turn (a pixel pushed out of the cell is dropped; the
