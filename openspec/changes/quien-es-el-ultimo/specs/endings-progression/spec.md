@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The book of what came out
-Each profile SHALL keep a book: how many trips its player has begun, the run numbers of the last 8 and which trip each was, and for each look, set piece and person of "What a run number brings" the number of the last trip it came out in. A trip SHALL begin when this peer's own player, alive, first stands on an island of a run whose number the book does not hold; so going on with a kept run is the same trip, also when another run was begun in between. A run whose number was given (the daily, a clave) is a trip like any other. On each island the player stands on, whichever way the run ends later, the things the run's number put there SHALL be marked with that run's trip, never lowering a later one, and the profile saved at once; what was on a heading not taken SHALL NOT. Run number 0, the secret cay and a lobby nobody starts mark nothing, and neither does a guest's game before it knows the host's number. How long a thing has waited is counted from the trip about to begin: its number less the one the thing is marked with. A profile without a book SHALL begin its trips at the number of runs it had finished. The book SHALL keep at most 256 things, dropping the ones seen longest ago. Two copies of the game open on one profile SHALL keep the larger count of trips and, number by number and thing by thing, the later trip: the one exception to the summed counts of core-services "Two copies of the game share the kept files". Every peer keeps its own book; nothing of it is sent. The book SHALL never change a price, a favour or a rule. With exactly 1 player offline it works the same.
+Each profile SHALL keep a book: how many trips its player has begun, the run numbers of the last 8 and which trip each was, and for each look, set piece and person of "What a run number brings" the number of the last trip it came out in. A trip SHALL begin when this peer's own player, alive, first stands on an island of a run whose number the book does not hold; so going on with a kept run is the same trip, also when up to seven others were begun in between (after eight the book has let its number go, and it counts as one more). A run whose number was given (the daily, a clave) is a trip like any other the first time; the same number played again while the book holds it ("Otra vez" after a clave, a daily repeated) is the same trip, on purpose: it is the same run, and seeing it twice moves nobody's turn. On each island the player stands on, whichever way the run ends later, the things the run's number put there SHALL be marked with that run's trip, never lowering a later one, and the profile saved at once; what was on a heading not taken SHALL NOT, nor SHALL the first island that a kept run is built on before it is set down where it was left. Run number 0, the secret cay and a lobby nobody starts mark nothing, and neither does a guest's game before it knows the host's number. How long a thing has waited is counted from the trip about to begin: its number less the one the thing is marked with. A profile without a book SHALL begin its trips at the number of runs it had finished. The book SHALL keep at most 256 things, dropping the ones seen longest ago. Two copies of the game open on one profile SHALL keep the larger count of trips and, number by number and thing by thing, the later trip: the one exception to the summed counts of core-services "Two copies of the game share the kept files". Every peer keeps its own book; nothing of it is sent. The book SHALL never change a price, a favour or a rule. With exactly 1 player offline it works the same.
 
 #### Scenario: Solo, an island is walked
 - **GIVEN** one offline player with 7 trips in the book
@@ -10,7 +10,7 @@ Each profile SHALL keep a book: how many trips its player has begun, the run num
 
 #### Scenario: Solo, given up on the second island
 - **GIVEN** the same player, who reaches the village and picks "Abandonar"
-- **WHEN** the title shows
+- **WHEN** the summary of what the run was worth shows
 - **THEN** the village and what stood in it are marked 8, and nothing of island 3 is
 
 #### Scenario: Solo, going on is the same trip
@@ -34,7 +34,7 @@ Each profile SHALL keep a book: how many trips its player has begun, the run num
 - **THEN** the book has the wedding on trip 10 and is on trip 10
 
 ### Requirement: The host's next number
-When a run is built by the player who hosts it or plays alone, and neither a kept run nor anything else gives its number, the game SHALL draw one number as before and seven more from it, and start the run with the best of the eight: a number whose first two islands would both show the looks the last trip marked there SHALL come after every other; then the more points the better, 3 for each thing due on islands 1 and 2 and 1 for each due further on, counted to 3 at most; and among equals the first drawn. A thing is due when the book never marked it or it has waited more than 10 trips ("The book of what came out"). The first trip of a profile SHALL start with the first number drawn. Choosing SHALL write nothing, SHALL draw once from the global dice, SHALL never give 0, and SHALL not look at the secret cay, the party's size or anybody's results. The number of candidates, the trips and the points are data. A guest's book plays no part. With exactly 1 player offline it is the player's own book.
+When a run is built by the player who hosts it or plays alone, and neither a kept run nor anything else gives its number, the game SHALL draw one number as before and seven more from it, and start the run with the best of the eight: a number whose first two islands would both show the looks the last trip marked there SHALL come after every other; then the more points the better, 3 for each thing due on islands 1 and 2 and 1 for each due further on, each thing once and at its nearest place, those further on counted to 2 at most and all together to 3; and among equals the first drawn. A thing is due when the book never marked it or it has waited more than 10 trips ("The book of what came out"). The first trip of a profile SHALL start with the first number drawn. Choosing SHALL write nothing, SHALL draw once from the global dice, SHALL never give 0, and SHALL not look at the secret cay, the party's size or anybody's results. The number of candidates, the trips and the points are data. A guest's book plays no part. With exactly 1 player offline it is the player's own book.
 
 #### Scenario: Solo, not the same two islands again
 - **GIVEN** one offline player whose last trip showed the crescent and the standard coast cay
@@ -46,8 +46,13 @@ When a run is built by the player who hosts it or plays alone, and neither a kep
 - **WHEN** a run is started
 - **THEN** it starts with the fifth
 
+#### Scenario: Solo, somebody who never gets far
+- **GIVEN** one offline player with 30 trips who never passed island 3, and eight numbers that all bring many things due further on, of which only the fourth has the wedding, due, on island 2
+- **WHEN** a run is started
+- **THEN** it starts with the fourth
+
 #### Scenario: Solo, no prize for a crowd
-- **GIVEN** the same book with two things due, and eight numbers of which the second brings one of them on island 2 and the sixth brings both
+- **GIVEN** one offline player with 30 trips, whose book marks everything on trip 29 but two things, both marked on trip 12, and eight numbers of which the second brings one of them on island 2 and the sixth brings both
 - **WHEN** a run is started
 - **THEN** it starts with the second
 

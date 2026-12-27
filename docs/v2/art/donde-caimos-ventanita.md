@@ -74,7 +74,7 @@ The loose colours are the edges with no dark line on purpose: the shopfront and 
 
 ## What of the spec it answers
 
-`art-pass`, "The places' pictures": the sidewalk, the shopfront with its window open and lit, the counter with small cups, the lady inside and three people arguing in front, each like nobody else in the game; the light before sunrise; the sand they walked up from; no vessel, no chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of hosts, props and caption. `EndingArtData.problems()` is empty.
+`art-pass`, "The places' pictures": the sidewalk, the shopfront with its window open and lit, the counter with small cups, the lady inside and three people arguing in front, each like nobody else in the game; the light of daybreak with the lamps still lit; the sand they walked up from; no vessel, no chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of hosts, props and caption. `EndingArtData.problems()` is empty.
 
 ## Decided here
 
