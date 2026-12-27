@@ -230,6 +230,40 @@ func test_three_friends_end_over_the_phones_buttons() -> void:
 			assert_gte(button.center.y - button.radius, controls.fit.over_picture() + box.end.y, "%s under the friends" % id)
 
 
+# seguir-sin: "Esperando a: ..." with three long names goes past any place between the meters and the friends.
+func test_a_goal_that_names_three_friends_is_read_whole() -> void:
+	_alone()
+	var row: ObjectiveRow = hud.objective_row
+	row.show_line("Busca madera pa' la balsa")
+	assert_eq(row.label.get_theme_font_size(&"font_size"), Letra.LARGE_FONT_PX)
+	row.show_line("En la orilla. Esperando a: %s, %s (desconectado), %s" % LONG_NAMES)
+	assert_eq(row.label.get_theme_font_size(&"font_size"), HudStyle.FONT_PX, "too long for large letters")
+	assert_almost_eq(row.get_rect().get_center().x, VIEW.get_center().x, 1.0)
+	assert_gte(row.label.size.x, HudStyle.text_px(row.label.text, HudStyle.FONT, HudStyle.FONT_PX))
+	assert_true(VIEW.encloses(row.get_rect()))
+	row.show_line("Busca agua")
+	assert_eq(row.label.get_theme_font_size(&"font_size"), Letra.LARGE_FONT_PX, "and the next one is large again")
+
+
+func test_whoever_left_the_keyboard_is_called_in_large_letters() -> void:
+	_alone()
+	var moon := LunaCall.new()
+	moon.hud = hud
+	add_child_autofree(moon)
+	for locale: String in ["es", "en"]:
+		Habla.set_locale(locale)
+		for what: LunaCall.Shows in [LunaCall.Shows.CALL, LunaCall.Shows.BROUGHT] as Array[LunaCall.Shows]:
+			moon._show(what)
+			await wait_process_frames(2)
+			assert_eq(moon.words.get_theme_font_size(&"font_size"), Letra.LARGE_FONT_PX)
+			assert_true(VIEW.encloses(moon.panel.get_rect()), "%s, %s" % [moon.words.text, locale])
+			assert_gte(moon.panel.size.y, moon.title.size.y + moon.words.get_line_count() * Letra.row_px())
+		# What the friends who wait read over their keys, with two names as long as a name may be.
+		var said: String = HudText.load_default().line(&"go_on_calling", locale) % [RouteStay.said(PackedStringArray(LONG_NAMES.slice(0, 2)), locale), 30]
+		gut.p("%s %d px" % [said, Letra.width_px(said)])
+		assert_lt(Letra.width_px(said) + 12.0, VIEW.size.x)
+
+
 func test_the_warnings_over_a_head_are_two_pixels_thick() -> void:
 	Letra.size = Letra.Size.NORMAL
 	assert_gte(CreatureTell.MARK_SIZE.x - 2.0, 2.0, "an exclamation mark inside its outline")
