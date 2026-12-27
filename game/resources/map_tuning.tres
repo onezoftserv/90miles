@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/chart_ground_brush.png" id="g_brush"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/chart_ground_trees.png" id="g_trees"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/chart_ground_cliff.png" id="g_cliff"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/chart_ground_shallows.png" id="g_shallows"]
 
 [resource]
 script = ExtResource("1_map")
@@ -46,6 +47,7 @@ terrain_inks = Dictionary[int, Color]({
 17: Color(0.13333334, 0.1254902, 0.20392157, 1)
 })
 ground_art = Dictionary[int, Texture2D]({
+1: ExtResource("g_shallows"),
 7: ExtResource("g_brush"),
 9: ExtResource("g_trees"),
 10: ExtResource("g_trees"),

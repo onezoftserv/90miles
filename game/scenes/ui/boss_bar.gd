@@ -192,7 +192,7 @@ static func place(piece: Control, text: String) -> void:
 ## Where the window of `piece` starts, with room for `text` under its bar: TOP_PX, or under the libreta's card, the
 ## note or the paper being read that is up there.
 static func top_px(piece: Control, text: String) -> float:
-	var top: float = TOP_PX
+	var top: float = TOP_PX + ObjectiveRow.drop_px()
 	if not piece.is_inside_tree():
 		return top
 	var width: float = piece.get_viewport_rect().size.x

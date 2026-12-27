@@ -12,6 +12,8 @@ const NODE_NAME: StringName = &"LunaCall"
 ## Over the pause menu (10).
 const LAYER: int = 11
 const WIDE_PX: float = 260.0
+## que-se-vea-de-lejos: the same with large letters.
+const LARGE_WIDE_PX: float = 372.0
 const TOP_PX: float = 120.0
 const BELL_EVERY_S: float = 6.0
 const BELL: StringName = &"rite_bell"
@@ -49,7 +51,6 @@ func _init() -> void:
 func _ready() -> void:
 	panel.theme_type_variation = &"HudPanel"
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	panel.custom_minimum_size.x = WIDE_PX
 	panel.visible = false
 	add_child(panel)
 	var rows := VBoxContainer.new()
@@ -172,8 +173,13 @@ func _write() -> void:
 		var own: PlayerBody = hud.session.body(hud.local_peer)
 		var stands: bool = own != null and not (own.meters.dead or own.downed or own.captive or own.taken)
 		words.text = Habla.said(text.line(&"luna_brought_words" if stands else &"luna_brought_plain", locale), Habla.woman)
-	panel.size = Vector2(WIDE_PX, 0.0)
-	panel.position = Vector2((panel.get_viewport_rect().size.x - WIDE_PX) / 2.0, TOP_PX).round()
+	# Whoever is called has left the keyboard, and reads it from wherever they are.
+	Letra.dress(title)
+	Letra.dress(words)
+	var wide: float = LARGE_WIDE_PX if Letra.is_large() else WIDE_PX
+	panel.custom_minimum_size.x = wide
+	panel.size = Vector2(wide, 0.0)
+	panel.position = Vector2((panel.get_viewport_rect().size.x - wide) / 2.0, TOP_PX).round()
 
 
 func _waiting() -> Array[int]:

@@ -390,10 +390,12 @@ func _bosses() -> void:
 			boss.windup = moment[2]
 			boss.asleep = moment[3]
 			_body.player_input.enabled = true
-			bar.step()
-			_body.player_input.enabled = false
+			# Its window is for whoever plays, and comes in its own time (BigBarCue).
+			for i: int in 30:
+				bar._process(0.05)
 			await _frames(4)
 			await _save("boss_%s_%s" % [id, moment[0]])
+			_body.player_input.enabled = false
 		boss.queue_free()
 		await _frames(2)
 

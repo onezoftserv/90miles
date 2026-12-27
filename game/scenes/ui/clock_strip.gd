@@ -7,6 +7,7 @@ extends HBoxContainer
 ## so the row is the same on every peer to within one resync. Drawing only.
 ## la-pantalla-responde: the day's number turns, and the word of a new part of the day pops, orange for
 ## TURN_S at dusk and at night. At dawn, where the number already turns, the word only takes its colour.
+## que-se-vea-de-lejos: with large letters the words take the whole row and the day's strip goes under them.
 
 ## la-pantalla-responde: another part of the day began, `word` its name on the row. For a sound.
 signal phase_turned(word: String)
@@ -20,6 +21,8 @@ signal phase_turned(word: String)
 ## day shown (a run's start, a rebind, a joiner) is not a new day.
 const NEW_DAY_S: float = 3.0
 const TURN_S: float = 3.0
+## The words' column with the strip beside it.
+const WORDS_PX: float = 94.0
 
 ## Whether the time left counts to dawn (the sun mark) rather than to dark (the moon mark).
 var counts_to_dawn: bool = false
@@ -28,10 +31,38 @@ var shown_day: int = 0
 var new_day_left_s: float = 0.0
 var _word_locale: String = ""
 
+@onready var words: HBoxContainer = $Words
+@onready var left: HBoxContainer = $Left
 @onready var day_label: Label = $Words/Day
 @onready var strip: DayStripView = $Strip
 @onready var mark: TextureRect = $Left/Mark
 @onready var left_label: Label = $Left/Time
+
+
+## Lays the row out for the letters asked for now: the strip in the row, or at the foot of the window it is in.
+func dress() -> void:
+	var large: bool = Letra.is_large()
+	var phase_label := words.get_node(^"Phase") as Label
+	for label: Label in [day_label, phase_label, left_label]:
+		Letra.dress(label, true)
+	custom_minimum_size.y = Letra.row_px()
+	words.custom_minimum_size = Vector2(0.0 if large else WORDS_PX, Letra.row_px())
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL if large else Control.SIZE_FILL
+	var home: Node = get_parent() if large else self
+	if strip.get_parent() == home:
+		return
+	strip.reparent(home, false)
+	if home == self:
+		move_child(strip, words.get_index() + 1)
+	strip.lie(large)
+	strip.size_flags_vertical = Control.SIZE_SHRINK_END if large else Control.SIZE_SHRINK_CENTER
+	strip.size_flags_horizontal = Control.SIZE_FILL
+
+
+## Whether the words are read now (a new act's name takes their place for a while).
+func words_shown(shown: bool) -> void:
+	words.modulate.a = 1.0 if shown else 0.0
+	left.modulate.a = words.modulate.a
 
 
 ## Shows `climate`'s day and time in `locale`, with the phase word in `phase_label`.

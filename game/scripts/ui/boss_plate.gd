@@ -14,7 +14,6 @@ enum Mood { CALM, ABOUT_TO_HURT, OUT }
 
 ## The shortest the bar is; it is as long as the longest line it may have to say.
 const BAR_SIZE: Vector2 = Vector2(166.0, 8.0)
-const FONT_PX: int = HudStyle.FONT_PX
 ## The window: the face in its corner, then a column with the name, the bar and the line.
 const HEIGHT: float = 34.0
 const FACE_AT: Vector2 = Vector2(4.0, 4.0)
@@ -23,6 +22,12 @@ const END_PAD: float = 6.0
 const TITLE_BASE_Y: float = 11.0
 const BAR_Y: float = 13.0
 const LINE_BASE_Y: float = 30.0
+## que-se-vea-de-lejos: the same with large letters.
+const LARGE_HEIGHT: float = 45.0
+const LARGE_FACE_AT: Vector2 = Vector2(4.0, 9.0)
+const LARGE_TITLE_BASE_Y: float = 18.0
+const LARGE_BAR_Y: float = 18.0
+const LARGE_LINE_BASE_Y: float = 43.0
 ## How far a notch stands out over the bar; never under it, where it would read as an accent on the line.
 const NOTCH_PX: float = 1.0
 const WINDOW: StringName = &"HudPanel"
@@ -53,14 +58,14 @@ func _init() -> void:
 static func longest(lines: PackedStringArray) -> String:
 	var found: String = ""
 	for text: String in lines:
-		if HudStyle.text_px(text) > HudStyle.text_px(found) or found.is_empty():
+		if Letra.width_px(text) > Letra.width_px(found) or found.is_empty():
 			found = text
 	return found
 
 
 ## How large the window is with room for `text` under its bar.
 static func size_of(text: String) -> Vector2:
-	return Vector2(COLUMN_X + maxf(BAR_SIZE.x, HudStyle.text_px(text)) + END_PAD, HEIGHT)
+	return Vector2(COLUMN_X + maxf(BAR_SIZE.x, Letra.width_px(text)) + END_PAD, LARGE_HEIGHT if Letra.is_large() else HEIGHT)
 
 
 ## What it says now, drawn again only when it changed.
@@ -130,13 +135,14 @@ func _draw() -> void:
 	draw_style_box(get_theme_stylebox(&"panel", WINDOW_WARNED if alarmed() else WINDOW), cue.grown(Rect2(Vector2.ZERO, size)))
 	if not cue.words():
 		return
+	var large: bool = Letra.is_large()
 	if face != null:
-		var at: Vector2 = FACE_AT + Vector2(cue.face_px(), 0.0)
+		var at: Vector2 = (LARGE_FACE_AT if large else FACE_AT) + Vector2(cue.face_px(), 0.0)
 		draw_rect(Rect2(at, CELL).grow(1.0), HudStyle.TRACK)
 		draw_texture_rect_region(face, Rect2(at, CELL), Rect2(Vector2(CELL.x * cell(), 0.0), CELL))
-	_words(TITLE_BASE_Y, title, HudStyle.CREAM)
-	_bar(Rect2(COLUMN_X, BAR_Y, size.x - COLUMN_X - END_PAD, BAR_SIZE.y))
-	_words(LINE_BASE_Y + cue.line_rise(), line, HudStyle.SUN if warned else HudStyle.CREAM)
+	_words(LARGE_TITLE_BASE_Y if large else TITLE_BASE_Y, title, HudStyle.CREAM)
+	_bar(Rect2(COLUMN_X, LARGE_BAR_Y if large else BAR_Y, size.x - COLUMN_X - END_PAD, BAR_SIZE.y))
+	_words((LARGE_LINE_BASE_Y if large else LINE_BASE_Y) + cue.line_rise(), line, HudStyle.SUN if warned else HudStyle.CREAM)
 
 
 func _bar(box: Rect2) -> void:
@@ -156,4 +162,4 @@ func _bar(box: Rect2) -> void:
 
 
 func _words(base_y: float, text: String, colour: Color) -> void:
-	draw_string(HudStyle.FONT, Vector2(COLUMN_X, base_y), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_PX, colour)
+	draw_string(Letra.font(), Vector2(COLUMN_X, base_y), text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letra.font_px(), colour)

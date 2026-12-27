@@ -5,10 +5,11 @@ extends Node2D
 ## the next start so two drops never fall alike. Drawing only.
 
 const NODE_NAME: StringName = &"BleedDrops"
-## Master palette red.
+## Master palette red. que-se-vea-de-lejos: two pixels wide, or from the couch nobody sees that it bleeds.
 const RED: Color = Color8(0xAC, 0x32, 0x32)
 ## Seconds between two drops; one falls FALL_PX in that time from TOP_PX above the creature's feet.
 const DRIP_S: float = 0.4
+const DROP_SIZE: Vector2 = Vector2(2.0, 3.0)
 const FALL_PX: float = 4.0
 const TOP_PX: float = -5.0
 ## Where each new drop starts, in turn, from the creature's centre line (pixels).
@@ -50,4 +51,4 @@ func _draw() -> void:
 		return
 	var x: float = STARTS[_drops % STARTS.size()]
 	var y: float = TOP_PX + FALL_PX * (_age_s / DRIP_S)
-	draw_rect(Rect2(Vector2(x, y).floor(), Vector2(1.0, 2.0)), RED)
+	draw_rect(Rect2(Vector2(x, y).floor(), DROP_SIZE), RED)

@@ -79,6 +79,8 @@ const CARD_CLOSERS: Array[StringName] = [
 ]
 ## The card hint's rect, from the strip row's top-right corner.
 const HINT_RISE: float = 3.0
+## que-se-vea-de-lejos: with large letters, how far under the strip's top the weight stands, and the hint on it.
+const LARGE_WEIGHT_DROP: float = 10.0
 const SLOT_ACTION_FORMAT: String = "slot_%d"
 const NEXT_ACTION: StringName = &"slot_next"
 const PREV_ACTION: StringName = &"slot_prev"
@@ -121,6 +123,8 @@ var _inventory: Inventory = null
 # fruta-roja: the session's identify keeper, whose news redraws the slots (a plant named by anyone).
 var _names: IdentifyKeeper = null
 var _use_key: String = ""
+# The size of letters the strip is laid out for.
+var _letters: Letra.Size = Letra.Size.NORMAL
 # The slot actions the input map defines, screen slot 1 first.
 var _slot_actions: Array[StringName] = []
 var _use_timer: PressTimer = PressTimer.new()
@@ -400,6 +404,10 @@ func _show_notice() -> void:
 
 func _process(delta: float) -> void:
 	_show_notice()
+	if _letters != Letra.size:
+		_letters = Letra.size
+		_layout()
+		refresh()
 	if not _has_body() or body.left_island or screen_shown or watching:
 		_leave_with_body()
 		visible = false
@@ -973,7 +981,7 @@ func _show_card_hint(holds_item: bool, stays: bool = false) -> void:
 	line = line % _card_key if named else ""
 	if card_hint.text != line:
 		card_hint.text = line
-		_place_side(card_hint_panel, card_hint, -HINT_RISE)
+		_place_side(card_hint_panel, card_hint, _hint_drop())
 	card_hint.visible = not line.is_empty()
 	card_hint_panel.visible = card_hint.visible
 
@@ -1023,18 +1031,27 @@ func _layout() -> void:
 	_slots.visible = not row_on_glass.has_area()
 	_place(panel, row)
 	_place_line()
-	_place_side(weight_panel, weight_label, WEIGHT_DROP)
+	_place_side(weight_panel, weight_label, _weight_drop())
 	if card_hint != null:
-		_place_side(card_hint_panel, card_hint, -HINT_RISE)
+		_place_side(card_hint_panel, card_hint, _hint_drop())
+
+
+static func _weight_drop() -> float:
+	return LARGE_WEIGHT_DROP if Letra.is_large() else WEIGHT_DROP
+
+
+static func _hint_drop() -> float:
+	return LARGE_WEIGHT_DROP - Letra.row_px() - 1.0 if Letra.is_large() else -HINT_RISE
 
 
 # One of the two small windows right of the strip, `drop` px under the strip's top, as wide as its words.
 func _place_side(window: PanelContainer, words: Label, drop: float) -> void:
 	var row := strip_rect()
-	var width: float = minf(HudStyle.text_px(words.text) + 2.0 * WORDS_PAD, WEIGHT_WIDTH)
-	var rect := Rect2(row.end.x + WEIGHT_GAP, row.position.y + drop, width, LINE_HEIGHT)
+	Letra.dress(words)
+	var width: float = minf(Letra.width_px(words.text) + 2.0 * WORDS_PAD, WEIGHT_WIDTH)
+	var rect := Rect2(row.end.x + WEIGHT_GAP, row.position.y + drop, width, Letra.row_px())
 	if rect.end.x > _room_end:
-		rect.position = Vector2(row.end.x - width, row.position.y - LINE_RISE)
+		rect.position = Vector2(row.end.x - width, row.position.y - LINE_RISE - (rect.size.y - LINE_HEIGHT))
 	_place(window, rect)
 	_place(words, rect.grow_individual(-WORDS_PAD, 0.0, 0.0, 0.0))
 
@@ -1091,7 +1108,7 @@ func _show_selection() -> void:
 func _show_weight() -> void:
 	var inventory := body.inventory
 	weight_label.text = weight_text(inventory.weight(), inventory.tuning.weight_limit, text, _locale())
-	_place_side(weight_panel, weight_label, WEIGHT_DROP)
+	_place_side(weight_panel, weight_label, _weight_drop())
 
 
 # The selected item's name and, when it has a use, the use key, its verb and the teammate it

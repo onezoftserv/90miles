@@ -30,6 +30,13 @@ const IDLE_WORD: String = "En la luna"
 ## donde-se-metio: the coast guard has them, or rowed them away; in the alert red, with the seconds until they
 ## are set ashore again when that is known ("Preso 54 s").
 const TAKEN_WORD: String = "{Preso|Presa}"
+## que-se-vea-de-lejos: the block by the size of the letters: its two rows (large ones stand closer than a list's, so
+## three friends end where the crew's list always could), the bars' width and how tall each bar is.
+const ROW_PX: Array[Vector2] = [Vector2(10.0, 10.0), Vector2(15.0, 14.0)]
+const BARS_PX: Array[Vector3] = [Vector3(34.0, 4.0, 2.0), Vector3(26.0, 5.0, 4.0)]
+const WIDE_PX: Array[float] = [104.0, 108.0]
+const GAP_PX: float = 3.0
+const CHIP_PX: float = 6.0
 
 static var _ramps: Image = null
 
@@ -49,6 +56,49 @@ var thirst_shown: bool = false
 @onready var state_label: Label = $Row/State
 @onready var thirst_box: Control = $Row/BarCell/Thirst
 @onready var thirst_bar: ProgressBar = $Row/BarCell/Thirst/Bar
+
+var _letters: int = -1
+
+
+func _ready() -> void:
+	dress()
+
+
+## Lays the block out for the letters asked for now.
+func dress() -> void:
+	if _letters == Letra.size:
+		return
+	_letters = Letra.size
+	var rows: Vector2 = ROW_PX[_letters]
+	var bars: Vector3 = BARS_PX[_letters]
+	var letter: float = Letra.row_px()
+	Letra.dress(name_label, true)
+	Letra.dress(state_label, true)
+	add_theme_constant_override(&"separation", int(rows.x - letter))
+	custom_minimum_size.y = rows.x + rows.y
+	var ring := chip.get_parent() as Control
+	ring.position.y = floorf((letter - ring.size.y) / 2.0)
+	var wide: float = WIDE_PX[_letters]
+	custom_minimum_size.x = wide
+	(name_label.get_parent() as Control).custom_minimum_size = Vector2(wide, letter)
+	(state_label.get_parent() as Control).custom_minimum_size = Vector2(wide, letter)
+	name_label.custom_minimum_size = Vector2(wide - GAP_PX - CHIP_PX, letter)
+	state_label.custom_minimum_size = Vector2(wide - GAP_PX - bars.x, letter)
+	var cell := thirst_box.get_parent() as Control
+	cell.custom_minimum_size = Vector2(bars.x, letter)
+	# The two bars share the line between them.
+	var top: float = floorf((letter - bars.y - bars.z - 3.0) / 2.0)
+	_lay(bar, cell.get_node(^"Outline") as Control, Vector2(0.0, top), Vector2(bars.x, bars.y + 2.0))
+	thirst_box.position = Vector2(0.0, top + bars.y + 1.0)
+	thirst_box.size = Vector2(bars.x, bars.z + 2.0)
+	_lay(thirst_bar, thirst_box.get_node(^"Outline") as Control, Vector2.ZERO, thirst_box.size)
+
+
+static func _lay(filled: Control, frame: Control, at: Vector2, extent: Vector2) -> void:
+	frame.position = at
+	frame.size = extent
+	filled.position = at + Vector2.ONE
+	filled.size = extent - Vector2(2.0, 2.0)
 
 
 ## The base shade of look slot `slot`'s clothing ramp.
@@ -72,6 +122,7 @@ static func ink_of(slot: int) -> Color:
 ## Shows one teammate: their name, health (0-100), state word ("" for none) and look slot.
 ## cada-cual-lo-suyo: with no state to say, what they are looking for ("sogas") in its place.
 func show_teammate(shown_name: String, shown_health: float, shown_state: String, look_slot: int, shown_errand: String = "") -> void:
+	dress()
 	teammate_name = shown_name
 	health = shown_health
 	state = shown_state

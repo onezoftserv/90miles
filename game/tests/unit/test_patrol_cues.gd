@@ -225,7 +225,7 @@ func test_a_solo_player_with_a_half_meter_shows_a_half_filled_open_eye_and_the_c
 	assert_true(marks.has_open_eye(body))
 	assert_almost_eq(marks.eye_fill(body), 0.5, 0.0001, "half filled")
 	# art-guardacostas D7: the 11×7 plate and its bar under it, 11×9 in all.
-	assert_eq(marks.eye_rect(body).size, Vector2(11.0, 9.0))
+	assert_eq(marks.eye_rect(body).size, Vector2(11.0, 11.0))
 	assert_eq(BodyMarks.bar_cells(0.5), 5, "round(9 × 0.5)")
 	assert_eq(BodyMarks.bar_cells(0.0), 0)
 	assert_eq(BodyMarks.bar_cells(0.25), 2)

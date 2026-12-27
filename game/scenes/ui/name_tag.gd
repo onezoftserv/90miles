@@ -15,6 +15,9 @@ extends Node2D
 const ANCHOR_GAP_PX: float = 2.0
 ## The label's top below the origin, as name_tag.tscn places it.
 const LABEL_TOP_PX: float = -12.0
+const LABEL_LEFT_PX: float = -40.0
+## que-se-vea-de-lejos: half as wide as the longest name in large letters may be.
+const LARGE_HALF_PX: float = 60.0
 const STRIP_WIDTH: float = 16.0
 const LOOK_NAME: StringName = &"BodyLook"
 const GROUP: StringName = &"name_tags"
@@ -52,7 +55,12 @@ var _lost_s: float = 0.0
 static func label_top_over(player: Node) -> float:
 	var look := player.get_node_or_null(NodePath(LOOK_NAME)) as BodyLook
 	var anchor: float = look.head_anchor_y() if look != null else 0.0
-	return anchor - ANCHOR_GAP_PX + LABEL_TOP_PX
+	return anchor - ANCHOR_GAP_PX + top_px()
+
+
+## que-se-vea-de-lejos: the label's top below the origin now: large letters stand on the same strip.
+static func top_px() -> float:
+	return LABEL_TOP_PX - (Letra.row_px() - Letra.ROW_PX[Letra.Size.NORMAL])
 
 
 func _ready() -> void:
@@ -61,18 +69,20 @@ func _ready() -> void:
 	var body := get_parent() as PlayerBody
 	if body != null:
 		label.add_theme_color_override(&"font_color", TeammateBlock.ink_of(body.look_slot))
+	_dress()
 	refresh()
 
 
 func _process(delta: float) -> void:
 	_lost_s = maxf(_lost_s - delta, 0.0)
+	_dress()
 	refresh()
 
 
 func refresh() -> void:
 	if get_parent() != null:
 		var body := get_parent() as PlayerBody
-		position = Vector2(0.0, label_top_over(get_parent()) - LABEL_TOP_PX) + (body.drawn_off if body != null else Vector2.ZERO)
+		position = Vector2(0.0, label_top_over(get_parent()) - top_px()) + (body.drawn_off if body != null else Vector2.ZERO)
 	if meters == null:
 		_carry()
 		return
@@ -83,7 +93,7 @@ func refresh() -> void:
 		_lost_s = 0.0
 	visible = is_hurt() or _lost_s > 0.0
 	# A name wider than the label makes it grow to the right only: its middle is what stands over the head.
-	label.position = Vector2(roundf(aside_px() - label.size.x / 2.0), LABEL_TOP_PX - _raise_px())
+	label.position = Vector2(roundf(aside_px() - label.size.x / 2.0), top_px() - _raise_px())
 	_carry()
 	_give_way()
 	# Whole pixels, and a sliver of health is still one (SPD HealthBar.level).
@@ -98,7 +108,7 @@ func is_hurt() -> bool:
 
 ## con-nombre-y-apellido: how far the name stands over its own place, clear of another's.
 func raised_px() -> float:
-	return LABEL_TOP_PX - label.position.y
+	return top_px() - label.position.y
 
 
 ## como-lo-traes: how far to the side the name stands so that no edge of the picture cuts it: a hurt friend at the
@@ -108,7 +118,7 @@ func aside_px() -> float:
 		return 0.0
 	var here: Transform2D = get_global_transform_with_canvas()
 	var scale_x: float = maxf(here.get_scale().x, 0.01)
-	var half: float = HudStyle.text_px(label.text) / 2.0
+	var half: float = Letra.width_px(label.text) / 2.0
 	var to_left: float = here.origin.x / scale_x - EDGE_PX
 	var to_right: float = get_viewport_rect().size.x / scale_x - EDGE_PX - here.origin.x / scale_x
 	return roundf(clampf(half - to_left, 0.0, half) - clampf(half - to_right, 0.0, half))
@@ -116,13 +126,22 @@ func aside_px() -> float:
 
 ## con-nombre-y-apellido: where the words of the name are, in world pixels, with the name raised `up` pixels.
 func name_rect(up: float = 0.0) -> Rect2:
-	var wide: float = HudStyle.text_px(label.text)
-	return Rect2(global_position + Vector2(aside_px() - wide / 2.0, LABEL_TOP_PX - up), Vector2(wide, HudStyle.ROW_PX))
+	var wide: float = Letra.width_px(label.text)
+	return Rect2(global_position + Vector2(aside_px() - wide / 2.0, top_px() - up), Vector2(wide, Letra.row_px()))
 
 
 ## como-lo-traes: where the strip of health is, in world pixels.
 func strip_rect() -> Rect2:
 	return Rect2(global_position + strip.position, strip.size)
+
+
+# que-se-vea-de-lejos: the name in the letters of now, its label as large as they need.
+func _dress() -> void:
+	if Letra.is_large() == label.has_theme_font_override(&"font"):
+		return
+	Letra.dress(label)
+	var half: float = LARGE_HALF_PX if Letra.is_large() else -LABEL_LEFT_PX
+	label.size = Vector2(half * 2.0, Letra.row_px())
 
 
 # How far the name goes up so it covers no other: whoever stands nearest the viewer keeps their place, and the
@@ -149,7 +168,7 @@ func _raise_px() -> float:
 			moved = false
 			for other: Rect2 in taken:
 				# Only ever higher: rounded, a name can touch the one it has just been set on, for good.
-				var over_it: float = tag.name_rect().position.y - other.position.y + HudStyle.ROW_PX
+				var over_it: float = tag.name_rect().position.y - other.position.y + Letra.row_px()
 				if over_it > up and other.grow_individual(BETWEEN_NAMES_PX, 0.0, BETWEEN_NAMES_PX, 0.0).intersects(tag.name_rect(up)):
 					up = over_it
 					moved = true

@@ -6,6 +6,7 @@ extends Control
 ## that says what to do keeps its cream. MetersHud says which word each row has and where the rows are; the
 ## plates touch, so two rows' words read as one piece. This control is as big as what it shows (the rest of
 ## the HUD keeps clear of it) and hidden with nothing to say. Drawing only.
+## que-se-vea-de-lejos: in the letters of the rows it stands beside (Letra).
 
 const NAME: StringName = &"WhyTags"
 const PLATE: StringName = &"HudPanelThin"
@@ -94,7 +95,7 @@ func step(delta: float) -> void:
 
 ## Puts each word on its row: `rows` holds, by meter, where the row's right end is and its height, in the
 ## parent's coordinates. A word whose row is not on show is not drawn.
-func place(rows: Dictionary[int, Rect2]) -> void:
+func place(rows: Dictionary[int, Rect2], letters: Letra.Size = Letra.size) -> void:
 	var plates: Dictionary[int, Rect2] = {}
 	var all := Rect2()
 	for meter: int in _labels:
@@ -103,8 +104,9 @@ func place(rows: Dictionary[int, Rect2]) -> void:
 			label.visible = false
 			_waits[meter] = false
 			continue
+		Letra.dress(label, true, letters)
 		var row: Rect2 = rows[meter]
-		var plate := Rect2(row.end.x, row.position.y - PAD_PX.y, ceilf(HudStyle.text_px(label.text)) + PAD_PX.x * 2.0, row.size.y + PAD_PX.y * 2.0)
+		var plate := Rect2(row.end.x, row.position.y - PAD_PX.y, ceilf(HudStyle.text_px(label.text, label.get_theme_font(&"font"), label.get_theme_font_size(&"font_size"))) + PAD_PX.x * 2.0, row.size.y + PAD_PX.y * 2.0)
 		_waits[meter] = under.call(plate.grow_individual(-PAD_PX.x, -PAD_PX.y - CLEAR_PX, -PAD_PX.x, -PAD_PX.y - CLEAR_PX))
 		label.visible = not _waits[meter]
 		if _waits[meter]:

@@ -23,7 +23,13 @@ const FIN_MAX_PX: float = 9.0
 ## The last part of a windup blinks, and a fin dips through it.
 const BLINK_FROM: float = 0.7
 const BLINK_S: float = 0.08
-const DOT_GAP_PX: float = 4.0
+const DOT_GAP_PX: float = 5.0
+## que-se-vea-de-lejos: what is lit of a mark, a claw or a dot is two pixels wide: one is lost across a room.
+const MARK_SIZE: Vector2 = Vector2(4.0, 10.0)
+## A line that warns, and its outline under it.
+const STROKE_PX: float = 2.0
+const STROKE_LINE_PX: float = 4.0
+const DOT_SIZE: Vector2 = Vector2(4.0, 4.0)
 const OUTLINE: Color = Color(0.13333334, 0.1254902, 0.20392157)
 const CALM: Color = Color(0.98431373, 0.94901961, 0.21176471)
 const DANGER: Color = Color(0.85098039, 0.14117648, 0.14117648)
@@ -190,16 +196,23 @@ func _draw() -> void:
 	if giving_up:
 		for index: int in dots():
 			var at := top + Vector2((index - 1) * DOT_GAP_PX, 0.0)
-			draw_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), OUTLINE)
-			draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), DOT)
+			draw_rect(Rect2(at - DOT_SIZE * 0.5, DOT_SIZE), OUTLINE)
+			draw_rect(Rect2(at - DOT_SIZE * 0.5 + Vector2.ONE, DOT_SIZE - Vector2(2.0, 2.0)), DOT)
 
 
 # A small mark over the head: a bar and a dot, yellow, red from the last part on, blinking white.
 func _draw_mark(top: Vector2) -> void:
 	var colour: Color = BLINK if blinking() and not HurtCues.reduce_flashes else (DANGER if windup_shown >= BLINK_FROM else CALM)
-	draw_rect(Rect2(top + Vector2(-1.5, -7.0), Vector2(3.0, 7.0)), OUTLINE)
-	draw_rect(Rect2(top + Vector2(-0.5, -6.0), Vector2(1.0, 3.0)), colour)
-	draw_rect(Rect2(top + Vector2(-0.5, -2.0), Vector2(1.0, 1.0)), colour)
+	draw_exclamation(self, top, OUTLINE, colour)
+
+
+## que-se-vea-de-lejos: an exclamation mark in its outline, standing on `foot`: a bar two pixels wide and five tall, a
+## gap and a dot. Every creature's mark is this one.
+static func draw_exclamation(on: CanvasItem, foot: Vector2, outline: Color, colour: Color) -> void:
+	var from: Vector2 = foot - Vector2(MARK_SIZE.x * 0.5, MARK_SIZE.y)
+	on.draw_rect(Rect2(from, MARK_SIZE), outline)
+	on.draw_rect(Rect2(from + Vector2.ONE, Vector2(MARK_SIZE.x - 2.0, 5.0)), colour)
+	on.draw_rect(Rect2(from + Vector2(1.0, 7.0), Vector2(MARK_SIZE.x - 2.0, 2.0)), colour)
 
 
 # Two claws lifting over the creature: yellow, then red, blinking white before the bite.
@@ -209,10 +222,10 @@ func _draw_claws(top: Vector2) -> void:
 	for side: float in [-1.0, 1.0]:
 		var base := top + Vector2(side * 3.0, 5.0)
 		var tip := top + Vector2(side * CLAW_SPREAD_PX, 5.0 - lift)
-		draw_line(base, tip, OUTLINE, 3.0)
-		draw_line(base, tip, colour, 1.0)
-		draw_rect(Rect2(tip - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), OUTLINE)
-		draw_rect(Rect2(tip - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), colour)
+		draw_line(base, tip, OUTLINE, STROKE_LINE_PX)
+		draw_line(base, tip, colour, STROKE_PX)
+		draw_rect(Rect2(tip - DOT_SIZE * 0.5, DOT_SIZE), OUTLINE)
+		draw_rect(Rect2(tip - DOT_SIZE * 0.5 + Vector2.ONE, DOT_SIZE - Vector2(2.0, 2.0)), colour)
 
 
 # A fin standing out of the water over the creature, with a red tip as the strike comes.

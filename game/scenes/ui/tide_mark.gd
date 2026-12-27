@@ -11,24 +11,26 @@ extends Control
 ## warning time before each step; at the last step the sand is gone.
 
 const NAME: StringName = &"TideMark"
-const MARK_SIZE: Vector2 = Vector2(27.0, 24.0)
+## que-se-vea-de-lejos: as tall as the clock window beside it, for pips that count from the couch.
+const MARK_SIZE: Vector2 = Vector2(27.0, 26.0)
 ## The gap between the mark and the window it stands beside.
 const GAP_PX: float = 3.0
 const PIPS: int = 3
-const PIP_OFF: Color = Color("#595652")
+## ni-el-agua: 3:1 from the orange too. They are too low to be hollow.
+const PIP_OFF: Color = Color("#323c39")
 ## The theme's sheet: a row of cells, low tide first, the last with no sand left.
 const SHEET: StringName = &"tide_mark"
 const CELL: Vector2 = Vector2(14.0, 18.0)
 const CELLS: int = 6
-const CELL_AT: Vector2 = Vector2(3.0, 3.0)
+const CELL_AT: Vector2 = Vector2(3.0, 4.0)
 ## The cell of an ordinary high tide.
 const HIGH_CELL: int = 3
 ## The arrow's middle and top, its rows, and the pips under it.
 const ARROW_AT: Vector2 = Vector2(21.0, 4.0)
-const ARROW_ROWS: Array[int] = [1, 3, 5, 1, 1]
-const PIP_SIZE: Vector2 = Vector2(5.0, 2.0)
+const ARROW_ROWS: Array[int] = [1, 3, 5, 7, 3, 3]
+const PIP_SIZE: Vector2 = Vector2(7.0, 3.0)
 const PIPS_TOP_PX: float = 12.0
-const PIP_STEP_PX: float = 3.0
+const PIP_STEP_PX: float = 4.0
 const FRAME: StringName = &"HudPanelThin"
 
 ## What it shows now (tests read these).
