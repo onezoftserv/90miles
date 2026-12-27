@@ -33,7 +33,7 @@ const TAKEN_WORD: String = "{Preso|Presa}"
 ## que-se-vea-de-lejos: the block by the size of the letters: its two rows (large ones stand closer than a list's, so
 ## three friends end where the crew's list always could), the bars' width and how tall each bar is.
 const ROW_PX: Array[Vector2] = [Vector2(10.0, 10.0), Vector2(15.0, 14.0)]
-const BARS_PX: Array[Vector3] = [Vector3(34.0, 4.0, 3.0), Vector3(26.0, 5.0, 4.0)]
+const BARS_PX: Array[Vector3] = [Vector3(34.0, 4.0, 2.0), Vector3(26.0, 5.0, 4.0)]
 const WIDE_PX: Array[float] = [104.0, 108.0]
 const GAP_PX: float = 3.0
 const CHIP_PX: float = 6.0
