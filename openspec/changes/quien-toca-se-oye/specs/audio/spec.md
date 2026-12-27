@@ -100,7 +100,7 @@ Every peer near SHALL hear, from its place: a player going under and coming up; 
 - **THEN** `dive_under` and then `come_up` are heard, once each
 
 ### Requirement: Whoever sleeps is heard
-- Each player asleep (a nap, the night, a bed, or waiting for the others to wake) SHALL be heard to `snore`, from where they lie, `snore_after_s` after they lay down at the earliest and then after a gap within `snore_gap_s` drawn by each peer's own dice, in the listener's own time however fast the world runs. The listener's own is lower by `own_snore_db`, and each look has a pitch of its own.
+- Each player asleep (a nap, the night, a bed, or waiting for the others to wake) SHALL be heard to `snore`, from where they lie, `snore_after_s` after they lay down at the earliest (the listener's own in a party as the next point says) and then after a gap within `snore_gap_s` drawn by each peer's own dice, in the listener's own time however fast the world runs. The listener's own is lower by `own_snore_db`, and each look has a pitch of its own.
 - While the listener's own player lies with one eye open, a friend being still up, their own snore SHALL NOT be heard, and the first SHALL come `eyes_shut_snore_s` after the last friend lies down. That SHALL be no less than the eyes take to close. Friends asleep near them are heard as ever.
 - For `snore_after_s` after somebody of the party on the island dies or leaves, no snore SHALL be heard, not even as the listener's eyes close because nobody else is up. That SHALL be longer than the bells of a death.
 

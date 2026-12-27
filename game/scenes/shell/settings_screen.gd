@@ -136,7 +136,7 @@ func hide_name() -> void:
 	# recetas-de-oficio: the background was sent with the run too, so its row goes as well.
 	for row: Control in [name_label, name_field, oficio_button, pinta_button, %NameRow, %Who]:
 		row.visible = false
-	(fullscreen_box if fullscreen_box.visible else comfort_button).grab_focus()
+	language_picker.grab_focus()
 
 
 ## recetas-de-oficio: opens the oficio window over the settings; it saves the pick itself.

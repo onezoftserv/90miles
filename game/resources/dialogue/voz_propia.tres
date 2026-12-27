@@ -38,7 +38,7 @@ script = ExtResource("3_dl")
 id = &"propia_llegada_wreck_freighter_3"
 speaker_id = &"player"
 text_es = "Allá pa'l este hay un carguero que se cansó y se sentó en el arrecife. A ver qué dejó en las gavetas."
-text_en = "Over east there's a freighter that got tired and sat down on the reef. Let's see what it left in the drawers."
+text_en = "Over east there's a freighter that got tired and sat down on the reef. I'll see what it left in the drawers."
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_wreck_freighter"]
@@ -456,7 +456,7 @@ script = ExtResource("3_dl")
 id = &"propia_norte_2_5"
 speaker_id = &"player"
 text_es = "Se acabó el sol, y nadie sabe cuándo entra más. El destilador no da ni una gota, y el mar crece."
-text_en = "We're out of sun, and nobody knows when more's coming in. The still won't give a drop, and the sea's building."
+text_en = "Out of sun, and nobody knows when more's coming in. The still won't give a drop, and the sea's building."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_2_6"]
