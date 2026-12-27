@@ -23,4 +23,4 @@ Three careers of forty runs each, played in a row on one profile (2026-12-23: on
 
 - Specs: `endings-progression`, `libreta`; one quote of `ui-shell`.
 - Text: `libreta_lines.tres`, `experiencia_tuning.tres` (words only), `death_tips.tres`, `otros_balseros_libreta.tres`, `nombretes.tres`, `raft_wares.tres`, `survivor_one_liners.tres`, two oficios, `tools/text/en_menus.json`.
-- Code: `Libreta.write_arrival`, `Recuerdos` (the goal of a way off, the other oficio), `RunSummary`, `SummaryRow`, `SummaryScreen`, `JourneyStrip`, `RecuerdosScreen`, `LibretaKeeper`. Nothing in the simulation, no difficulty number, no save field and no network message changes.
+- Code: `Libreta.write_arrival`, `Recuerdos` (the goal of a way off, the other oficio), `RunSummary`, `SummaryRow`, `SummaryScreen`, `JourneyStrip`, `RecuerdosScreen`, `LibretaKeeper`. Nothing in the simulation, no difficulty number, no new save field (the turns of a way off are one more of the lifetime counts) and no network message changes.

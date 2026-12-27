@@ -67,17 +67,17 @@ The loose colours are the edge of the towel laid out, which has no dark line on 
 - **The bone on the bowls is 7 px long and thin.** Shorter and thicker, it is a letter H.
 - **The red bowl and the blue one are not neighbours**: with the white bones they would make a flag.
 - **The lower corners are plain sand in the rows**, with the plants as props. A single cell of dune in the rows is a pale blob.
-- **The sign has only the paw.** No crossed-out person, no word. The bone is where the towel would say CAMPEÓN.
+- **The sign has only the paw.** No crossed-out person, no word. The towel's bone is the one that the lines name.
 - **The row step is (0, 16), not the endings' (9, 14)**, which hides four faces with 9 people.
 - **Nothing that matters is under y 104**, only sand and plants.
 
 ## What of the spec it answers
 
-`art-pass`, "The places' pictures": sand and the water's edge, a parasol with a row of bowls and folded towels, a sign with a paw, three dogs of three kinds, one of them a dachshund, a lady bending over hers, like nobody else in the game; the light before sunrise; the sand they walked up from, with their footprints; no vessel, no chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the lady, the dogs, the props and the caption. `EndingArtData.problems()` is empty.
+`art-pass`, "The places' pictures": sand and the water's edge, a parasol with a row of bowls and folded towels, a sign with a paw, three dogs of three kinds, one of them a dachshund, a lady bending over hers, like nobody else in the game; the light of daybreak with the lamps still lit; the sand they walked up from, with their footprints; no vessel, no chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the lady, the dogs, the props and the caption. `EndingArtData.problems()` is empty.
 
 ## Decided here
 
-- **No chair, although the lines name one.** `lines.md`, first scene, 2: «Y salen agua con hielo, una silla y una toalla que dice CAMPEÓN». The spec forbids an empty chair and a word that is read. The two say it, the picture does not show it, and nobody will miss them.
+- **No chair**, in the lines or in the picture: the spec forbids an empty one. The towel of the first scene has a bone stitched on it, and that is the one laid out under the parasol.
 - **The three dogs are new drawings.** The game has no dachshund and no poodle, and its stray is thin. The fat one is that stray's kind and colours, fed.
 - **The dachshund is 27 px long without his line.** With 22 the back is too short for the joke.
 - **Lamps on a parasol.** The four places keep a lamp lit at this hour, and a beach has no other place to hang one.

@@ -329,7 +329,36 @@ func test_a_stranger_does_not_take_a_players_part() -> void:
 	var friends := await _begin(["Papo"])
 	await _leave(friends)
 	shells.go_on_group()
-	friends[0].settings.identity.secret = PlayerIdentity.create().secret
+	friends[0].settings.identity.key = PlayerIdentity.create().key
 	assert_true(await _back(friends[0]))
 	assert_true(await shells.begin_run())
 	assert_eq(_keeper()._away.size(), 1, "the part still waits for its owner")
+
+
+## la-firma: a run kept before anybody could prove who they were opens, and each friend's part is still theirs.
+func test_a_run_kept_before_la_firma_gives_everybody_their_part() -> void:
+	var friends := await _begin(["Papo", "Yeny"])
+	var papo: GameShell = friends[0]
+	_on_host(papo).inventory.add(&"rope", 3)
+	await _to_island_two()
+	var ropes: int = _on_host(papo).inventory.count_id(&"rope")
+	await _leave(friends)
+	var kept: Dictionary = host.group_save().read()
+	for row: Dictionary in kept["arrival"]["players"].values():
+		row.erase("proof")
+		row["hash"] = "ab".repeat(32).sha256_buffer()
+	assert_true(host.group_save().write(kept["arrival"], kept["now"], false))
+	shells.go_on_group()
+	assert_true(await _back(papo))
+	assert_true(await shells.begin_run())
+	await wait_seconds(1.0)
+	assert_eq(_on_host(papo).inventory.count_id(&"rope"), ropes, "his part")
+	assert_eq(host.travel.history.current_index(), 2)
+	await _leave([papo] as Array[GameShell])
+	# Now it is known whose it is, and nobody else takes it.
+	assert_eq(host.group_save().read()["arrival"]["players"][papo.settings.identity.id]["proof"], papo.settings.identity.proof())
+	shells.go_on_group()
+	papo.settings.identity.key = PlayerIdentity.create().key
+	assert_true(await _back(papo))
+	assert_true(await shells.begin_run())
+	assert_eq(_keeper()._away.size(), 2, "Papo's and Yeny's wait")

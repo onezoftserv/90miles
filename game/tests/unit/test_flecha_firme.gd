@@ -66,6 +66,31 @@ func test_the_arrows_of_a_job_go_with_it_for_the_maestro_too() -> void:
 	assert_eq(trend.mark(), MARK.DOWN, "and back to his own")
 
 
+# a-solas: with nobody else in the run one rests a fifth thirstier, and the Mecánico a little more yet. Measured against
+# a party's rest that is close enough under two arrows to keep them for good.
+func test_the_arrows_of_the_sun_go_with_it_for_whoever_is_alone_too() -> void:
+	var tuning := load("res://resources/survival_tuning.tres") as SurvivalTuning
+	var lone_per_s: float = tuning.thirst_per_s * tuning.thirst_lone_factor
+	for background_id: StringName in [&"medico", &"mecanico", &"el_recomendado"]:
+		var background := GameState.content.get_entry(&"backgrounds", background_id) as BackgroundData
+		var rest: float = lone_per_s + float(background.meter_drain_per_min.get(M.THIRST, 0.0)) / 60.0
+		for fps: float in [5.0, 30.0, 60.0, 144.0]:
+			var trend := MeterTrend.for_meter(M.THIRST, tuning)
+			trend.pace_thirst(tuning, true)
+			var why: String = "%s at %d" % [background_id, fps]
+			var value: float = 90.0
+			for i: int in int(10.0 * fps):
+				value -= lone_per_s * tuning.thirst_sun_factor / fps
+				trend.observe(value, 1.0 / fps)
+			assert_eq(trend.mark(), MARK.DOWN_FAST, "in the sun: " + why)
+			var fast: int = 0
+			for i: int in int(20.0 * fps):
+				value -= rest / fps
+				trend.observe(value, 1.0 / fps)
+				fast += int(i > int(4.0 * fps) and trend.mark() != MARK.DOWN)
+			assert_eq(fast, 0, "and one arrow back at rest: " + why)
+
+
 func test_what_lifts_animo_shows_that_it_does() -> void:
 	var tuning := load("res://resources/survival_tuning.tres") as SurvivalTuning
 	for aura_id: StringName in [&"company", &"cruz", &"virgen"]:
