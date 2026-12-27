@@ -152,7 +152,7 @@ func points_behind() -> PackedVector3Array:
 	var hides: Rect2 = _hides()
 	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as Node2D
-		if body != null and hides.has_point(body.global_position) and body.is_visible_in_tree() and found.size() < GrowthView.POINTS:
+		if body != null and hides.has_point(body.global_position) and body.is_visible_in_tree() and found.size() < GrowthView.POINTS and not body.is_in_group(BoatAfloat.RIDES):
 			found.append(Vector3(body.global_position.x, body.global_position.y, GrowthView.PLAYER_RADIUS))
 	for thing: Variant in _everything(get_tree()):
 		if found.size() >= GrowthView.POINTS:
@@ -161,7 +161,7 @@ func points_behind() -> PackedVector3Array:
 			continue
 		# Where it is first: hardly anything is behind this one picture.
 		var at: Vector2 = (thing as Node2D).global_position
-		if not hides.has_point(at) or lies(thing as Node2D) or not (thing as Node2D).is_visible_in_tree():
+		if not hides.has_point(at) or lies(thing as Node2D) or not (thing as Node2D).is_visible_in_tree() or (thing as Node2D).is_in_group(BoatAfloat.RIDES):
 			continue
 		# en-la-misma-fila: the smugglers beside the boat that is theirs.
 		if not (thing as Node2D).is_ancestor_of(_sprite):

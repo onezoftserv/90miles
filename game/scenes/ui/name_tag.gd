@@ -91,7 +91,9 @@ func refresh() -> void:
 		_lost_s = LINGER_S
 	elif meters.dead:
 		_lost_s = 0.0
-	visible = is_hurt() or _lost_s > 0.0
+	# te-llevan-preso: whoever the guard is taking is not where their body waits.
+	var who := get_parent() as PlayerBody
+	visible = (is_hurt() or _lost_s > 0.0) and not (who != null and who.led_away)
 	# A name wider than the label makes it grow to the right only: its middle is what stands over the head.
 	label.position = Vector2(roundf(aside_px() - label.size.x / 2.0), top_px() - _raise_px())
 	_carry()

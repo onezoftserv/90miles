@@ -61,11 +61,11 @@ func has_choice() -> bool:
 
 
 ## Whether `body`'s player watches a teammate rather than their own body: dead, or waiting on the
-## shore, and never in solo.
+## shore, and never in solo. te-llevan-preso: whoever the coast guard is rowing away sees where they are taken first.
 static func wants_to_watch(body: PlayerBody, is_solo: bool) -> bool:
 	if is_solo or not is_instance_valid(body) or body.meters == null:
 		return false
-	return body.meters.dead or body.left_island
+	return body.meters.dead or (body.left_island and not body.led_away)
 
 
 ## Whom `body`'s player may watch, in the teammate list's order (CoopSession.peers_by_place): teammates who are

@@ -39,6 +39,9 @@ extends CreatureBrain
 ## sees for it). Smoke, noise, a flare, a seen launch or the crew's alarm (`crew_alarm`) weigh the anchor
 ## first (`weigh_anchor`, back to the LAP where it stopped) and are then answered as on the lap; a squall
 ## sends it to port as from any state.
+##
+## te-llevan-preso (guardacostas-stealth "The launch waits for the scene"): while the captain's scene plays, the boat
+## that has anybody it caught lies where it is: no lap, no squall, no hand-over. Its squad's own business goes on.
 
 enum State {
 	AWAY,
@@ -151,6 +154,8 @@ var _pass_missed: bool = false
 var _reported: bool = false
 # otro-nombrete: the instance ids of the players counted as seen in this alert.
 var _seen: PackedInt64Array = []
+# te-llevan-preso: the scene that plays is about somebody this boat has.
+var _in_the_scene: bool = false
 
 
 func names() -> Array[StringName]:
@@ -313,8 +318,13 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if not _build(creature, world):
 		return
 	_watch_vigilance()
-	_hand_over_hauled(delta)
 	var weather: WeatherData = world.weather()
+	if _waits_for_the_scene():
+		if squad_ashore():
+			_tick_docked(delta, weather, false)
+		_publish(weather)
+		return
+	_hand_over_hauled(delta)
 	# la-moto: a patrol off duty in this phase (its data's active phases) stays in port as in a squall.
 	var in_port: bool = weather.patrols_in_port or not on_duty(creature.data, world.phase)
 	if in_port and squad_ashore():
@@ -369,6 +379,18 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		_watch_smoke(delta)
 		_watch_decoy(weather)
 	_publish(weather)
+
+
+# te-llevan-preso: whether the captain's scene plays before the island and is about somebody this boat has: it hauled
+# them aboard, or its squad leads them, sits with them in the dinghy or has rowed them out to it since it began.
+func _waits_for_the_scene() -> bool:
+	var session := CoopSession.of(_creature)
+	if session == null or session.capture == null or not session.capture.playing or session.capture.backdrop != CaptureScene.Backdrop.ISLAND:
+		_in_the_scene = false
+		return false
+	_in_the_scene = _in_the_scene or not aboard.is_empty() or not seated.is_empty() or soldiers.any(func(soldier: Creature) -> bool:
+		return is_instance_valid(soldier) and (soldier.brain as SearchCapture).escorting != null)
+	return _in_the_scene
 
 
 # --- the vigilance (la-vigilancia) ----------------------------------------------------------------

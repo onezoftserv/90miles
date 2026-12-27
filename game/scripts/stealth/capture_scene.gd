@@ -21,6 +21,9 @@ extends Node
 ##   same; the host plays the one its player has not heard, in this run or an earlier one, else the one heard
 ##   longest ago, so every peer reads the same scene.
 ## - Every peer: `current_*` hold the line the scene panel draws; a joiner is sent it on arrival.
+## - te-llevan-preso: on an island whoever the scene takes out of play stays in the picture (IslandArrival.keep_in_sight),
+##   led to the dinghy and rowed to the launch behind the bars, until the party lands somewhere. So does a friend the
+##   squad rows away, in its boat, until that is at the launch.
 
 ## Host: a whole-party capture in the final crossing (el-estrecho: the island keeper answers it).
 signal run_devuelto
@@ -182,7 +185,10 @@ func on_rowed_out(captives: Array[PlayerBody], landing_px: Vector2) -> void:
 		for body: PlayerBody in captives:
 			if is_instance_valid(body) and body.captive:
 				var bag: Dictionary[StringName, int] = body.inventory.totals()
+				var in_boat: bool = BoatRider.sits(body)
 				CaptureRules.take(_session, body, landing_px)
+				if in_boat:
+					IslandArrival.keep_in_sight(body)
 				take_out_of_play.rpc(_session.peer_of(body))
 				_session.bag_taken.emit(_session.peer_of(body), bag)
 	_session.capture_state_changed.emit()
@@ -505,7 +511,12 @@ func begin_scene(at: int = Backdrop.ISLAND) -> void:
 	for peer_id: int in _session.peer_ids():
 		var body := _session.body(peer_id)
 		if body != null and not body.meters.dead:
+			# te-llevan-preso: whoever already waited unseen (a rider on the next shore) was not caught here. A joiner
+			# hears that everybody waits before it hears of the scene, and knows them by their ropes.
+			var here: bool = at == Backdrop.ISLAND and (body.led_away or body.captive or not body.left_island)
 			IslandArrival.hold(body)
+			if here:
+				IslandArrival.keep_in_sight(body)
 	scene_started.emit()
 
 
@@ -577,8 +588,13 @@ func take_out_of_play(peer_id: int) -> void:
 		return
 	var body := _session.body(peer_id)
 	if body != null:
+		# te-llevan-preso: the last one to the boat is still a step from it on their own screen when it pushes off. Nobody
+		# whom the cutter took out at sea sits in a dinghy that lies here.
+		var in_boat: bool = BoatRider.sits(body) or (not body.captive_aboard and not _session.has_left(peer_id) and SquadLook.is_out(body))
 		body.taken = true
 		IslandArrival.hold(body)
+		if in_boat:
+			IslandArrival.keep_in_sight(body)
 
 
 ## The current line's text in `locale`, and its speaker's name (the NPC's, or the player's).

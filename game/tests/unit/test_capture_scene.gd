@@ -257,7 +257,8 @@ func test_the_player_is_out_of_play_while_the_scene_plays() -> void:
 	await _capture()
 	assert_true(keeper.playing)
 	assert_true(body.left_island, "out of play")
-	assert_false(body.visible)
+	assert_true(body.led_away, "and in the picture still (te-llevan-preso)")
+	assert_eq(body.collision_layer, 0)
 	assert_eq(shell.travel.check(), IslandTravel.Outcome.PLAYING, "nothing else moves the party meanwhile")
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 	# art-guardacostas D12: each line holds 1 s plus 1 s per 15 characters, never less than its reveal at

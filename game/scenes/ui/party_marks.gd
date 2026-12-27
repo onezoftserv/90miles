@@ -6,7 +6,7 @@ extends Control
 ## plate stands at the frame's edge with an arrow. A phrase said out of view, whose bubble nobody here
 ## could read, gets the same plate and arrow. una-vuelta-mas, lo-que-no-cupo: one said in view whose bubble found no
 ## room gets them at the nearest place that is free. Phrases are told at sea too, and with a list or a sign open.
-## como-lo-traes: in La captura's scene, where nobody is drawn, they stand over the window of who speaks.
+## como-lo-traes: in La captura's scene, where no bubble is, they stand over the window of who speaks.
 ## One of each a player, the newest. It sends only this player's own pointing and changes nothing of the run.
 ## Solo has none.
 
@@ -146,7 +146,7 @@ func _on_phrase(peer_id: int, _slot: int) -> void:
 	# Whoever walks as a crab speaks from the crab, not from where they fell.
 	var speaker: Node2D = Cangrejos.figure_of(session, peer_id)
 	var bubble := speaker.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
-	# One's own words are over one's head, but in La captura's scene nobody has one.
+	# One's own words are over one's head, but in La captura's scene nobody's are (SpeechBubble).
 	if bubble == null or (peer_id == local_peer and not _in_the_scene()):
 		return
 	# Somebody in another place (at sea, on the island left behind, waiting on the next shore) is heard with no
@@ -170,7 +170,7 @@ func _is_ashore(peer_id: int) -> bool:
 	return Cangrejos.of(session).has(peer_id) or not session.off_island(peer_id)
 
 
-# como-lo-traes: La captura's scene holds every player out of play, on every peer: nobody is drawn, and everybody
+# como-lo-traes: La captura's scene holds every player out of play, on every peer: no bubble is drawn, and everybody
 # watches the same window.
 func _in_the_scene() -> bool:
 	return session.capture != null and session.capture.playing

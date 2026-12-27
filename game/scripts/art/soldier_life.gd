@@ -17,6 +17,9 @@ const UP_S: float = 0.5
 const BEND_FPS: float = 4.0
 ## The grab: the arm goes out to the one it caught.
 const GRAB_KICK: float = -0.15
+## te-llevan-preso: how long after the end of its run whoever it caught may show up on its rope: a squad that has
+## everybody turns back at once, and the place of the one it holds comes a moment later.
+const GRAB_WAIT_S: float = 0.4
 
 var life: PersonLife = null
 ## Seconds the mark over its cap still shows.
@@ -27,6 +30,7 @@ var grabbed: bool = false
 
 var _state: int = -1
 var _state_s: float = 0.0
+var _grabs_s: float = 0.0
 
 
 func _init(own: int, frames: SpriteFrames) -> void:
@@ -43,7 +47,13 @@ func step(delta: float, creature: Creature, at: Vector2, captive: Vector2 = Vect
 	_state_s += delta
 	var state: int = creature.state_id
 	if state != _state:
-		_enter(state, captive)
+		_enter(state)
+	_grabs_s = maxf(_grabs_s - delta, 0.0)
+	if _grabs_s > 0.0 and captive != Vector2.ZERO:
+		_grabs_s = 0.0
+		grabbed = true
+		life.bounce.kick(GRAB_KICK)
+		life.gesture.play(BodyGesture.TAKE, captive)
 	life.may_run = state == SearchCapture.State.CHASE
 	life.heed = creature.facing
 	life.loaded = false
@@ -57,8 +67,9 @@ func step(delta: float, creature: Creature, at: Vector2, captive: Vector2 = Vect
 
 
 # A state first seen (a late joiner's) began before: only what changes before one's eyes starts anything.
-func _enter(state: int, captive: Vector2) -> void:
+func _enter(state: int) -> void:
 	var seen_live: bool = _state >= 0
+	var ran: bool = _state == SearchCapture.State.CHASE
 	_state = state
 	_state_s = 0.0
 	if not seen_live:
@@ -68,7 +79,5 @@ func _enter(state: int, captive: Vector2) -> void:
 		mark_s = NOTICE_S
 		life.bounce.kick(NOTICE_SQUASH)
 		life.bounce.hop(NOTICE_HOP_PX, NOTICE_HOP_S)
-	elif state == SearchCapture.State.ESCORT:
-		grabbed = true
-		life.bounce.kick(GRAB_KICK)
-		life.gesture.play(BodyGesture.TAKE, captive)
+	elif state == SearchCapture.State.ESCORT or (state == SearchCapture.State.RETURN and ran):
+		_grabs_s = GRAB_WAIT_S
