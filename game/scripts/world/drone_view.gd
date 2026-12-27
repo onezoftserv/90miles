@@ -2,9 +2,9 @@ class_name DroneView
 extends Node
 ## el-dron (design D8, D9; audio "The drone's buzz"): this peer's drawing and sound of the drone its
 ## keeper flies. Its body is drawn `altitude_px` above the point under it, over everything on the island
-## but the rain, its rotors turning; its shadow lies on the ground at that point; its light blinks on a
-## sky layer, so it shows at night when the body is dark (red; green after a wave seen, when it also
-## dips). Its buzz is asked of the audio service each frame at a level set by the distance from this
+## but the rain, its rotors turning; its shadow lies on the ground at that point; its lamp blinks red on
+## a sky layer, so it shows at night when the body is dark; after a wave seen two lamps stay lit, green, and it
+## dips. Its buzz is asked of the audio service each frame at a level set by the distance from this
 ## peer's own player to the point under it, from its side of the screen, and silenced when the pass is
 ## over or the view leaves. Drawing and sound only: it writes nothing.
 

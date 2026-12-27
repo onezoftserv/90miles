@@ -123,7 +123,7 @@ func tick() -> void:
 			var hull: bool = not boat.data.patrol.searchlight_phases.has(phase)
 			if LandingWarning.rowing_in(boat):
 				# patrol-sounds: the squad is rowing in; the chip marks the landing and counts its steps.
-				_rects.append(_place(LandingWarning.landing_px(boat.landing) - eye))
+				_rects.append(_place(LandingWarning.landing_px(boat.landing) - eye, pip_count()))
 				_hulls.append(hull)
 				_lit.append(true)
 				_steps.append(LandingWarning.step_at(boat.dinghy_t, _cue_tuning().step_fractions))
@@ -134,7 +134,7 @@ func tick() -> void:
 			var view: PatrolView = boat.view()
 			if not view.valid:
 				continue
-			_rects.append(_place(view.start_px() - eye))
+			_rects.append(_place(view.start_px() - eye, maxi(boat.vigilance, 0)))
 			_hulls.append(hull)
 			_lit.append(chip_lit(boat.route_t, boat.data.patrol.horizon_warning_s))
 			_steps.append(NOT_A_LANDING)
@@ -196,10 +196,14 @@ func row_count(index: int) -> int:
 	return pip_count() if is_landing(index) else vigil_pips(index)
 
 
+## How wide a row of `count` pips is.
+static func row_px(count: int) -> float:
+	return count * PIP_SIZE.x + maxf(count - 1, 0) * PIP_GAP_PX
+
+
 ## Pip `pip` of mark `index`, in HUD pixels: a row under the chip, centred on it and kept in the band.
 func pip_rect(index: int, pip: int) -> Rect2:
-	var count: int = row_count(index)
-	var row_w: float = count * PIP_SIZE.x + maxf(count - 1, 0) * PIP_GAP_PX
+	var row_w: float = row_px(row_count(index))
 	var chip: Rect2 = _rects[index]
 	var left: float = roundf(chip.get_center().x - row_w / 2.0)
 	left = clampf(left, global_position.x + edge_px(), global_position.x + BAND_WIDTH - row_w - edge_px())
@@ -229,14 +233,15 @@ static func chip_lit(route_t: float, warning_s: float) -> bool:
 
 ## The chip's left edge after sliding from `left` along the band clear of `windows`, to the nearer side of
 ## each it is over (the far side when the near one leaves the band). Windows with no room for the chip
-## between them count as one.
-static func slide(left: float, windows: Array[Rect2]) -> float:
+## between them count as one. `over`: how far what stands under the chip goes past each of its sides.
+static func slide(left: float, windows: Array[Rect2], over: float = 0.0) -> float:
 	var row: Rect2 = Rect2(0.0, MARK_TOP_PX, BAND_WIDTH, CHIP_SIZE.y).grow_individual(0.0, FRAME_PX, 0.0, FRAME_PX)
+	var clear: float = edge_px() + over
 	# The stretches of the band where the chip's left edge can't be, from the west.
 	var shut: Array[Vector2] = []
 	for other: Rect2 in windows:
 		if row.intersects(other):
-			shut.append(Vector2(other.position.x - edge_px() - CHIP_SIZE.x, other.end.x + edge_px()))
+			shut.append(Vector2(other.position.x - clear - CHIP_SIZE.x, other.end.x + clear))
 	shut.sort()
 	var joined: Array[Vector2] = []
 	for stretch: Vector2 in shut:
@@ -247,8 +252,8 @@ static func slide(left: float, windows: Array[Rect2]) -> float:
 	for stretch: Vector2 in joined:
 		if left <= stretch.x or left >= stretch.y:
 			continue
-		var fits_west: bool = stretch.x >= edge_px()
-		var fits_east: bool = stretch.y <= BAND_WIDTH - CHIP_SIZE.x - edge_px()
+		var fits_west: bool = stretch.x >= clear
+		var fits_east: bool = stretch.y <= BAND_WIDTH - CHIP_SIZE.x - clear
 		if fits_west and (not fits_east or left - stretch.x <= stretch.y - left):
 			return stretch.x
 		return stretch.y if fits_east else left
@@ -284,11 +289,12 @@ static func bearing_x(gap: Vector2) -> float:
 
 # The chip centred on the bearing's x at whole pixels, kept inside the band, then slid clear of the top
 # windows (asked only when there is a chip to place).
-func _place(gap: Vector2) -> Rect2:
+func _place(gap: Vector2, pips: int) -> Rect2:
 	var windows: Array[Rect2] = []
 	windows.assign(avoid.call())
+	var over: float = maxf(ceilf((row_px(pips) - CHIP_SIZE.x) / 2.0), 0.0)
 	var left: float = clampf(roundf(bearing_x(gap) - CHIP_SIZE.x / 2.0), edge_px(), BAND_WIDTH - CHIP_SIZE.x - edge_px())
-	left = slide(left, windows)
+	left = slide(left, windows, over)
 	return Rect2(Vector2(left, MARK_TOP_PX) + global_position, CHIP_SIZE)
 
 

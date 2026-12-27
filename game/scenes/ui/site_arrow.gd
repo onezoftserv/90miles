@@ -8,8 +8,8 @@ extends Control
 ## reads the site by name and what the goal is about, never another build site or anything secret. Drawing only.
 ## la-pantalla-responde: when the site leaves the view the arrow nudges twice the way it points, and then
 ## stands still: not when a window that covered it goes, nor again within QUIET_MS.
-## sin-fiarse-del-color: beside the arrow to the raft goes the raft's little picture, on its inner side: a friend's arrow
-## has the same shape and only another colour. The arrow to a roof has none.
+## sin-fiarse-del-color: beside the arrow goes a little picture of what it leads to, on its inner side: the raft, or the
+## flag of the goal's row where the goal leads elsewhere. A friend's arrow has the same shape and only another colour.
 
 ## la-pantalla-responde: the arrow came up because the site left the view. For a sound.
 signal arrow_appeared
@@ -46,8 +46,10 @@ const QUIET_MS: int = 4000
 ## The two 9×9 kit arrows (set in run_hud.tscn): straight pointing east, diagonal pointing north-east.
 @export var straight: Texture2D = null
 @export var diagonal: Texture2D = null
-## The raft's little picture, the one beside its number.
+## The raft's little picture, the one beside its number, and the flag of the goal's row, for whatever else the goal
+## leads to.
 @export var raft: Texture2D = null
+@export var goal: Texture2D = null
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -109,17 +111,14 @@ func tick() -> void:
 		if octant >= 0:
 			var windows: Array[Rect2] = []
 			windows.assign(avoid.call())
-			if windows.any(func(window: Rect2) -> bool: return rect.intersects(window)):
+			if windows.any(rect.intersects):
 				# On the glass the written sounds stand at the arrows' height: it steps aside, as a teammate's does. Over a roof
 				# it would then stand over something else.
 				var steps: bool = TouchNames.glass() and not marked
 				rect = TeammatePointers.clear_place(rect, windows, GLASS_STEP_PX, GLASS_TRIES) if steps else Rect2()
 				octant = octant if rect.has_area() else -1
-			if octant >= 0 and not sheltering:
-				picture = picture_place(rect, DIRECTIONS[octant])
-				# A window keeps the picture away and not the arrow.
-				if windows.any(func(window: Rect2) -> bool: return picture.intersects(window)):
-					picture = Rect2()
+			if octant >= 0 and not marked:
+				picture = picture_beside(rect, DIRECTIONS[octant], windows)
 	if rect != _rect or octant != _octant or picture != _picture:
 		_rect = rect
 		_picture = picture
@@ -157,12 +156,12 @@ func shown() -> bool:
 	return _octant >= 0
 
 
-## The arrow's rect in HUD pixels, with the raft's picture; empty while hidden.
+## The arrow's rect in HUD pixels, with its picture; empty while hidden.
 func arrow_rect() -> Rect2:
 	return _rect.merge(_picture) if _picture.has_area() else _rect
 
 
-## Where the raft's picture is; empty while the arrow has none.
+## Where the arrow's picture is; empty while it has none.
 func picture_rect() -> Rect2:
 	return _picture
 
@@ -195,7 +194,19 @@ static func place(point: Vector2, within: Rect2 = frame, size: Vector2 = ARROW_S
 	return Rect2((centre - half).floor(), size)
 
 
-## Where the raft's picture goes beside the arrow at `rect` that points `direction`: on its inner side.
+## What the arrow leads to, in small.
+func picture() -> Texture2D:
+	return goal if sheltering else raft
+
+
+## Where that goes beside an arrow at `rect` that points `direction`, or nowhere where it would touch one of
+## `windows`: a window keeps the picture away and not the arrow.
+static func picture_beside(rect: Rect2, direction: Vector2i, windows: Array[Rect2]) -> Rect2:
+	var at: Rect2 = picture_place(rect, direction)
+	return Rect2() if windows.any(at.intersects) else at
+
+
+## Where the picture goes beside the arrow at `rect` that points `direction`: on its inner side.
 static func picture_place(rect: Rect2, direction: Vector2i) -> Rect2:
 	var at: Vector2 = rect.position
 	if rect.position.x <= frame.position.x:
@@ -203,7 +214,9 @@ static func picture_place(rect: Rect2, direction: Vector2i) -> Rect2:
 	elif rect.end.x >= frame.end.x:
 		at.x = rect.position.x - PICTURE_GAP_PX - PICTURE_SIZE.x
 	else:
-		at.y = rect.end.y + PICTURE_GAP_PX if direction.y < 0 else rect.position.y - PICTURE_GAP_PX - PICTURE_SIZE.y
+		# An arrow a little off due east or west stands on the top edge and still points to the side.
+		var up: bool = direction.y < 0 or direction.y == 0 and rect.get_center().y < frame.get_center().y
+		at.y = rect.end.y + PICTURE_GAP_PX if up else rect.position.y - PICTURE_GAP_PX - PICTURE_SIZE.y
 	return Rect2(at, PICTURE_SIZE)
 
 
@@ -217,14 +230,14 @@ func _draw() -> void:
 	if _octant >= 0 and straight != null and diagonal != null:
 		draw_arrow(self, _octant, _rect.position + ARROW_SIZE / 2.0, straight, diagonal)
 	if _picture.has_area():
-		draw_picture(self, _picture, raft)
+		draw_picture(self, _picture, picture())
 
 
-## Draws the raft's `picture` on `on` in `rect`, with a dark line round it, which the picture has none of.
+## Draws `picture` on `on` in `rect`, with a dark line round it, which the picture has none of.
 static func draw_picture(on: CanvasItem, rect: Rect2, picture: Texture2D) -> void:
 	if picture == null:
 		return
-	var at: Vector2 = rect.position + Vector2.ONE
+	var at: Vector2 = rect.position + ((rect.size - picture.get_size()) / 2.0).floor()
 	for step: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
 		on.draw_texture(picture, at + step, Color.BLACK)
 	on.draw_texture(picture, at)

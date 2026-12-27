@@ -33,6 +33,9 @@ var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 var held: bool = false
 ## The rects no pointer covers: the HUD's windows (RunHud.panel_rects) and the raft-site arrow.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## sin-fiarse-del-color: whether the raft's arrow shows with no picture: then a lone friend's says whose it is, or only
+## their colours would tell one from the other.
+var unsaid: Callable = func() -> bool: return false
 
 var _marks: Array[Mark] = []
 var _blink_s: float = 0.0
@@ -122,7 +125,7 @@ func tick(delta: float = 0.0) -> void:
 					blocked.append(beside)
 			marks.append(mark)
 		# After every arrow has its place, so a name never pushes one away.
-		if party.size() >= 2:
+		if party.size() >= 2 or unsaid.call():
 			_name_the_standing(marks, blocked, party, named)
 	var any_downed: bool = false
 	for mark: Mark in marks:

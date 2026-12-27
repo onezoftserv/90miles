@@ -6,5 +6,6 @@
 - [x] 4. The focus ring's dark line, and the lists that keep it in sight (`ui_kit.json`, `menu_look.gd`)
 - [x] 5. Hollow and whole: the lookout's place, the steps of a landing, Salud that is going (`crossing_hazards.gd`, `patrol_horizon.gd`, `meter_bar.gd`)
 - [x] 6. The drone's lamps, the porch's second ring, the libreta's tick
-- [ ] 7. The raft's picture beside its arrow, and a fallen friend's arrow large while they are down (`site_arrow.gd`, `teammate_pointers.gd`)
-- [ ] 8. Tests, with exactly 1 player too, and every screen looked at again through the three sights
+- [x] 7. The raft's picture beside its arrow, and with "Reducir destellos" a fallen friend's arrow large while they are down (`site_arrow.gd`, `teammate_pointers.gd`)
+- [x] 8. Tests, with exactly 1 player too, and every screen looked at again through the three sights
+- [x] 9. What four fresh readers found: a stroke for the smallest clump on the map, the goal's flag beside the arrow to a roof, the false arrow with what the true one has, whole rings in the lists that scroll and round the libreta's notes, the phone's list of names with whole shapes, and the rules that still said the old thing

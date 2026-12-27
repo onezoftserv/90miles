@@ -205,6 +205,7 @@ script = ExtResource("15_site_arrow")
 straight = ExtResource("k_arrow_straight")
 diagonal = ExtResource("k_arrow_diagonal")
 raft = ExtResource("k_raft_mark")
+goal = ExtResource("k_goal_mark")
 
 [node name="TeammatePointers" type="Control" parent="."]
 layout_mode = 3

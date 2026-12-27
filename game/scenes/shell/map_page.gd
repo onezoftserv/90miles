@@ -65,6 +65,10 @@ var _land: ImageTexture = null
 var _coast: Array[Dictionary] = []
 # sin-fiarse-del-color: the runs of ground with a pattern of their own, west to east: terrain, cell, cells, known.
 var _ground: Array[Dictionary] = []
+# The runs of `_ground` by clump, and the dots of the ones with no stroke of their own, at `_dots_px` pixels a cell.
+var _clumps: Array[Array] = []
+var _dots: Array[Dictionary] = []
+var _dots_px: int = 0
 var _land_of: Array = []
 
 @onready var page: PanelContainer = %Page
@@ -171,7 +175,8 @@ func party_marks() -> Array:
 		if _is_ashore(body):
 			var box: Rect2 = beside(mark_box(kind, Vector2i(chart_point(body.position).round())), taken)
 			taken.append(box)
-			marks.append([kind, Vector2i(box.get_center().round())])
+			# The place `mark_box` finds this very box from, whether its sides are odd or even.
+			marks.append([kind, Vector2i(box.position + (box.size * 0.5).floor())])
 	return marks
 
 
@@ -301,6 +306,7 @@ func _look_at_land() -> void:
 			if not WATERS.has(terrain):
 				_find_coast(cell, known)
 	_land = ImageTexture.create_from_image(picture)
+	_find_clumps()
 
 
 # The ink of `terrain`, lighter where only the charts showed it.
@@ -325,8 +331,67 @@ func _add_ground(cell: Vector2i, terrain: DataEnums.Terrain, known: MapKeeper.Kn
 	_ground.append({"terrain": terrain, "cell": cell, "cells": 1, "known": known})
 
 
+# The runs that lie together, whatever they are known by: a clump of brush is a place to hide, however small.
+func _find_clumps() -> void:
+	var first: PackedInt32Array = []
+	var run_at: Dictionary[Vector2i, int] = {}
+	for index: int in _ground.size():
+		first.append(index)
+		var cell: Vector2i = _ground[index]["cell"]
+		for x: int in int(_ground[index]["cells"]):
+			for by: Vector2i in [cell + Vector2i(x, -1), cell + Vector2i(x - 1, 0)] as Array[Vector2i]:
+				var other: int = run_at.get(by, index)
+				if _ground[other]["terrain"] == _ground[index]["terrain"]:
+					var ours: int = _first_of(first, index)
+					var theirs: int = _first_of(first, other)
+					first[maxi(ours, theirs)] = mini(ours, theirs)
+			run_at[cell + Vector2i(x, 0)] = index
+	var clumps: Dictionary[int, Array] = {}
+	for index: int in _ground.size():
+		clumps.get_or_add(_first_of(first, index), []).append(_ground[index])
+	_clumps.assign(clumps.values())
+	_dots_px = 0
+
+
+static func _first_of(first: PackedInt32Array, index: int) -> int:
+	while first[index] != index:
+		index = first[index]
+	return index
+
+
+## The cells a dot is drawn in at `px` pixels a cell: the middle of each clump so small that every stroke of its pattern
+## falls beside it.
+func lone_dots(px: int) -> Array[Dictionary]:
+	if px == _dots_px:
+		return _dots
+	_dots_px = px
+	_dots.clear()
+	var strokes: Dictionary[DataEnums.Terrain, Image] = {}
+	for clump: Array in _clumps:
+		var terrain: DataEnums.Terrain = clump[0]["terrain"]
+		if not strokes.has(terrain):
+			strokes[terrain] = (tuning.ground_art[terrain] as Texture2D).get_image()
+		if not clump.any(func(run: Dictionary) -> bool: return _has_stroke(strokes[terrain], run, px)):
+			var middle: Dictionary = clump[clump.size() / 2]
+			_dots.append({"cell": (middle["cell"] as Vector2i) + Vector2i(int(middle["cells"]) / 2, 0), "terrain": terrain, "known": middle["known"]})
+	return _dots
+
+
+static func _has_stroke(pattern: Image, run: Dictionary, px: int) -> bool:
+	var from: Vector2i = (run["cell"] as Vector2i) * px
+	for y: int in px:
+		for x: int in mini(int(run["cells"]) * px, pattern.get_width()):
+			if pattern.get_pixel((from.x + x) % pattern.get_width(), (from.y + y) % pattern.get_height()).a > 0.0:
+				return true
+	return false
+
+
 # The patterns over their grounds, in one piece from run to run: each is cut from where it lies on the island.
 func _draw_ground(origin: Vector2, px: int) -> void:
+	for dot: Dictionary in lone_dots(px):
+		var wide: int = maxi(mate_scale, 1)
+		var at: Vector2 = Vector2(dot["cell"] as Vector2i) * px + Vector2.ONE * floorf(maxi(px - wide, 0) / 2.0)
+		_chart.draw_rect(Rect2(origin + at, Vector2(wide, wide)), stroke_on(dot["terrain"], dot["known"]))
 	for run: Dictionary in _ground:
 		var art: Texture2D = tuning.ground_art[run["terrain"]]
 		var on := Rect2(Vector2(run["cell"] as Vector2i) * px, Vector2(run["cells"], 1.0) * px)

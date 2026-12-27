@@ -15,7 +15,7 @@ const STEPS: Array[int] = [3, 4, 6, 8, 12]
 ## The marks are drawn this many times their size: 2.5 mm on a 6.5 inch phone.
 const MARK_SCALE: int = 2
 ## The picture beside a name in the list: they are not all as wide, and the names stand in line.
-const NAMED_BY: Vector2i = Vector2i(20, 18)
+const NAMED_BY: Vector2i = Vector2i(22, 22)
 ## A tap this near a mark means it; a finger that moved as much as a list needs was dragging.
 const REACH_PX: float = 14.0
 const RING_PX: float = 2.0

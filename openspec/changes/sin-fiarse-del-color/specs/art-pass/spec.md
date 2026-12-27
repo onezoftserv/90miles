@@ -42,6 +42,6 @@ A redrawn item icon SHALL show what the item is without its name: a silhouette t
 - **THEN** no more than half of them are shared
 
 #### Scenario: Done, whatever the eyes
-- **GIVEN** any two pictures of the bag with one outline, a raw crab and a roasted one among them
+- **GIVEN** any two pictures of the bag with one outline
 - **WHEN** they are drawn as somebody sees them who has no red, no green or no blue
 - **THEN** enough of their pixels and of the lines inside them differ to tell the two

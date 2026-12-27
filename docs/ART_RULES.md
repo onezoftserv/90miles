@@ -26,7 +26,7 @@ Tall things keep a small footprint. The picture grows up and over the ground beh
 - **Three or four tones a material**, stepping in hue as well as in light: shade leans to blue or purple, light leans to yellow. No soft gradients and no dithering.
 - **One master palette, at most 64 colours** (`game/assets/art/palette/`). A new colour has to earn its place and go in every theme it touches. It is full but for one slot.
 - **What a player must notice reads by lightness, not by hue**: 3:1 against the ground it stands on, by its outline or its body. Small effects that matter are at least 12 px across.
-- **Nothing is told by a colour alone** (sin-fiarse-del-color). A shape, a mark, a word or a number says it too; empty is hollow and full is whole. Two pictures with one outline differ in a mark inside, as the orange fruit's ribs do. `tools/art/sights.py shot.png out.png` draws any picture as somebody sees it who has no red, no green or no blue, and its test holds the whole bag to it.
+- **Nothing is told by a colour alone** (sin-fiarse-del-color). A shape, a mark, a word or a number says it too; empty is hollow and full is whole, or 3:1 apart in how light they are. Two pictures with one outline differ in a mark inside, as the orange fruit's ribs do. `tools/art/sights.py shot.png out.png` draws any picture as somebody sees it who has no red, no green or no blue, and its test holds the whole bag to it.
 - **The ground is quiet.** Its marks stay close to its own tone, so people, animals and finds are always the liveliest thing on the screen.
 
 ## Faces
