@@ -110,12 +110,13 @@ static func of(of_meters: SurvivalMeters, body: PlayerBody) -> MeterWhy:
 	var job: RecipeData = _job_of(body, task) if look.working else null
 	look.job_thirst_per_s = job.work_thirst_per_s if job != null else 0.0
 	look.tiring_work = job != null and job.work_energy_per_s > 0.0
-	look.poison_dries = not body.multiplayer.is_server() or of_meters.drain_boost(DataEnums.Meter.THIRST) > 1.0
+	var hosts: bool = _hosts(body)
+	look.poison_dries = not hosts or of_meters.drain_boost(DataEnums.Meter.THIRST) > 1.0
 	look.bites = bites_on(body)
 	look.by_the_fire = _by_a_hot_fire(body)
 	look.in_a_siesta = body.rest_state == PlayerBody.REST_SIESTA
 	look.lies_down = body.rest_state != 0 and body.rest_state != PlayerBody.REST_TABLE
-	look.pace_known = body.rest_state == 0 or body.multiplayer.is_server()
+	look.pace_known = body.rest_state == 0 or hosts
 	look.heals_lying = (look.in_a_siesta or body.rest_state == PlayerBody.REST_SLEEP) and of_meters.health < of_meters.health_max and of_meters.hunger > RestTuning.standard().heal_hunger_min
 	look.song = Sabor.heard_by(body)
 	look.floats = Equipo.has_capability(body, DataEnums.Capability.FLOAT_AT_ZERO_ENERGY)
@@ -365,6 +366,13 @@ static func bites_on(body: PlayerBody) -> Dictionary[int, float]:
 			if effect != null and effect.kind == EffectData.Kind.METER_ADD and effect.amount < 0.0:
 				takes[effect.meter] = float(takes.get(effect.meter, 0.0)) - effect.amount
 	return takes
+
+
+# Whether `body` is looked at on the host, who knows all of it. A guest whose host has just gone knows no more than
+# before: the line is asked nothing once it is closed.
+static func _hosts(body: PlayerBody) -> bool:
+	var line: MultiplayerPeer = body.multiplayer.multiplayer_peer
+	return line != null and line.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and body.multiplayer.is_server()
 
 
 # Whether a lit fire's light covers `body`, where its smoke keeps the insects off (CreatureWorld.fire_covering).

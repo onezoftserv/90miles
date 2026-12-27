@@ -2862,6 +2862,7 @@ fade_s = 1.0
 generated = true
 caption_es = "Viene un rayo"
 caption_en = "Bolt coming"
+caption_s = 1.5
 rumble = Vector2(0.2, 0.1)
 rumble_s = 0.3
 

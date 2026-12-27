@@ -45,6 +45,9 @@ const SYLLABLES: int = 5
 ## names the sound, not who made it: several creatures share one. At most WrittenSounds.GLYPHS letters.
 @export var caption_es: String = ""
 @export var caption_en: String = ""
+## el-rayo-ya-cayo: how long those words stay written, seconds; 0 as long as any (WrittenSounds.SHOW_S). For a warning
+## whose danger comes sooner than that: written on beside the thunder, it would tell of another.
+@export_range(0.0, 5.0, 0.1) var caption_s: float = 0.0
 ## el-mando-tiembla: how a gamepad in hand shakes with it: its light motor (x) and its heavy one (y), 0 to
 ## 1, for `rumble_s` seconds. Nothing for a sound that does not happen to the player.
 @export var rumble: Vector2 = Vector2.ZERO
