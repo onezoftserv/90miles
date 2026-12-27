@@ -8,8 +8,8 @@
 script = ExtResource("3_line")
 id = &"marisol_libreta_1"
 speaker_id = &"player"
-text_es = "Marisol. Siete meses, un coco y más paciencia que to' nosotros juntos."
-text_en = "Marisol. Seven months, one coconut and more patience than all of us put together."
+text_es = "Marisol. Siete meses, un coco y más paciencia que una cola del pan entera."
+text_en = "Marisol. Seven months, one coconut and more patience than a whole bread line."
 
 [sub_resource type="Resource" id="Line_marisol_libreta_2"]
 script = ExtResource("3_line")

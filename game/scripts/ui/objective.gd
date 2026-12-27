@@ -9,6 +9,8 @@ extends RefCounted
 ##              a teammate standing "En el suelo: pide agua · 72 s"; with nobody to help and a cup of their
 ##              own "En el suelo: tómate algo · 9 s", without one "En el suelo y sin na' que tomar · 9 s"; at
 ##              sea, where nobody drinks, "Sin fuerzas: aguanta hasta tierra · 60 s".
+##   CAPTIVE    uno-se-apura: the guard has this player: "¡Que te venga a soltar Papo!", or where nobody can (hauled
+##              aboard the boat, no friend free) "Te agarró la guardia: aguanta".
 ##   AT_SEA     the local player left: "Aguanta hasta tierra".
 ##   AHEAD      they are across and the rest is not: "En la orilla. Esperando a: chela".
 ##   STORM_*    lo-que-hace-el-jefe: the storm key's hurricane is warned or blowing. A built raft not tied:
@@ -19,8 +21,6 @@ extends RefCounted
 ##              or "Búscale agua a Papo · 80 s" with none in the bag. la-cama-de-verdad: it comes before STORM_*
 ##              while the hurricane is only announced, and while it blows when the friend lies under cover and the
 ##              drink is in the bag.
-##   CAPTIVE    uno-se-apura: the guard has this player: "Te agarraron: ¡que Papo te suelte!", or once hauled aboard
-##              the boat, where nobody can, "Te agarró la guardia: aguanta".
 ##   FREE       a friend is held ashore, by the dinghy or on the way to it: "Suelta a Yuni sin guardia al lao". After
 ##              RAISE, whose friend has a clock.
 ##   MEND       the raft is built and too worn to set out on (its launch is refused or warned):

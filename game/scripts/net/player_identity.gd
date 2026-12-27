@@ -1,10 +1,10 @@
 class_name PlayerIdentity
 extends RefCounted
 ## la-firma ("Player identity"): an install's random player id and the key that proves it is theirs, both kept as
-## lowercase hex. The key never leaves this computer. A host asks a question nobody has asked before and gets it
-## signed (ECDSA on the curve P-256 with SHA-256, both of them Godot's own `Crypto`), so nothing that travels lets
-## that host, or whoever listens, pass for this player at another door. The host keeps only the proof: the hash of
-## the key's public half.
+## lowercase hex. The game sends the key to nobody (a phone's own backup takes it along with the rest:
+## telefono-nuevo). A host asks a question nobody has asked before and gets it signed (ECDSA on the curve P-256 with
+## SHA-256, both of them Godot's own `Crypto`), so nothing that travels lets that host, or whoever listens, pass for
+## this player at another door. The host keeps only the proof: the hash of the key's public half.
 
 const ID_LENGTH: int = 32
 const KEY_LENGTH: int = 64
