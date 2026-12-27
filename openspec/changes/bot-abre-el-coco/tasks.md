@@ -1,0 +1,2 @@
+- [x] 1.1 The bot passes over what it cannot open and borrows a blade for a friend on the ground; tests with 3, 2 and exactly 1 player, offline.
+- [x] 1.2 `openspec validate bot-abre-el-coco --strict`; the full suite in the pull request's CI.
