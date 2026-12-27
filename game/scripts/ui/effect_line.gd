@@ -231,11 +231,11 @@ static func _meter_part(effect: EffectData, useful: float, words: HudText, local
 	return part
 
 
-# "Sed +15", with "(cabían 6)" when less than all of it would land.
+# "Sed +15", with "(cabían 6)" when less than all of it would land, and "(no cabe)" when none of it would.
 static func _change(meter: DataEnums.Meter, amount: float, useful: float, words: HudText, locale: String) -> String:
 	var part: String = _signed(meter, amount, words, locale)
 	if roundi(useful) < roundi(amount):
-		part = words.line(&"effect_useful", locale) % [part, maxi(roundi(useful), 0)]
+		part = words.useful(part, roundi(useful), locale)
 	return part
 
 

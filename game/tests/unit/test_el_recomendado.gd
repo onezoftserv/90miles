@@ -88,7 +88,9 @@ func test_the_slogans_cover_every_meter_line_and_the_wheel_in_formal_spanish() -
 	for meter: DataEnums.Meter in MeterVoice.METERS:
 		for threshold: int in tuning.thresholds:
 			var key := MeterVoice.key(meter, threshold)
-			assert_gte(lines.count(key), 2, "%s has two slogans or more" % key)
+			# cada-loco-con-su-tema: a run says each step several times, and he has no common line to fall back on.
+			var often: bool = meter != DataEnums.Meter.MORALE and meter != DataEnums.Meter.HEALTH
+			assert_gte(lines.count(key), 5 if often else 4, "%s has slogans for a whole run" % key)
 			total += lines.count(key)
 			assert_gt(common.count(key), 0)
 	var wheel := QuickChatPhrases.from_dialogue(GameState.content.get_entry(&"dialogue", VOICE) as DialogueData)

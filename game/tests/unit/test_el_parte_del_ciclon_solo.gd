@@ -63,7 +63,8 @@ func test_the_lone_player_reads_the_warning_first_then_where_the_hotel_is() -> v
 		return
 	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
 	var hud := shell.hud
-	var warning: String = HurricaneTuning.standard().line(HurricaneWatch.WARNED, "es")
+	# cada-loco-con-su-tema: nobody came to this beach on a raft.
+	var warning: String = HurricaneTuning.standard().line(HurricaneWatch.NO_RAFT, "es")
 	assert_true(hud.screen_covered(), "the crossing's black is still over the picture")
 	assert_true(hud.hurricane_watch.told.is_empty(), "nothing is said under it")
 	await wait_until(func() -> bool: return not hud.screen_covered(), LAND_S)

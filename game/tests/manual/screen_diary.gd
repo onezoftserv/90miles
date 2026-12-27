@@ -6,7 +6,7 @@ extends "res://tests/manual/run_bot_movie.gd"
 ## signs, opens the island's set piece and picks something, reads the papers lying about. The game waits while a talk or a
 ## sign is open.
 ##   godot --headless --path game --fixed-fps 30 res://tests/manual/screen_diary.tscn -- \
-##     --name=uno --from=1 --runs=3 --policy=attentive --every=0.5 --lang=es --out=/tmp/diary
+##     --name=uno --from=1 --runs=3 --policy=attentive --every=0.5 --lang=es --out=/tmp/diary [--oficios=medico,musico,maestro]
 ## Writes <out>/<name>_<run>_<lang>.tsv, one row a text: island (0 at sea and on the screens between), seconds
 ## of the run, seconds it stayed, where, who, text (ScreenRecorder).
 
@@ -29,6 +29,8 @@ var _piece_pick: int = -1
 var _run: int = 0
 var _waits: int = 0
 var _policies: PackedStringArray = []
+## The oficio of each run (`--oficios=`), the last one for the runs after it; none: the profile's own.
+var _oficios: PackedStringArray = []
 
 
 func _ready() -> void:
@@ -46,6 +48,8 @@ func _ready() -> void:
 			social_every_s = float(arg.trim_prefix("--social="))
 		elif arg.begins_with("--policies="):
 			_policies = arg.trim_prefix("--policies=").split(",")
+		elif arg.begins_with("--oficios="):
+			_oficios = arg.trim_prefix("--oficios=").split(",")
 	super()
 
 
@@ -76,6 +80,8 @@ func _main() -> void:
 		recorder.start_again()
 		_done = {}
 		_next_social_s = 0.0
+		if not _oficios.is_empty():
+			shell.settings.background_id = StringName(_oficios[mini(run, _oficios.size() - 1)])
 		bot = RunBot.new()
 		bot.lent_shell = shell
 		bot.language = language

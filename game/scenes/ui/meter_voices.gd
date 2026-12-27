@@ -356,7 +356,8 @@ func _lesson_key(peer_id: int, player: PlayerBody, delta: float) -> StringName:
 	var due: StringName = _lessons.due(MeterWhy.of(player.meters, player), _lesson_look_s, _lesson_said.bind(peer_id))
 	_lesson_look_s = 0.0
 	# la-ultima-lectura: a fire is no company while the guard looks for whoever lit it: that one waits until they are gone.
-	if due == MeterLessons.ALONE and not GuardSounds.guards_about(session).is_empty():
+	# cada-loco-con-su-tema: nor under a rain that puts every fire out.
+	if due == MeterLessons.ALONE and (not GuardSounds.guards_about(session).is_empty() or _rained_on()):
 		return &""
 	if due == &"" or _quiet(player) or _in_talk(player) or player.captive or (_since_line_s < LESSON_GAP_S and due != MeterLessons.SPENT):
 		return &""
@@ -367,6 +368,11 @@ func _lesson_key(peer_id: int, player: PlayerBody, delta: float) -> StringName:
 
 func _lesson_said(key: StringName, peer_id: int) -> bool:
 	return _said(peer_id, key, _lesson_place(key))
+
+
+func _rained_on() -> bool:
+	var id: StringName = session.climate.weather_id
+	return not id.is_empty() and SmoulderRules.is_wet(GameState.content.get_entry(&"weather", id) as WeatherData)
 
 
 # Where a lesson counts as said: the island, or the whole run.

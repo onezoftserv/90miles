@@ -611,6 +611,21 @@ func test_solo_tied_and_under_a_roof_there_is_nothing_left_to_say() -> void:
 	assert_true((body.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble).after.is_empty())
 
 
+# cada-loco-con-su-tema: the raft came apart on the way, or a boat brought them: there is nothing to tie.
+func test_solo_with_no_raft_the_warning_names_none_to_tie() -> void:
+	var shell := await _on_the_storm_cay()
+	assert_null(shell.session.get_node_or_null(RaftChip.RAFT_NAME))
+	shell.hud.hurricane_watch.step()
+	var ways: Array[String] = [HurricaneTuning.standard().warned_no_raft_es]
+	for line: DialogueLineData in OtrosOjos.ways().pool(&"ciclon_warned_no_raft"):
+		ways.append(line.text_es)
+	assert_eq(ways.size(), 3)
+	assert_has(ways, shell.hud.hurricane_watch.last_line)
+	for line: String in ways:
+		assert_false(line.contains("Amarra") or line.contains("amarra la"), line)
+		assert_string_contains(line, "techo")
+
+
 func test_the_tied_ways_never_order_the_raft_tied() -> void:
 	assert_eq(_tied_ways().size(), 3)
 	for line: String in _tied_ways():

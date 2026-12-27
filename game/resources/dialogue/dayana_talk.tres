@@ -314,8 +314,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"dayana_flask_full"
 speaker_id = &"dayana"
-text_es = "Ya tengo, mi amor. Tómatela tú, que te veo los labios partíos."
-text_en = "I've got enough, mi amor. You drink it; I can see your lips are cracked."
+text_es = "Ya tengo, mi amor. Tómatela tú, antes de que se te partan los labios."
+text_en = "I've got enough, mi amor. You drink it, before your lips crack."
 
 [sub_resource type="Resource" id="Line_dayana_flask_empty_1"]
 script = ExtResource("3_line")
@@ -614,7 +614,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_turbonada"
 speaker_id = &"dayana"
 text_es = "Agua limpia y gratis. En mi hospital hubieran puesto un cartel. Tú pon la lona."
-text_en = "Clean water, for free. My hospital would've put up a sign. You put up the tarp."
+text_en = "Clean water, for free. My hospital would've put up a sign. You go put up the tarp."
 emotion = 5
 slot = &"turbonada"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])

@@ -20,6 +20,8 @@ const PASSED: StringName = &"passed"
 const COVERED: StringName = &"covered"
 ## a-su-hora: how WARNED is said with the raft tied.
 const TIED: StringName = &"warned_tied"
+## cada-loco-con-su-tema: and with no raft on the beach: it came apart on landing, or something else brought them.
+const NO_RAFT: StringName = &"warned_no_raft"
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -116,6 +118,8 @@ func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
 		_way = now
 		if now == STARTED and _under_cover(player):
 			_way = COVERED
+		elif now == WARNED and _raft() == null:
+			_way = NO_RAFT
 		elif now == WARNED and _raft_tied():
 			_way = TIED
 		last_line = OtrosOjos.say(session, StringName("ciclon_%s" % _way), tuning.line(_way, locale), locale)
@@ -149,8 +153,12 @@ func _leave_the_raft_out(keeper: HurricaneKeeper) -> void:
 		return
 
 
+func _raft() -> Raft:
+	return session.get_node_or_null(RaftChip.RAFT_NAME) as Raft
+
+
 func _raft_tied() -> bool:
-	var raft := session.get_node_or_null(RaftChip.RAFT_NAME) as Raft
+	var raft := _raft()
 	return raft != null and raft.tied
 
 

@@ -255,8 +255,8 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_plea_maestro_singular"
 speaker_id = &"player"
-text_es = "Capitán, con esta corriente usted sabe dónde termina un bote sin rumbo. Si me devuelve, mañana me saca del agua otra vez, y esa cifra no se la cuadra nadie."
-text_en = "Captain, with this current you know where a boat with no heading ends up. Send me back and tomorrow you'll be pulling me out of the water again, and nobody can square that number."
+text_es = "Capitán, con esta corriente usted sabe dónde termina un bote sin rumbo. Si me devuelve, mañana me saca del agua, y esa cifra no se la cuadra nadie."
+text_en = "Captain, with this current you know where a boat with no heading ends up. Send me back and tomorrow you'll be pulling me out of the water, and nobody can square that number."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_nrpmk")])
 
 [sub_resource type="Resource" id="Resource_rs3yb"]
@@ -268,8 +268,8 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_plea_maestro_plural"
 speaker_id = &"player"
-text_es = "Capitán, con esta corriente usted sabe dónde termina un bote sin rumbo. Si nos devuelve, mañana nos saca del agua otra vez, y esa cifra no se la cuadra nadie."
-text_en = "Captain, with this current you know where a boat with no heading ends up. Send us back and tomorrow you'll be pulling us out of the water again, and nobody can square that number."
+text_es = "Capitán, con esta corriente usted sabe dónde termina un bote sin rumbo. Si nos devuelve, mañana nos saca del agua, y esa cifra no se la cuadra nadie."
+text_en = "Captain, with this current you know where a boat with no heading ends up. Send us back and tomorrow you'll be pulling us out of the water, and nobody can square that number."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_rs3yb")])
 
 [sub_resource type="Resource" id="Resource_45kvm"]

@@ -8,8 +8,8 @@
 script = ExtResource("3_line")
 id = &"papo_libreta_1"
 speaker_id = &"player"
-text_es = "Papo, mecánico. Dice que les hizo tres balsas a otros. Ya le va tocando montarse en una."
-text_en = "Papo, mechanic. Says he built three rafts for other people. He's about due to ride in one."
+text_es = "Papo, mecánico. Le di la mano y me quedé con la mitad de la grasa."
+text_en = "Papo, mechanic. I shook his hand and came away with half the grease."
 
 [sub_resource type="Resource" id="Line_papo_libreta_2"]
 script = ExtResource("3_line")
