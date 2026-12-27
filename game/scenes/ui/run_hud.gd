@@ -73,7 +73,10 @@ const CLOCK_SPAN: Array[Vector2] = [Vector2(206.0, 228.0), Vector2(232.0, 176.0)
 const WEATHER_AT: Array[Vector2] = [Vector2(438.0, 6.0), Vector2(436.0, 4.0)]
 const NEEDLE_AT: Array[Vector2] = [Vector2(438.0, 20.0), Vector2(410.0, 4.0)]
 ## A weather's name in large letters breaks in two rows for its window, edges and all, to end before the crew's list.
+## segunda-lectura: with nobody in that list it has more room, or a tide's longest name took three rows and a sign's card
+## covered its count.
 const LARGE_WEATHER_PX: float = 77.0
+const LARGE_WEATHER_ALONE_PX: float = 90.0
 ## el-tablero: the top window's height with the journey row in it, and with the clock row alone.
 const TOP_WINDOW_PX: float = 26.0
 const CLOCK_WINDOW_PX: float = 16.0
@@ -265,6 +268,7 @@ var _errands: Dictionary[int, String] = {}
 var _errands_at_ms: int = -1
 # que-se-vea-de-lejos: the size of letters the windows are laid out for.
 var _letters: Letra.Size = Letra.Size.NORMAL
+var _weather_for: Array = []
 # la-piedra: the local body's falls already told.
 var _falls_seen: int = 0
 # el-casco-por-dentro: the deck keeper read last (its instance id, 0 for none) and the local player's
@@ -639,13 +643,29 @@ func _dress() -> void:
 	_dress_weather()
 
 
-# As wide as its words, from its left edge; large ones break in two rows before the crew's list.
+# As wide as its words, from its left edge; large ones break in two rows before the crew's list. segunda-lectura: beside
+# a goal too long to end before two rows, small letters too, it is read in one row of small ones.
 func _dress_weather() -> void:
-	var breaks: bool = Letra.is_large() and Letra.width_px(weather_label.text) > LARGE_WEATHER_PX
+	_weather_for = _weather_fits_in()
+	var room: float = LARGE_WEATHER_PX if teammates_panel.visible else LARGE_WEATHER_ALONE_PX
+	var breaks: bool = Letra.is_large() and Letra.width_px(weather_label.text) > room
+	var gives_way: bool = breaks and not objective_row.fits_before(weather_panel.position.x - CLEAR_PX)
+	Letra.dress(weather_label, true, Letra.Size.NORMAL if gives_way else Letra.size)
+	breaks = breaks and not gives_way
 	weather_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if breaks else TextServer.AUTOWRAP_OFF
-	weather_label.custom_minimum_size.x = LARGE_WEATHER_PX if breaks else 0.0
+	weather_label.custom_minimum_size.x = room if breaks else 0.0
+	# A label that breaks its rows is as tall as they are at the width it has: the last words' width made a row too many.
+	if breaks:
+		weather_label.size.x = room
+	weather_label.update_minimum_size()
+	weather_panel.update_minimum_size()
 	weather_panel.reset_size()
 	_clear_the_weather()
+
+
+# What the weather's window is laid out for: its words, whether the friends' window is there, and the goal under it.
+func _weather_fits_in() -> Array:
+	return [weather_label.text, teammates_panel.visible, objective_row.label.text]
 
 
 # Two rows of weather reach down beside the goal's row, which ends short of them.
@@ -1431,9 +1451,14 @@ func _under_the_top(rect: Rect2) -> bool:
 	return Letra.is_large() and _written_over().any(func(box: Rect2) -> bool: return box.intersects(rect))
 
 
-# The goal's row, the windows of the crossing and the bars of the bosses that are on show.
+# The goal's row, the windows of the crossing, the flag that a danger hangs outside its own, and the bars of the bosses
+# that are on show.
 func _written_over() -> Array[Rect2]:
 	var rects: Array[Rect2] = _outside_rects() + _boss_rects()
+	var at_sea: Node = viewer_crossing_hud()
+	var flag: Rect2 = at_sea.call(&"flag_rect") if at_sea != null and at_sea.has_method(&"flag_rect") else Rect2()
+	if flag.has_area():
+		rects.append(flag)
 	if objective_row.is_visible_in_tree():
 		rects.append(objective_row.get_global_rect())
 	return rects
@@ -1613,8 +1638,8 @@ func refresh_weather() -> void:
 		HudGhost.leave(weather_panel, Vector2.UP)
 	elif not weather_panel.visible or not HudPop.only_digits_moved(weather_label.text, shown):
 		HudPop.play(weather_panel, HudPop.POP, Vector2.UP)
-	if weather_label.text != shown:
-		weather_label.text = shown
+	weather_label.text = shown
+	if _weather_for != _weather_fits_in():
 		_dress_weather()
 	weather_panel.visible = not shown.is_empty()
 

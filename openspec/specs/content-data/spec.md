@@ -195,12 +195,12 @@ An item MAY have a Spanish and an English short name, and the HUD SHALL count th
 - **THEN** it fails and names the file
 
 ### Requirement: Launch lines
-An island layout MAY have a Spanish and an English launch line, and the objective row SHALL show it while the island's raft is built (ui-shell "Objective at launch and at sea"). A launch line has at most 27 characters and never names a secret island. An empty one uses the HUD's default line ("Zarpa pa'l norte"), and an empty English one the Spanish one. The sandbar's is "Zarpa pa'l cayo" ("Set off for the cay"). Adding or changing one needs no code change.
+An island layout MAY have a Spanish and an English launch line, and the objective row SHALL show it while the island's raft is built (ui-shell "Objective at launch and at sea"). A launch line has at most 27 characters and never names a secret island. An empty one uses the HUD's default line ("Zarpa pa'l norte"), and an empty English one the Spanish one. The sandbar's is "Zarpa pa'l próximo cayo" ("Set off for the next cay"). Adding or changing one needs no code change.
 
 #### Scenario: The sandbar's launch line
 - **GIVEN** the sandbar layout file
 - **WHEN** its launch line is read in Spanish and in English
-- **THEN** it is "Zarpa pa'l cayo" and "Set off for the cay"
+- **THEN** it is "Zarpa pa'l próximo cayo" and "Set off for the next cay"
 
 #### Scenario: A launch line too long
 - **GIVEN** an island layout file whose Spanish launch line has 28 characters
@@ -573,7 +573,7 @@ The shipped galleguito carries all four, and a solo player hears the three that 
 - **THEN** no problem names the galleguito, and its four lines and a 40 s dropping time are there
 
 ### Requirement: The signal fire's data
-The signal fire SHALL be data. Its set piece (`set_pieces/others_fire.tres`): its name and text in Spanish and English, the island context, the sandbar, coast, mangrove, reef and rocky key families as its only place filter (read by the island's family), `min_island` 2, `chance` 0.2, once a run, `placement` POINT, no aura, nothing it lays, no spawns and no choices. Its tuning (`humareda_tuning.tres`): the set piece it lights (`others_fire`), the run flag it sets when lit (`set_piece:others_fire:lit`), the window after the island is furnished in which it is lit (30 to 90 s), the seconds it burns (420), the tiles from the open sea within which it stands (2), the seconds after the lighting at which the patrol is brought sooner (45) and the tiles from the fire beyond which a launch goes unseen while the guard is busy with it (12). Its seven lines (the smoke to the north, south, east and west; the guard busy; the guard watching the sea again; out before it was seen) SHALL be HUD text in Spanish and English. Solo: data only.
+The signal fire SHALL be data. Its set piece (`set_pieces/others_fire.tres`): its name and text in Spanish and English, the island context, the sandbar, coast, mangrove, reef and rocky key families as its only place filter (read by the island's family), `min_island` 2, `chance` 0.2, once a run, `placement` POINT, no aura, nothing it lays, no spawns and no choices. Its tuning (`humareda_tuning.tres`): the set piece it lights (`others_fire`), the run flag it sets when lit (`set_piece:others_fire:lit`), the window after the island is furnished in which it is lit (30 to 90 s), the seconds it burns (420), the tiles from the open sea within which it stands (2), the seconds after the lighting at which the patrol is brought sooner (45) and the tiles from the fire beyond which a launch goes unseen while the guard is busy with it (12). Its lines (the fire to the north, south, east and west; the guard busy; the guard watching the sea again; out before it was seen) SHALL be HUD text in Spanish and English. Solo: data only.
 
 #### Scenario: The signal fire's data loads
 - **GIVEN** the game's content
@@ -788,3 +788,42 @@ Where one wording fits both and is as good, a text SHALL have one wording and no
 - **GIVEN** every text of the content and the menus, in Spanish and in English
 - **WHEN** it is read for a man and for a woman
 - **THEN** none shows a bar or an empty mark
+
+### Requirement: The landed-together condition
+Content SHALL be able to ask whether the actor has reached Florida with an NPC before: the condition kind `LANDED_WITH` holds when in at least `amount` (1 when it says less) finished runs before this one the actor's party landed with the NPC `ref_id` ashore beside them, as their own profile counted it and the host checked it. `negate` turns it round. The kind goes after the existing ones, so content saved before keeps its meaning. Solo: read the same with one player.
+
+#### Scenario: Solo, one landing
+- **GIVEN** one offline player whose profile counts one landing with Papo
+- **WHEN** `LANDED_WITH` is checked for Papo with an amount of 1, and with an amount of 2
+- **THEN** it holds for the first and not for the second
+
+#### Scenario: A claim that is not checked by anybody else
+- **GIVEN** a client that says it landed 100000 times with Papo and three with somebody who does not exist
+- **WHEN** the host takes what its profile brings
+- **THEN** Papo's count is the most the host allows and the other is dropped
+
+#### Scenario: Older content keeps its kinds
+- **GIVEN** the shipped content
+- **WHEN** it loads with the new kind added
+- **THEN** every condition saved before reads the same kind as before
+
+### Requirement: The island index condition
+A condition of kind `ISLAND_INDEX_AT_LEAST` SHALL hold when the island of the journey the actor's party is on, or left when it is at sea, is the condition's `amount` or a later one (1-based, never less than 1). With no journey known (no session, or no island keeper) it SHALL NOT hold, and `negate` inverts it as for any condition. Solo: it reads the same with one player.
+
+#### Scenario: Solo on the second island
+- **GIVEN** one offline player on the second island of the journey
+- **WHEN** `ISLAND_INDEX_AT_LEAST` 2 and `ISLAND_INDEX_AT_LEAST` 3 are checked for them
+- **THEN** the first holds and the second does not
+
+#### Scenario: No journey
+- **GIVEN** a player outside any session
+- **WHEN** `ISLAND_INDEX_AT_LEAST` 1 is checked
+- **THEN** it does not hold
+
+### Requirement: The talked-to condition
+Content SHALL be able to ask whether the actor has talked to an NPC in this run: the condition kind `TALKED_TO` holds when the host has opened a talk of the NPC `ref_id` for the actor since the run began. `negate` turns it round. The kind goes after the existing ones, so content saved before keeps its meaning. Solo: read the same with one player.
+
+#### Scenario: Solo, before and after
+- **GIVEN** one offline player who has never talked to Suset in this run
+- **WHEN** `TALKED_TO` is checked for her, and again after a talk with her
+- **THEN** it does not hold the first time and holds the second

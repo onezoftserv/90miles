@@ -30,6 +30,10 @@ const TOW_GONE: StringName = &"sin_remolque"
 const CALL_HURRY: StringName = &"call_hurry"
 const LEFT_NOTICE: StringName = &"left_notice"
 const LEFT_FIXED_NOTICE: StringName = &"left_fixed_notice"
+const LEFT_SPENT_NOTICE: StringName = &"left_spent_notice"
+## segunda-lectura: what each of them ends in for a player who has not talked to him since they joined, whom his
+## name tells nothing.
+const TO_A_STRANGER: String = "_stranger"
 const PARTS_PROMPT: StringName = &"parts_prompt"
 ## A sanity bound on a host message.
 const MAX_PARTS: int = 64
@@ -237,7 +241,13 @@ func leave(npc_id: String, fixed: bool) -> void:
 		return
 	var npc_talk := keeper.talk_of(id)
 	keeper.withdraw(id)
-	last_notice = npc_talk.form_text(LEFT_FIXED_NOTICE if fixed else LEFT_NOTICE, CoopSession.locale_of(session())) if npc_talk != null else ""
+	var said: StringName = LEFT_FIXED_NOTICE if fixed else LEFT_NOTICE
+	# segunda-lectura: his tow went with the first who left, so he waits for nobody. The flag is the run's, on every peer.
+	if fixed and not session().run_record.has_flag(boatman_of(id).tow_flag):
+		said = LEFT_SPENT_NOTICE
+	if not keeper.met(id):
+		said = StringName(said + TO_A_STRANGER)
+	last_notice = npc_talk.form_text(said, CoopSession.locale_of(session())) if npc_talk != null else ""
 	# lo-que-acaba-de-pasar: whoever is at sea by now cannot do anything about it.
 	if session().off_island(multiplayer.get_unique_id()):
 		last_notice = ""

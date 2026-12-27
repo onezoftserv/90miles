@@ -20,6 +20,10 @@ const LARGE_BAND: Rect2 = Rect2(170.0, 30.0, 300.0, 15.0)
 const LARGE_WORDS_PX: float = 350.0
 ## Where a row that gives way to the weather may begin: past the meters' window.
 const LARGE_LEFT_PX: float = 138.0
+## segunda-lectura: what the friends' window leaves it, by the size of the letters. A line with no room there in small
+## letters either, one that names three friends of whom one lost their connection, is read in two rows.
+const FRIENDS_AT_PX: Array[float] = [525.0, 521.0]
+const SECOND_ROW_PX: float = HudStyle.ROW_PX
 const GOAL_S: float = 1.5
 
 # la-pantalla-responde: the last goal on show and its language, and what the row has still to say of it.
@@ -31,6 +35,8 @@ var _new: bool = false
 var _urgent: bool = false
 # Where it has to end with large letters, in the HUD's pixels.
 var _end_px: float = INF
+# What its second row takes of whatever stands under it (`drop_px`).
+static var _second_px: float = 0.0
 
 @onready var label: Label = $Row/Line
 
@@ -50,9 +56,14 @@ func show_line(line: String, urgent: bool = false) -> void:
 	if line == label.text:
 		return
 	label.text = line
+	_second_px = 0.0
 	if line.is_empty():
 		return
 	_place()
+
+
+func _exit_tree() -> void:
+	_second_px = 0.0
 
 
 ## The row's whole band, by the size of the letters.
@@ -60,9 +71,9 @@ static func band() -> Rect2:
 	return LARGE_BAND if Letra.is_large() else BAND
 
 
-## How much lower whatever stands under the row stands with the letters of now.
+## How much lower whatever stands under the row stands with the letters of now, and under the rows after its first.
 static func drop_px() -> float:
-	return band().end.y - BAND.end.y
+	return band().end.y - BAND.end.y + _second_px
 
 
 ## Lays the row out for the letters asked for now.
@@ -78,16 +89,46 @@ func stop_at(x: float) -> void:
 		_place()
 
 
+## segunda-lectura: whether its line, read in small letters at the worst, stands between the meters and `x`. One that
+## names three friends may not: then what stands at `x` gives way to it.
+func fits_before(x: float) -> bool:
+	return HudStyle.text_px(label.text, HudStyle.FONT, HudStyle.FONT_PX) + _edges_px() <= x - LARGE_LEFT_PX
+
+
+# What the row has at the sides of its words: its window's edges, its mark and the gap to it.
+func _edges_px() -> float:
+	return get_combined_minimum_size().x - label.get_combined_minimum_size().x
+
+
 func _place() -> void:
 	var room: Rect2 = band()
-	var edges: float = get_theme_stylebox(&"panel").get_minimum_size().x
-	var most: float = minf(LARGE_WORDS_PX, _end_px - LARGE_LEFT_PX - edges)
+	var most: float = minf(LARGE_WORDS_PX, _end_px - LARGE_LEFT_PX - _edges_px())
 	Letra.dress(label, true, Letra.Size.NORMAL if Letra.width_px(label.text) > most else Letra.size)
+	_break_rows()
 	# As wide as its words: a row that names three friends goes past the band, to both sides alike.
 	var width: float = get_combined_minimum_size().x
-	size = Vector2(width, room.size.y)
+	size = Vector2(width, room.size.y + _second_px)
 	var left: float = room.position.x + floorf((room.size.x - width) / 2.0)
 	position = Vector2(minf(left, _end_px - width) if Letra.is_large() else left, room.position.y)
+
+
+# segunda-lectura: in two rows (three for three long names that have all gone), no wider than they need, a line that
+# would reach the meters or the friends.
+func _break_rows() -> void:
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.custom_minimum_size.x = 0.0
+	var middle: float = band().get_center().x
+	var most: float = 2.0 * minf(middle - LARGE_LEFT_PX, FRIENDS_AT_PX[Letra.size] - middle) - _edges_px()
+	var small: bool = not label.has_theme_font_override(&"font")
+	var breaks: bool = small and HudStyle.text_px(label.text, HudStyle.FONT, HudStyle.FONT_PX) > most
+	_second_px = SECOND_ROW_PX * (HudStyle.rows_in(label, label.text, most) - 1) if breaks else 0.0
+	if breaks:
+		HudStyle.even(label, most)
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		# A label that breaks its rows is as tall as they are at the width it has.
+		label.size.x = label.custom_minimum_size.x
+	label.update_minimum_size()
+	update_minimum_size()
 
 
 func _answer(line: String) -> void:

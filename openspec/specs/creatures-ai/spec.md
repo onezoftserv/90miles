@@ -572,7 +572,7 @@ From island `first_raid_index` (2) of a run on, each island SHALL have one crab 
 - **THEN** the warning starts after the same delay in both
 
 ### Requirement: The raid is announced
-Every player SHALL be warned before a raid crab can bite. While a wave stands at its nest, each peer's HUD notice row reads the tuning's warning line ("¡Ahí vienen los cangrejos!"), which returns after any refusal shown over it, and the tuning's sound plays once as the warning starts; when the wave leaves, the raid line shows for 4 s and the sound plays once more. The text carries all the information; the sound alone carries none. The warning is read from the raid crabs' synced state, so it needs no message of its own and a late joiner sees it. During the warning no raid crab moves or bites. With exactly 1 player, offline, the lone player's own HUD shows it.
+Every player SHALL be warned before a raid crab can bite. While a wave stands at its nest, each peer's HUD notice row reads the tuning's warning line, in the way that peer's player has read least of at least four ("¡Ahí vienen los cangrejos!" the first), every one of which names the crabs; it is the same for the whole warning and returns after any refusal shown over it, and the tuning's sound plays once as the warning starts; when the wave leaves, the raid line shows for 4 s and the sound plays once more. The text carries all the information; the sound alone carries none. The warning is read from the raid crabs' synced state, so it needs no message of its own and a late joiner sees it. During the warning no raid crab moves or bites. With exactly 1 player, offline, the lone player's own HUD shows it.
 
 #### Scenario: Solo warning precedes the wave by its lead
 - **GIVEN** a 1-player island at ramp stage 1 whose warning has just started
@@ -580,9 +580,14 @@ Every player SHALL be warned before a raid crab can bite. While a wave stands at
 - **THEN** the 4 raid crabs have not moved and the player is unhurt at the first moment, and they have left the nest at the second
 
 #### Scenario: Solo warning line
-- **GIVEN** a 1-player island whose wave stands at the nest
+- **GIVEN** a 1-player island whose wave stands at the nest, and a profile that has read no warning
 - **WHEN** the player's HUD is read
 - **THEN** the notice row reads "¡Ahí vienen los cangrejos!", and reads it again after a refusal shown over it ends
+
+#### Scenario: Solo, the next night
+- **GIVEN** the same player, on whose second night another wave gathers
+- **WHEN** the notice row is read
+- **THEN** it announces the crabs in other words
 
 #### Scenario: A client sees the warning and the crabs
 - **GIVEN** a host and one client on an island at ramp stage 1, standing together at night
@@ -1596,7 +1601,7 @@ A pack-swarm creature SHALL spawn with its school, dart at and bite a player in 
 - **THEN** a school mills together in its water
 
 ### Requirement: Loot flies out of a kill
-A killed creature's drops SHALL land a short way round its body, apart from each other, and every peer SHALL draw each drop flying there from the body.
+A killed creature's drops SHALL land a short way round its body, apart from each other, and every peer SHALL draw each drop flying there from the body. On each peer a drop SHALL be offered to that peer's own player (the prompt, its arrow, a press) from the frame in which that peer first draws it: one that a swing knocked loose is drawn, and so offered, when the stroke is seen to land. The host SHALL take a guest's press by the rules it had, for it cannot know what a guest has seen yet.
 
 #### Scenario: A crab killed
 - **WHEN** a crab with one raw crab as loot is killed
@@ -1609,6 +1614,16 @@ A killed creature's drops SHALL land a short way round its body, apart from each
 #### Scenario: Solo
 - **WHEN** one player offline kills a crab
 - **THEN** its meat flies out and lands the same way
+
+#### Scenario: Solo, no prompt before the blow
+- **GIVEN** one offline player with a machete beside a crab with its last health
+- **WHEN** they swing at it
+- **THEN** no prompt names the meat while the crab is still seen standing, and it is named on the first frame the meat is seen
+
+#### Scenario: A friend's kill
+- **GIVEN** a client who stands beside a crab that the host kills
+- **WHEN** the host's stroke is not yet seen to land on the client's screen
+- **THEN** nothing is offered there, and from the frame the meat is seen it is
 
 ### Requirement: The boss bar sits under the HUD's rows
 The bar a bodied boss shows near it SHALL be drawn right below the clock, journey and objective rows, so it never covers them; while a card of the libreta, a note or a paper being read is up under those rows, it SHALL stand under that one. Its line SHALL fit one line of the small font. Speech bubbles, the interact prompt and the other marks over the world SHALL keep clear of it, and of the hurricane's bar, as they do of the HUD's windows.
@@ -1831,7 +1846,7 @@ A perch rider's lines SHALL be said in bubbles over the players' heads. Every pe
 - its rider says its dropping line once it has sat on their head for its dropping time, once a gull; with clean speech on, its clean variant.
 
 A line waits while a screen is over the run or a bubble is already over its speaker, and goes with its gull; a player who cannot speak says nothing. A peer says nothing for what it did not see happen: a peer that first sees the gull already perched, a joiner among them, says no rider, seen or dropping line for that ride, only the thefts that follow. Lines never change the simulation. The shipped galleguito's lines are:
-- rider: "Se me sentó en la cabeza como si tuviera visa.";
+- rider: "Una gaviota se me sentó en la cabeza como si tuviera visa.", which names the bird: nothing else has said yet what landed;
 - seen: "No lo espantes. Si un pájaro de costa se monta aquí, es que la costa 'tá cerca.";
 - theft: "¡Oye, que eso era mío! ...Bueno. Peaje es peaje.";
 - dropping: "¡Me cagó el galleguito! ...Bueno, dicen que es buena suerte.", clean "¡Me ensució el galleguito! ...", after 40 s.
@@ -1862,6 +1877,11 @@ With exactly 1 player, offline, the lone rider says the rider, theft and droppin
 - **GIVEN** a 1-player final crossing whose player carries the *Pluma de galleguito* and 2 coconuts, with the dice always taking
 - **WHEN** 120 s pass with the galleguito perched
 - **THEN** nothing was taken and the theft line was never said
+
+#### Scenario: Solo, it is named before anything is said to it
+- **GIVEN** a 1-player final crossing
+- **WHEN** the galleguito lands on the player's head
+- **THEN** the player says that a gull sat down there, and the album's line for its first sighting, which may come then or as it robs them, speaks to the gull and says that it sleeps on land, so land is near
 
 ### Requirement: A perch rider's theft reaches every peer
 Each theft by a perch rider SHALL be counted on the creature together with the player it robbed, and both reach every peer, a late joiner included, with the creature's other synced state. Only perch riders send them. A shoo right after a theft never moves the theft to another player. The host's theft roll and dice are unchanged.
@@ -2481,3 +2501,60 @@ Land crabs SHALL come out only on cells they may stand on as the ground is at th
 - **GIVEN** exactly 1 offline player, a land crab, a coconut across a band of shallows from it, and another farther off on its own side
 - **WHEN** 90 s pass
 - **THEN** it has taken the one on its side; and once the shallows are dry it takes the other
+
+### Requirement: The crabs in the rain
+The line shown as a raid's wave leaves its nest ("The raid is announced") SHALL name only what saves the player under the weather of that moment. Under a weather that puts fires out it names the water and no fire; in one that also hurts whoever is out in it, the hurricane, it says to hit them and sends nobody into the sea; under any other it names the water or a fire. Each of the three has at least three ways. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, crabs in a squall
+- **GIVEN** exactly one player, offline, on an island whose wave stands at the nest while a squall falls
+- **WHEN** the wave leaves
+- **THEN** the notice row sends them to the water and names no fire to stand by
+
+#### Scenario: Solo, crabs in the hurricane
+- **GIVEN** the same player, in the hurricane
+- **WHEN** the wave leaves
+- **THEN** the notice row tells them to hit the crabs, and sends them neither to the water nor to a fire
+
+#### Scenario: Solo, a dry night
+- **GIVEN** the same player under a calm sky
+- **WHEN** the wave leaves
+- **THEN** the notice row names the water or the fire
+
+### Requirement: A nest under water
+While the cell of the crab nest is under water, the night raid SHALL NOT start: its delay stands still and goes on when the nest is dry. If the sea covers the nest during the warning, the gathered wave SHALL be gone at once, and the raid warns again from the start 20 s after the nest is dry. If it covers the nest while the wave is out, the wave SHALL be called home, and those with no way home dig in where they stand. A nest the tide can put on dry ground near is moved there and raids as ever. With exactly 1 player, offline, the same holds.
+
+#### Scenario: Solo, no crabs over open water
+- **GIVEN** a 1-player run on an island whose land is all under water, at night
+- **WHEN** the raid's delay would be over
+- **THEN** no raid crab appears and the notice row says nothing of crabs; once the sand is dry again the raid comes
+
+#### Scenario: Solo, the sea covers the warning
+- **GIVEN** a 1-player raid whose wave stands at its nest
+- **WHEN** the sea covers the nest and all the land
+- **THEN** the wave is gone and the warning with it
+
+#### Scenario: Solo, the sea covers the way home
+- **GIVEN** a 1-player raid whose wave has left the nest
+- **WHEN** the sea covers all the land
+- **THEN** no raid crab is left 9 s later
+
+### Requirement: A first sight in the rain names no fire
+A creature whose first sight tells the player to go to a fire SHALL have another line for the rain, in both languages and under 70 characters, which does not. The player SHALL say that one while it rains. The needlefish's first sight SHALL speak of a stove only if one gets lit. Solo, offline, the same.
+
+#### Scenario: Solo, mosquitoes in a squall
+- **GIVEN** exactly one player, offline, who meets their first mosquitoes while it rains
+- **WHEN** they say so
+- **THEN** the line sends them to the water, and says that no fire will light
+
+### Requirement: A creature's marks are seen across a room
+Whatever is drawn over a creature to warn (the mark of an attack that comes, a crab's claws, the dots of one that waits or is hungry, the strokes of one that rustles, the rings of a bark) and the drops of one that bleeds SHALL be at least 2 pixels of the picture thick, the marks inside a dark outline of their own, whatever the size of the letters. It is the same with exactly 1 player, offline.
+
+#### Scenario: Solo, a bite that comes
+- **GIVEN** exactly 1 player, offline, with "Normal" letters, and a creature about to bite
+- **WHEN** its mark shows
+- **THEN** the mark's bar is 2 pixels wide inside its outline
+
+#### Scenario: Solo, a wounded one
+- **GIVEN** exactly 1 player, offline, and a creature that bleeds
+- **WHEN** a drop falls from it
+- **THEN** the drop is 2 pixels wide

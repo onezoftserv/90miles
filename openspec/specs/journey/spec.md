@@ -123,12 +123,12 @@ The party SHALL have one heading at each fork, the host's, which every peer keep
 - **THEN** that fork's heading can be turned
 
 ### Requirement: The arrow post
-An island with a fork ahead SHALL have the arrow post: a driftwood arrow nailed to a post on the free dry cell nearest the raft site at least 3 cells from it (the solo spawn, then the landing, on an island with no site), at least 2 cells from every cell the raft is drawn over and with no water on its four sides (where no free cell is both, one clear of the raft comes before one away from the water, and where none is clear of her it is the nearest at least 3 cells from the site), from the cells a player can walk to from the landing, ties to the upper and then the left cell, so every peer puts it on the same cell with nothing sent; no NPC stands on that cell, and nothing comes to rest on it: a pick-up that would, laid by the island, dropped, thrown or dug up, SHALL lie on the nearest free dry cell beside it; a buried cache, a heavy find or the shore's rite point drawn on it SHALL lie on the nearest other cell where it may; and no piece of the soaked manual lies on it or beside it, so interact at the post is always the post's. Holding interact at it for 0.6 s turns the heading. Its prompt is "Cambiar el rumbo" with the heading now ("[E] Cambiar el rumbo (ahora: El cayo del arrecife)"), and its board points left for the first offer and right for the second, alternating. While the heading holds it cannot be used. An island with no fork ahead has no post. Three seconds after the party lands on an island with a fork ahead, each peer's notice row names the islands offered and the arrow; a turn is told on every peer ("<name> cambió el rumbo: …", "Rumbo: …" to the player who turned it), and once the heading holds, a player still ashore reads where the party went. Drawing and words are client-side and change nothing. With exactly 1 player the post and its words are the same.
+An island with a fork ahead SHALL have the arrow post: a driftwood arrow nailed to a post on the free dry cell nearest the raft site at least 3 cells from it (the solo spawn, then the landing, on an island with no site), at least 2 cells from every cell the raft is drawn over and with no water on its four sides (where no free cell is both, one clear of the raft comes before one away from the water, and where none is clear of her it is the nearest at least 3 cells from the site), from the cells a player can walk to from the landing, ties to the upper and then the left cell, so every peer puts it on the same cell with nothing sent; no NPC stands on that cell, and nothing comes to rest on it: a pick-up that would, laid by the island, dropped, thrown or dug up, SHALL lie on the nearest free dry cell beside it; a buried cache, a heavy find or the shore's rite point drawn on it SHALL lie on the nearest other cell where it may; and no piece of the soaked manual lies on it or beside it, so interact at the post is always the post's. Holding interact at it for 0.6 s turns the heading. Its prompt is "Cambiar el rumbo" with the heading now ("[E] Cambiar el rumbo (ahora: El cayo del arrecife)"), and its board points left for the first offer and right for the second, alternating. While the heading holds it cannot be used. An island with no fork ahead has no post, unless the needle can be followed from it (secret-cay "Seguir la aguja"). Three seconds after the party lands on an island with a fork ahead, each peer's notice row names the islands offered; at the first fork of a run (one taken up again on another day may say it once more) it says what the arrow is for as well, to whoever has crossed in fewer than 2 runs before this one (their own profile's log); a turn is told on every peer ("<name> cambió el rumbo: …", "Rumbo: …" to the player who turned it), and once the heading holds, a player still ashore reads where the party went. Drawing and words are client-side and change nothing. With exactly 1 player the post and its words are the same.
 
 #### Scenario: Solo finds the post
 - **GIVEN** a 1-player run, offline, landing on an island with a fork ahead
 - **WHEN** the island loads
-- **THEN** the post stands at least 3 cells from the raft site on a dry cell the player can walk to, its prompt names the first offer, and the notice row names both offers
+- **THEN** the post stands at least 3 cells from the raft site on a dry cell the player can walk to, its prompt names the first offer, and the notice row names both offers and, on their first runs, the arrow
 
 #### Scenario: No fork, no post
 - **GIVEN** an island whose next stop offers one island
@@ -139,6 +139,16 @@ An island with a fork ahead SHALL have the arrow post: a driftwood arrow nailed 
 - **GIVEN** a 1-player run, offline, on an island with a fork ahead
 - **WHEN** a coconut is laid on the post's cell, or the player drops one there
 - **THEN** it lies on a cell beside the post, and interact at the post turns the heading
+
+#### Scenario: Solo, the second fork
+- **GIVEN** a 1-player run, offline, whose player read the whole lesson at the first fork
+- **WHEN** they land on the next island with a fork ahead
+- **THEN** the notice row names both offers and says nothing about the arrow
+
+#### Scenario: Solo, somebody who knows the way
+- **GIVEN** a 1-player run, offline, whose player's profile holds 2 runs that crossed
+- **WHEN** they land on the first island with a fork ahead
+- **THEN** the notice row names both offers and says nothing about the arrow
 
 #### Scenario: Solo, aboard the raft
 - **GIVEN** a 1-player run, offline, on an island with a fork ahead and a raft ready to sail
@@ -252,7 +262,7 @@ The lines that name islands inside a sentence (the fork's, the lookout's and the
 - **THEN** the line reads "el cayo del arrecife o el cayo del faro" in Spanish and "the reef cay or the lighthouse cay" in English
 
 ### Requirement: Another face at the fork
-After the line that names the islands a fork offers, a peer's notice row SHALL show a page that names each of them that this install's player has stood on in an earlier run and that still has a variant they have never seen, in this run either ("En el cayo del faro hay veces que encuentras otra cosa, y no la has visto."); no page when there is none. It SHALL show again, for that island alone, after the line of the reader's own turn of the arrow, and not after another player's. Whoever has left the island or was taken off it SHALL read no more of it. It SHALL say nothing of what this run rolled, and never name the secret cay. Each peer reads its own profile and nothing is sent. The same with exactly 1 player, offline.
+After the line that names the islands a fork offers, a peer's notice row SHALL show a page that names each of them that this install's player has stood on in an earlier run and that still has a variant they have never seen, in this run either ("En el cayo del faro hay veces que encuentras otra cosa, y no la has visto."); no page when there is none. On landing it SHALL name each island once a run (one taken up again on another day may say it once more): a later fork that offers the same one says nothing more of it. It SHALL show again, for that island alone, after the line of the reader's own turn of the arrow, and not after another player's. Whoever has left the island or was taken off it SHALL read no more of it. It SHALL say nothing of what this run rolled, and never name the secret cay. Each peer reads its own profile and nothing is sent. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, the dark lighthouse
 - **GIVEN** exactly one player offline who has been at the lighthouse and never at the dark one
@@ -269,15 +279,43 @@ After the line that names the islands a fork offers, a peer's notice row SHALL s
 - **WHEN** they land before the fork
 - **THEN** the row says only the two names and where the arrow is
 
+#### Scenario: Solo, the same cay at the next fork
+- **GIVEN** exactly one player offline who read at one fork that the lighthouse has another face, and went elsewhere
+- **WHEN** they land before the next fork, which offers the lighthouse again
+- **THEN** the row says the names and nothing about its faces
+
 ### Requirement: Who is told that the heading is set
-When the first of a party leaves an island with a fork ahead, or with the needle's two pieces, whoever is still ashore (or watches from there) SHALL read where they went and that the heading does not change any more, in words that speak of somebody else: "Ya hay quien salió pa'l cayo de la costa. El rumbo no se cambia." Who left SHALL read nothing of it. A lone player never does.
+When the first of a party leaves an island with a fork ahead, or with the needle's two pieces, whoever is still ashore (or watches from there) SHALL read where they went and that the heading does not change any more, in words that speak of somebody else: by name when exactly one has left ("Yuni ya salió pa'l cayo de la costa. El rumbo no se cambia.", or "Yuni ya salió siguiendo la aguja. El rumbo no se cambia."), and "Ya hay quien salió pa'l cayo de la costa. El rumbo no se cambia." when more have. Who left SHALL read nothing of it. A lone player never does.
 
 #### Scenario: One leaves, one stays
 - **GIVEN** a host and a guest on an island with a fork ahead, its heading on the coast cay
 - **WHEN** the host sets off without the guest
-- **THEN** the guest reads "Ya hay quien salió pa'l cayo de la costa. El rumbo no se cambia." and the host does not
+- **THEN** the guest reads the host's name and "ya salió pa'l cayo de la costa. El rumbo no se cambia." and the host does not
+
+#### Scenario: Two leave, one stays
+- **GIVEN** three friends on an island with a fork ahead, its heading on the coast cay
+- **WHEN** two of them set off together
+- **THEN** the third reads "Ya hay quien salió pa'l cayo de la costa. El rumbo no se cambia."
 
 #### Scenario: Solo
 - **GIVEN** exactly one offline player on an island with a fork ahead
 - **WHEN** they set off
 - **THEN** nothing is said of a heading that cannot change
+
+### Requirement: The fork is told to whoever joins
+A player who joins or comes back on an island with a fork ahead SHALL read the line that names the islands it offers, as whoever lands there does ("The arrow post"), a few seconds after their HUD comes up, while the heading can still be turned. Once a crossing has left the island, and the heading holds, a newcomer reads nothing of it: there is no arrow to turn. Each peer reads it off its own island and nothing is sent. Solo: nobody joins, and whoever plays alone reads the line on landing and only then.
+
+#### Scenario: Joining with the fork ahead
+- **GIVEN** a host on an island with a fork ahead that nobody has left
+- **WHEN** a friend joins
+- **THEN** the friend reads that the way splits and which islands it offers
+
+#### Scenario: Joining when the heading holds
+- **GIVEN** the same island after a crossing has left it
+- **WHEN** a friend joins
+- **THEN** the friend's row says nothing of the fork
+
+#### Scenario: Solo
+- **GIVEN** exactly one offline player on the first island, which has no fork ahead
+- **WHEN** their run begins
+- **THEN** nothing is said of a fork

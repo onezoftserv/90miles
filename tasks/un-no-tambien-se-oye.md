@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `un-no-tambien-se-oye`: a press that does nothing hears a no, once a second, and so does whoever asks for something from beyond and gets nothing; eight seconds from drowning one is out of breath and does not yawn; thirst is a dry mouth, written, that waits its turn; a drink from a friend's hand is a swallow; and a call to a friend's house that nobody answers is told (2026-12-27)

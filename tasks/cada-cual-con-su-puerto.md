@@ -1,2 +1,0 @@
-## 5. Milestone C
-- [x] `cada-cual-con-su-puerto` (2026-12-27): a friend who comes in by "Toc, toc" picks their port with dice of its own, and below the ports that Linux, Android and Windows hand out to any program, so nobody takes it in the middle of a cut. It came from a test that failed once by chance (pull request 710): every test sets the same dice, so two of them side by side wanted the same port

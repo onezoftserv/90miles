@@ -468,7 +468,7 @@ func current_line(locale: String = Habla.locale) -> String:
 	var bloom := DriftField.called_on(crossing)
 	if bloom != null:
 		var side: int = DriftField.side_of(bloom, crossing)
-		return HudText.pick(text.bloom_ahead if side == 0 else (text.bloom_west if side < 0 else text.bloom_east), locale)
+		return _for_viewer(crossing, HudText.pick(text.bloom_ahead if side == 0 else (text.bloom_west if side < 0 else text.bloom_east), locale))
 	# lo-que-se-lleva-el-mar, pesca-de-arrastre, botella-al-mar, el-fardo, fogon-a-bordo: the viewer's
 	# dropped item, the stern line's fish, the bottle fished out, the bale in sight or taken, the stove
 	# doused or a portion eaten.
@@ -890,9 +890,6 @@ func _opening_line(crossing: Crossing, locale: String) -> String:
 			return page
 	if crossing.in_stream and clock_s < text.stream_line_s:
 		return _stream_line(crossing, locale)
-	# al-caido-lo-suyo: how to keep out of the cutter's light asks for hands: whoever is down is spared it.
-	if _is_down(crossing):
-		return ""
 	return crossing.cutter.opening_line(crossing, clock_s - (text.stream_line_s if crossing.in_stream else 0.0), locale, _viewer())
 
 
@@ -1098,6 +1095,13 @@ func _wood_short(crossing: Crossing) -> int:
 	if body == null or crossing.peers().size() > 1:
 		return 0
 	return maxi(crossing.tuning.refloat_count - body.inventory.count_id(crossing.tuning.refloat_item), 0)
+
+
+## segunda-lectura: the box of the flag that a called danger hangs at its line's end, in the HUD's pixels; empty with none
+## up (the run HUD asks by name: nothing is written there).
+func flag_rect() -> Rect2:
+	var flag: Rect2 = _danger.flag() if _danger.visible else Rect2()
+	return Rect2(_danger.position + flag.position, flag.size) if flag.has_area() else Rect2()
 
 
 # la-pantalla-responde: the row says that its line changed from `before`. A danger called since the last
