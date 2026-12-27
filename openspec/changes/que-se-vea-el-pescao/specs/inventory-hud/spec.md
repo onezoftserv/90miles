@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The prompt never covers a player
-An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, or, for a crossing's rescue point read by whoever is in the water, under that body, and a small sun-yellow chevron SHALL then mark the target. Ashore it SHALL give way to what lies on a fire as it does to a body: a prompt whose place would cover the sticks or the pot with something on them, or those of the fire it offers to put something on, SHALL go over them, or under them and the player where a window of the HUD leaves no room up there, and no chevron is drawn on what cooks. Whoever rides a vessel at sea, loose or tied down, reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider or on the words of a speech bubble. While the stern line is out, a fish on it or none, that place is at the same height with its right edge 16 px west of the line, for every job, so the float, the fight and the fish that comes out of the water are seen. Where it would lie on a player who swims there, as they are drawn, it goes right under them, and back once there is room again: to cover no player goes before keeping one place. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
+An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, or, for a crossing's rescue point read by whoever is in the water, under that body, and a small sun-yellow chevron SHALL then mark the target. Ashore it SHALL give way to what lies on a fire as it does to a body: a prompt whose place would cover the sticks or the pot with something on them, or those of the fire it offers to put something on, SHALL go over them, and over each player and each other fire's sticks or pot that it would cover there, or under them and the local player where a window of the HUD or the edge of the screen leaves no room up there. The chevron SHALL mark the target then as well, but not on what cooks: what hangs on the bar, and the pot. Whoever rides a vessel at sea, loose or tied down, reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider or on the words of a speech bubble. While the stern line is out, a fish on it or none, that place is at the same height with its right edge 16 px west of the line, for every job, so the float, the fight and the fish that comes out of the water are seen. Where it would lie on a player who swims there, as they are drawn, it goes right under them, and back once there is room again: to cover no player goes before keeping one place. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
 
 #### Scenario: Wood at the feet
 - **WHEN** the local player stands by a piece of wood and its prompt shows
@@ -49,6 +49,16 @@ An interact prompt SHALL NOT be drawn over the drawn body of any player of the r
 - **GIVEN** a solo player who stands right below a lit fire with raw fish in hand
 - **WHEN** the prompt offers to put one on, and offers the next while the first roasts
 - **THEN** it stands over the sticks both times and does not move between them, clear of the fish and of the player
+
+#### Scenario: Solo, wood right below the fire
+- **GIVEN** a solo player, a fish on a lit fire and a piece of wood less than a tile below it
+- **WHEN** they walk up to the wood from below
+- **THEN** the words that offer it stand over the fish, and the chevron marks the wood all the way until it would be on their own head
+
+#### Scenario: Solo, two fires side by side
+- **GIVEN** a solo player who stands right below a fire with a fish on it, and a pot on another fire two tiles to the side and one up
+- **WHEN** the prompt offers to take the fish and they walk the last steps up to it
+- **THEN** it stands over the fish and the pot all the while, and never drops under their feet
 
 ### Requirement: A fire underfoot is seen
 A fire a player stands on SHALL be drawn over that player's body, on every peer, and what is on it with it: the sticks and what hangs on them, and the pot. In front of it (nearer the bottom of the screen) the player covers it, as they cover anything. Exactly 1 player, offline, the same.

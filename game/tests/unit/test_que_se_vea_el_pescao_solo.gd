@@ -39,6 +39,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Letra.size = Letra.Size.NORMAL
 	WeatherManager.stop()
 	NetManager.leave()
 	_forget()
@@ -394,23 +395,44 @@ func _in_hud(shell: GameShell, of: Node2D, rect: Rect2) -> Rect2:
 	return Rect2(canvas * rect.position, canvas * rect.end - canvas * rect.position)
 
 
-func test_solo_the_prompt_is_clear_of_what_cooks() -> void:
+# A run as the player sees it, large letters or not, with no window of the HUD in the way but `page`.
+func _shell(page: Array[Rect2], large: bool = false) -> GameShell:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child_autofree(shell)
 	(shell.screen as TitleScreen).solo_requested.emit()
 	session = shell.session
 	_take_hold()
-	var prompt: InteractPrompt = shell.hud.prompt
-	prompt.set_physics_process(false)
-	# The page the run opens with is still up there: without it first, and then with one that ends right over the fire.
-	var page: Array[Rect2] = []
-	prompt.avoid = func() -> Array[Rect2]: return page
-	var fire := session.spawn_structure(GameState.content.get_entry(&"recipes", &"fire") as RecipeData, IslandLayout.cell_center(OPEN_SAND)) as Fire
+	Letra.size = Letra.Size.LARGE if large else Letra.Size.NORMAL
+	shell.hud.prompt.set_physics_process(false)
+	# The page the run opens with is still up there.
+	shell.hud.prompt.avoid = func() -> Array[Rect2]: return page
+	return shell
+
+
+# A lit fire on the open sand, `off` from the middle of it.
+func _open_fire(off: Vector2 = Vector2.ZERO) -> Fire:
+	var fire := session.spawn_structure(GameState.content.get_entry(&"recipes", &"fire") as RecipeData, IslandLayout.cell_center(OPEN_SAND) + off) as Fire
 	fire.set_physics_process(false)
 	fire.roast.set_physics_process(false)
 	fire.pot.set_physics_process(false)
 	fire.light()
+	return fire
+
+
+func _read_from(prompt: InteractPrompt, at: Vector2) -> void:
+	body.global_position = at
+	body.camera.reset_smoothing()
+	body.camera.force_update_scroll()
+	prompt.tick(0.1)
+
+
+func test_solo_the_prompt_is_clear_of_what_cooks() -> void:
+	# Without a page first, and then with one that ends right over the fire.
+	var page: Array[Rect2] = []
+	var shell := _shell(page)
+	var prompt: InteractPrompt = shell.hud.prompt
+	var fire := _open_fire()
 	var read: int = 0
 	for on_pot: bool in [false, true]:
 		fire.roast.count = 0
@@ -422,10 +444,7 @@ func test_solo_the_prompt_is_clear_of_what_cooks() -> void:
 			if cooks:
 				assert_true(fire.pot.add_from(body) if on_pot else fire.roast.put_from(body), over.name)
 			for at: Vector2 in [Vector2(0.0, 8.0), Vector2(0.0, 14.0), Vector2(3.0, 18.0), Vector2(-4.0, 22.0), Vector2(0.0, 2.0), Vector2(14.0, 4.0), Vector2(0.0, -12.0)]:
-				body.global_position = fire.global_position + at
-				body.camera.reset_smoothing()
-				body.camera.force_update_scroll()
-				prompt.tick(0.1)
+				_read_from(prompt, fire.global_position + at)
 				if not prompt.visible or prompt.target.get_parent() != over:
 					continue
 				read += 1
@@ -444,3 +463,78 @@ func test_solo_the_prompt_is_clear_of_what_cooks() -> void:
 				if cooks and prompt.mark_position() != InteractPrompt.NO_MARK:
 					assert_false(picture.has_point(prompt.mark_position()), "%s and no mark on it" % named)
 	assert_gt(read, 16, "it was offered from every side")
+
+
+func test_solo_the_words_that_gave_way_to_what_cooks_still_mark_what_they_name() -> void:
+	for large: bool in [false, true]:
+		for on_pot: bool in [false, true]:
+			var shell := _shell([] as Array[Rect2], large)
+			var prompt: InteractPrompt = shell.hud.prompt
+			var fire := _open_fire()
+			var over: Node2D = fire.pot if on_pot else fire.roast
+			fire.pot.mounted = on_pot
+			fire.roast.item_id = FISH
+			fire.roast.count = 0 if on_pot else 2
+			var gave_way: int = 0
+			for lies: Vector2 in [Vector2(0.0, 6.0), Vector2(0.0, 12.0), Vector2(8.0, 12.0), Vector2(0.0, 14.0), Vector2(-24.0, 12.0), Vector2(-48.0, 12.0), Vector2(-80.0, 12.0)]:
+				var wood: WorldItem = session.spawn_pickup(&"driftwood", 1, fire.global_position + lies)
+				# They walk up to it from below, a pixel at a time.
+				var marked: PackedInt32Array = []
+				for below: int in range(23, 2, -1):
+					_read_from(prompt, wood.global_position + Vector2(0.0, below))
+					if not prompt.visible or prompt.target.get_parent() != wood:
+						continue
+					var spot: Vector2 = _in_hud(shell, wood, Rect2(Vector2.ZERO, Vector2.ONE)).position.round()
+					var named: String = "%s, large letters %s, wood at %s, feet %d px below it: %s" % [over.name, large, lies, below, prompt.prompt_rect()]
+					assert_false(prompt.prompt_rect().intersects(_in_hud(shell, over, over.call(&"picture_rect"))), "%s clear of what cooks" % named)
+					if prompt.prompt_rect().end.y >= spot.y - InteractPrompt.RISE_PX:
+						continue
+					gave_way += 1
+					var tip := spot - Vector2(0.0, InteractPrompt.MARK_RISE_PX)
+					var on_them: bool = prompt.body_rect(body).grow(-1.0).has_point(tip)
+					assert_eq(prompt.mark_position(), InteractPrompt.NO_MARK if on_them else tip, "%s marks it at %s" % [named, tip])
+					var shows: int = 0 if on_them else 1
+					if marked.is_empty() or marked[-1] != shows:
+						marked.append(shows)
+				assert_lte(marked.size(), 2, "%s, wood at %s: the mark goes once at most, under their head: %s" % [over.name, lies, marked])
+				wood.free()
+			assert_gt(gave_way, 8, "%s: the words were off the wood" % over.name)
+			shell.free()
+
+
+func test_solo_with_another_fire_near_the_words_go_over_all_that_cooks() -> void:
+	for large: bool in [false, true]:
+		var page: Array[Rect2] = []
+		var shell := _shell(page, large)
+		var prompt: InteractPrompt = shell.hud.prompt
+		var fire := _open_fire()
+		fire.roast.item_id = FISH
+		fire.roast.count = 1
+		for off: Vector2 in [Vector2(32.0, -16.0), Vector2(-32.0, -16.0), Vector2(16.0, -32.0), Vector2(32.0, 0.0)]:
+			var other := _open_fire(off)
+			other.pot.mounted = true
+			for id: StringName in [&"", FISH, &"driftwood"]:
+				body.inventory.slots[0].clear()
+				if not id.is_empty():
+					_hold(id, 2)
+				var last: float = 0.0
+				for below: int in range(20, 6, -1):
+					_read_from(prompt, fire.global_position + Vector2(0.0, below))
+					assert_true(prompt.visible and fire.is_ancestor_of(prompt.target), "it is of the near fire")
+					var named: String = "another at %s, large letters %s, %s in hand, feet %d px below: %s" % [off, large, id, below, prompt.prompt_rect()]
+					var fish: Rect2 = _in_hud(shell, fire.roast, fire.roast.picture_rect())
+					var pot: Rect2 = _in_hud(shell, other.pot, other.pot.picture_rect())
+					assert_false(prompt.prompt_rect().intersects(fish) or prompt.prompt_rect().intersects(pot), "%s clear of the fish and the pot" % named)
+					assert_lt(prompt.prompt_rect().end.y, prompt.body_rect(body).position.y, "%s over the head" % named)
+					var over_fire: float = _in_hud(shell, fire, Rect2()).position.y - prompt.prompt_rect().end.y
+					if last > 0.0:
+						assert_almost_eq(over_fire, last, InteractPrompt.PLAYER_GAP_PX, "%s and in one place while they walk up" % named)
+					last = over_fire
+					# With no room up there for all of it, under them.
+					page.append(Rect2(0.0, 0.0, 640.0, minf(fish.position.y, pot.position.y) - 6.0))
+					prompt.tick(0.1)
+					page.clear()
+					assert_gt(prompt.prompt_rect().position.y, prompt.body_rect(body).end.y, "%s no room up there: under the feet" % prompt.prompt_rect())
+					prompt.tick(0.1)
+			other.free()
+		shell.free()

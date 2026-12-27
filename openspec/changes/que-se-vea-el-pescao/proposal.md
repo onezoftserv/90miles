@@ -8,7 +8,7 @@ Who watched the filmed play saw five moments in which the thing somebody had jus
 - **What is taken off comes from where it hung.** It started down at the logs, a jump from where it had just been seen. It leaves the bar, the pot's mouth or the rack's line.
 - **What is set down on the way goes by the feet.** The hand it left stayed where the player had been, so who walked down the screen had it go up over the face. The hand goes on with them, lower in the water, and the thing falls first and goes across after.
 - **The raft's box is on its own row.** The raft was sorted as one piece, by its own middle: the box covered whoever stood below it. Each part that stands up on the raft is sorted by its own foot now, the box opens round whoever is behind it, and what is stowed from right below goes in over the head.
-- **The prompt keeps clear of what cooks.** From below a fire the place over the head is the place of the sticks. The words go over them.
+- **The prompt keeps clear of what cooks.** From below a fire the place over the head is the place of the sticks. The words go over them, and over those of another fire near, and what they name keeps its yellow mark.
 
 ## Impact
 

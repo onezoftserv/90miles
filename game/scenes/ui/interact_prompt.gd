@@ -140,6 +140,9 @@ const DECK_GAP_PX: float = 4.0
 const LINE_ROOM_PX: float = 16.0
 ## las-letras-en-su-sitio: how far under the feet of whoever works a prompt goes that would lie on them.
 const FEET_GAP_PX: float = 2.0
+## que-se-vea-el-pescao: how much of the picture of a fire's sticks or pot, from its top, is what cooks: an icon hung on the
+## bar, the whole pot. Under it are the legs of the sticks, where the mark of what lies there hides nothing.
+const COOKS_PX: float = 16.0
 
 ## The local player, or null.
 var body: PlayerBody = null
@@ -1226,23 +1229,17 @@ func _show(said: PackedStringArray) -> void:
 				rect = place(Vector2(drawn.get_center().x, drawn.end.y + WORK_DROP_PX), box, -box.y, avoid.call())
 			elif covered != null:
 				rect = place(_over_head(covered), box, 0.0, avoid.call())
-			if covered != null and not body_rect(covered).grow(-1.0).has_point(anchor + Vector2(0.0, -MARK_RISE_PX)):
-				# A small sun-yellow mark stays over the target, so it is plain what the prompt names;
-				# none where it would land on the body itself (a craft at the player's own feet).
-				_mark_at = anchor + Vector2(0.0, -MARK_RISE_PX)
 			# que-se-vea-el-pescao: nor what cooks: from below a fire, over the head is right over its spit.
-			var cooking: Rect2 = _covered_cooking(rect, target.get_parent())
-			if cooking.has_area():
-				rect = place(Vector2(roundf(rect.get_center().x), cooking.position.y - PLAYER_GAP_PX), box, 0.0, avoid.call())
-				covered = _covered_body(rect)
-				if covered != null:
-					rect = place(_over_head(covered), box, 0.0, avoid.call())
-				if _covered_body(rect) != null or _covered_cooking(rect, target.get_parent()).has_area():
-					# No room up there for all of it (the clock, a page of the libreta): under both of them.
-					var reads: Rect2 = body_rect(body)
-					rect = _under_feet(place(Vector2(reads.get_center().x, maxf(reads.end.y, cooking.end.y) + FEET_GAP_PX), box, -box.y, avoid.call()), box)
-			if _mark_at != NO_MARK and _covered_cooking(Rect2(_mark_at, Vector2.ONE)).has_area():
-				_mark_at = NO_MARK
+			var gives_way: bool = _covered_cooking(rect, target.get_parent()).has_area()
+			if gives_way:
+				rect = _off_what_cooks(rect, box, target.get_parent())
+			var over: Vector2 = anchor + Vector2(0.0, -MARK_RISE_PX)
+			var under: PlayerBody = covered if covered != null else _covered_body(Rect2(over, Vector2.ONE))
+			if (covered != null or gives_way) and (under == null or not body_rect(under).grow(-1.0).has_point(over)):
+				# A small sun-yellow mark stays over the target, so it is plain what the prompt names;
+				# none where it would land on the body itself (a craft at the player's own feet), nor on what cooks.
+				var cooking: Rect2 = _covered_cooking(Rect2(over, Vector2.ONE))
+				_mark_at = over if not cooking.has_area() or over.y >= cooking.position.y + COOKS_PX else NO_MARK
 	if _mark_at != NO_MARK and _on_words(_mark_at):
 		_mark_at = NO_MARK
 	position = rect.position
@@ -1426,6 +1423,26 @@ func _covered_cooking(rect: Rect2, offered: Node = null) -> Rect2:
 		if rect.intersects(drawn):
 			return drawn
 	return Rect2()
+
+
+# que-se-vea-el-pescao: the prompt off what cooks: over it, and over each body and each other fire's that it would cover
+# there, one after the other; or, where that leaves the screen or meets a window of the HUD (the clock, a page of the
+# libreta), under what it gave way to and under the feet of the local player.
+func _off_what_cooks(rect: Rect2, box: Vector2, offered: Node) -> Rect2:
+	var free: Rect2 = rect
+	var low: float = body_rect(body).end.y
+	while true:
+		var cooking: Rect2 = _covered_cooking(free, offered)
+		var covered: PlayerBody = null if cooking.has_area() else _covered_body(free)
+		if not cooking.has_area() and covered == null:
+			return free
+		low = maxf(low, cooking.end.y)
+		var over: Vector2 = Vector2(roundf(free.get_center().x), cooking.position.y - PLAYER_GAP_PX) if covered == null else _over_head(covered)
+		var next: Rect2 = place(over, box, 0.0, avoid.call())
+		if not next.position.y < free.position.y:
+			break
+		free = next
+	return _under_feet(place(Vector2(body_rect(body).get_center().x, low + FEET_GAP_PX), box, -box.y, avoid.call()), box)
 
 
 # las-letras-en-su-sitio: the vessel the player rides, as it is drawn, in HUD pixels: its place in the water, not the
