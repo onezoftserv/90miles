@@ -7,7 +7,8 @@ extends Resource
 const STANDARD_PATH: String = "res://resources/vitrola_tuning.tres"
 
 @export_group("Tunes")
-## By day on an island: its kind's own tunes. The first one plays first on landing.
+## By day on an island: its kind's own tunes. One of them plays first on landing: the first one in this install's first
+## run, and with more than one the next of them in the next run (otra-conga). So it is with the pools of a place below.
 @export var islands: Array[IslandTunes] = []
 ## By day on any island, between its own.
 @export var anywhere: Array[StringName] = []
@@ -36,14 +37,19 @@ const STANDARD_PATH: String = "res://resources/vitrola_tuning.tres"
 @export var heard_after_s: float = 20.0
 
 
-## What may play on an island of `family` by day.
-func island_pool(family: int) -> Array[StringName]:
-	var pool: Array[StringName] = []
+## What may play on an island of `family` by day. otra-conga: its own first, and of those the `turn`th (from 0, and round).
+func island_pool(family: int, turn: int = 0) -> Array[StringName]:
+	var own: Array[StringName] = []
 	for row: IslandTunes in islands:
 		if row != null and int(row.family) == family:
-			pool.append_array(row.tunes)
-	pool.append_array(anywhere)
-	return pool
+			own.append_array(row.tunes)
+	return by_turn(own, turn) + anywhere
+
+
+## otra-conga: `tunes` from the `turn`th on, and round.
+static func by_turn(tunes: Array[StringName], turn: int) -> Array[StringName]:
+	var first: int = posmod(turn, maxi(tunes.size(), 1))
+	return tunes.slice(first) + tunes.slice(0, first)
 
 
 ## Every tune named here, once each.

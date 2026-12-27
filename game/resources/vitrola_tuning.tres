@@ -6,7 +6,7 @@
 [sub_resource type="Resource" id="Resource_sandbar"]
 script = ExtResource("2_row")
 family = 0
-tunes = Array[StringName]([&"tune_sandbar"])
+tunes = Array[StringName]([&"tune_sandbar", &"tune_sandbar_tres"])
 
 [sub_resource type="Resource" id="Resource_coast"]
 script = ExtResource("2_row")

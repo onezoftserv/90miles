@@ -20,6 +20,8 @@ extends Node
 ##   their turn in the sound bank that decides (la-vitrola; the calm of the night is Vitrola's).
 ## - el-ambiente: the boss stem while a boss's bar shows for this peer (it replaces the danger and
 ##   patrol stems).
+## - otra-conga: the danger and the patrol have more than one tune each, which take turns (TuneTurns). And while all
+##   there is to fear is people who look for somebody, they are heard on tiptoe (`hunt_id`) in place of the danger's tune.
 ## A stem the sound bank does not have stays silent (AudioManager.set_music_level).
 
 ## How a threat stands to this peer's player: none, one somewhere on the island, one within reach.
@@ -36,6 +38,9 @@ var tuning: DangerMusicTuning = null
 ## Where the levels go: the AudioManager service unless a test hands each peer its own.
 var audio: Node = null
 var state: DangerState = DangerState.new()
+## otra-conga: whose turn it is among the danger's tunes, and among the patrol's marches.
+var danger_turns := TuneTurns.new()
+var patrol_turns := TuneTurns.new()
 
 var _bound: bool = false
 var _patrol_step: int = 0
@@ -44,6 +49,9 @@ var _gone_s: float = 0.0
 var _far_s: float = 0.0
 var _near: Dictionary[StringName, bool] = {}
 var _island: Dictionary[StringName, bool] = {}
+# otra-conga: whether the hunt has the danger's place, and the seconds since anything was last after somebody.
+var _hunt: bool = false
+var _after_s: float = INF
 
 
 func _init() -> void:
@@ -66,11 +74,20 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	if tuning == null:
 		tuning = load(DangerMusicTuning.STANDARD_PATH) as DangerMusicTuning
 	_index_states()
+	begin_with(-1)
 	state.reset()
 	_patrol_step = 0
 	_far_s = 0.0
+	_hunt = false
+	_after_s = INF
 	_bound = true
 	step(0.0)
+
+
+## otra-conga: which of its tunes the danger and the patrol begin with, for a check that wants to know; -1 for the dice.
+func begin_with(first: int) -> void:
+	danger_turns.begin(tuning.danger_tunes(), first)
+	patrol_turns.begin(tuning.patrol_tunes(), first)
 
 
 ## One frame of reading.
@@ -79,12 +96,28 @@ func step(delta: float) -> void:
 		return
 	var threat: Threat = threat_kind()
 	state.step(threat != Threat.NONE, delta, tuning)
-	_far_s = 0.0 if threat == Threat.NEAR or not state.danger else _far_s + delta
+	_step_hunt(threat, delta)
+	_far_s = 0.0 if threat == Threat.NEAR or not state.danger or _hunt else _far_s + delta
 	_step_patrol(delta)
-	if boss_near():
-		_send(0.0, 0.0, tuning.boss_level)
-	else:
-		_send(danger_level(), patrol_level(), 0.0)
+	var boss: bool = boss_near()
+	var danger: float = 0.0 if boss else danger_level()
+	var patrol: float = 0.0 if boss else patrol_level()
+	danger_turns.step(_out(), danger > 0.0, delta)
+	patrol_turns.step(_out(), patrol > 0.0, delta)
+	_send(danger, patrol, tuning.boss_level if boss else 0.0, 0.0 if boss else hunt_level())
+
+
+# otra-conga: to the danger's tune at once, and back on tiptoe only when nothing has been after anybody for a while. With
+# nothing left to fear the one that plays goes on until the danger is over.
+func _step_hunt(threat: Threat, delta: float) -> void:
+	_after_s += delta
+	if threat == Threat.NONE:
+		return
+	if pursued():
+		_after_s = 0.0
+		_hunt = false
+	elif _after_s >= tuning.hunt_after_s:
+		_hunt = not tuning.hunt_id.is_empty()
 
 
 func _step_patrol(delta: float) -> void:
@@ -116,12 +149,17 @@ func _comes_back() -> bool:
 ## The level asked of the danger stem now (0 to 1). que-la-musica-respire: with nothing near for `ease_after_s`, down to
 ## `ease_level` over `ease_over_s`.
 func danger_level() -> float:
-	if not state.danger:
+	if not state.danger or _hunt:
 		return 0.0
 	if _far_s <= tuning.ease_after_s:
 		return tuning.danger_level
 	var eased: float = minf((_far_s - tuning.ease_after_s) / maxf(tuning.ease_over_s, 0.001), 1.0)
 	return snappedf(lerpf(tuning.danger_level, tuning.danger_level * tuning.ease_level, eased), EASE_STEP)
+
+
+## otra-conga: the level asked of the hunt now (0 to 1). It is soft enough as it is and does not ease.
+func hunt_level() -> float:
+	return tuning.hunt_level if state.danger and _hunt else 0.0
 
 
 ## el-ambiente: whether a boss's bar shows for this peer's player now.
@@ -173,6 +211,32 @@ func threat_kind() -> Threat:
 				return Threat.NEAR
 			found = Threat.FAR
 	return found
+
+
+## otra-conga: whether something is after somebody now: a beast, a chase, a capture. Whoever looks (`search_states`) is
+## after nobody yet. And no guard keeps anybody in sight from as far as `ease_beyond_tiles`, so one who has somebody
+## (`sight_states`) farther off than that is after a friend, and for this player there is only the search.
+func pursued() -> bool:
+	var body: PlayerBody = _viewer()
+	if body == null:
+		return false
+	var crossing: Crossing = _riding()
+	if crossing != null and shark_near(crossing, tuning):
+		return true
+	var reach_px: float = (tuning.disengage_tiles if state.danger else tuning.engage_tiles) * TILE_PX
+	for node: Node in session.entities.get_children():
+		var creature := node as Creature
+		if creature == null or creature.is_queued_for_deletion() or creature.data == null:
+			continue
+		var key: StringName = key_of(creature)
+		if tuning.search_states.has(key):
+			continue
+		var away_px: float = creature.global_position.distance_to(body.global_position)
+		if _near.has(key) and away_px <= reach_px:
+			return true
+		if crossing == null and _island.has(key) and (away_px <= tuning.ease_beyond_tiles * TILE_PX or not tuning.sight_states.has(key)):
+			return true
+	return false
 
 
 ## The key `creature`'s synced state is listed under ("NIGHT_RAID.MARCH"), read as every peer can.
@@ -245,12 +309,19 @@ func patrol_level() -> float:
 	return level * tuning.patrol_level_in_danger if state.danger else level
 
 
-func _send(danger: float, patrol: float, boss: float) -> void:
-	var out: Node = audio if audio != null else AudioManager
+func _out() -> Node:
+	return audio if audio != null else AudioManager
+
+
+func _send(danger: float, patrol: float, boss: float, hunt: float = 0.0) -> void:
+	var out: Node = _out()
 	if not is_instance_valid(out) or not out.has_method(&"set_music_level"):
 		return
-	out.call(&"set_music_level", tuning.danger_id, danger)
-	out.call(&"set_music_level", tuning.patrol_id, patrol)
+	for id: StringName in danger_turns.tunes:
+		out.call(&"set_music_level", id, danger if id == danger_turns.now() else 0.0)
+	for id: StringName in patrol_turns.tunes:
+		out.call(&"set_music_level", id, patrol if id == patrol_turns.now() else 0.0)
+	out.call(&"set_music_level", tuning.hunt_id, hunt)
 	out.call(&"set_music_level", tuning.boss_id, boss)
 
 

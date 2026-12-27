@@ -17,6 +17,8 @@ func before_each() -> void:
 	crossing.session().add_child(music)
 	music.set_process(false)
 	music.bind(crossing.session(), 1)
+	# 2026-12-23, change otra-conga: two tunes by turns, and the dice say which begins.
+	music.begin_with(0)
 	tuning = music.tuning
 
 

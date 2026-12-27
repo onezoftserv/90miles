@@ -82,6 +82,8 @@ func _music(session: CoopSession, peer: int) -> DangerMusic:
 	add_child(music)
 	listeners.append(music)
 	music.bind(session, peer)
+	# 2026-12-23, change otra-conga: two tunes by turns, and the dice say which begins.
+	music.begin_with(0)
 	recorders[music.get_instance_id()] = recorder
 	return music
 

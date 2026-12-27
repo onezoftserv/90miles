@@ -1495,6 +1495,7 @@ func _enter_run() -> void:
 	var vitrola := Vitrola.new()
 	if travel != null:
 		vitrola.family_source = travel.chain_family
+		vitrola.run_source = _run_number
 	hud.add_child(vitrola)
 	vitrola.bind(session, session.multiplayer.get_unique_id())
 	# work-wobble: this peer's work tells (wobble, chips, tick), drawn in the world; freed with the tint.
@@ -1516,6 +1517,12 @@ func _enter_run() -> void:
 	monte.bind(session, session.multiplayer.get_unique_id())
 	_wait_label = _make_wait_label()
 	hud.add_child(_wait_label)
+
+
+# otra-conga: which run of this install's this is, from 1, by its own profile.
+func _run_number() -> int:
+	var libreta := LibretaKeeper.of(session)
+	return libreta.perfil.run_number(travel.run_seed()) if libreta != null else 1
 
 
 # Host, una-sola-cuenta: seconds since the run began, under 0 with no run under way: nothing to tell.

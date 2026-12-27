@@ -123,6 +123,9 @@ const SPEC_IDS: PackedStringArray = [
 	# patrol launch that runs out of gas at the shore with a friend aboard.
 	# 2026-12-23, change con-el-oido-puesto: re-pinned on purpose, the bank gains the groan of a vessel nearly
 	# done for.
+	# 2026-12-23, change otra-conga: re-pinned on purpose, the bank gains a second tune for what a run hears
+	# most: the danger's mozambique, the patrol's retreta, the first beach's tres; and the hunt, for people
+	# who look for somebody.
 	"act_change", "album_new", "all_better", "almendron_motor", "almendron_start", "anima_gust", "anima_nudge",
 	"anima_point", "arrival", "arrow_turn", "back_up", "bag_full", "ball_down", "ball_out", "balsa_saluda",
 	"bandage", "bat_crack", "bat_foul", "bat_homer", "bees", "begin_trip", "belly_turn", "bench_rasp", "bench_tap",
@@ -151,8 +154,10 @@ const SPEC_IDS: PackedStringArray = [
 	"line_snap", "line_throw", "lock_give", "lock_wrong", "locker_open", "look_out", "loose_door", "lost_them",
 	"lost_tune", "loudhailer", "machete_cut", "manchineel", "manglar", "map_close", "map_open", "maracas",
 	"mate_down", "mate_hurt", "monte", "morale_down", "morale_up", "moray_bite", "moray_rise", "mosquito_whine",
-	"motor_away", "motor_catch", "munch", "murmullo", "music_boss", "music_danger", "music_night",
-	"music_night_criolla", "music_patrol", "music_title", "neon_buzz", "nest_stir", "net_cast", "net_cut",
+	"motor_away", "motor_catch", "munch", "murmullo", "music_boss", "music_danger",
+	"music_danger_mozambique", "music_hunt", "music_night",
+	"music_night_criolla", "music_patrol", "music_patrol_retreta",
+	"music_title", "neon_buzz", "nest_stir", "net_cast", "net_cut",
 	"net_over", "night", "night_falls", "night_near", "no_answer", "no_north", "note_shut", "oar_pull",
 	"oar_stroke", "out_of_breath", "out_of_gas", "pack_howl", "paddle_dip", "page_turn", "palm_shake", "party_gone",
 	"party_join", "patrol_alert", "patrol_calm", "patrol_motor", "pelican_plunge", "pencil_line", "pesquero_motor",
@@ -171,13 +176,14 @@ const SPEC_IDS: PackedStringArray = [
 	"swing", "swing_fist", "swing_thrust", "take_apart", "take_away", "thirst_low", "throw_out", "thunder",
 	"tide_ebb", "tide_flood", "tide_surge", "tired_low", "tool_break", "toss_caught", "toss_missed", "tow_creak",
 	"tower_moan", "trade_done", "trap_full", "tromba", "tun_tun", "tune_coast_cay", "tune_final", "tune_lighthouse",
-	"tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm",
+	"tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_sandbar_tres",
+	"tune_siesta", "tune_storm",
 	"tune_sucu", "tune_wreck", "turtle_sigh", "ui_back", "ui_move", "ui_press", "ui_slide", "ui_tick", "ui_toggle",
 	"use_done", "wall_fall", "washed_off", "water_pour", "way_found", "wear_on", "weed_off", "well_down", "well_up",
 	"whale_blow", "wind", "wings_down", "wings_up", "work_hammer", "work_leaf", "work_rag", "work_sand", "work_saw",
 	"work_wood", "wreck_under",
 ]
-const LOOP_IDS: PackedStringArray = ["almendron_motor", "bees", "birds_day", "casuarinas", "cave_drip", "colony", "crabs_march", "cyclone_howl", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_lost", "ending_nino", "ending_quedaron", "ending_solo", "ending_todos", "eye_fill", "fiesta", "fire_crackle", "florida_lejos", "generator_hum", "gringo_motor", "hull_groan", "jetski_motor", "laguna", "lancha_motor", "last_stand", "leak_run", "line_run", "manglar", "monte", "murmullo", "music_boss", "music_danger", "music_night", "music_night_criolla", "music_patrol", "music_title", "neon_buzz", "night", "no_north", "patrol_motor", "pesquero_motor", "plane_engine", "radio_concurso", "radio_faena", "radio_novela", "radio_pelota", "rain", "ranas", "reef_crackle", "river_run", "rompe_cerca", "rompiente", "sea", "sea_day", "sea_laps", "sea_night", "sea_storm", "song_bolero", "song_guaguanco", "song_son", "squeeze", "surf", "tower_moan", "tromba", "tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "wind"]
+const LOOP_IDS: PackedStringArray = ["almendron_motor", "bees", "birds_day", "casuarinas", "cave_drip", "colony", "crabs_march", "cyclone_howl", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_lost", "ending_nino", "ending_quedaron", "ending_solo", "ending_todos", "eye_fill", "fiesta", "fire_crackle", "florida_lejos", "generator_hum", "gringo_motor", "hull_groan", "jetski_motor", "laguna", "lancha_motor", "last_stand", "leak_run", "line_run", "manglar", "monte", "murmullo", "music_boss", "music_danger", "music_danger_mozambique", "music_hunt", "music_night", "music_night_criolla", "music_patrol", "music_patrol_retreta", "music_title", "neon_buzz", "night", "no_north", "patrol_motor", "pesquero_motor", "plane_engine", "radio_concurso", "radio_faena", "radio_novela", "radio_pelota", "rain", "ranas", "reef_crackle", "river_run", "rompe_cerca", "rompiente", "sea", "sea_day", "sea_laps", "sea_night", "sea_storm", "song_bolero", "song_guaguanco", "song_son", "squeeze", "surf", "tower_moan", "tromba", "tune_coast_cay", "tune_final", "tune_lighthouse", "tune_mangrove", "tune_pregon", "tune_reef", "tune_rocky", "tune_sandbar", "tune_sandbar_tres", "tune_siesta", "tune_storm", "tune_sucu", "tune_wreck", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.
 const RECORDING_IDS: PackedStringArray = ["sea", "thunder", "wind"]
 
@@ -233,6 +239,8 @@ const MUSIC_LOOPS: Array[StringName] = [
 	&"ending_lost", &"radio_faena", &"radio_concurso", &"fiesta", &"music_night_criolla", &"sea_day", &"sea_night", &"sea_storm",
 	&"tune_sandbar", &"tune_coast_cay", &"tune_reef", &"tune_mangrove", &"tune_rocky", &"tune_lighthouse", &"tune_storm",
 	&"tune_wreck", &"tune_final", &"tune_pregon", &"tune_sucu", &"tune_siesta", &"radio_novela", &"radio_pelota",
+	# 2026-12-23, change otra-conga.
+	&"music_danger_mozambique", &"music_hunt", &"music_patrol_retreta", &"tune_sandbar_tres",
 ]
 ## la-banda: the scores that play once, over the summary's card, on the effects bus.
 const MUSIC_ONCE: Array[StringName] = [&"landing_tune", &"lost_tune"]

@@ -182,13 +182,14 @@ func test_the_numbers_are_sound_and_bad_ones_are_named() -> void:
 
 
 ## The Vitrola counts how long a tune is, and a bed or a motor has no first bar to miss.
+# 2026-12-23, change otra-conga: the danger and the march have a second tune each, and people who look one of their own.
 func test_only_the_march_and_the_conga_keep_their_place() -> void:
 	var kept: Array[StringName] = []
 	for sound: SoundData in out.bank.entries:
 		if sound.keeps_place_s > 0.0:
 			kept.append(sound.id)
 			assert_true(sound.loop, "%s goes round" % sound.id)
-	assert_eq(kept, [DANGER.danger_id, DANGER.patrol_id] as Array[StringName])
+	assert_eq(kept, DANGER.danger_tunes() + ([DANGER.hunt_id] as Array[StringName]) + DANGER.patrol_tunes())
 
 
 func test_the_loudhailer_does_not_say_the_same_twice() -> void:
@@ -213,7 +214,8 @@ func _step_loops(seconds: float) -> void:
 
 
 func test_solo_a_score_away_for_less_than_a_minute_goes_on_where_it_was() -> void:
-	for id: StringName in [DANGER.patrol_id, DANGER.danger_id]:
+	# 2026-12-23, change otra-conga: every one of them, now that there are five.
+	for id: StringName in DANGER.patrol_tunes() + DANGER.danger_tunes() + ([DANGER.hunt_id] as Array[StringName]):
 		var fade_s: float = out.bank.entry(id).fade_s
 		out.set_loop_level(id, 1.0)
 		_step_loops(5.0)
@@ -271,7 +273,14 @@ func _listen_to_danger(peer: int = HOST) -> DangerMusic:
 	add_child_autofree(music)
 	music.set_process(false)
 	music.bind(session, peer)
+	# 2026-12-23, change otra-conga: two tunes by turns, and the dice say which begins.
+	music.begin_with(0)
 	return music
+
+
+# The level asked of the danger's tune, whichever of them it is by now (otra-conga).
+func _danger(music: DangerMusic) -> float:
+	return music.audio.music_target(music.danger_turns.now())
 
 
 # `seconds` of the danger's music and of the service under it, on the boat's clock too.
@@ -384,56 +393,59 @@ func test_solo_the_conga_keeps_its_place_under_a_short_calm() -> void:
 	assert_same(out.loop_player(DANGER.danger_id), player, "the same chase goes on")
 
 
-func test_solo_a_search_far_off_eases_and_comes_back_when_it_is_near() -> void:
+# 2026-12-23, change otra-conga: a raid in place of a soldier who looks for somebody, who is heard on tiptoe now and does
+# not ease (test_otra_conga_solo.gd); and the danger's tune is whichever has the turn.
+func test_solo_a_raid_far_off_eases_and_comes_back_when_it_is_near() -> void:
 	await _start()
 	var music := _listen_to_danger()
-	var soldier := _add(&"shore_soldier", 30.0, SearchCapture.State.SEARCH)
+	var raider := _add(&"raid_crab", 30.0, NightRaid.State.MARCH)
 	assert_eq(music.threat_kind(), DangerMusic.Threat.FAR)
 	_march(music, DANGER.ease_after_s)
-	assert_eq(out.music_target(DANGER.danger_id), DANGER.danger_level, "in full for as long as it may be news")
+	assert_eq(_danger(music), DANGER.danger_level, "in full for as long as it may be news")
 	_march(music, DANGER.ease_over_s * 0.5 + 0.5)
-	assert_between(out.music_target(DANGER.danger_id), DANGER.danger_level * DANGER.ease_level + 0.01, DANGER.danger_level - 0.01, "down little by little")
+	assert_between(_danger(music), DANGER.danger_level * DANGER.ease_level + 0.01, DANGER.danger_level - 0.01, "down little by little")
 	_march(music, 120.0)
-	assert_almost_eq(out.music_target(DANGER.danger_id), DANGER.danger_level * DANGER.ease_level, 0.0001, "and no lower")
+	assert_almost_eq(_danger(music), DANGER.danger_level * DANGER.ease_level, 0.0001, "and no lower")
 	assert_true(music.in_danger())
 	assert_true(out.turn_taken(&"tune_reef"), "no calm tune over it")
-	soldier.position = me.global_position + Vector2((DANGER.ease_beyond_tiles - 1.0) * TILE, 0.0)
+	raider.position = me.global_position + Vector2((DANGER.ease_beyond_tiles - 1.0) * TILE, 0.0)
 	music.step(STEP_S)
 	assert_eq(music.threat_kind(), DangerMusic.Threat.NEAR)
-	assert_eq(out.music_target(DANGER.danger_id), DANGER.danger_level, "at once")
+	assert_eq(_danger(music), DANGER.danger_level, "at once")
 	# Gone off again, it has to be far for as long once more.
-	soldier.position = me.global_position + Vector2(30.0 * TILE, 0.0)
+	raider.position = me.global_position + Vector2(30.0 * TILE, 0.0)
 	_march(music, DANGER.ease_after_s - 1.0)
-	assert_eq(out.music_target(DANGER.danger_id), DANGER.danger_level)
+	assert_eq(_danger(music), DANGER.danger_level)
 	_march(music, DANGER.ease_over_s + 2.0)
-	assert_almost_eq(out.music_target(DANGER.danger_id), DANGER.danger_level * DANGER.ease_level, 0.0001)
+	assert_almost_eq(_danger(music), DANGER.danger_level * DANGER.ease_level, 0.0001)
 	# Whatever bites is near, and a new danger after a calm begins in full.
 	var crab := _add(&"land_crab", 2.0, 0)
 	crab.state_id = crab.brain.names().find(&"CHASE")
 	music.step(STEP_S)
-	assert_eq(out.music_target(DANGER.danger_id), DANGER.danger_level)
+	assert_eq(_danger(music), DANGER.danger_level)
 	crab.state_id = 0
-	soldier.state_id = SearchCapture.State.RETURN
+	raider.state_id = NightRaid.State.RETREAT
 	_march(music, DANGER.calm_after_s + DANGER.min_calm_s + 1.0)
-	assert_eq(out.music_target(DANGER.danger_id), 0.0)
-	soldier.state_id = SearchCapture.State.SEARCH
+	assert_eq(_danger(music), 0.0)
+	raider.state_id = NightRaid.State.MARCH
 	_march(music, 1.0)
-	assert_eq(out.music_target(DANGER.danger_id), DANGER.danger_level)
+	assert_eq(_danger(music), DANGER.danger_level)
 
 
-## The same soldier is beside one and far from the other: each hears their own danger.
+## The same raider is beside one and far from the other: each hears their own danger.
+# 2026-12-23, change otra-conga: a raider and not a soldier who looks, as above.
 func test_with_a_friend_each_hears_how_near_it_is_to_them() -> void:
 	await _start()
 	var tita := _friend(TITA, 30.0)
 	var mine := _listen_to_danger()
 	var hers := _listen_to_danger(TITA)
-	var soldier := _add(&"shore_soldier", 28.0, SearchCapture.State.SEARCH)
-	assert_lt(soldier.global_position.distance_to(tita.global_position), 5.0 * TILE)
+	var raider := _add(&"raid_crab", 28.0, NightRaid.State.MARCH)
+	assert_lt(raider.global_position.distance_to(tita.global_position), 5.0 * TILE)
 	for i: int in roundi((DANGER.ease_after_s + DANGER.ease_over_s + 2.0) / STEP_S):
 		mine.step(STEP_S)
 		hers.step(STEP_S)
-	assert_almost_eq(out.music_target(DANGER.danger_id), DANGER.danger_level * DANGER.ease_level, 0.0001)
-	assert_eq(hers.audio.music_target(DANGER.danger_id), DANGER.danger_level, "whoever has him beside them hears it whole")
+	assert_almost_eq(_danger(mine), DANGER.danger_level * DANGER.ease_level, 0.0001)
+	assert_eq(_danger(hers), DANGER.danger_level, "whoever has it beside them hears it whole")
 
 
 # --- the calm tune and the boats ----------------------------------------------------------------------
@@ -505,7 +517,8 @@ func _evening(boats: Array[Creature], seconds: float, vitrola: Vitrola) -> Eveni
 		music.step(STEP_S)
 		vitrola.step(STEP_S)
 		out.step_loops(STEP_S)
-		var march: bool = out.music_target(DANGER.patrol_id) > 0.0
+		# 2026-12-23, change otra-conga: either march.
+		var march: bool = DANGER.patrol_tunes().any(func(id: StringName) -> bool: return out.music_target(id) > 0.0)
 		if march and not marching:
 			evening.marches.append(now_s)
 		marching = march
