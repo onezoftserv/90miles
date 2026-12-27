@@ -335,19 +335,40 @@ func test_solo_papo_who_helps_looks_at_the_raft_too() -> void:
 	site.put_in({TUBE: 2, BOARD: 6, ROPE: 3})
 	var bed: Rect2 = RaftBed.deck(session.terrain, SitePlacer.cell_at(site.position))
 	var seen: int = 0
-	for off: Vector2 in [Vector2(40.0, 28.0), Vector2(24.0, 28.0), Vector2(-24.0, 28.0), Vector2(-40.0, 28.0), Vector2(0.0, -28.0), Vector2(-24.0, -28.0), Vector2(24.0, -28.0)]:
+	var at_the_end: int = 0
+	# quien-cae-suelta: and at the raft's far end, five tiles from the cell it is built from.
+	var far: float = bed.end.x - site.position.x if bed.get_center().x > site.position.x else bed.position.x - site.position.x
+	for off: Vector2 in [Vector2(40.0, 28.0), Vector2(24.0, 28.0), Vector2(-24.0, 28.0), Vector2(-40.0, 28.0), Vector2(0.0, -28.0), Vector2(-24.0, -28.0), Vector2(24.0, -28.0), Vector2(far, 28.0), Vector2(far, -28.0)]:
 		var at: Vector2 = session.to_global(Vector2(site.position.x, bed.get_center().y) + off)
-		if not GroundLook.is_dry(papo, at) or at.distance_to(site.global_position) > HelpingHand.NEAR_TILES * 16.0:
+		if not GroundLook.is_dry(papo, at):
 			continue
 		seen += 1
 		papo.global_position = at
+		body.global_position = at
+		assert_true(body.crafter.start_work(site), "%s: the player works it from there" % off)
 		for i: int in 40:
 			site.work(0.0001)
 			papo.look.step(STEP_S)
 		assert_true(String(papo.look.life.animation).begins_with("work"), "%s: his hands on it" % off)
 		var drawn: Vector2 = at + papo.look.apart
 		assert_eq(PersonLife.way(papo.look.life.facing.dir), Vector2(Facing.way_of(site.aim_from(drawn) - drawn)), "%s: turned to the raft" % off)
+		if absf(off.x) > HelpingHand.NEAR_TILES * 16.0:
+			at_the_end += 1
 	assert_gte(seen, 3, "dry places about the raft within his reach")
+	assert_gt(at_the_end, 0, "one of them at its far end")
+	# The player at the other end, farther off than his skill reaches: it makes nothing faster, and he is not at it.
+	var here: Vector2 = body.global_position
+	body.global_position = papo.global_position - Vector2(signf(far) * 100.0, 0.0)
+	assert_eq(CompanionSkill.work_factor_at(body, site.recipe), 1.0)
+	for i: int in 40:
+		site.work(0.0001)
+		papo.look.step(STEP_S)
+	assert_false(String(papo.look.life.animation).begins_with("work"), "too far from who works")
+	body.global_position = here
+	for i: int in 40:
+		site.work(0.0001)
+		papo.look.step(STEP_S)
+	assert_true(String(papo.look.life.animation).begins_with("work"), "and at it again")
 	# Done, it is gone from under his hands: he does not turn to its bare corner for that.
 	var last: Facing.Dir = papo.look.life.facing.dir
 	site.finish_whole()

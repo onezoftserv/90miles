@@ -80,7 +80,7 @@ var chips := WorkChips.new()
 var lids := LidGive.new()
 var _wobbles: Dictionary[int, Wobble] = {}
 # el-rebote: who holds each worked thing this frame, by its instance id (holds only; a build's
-# workers are the bodies beside it).
+# workers are the bodies whose hands are on it).
 var _holders: Dictionary[int, PlayerBody] = {}
 # las-manos-en-la-obra: what each body's shown work was found on, by the body's instance id: [the place, the
 # thing's instance id]. Looked for again only when the place changes or the thing goes.

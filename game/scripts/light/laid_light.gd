@@ -31,6 +31,13 @@ static func of(of_spot: LightSpot) -> LaidLight:
 	return laid
 
 
+## Where the lamp of a raft beached on `cell` of `terrain` hangs, from the raft's own spot: on its picture, which leans to
+## the land (StructureLook).
+static func on_raft(terrain: TerrainQuery, cell: Vector2i) -> Vector2:
+	var side: int = StructureArt.land_side(terrain, cell)
+	return StructureArtData.standard().look_offset(StructureArt.KIND_RAFT, side) + Vector2(0.0, StructureArt.land_drop(terrain, cell, side))
+
+
 func _ready() -> void:
 	_follow()
 
@@ -72,8 +79,7 @@ func _follow() -> void:
 			if session.terrain != _bed or cell != _bed_cell:
 				_bed = session.terrain
 				_bed_cell = cell
-				var side: int = StructureArt.land_side(_bed, cell)
-				position = StructureArtData.standard().look_offset(StructureArt.KIND_RAFT, side) + Vector2(0.0, StructureArt.land_drop(_bed, cell, side))
+				position = on_raft(_bed, cell)
 
 
 func _draw() -> void:

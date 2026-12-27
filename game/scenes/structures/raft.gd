@@ -6,7 +6,7 @@ extends Node2D
 ##
 ## Its work point, on the land-side neighbour cell (island-stop "Raft jobs are shared"), opens the
 ## raft's list of mends and fittings on the local HUD; a chosen one becomes the raft's one job, a
-## build site on the work point that anyone feeds and works. When it is done the host mends the
+## build site where the finished thing will be (`job_offset`) that anyone feeds and works. When it is done the host mends the
 ## raft or fits it; a launch ends it and gives the deposits back. The host decides the integrity,
 ## the maximum, the fittings and the job and sends them to every client, and a client asks for
 ## them as its raft appears (a joiner, or the raft a level site became), so every peer shows the
@@ -39,6 +39,8 @@ const FAR_END_PX: float = 48.0
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
 ## cada-cosa-a-mano: what a palm on a side takes from its land: any side without one is better.
 const PALM_LAND: int = -100
+## quien-cae-suelta: from the flame of the lamp on a beached raft (LightKind.flame_at) down to the lamp's own foot.
+const LAMP_FOOT: Vector2 = Vector2(0.0, 1.0)
 ## A raft takes at most this many fittings, whatever a forged message says.
 ## el-cajon: 10, was 8; the cajón and the fogón make nine fittings, and a raft may have them all.
 const MAX_FITTINGS: int = 10
@@ -465,6 +467,12 @@ func job_offset(recipe: RecipeData) -> Vector2:
 		return base_offset(1)
 	if VesselFittings.has_flag(made, ModifierData.Stat.VESSEL_STOVE):
 		return base_offset(-1)
+	# quien-cae-suelta: the lamp is drawn by its light (LaidLight), and its frame stands where that does.
+	var lamp: LightTuning = LightTuning.standard()
+	if recipe.id == lamp.raft_fitting_id and lamp.raft_kind != null:
+		var session := CoopSession.of(self)
+		var cell := Vector2i((position / float(IslandLayout.TILE)).floor())
+		return LaidLight.on_raft(session.terrain if session != null else TerrainQuery.new(), cell) + lamp.raft_kind.flame_at + LAMP_FOOT
 	var work: Vector2 = work_offset()
 	var nearest: Vector2 = Vector2.INF
 	for foot: Vector2 in _fittings_look.feet_of(recipe.id):
@@ -565,7 +573,7 @@ func _job_id() -> StringName:
 	return job.recipe.id if job != null and job.recipe != null else &""
 
 
-# The job node, named the same on every peer, on the work point; the work point waits meanwhile.
+# The job node, named the same on every peer, where the finished thing will be; the work point waits meanwhile.
 func _open_job(id: StringName) -> void:
 	var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
 	if job != null or not is_job_recipe(recipe):

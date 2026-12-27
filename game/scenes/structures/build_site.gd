@@ -91,6 +91,11 @@ func aim_from(from: Vector2) -> Vector2:
 	return Raft.aim_at(self, from) if recipe != null and recipe.id == RAFT else global_position
 
 
+## quien-cae-suelta: the side of it that is nearest to `from` (global), for whoever steps up to it.
+func near_side(from: Vector2) -> Vector2:
+	return aim_from(from)
+
+
 func _ready() -> void:
 	interactable.hold_time_s = 0.0
 	interactable.interacted.connect(_on_interacted)
@@ -652,6 +657,7 @@ func _puff(structure: Node) -> void:
 	puff.position = position
 	var look: Node2D = structure.get_node_or_null(^"Look") as Node2D if structure != null else null
 	puff.look = look
+	puff.awaits = spawned and structure == null
 	# de-la-mano-al-sitio: the raft lies to one side of its cell, and its dust with it.
 	var own := get_node_or_null(^"Look") as StructureLook
 	if own != null:

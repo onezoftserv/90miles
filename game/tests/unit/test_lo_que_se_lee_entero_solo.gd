@@ -5,6 +5,8 @@ extends GutTest
 ## - A companion's need shows whole beside its bars, in both languages.
 ## - With exactly 1 player offline, a refused rest says how long the siesta, or the night, is off.
 
+## Words that say nothing without the one that comes after them.
+const LEANING: PackedStringArray = ["the", "a", "an", "and", "or", "of", "to", "in", "on", "with", "for", "el", "la", "los", "las", "un", "una", "y", "o", "de", "del", "al", "en", "con", "pa'", "que"]
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const N := RestKeeper.Note
 
@@ -22,9 +24,14 @@ func _chain_lines() -> PackedStringArray:
 		var chain: Resource = load("res://resources/chains".path_join(file)) if file.ends_with(".tres") else null
 		if chain == null or not "routes" in chain:
 			continue
-		for row: Resource in chain.get(&"routes"):
-			if row != null and "hint_es" in row:
-				lines.append_array([row.get(&"hint_es"), row.get(&"hint_en")])
+		# quien-cae-suelta: an island's variants have routes, and hints, of their own.
+		var places: Array[Resource] = [chain]
+		if "variants" in chain:
+			places.append_array(chain.get(&"variants"))
+		for place: Resource in places:
+			for row: Resource in place.get(&"routes"):
+				if row != null and "hint_es" in row:
+					lines.append_array([row.get(&"hint_es"), row.get(&"hint_en")])
 	return lines
 
 
@@ -73,6 +80,20 @@ func test_a_page_ends_where_one_takes_a_breath() -> void:
 					continue
 				var last_words: String = pages[i].right(8)
 				assert_false(last_words.contains(",") or last_words.contains(":") or last_words.contains(";"), "%s | %s" % [pages[i], pages[i + 1]])
+
+
+# quien-cae-suelta: a stop near counts only when the rest still fits its pages, so a hint is written to have one that does.
+func test_no_page_of_a_hint_ends_on_a_word_that_leans_on_the_next() -> void:
+	var seen: int = 0
+	for large: bool in [false, true]:
+		Letra.size = Letra.Size.LARGE if large else Letra.Size.NORMAL
+		for line: String in _chain_lines():
+			var pages: PackedStringArray = RouteWords.pages_of(line)
+			for i: int in pages.size() - 1:
+				seen += 1
+				var last: String = pages[i].get_slice(" ", pages[i].get_slice_count(" ") - 1).to_lower()
+				assert_false(LEANING.has(last), "%s | %s" % [pages[i], pages[i + 1]])
+	assert_gt(seen, 10)
 
 
 func test_a_second_call_never_covers_the_note_on_show() -> void:

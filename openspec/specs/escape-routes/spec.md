@@ -1408,7 +1408,8 @@ The mangrove's hint for the skiff ("A found route's hint") SHALL name the old cr
 #### Scenario: Solo sees the skiff
 - **GIVEN** one offline player on the mangrove cay by day
 - **WHEN** they first come within 12 tiles of the skiff
-- **THEN** the notice row's first page reads "En un caño del manglar hay un esquife virao de lao, y un cocodrilo viejo que lo cuida: cuando cae", the next goes on with "la tarde se va a cazar un rato.", and they have not been touched
+- **THEN** the notice row's first page reads "En un caño del manglar hay un esquife virao de lao, y un cocodrilo viejo que lo cuida: cuando cae la tarde se va a cazar un rato.", and they have not been touched
+- **AND** with large letters the first page ends on "que lo cuida:" and the next begins "cuando cae la tarde se va a cazar un rato."
 
 ### Requirement: The horn stops the boat
 A route may name an item its carrier hears (`RouteData.hail_item_id`; the fishing boat: the conch horn). A player who meets the route's rules and hails with that item in hand SHALL be answered by a carrier that stops for sure, and the item's own noise SHALL be made once at the hailer, for patrols and creatures too. In the bag it calls nobody, and it replaces neither the fire nor the mirror. One player does it alone.

@@ -41,7 +41,7 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var death_match_px: float = 24.0
 @export var death_match_s: float = 1.0
 
-## el-ambiente: every build puff (BuildPuff), a build finished.
+## el-ambiente: every build puff (BuildPuff), a build finished (quien-cae-suelta: not one that is `half`).
 @export var build_done_id: StringName = &"build_done"
 
 @export_group("Moves")

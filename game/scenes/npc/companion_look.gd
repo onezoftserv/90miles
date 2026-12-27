@@ -91,10 +91,11 @@ func step(delta: float) -> void:
 	var drawn: Vector2 = _body.global_position
 	life.let_go = _body.let_go_px()
 	_help.step(delta, _body)
-	var work: Vector2 = _help.at - drawn if _help.at != HelpingHand.NOWHERE else Vector2.ZERO
+	var helps: bool = _help.at != HelpingHand.NOWHERE
+	var work: Vector2 = _help.way_to(drawn, _spread.tuning.reach_px) if helps else Vector2.ZERO
 	var table := DominoTable.of(_body)
 	if table != null:
-		work = Vector2.ZERO
+		helps = false
 		apart = _spread.go(delta, table.seat_px(_body))
 	else:
 		apart = _spread.step(delta, _place_in_party(), drawn, _others(), _dry, work)
@@ -109,7 +110,7 @@ func step(delta: float) -> void:
 	var doing: StringName = &""
 	if PersonVoice.talks(_body, _body.npc_id, _talks_in()):
 		doing = BodyGesture.TALK
-	elif work != Vector2.ZERO:
+	elif helps:
 		doing = BodyGesture.WORK
 		work = _help.looks_at(drawn + apart) - drawn - apart
 	need = _need()

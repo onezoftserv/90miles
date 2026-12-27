@@ -102,6 +102,12 @@ static func identifies_at(at: Node2D) -> bool:
 	return false
 
 
+## Whether `at` is within the skill range of the companion whose body is `of`.
+static func is_near(of: Node2D, at: Node2D) -> bool:
+	var npc := of.get(&"data") as NpcData
+	return npc != null and npc.companion != null and of.global_position.distance_to(at.global_position) <= npc.companion.skill_range_tiles * CreatureNav.TILE
+
+
 ## The companion blocks of the living companion bodies of `at`'s peer within each one's skill
 ## range of it, whose skills work now (dayana: no active status turns them off).
 static func blocks_near(at: Node2D) -> Array[CompanionData]:
@@ -117,6 +123,6 @@ static func blocks_near(at: Node2D) -> Array[CompanionData]:
 			continue
 		if not CompanionVitals.skills_on(CompanionState.of_node(body), npc.companion):
 			continue
-		if body.global_position.distance_to(at.global_position) <= npc.companion.skill_range_tiles * CreatureNav.TILE:
+		if is_near(body, at):
 			found.append(npc.companion)
 	return found
