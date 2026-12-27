@@ -579,7 +579,9 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	var swimmer: PlayerBody = _swimmer(crossing)
 	if cutter_at_s >= 0.0 and now < cutter_at_s + text.line_s:
-		calls.append(Call.new(cutter_at_s, INF, crossing.cutter.line_for(crossing, locale, _viewer())))
+		# la-orilla-del-cangrejo: in fog it sees nobody and the call asks nothing, unless it chases them already.
+		var blind: bool = CrossingCutter.fogged() and crossing.cutter.phase(crossing) != CrossingCutter.Phase.CHASE
+		calls.append(Call.new(cutter_at_s, INF, crossing.cutter.line_for(crossing, locale, _viewer()), 0, not blind))
 	# la-tromba: from its call until it passes, with the side it bears down on; la-ultima-lectura: the one called
 	# first, while that way holds.
 	var spout: CrossingBeat = crossing.waterspout_coming()

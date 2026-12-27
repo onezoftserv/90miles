@@ -859,6 +859,10 @@ func _after_talk() -> void:
 	# cuento-completo: what a talk by his boat never told is not written after it.
 	var met_at := StringName(LIBRETA_MET_AT % _note_state)
 	var apart: bool = not known and pool.count(met_at) > 0
+	# la-orilla-del-cangrejo: whoever this run's book has already is not introduced again (his traps, and then a capture
+	# that takes the party back to his boat).
+	if apart and libreta.book().has_note(StringName(NOTE_KEY % id)):
+		return
 	var key: String = NOTE_KEY_AT % [id, _note_state] if apart else NOTE_KEY % id
 	var found: Array[DialogueLineData] = pool.pool(LIBRETA_KNOWN_STATE if known else (met_at if apart else LIBRETA_STATE))
 	var ids: Array[StringName] = []

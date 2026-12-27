@@ -6,7 +6,9 @@
 - **D4. A dead shark is read from what is drawn.** Whether a shark was shooed is in the crossing's state. That it was killed is known on every peer by the shark's own look (`CrossingSharks.Shown.felled`, and `driven` for the tiger), and `SeaSigns` reads it there already. So nothing new is sent. The three seconds of calm come after it as after any other end.
 - **D5. "Cuando empezaste en ella", and not "al llegar".** What comes back is a share of what the island last began with, and that is the landing only the first time. The sentence about sleep is short because the window is: with the longest line before it, it fits in both languages. The host's line speaks of none of this and keeps its words.
 - **D6. The bite went where the warning pointed.** The host puts the windup at 0 and turns the animal within two steps, and both come in one packet. The peer has the way of the warning still (`CreatureBeats.aim`), and uses it once the windup is let go. The rule of `bicho-que-se-ve-venir` is unchanged: this is its own promise on a friend's screen.
-- **Solo.** Nobody walks as a crab alone, for there is no living friend to walk beside. The shark, the bite and the question are the same with exactly one player, offline, and are tested so.
+- **D7. News, not a danger.** The row has two ways to say things already (`CrossingHud.Call.asks`), and a rock that has struck uses the quiet one. The cutter in fog does now, but for a chase, which asks for the paddles in any weather.
+- **D8. The book is asked, not the talk.** `NpcTalk` could tell apart a first talk from a greeting that knows the player, but the boat's keeper counts its own first talk on purpose. What must not happen is a second presentation in the libreta, so the libreta is what is asked. The other order, the boat and then the traps, still writes both lines, as `cuento-completo` decided.
+- **Solo.** Nobody walks as a crab alone, for there is no living friend to walk beside. All the rest is the same with exactly one player, offline, and is tested so.
 
 ## Reference games
 
