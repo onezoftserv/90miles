@@ -8,6 +8,8 @@ extends EdgeSign
 const LINE_KEY: StringName = &"inland_rag"
 ## la-ultima-lectura: the same where the pole that a bottle's letter tells of stands too, which is another one.
 const OTHER_KEY: StringName = &"inland_rag_otro"
+## la-tropa-entera: and the same for a friend of whoever read that letter.
+const SECOND_KEY: StringName = &"inland_rag_segundo"
 ## BotellaKeeper, by name: its class names the island's keeper, which preloads the island.
 const BOTTLE: NodePath = ^"Travel/Botella"
 
@@ -82,7 +84,10 @@ func _remark() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var way: StringName = VariantWatch.heading_key(at.cell - CreatureNav.cell_of(player.global_position))
 	var bottle: Node = session.get_node_or_null(BOTTLE)
-	var key: StringName = OTHER_KEY if bottle != null and bottle.call(&"on_wreck_island") == true else LINE_KEY
+	var key: StringName = LINE_KEY
+	if bottle != null and bottle.call(&"on_wreck_island") == true:
+		# la-tropa-entera: whoever has the pole only from their libreta says that there are two, and nothing of a letter.
+		key = OTHER_KEY if bottle.call(&"knows_of_wreck") == true else SECOND_KEY
 	_say_once(key, _text.line(key, locale), tuning.line_delay_s, tuning.line_s, _text.line(way, locale))
 
 

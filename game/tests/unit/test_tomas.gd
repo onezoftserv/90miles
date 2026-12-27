@@ -64,6 +64,15 @@ func test_the_routes_he_takes_and_refuses() -> void:
 	assert_almost_eq(CompanionVitals.walk_factor(state, block), 0.0, 0.0001)
 
 
+# lo-que-se-dice-y-lo-que-hay: nobody leaves on a raft there.
+func test_whoever_swims_off_is_not_asked_about_a_raft() -> void:
+	var ways := DeathLines.from_catalog(GameState.content, &"tomas_talk").pool(&"refuse_binoculars_swim")
+	assert_eq(ways.size(), 2)
+	for line: DialogueLineData in ways:
+		for word: String in ["alsa", "tabla", "madera", "raft", "wood", "board"]:
+			assert_false((line.text_es + line.text_en).to_lower().contains(word), "%s: %s" % [line.id, word])
+
+
 func test_the_stay_badge_and_the_end_state() -> void:
 	var tuning := load("res://resources/companion_badge_tuning.tres") as CompanionBadgeTuning
 	assert_true(tuning.problems().is_empty())

@@ -537,9 +537,9 @@ func test_solo_burnt_and_told_by_night() -> void:
 		assert_false(line.text_es.contains("sombra"), "no shade to run to by night")
 
 
-func test_the_nailon_line_is_true_under_any_sky() -> void:
+func test_the_nailon_line_speaks_of_the_sun_it_is_said_under() -> void:
 	var line: DialogueLineData = DeathLines.from_catalog(GameState.content, MeterVoices.CONTENT_ID).pool(MeterVoices.STILL_HINT_KEY)[0]
-	assert_eq(line.text_es, "Con este nailon y un pomo saco agua dulce el día que haya sol. Lo armo en lo pelao.")
+	assert_eq(line.text_es, "Con este nailon, un pomo y este sol saco agua dulce. Lo armo en lo pelao.")
 
 
 # --- 8: the road splits -----------------------------------------------------------------------------------

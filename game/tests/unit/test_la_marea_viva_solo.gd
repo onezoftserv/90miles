@@ -162,6 +162,34 @@ func test_the_host_marks_the_run_on_the_sandbar_only() -> void:
 	assert_false(session.run_record.has_flag(MareaViva.FLAG))
 
 
+# la-tropa-entera: whoever died looks at a friend at sea and back at the same tide, and has nothing to carry.
+func test_the_dead_read_of_one_tide_once_and_carry_nothing() -> void:
+	session.run_record.set_flag(MareaViva.FLAG)
+	var keeper := _keeper(IslandLayout.build(SANDBAR))
+	for peer: int in [7, 9]:
+		session._add_player(peer)
+		session.body(peer).player_input.enabled = false
+	session.body(9).left_island = true
+	me.meters.set_block_signals(true)
+	me.meters.dead = true
+	me.meters.set_block_signals(false)
+	session.watched = session.body(7)
+	var watch := MareaWatch.new()
+	add_child_autofree(watch)
+	watch.set_process(false)
+	watch.bind(session, CoopSession.HOST_ID, null)
+	_at(keeper, viva.from_s - viva.warn_s + 1.0)
+	watch.step()
+	assert_eq(watch.last_line, HudText.load_default().line(MareaWatch.VIVA_WATCHED_KEY, "es"))
+	assert_false(watch.last_line.contains("matas"), "no errand")
+	watch.last_line = ""
+	session.watched = session.body(9)
+	watch.step()
+	session.watched = session.body(7)
+	watch.step()
+	assert_eq(watch.last_line, "", "the same tide")
+
+
 func test_solo_the_player_says_it_is_coming_once() -> void:
 	session.run_record.set_flag(MareaViva.FLAG)
 	var keeper := _keeper(IslandLayout.build(SANDBAR))

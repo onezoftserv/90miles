@@ -235,11 +235,32 @@ func test_solo_the_rag_is_not_taken_for_the_one_in_the_letter() -> void:
 	assert_eq(_bubble(), HudText.load_default().line(InlandSign.OTHER_KEY, "es").replace(VariantWatch.HEADING, "norte"))
 
 
+# la-tropa-entera: whoever has the pole only from their libreta says that there are two, and nothing of a letter.
+func test_a_friend_of_whoever_read_the_letter_says_there_are_two() -> void:
+	await _bare(Vector2(0.0, -50.0))
+	var travel := Node.new()
+	travel.name = "Travel"
+	session.add_child(travel)
+	var bottle := WreckHere.new()
+	bottle.name = "Botella"
+	bottle.read = false
+	travel.add_child(bottle)
+	rag.tick(0.1)
+	rag.tick(tuning.line_delay_s)
+	assert_eq(_bubble(), HudText.load_default().line(InlandSign.SECOND_KEY, "es").replace(VariantWatch.HEADING, "norte"))
+	assert_false(_bubble().contains("botella"))
+
+
 class WreckHere:
 	extends Node
 
+	var read: bool = true
+
 	func on_wreck_island() -> bool:
 		return true
+
+	func knows_of_wreck() -> bool:
+		return read
 
 
 func test_solo_what_hides_the_smoke_hides_the_rag() -> void:
@@ -266,7 +287,7 @@ func test_solo_what_hides_the_smoke_hides_the_rag() -> void:
 
 func test_solo_the_line_fits_and_names_every_way() -> void:
 	var words := HudText.load_default()
-	for key: StringName in [InlandSign.LINE_KEY, InlandSign.OTHER_KEY]:
+	for key: StringName in [InlandSign.LINE_KEY, InlandSign.OTHER_KEY, InlandSign.SECOND_KEY]:
 		for locale: String in ["es", "en"]:
 			var line: String = words.line(key, locale)
 			assert_string_contains(line, VariantWatch.HEADING)

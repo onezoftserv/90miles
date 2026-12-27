@@ -20,8 +20,7 @@ const INTRODUCES: Dictionary[StringName, String] = {
 	&"senora_del_cayo_met_1": "Una señora vive en este cayo",
 	&"turista_met_1": "un canadiense",
 	&"turista_libreta_known_1": "El canadiense",
-	&"turista_libreta_known_3": "al canadiense",
-	&"yamile_libreta_known_2": "Suset",
+	&"turista_libreta_known_3": "El canadiense",
 }
 ## What each file is about, where its name is not the one people say.
 const CALLED: Dictionary[String, String] = {

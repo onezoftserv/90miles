@@ -57,6 +57,8 @@ extends RefCounted
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
 const NEWS: StringName = &"noticias"
+## No player: under it goes what was said to anybody at all.
+const NOBODY: int = -1
 ## la-gente-distingue: who they are and what the deal is, for whoever did not hear it when the party took them along.
 const PRESENTO: StringName = &"presento"
 ## hablando-se-entiende (npcs-dialogue "Two companions talk"): the state with what this companion says to
@@ -103,7 +105,8 @@ var _turns: Dictionary[String, int] = {}
 var _heard: Dictionary[String, bool] = {}
 # las-nasas: quest id -> someone in the party heard its offer.
 var _asked: Dictionary[StringName, bool] = {}
-# se-corrio-la-bola: "topic|player key" -> that player was told about it.
+# se-corrio-la-bola: "topic|player key" -> that player was told about it; la-tropa-entera: and "line id|NOBODY" -> this
+# person has said that line, to anybody.
 var _told: Dictionary[String, bool] = {}
 # la-gente-distingue: player key -> their first talk was with somebody already along, who has not said who they are.
 var _owed: Dictionary[int, bool] = {}
@@ -325,8 +328,9 @@ func heard_call(named: StringName, index: int, key: int) -> void:
 
 
 ## se-corrio-la-bola: what the NPC has to say to `actor` about what is going on: a line of the first topic, in file
-## order, that holds for them and that the player `key` was not told; of a topic's ways to say it, the one
-## not heard yet, or heard longest ago. Null with nothing new. lo-que-hicimos: the topics in `aired` are left out.
+## order, that holds for them and that the player `key` was not told; of a topic's ways to say it, one that they have told
+## nobody in this run (la-tropa-entera: a call is read by all), and of those the one not heard yet, or heard longest ago.
+## Null with nothing new. lo-que-hicimos: the topics in `aired` are left out.
 ## en-la-cosa: with `losses_only`, only of the topics that tell of a loss.
 func fresh_news(key: int, actor: PlayerBody, aired: Array[StringName] = [], losses_only: bool = false) -> DialogueLineData:
 	var best: DialogueLineData = null
@@ -335,7 +339,7 @@ func fresh_news(key: int, actor: PlayerBody, aired: Array[StringName] = [], loss
 			continue
 		if _told.has("%s|%d" % [line.slot, key]) or not ConditionCheck.all_hold(line.conditions, actor):
 			continue
-		if best == null or YaDicho.place_for(key, line.id) < YaDicho.place_for(key, best.id):
+		if best == null or [_was_said(line), YaDicho.place_for(key, line.id)] < [_was_said(best), YaDicho.place_for(key, best.id)]:
 			best = line
 	return best
 
@@ -343,6 +347,12 @@ func fresh_news(key: int, actor: PlayerBody, aired: Array[StringName] = [], loss
 ## se-corrio-la-bola: the player `key` was told the topic of `line`.
 func mark_told(line: DialogueLineData, key: int) -> void:
 	_told["%s|%d" % [line.slot, key]] = true
+	_told["%s|%d" % [line.id, NOBODY]] = true
+
+
+# la-tropa-entera: 1 when this person has said `line` in this run, to anybody; else 0.
+func _was_said(line: DialogueLineData) -> int:
+	return int(_told.has("%s|%d" % [line.id, NOBODY]))
 
 
 ## se-corrio-la-bola: the place of `line` in the state `noticias` (a call over the head names it so).

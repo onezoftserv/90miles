@@ -1117,9 +1117,12 @@ func sight_call(locale: String, in_trouble: bool = false) -> String:
 	return ""
 
 
-## Every encounter's line now in `locale`, the first that has one, or "".
-func encounter_line(locale: String) -> String:
+## Every encounter's line now in `locale`, the first that has one, or "". la-tropa-entera: with `only_endings`, for
+## whoever is down, only how one ended.
+func encounter_line(locale: String, only_endings: bool = false) -> String:
 	for encounter: CrossingEncounter in encounters:
+		if only_endings and encounter.state == 0:
+			continue
 		var line: String = encounter.line_for(self, locale)
 		if not line.is_empty():
 			return line

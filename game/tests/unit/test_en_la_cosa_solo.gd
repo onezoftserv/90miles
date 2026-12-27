@@ -269,6 +269,8 @@ func test_a_death_is_told_once_and_three_deaths_in_three_ways() -> void:
 		assert_lte(HudNotice.rows_of(text).size(), 2, "it fits the row: %s" % text)
 		assert_eq(watch.waiting.size(), 0, "told")
 		seen.append(watch.told.back())
+		# la-tropa-entera: read, or it would be said once more.
+		watch.step(HudNotice.read_s(text))
 	assert_eq(seen, [&"se_nos_fue_1", &"se_nos_fue_2", &"se_nos_fue_3"] as Array[StringName])
 	watch.step()
 	assert_eq(watch.told.size(), 3, "each once")

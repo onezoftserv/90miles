@@ -110,7 +110,10 @@ func test_solo_strangers_are_hailed_from_the_rail_and_row_on() -> void:
 func test_solo_nobody_raised_a_hand() -> void:
 	var crossing := _crossing()
 	var body := session.body(1)
-	CrossingRig.run(crossing, 39.0)
+	CrossingRig.run(crossing, 36.0)
+	# al-pasar-la-ola: only of who was read of on the row does it say how it went.
+	(crossing.get_node(^"Hud") as CrossingHud)._process(0.0)
+	CrossingRig.run(crossing, 3.0)
 	var met := crossing.encounter_of(PIECE)
 	for second: int in 20:
 		if met.state == CrossingEncounter.LOST:

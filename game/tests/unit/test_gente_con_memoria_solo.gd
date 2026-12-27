@@ -76,6 +76,14 @@ func _state(file: StringName, of_state: StringName, at: int = 0) -> DialogueStat
 	return found[at] if at < found.size() else null
 
 
+# lo-que-se-dice-y-lo-que-hay: a friend may have settled the quarrel before this player ever talks to them.
+func test_whoever_meets_a_crew_whose_motor_runs_hears_no_quarrel() -> void:
+	_open()
+	assert_eq(_greets(MOTOR_PEOPLE)[0], &"los_del_motor_greet_1")
+	_flag(&"motor_de_la_discordia_done")
+	assert_eq(_greets(MOTOR_PEOPLE), [&"los_del_motor_greet_fixed_1"] as Array[StringName])
+
+
 # --- the words -------------------------------------------------------------------------------------
 
 func test_the_words_fit_where_they_are_said() -> void:

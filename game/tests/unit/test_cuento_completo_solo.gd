@@ -101,6 +101,24 @@ func test_solo_back_at_his_boat_he_is_not_written_down_as_new() -> void:
 	assert_eq(libreta.book().entries.size(), before, "and the libreta too")
 
 
+# lo-que-se-dice-y-lo-que-hay: to whoever met him in another run he told no usual story there either.
+func test_solo_an_old_friend_met_by_his_boat_gets_the_page_of_the_boat() -> void:
+	var run_seed: int = 0
+	for candidate: int in range(1, SEEDS + 1):
+		if run_seed == 0 and IslandRoutes.offered_ids(IslandSource.resolve(COAST, 2, candidate)["layout"]).has(&"esperanza_ii"):
+			run_seed = candidate
+	_open(run_seed)
+	var libreta := LibretaKeeper.of(shell.session)
+	libreta.perfil.counts[Conocidos.COUNT_KEY % RAMON] = 1
+	body.known_by = {RAMON: 1}
+	await rig.go_to(shell, 2)
+	PeopleRig.talk(shell, RAMON)
+	assert_eq(libreta.book().entries[-1]["id"], &"ramon_libreta_known_bote_1")
+	await rig.go_to(shell, 3)
+	PeopleRig.talk(shell, RAMON)
+	assert_has(_notes(NpcKeeper.LIBRETA_KNOWN_STATE), libreta.book().entries[-1]["id"], "and by his traps, the usual one")
+
+
 func test_the_note_by_the_boat_is_in_both_languages_and_fits_the_card() -> void:
 	for line: DialogueLineData in DeathLines.from_catalog(GameState.content, &"ramon_libreta").pool(BY_THE_BOAT):
 		assert_between(line.text_es.length(), 1, 125)

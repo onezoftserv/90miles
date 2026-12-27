@@ -15,6 +15,14 @@ const ROW_PX: float = 216.0
 var text: HudText = HudText.load_default()
 
 
+# Stands in for the island keeper, which answers by name: the journey's last island.
+class LastIsland:
+	extends Node
+
+	func journey_index() -> int:
+		return Journey.island_count()
+
+
 func before_each() -> void:
 	NetManager.start_solo()
 
@@ -172,6 +180,19 @@ func test_the_friend_standing_reads_that_a_drink_stands_them_up() -> void:
 	session.body(PAPO).global_position = me.global_position + Vector2(8.0, 0.0)
 	assert_true(session.use_for(ME, 0, 1, PAPO))
 	assert_ne(_goal(session).step, Objective.Step.RAISE, "Papo is up")
+
+
+# lo-que-se-dice-y-lo-que-hay: the last sandbar has no water of its own.
+func test_where_there_is_no_water_nobody_is_sent_for_it() -> void:
+	var session := _session([PAPO] as Array[int])
+	var travel := LastIsland.new()
+	session.add_child(travel)
+	_fall(session, PAPO)
+	assert_true(Journey.is_last(ConditionCheck.journey_index_of(session.body(ME))))
+	assert_eq(_goal(session).line, "Aquí no hay agua pa' Papo · 90 s")
+	assert_eq(_goal(session, "en").line, "No water here for Papo · 90 s")
+	session.body(ME).inventory.add(&"rain_cup", 1)
+	assert_eq(_goal(session).line, "Dale agua a Papo · 90 s", "but what they brought")
 
 
 func test_one_friend_goes_and_the_others_go_on() -> void:

@@ -208,7 +208,7 @@ func tick(delta: float) -> void:
 		key = _where_key(spoken, key, peer_id, player)
 		if spoken.count(key) == 0:
 			continue
-		var turn: int = VoiceTurns.turn(session.world_state, player.look_slot, CONTENT_ID, dialogue_of(spoken, player), key, GameState.content)
+		var turn: int = VoiceTurns.turn(session.world_state, player.look_slot, CONTENT_ID, dialogue_of(spoken, player), key, GameState.content, key == STILL_HINT_KEY)
 		var line := spoken.line_for(key, first_of(spoken, key, player), turn)
 		if line == null:
 			continue
@@ -267,7 +267,7 @@ func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: Playe
 	if spoken.count(bleeding) > 0 and player.meters.has_status(DataEnums.Status.BLEEDING):
 		return _open_key(spoken, bleeding, open)
 	var rained := StringName(key + RAINING_SUFFIX)
-	if spoken.count(rained) > 0 and session.climate.rain:
+	if spoken.count(rained) > 0 and session.climate.rain and not (open and spoken.count(StringName(key + NO_SHADE_SUFFIX)) > 0):
 		return rained
 	var clouded := StringName(key + CLOUDED_SUFFIX)
 	if spoken.count(clouded) > 0 and _overcast():
@@ -607,9 +607,9 @@ func lines_of(player: PlayerBody) -> DeathLines:
 
 ## The place in the set `key` of `spoken` where `player`'s turns begin: where the host's profile says the set
 ## goes on (el-cuerpo-no-se-repite, VoiceTurns), or the run's seed in a run with no such word; and the
-## player's look slot on from there (VoiceTurns.apart). So every peer picks the same line and two players do not
-## start on the same one, nor, in a set of eight lines or more, come to it when one of them has spoken once more
-## than the other.
+## player's look slot on from there (VoiceTurns.apart). So every peer picks the same line (but where two friends speak at once: VoiceTurns.turn) and two players do not
+## start on the same one, nor come to it when one of them has spoken more often (VoiceTurns.turn steps over a friend's
+## last line, where the set has one to spare).
 func first_of(spoken: DeathLines, key: StringName, player: PlayerBody) -> int:
 	var start: int = VoiceTurns.start_of(session.world_state.get(VoiceTurns.STATE_KEY), CONTENT_ID, dialogue_of(spoken, player), key, GameState.content)
 	return (start if start >= 0 else int(session.world_state.get("run_seed", 0))) + VoiceTurns.apart(player.look_slot, spoken.count(key))

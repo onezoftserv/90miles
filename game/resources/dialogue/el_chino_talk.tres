@@ -548,8 +548,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"el_chino_greet_raices_otra_vez_b_2"
 speaker_id = &"el_chino"
-text_es = "Agáchate ahí, que la lancha anda por el caño y a mí no me queda más raíz."
-text_en = "Get down over there, the patrol boat's in the channel and I'm all out of roots."
+text_es = "Agáchate ahí por si acaso, que a mí no me queda más raíz."
+text_en = "Get down over there just in case: I'm all out of roots."
 emotion = 4
 
 [sub_resource type="Resource" id="State_greet_raices_otra_vez_b"]

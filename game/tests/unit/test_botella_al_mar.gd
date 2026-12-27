@@ -148,6 +148,26 @@ func test_solo_the_bottle_is_fished_out_read_and_kept_in_the_libreta() -> void:
 	crossing.queue_free()
 
 
+# la-tropa-entera: a friend fished it out and read the letter: this player hears of it all the same, in other words.
+func test_whoever_did_not_read_the_letter_is_told_whose_it_was() -> void:
+	var shell := _shell()
+	var keeper := BotellaKeeper.of(shell.session)
+	keeper.tuning = tuning.duplicate() as BottleTuning
+	keeper.tuning.arrival_note_s = 0.0
+	keeper.found(1)
+	shell.travel.travel(REEF)
+	await wait_seconds(0.3)
+	assert_true(keeper.on_wreck_island())
+	assert_false(keeper.knows_of_wreck(), "nobody showed them a bottle")
+	var way: int = BotellaKeeper.way(shell.travel.island.built, keeper.wreck_cell)
+	var entry: Dictionary = LibretaKeeper.of(shell.session).book().entries.back()
+	assert_eq(entry["es"], tuning.libreta_wreck_friend[0] % tuning.ways_es[way])
+	assert_eq(entry["en"], tuning.libreta_wreck_friend[1] % tuning.ways_en[way])
+	keeper.read_note()
+	assert_true(keeper.knows_of_wreck())
+	shell.hud.sign_note.close()
+
+
 func test_solo_the_next_island_holds_the_wreck_and_the_libreta_says_which_way() -> void:
 	var shell := _shell()
 	var keeper := BotellaKeeper.of(shell.session)

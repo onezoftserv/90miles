@@ -8,8 +8,8 @@
 script = ExtResource("3_line")
 id = &"turista_met_1"
 speaker_id = &"player"
-text_es = "Hay un canadiense colorao como langosta en el manglar, con un teléfono de satélite y una rayita. Espera la toalla."
-text_en = "There's a Canadian red as a lobster in the mangrove, with a satellite phone and one bar. He's waiting for his towel."
+text_es = "Hay un canadiense colorao como langosta en el manglar, con pulsera de «todo incluido». Espera la toalla."
+text_en = "There's a Canadian red as a lobster in the mangrove, with an \"all inclusive\" wristband. He's waiting for his towel."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")
@@ -20,22 +20,22 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_turista_met_1")])
 script = ExtResource("3_line")
 id = &"turista_libreta_known_1"
 speaker_id = &"player"
-text_es = "El canadiense otra vez, colorao otra vez. Me dio las quejas a mí, y le prometí elevarlas al nivel correspondiente."
-text_en = "The Canadian again, red again. He gave me his complaints, and I promised to forward them to the appropriate department."
+text_es = "El canadiense otra vez, colorao otra vez. El sol lo reconoció primero que yo."
+text_en = "The Canadian again, red again. The sun recognized him before I did."
 
 [sub_resource type="Resource" id="Line_turista_libreta_known_2"]
 script = ExtResource("3_line")
 id = &"turista_libreta_known_2"
 speaker_id = &"player"
-text_es = "El turista sigue con una rayita de señal y sin toalla. Hay gente que se toma las vacaciones en serio."
-text_en = "The tourist still has one bar of signal and no towel. Some people take their vacations seriously."
+text_es = "El turista sigue con la pulsera puesta y sin toalla. Hay gente que se toma las vacaciones en serio."
+text_en = "The tourist still has the wristband on and no towel. Some people take their vacations seriously."
 
 [sub_resource type="Resource" id="Line_turista_libreta_known_3"]
 script = ExtResource("3_line")
 id = &"turista_libreta_known_3"
 speaker_id = &"player"
-text_es = "Le pregunté al canadiense por qué sigue aquí. Dice que el hotel no devuelve el dinero."
-text_en = "I asked the Canadian why he's still here. He says the hotel doesn't give refunds."
+text_es = "El canadiense sigue esperando la toalla, con una fe que yo ya no le tengo ni a la cola del pollo."
+text_en = "The Canadian's still waiting for his towel, with a faith I no longer have even in the chicken line."
 
 [sub_resource type="Resource" id="State_known"]
 script = ExtResource("2_state")
