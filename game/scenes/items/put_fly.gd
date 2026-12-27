@@ -15,6 +15,8 @@ const LONG_S: float = 0.4
 const HOP_PX: float = 4.0
 const HOP_PER_PX: float = 0.1
 const HOP_MAX_PX: float = 9.0
+## que-se-vea-el-pescao: from a body's feet to where the middle of an icon over its head is.
+const OVER_HEAD_PX: float = 33.0
 ## The next kind leaves the hands this long after the one before.
 const NEXT_S: float = 0.1
 const OVER_Z: int = 3
@@ -44,6 +46,8 @@ var from: Vector2 = Vector2.INF
 var wait_s: float = 0.0
 
 var _age_s: float = -1.0
+var _way: Vector2i = Vector2i.DOWN
+var _lob_px: float = 0.0
 var _at: Vector2 = Vector2.ZERO
 var _is_down: bool = false
 
@@ -78,7 +82,14 @@ static func landed(thing: Node, id: StringName, count: int) -> int:
 ## The hand a thing that `by` lets go of leaves, for a place `down` on the ground (both in the body's parent's coordinates): the
 ## low one on the side it lies on (`down_way`). Facing away it goes down beyond the body; where it cannot lie there, by its side.
 static func low_hand(by: PlayerBody, down: Vector2) -> Vector2:
-	return by.position + by.drawn_off + HANDS[down_way(by, down)] + Vector2(0.0, 3.0)
+	return low_hand_of(by, down_way(by, down))
+
+
+## que-se-vea-el-pescao: `by`'s low hand on the side `way` where the figure is now, in the body's parent's coordinates: lower
+## in the water.
+static func low_hand_of(by: PlayerBody, way: Vector2i) -> Vector2:
+	var look := by.get_node_or_null(^"Look") as PlayerLook
+	return by.position + by.drawn_off + HANDS[way] + Vector2(0.0, 3.0 + (look.hands_drop() if look != null else 0.0))
 
 
 ## The way `by`'s figure is turned as it lays a thing `down`: as it stands, or to the side the thing lies on where that is not
@@ -127,6 +138,7 @@ func step(delta: float) -> void:
 	var t: float = progress()
 	if t >= 1.0:
 		_land()
+	z_index = OVER_Z if _is_over() else 0
 	_at = (from.lerp(place, t) + Vector2(0.0, -sin(PI * t) * height_px())).round()
 	# Its place among the others is where it lies on the ground: behind the giver's row while it is before them, and before the
 	# row of what it goes into, however high in that its place is.
@@ -146,11 +158,11 @@ func progress() -> float:
 
 
 func flight_s() -> float:
-	return clampf(LIFE_S + (from.distance_to(place) - NEAR_PX) * S_PER_PX, LIFE_S, LONG_S)
+	return clampf(LIFE_S + (from.distance_to(place) + 2.0 * _lob_px - NEAR_PX) * S_PER_PX, LIFE_S, LONG_S)
 
 
 func height_px() -> float:
-	return clampf(from.distance_to(place) * HOP_PER_PX, HOP_PX, HOP_MAX_PX)
+	return maxf(clampf(from.distance_to(place) * HOP_PER_PX, HOP_PX, HOP_MAX_PX), _lob_px)
 
 
 # The giver bends, turned to where it goes; it starts at the hands as they are then.
@@ -159,18 +171,32 @@ func _leave() -> void:
 	# To where it stands, not to how high the thing goes: whoever is beside a fire would turn their back on it.
 	var toward: Vector2 = (into.call(&"aim_from", giver.global_position) if into.has_method(&"aim_from") else into.global_position) - giver.global_position
 	var look := giver.get_node_or_null(^"Look") as PlayerLook
-	var way: Vector2i = _faced(giver)
+	_way = _faced(giver)
 	if toward.length() >= PlayerLook.FACE_PX and (look == null or not look.facing.moving()):
-		way = Facing.way_of(toward)
+		_way = Facing.way_of(toward)
 	if from == Vector2.INF:
-		from = giver.global_position + giver.drawn_off + HANDS[way] + Vector2(0.0, look.hands_drop() if look != null else 0.0)
-	# A fire that is drawn over their feet is drawn over them, and then so is what goes on it.
-	var look_into := _whole().get_node_or_null(^"Look") as Node2D
-	z_index = 0 if way == Vector2i.UP and (look_into == null or look_into.z_index <= 0) else OVER_Z
+		var feet: Vector2 = giver.global_position + giver.drawn_off
+		from = feet + HANDS[_way] + Vector2(0.0, look.hands_drop() if look != null else 0.0)
+		# que-se-vea-el-pescao: what goes no higher than the head of one with their back to us would be behind them all the
+		# way: it goes up over the head and down into its place.
+		if not _is_over() and place.y > feet.y - OVER_HEAD_PX and absf(place.x - feet.x) < PlayerLook.TILE_PX:
+			_lob_px = (from.y + place.y) / 2.0 - feet.y + OVER_HEAD_PX
 	bend(giver, toward)
 
 
-# What stands among the others where it goes: that thing, or what it is a part of (a pot's fire, a locker's raft).
+# Whether it goes over everybody: from all but a body that faces away, and from that one too where what it goes into is drawn
+# over them. que-se-vea-el-pescao: that is a fire they stand on, or a thing whose row is before theirs; and they may walk
+# there or off it while this is on its way.
+func _is_over() -> bool:
+	if _way != Vector2i.UP:
+		return true
+	var whole: Node2D = _whole()
+	var look := whole.get_node_or_null(^"Look") as Node2D
+	var level: int = look.z_index if look != null else 0
+	return level > 0 or (level == 0 and giver.global_position.y - 1.0 <= whole.global_position.y)
+
+
+# What stands among the others where it goes: that thing, or what it is a part of (a pot's fire).
 func _whole() -> Node2D:
 	var whole: Node2D = into
 	while whole.get_parent() is Node2D and not (whole.get_parent() as Node2D).y_sort_enabled:

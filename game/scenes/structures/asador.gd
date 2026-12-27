@@ -26,6 +26,7 @@ const ART_STEP_PX: float = 8.0
 const ART_RISE_PX: float = -14.0
 ## la-candela-viva: how far over the bar a piece reaches, where its smoke starts.
 const PIECE_TOP_PX: float = 6.0
+const ICON_PX: Vector2 = Vector2(16.0, 16.0)
 
 var tuning: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 ## What is on the sticks, how many, and whether it is roasted.
@@ -65,6 +66,7 @@ static func sync_for() -> MultiplayerSynchronizer:
 
 
 func _ready() -> void:
+	add_to_group(FoodPoint.COOKING_GROUP)
 	interactable = FoodPoint.new()
 	interactable.priority = POINT_PRIORITY
 	add_child(interactable)
@@ -235,6 +237,17 @@ func _physics_process(delta: float) -> void:
 ## de-la-mano-al-sitio: where `more` pieces come to hang beside `had` of them (global pixels): the middle of theirs.
 func put_spot(_id: StringName, had: int, more: int) -> Vector2:
 	return global_position + Vector2((had + (more - 1) / 2.0) * ART_STEP_PX + _bar_left(had + more), ART_RISE_PX).round()
+
+
+## que-se-vea-el-pescao: where the spit and what hangs on it are drawn, round the fire's own point; and whether they are.
+func picture_rect() -> Rect2:
+	var spit: Texture2D = StructureArtData.standard().spit
+	var size: Vector2 = spit.get_size() if spit != null else Vector2.ZERO
+	return Rect2(PropLook.top_left(size, ART_FOOT_PX), size).merge(Rect2(Vector2(0.0, ART_RISE_PX) - ICON_PX / 2.0, ICON_PX))
+
+
+func holds() -> bool:
+	return count > 0
 
 
 # Where the first of `pieces` hangs, from the middle of the bar.

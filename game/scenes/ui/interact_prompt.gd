@@ -1230,6 +1230,19 @@ func _show(said: PackedStringArray) -> void:
 				# A small sun-yellow mark stays over the target, so it is plain what the prompt names;
 				# none where it would land on the body itself (a craft at the player's own feet).
 				_mark_at = anchor + Vector2(0.0, -MARK_RISE_PX)
+			# que-se-vea-el-pescao: nor what cooks: from below a fire, over the head is right over its spit.
+			var cooking: Rect2 = _covered_cooking(rect, target.get_parent())
+			if cooking.has_area():
+				rect = place(Vector2(roundf(rect.get_center().x), cooking.position.y - PLAYER_GAP_PX), box, 0.0, avoid.call())
+				covered = _covered_body(rect)
+				if covered != null:
+					rect = place(_over_head(covered), box, 0.0, avoid.call())
+				if _covered_body(rect) != null or _covered_cooking(rect, target.get_parent()).has_area():
+					# No room up there for all of it (the clock, a page of the libreta): under both of them.
+					var reads: Rect2 = body_rect(body)
+					rect = _under_feet(place(Vector2(reads.get_center().x, maxf(reads.end.y, cooking.end.y) + FEET_GAP_PX), box, -box.y, avoid.call()), box)
+			if _mark_at != NO_MARK and _covered_cooking(Rect2(_mark_at, Vector2.ONE)).has_area():
+				_mark_at = NO_MARK
 	if _mark_at != NO_MARK and _on_words(_mark_at):
 		_mark_at = NO_MARK
 	position = rect.position
@@ -1396,6 +1409,23 @@ func _covered_body(rect: Rect2) -> PlayerBody:
 		if is_instance_valid(player) and player.is_inside_tree() and not player.left_island and rect.intersects(body_rect(player)):
 			return player
 	return null
+
+
+# que-se-vea-el-pescao: where what cooks on a fire of this peer's world is drawn (HUD pixels), the first that `rect` covers,
+# or an empty rect. The place of what the prompt offers to put on, `offered`, counts already, so the words do not jump as
+# the thing leaves the hands.
+func _covered_cooking(rect: Rect2, offered: Node = null) -> Rect2:
+	for node: Node in get_tree().get_nodes_in_group(FoodPoint.COOKING_GROUP):
+		var over := node as Node2D
+		if over.multiplayer != body.multiplayer or not over.is_visible_in_tree() or not (over == offered or over.call(&"holds") == true):
+			continue
+		var picture: Rect2 = over.call(&"picture_rect")
+		var canvas: Transform2D = over.get_global_transform_with_canvas()
+		var from: Vector2 = to_hud.call(canvas * picture.position)
+		var drawn := Rect2(from, (to_hud.call(canvas * picture.end) as Vector2) - from)
+		if rect.intersects(drawn):
+			return drawn
+	return Rect2()
 
 
 # las-letras-en-su-sitio: the vessel the player rides, as it is drawn, in HUD pixels: its place in the water, not the

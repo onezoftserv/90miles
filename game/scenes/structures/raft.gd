@@ -178,6 +178,9 @@ func _ready() -> void:
 	add_to_group(BodyTask.LIES_LONG)
 	work_point.hold_time_s = 0.0
 	work_point.position = work_offset()
+	# que-se-vea-el-pescao: the locker, the stove and a job stand beside the raft, each on its own row among people, not
+	# on the raft's: whoever stood below the box was drawn behind it. The raft itself lies under them all.
+	y_sort_enabled = true
 	# Drawing only: the fittings on the raft (island-stop).
 	_fittings_look = RaftFittingsLook.create()
 	add_child(_fittings_look)

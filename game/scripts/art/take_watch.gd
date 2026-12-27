@@ -23,8 +23,10 @@ static func bag(by: Node) -> Dictionary[StringName, int]:
 	return counts
 
 
-## Shows what `by` has now and had not in `before` coming from `at` (global pixels).
-static func show(by: Node, before: Dictionary[StringName, int], at: Vector2) -> void:
+## Shows what `by` has now and had not in `before` coming from `at` (global pixels). que-se-vea-el-pescao: out of a
+## `thing` that knows where each kind lies in it (`put_spot`: a fire's bar, its pot, the rack) it comes from there,
+## where it was seen, and not from the thing's foot.
+static func show(by: Node, before: Dictionary[StringName, int], at: Vector2, thing: Node = null) -> void:
 	if _inventory(by) == null or not by.is_inside_tree() or not by.multiplayer.is_server():
 		return
 	var session: Node = by
@@ -39,7 +41,8 @@ static func show(by: Node, before: Dictionary[StringName, int], at: Vector2) -> 
 			continue
 		shown += 1
 		if not session.call(&"took_now", id, by):
-			session.call(&"show_take", id, at, by)
+			var lay: Vector2 = thing.call(&"put_spot", id, 0, now[id] - before.get(id, 0)) if thing != null and thing.has_method(&"put_spot") else at
+			session.call(&"show_take", id, lay, by)
 
 
 static func _inventory(by: Node) -> Inventory:
