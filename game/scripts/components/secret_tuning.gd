@@ -70,9 +70,13 @@ const STANDARD_PATH: String = "res://resources/secret_tuning.tres"
 @export var spot_hints_es: Dictionary[StringName, String] = {}
 @export var spot_hints_en: Dictionary[StringName, String] = {}
 
+static var _standard: SecretTuning = null
+
 
 static func standard() -> SecretTuning:
-	return load(STANDARD_PATH) as SecretTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as SecretTuning
+	return _standard
 
 
 ## The hint phrase for `kind` in `locale` ("es" unless "en"), or the default phrase.

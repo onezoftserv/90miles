@@ -64,9 +64,13 @@ const STANDARD_PATH: String = "res://assets/art/terrain/terrain_art.tres"
 ## What a land cell with no water beside it holds in the depth mask (its sea is never seen).
 @export var land_step: int
 
+static var _standard: TerrainArtData = null
+
 
 static func standard() -> TerrainArtData:
-	return load(STANDARD_PATH) as TerrainArtData
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as TerrainArtData
+	return _standard
 
 
 ## The inland look of `kind`, or null.

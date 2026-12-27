@@ -156,9 +156,13 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export var shore_seen_id: StringName = &"look_out"
 @export_range(-24.0, 0.0, 0.5) var shore_seen_db: float = -3.0
 
+static var _standard: SeaSoundTuning = null
+
 
 static func standard() -> SeaSoundTuning:
-	return load(STANDARD_PATH) as SeaSoundTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as SeaSoundTuning
+	return _standard
 
 
 ## What is wrong with it, one line each.

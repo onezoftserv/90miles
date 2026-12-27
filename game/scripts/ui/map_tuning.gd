@@ -35,10 +35,15 @@ const PATH: String = "res://resources/map_tuning.tres"
 ## The page's words, [es, en] by key.
 @export var words: Dictionary[StringName, PackedStringArray] = {}
 
+static var _standard: MapTuning = null
+
 
 static func standard() -> MapTuning:
-	var loaded := load(PATH) as MapTuning
-	return loaded if loaded != null else MapTuning.new()
+	if _standard == null:
+		_standard = load(PATH) as MapTuning
+		if _standard == null:
+			_standard = MapTuning.new()
+	return _standard
 
 
 ## The tiles the map fills in round the player in `phase`.

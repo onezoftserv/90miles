@@ -75,10 +75,14 @@ const STANDARD_PATH: String = "res://resources/tide_tuning.tres"
 @export var flood_window_es: String
 @export var flood_window_en: String
 
+static var _standard: TideTuning = null
+
 
 ## The game's numbers.
 static func standard() -> TideTuning:
-	return load(STANDARD_PATH) as TideTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as TideTuning
+	return _standard
 
 
 ## What is wrong with the turns: empty when they are sound.

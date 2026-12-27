@@ -126,9 +126,13 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 # The row of each prompt id, built on the first ask.
 var _by_prompt: Dictionary[StringName, HoldSound] = {}
 
+static var _standard: HandSoundTuning = null
+
 
 static func standard() -> HandSoundTuning:
-	return load(STANDARD_PATH) as HandSoundTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as HandSoundTuning
+	return _standard
 
 
 ## The row that lists `prompt_id`, or null.

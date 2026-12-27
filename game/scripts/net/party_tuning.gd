@@ -49,6 +49,10 @@ const STANDARD_PATH: String = "res://resources/party_tuning.tres"
 @export var return_health: float
 @export var return_meters: float
 
+static var _standard: PartyTuning = null
+
 
 static func standard() -> PartyTuning:
-	return load(STANDARD_PATH) as PartyTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as PartyTuning
+	return _standard

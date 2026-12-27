@@ -15,10 +15,13 @@ const ALSO_NEAR: Array[StringName] = [&"NEST_GUARD.RISE", &"PASSIVE_FLEE.BAY", &
 
 static var _near: Dictionary[StringName, bool] = {}
 static var _island: Dictionary[StringName, bool] = {}
+static var _tuning: DangerMusicTuning = null
 
 
 static func tuning() -> DangerMusicTuning:
-	return load(DangerMusicTuning.STANDARD_PATH) as DangerMusicTuning
+	if _tuning == null:
+		_tuning = load(DangerMusicTuning.STANDARD_PATH) as DangerMusicTuning
+	return _tuning
 
 
 ## Whether `creature` is in a hunt now: it stalks, chases, circles, strikes or searches.

@@ -102,9 +102,13 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 ## Seconds of a run before news counts as news: a run gone on with, or joined, tells what it already had.
 @export var settle_s: float = 2.0
 
+static var _standard: AlarmSoundTuning = null
+
 
 static func standard() -> AlarmSoundTuning:
-	return load(STANDARD_PATH) as AlarmSoundTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as AlarmSoundTuning
+	return _standard
 
 
 ## What is wrong with it, one line each.

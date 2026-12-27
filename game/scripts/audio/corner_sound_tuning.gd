@@ -43,9 +43,13 @@ const STANDARD_PATH: String = "res://resources/corner_sounds.tres"
 ## lo-callado: a sunken yacht's hatch forced open. (What a set piece's choice sounds like is in its own data.)
 @export var vault_id: StringName = &"find_box"
 
+static var _standard: CornerSoundTuning = null
+
 
 static func standard() -> CornerSoundTuning:
-	return load(STANDARD_PATH) as CornerSoundTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as CornerSoundTuning
+	return _standard
 
 
 ## What is wrong with it, one line each.

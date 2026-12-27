@@ -53,9 +53,13 @@ const STANDARD_PATH: String = "res://resources/guard_sounds.tres"
 ## learns how everybody is a moment after seeing them.
 @export var settle_s: float = 2.0
 
+static var _standard: GuardSoundTuning = null
+
 
 static func standard() -> GuardSoundTuning:
-	return load(STANDARD_PATH) as GuardSoundTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as GuardSoundTuning
+	return _standard
 
 
 ## What is wrong with it, one line each.

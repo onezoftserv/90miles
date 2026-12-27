@@ -96,9 +96,13 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 ## columns by the sides on which the chamber goes on (TideKeeper.chamber_sides), so it has one rim.
 @export var tide_chamber: Texture2D
 
+static var _standard: StructureArtData = null
+
 
 static func standard() -> StructureArtData:
-	return load(STANDARD_PATH) as StructureArtData
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as StructureArtData
+	return _standard
 
 
 ## How many palm looks there are: `palm` and the redrawn ones.

@@ -80,6 +80,10 @@ const STANDARD_PATH: String = "res://resources/art_tuning.tres"
 ## Rows 0 deep (the water texture's own colours), 1 shallows and 2 brackish; columns dark to light.
 @export var sea_ramps: Texture2D
 
+static var _standard: ArtTuning = null
+
 
 static func standard() -> ArtTuning:
-	return load(STANDARD_PATH) as ArtTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as ArtTuning
+	return _standard
