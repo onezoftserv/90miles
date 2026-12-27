@@ -524,6 +524,28 @@ func test_solo_a_night_in_the_dark_says_what_it_took() -> void:
 	assert_eq(_word(hud, M.MORALE, 0.6), "%d a oscuras" % lost)
 
 
+# Under a note nobody reads what the night took, so its seconds wait until the note has gone.
+func test_solo_a_note_does_not_eat_what_the_night_did() -> void:
+	var hud := _hud()
+	var lies_over: Array[bool] = [false]
+	hud.why_tags().under = func(_letters: Rect2) -> bool: return lies_over[0]
+	_roof_over()
+	body.meters.morale = 80.0
+	keeper.rest_for(1)
+	hud.step(0.3)
+	_lie(60.0)
+	hud.step(0.3)
+	keeper.ask_wake()
+	hud.step(0.1)
+	var told: String = "%d a oscuras" % (roundi(body.meters.morale) - 80)
+	assert_eq(_word(hud, M.MORALE, 1.0), told)
+	lies_over[0] = true
+	assert_eq(_word(hud, M.MORALE, WakingBill.SHOWN_S + 4.0), "")
+	lies_over[0] = false
+	assert_eq(_word(hud, M.MORALE, WakingBill.SHOWN_S - 2.0), told, "it is still to be read")
+	assert_ne(_word(hud, M.MORALE, 3.0), told, "for its time")
+
+
 func test_solo_the_animo_row_stays_for_what_the_night_took() -> void:
 	# With the family's photo it falls too slowly for an arrow, and a row that rests hides: not with this to tell.
 	var hud := _hud()

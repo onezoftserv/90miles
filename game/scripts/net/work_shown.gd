@@ -64,7 +64,7 @@ static func to_net(hold: InteractionHold, by: Node) -> Array:
 ## bench's place, the seconds worked, the seconds it takes and the recipe. While it works a build's site: only
 ## that it does, and where (the site sends its own progress). [] when it does neither.
 static func craft_to_net(crafter: Crafter) -> Array:
-	if crafter != null and crafter.is_at_site():
+	if crafter != null and crafter.is_at_site() and crafter.is_crafting():
 		return [BodyTask.SITE, crafter.work_at(), 0.0, SITE_ROW_S]
 	var recipe: RecipeData = crafter.recipe_at_bench() if crafter != null else null
 	var takes_s: float = crafter.bench_time_s() if recipe != null else 0.0

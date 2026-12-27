@@ -19,6 +19,8 @@ signal completed(structure: Node)
 const GROUP: StringName = &"build_sites"
 ## The recipe of the raft, the one thing built that lies long on the beach.
 const RAFT: StringName = &"raft"
+## How near, pixels, a site stands to where the work on it is said to be.
+const AT_PX: float = 2.0
 const STRUCTURE_PATH: String = "res://scenes/structures/%s.tscn"
 ## A synced site pushes its state to the clients each time progress moved this much (1/120 of
 ## the build; provisional).
@@ -64,6 +66,15 @@ var _put_in: Dictionary[StringName, int] = {}
 
 func _enter_tree() -> void:
 	add_to_group(GROUP)
+
+
+## The site that stands at `at`, or null: a player's work there is told by its place alone (BodyTask, WorkShown).
+static func standing_at(tree: SceneTree, at: Vector2) -> BuildSite:
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		var site := node as BuildSite
+		if site != null and site.recipe != null and site.global_position.distance_to(at) <= AT_PX:
+			return site
+	return null
 
 
 ## lo-que-se-ve: the raft's site answers from anywhere on the raft being built, not only at its cell; any other
