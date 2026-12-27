@@ -47,7 +47,7 @@ Se gana con una persona, sin internet y sin esperar por nadie. Es difícil. Las 
 
 Con socios
 
-Uno hospeda y manda la invitación por donde quiera; los demás la pegan en «Unirse». Juegan juntos teléfonos y computadoras, si todos tienen la misma versión. En la misma Wi-Fi funciona y ya. Desde casas distintas, quien hospeda entra en «Desde otra casa», le da a «Abrir por internet» y manda la invitación de esa misma ventana, no la otra: el juego le pide al router que deje entrar a los demás. Si el router no quiere, ahí mismo dice cómo hacerlo a mano. Con datos móviles casi nunca se puede: entonces que hospede alguien más. Y sí, sabemos que es un trámite.
+Uno hospeda y manda la invitación por donde quiera; los demás la pegan en «Unirse». Juegan juntos teléfonos y computadoras, si todos tienen la misma versión. En la misma Wi-Fi funciona y ya. Desde casas distintas, quien hospeda entra en «Desde otra casa», le da a «Abrir por internet» y manda la invitación de esa misma ventana, no la otra: el juego le pide al router que deje entrar a los demás. Si el router no quiere, a quien no entre su juego le ofrece «Toc, toc», un mensaje que se pega en esa misma ventana. Entre algunas casas ni así: entonces, que hospede alguien más. Y sí, sabemos que es un trámite.
 
 Antes de que se lo pongas al niño
 

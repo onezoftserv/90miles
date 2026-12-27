@@ -69,5 +69,5 @@ The whole-screen boards are laid on pictures of the game taken on 2026-12-22 and
 - **No words, no flags, no brands.** Signs have numbers, arrows, a barred circle, a foot, a paw or grey lines. A cross, if one is ever needed, is green.
 - **"Right before" and "right after" somebody on the same row is the order in the tree.** The game sorts by whole pixels, so a tenth of a pixel sorts nothing.
 - **What is seen from the sea is what is found ashore**: each place to land has as many lamps on the coast as in its own picture.
-- **The eight places to land share one light**, `Color(0.86, 0.80, 0.92)`, the hour before sunrise. The caption starts at y 116 of the picture at the earliest, so nothing that matters is lower.
+- **The eight places to land share one light**, `Color(0.86, 0.80, 0.92)`, daybreak with the lamps still lit. The caption starts at y 116 of the picture at the earliest, so nothing that matters is lower.
 - **The laugh is in the drawing before the words.** The hole of the golf course has its own light, the price board asks so much for a bare foot, the clerk is one man under three caps.

@@ -453,12 +453,12 @@ A build-site recipe MAY name a work cost in energy and thirst per second. Every 
 #### Scenario: Solo stage at dawn
 - **GIVEN** a 1-player run, offline, at dawn, a player at energy 100 and thirst 80 at the raft site with the first stage's inputs in
 - **WHEN** they hold interact on the site for 30 s
-- **THEN** the first stage is done, their energy is 70 and their thirst is 69.5
+- **THEN** the first stage is done, their energy is 70 and their thirst is 68.9
 
 #### Scenario: Out of strength
 - **GIVEN** a 1-player run, offline, a player at energy 5 and thirst 80 holding interact on the raft site at dawn with every input in
 - **WHEN** 10 s pass
-- **THEN** the site's progress rose by 6.25 s of work (5 s, then 5 s at a quarter speed), the player's energy is 0 and their thirst is 76.5
+- **THEN** the site's progress rose by 6.25 s of work (5 s, then 5 s at a quarter speed), the player's energy is 0 and their thirst is 76.3
 
 #### Scenario: No food left
 - **GIVEN** a 1-player run, offline, a player at energy 0 with no food, at the sandbar's raft site at 100 of its 120 s
@@ -1581,12 +1581,17 @@ The bicycle tube (`camara_bici`, `docs/ITEMS.md` Materials) SHALL be a material 
 - **THEN** they hold 1 inner tube and no bicycle tube or cloth
 
 ### Requirement: An effect's limit
-An effect that names a limit SHALL fire at most once a day, once a run, or once per reader, as its limit says, for each player it lands on: the host keeps the claims in the run's record and skips the effect for a player who already claimed it within the limit, while the effects beside it still apply. An effect with no limit always fires. What a player has already had SHALL reach every peer with their meters, so the row and the card of a client leave it out as the host's do, and it is kept with a saved run as the claims are: going on gives back both as they were on arrival, so what is promised is what is given. A lone player's effects are limited the same way.
+An effect that names a limit SHALL fire at most once a day, once a run, or once per reader, as its limit says, for each player it lands on: the host keeps the claims in the run's record and skips the effect for a player who already claimed it within the limit, while the effects beside it still apply. A gain that finds no room at all in its meter is not claimed: the day's one is still theirs when there is room for it. An effect with no limit always fires. What a player has already had SHALL reach every peer with their meters, so the row and the card of a client leave it out as the host's do, and it is kept with a saved run as the claims are: going on gives back both as they were on arrival, so what is promised is what is given. A lone player's effects are limited the same way.
 
 #### Scenario: Solo, a limited effect waits for the next day
 - **GIVEN** one offline player and an item whose use gives 5 morale limited to once a day
 - **WHEN** they use two of it on day 1 and one on day 2
 - **THEN** they gain 5 morale on day 1 and 5 on day 2
+
+#### Scenario: Solo, a treat on a full Ánimo
+- **GIVEN** one offline player with 100 morale who drinks the day's first milordo
+- **WHEN** their morale has fallen to 80 and they drink another the same day
+- **THEN** the second gives the Ánimo that the first had no room for
 
 #### Scenario: Solo, going on with a kept run
 - **GIVEN** one offline player who had a milordo today after coming ashore, and closed the game
@@ -2543,3 +2548,34 @@ A workbench SHALL be within reach from any spot of its drawn width, 16 px to eac
 - **GIVEN** one offline player a tile and a half from the end of the table, farther than that from its middle
 - **WHEN** they look at the prompt
 - **THEN** it offers the bench
+
+### Requirement: What is in hand says where
+When a player presses interact with nothing in reach to take the press, holding a line away from deep water, a spear or a net out of the shallows, or a trap off the sand, the notice row SHALL say where it does its work, naming the item: "%s: arrímate a donde el agua es honda.", "%s: eso es en lo bajito, con los pies en el fondo." or "%s: eso se arma en la arena.". It goes before what the ground says. For a second after a prompt went, neither is said, and at sea, on a crossing, neither is. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, the line inland
+- **GIVEN** exactly one offline player with the nylon and hook in hand, far from deep water and from anything to press
+- **WHEN** they press interact
+- **THEN** the notice row reads "Nylon y anzuelo: arrímate a donde el agua es honda." and no use is spent
+
+### Requirement: The ground says why not
+When a player presses interact with nothing in reach to take the press, and they have the hand, the inputs and the tools of a ground recipe that cannot go where they stand, the notice row SHALL say why, naming the recipe: "%s: en el agua no, eso va en tierra." in the water, "%s: aquí no, que la mar sube hasta acá. Busca lo alto." on sand the tide takes, "%s: en este suelo no. Prueba en otro lao." on ground the recipe does not take, and "%s: aquí 'tá muy pegao a lo otro. Córrete un poco." beside something standing; where no dry ground of the island takes it, only "%s: aquí no hay suelo pa' eso.". At sea, on a crossing, nothing is said. It is read on that player's own screen; nothing is made, spent or sent. With an input or a tool missing nothing is said. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, a still on the tide's sand
+- **GIVEN** exactly one offline player with a plastic jug in hand and a plastic sheet in the bag, on sand the king tide will cover
+- **WHEN** they press interact
+- **THEN** the notice row reads "Destilador: aquí no, que la mar sube hasta acá. Busca lo alto." and both are still in the bag
+
+#### Scenario: Solo, on the buoy
+- **GIVEN** exactly one offline player on the steel buoy with a plastic sheet in hand and a plastic jug in the bag
+- **WHEN** they press interact away from the raft, on the deck or in the water beside it
+- **THEN** the notice row reads "Destilador: aquí no hay suelo pa' eso."
+
+#### Scenario: Solo, overboard
+- **GIVEN** the same player fallen off their raft at sea, out of reach of it
+- **WHEN** they press interact
+- **THEN** nothing is said
+
+#### Scenario: Solo, nothing to set up
+- **GIVEN** the same player without the sheet
+- **WHEN** they press interact
+- **THEN** nothing is said

@@ -128,6 +128,8 @@ const KEPT_SPACE: String = "\u00a0"
 const STAY_LINE_PX: float = TEXT_PX - 2.0
 ## cabos-sueltos: a raft's fittings take at most this many lines of a prompt or the raft's list.
 const FITTING_LINES: int = 2
+## la-jaba-dice-que-no: the rows a launch's prompt has room for over a player's hat with a phone's large letters.
+const PHONE_ROWS: int = 7
 
 ## The local player, or null.
 var body: PlayerBody = null
@@ -651,6 +653,17 @@ static func raft_facts(raft: Raft, words: HudText, locale: String) -> PackedStri
 	return facts
 
 
+## la-jaba-dice-que-no: `shown` with no more than `most` rows, as far as leaving out some of `spare`, the first ones
+## first, can do it: what is no warning, or is read elsewhere too.
+static func without_spare(shown: PackedStringArray, spare: PackedStringArray, most: int) -> PackedStringArray:
+	var kept := shown.duplicate()
+	for line: String in spare:
+		var at: int = kept.rfind(line)
+		if kept.size() > most and at > 0:
+			kept.remove_at(at)
+	return kept
+
+
 ## The lines a raft's launch prompt adds: its state, its fittings when it has any, then (la-travesia
 ## "Las amarras") the refusal line while it stands under the refusal line (the launch is refused), or
 ## the warning while it stands under the warning line (the launch still goes), or (tuning-pass-2) the
@@ -832,6 +845,11 @@ func tick(delta: float) -> void:
 		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))
 		shown.append_array(companion_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, raft.global_position, body, session, text, _locale()))
+		if TouchNames.on and Letra.is_large():
+			var spare: PackedStringArray = raft_fittings_lines(raft, text, _locale())
+			spare.append(text.line(&"launch_day_hint", _locale()))
+			spare.append_array(sail_lines(raft, session, text, _locale(), body))
+			shown = without_spare(shown, spare, PHONE_ROWS)
 	# primero-el-remiendo: a raft that will not take another trip offers its work wherever it is touched, and why.
 	elif raft != null and target == raft.work_point and raft.wont_sail():
 		_facts = raft_facts(raft, text, _locale())

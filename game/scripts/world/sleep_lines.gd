@@ -19,42 +19,21 @@ static func hours_slept(slept_s: float) -> int:
 	return floori(slept_s / DayClock.HOUR_S + 0.001)
 
 
-## The energy `meters` would still gain in `left_s` seconds of lying down at `energy_per_s`: never past what
-## the body can hold now (the starving cap).
-static func gain(meters: SurvivalMeters, left_s: float, energy_per_s: float) -> float:
-	return clampf(energy_per_s * left_s, 0.0, maxf(meters.energy_cap() - meters.energy, 0.0))
-
-
-## The Salud that `left_s` seconds of lying down would give `meters` at `health_per_s`, as far as the stomach
-## lasts (al-despertar; SurvivalMeters.heal_from_food, which stops at `hunger_min`): the day's own hunger empties
-## it meanwhile too. Less what a wound on them still takes.
-static func mending(meters: SurvivalMeters, left_s: float, health_per_s: float, hunger_min: float) -> float:
-	if meters.health <= 0.0:
-		return 0.0
-	var empties_per_s: float = meters.tuning.hunger_per_s * meters.world_drain_factor + health_per_s * meters.tuning.heal_hunger_per_point
-	var fed_s: float = maxf(meters.hunger - hunger_min, 0.0) / maxf(empties_per_s, 0.0001)
-	return clampf(health_per_s * minf(left_s, fed_s) - meters.health_owed, 0.0, maxf(meters.health_max - meters.health, 0.0))
-
-
-## al-despertar: how many seconds the Sed of `meters` lasts lying down as they are now in `context`, with
-## `rest_takes_per_s` on top of what the hour itself takes: with none left nobody goes on sleeping.
-static func sed_lasts_s(meters: SurvivalMeters, context: MeterContext, rest_takes_per_s: float) -> float:
-	var takes_per_s: float = SurvivalRules.thirst_drain(context, meters.tuning) * meters.world_drain_factor * meters.thirst_boost_factor * meters.drain_boost(DataEnums.Meter.THIRST)
-	if meters.has_status(DataEnums.Status.STUNG):
-		takes_per_s *= meters.tuning.stung_thirst_factor
-	return maxf(meters.thirst, 0.0) / maxf(takes_per_s + rest_takes_per_s, 0.0001)
-
-
 ## After "[R] Acostarte a dormir", what it does, in whole points and as every price is written: the energy and
 ## the Salud it gives and, al-despertar, the Ánimo that a night alone in the dark takes
-## ("(Energía +70, Salud +30, Ánimo -12 a oscuras)"); "" with nothing to say.
-static func offer(energy: float, text: HudText, locale: String, health: float = 0.0, lost_in_the_dark: float = 0.0) -> String:
+## ("(Energía +70, Salud +30, Ánimo -12 a oscuras)"). Either can be below 0 for a stomach that empties meanwhile,
+## and the Salud then says so ("(Energía +10, Salud -20 de hambre)"), unless a wound takes part of it too
+## (`by_hunger` false). "" with nothing to say.
+static func offer(energy: float, text: HudText, locale: String, health: float = 0.0, lost_in_the_dark: float = 0.0, by_hunger: bool = true) -> String:
 	var parts: PackedStringArray = []
 	for gives: Array in [[DataEnums.Meter.ENERGY, energy], [DataEnums.Meter.HEALTH, health]]:
+		var meter := gives[0] as DataEnums.Meter
 		var points: int = floori(float(gives[1]) + 0.001)
-		if points > 0:
-			parts.append(EffectLine.change(gives[0] as DataEnums.Meter, points, text, locale))
-	var lost: int = roundi(lost_in_the_dark)
+		if points < 0 and meter == DataEnums.Meter.HEALTH and by_hunger:
+			parts.append("%s %s" % [text.meter_word(meter, locale), text.line(&"woke_hungry", locale) % points])
+		elif points != 0:
+			parts.append(EffectLine.change(meter, points, text, locale))
+	var lost: int = roundi(lost_in_the_dark + 0.001)
 	if lost > 0:
 		parts.append("%s %s" % [text.meter_word(DataEnums.Meter.MORALE, locale), text.line(&"woke_dark", locale) % -lost])
 	return " (%s)" % ", ".join(parts) if not parts.is_empty() else ""
@@ -65,7 +44,8 @@ static func offer(energy: float, text: HudText, locale: String, health: float = 
 static func meanwhile(meters: SurvivalMeters, text: HudText, locale: String) -> String:
 	if meters.energy < meters.tuning.breather_energy_cap:
 		return " " + text.line(&"rest_meanwhile_still", locale)
-	if meters.energy <= meters.energy_cap() - meters.tuning.meal_energy:
+	# A meal fills the stomach first, so the starving cap does not hold it back.
+	if meters.energy <= SurvivalMeters.MAX_ENERGY - meters.tuning.meal_energy:
 		return " " + text.line(&"rest_meanwhile_eat", locale)
 	return ""
 

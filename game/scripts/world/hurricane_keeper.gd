@@ -158,6 +158,11 @@ func elapsed_s() -> float:
 	return maxf(weather.duration_s - _sky.weather.current_left_s, 0.0)
 
 
+## Seconds the storm still has to blow while it blows, else 0.
+func left_s() -> float:
+	return maxf(_sky.weather.current_left_s, 0.0) if is_blowing() else 0.0
+
+
 ## The share of the storm's time still to blow while it blows (the storm bar), else 0.
 func left_share() -> float:
 	if not is_blowing() or weather.duration_s <= 0.0:

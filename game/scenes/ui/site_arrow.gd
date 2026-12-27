@@ -30,6 +30,10 @@ const DIRECTIONS: Array[Vector2i] = [
 	Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1),
 ]
 
+## How far the arrow steps along the edge on a phone's glass to clear a window, and how many times each way.
+const GLASS_STEP_PX: float = 11.0
+const GLASS_TRIES: int = 12
+
 ## la-pantalla-responde: a nudge's step, and how long after one the arrow says nothing.
 const NUDGE_STEP_S: float = 0.04
 const QUIET_MS: int = 4000
@@ -96,11 +100,12 @@ func tick() -> void:
 		if octant >= 0:
 			var windows: Array[Rect2] = []
 			windows.assign(avoid.call())
-			for window: Rect2 in windows:
-				if rect.intersects(window):
-					rect = Rect2()
-					octant = -1
-					break
+			if windows.any(func(window: Rect2) -> bool: return rect.intersects(window)):
+				# On the glass the written sounds stand at the arrows' height: it steps aside, as a teammate's does. Over a roof
+				# it would then stand over something else.
+				var steps: bool = TouchNames.glass() and not marked
+				rect = TeammatePointers.clear_place(rect, windows, GLASS_STEP_PX, GLASS_TRIES) if steps else Rect2()
+				octant = octant if rect.has_area() else -1
 	if rect != _rect or octant != _octant:
 		_rect = rect
 		_octant = octant
