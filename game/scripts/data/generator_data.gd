@@ -61,6 +61,10 @@ extends DataPart
 ## lo-que-se-prende: where its smoke leaves, in pixels from its cell's centre (the mouth of the shed's
 ## chimney). Read only with `exhaust`.
 @export var exhaust_offset: Vector2 = Vector2(0.0, -16.0)
+## la-candela-viva: the part of its building's picture that shakes while it runs, and where that part's corner
+## is from its cell's centre. None: nothing shakes.
+@export var engine: Texture2D = null
+@export var engine_at: Vector2 = Vector2.ZERO
 
 @export_group("Sounds")
 ## el-generador-suena (audio "The generator's hum and cough"): the loop heard near it while it runs, every

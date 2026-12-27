@@ -4,8 +4,9 @@ capsule. Each flies a red rag, the one seen from the landing, and has four frame
 its three things has been taken.
 
 The raft is the game's own (rafts.py); the rest is seen from the front and a little from above, lit from the
-top left. The sheets go in fixes/structures/ and structures.py copies them. The same run always gives the
-same bytes. No packs, standard library only.
+top left. The rag is a sheet of its own (`trapo`, la-tierra-viva): the game hangs it on each pole and moves it
+with the wind (RagLook). The sheets go in fixes/structures/ and structures.py copies them. The same run always
+gives the same bytes. No packs, standard library only.
 
 Usage: python -I tools/art/tierra_adentro.py [names] [--out tools/art/fixes]
 """
@@ -20,14 +21,20 @@ import trastos  # noqa: E402
 from paint import dot, line, rect, stamp  # noqa: E402
 from trastos import canvas, lay, outline, over  # noqa: E402
 
+# The rag as the game hangs it, its knot round the pole's three pixels: hanging, stirred twice by a breath of air,
+# and four that fly. Mirrored for a wind from the other side.
 RAG = (
-    "rRRr......",
-    "rRRRRr.rr.",
-    "rRRRRRRRRr",
-    ".rRRrRRRRr",
-    "..rr..rRr.",
-    ".......r..",
+    ("rRr....", "RrRRr..", "...RRRr", "...rRRr", "...rRRr", "...rRr.", "....RRr", "....rRr", ".....r."),
+    ("rRr.......", "RrRRr.....", "...RRRr...", "...rRRRr..", "....rRRRr.", ".....rRRRr", "......rRr.", ".......r.."),
+    ("rRr.........", "RrRRRr......", "...RRRRRr...", "...rrRRRRRr.", ".....rrRRRRr", ".......rrRr.", ".........r.."),
+    ("rRr..........", "RrRRr..rr....", "...RRRRRRRRr.", "...rRRrRRRRRr", "....rr..rrRr.", "..........r.."),
+    ("rRr....rr....", "RrRRrrRRRr...", "...RRRRRRRRr.", "...rRRRrrRRRr", "....rrr...rRr", "...........r."),
+    ("rRr...rrr....", "RrRrrRRRRRr..", "...RRRRrRRRRr", "...rRRr..rRRr", "....rr....rr."),
+    ("rRr.......rr.", "RrRRr...rRRRr", "...RRRrRRRRRr", "...rRRRRRRrr.", "....rRRRr....", ".....rrr....."),
 )
+# Its cell, and where the pole's middle and the knot's first row are in it.
+RAG_CELL = (31, 14)
+RAG_POLE = (15, 2)
 
 
 COCOS = (
@@ -45,13 +52,19 @@ def cocos(image, x, y):
     lay(image, COCOS, x, y, "n")
 
 
+def rag(picture):
+    """One picture of the rag in its cell, with nothing of the pole."""
+    image = canvas(*RAG_CELL)
+    lay(image, RAG[picture], RAG_POLE[0] - 1, RAG_POLE[1], "n")
+    return image
+
+
 def flag(image, x, foot, height, tilt=0):
-    """A driftwood pole stuck in the sand with the red rag tied at its top; `tilt` px it leans to the right."""
+    """A driftwood pole stuck in the sand for the red rag to hang from; `tilt` px it leans to the right."""
     pole = canvas(image.width, image.height)
     for row in range(height):
         at = x + round(tilt * row / height)
         stamp(pole, ("t6b" if row % 7 else "T6b",), at, foot - row)
-    stamp(pole, RAG, x + tilt + 2, foot - height + 1)
     over(image, outline(pole, "n"))
 
 
@@ -119,7 +132,6 @@ def never_left(taken):
         paint.over(image, rafts.cloth_furled(), x + 16, 5)
         cardboard(image, 76, 74)
         lay(image, LAMP, 26, 62, "n")
-        lay(image, RAG, 61, 5, "n")
         cocos(image, 62, 30)
         return image
     under = canvas(120, 110)
@@ -250,6 +262,7 @@ PICTURES = {
     "la_que_no_salio": lambda: trastos.sheet([never_left(taken) for taken in (None, 0, 1, 2)]),
     "la_maleta": lambda: trastos.sheet([suitcase(taken) for taken in (None, 0, 1, 2)]),
     "la_capsula": lambda: trastos.sheet([capsule(taken) for taken in (None, 0, 1, 2)]),
+    "trapo": lambda: trastos.sheet([rag(picture) for picture in range(len(RAG))]),
 }
 
 

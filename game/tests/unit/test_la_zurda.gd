@@ -1,6 +1,6 @@
 extends GutTest
 ## la-zurda: a phone's glass turned round, with the stick under the right thumb and the buttons under the left
-## one, for whoever ticks "Para zurdos". Whoever does not has the glass there was.
+## one, for whoever ticks "Modo zurdo". Whoever does not has the glass there was.
 
 const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
 const WIDE_PHONE: Vector2i = Vector2i(2400, 1080)

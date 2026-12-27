@@ -19,12 +19,17 @@ In every menu window, left and right SHALL move the focus to the control drawn b
 - **THEN** the focus goes to the gamepad button of "Correr", and then to the button of "Agacharse, bucear"
 
 ### Requirement: A list goes where its highlight goes
-In the libreta left and right SHALL bring the note they light into view, so that Enter never changes one the player does not see. A list that scrolls to its end SHALL show its last row whole, with the tails of its letters.
+In the libreta left and right SHALL bring the note they light into view, so that Enter never changes one the player does not see. Changing a note, or anything written anew on the page meanwhile, SHALL leave the page and the lit note where they are. A list that scrolls to its end SHALL show its last row whole, with the tails of its letters.
 
 #### Scenario: The notes at the foot of the page
 - **GIVEN** exactly 1 player, offline, whose libreta holds notes and does not fit its page
 - **WHEN** they open it and press right
 - **THEN** the page scrolls to the first note, which is lit
+
+#### Scenario: A note ticked with the keyboard
+- **GIVEN** exactly 1 player, offline, with the last note of a long page lit
+- **WHEN** they press Enter
+- **THEN** the page stays where it is, and the note is lit and shows its tick
 
 #### Scenario: The end of the summary
 - **GIVEN** a solo run that ended, with a libreta longer than the list

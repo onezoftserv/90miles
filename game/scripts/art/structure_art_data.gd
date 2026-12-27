@@ -18,13 +18,16 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var palm_crowns: Array[Vector2] = []
 ## Overlays on look 0's frame for 1, 2 and 3 coconuts, in that order.
 @export var coconut_overlays: Array[Texture2D] = []
+## la-tierra-viva: the middle of the coconut each overlay adds, from look 0's trunk base: where it
+## falls from.
+@export var coconut_points: PackedVector2Array = PackedVector2Array()
 ## The gull nest overlay, on look 0's frame.
 @export var nest: Texture2D
 ## Where a perched gull stands on look 0, from the trunk base: in the nest.
 @export var nest_point: Vector2
 ## FIRE_LIT (a 4-frame flicker) and FIRE_OUT (embers).
 @export var fire: SpriteFrames
-## CATCHER_EMPTY and CATCHER_WATER.
+## CATCHER_POOLS.
 @export var rain_catcher: SpriteFrames
 ## RAFT_WHOLE, RAFT_WORN and RAFT_BREAKING, 96x64 each, the 64x32 deck in the middle (DeckArt).
 @export var raft: SpriteFrames

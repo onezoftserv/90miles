@@ -88,6 +88,15 @@ static func way_of(way: Vector2) -> Vector2i:
 	return Vector2i.UP if way.y < 0.0 else Vector2i.DOWN
 
 
+## la-gente-tambien: it stands from now on, whatever the window still holds (a walk that ended, a figure put
+## somewhere else).
+func halt() -> void:
+	_positions.clear()
+	_ages.clear()
+	_moving = false
+	_tiles_s = 0.0
+
+
 ## Whether the drawn body moves faster than the dead zone.
 func moving() -> bool:
 	return _moving

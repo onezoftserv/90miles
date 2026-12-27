@@ -53,6 +53,19 @@ func _frames(seconds: float) -> void:
 		hud.body_tells.step(FRAME)
 
 
+# The gesture on show, by its name without the way it faces ("stand" or "idle" when the pose itself shows).
+func _gesture() -> String:
+	return String(look.sprite.animation).get_slice("_", 0)
+
+
+func _well() -> void:
+	me.meters.thirst = 100.0
+	me.meters.hunger = 100.0
+	me.meters.energy = 100.0
+	me.meters.morale = 100.0
+	me.meters.heat = 0.0
+
+
 func _look_of(body: PlayerBody) -> PlayerLook:
 	var other := body.get_node(^"Look") as PlayerLook
 	other.set_process(false)
@@ -73,7 +86,7 @@ func test_the_numbers_are_data() -> void:
 	assert_lte(tuning.haze_alphas[tuning.haze_alphas.size() - 1], 0.4, "a faint wash, never a curtain")
 	assert_lt(tuning.duck_db, 0.0)
 	assert_gt(tuning.hold_s, 0.0)
-	assert_lte(tuning.fan_hz, 3.0, "no faster than three beats a second")
+	assert_lte(1.0 / BodyGesture.NEED_FRAME_S, 4.0, "a body that asks for something moves slowly")
 
 
 # --- meter idles ------------------------------------------------------------------------------
@@ -133,30 +146,24 @@ func test_two_close_needs_do_not_swap_every_frame() -> void:
 func test_a_solo_player_standing_parched_holds_their_throat() -> void:
 	_start()
 	assert_eq(session.peer_ids().size(), 1, "exactly one offline player")
-	assert_eq(look.need_mark.need, N.NONE)
-	assert_false(look.need_mark.visible)
+	assert_eq(look.need, N.NONE)
+	assert_false(BodyGesture.NEED_ORDER.has(StringName(_gesture())))
 	var before: Vector2 = me.global_position
 	me.meters.thirst = 5.0
 	_frames(0.1)
 	assert_eq(look.pose, P.STANDING)
-	assert_eq(look.need_mark.need, N.PARCHED)
-	assert_true(look.need_mark.visible)
-	assert_gt(look.need_mark.mark_rects().size(), 0)
-	var head_top: float = (me.get_node(^"BodyLook") as BodyLook).head_y()
-	for rect: Rect2 in look.need_mark.mark_rects():
-		assert_gt(rect.position.y, head_top, "the hand is on the figure, under the top of the head")
-		assert_lt(rect.end.y, 4.0, "and above the feet")
-		assert_lt(absf(rect.get_center().x), 8.0, "inside the one-tile footprint")
+	assert_eq(look.need, N.PARCHED)
+	assert_eq(_gesture(), "thirst")
 	assert_eq(me.global_position, before, "the body is where it was")
 	assert_eq(me.meters.thirst, 5.0, "and the meter is not touched")
 	# Drinking takes the hand away.
 	me.meters.thirst = 90.0
 	_frames(0.1)
-	assert_eq(look.need_mark.need, N.NONE)
-	assert_false(look.need_mark.visible)
+	assert_eq(look.need, N.NONE)
+	assert_ne(_gesture(), "thirst")
 
 
-func test_each_need_has_its_own_marks_and_only_the_tired_and_the_low_sink() -> void:
+func test_each_need_is_a_gesture_of_its_own_and_goes_through_all_its_frames() -> void:
 	_start()
 	var seen: Dictionary[String, int] = {}
 	var cases: Dictionary[int, Callable] = {
@@ -167,34 +174,57 @@ func test_each_need_has_its_own_marks_and_only_the_tired_and_the_low_sink() -> v
 		N.OVERHEATED: func() -> void: me.meters.heat = me.meters.tuning.sunstroke_at * 0.95,
 	}
 	for need: int in cases:
-		me.meters.thirst = 100.0
-		me.meters.hunger = 100.0
-		me.meters.energy = 100.0
-		me.meters.morale = 100.0
-		me.meters.heat = 0.0
-		_frames(0.05)
-		assert_eq(look.need_mark.need, N.NONE)
-		assert_eq(look.sprite.offset, PlayerPose.sprite_offset(P.STANDING), "a body with no need stands as before")
+		_well()
+		_frames(1.0)
+		assert_eq(look.need, N.NONE)
 		cases[need].call()
 		_frames(0.05)
-		assert_eq(look.need_mark.need, need, N.keys()[need])
-		seen[str(look.need_mark.mark_rects())] = need
-		var sinks: bool = need == N.EXHAUSTED or need == N.SLUMPED
-		assert_eq(look.need_mark.sink_px() > 0.0, sinks, "%s sinks: %s" % [N.keys()[need], sinks])
-		assert_eq(look.sprite.offset, PlayerPose.sprite_offset(P.STANDING) + Vector2(0.0, look.need_mark.sink_px()))
-	assert_eq(seen.size(), cases.size(), "five different sets of marks")
+		assert_eq(look.need, need, N.keys()[need])
+		var gesture: StringName = NeedTell.GESTURES[need]
+		assert_eq(_gesture(), String(gesture))
+		assert_eq(look.sprite.offset, PlayerPose.sprite_offset(P.STANDING), "the frames bend it, not the node")
+		var frames: Dictionary[int, bool] = {}
+		for i: int in ceili(BodyGesture.NEED_ORDER[gesture].size() * BodyGesture.NEED_FRAME_S / FRAME):
+			look.step(FRAME)
+			frames[look.sprite.frame] = true
+		assert_eq(frames.size(), look.sprite.sprite_frames.get_frame_count(look.sprite.animation), "every frame of %s: %s" % [gesture, frames.keys()])
+		seen[_gesture()] = need
+	assert_eq(seen.size(), cases.size(), "five different gestures")
+
+
+func test_every_need_is_drawn_from_the_front_the_side_and_behind_on_every_look() -> void:
+	for slot: int in NetPeers.MAX_PLAYERS:
+		var frames: SpriteFrames = LookComposer.compose(BodyArt.standard().look_for_slot(slot)).frames
+		for need: NeedTell.Need in NeedTell.GESTURES:
+			for row: StringName in [&"down", &"side", &"up"]:
+				assert_true(frames.has_animation(BodyGesture.animation(NeedTell.GESTURES[need], row)), "%s %s" % [N.keys()[need], row])
+
+
+func test_work_talk_and_a_heavy_load_come_before_a_need() -> void:
+	_start()
+	me.meters.hunger = 1.0
+	_frames(0.1)
+	assert_eq(_gesture(), "hunger")
+	look.gesture.play(BodyGesture.USE)
+	_frames(0.1)
+	assert_eq(_gesture(), "use", "what they eat goes to the mouth")
+	_frames(1.0)
+	assert_eq(_gesture(), "hunger", "and a bite was not enough")
+	me.heavy_hands = true
+	_frames(0.1)
+	assert_ne(_gesture(), "hunger", "both arms are round what they carry")
 
 
 func test_a_walking_body_shows_no_need() -> void:
 	_start()
 	me.meters.hunger = 1.0
 	_frames(0.1)
-	assert_eq(look.need_mark.need, N.HUNGRY)
+	assert_eq(look.need, N.HUNGRY)
 	for i: int in 12:
 		me.global_position += Vector2(1.0, 0.0)
 		look.step(FRAME)
 	assert_eq(look.pose, P.WALK)
-	assert_eq(look.need_mark.need, N.NONE, "the tell is an idle pose")
+	assert_eq(look.need, N.NONE, "the tell is an idle pose")
 	assert_eq(look.sprite.offset, PlayerPose.sprite_offset(P.WALK))
 
 

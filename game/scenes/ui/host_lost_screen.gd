@@ -40,6 +40,8 @@ const AWAY_LEAVE: String = "Salir"
 ## The way out shows only when it takes this long: most looks at a phone are over before.
 const AWAY_LEAVE_S: float = 5.0
 
+## me-estan-llamando: the host said that the run is kept for another day, or over: there is no game to go back to now.
+var closed: bool = false
 # me-estan-llamando: this is a wait, and leaves only by its button.
 var _waits: bool = false
 
@@ -68,6 +70,7 @@ func offer_return(dead: bool = false, returns: bool = false) -> void:
 
 ## seguir-juntos: nothing is lost: the run goes on when its host opens it again.
 func tell_put_away(dead: bool = false, returns: bool = false) -> void:
+	closed = true
 	title.text = PUT_AWAY_TITLE
 	message.text = PUT_AWAY
 	next_step.text = dead_line(PUT_AWAY_NEXT_DEAD, returns) if dead else PUT_AWAY_NEXT
@@ -80,6 +83,7 @@ static func dead_line(line: String, returns: bool) -> String:
 
 ## se-acabo-pa-todos: nobody will open that run again.
 func tell_called_off() -> void:
+	closed = true
 	title.text = CALLED_OFF_TITLE
 	message.text = CALLED_OFF
 	next_step.text = CALLED_OFF_NEXT

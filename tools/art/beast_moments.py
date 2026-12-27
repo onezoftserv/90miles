@@ -544,6 +544,43 @@ def frigate_moment(b, kind):
     return cell.done()
 
 
+# --- Turning --------------------------------------------------------------------------------------------------------
+
+# An animal half way round (del-agua-a-la-balsa): seen from the front, its head already the new way, the rest of it
+# short behind. 1 to 4 are its back's ramp, light to dark; the rest are keys. Each stands on its sheet's ground.
+_TURNED = {
+    "stray_dog": (10, 8, "5t6B", [
+        "......33...33...", ".....3223.3223..", "2....321111123..", "22....2k111k2...", ".22...2112112...", "..2..32wwkww23..", "..22..3wwwww3...",
+        "..2333323332222.", "..3332221112222.", "..3332221111222.", "...33322111222..", "...33.3221122...", "...33.22..22....", "...33.22..22....",
+        "...33.21..21....", "...3..11..11....", "......44..44...."]),
+    "perro_jibaro": (10, 8, "3Bbp", [
+        "......3......3..", ".....323....323.", ".....3223..3223.", "......21111112..", "..DD..2y1111y2..", ".33DD.32111123..", ".333DD.32kk23...",
+        "3333322231132...", "33.3322223322...", "33.33222211222..", "3..33322211222..", "3..3333221122...", "...33.3222222...", "...33.22..22....", "...33.22..22....",
+        "...3..32..32....", "......44..44...."]),
+    "hutia": (8, 7, "tBbp", [
+        "......33....33..", ".....3223..3223.", ".....3211111123.", "..1113k1111k13..", ".11113222222223.", ".1112326662623..", "122223266kk623..",
+        "122222326666233.", "32222223333332..", "3322222222222...", "33322222111222..", "3333322211122...", ".33333322222....", "...444.....444..", "..3333....3333..", "..444......444.."]),
+    "rata": (8, 6, "sadq", [
+        "....mm...mm...", "....mm111mm...", "..11.k111k....", ".11112111k1...", ".122223ss3....", "2.22222mm3....", ".222223333....", "22333322222...", "..mm....mm...."]),
+    "iguana": (11, 4, "OvVq", [
+        "......4.4.......", ".....41114......", "....2y111y2.....", "....2k111k2.....", "4..122111221....", ".1.12222222.....", "1.4.1444441.....",
+        ".411.24442......", "41111.444.1.....", "2211122222222...", "2242211111122.2.", ".2.2242222242.2.", ".22.22222222.22.", "444..........444"]),
+    # Old and wide: the snout at us, its teeth over the lip, the eyes on their bumps, the plates of its back behind.
+    "el_viejo": (30, 18, "OvVn", [
+        "...........3..3...........", "..........232232..........", ".........22222222.........", "........3223223223........", "........2222222222........", ".......322322322322.......",
+        "...111..2222222222..111...", "..11yk112222222222111yk1..", "..12yk111111111111111yk2..", ".32221111111111111111222..", ".322211111111111111112233.", "..3221tt1111111111112233..",
+        "..32222k11111111k222233...", "..3w22w22w22w22w22w2w33...", "...6ww666w66w666w66ww3....", "...t6666666666666666tt....", ".....tttttttttttttttt....."]),
+}
+
+
+def turned(b, name, cell):
+    """The animal `name` in a `cell` of its sheet, from the front as it comes round to the right."""
+    x, y, ramp, rows = _TURNED[name]
+    painted = b.Cell(*cell)
+    painted.rows(x, y, *("".join(ramp[int(key) - 1] if key in "1234" else key for key in row) for row in rows))
+    return painted.done()
+
+
 # --- What each sheet gets ----------------------------------------------------------------------------------------
 
 def moments(b):
@@ -553,10 +590,10 @@ def moments(b):
     def dogs(name, warns):
         spec = b.DOGS[name]
         kinds = ["leap", "snap"] if warns else []
-        out = {"die": (6.0, False, [New(len(kinds)), New(len(kinds) + 1)])}
+        out = {"die": (6.0, False, [New(len(kinds)), New(len(kinds) + 1)]), "turn": (12.0, False, [New(len(kinds) + 2)])}
         if warns:
             out.update({"windup": (6.0, False, [9, 10]), "dart": (8.0, True, [New(0)]), "bite": (8.0, False, [New(0), New(1), 10])})
-        return (lambda: [dog_moment(b, spec, kind) for kind in kinds + ["thrown", "dead"]]), out
+        return (lambda: [dog_moment(b, spec, kind) for kind in kinds + ["thrown", "dead"]] + [turned(b, name, (36, 26))]), out
 
     def snakes(name):
         return (lambda: [snake_moment(b, name, kind) for kind in ("wide", "shut", "dead")]), {"bite": (8.0, False, [New(0), New(1)]), "die": (6.0, False, [New(1), New(2)])}
@@ -573,15 +610,21 @@ def moments(b):
         spec = b.CROCS[name]
         rest = "guard" if spec.get("old") else "hidden"
         blink = (1.5, True, [0, 1, 0, New(0)])
-        return (lambda: [croc_moment(b, spec, kind) for kind in ("blink", "thrown", "over")]), {"idle": blink, rest: blink, "die": (4.0, False, [New(1), New(2)])}
+        out = {"idle": blink, rest: blink, "die": (4.0, False, [New(1), New(2)])}
+        painted = lambda: [croc_moment(b, spec, kind) for kind in ("blink", "thrown", "over")]
+        if not spec.get("old"):
+            return painted, out
+        # The old one is seen whole while it hunts and swims home; with only its eyes out there is nothing to turn.
+        out.update({f"{state}_turn": (12.0, False, [New(3)]) for state in ("hunt", "return")})
+        return (lambda: painted() + [turned(b, name, spec["cell"])]), out
     birds = {"dive": (4.0, False, [New(0), 6, New(1), New(2)]), "die": (6.0, False, [New(3), New(4)])}
     kinds = ("fold", "under", "out", "thrown", "dead")
     out = {
         "stray_dog": dogs("stray_dog", False),
         "perro_jibaro": dogs("perro_jibaro", True),
-        "rata": (lambda: [rat_moment(b, "windup", 0), rat_moment(b, "windup", 1), rat_moment(b, "bite", 0), rat_moment(b, "bite", 1), rat_moment(b, "thrown"), rat_moment(b, "dead")], {"windup": (6.0, False, [New(0), New(1)]), "bite": (8.0, False, [New(2), New(3)]), "die": (6.0, False, [New(4), New(5)])}),
-        "hutia": (lambda: [hutia_moment(b, "thrown"), hutia_moment(b, "dead")], {"die": (6.0, False, [New(0), New(1)])}),
-        "iguana": (lambda: [iguana_moment(b, kind) for kind in ("cocked", "wide", "shut", "thrown", "dead")], {"windup": (6.0, False, [5, New(0)]), "bite": (8.0, False, [New(1), New(2)]), "die": (6.0, False, [New(3), New(4)])}),
+        "rata": (lambda: [rat_moment(b, "windup", 0), rat_moment(b, "windup", 1), rat_moment(b, "bite", 0), rat_moment(b, "bite", 1), rat_moment(b, "thrown"), rat_moment(b, "dead"), turned(b, "rata", (26, 16))], {"turn": (12.0, False, [New(6)]), "windup": (6.0, False, [New(0), New(1)]), "bite": (8.0, False, [New(2), New(3)]), "die": (6.0, False, [New(4), New(5)])}),
+        "hutia": (lambda: [hutia_moment(b, "thrown"), hutia_moment(b, "dead"), turned(b, "hutia", (32, 24))], {"turn": (12.0, False, [New(2)]), "die": (6.0, False, [New(0), New(1)])}),
+        "iguana": (lambda: [iguana_moment(b, kind) for kind in ("cocked", "wide", "shut", "thrown", "dead")] + [turned(b, "iguana", (36, 20))], {"turn": (12.0, False, [New(5)]), "windup": (6.0, False, [5, New(0)]), "bite": (8.0, False, [New(1), New(2)]), "die": (6.0, False, [New(3), New(4)])}),
         "morena": (lambda: [moray_moment(b, kind) for kind in ("wide", "shut", "dead")], {"bite": (8.0, False, [New(0), New(1)]), "die": (6.0, False, [New(1), New(2)])}),
         "serpiente": snakes("serpiente"),
         "boa": snakes("boa"),

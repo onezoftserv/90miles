@@ -14,3 +14,6 @@ stances = Array[StringName]([&"idle_side", &"idle_side", &"idle_down", &"idle_si
 mirrored = Array[int]([1, 4])
 things = Array[Texture2D]([ExtResource("2_arch"), ExtResource("3_table"), ExtResource("4_radio")])
 thing_places = PackedVector2Array(0, -1.6, 4.1, -1, -3.5, -0.9)
+couple = Array[int]([0, 1])
+guests = Array[int]([2, 3, 4])
+radio = 2

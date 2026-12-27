@@ -61,6 +61,8 @@ func test_solo_a_struck_sail_burns_smokes_and_is_left_black() -> void:
 	_to_first_fall(crossing)
 	assert_eq(crossing.sail.state, S.RIPPED)
 	assert_between(look.fire_frame(), 0, CrossingStrikeLook.FLAMES - 1, "flames at once")
+	look.step(0.0)
+	assert_true(look._smoke.feeding and look._smoke.tone == SmokeColumn.Tone.DARK, "their smoke over them")
 	assert_eq(crossing.sail.mast.look(), &"ripped", "the rags under the flames")
 	var tuning := LightningTuning.standard()
 	CrossingRig.run(crossing, tuning.sea_fire_s - 0.5)
@@ -71,6 +73,8 @@ func test_solo_a_struck_sail_burns_smokes_and_is_left_black() -> void:
 	assert_not_null(PropLook.frame_of(SailPoint.ART, &"burnt"))
 	CrossingRig.run(crossing, tuning.sea_smoke_s)
 	assert_eq(look.fire_frame(), -1, "and it goes out")
+	look.step(0.0)
+	assert_false(look._smoke.feeding, "its last smoke climbs out")
 	assert_eq(crossing.sail.mast.look(), &"burnt", "the rags stay")
 	assert_eq(multiplayer.get_peers(), PackedInt32Array(), "no second peer")
 

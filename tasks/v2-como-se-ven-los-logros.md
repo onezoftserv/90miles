@@ -1,0 +1,2 @@
+## v2 (after 1.5; decided by the owner on 2026-11-08)
+- [x] How the 27 achievements of v2 look, drawn before anybody builds them (2026-12-23): `docs/v2/art/los-logros.md`, with a stamp of each for when it is won and another at night for when it is not, a small one for its row in Recuerdos, the way to make the two that Steam asks of each, the rows that copy them in and the rules for drawing one more. For `los-logros` and `logros-en-steam`. Nothing is in the game

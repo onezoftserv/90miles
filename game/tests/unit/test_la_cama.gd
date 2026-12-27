@@ -394,3 +394,23 @@ func test_the_hour_they_get_up_reads_on_the_clock() -> void:
 	keeper.bed_until_s = TWO_PM_S
 	assert_eq(keeper.bed_text("es"), "Te levantas a las 14:00")
 	assert_eq(keeper.bed_text("en"), "You get up at 14:00")
+
+
+# la-cama-de-verdad: the hold that lies them down is still held as the ring closes.
+func test_the_hold_that_lies_them_down_does_not_get_them_up() -> void:
+	_clock(P.DAY, TWO_PM_S)
+	body.intent.interact_held = true
+	assert_eq(keeper.lie_in_bed(1, bed), N.NONE)
+	_sleep(3.0)
+	assert_eq(keeper.state_of(1), S.BED, "the button is still down from lying down")
+	body.intent.interact_held = false
+	_sleep(1.0)
+	assert_eq(keeper.state_of(1), S.BED)
+	body.intent.interact_held = true
+	keeper.step(STEP_S)
+	assert_eq(keeper.state_of(1), S.AWAKE, "a press of its own gets them up")
+	assert_eq(keeper.lie_in_bed(1, bed), N.NONE)
+	body.intent.direction = Vector2.RIGHT
+	keeper.step(STEP_S)
+	body.intent = MoveIntent.new()
+	assert_eq(keeper.state_of(1), S.AWAKE, "and a step does with the button down")

@@ -16,7 +16,7 @@ The guard's keys SHALL jingle at his step while he walks and once as he turns to
 #### Scenario: Solo, he is coming
 - **GIVEN** one offline player at the hooked raft at night who looks at the hook and not at the road
 - **WHEN** the guard comes down the paving
-- **THEN** his keys are heard from the north before he lights the player, and with sounds in writing "Llaves" is read with an arrow to the north
+- **THEN** his keys are heard from the north before he lights the player, and with sounds in writing "Llaves" is read, with an arrow only when he is to one side of them
 
 #### Scenario: Solo, the same one again
 - **GIVEN** one offline player at the landing between nine and midnight

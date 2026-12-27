@@ -21,7 +21,7 @@ const ROWS_WITH_NO_BARS: Dictionary[StringName, Array] = {
 	&"card": [0.0], &"give": [-9.0], &"attack": [-34.0, -19.0], &"crouch": [0.0], &"use": [-6.0], &"hand": [7.0],
 }
 const WALKS: String = "Moverse"
-const RUNS: String = "Hasta el borde: correr"
+const RUNS: String = "Fuera del aro: correr"
 ## Each this far over and under the middle of the stick, or as far as their letters need.
 const STICK_ROW: float = 13.0
 ## The button that a tap and a held finger use for two things.

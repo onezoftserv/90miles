@@ -1,0 +1,624 @@
+# What people do with their hands in `doblando-turno`, written as tools/art/gestures.txt is.
+
+# Both hands under a tray or a saucer, the chin up: a player with the cap on, standing and walking.
+= bandeja down 6
+- from=0,0 head=0,-1
+@ 7,20
+..#1..........4#..
+.#12..........24#.
+.#12#........#24#.
+.#12#........#24#.
+.#XX##......##XY#.
+..##x........x##..
+- from=0,0 legsfrom=1,0 head=0,-1 like=bandeja_down_0
+- from=0,0 legsfrom=2,0 head=0,-1 like=bandeja_down_0
+- from=0,0 legsfrom=3,0 head=0,-1 like=bandeja_down_0
+- from=0,0 legsfrom=4,0 head=0,-1 like=bandeja_down_0
+- from=0,0 legsfrom=5,0 head=0,-1 like=bandeja_down_0
+= bandeja side 6
+- from=0,1 head=0,-1
+@ 12,19
+.#222#........
+.#2222#.......
+.#22222##.....
+#422122222##..
+#4221222XXX#..
+#42222##XY#...
+........##....
+- from=0,1 legsfrom=1,1 head=0,-1 like=bandeja_side_0
+- from=0,1 legsfrom=2,1 head=0,-1 like=bandeja_side_0
+- from=0,1 legsfrom=3,1 head=0,-1 like=bandeja_side_0
+- from=0,1 legsfrom=4,1 head=0,-1 like=bandeja_side_0
+- from=0,1 legsfrom=5,1 head=0,-1 like=bandeja_side_0
+| 11,24 11,24 #
+= bandeja up 6
+- from=0,2 head=0,-1
+@ 7,20
+..#1..........4#..
+.#12..........24#.
+.#XX#........#XY#.
+..###........###..
+..xx..........xx..
+- from=0,2 legsfrom=1,2 head=0,-1 like=bandeja_up_0
+- from=0,2 legsfrom=2,2 head=0,-1 like=bandeja_up_0
+- from=0,2 legsfrom=3,2 head=0,-1 like=bandeja_up_0
+- from=0,2 legsfrom=4,2 head=0,-1 like=bandeja_up_0
+- from=0,2 legsfrom=5,2 head=0,-1 like=bandeja_up_0
+
+# The cup: both hands close together under the saucer, and the eyes on it.
+= taza down 6
+- from=0,0 like=work_down_0
+- from=0,0 legsfrom=1,0 like=work_down_0
+- from=0,0 legsfrom=2,0 like=work_down_0
+- from=0,0 legsfrom=3,0 like=work_down_0
+- from=0,0 legsfrom=4,0 like=work_down_0
+- from=0,0 legsfrom=5,0 like=work_down_0
+= taza side 6
+- from=0,1
+@ 12,19
+.#222#........
+.#2222#.......
+.#22222##.....
+#422122222##..
+#4221222XXX#..
+#42222##XY#...
+........##....
+- from=0,1 legsfrom=1,1 like=taza_side_0
+- from=0,1 legsfrom=2,1 like=taza_side_0
+- from=0,1 legsfrom=3,1 like=taza_side_0
+- from=0,1 legsfrom=4,1 like=taza_side_0
+- from=0,1 legsfrom=5,1 like=taza_side_0
+| 11,24 11,24 #
+= taza up 6
+- from=0,2 like=work_up_0
+- from=0,2 legsfrom=1,2 like=work_up_0
+- from=0,2 legsfrom=2,2 like=work_up_0
+- from=0,2 legsfrom=3,2 like=work_up_0
+- from=0,2 legsfrom=4,2 like=work_up_0
+- from=0,2 legsfrom=5,2 like=work_up_0
+
+# The run with the tray.
+= apura down 12
+- from=0,0 like=bandeja_down_0
+- from=0,0 legsfrom=1,0 like=bandeja_down_0
+- from=0,0 legsfrom=2,0 all=0,-1 like=bandeja_down_0
+- from=0,0 legsfrom=3,0 like=bandeja_down_0
+- from=0,0 legsfrom=4,0 like=bandeja_down_0
+- from=0,0 legsfrom=5,0 all=0,-1 like=bandeja_down_0
+= apura side 12
+- from=0,1 head=1,0 like=bandeja_side_0
+- from=0,1 legsfrom=1,1 head=1,0 like=bandeja_side_0
+- from=0,1 legsfrom=2,1 head=1,0 all=0,-1 like=bandeja_side_0
+- from=0,1 legsfrom=3,1 head=1,0 like=bandeja_side_0
+- from=0,1 legsfrom=4,1 head=1,0 like=bandeja_side_0
+- from=0,1 legsfrom=5,1 head=1,0 all=0,-1 like=bandeja_side_0
+| 11,24 11,24 #
+= apura up 12
+- from=0,2 like=bandeja_up_0
+- from=0,2 legsfrom=1,2 like=bandeja_up_0
+- from=0,2 legsfrom=2,2 all=0,-1 like=bandeja_up_0
+- from=0,2 legsfrom=3,2 like=bandeja_up_0
+- from=0,2 legsfrom=4,2 like=bandeja_up_0
+- from=0,2 legsfrom=5,2 all=0,-1 like=bandeja_up_0
+
+# In the conga: both hands on whoever goes before, and the hips to one side and the other on the beat. Three frames a
+# side, the third a hop.
+= conga down 6
+- from=0,0 legsfrom=1,0 head=-1,0 torso=-1,0
+@ 3,19
+.....#122333332221#.......
+....#12222222222222#......
+...#122#22222222#222#.....
+...#12#1222222221#22#.....
+..#XX#x#22222222#x#XY#....
+..#XY#x#44444444#x#YY#....
+...##..............##.....
+- from=0,0 legsfrom=2,0 head=-1,0 torso=-1,0 like=conga_down_0
+- from=0,0 all=-1,-1 like=conga_down_0
+- from=0,0 legsfrom=4,0 head=1,0 torso=1,0
+@ 3,19
+.......#122333332221#.....
+......#12222222222222#....
+.....#122#22222222#222#...
+.....#12#1222222221#22#...
+....#XX#x#22222222#x#XY#..
+....#XY#x#44444444#x#YY#..
+.....##..............##...
+- from=0,0 legsfrom=5,0 head=1,0 torso=1,0 like=conga_down_3
+- from=0,0 legsfrom=3,0 all=1,-1 like=conga_down_3
+= conga side 6
+- from=0,1 legsfrom=1,1 head=1,0 torso=1,0
+@ 12,17
+.....########...
+..#22222222XX#..
+.#2222222222XY#.
+.#22244444####..
+x#4222#.........
+.#4222#.........
+.#42221#........
+.#44441#........
+- from=0,1 legsfrom=2,1 head=1,0 torso=1,0 like=conga_side_0
+- from=0,1 all=1,-1 like=conga_side_0
+- from=0,1 legsfrom=4,1 like=conga_side_0
+- from=0,1 legsfrom=5,1 like=conga_side_0
+- from=0,1 legsfrom=3,1 all=0,-1 like=conga_side_0
+= conga up 6
+- from=0,2 legsfrom=1,2 head=-1,0 torso=-1,0
+@ 4,6
+...##..............##...
+..#XX#............#XY#..
+..#YX#............#XY#..
+..#12#............#24#..
+..#12#............#24#..
+..#12#............#24#..
+..#122#..........#224#..
+...#122#........#224#...
+...#122#........#224#...
+....#122#......#224#....
+....#1222#....#2224#....
+....#1222######2224#....
+..xxx#122222222224#xxx..
+.xxxx#122222222224#xxxx.
+.xxxxx#1222222224#xxxxx.
+.xxxxxx#12222224#xxxxxx.
+.xxxxxx#12222224#xxxxxx.
+.xxxxxx#12222224#xxxxxx.
+.xxxxxx#44444444#xxxxxx.
+- from=0,2 legsfrom=2,2 head=-1,0 torso=-1,0 like=conga_up_0
+- from=0,2 all=-1,-1 like=conga_up_0
+- from=0,2 legsfrom=4,2 head=1,0 torso=1,0 like=conga_up_0
+- from=0,2 legsfrom=5,2 head=1,0 torso=1,0 like=conga_up_0
+- from=0,2 legsfrom=3,2 all=1,-1 like=conga_up_0
+
+# From here on these are only what the sheets of Yusimí, Pepín, the guard and the conga's first two are painted from:
+# they stay in this folder. The four above are everybody's, for tools/art/gestures.txt.
+
+# The other six of the conga with nobody to hold on to, between the line and their places: the same steps, hips and hop,
+# and their arms hang.
+= suelta down 6
+- from=0,0 legsfrom=1,0 head=-1,0 torso=-1,0
+- from=0,0 legsfrom=2,0 head=-1,0 torso=-1,0
+- from=0,0 all=-1,-1
+- from=0,0 legsfrom=4,0 head=1,0 torso=1,0
+- from=0,0 legsfrom=5,0 head=1,0 torso=1,0
+- from=0,0 legsfrom=3,0 all=1,-1
+= suelta side 6
+- from=0,1 legsfrom=1,1 head=1,0 torso=1,0
+- from=0,1 legsfrom=2,1 head=1,0 torso=1,0
+- from=0,1 all=1,-1
+- from=0,1 legsfrom=4,1
+- from=0,1 legsfrom=5,1
+- from=0,1 legsfrom=3,1 all=0,-1
+= suelta up 6
+- from=0,2 legsfrom=1,2 head=-1,0 torso=-1,0
+- from=0,2 legsfrom=2,2 head=-1,0 torso=-1,0
+- from=0,2 all=-1,-1
+- from=0,2 legsfrom=4,2 head=1,0 torso=1,0
+- from=0,2 legsfrom=5,2 head=1,0 torso=1,0
+- from=0,2 legsfrom=3,2 all=1,-1
+
+# Yusimí by the pool. She calls to one side: the megaphone is in this hand.
+= pregona side 4
+-
+@ 12,18
+..#2YY##....
+.#221#......
+.#2212####..
+x#22122222##
+#4222222#XX#
+.22223###XY#
+.22223..###.
+- head=-1,-1
+@ 12,18
+..#2YY##....
+.#221#...##.
+.#2212###XX#
+x#2212222XY#
+#42222####..
+.22223......
+.22223......
+# She shows what she calls: a march on the spot, a statue on one leg, down.
+= marcha down 6
+- from=0,0 legsfrom=1,0
+@ 7,17
+..............##.
+....#........#XX#
+.xx#122222222#XY#
+.x#122222222212#x
+.#122#222222#22#x
+.#12##222222###xx
+#XX#x2......3#xxx
+#XY#x........#xxx
+.##..............
+- from=0,0 legsfrom=2,0 like=marcha_down_0
+- from=0,0 legsfrom=4,0 like=marcha_down_0 mirror
+- from=0,0 legsfrom=5,0 like=marcha_down_0 mirror
+= estatua down 2
+- legsfrom=2,0
+@ 2,7
+.....................##.
+....................#XX#
+....................#XY#
+....................#12#
+...................#12#.
+...................#12#.
+...................#12#.
+..................#122#.
+..................#122#.
+..................#12#..
+.................#122#..
+........#122222222122#..
+.....###1222222222##xxxx
+.####12222222222#xxxxxxx
+#XX1222##2222222#xxxxxxx
+#XY###xxx#2......3#xxxxx
+.##...xxx#2......3#xxxxx
+......xxx#........#xxxxx
+- legsfrom=2,0 like=estatua_down_0
+= abajo down 2
+- from=6,0
+@ 7,24
+...#..........#...
+..#2..........2#..
+.#122........224#.
+.#12#........#24#.
+.#XX#........#XY#.
+.#XY#........#XY#.
+..##..........##..
+- from=7,0 like=abajo_down_0
+= aplaude down 6
+-
+@ 5,13
+.##................##.
+#WX#..............#WX#
+#XX#..............#XX#
+.#12#............#24#.
+..#12##........##24#..
+...#1222#....#2224#...
+...x#122222222224#x...
+...xx##22222222##xx...
+...xxx#2......3#xxx...
+...xxx#2......3#xxx...
+...xxx#2......3#xxx...
+...xxx#........#xxx...
+- head=0,-1
+@ 8,17
+...#........#...
+..#122....224#..
+x#122......224#x
+x#1223WWXX3224#x
+xx#123WWXX324#xx
+xxx##23WX32##xxx
+xxx#2......3#xxx
+xxx#........#xxx
+# The megaphone turned round at her ear.
+= pregunta down 2
+-
+@ 8,17
+.............##.
+...#........#XX#
+xx#122222222#XY#
+x#122222222212#x
+#122#222222#22#x
+xxx#2......3#xxx
+xxx#2......3#xxx
+xxx#........#xxx
+- head=1,0 like=pregunta_down_0
+
+# El Gran Pepín. He talks with a hand that shows there is nothing in it.
+= discurso down 2
+-
+@ 6,13
+.....................##.
+....................#XX#
+.....##......##....#WXY#
+....................###.
+..................#12#..
+.................#122#..
+..xx##.......#22222#....
+..x#122222222222222#....
+..#1222222222222##......
+.#12#22222222#xxxx......
+.#12##222222##xxxx......
+#XX#x#........#xxx......
+#XY#....................
+.##.....................
+- head=1,0
+@ 6,15
+...................##.
+..................#XX#
+..................#XY#
+....#........#222222#.
+..x#1222222222222222#.
+..#122222222222###....
+.#12#22222222#xxxx....
+.#12##222222##xxxx....
+#XX#x#2......3#xxx....
+#XY#x#........#xxx....
+.##...................
+# Who wants to disappear? Both arms wide.
+= invita down 2
+-
+@ 1,13
+.##.........................##
+#XX#.......................#XX
+#XY#.......................#XY
+.###.......................###
+..#12#...................#12#.
+...#122#.#........#.....#12#..
+....#122#1222222221#xx#122#...
+.....#12222222222222222222#...
+......##122222222222222##.....
+.......x#22222222#xxxxx.......
+.......x#222222#..3#xxx.......
+.......xxx#........#xxx.......
+- head=0,-1
+@ 1,15
+.##.........................##
+#XX#.......................#XX
+#XY12#...................#22XY
+.##122##.#........#...##222##.
+....#1222122222222122222#.....
+.....##122222222222222##......
+.......##22222222##xxxx.......
+.......x#22222222#xxxxx.......
+.......xx#222222#.xxxxx.......
+.......xxx#........#xxx.......
+# The tablecloth held up at one side, at the length of one arm.
+= tapa down 2
+-
+@ 7,12
+..............###.
+.............#XXY#
+.............#XXY#
+.............#12#.
+............#122#.
+....#......#122#..
+...#1222222222#...
+.x#12222222222#xx.
+.#12#22222222#xxx.
+.#12#222222##xxxx.
+#XX##2......3#xxx.
+#XY##2......3#xxx.
+.##x#........#xxx.
+- head=1,0 like=tapa_down_0
+# And away with it.
+= pase down 2
+-
+@ 7,9
+...............##.
+..............#XX#
+..............#XY#
+..............#12#
+..............#12#
+.............#12#.
+.............#12#.
+............#122#.
+............#122#.
+....#......#122#..
+.xx#1222222222#xx.
+.x#12222222222#xx.
+.#12#22222222#xxx.
+.#12#222222##xxxx.
+#XX##2......3#xxx.
+#XY##........#xxx.
+.##...............
+- head=0,-1
+@ 7,17
+....#........#..##.
+...#12222222222#XX#
+.x#122222222222#XY#
+.#12#22222222###x..
+.#12#222222##xxxx..
+#XX##2......3#xxx..
+#XY##2......3#xxx..
+.##x#........#xxx..
+# It worked!
+= asombro down 6
+-
+@ 8,15
+.##..........##.
+#XX#........#XX#
+#XY#........#XY#
+#12##......##24#
+#122##22222#224#
+x#122222222224#x
+xx##22222222##xx
+xxx#2......3#xxx
+xxx#2......3#xxx
+xxx#........#xxx
+- head=0,-1 like=asombro_down_0
+# He looks where they were.
+= busca down 3
+- head=2,2 torso=1,1 headfrom=0,1
+@ 8,18
+....#.............
+...#12222222......
+.x#12222222222#XX#
+.#12#22222222##XY#
+.#12#222222##xx##.
+#XX##2......3#xxx.
+#XY##2......3#xxx.
+.##x#........#xxx.
+- head=3,2 torso=1,1 headfrom=0,1 like=busca_down_0
+# He calls to where the boats are, a hand by his mouth.
+= clama side 2
+-
+@ 12,15
+.............##.
+............#XX#
+...........#XXY#
+.#22#....#122#..
+#1222222222#....
+#1222222##......
+.#22222#........
+.22223..........
+.22223..........
+.22223..........
+- head=1,0
+@ 12,15
+..............##.
+.............#XX#
+............#XXY#
+.#22#.....#122#..
+#12222222222#....
+#12222222##......
+.#22222#.........
+.22223...........
+.22223...........
+.22223...........
+# The bow, the hat over his heart.
+= venia down 2
+- head=0,2 torso=0,1
+@ 8,18
+...#........#...
+..#1222222222#..
+x#122222222224#x
+x#122222222224#x
+xx#12XX222224#xx
+xxx##XY#####xxxx
+xxx#2......3#xxx
+xxx#........#xxx
+- head=0,6 torso=0,2
+@ 8,19
+...#........#...
+..#1222222222#..
+x#122222222224#x
+x#122222222224#x
+xx#12XX222224#xx
+xxx##XY#####xxxx
+xxx#2......3#xxx
+xxx#........#xxx
+
+# The guard with his coffee: the cup held at his chest, and at his mouth. The other hand is hotel_gente's.
+= buchito down 1
+-
+@ 3,17
+...........
+.##....#...
+#XX#.#12#..
+#XY2#122#..
+.#222222#..
+..#3322#...
+...####....
+= sorbo down 1
+-
+@ 7,16
+..........
+......##..
+.....#XX#.
+...#.#XY#.
+..#122Y#..
+..#1222#..
+..#222#...
+...###....
+= buchito side 1
+-
+@ 12,18
+..######..
+.#2222XX#.
+#32222XY#.
+#3322##...
+.4444.....
+= sorbo side 1
+-
+@ 12,14
+.......##.
+......#XX#
+.....#2XY#
+.####22##.
+#32222#...
+#3222#....
+.444......
+= buchito up 1
+-
+@ 19,18
+.##...
+#22#..
+#222#.
+.#33#.
+..##..
+= sorbo up 1
+-
+@ 19,16
+..##..
+.#22#.
+#222#.
+#22#..
+.##...
+
+# The two who go first have nobody before them but the guard: a hand up with what they lead with, the other at the hip.
+# From the side the one that is up is the far one, held out before the face with sand between them; the near one is
+# whole over the trunk, its elbow behind.
+= guia down 6
+- from=0,0 legsfrom=1,0 head=-1,0 torso=-1,0
+@ 4,10
+...................##...
+..................#XX#..
+..................#XY#..
+..................#12#..
+.................#12#...
+.................#12#...
+................#122#...
+................#122#...
+.......#.......#122#....
+......#122222222222#....
+.....#1222222222##xxx...
+....#12#22222222#xxx....
+....#12#22222222#xxx....
+....x#XX#222222#xxxx....
+....x#XY#######xxxx.....
+......##................
+- from=0,0 legsfrom=2,0 head=-1,0 torso=-1,0 like=guia_down_0
+- from=0,0 all=-1,-1 like=guia_down_0
+- from=0,0 legsfrom=4,0 head=1,0 torso=1,0
+@ 4,10
+.....................##.
+....................#XX#
+....................#XY#
+....................#12#
+...................#12#.
+...................#12#.
+..................#122#.
+..................#122#.
+.........#.......#122#..
+........#122222222222#..
+.......#1222222222##xxx.
+......#12#22222222#xxx..
+......#12#22222222#xxx..
+......x#XX#222222#xxxx..
+......x#XY#######xxxx...
+........##..............
+- from=0,0 legsfrom=5,0 head=1,0 torso=1,0 like=guia_down_3
+- from=0,0 legsfrom=3,0 all=1,-1 like=guia_down_3
+= guia side 6
+- from=0,1 legsfrom=1,1
+@ 10,9
+................##.
+...............#XX#
+...............#XY#
+...............#12#
+...............#12#
+...............#12#
+...............#12#
+..............#122#
+............##1223#
+..........##1223##.
+........122223##...
+..#1222#3333##.....
+.#124222####.......
+#1242222#..........
+#32XX222#..........
+.##XYY.............
+- from=0,1 legsfrom=2,1 like=guia_side_0
+- from=0,1 all=0,-1 like=guia_side_0
+- from=0,1 legsfrom=4,1 like=guia_side_0
+- from=0,1 legsfrom=5,1 like=guia_side_0
+- from=0,1 legsfrom=3,1 all=0,-1 like=guia_side_0
+= guia up 6
+- from=0,2 legsfrom=1,2 head=-1,0 torso=-1,0 like=guia_down_3 mirror
+- from=0,2 legsfrom=2,2 head=-1,0 torso=-1,0 like=guia_down_3 mirror
+- from=0,2 all=-1,-1 like=guia_down_3 mirror
+- from=0,2 legsfrom=4,2 head=1,0 torso=1,0 like=guia_down_0 mirror
+- from=0,2 legsfrom=5,2 head=1,0 torso=1,0 like=guia_down_0 mirror
+- from=0,2 legsfrom=3,2 all=1,-1 like=guia_down_0 mirror

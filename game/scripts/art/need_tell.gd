@@ -9,6 +9,14 @@ enum Need { NONE, PARCHED, OVERHEATED, HUNGRY, EXHAUSTED, SLUMPED }
 
 ## Ties go to the earlier need here: what kills soonest first.
 const ORDER: Array[Need] = [Need.PARCHED, Need.OVERHEATED, Need.HUNGRY, Need.EXHAUSTED, Need.SLUMPED]
+## lo-que-pide-el-cuerpo: what the body does with itself for each.
+const GESTURES: Dictionary[Need, StringName] = {
+	Need.PARCHED: BodyGesture.THIRST,
+	Need.OVERHEATED: BodyGesture.HEAT,
+	Need.HUNGRY: BodyGesture.HUNGER,
+	Need.EXHAUSTED: BodyGesture.TIRED,
+	Need.SLUMPED: BodyGesture.LOW,
+}
 
 var tuning: BodyTellTuning = null
 ## The need on show now.

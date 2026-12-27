@@ -64,6 +64,8 @@ const WAITING_NOTE: String = "Esperando a quien hospeda…"
 ## the way there.
 const BOAT_NOTE: String = "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga quien hospeda."
 const BOAT_TEXT: String = "Al bote"
+## de-una-pantalla-a-otra: what moves the focus along the row of buttons, or the list.
+const DIRECTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_down", &"ui_focus_next", &"ui_focus_prev"]
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
@@ -91,8 +93,7 @@ const LANDING_TUNE: StringName = &"landing_tune"
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
 const EXPERIENCIA_UP: String = "Ayuda del mar: %d (antes %d). %s"
-const EXPERIENCIA_DOWN: String = "Ayuda del mar: %d (antes %d). Llegaste, y el mar se picó: eso es respeto."
-## una-meta-a-tu-alcance: the same for a player who had died before the party landed.
+## una-meta-a-tu-alcance: a landing's, for a player who had died before the party landed.
 const EXPERIENCIA_DOWN_WITHOUT: String = "Ayuda del mar: %d (antes %d). Tu gente llegó, y el mar se picó: eso es respeto."
 ## una-meta-a-tu-alcance: a client's level is for the runs it hosts or plays alone.
 const EXPERIENCIA_GUEST: String = "Esa ayuda es pa' tus viajes: en bote ajeno vale la de quien lo puso."
@@ -148,6 +149,11 @@ const ART: SummaryArt = preload(SummaryArt.STANDARD_PATH)
 var summary: RunSummary
 ## Seconds now; the shell hands over its own clock, tests a fake one.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
+## de-una-pantalla-a-otra: whether the shell's fade still hides this screen: no button takes a press and
+## the landing card does not begin to read meanwhile. And the page the shell turns between that card and
+## the totals. Neither for a summary with no shell.
+var in_the_dark: Callable = Callable()
+var turn_page: Callable = Callable()
 ## When the summary showed, on `clock`.
 var shown_at_s: float = 0.0
 # cada-cosa-a-su-hora: seconds that something else still has the ear: the bells, the cheer just heard, the button that
@@ -266,13 +272,32 @@ func _ready() -> void:
 
 ## Whether the buttons take presses yet (ACCEPT_DELAY_S after the summary showed).
 func accepts_presses() -> bool:
-	return ending == null and clock.call() - shown_at_s >= ACCEPT_DELAY_S
+	return ending == null and clock.call() - shown_at_s >= ACCEPT_DELAY_S and not (in_the_dark.is_valid() and in_the_dark.call())
+
+
+## de-una-pantalla-a-otra: the game is still in view and the dark closes on it: nothing of this screen shows before
+## `seen` is emitted, and the time before it takes a press begins there.
+func stay_unseen(seen: Signal) -> void:
+	modulate.a = 0.0
+	seen.connect(_on_seen, CONNECT_ONE_SHOT)
+
+
+func _on_seen() -> void:
+	modulate.a = 1.0
+	shown_at_s = clock.call()
+
+
+# de-una-pantalla-a-otra: on a page it is seen from the moment it begins to come up.
+func _is_unseen() -> bool:
+	if in_the_dark.is_valid():
+		return in_the_dark.call()
+	return ScreenFade.hides(self)
 
 
 func _process(delta: float) -> void:
 	# siempre-a-la-vista: under a fade there is nothing to see yet, and the delay is still whole.
 	if _prizes_shown < _prizes.size() or _dark_left_s > 0.0:
-		_dark_left_s = ACCEPT_DELAY_S if ScreenFade.hides(self) else _dark_left_s - delta
+		_dark_left_s = ACCEPT_DELAY_S if _is_unseen() else _dark_left_s - delta
 	step_prizes(EarClock.s(delta))
 	if _scene_tune_in_s > 0.0:
 		_scene_tune_in_s -= EarClock.s(delta)
@@ -299,7 +324,9 @@ func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		return
-	if click == null and not event.is_action(&"ui_accept"):
+	# de-una-pantalla-a-otra: whoever dies walking still pushes the stick: that moves nothing nobody can see.
+	var turns: bool = waits and DIRECTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
+	if click == null and not turns and not event.is_action(&"ui_accept"):
 		return
 	var drags: bool = click != null and panel.is_visible_in_tree() and scroll.get_global_rect().has_point(click.position)
 	if not drags:
@@ -730,7 +757,7 @@ func _play_scene_tune() -> void:
 
 # Whether the list can be seen: no scene, page or window is over it, nor the fade of the run's end.
 func _in_sight() -> bool:
-	return panel.is_visible_in_tree() and not ScreenFade.hides(self)
+	return panel.is_visible_in_tree() and not _is_unseen()
 
 
 ## The libreta's lines on show under the rows, top to bottom ("" lines never show).
@@ -791,7 +818,9 @@ static func experiencia_text(shown: RunSummary, died: bool = false) -> String:
 	if shown.experiencia_after < 0:
 		return ""
 	if shown.experiencia_after < shown.experiencia_before:
-		return Habla.t(EXPERIENCIA_DOWN_WITHOUT if died else EXPERIENCIA_DOWN) % [shown.experiencia_after, shown.experiencia_before]
+		if died:
+			return Habla.t(EXPERIENCIA_DOWN_WITHOUT) % [shown.experiencia_after, shown.experiencia_before]
+		return Habla.t(EXPERIENCIA_UP) % [shown.experiencia_after, shown.experiencia_before, Experiencia.tuning().win_line(shown.nth_landing)]
 	var line: String = Experiencia.tuning().level_line(shown.experiencia_after, Habla.locale, shown.has_landed)
 	var text: String = Habla.t(EXPERIENCIA_SAME) % [shown.experiencia_after, line]
 	if shown.experiencia_after > shown.experiencia_before:
@@ -964,6 +993,7 @@ func _libreta_label(text: String, variation: StringName = &"PanelLabel") -> Labe
 func _play_ending(shown: RunSummary) -> void:
 	panel.visible = false
 	ending = ENDING_SCENE.instantiate() as LibretaEnding
+	ending.in_the_dark = in_the_dark
 	add_child(ending)
 	ending.finished.connect(_on_ending_finished)
 	# las-estampas: the ending's picture behind its scene, drawn from this peer's own summary.
@@ -994,6 +1024,8 @@ static func picture_for(shown: RunSummary) -> EndingPicture:
 func _on_ending_finished() -> void:
 	if ending == null:
 		return
+	if turn_page.is_valid():
+		turn_page.call()
 	ending.queue_free()
 	ending = null
 	panel.visible = true

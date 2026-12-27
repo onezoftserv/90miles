@@ -172,7 +172,7 @@ class CreatureArtTest(unittest.TestCase):
         self.assertEqual(sorted(ids), [
             "aguaviva", "agujon", "alacran", "boa", "bote_del_68", "bote_familia", "bote_remos", "cachalote", "cocodrilo", "cornuda", "crab_nest", "cutter", "cutter_us", "dinghy",
             "dolphin_pod", "el_tigre", "el_viejo", "erizos", "esquife", "fisherman_dog", "fishing_boat", "gull_colony", "hormigas", "hutia",
-            "iguana", "jet_ski", "lancha_lancheros", "land_crab", "manzanillo_arbol", "medusas", "morena", "pajarito", "pajaro_bobo", "patrol_boat", "pelican",
+            "iguana", "jet_ski", "jet_ski_ends", "lancha_lancheros", "land_crab", "manzanillo_arbol", "medusas", "morena", "pajarito", "pajaro_bobo", "patrol_boat", "patrol_boat_ends", "pelican",
             "perro_jibaro", "pez_leon", "picua", "platino", "rabihorcado", "rata", "raya", "reef_shark", "remora", "seagull", "seagull_flight",
             "serpiente", "stray_dog", "tiburon_toro", "turtle", "wreck",
         ])

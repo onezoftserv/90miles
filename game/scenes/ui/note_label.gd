@@ -83,6 +83,9 @@ func _on_run_flag_set(id: StringName) -> void:
 
 ## Shows `text` for note_base_s + note_per_char_s per character.
 func show_text(text: String) -> void:
+	# la-pantalla-responde: a new note pops into its place.
+	if text != shown_text():
+		HudPop.play(self, HudPop.POP, Vector2.DOWN)
 	Letra.dress(label)
 	label.text = text
 	time_left_s = tuning.note_base_s + tuning.note_per_char_s * text.length()
@@ -130,4 +133,5 @@ func step(delta: float) -> void:
 	time_left_s -= delta
 	if time_left_s <= 0.0:
 		time_left_s = 0.0
+		HudGhost.leave(self)
 		visible = false

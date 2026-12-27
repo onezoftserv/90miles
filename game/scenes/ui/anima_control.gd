@@ -74,6 +74,11 @@ func as_crab() -> bool:
 	return active() and _crabs().has(hud.local_peer)
 
 
+## Whether the crab's key does anything now: it makes one, or ends it.
+func offers_crab() -> bool:
+	return active() and (as_crab() or _crabs().may_come(hud.local_peer))
+
+
 func _crabs() -> Cangrejos:
 	return Cangrejos.of(hud.session)
 

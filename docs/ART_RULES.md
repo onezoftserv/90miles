@@ -28,6 +28,17 @@ Tall things keep a small footprint. The picture grows up and over the ground beh
 - **What a player must notice reads by lightness, not by hue**: 3:1 against the ground it stands on, by its outline or its body. Small effects that matter are at least 12 px across.
 - **The ground is quiet.** Its marks stay close to its own tone, so people, animals and finds are always the liveliest thing on the screen.
 
+## Faces
+
+A face is about six pixels wide, so what is meant and what is seen part easily. Nearly everybody in this story is Cuban, of every skin, and each of them has to be somebody their own family would be glad to see drawn.
+
+- **White eyes never touch another white or light shape**: teeth, a moustache, a beard, cream on the nose, glasses. One whole row of skin stays between. On dark skin a white mouth under white eyes joins them, and the shape is that of an old racist mask, whatever was meant.
+- **No row of white teeth in a small face.** A smile is two pixels in a darker tone of the same skin. A mouth that shouts or sings is dark red or dark brown. No red lips and no red cheeks.
+- **A grey moustache or beard has skin down its middle**, and a dark line for the mouth.
+- **Hair is worn by somebody**: locks, a cloud, braids gathered, a wrap. Nothing stands out all round like spikes. Two bumps on a head are ears.
+- **Funny for what they do, never for what they are.** It holds for the sunburnt and the pale too.
+- Look at every new head at 1, 3 and 8 times its size, beside three people of the game.
+
 ## The ground and the sea (la-isla-de-nuevo)
 
 - **Ground is painted on the world, not on the tile.** The tile sheets hold shapes; inside the shape is one flat key colour. `ground.gdshader` paints a 64×64 fill there, laid by the world's position, so a ground runs on from tile to tile with no grid. Each ground has two fills; broad soft patches take the second, so a beach is never one even tone.

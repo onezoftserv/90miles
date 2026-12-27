@@ -12,6 +12,7 @@ extends Node
 ##   run), menu_host_lost; menu-clarity adds menu_title_error, menu_lobby_rematch (a staged
 ##   two-player roster), menu_lobby_full (four, each in their own look), menu_lobby_confirm and menu_summary_arrival (a staged raft survivor).
 ## a-la-entrada adds menu_title_run (a run waits), menu_oficio, menu_comfort and menu_sound.
+## toc-toc adds menu_toc_toc, menu_toc_toc_waiting, menu_invite_calling and menu_invite_windows (Windows shutting the game out, staged).
 ## desde-que-abre adds boot_splash, only when --only names it: the title without its words and buttons, 640x360,
 ## which is the picture the program opens on. After a change to the title's picture, run it with
 ## --out=<game/assets/art/ui> and check the folder with tools/art/check.py.
@@ -161,9 +162,19 @@ func _menus() -> void:
 		join.show_failed()
 		await _frames(6)
 		await _shot("menu_join_failed")
-		join.show_failed(NetManager.failure_text(NetFailure.Reason.NO_ANSWER_OUTSIDE, [7777]))
+		join.show_failed(NetManager.failure_text(NetFailure.Reason.NO_ANSWER_OUTSIDE, [7777]), NetFailure.Reason.NO_ANSWER_OUTSIDE)
 		await _frames(6)
 		await _shot("menu_join_outside")
+		join.address_field.text = "203.0.113.5"
+		join.ask_knock()
+		await _frames(4)
+		await _shot("menu_toc_toc")
+		join.knock_screen.copy = func(_text: String) -> void: pass
+		join.knock_screen.field.text = "198.51.100.7"
+		join.knock_screen.give()
+		await _frames(4)
+		await _shot("menu_toc_toc_waiting")
+		join._on_knock_closed()
 	shell.back_to_title()
 	await _frames(4)
 	shell.port = 0
@@ -187,6 +198,18 @@ func _menus() -> void:
 		lobby.invite_screen.give()
 		await _frames(4)
 		await _shot("menu_invite_copied")
+		NetManager.backend.host_calls().send = func(_address: String, _port: int, _bytes: PackedByteArray) -> void: pass
+		lobby.invite_screen.clipboard = func() -> String:
+			return NetPeers.knock(HouseNote.of(HouseNote.Kind.KNOCKS, "198.51.100.7", PackedStringArray(), 21345).word())
+		lobby.invite_screen.take_knock()
+		await _frames(4)
+		await _shot("menu_invite_calling")
+		lobby.invite_screen.clipboard = func() -> String: return HouseNote.of(HouseNote.Kind.KNOCKS, "198.51.100.7", [], 21345).word()
+		lobby.invite_screen.take_knock()
+		lobby.invite_screen.windows.state = WindowsDoor.State.SHUT
+		lobby.invite_screen._show_windows()
+		await _frames(4)
+		await _shot("menu_invite_windows")
 		lobby._on_invite_closed()
 		if lobby.has_method("ask_close"):
 			lobby.set("rematch", true)

@@ -55,9 +55,9 @@ Whatever you want. We suggest $4.99. If you can't, or your bank won't let you, p
 
 One player opens "Host a game," copies the invitation and sends it. The rest paste it under "Join." Everyone needs the same version.
 
-The host lets the game through when Windows asks about the network, in the same house or not. From different houses, the host also opens "From another house," presses "Open to the internet" and copies the invitation in that same window, not the other one: the game asks the router to let the others in. If the router won't, the same window says how to do it by hand, and if that house can't, let a friend host. And yes, we know: more paperwork.
+The host lets the game through when Windows asks about the network, in the same house or not. From different houses, the host also opens "From another house," presses "Open to the internet" and then copies the invitation in that same window, not the other one: the game asks the router to let the others in. If the router won't, never mind: a friend who can't get in is offered "Knock, knock" by their own game, a message the host pastes in that same window. Between some homes not even that works: then let a friend host. And yes, we know: more paperwork.
 
-Let whoever has the fastest PC host: it does most of the work. For three friends, their internet needs about 1 Mbit/s of upload. The rest can join on any home line or on phone data. It plays best up to about 150 ms of ping to the host, and up to 300 it's still playable.
+Let whoever has the fastest PC host: it does most of the work. For three friends, their internet needs about 1 Mbit/s of upload. For the rest, any home line or phone data is fast enough, though phone data can't always get in. It plays best up to about 150 ms of ping to the host, and up to 300 it's still playable.
 
 ## When something breaks
 

@@ -58,6 +58,10 @@ func test_a_solo_island_fills_its_four_ground_layers_from_where_it_stands() -> v
 		assert_not_null(own, "%s is filled" % layer)
 		if material == null:
 			material = own
+		if layer == &"Brush":
+			# la-tierra-viva: the brush has one of its own, which fills the same keys in the wind.
+			assert_eq(((own as ShaderMaterial).get_shader_parameter(&"fills") as Texture2D).resource_path, FILLS)
+			continue
 		assert_eq(own, material, "%s shares the one material" % layer)
 	var ground := material as ShaderMaterial
 	assert_eq((ground.get_shader_parameter(&"fills") as Texture2D).resource_path, FILLS)
@@ -66,6 +70,8 @@ func test_a_solo_island_fills_its_four_ground_layers_from_where_it_stands() -> v
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_eq(ground.get_shader_parameter(&"origin"), view.global_position, "the fill moves with the island")
+	var brush := (view.get_node(^"Brush") as TileMapLayer).material as ShaderMaterial
+	assert_eq(brush.get_shader_parameter(&"origin"), view.global_position, "the thicket's too")
 
 
 func test_the_shader_and_the_mask_count_as_far() -> void:

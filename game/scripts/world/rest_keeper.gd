@@ -57,6 +57,12 @@ extends Node
 ## rest), for the line dawn says. The hint says what lying down here gives now (SleepLines). A
 ## player out in the dark with no bed is told once a night how the night goes by. A sleeper whose last
 ## fire burns low, with wood on them to feed it, is woken in time to.
+##
+## te-sacude (survival-meters "A companion in trouble wakes the sleepers"): closed eyes hide the companions'
+## badges, and a night that goes by in fifteen seconds is long enough for one with nothing to drink to die in.
+## So while the whole party sleeps the host looks after them: one who runs dry shakes everybody awake, and once
+## more when close to dying; one who dies all the same is told at once. Each time once: whoever lies down
+## again knowing it sleeps on.
 
 ## Every peer: who rests changed (the party count with it).
 signal rest_changed
@@ -126,6 +132,11 @@ enum Note {
 	## la-misma-noche: no waiting for the dark with the hurricane on its way, or no more of it. (A new note goes
 	## last: hand_sounds.tres keeps the ones that say no by their numbers.)
 	WAIT_WARNED,
+	## te-sacude: a companion on the island has nothing left to drink, is close to dying of thirst or hunger,
+	## or died while everybody slept. The line names them (`shaken_by`).
+	MATE_DRY,
+	MATE_FADING,
+	MATE_GONE,
 }
 
 const NODE_NAME: StringName = &"Rest"
@@ -175,8 +186,11 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WOKE_CLEAR: &"rest_woke_clear",
 	Note.WAIT_STORM: &"rest_wait_storm",
 	Note.AT_SEA: &"rest_no_bed_at_sea",
+	Note.MATE_DRY: &"rest_mate_dry",
+	Note.MATE_FADING: &"rest_mate_fading",
+	Note.MATE_GONE: &"rest_mate_gone",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"let_go_promise", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -184,6 +198,9 @@ const PARTY_KEYS: Dictionary[int, StringName] = {Note.NONE: &"rest_party_here", 
 
 ## la-misma-noche: the same count while more than one is still up, and the first night's tip to a party.
 const PARTY_LINE_KEYS: Array[StringName] = [&"rest_party_more", &"rest_night_tip_party"]
+
+## te-sacude: what wakes the party for each CompanionKeeper.Trouble, by its number, in the order they get worse.
+const MATE_NOTES: Array[Note] = [Note.NONE, Note.MATE_DRY, Note.MATE_FADING, Note.MATE_GONE]
 
 ## The eyes-closed title and the standing hint of each rest that has them.
 const TITLE_KEYS: Dictionary[int, StringName] = {State.SLEEP: &"rest_sleep", State.SIESTA: &"rest_siesta", State.WAIT: &"rest_wait"}
@@ -218,6 +235,8 @@ var asleep: int = 0
 var needed: int = 0
 ## Every peer: the last line shown to this peer's player (a Note), for the tests.
 var last_note: int = Note.NONE
+## te-sacude: every peer: the companion the last waking of theirs was about, as the host said.
+var shaken_by: StringName = &""
 
 var _session: CoopSession
 ## Cells under a roof (the layout's hut): a night there needs no fire.
@@ -231,6 +250,9 @@ var _health: Dictionary[int, float] = {}
 ## and starts again from 0), and the bed each bed sleeper lies in.
 var _bed_s: Dictionary[int, float] = {}
 var _bed_of: Dictionary[int, BedData] = {}
+# la-cama-de-verdad: Host: who still holds the button that lay them down in a bed; it gets them up once it has
+# been let go and pressed again.
+var _bed_press: Dictionary[int, bool] = {}
 ## el-domino: Host: the seconds of this night each player at the table has played; while the table is
 ## being got up, so that one waking does not raise another (DCSS's interrupt_block).
 var _played_s: Dictionary[int, float] = {}
@@ -251,6 +273,8 @@ var _was_night: bool = false
 var _bedless_s: float = 0.0
 ## Host: each sleeper whose fires all burned low a step ago (they are woken once, as it turns low).
 var _saw_low: Dictionary[int, bool] = {}
+## te-sacude: Host: the worst that has been told of each companion in trouble (one of MATE_NOTES).
+var _mate_told: Dictionary[StringName, int] = {}
 var _device: InputLabels.Device = InputLabels.current
 var _text: HudText = null
 
@@ -395,6 +419,9 @@ func note_text(note: int) -> String:
 		Note.WOKE_DAWN:
 			var hours: int = SleepLines.hours_slept(night_slept_s())
 			return line % hours if hours > 0 else _texts().line(&"rest_woke_blink", locale)
+		Note.MATE_DRY, Note.MATE_FADING, Note.MATE_GONE:
+			var mate := GameState.content.get_entry(NpcKeeper.CONTENT_TYPE, shaken_by) as NpcData
+			return line % mate.get_display_name(locale) if mate != null else ""
 	return line
 
 
@@ -544,6 +571,7 @@ func wake_for(peer: int, why: Note) -> void:
 	_states.erase(peer)
 	_health.erase(peer)
 	_bed_of.erase(peer)
+	_bed_press.erase(peer)
 	_saw_low.erase(peer)
 	_dirty = true
 	if why != Note.NONE:
@@ -574,6 +602,7 @@ func lie_in_bed(peer: int, bed: BedData) -> Note:
 		return why
 	_states[peer] = State.BED
 	_bed_of[peer] = bed
+	_bed_press[peer] = body.intent.interact_held
 	_health[peer] = body.meters.health
 	_dirty = true
 	_tell_until(peer)
@@ -665,8 +694,32 @@ func step(delta: float) -> void:
 		break_table(Note.WOKE_THREAT)
 		for peer: int in _states.keys():
 			wake_for(peer, Note.WOKE_THREAT)
+	_look_after_mates()
 	_share()
 	_set_rate(_rate_now())
+
+
+# te-sacude: how it goes with each companion on the island. With everybody's eyes closed, one who is worse off
+# than was told wakes the whole party, whoever is worst first. With somebody up the badges tell it. A trouble
+# that ends is told again if it comes back; a death somebody was awake to see is not told again.
+func _look_after_mates() -> void:
+	var mates := CompanionKeeper.of(_session)
+	if mates == null or mates.members.is_empty():
+		return
+	var closed: bool = _all_asleep() and table_peers().is_empty()
+	var worst: Note = Note.NONE
+	for id: StringName in mates.members:
+		var trouble: Note = MATE_NOTES[mates.trouble_of(id)]
+		if trouble == Note.NONE:
+			_mate_told.erase(id)
+		elif trouble > _mate_told.get(id, Note.NONE) and (closed or trouble == Note.MATE_GONE):
+			_mate_told[id] = trouble
+			if closed and trouble > worst:
+				worst = trouble
+				shaken_by = id
+	if worst != Note.NONE:
+		for peer: int in _states.keys():
+			wake_for(peer, worst)
 
 
 # el-sueno-cunde: a table being played is watched, so its night keeps a pace the eye can follow. Whoever
@@ -700,7 +753,9 @@ func _step_peer(peer: int, delta: float) -> void:
 	if body.meters.health < before - tuning.hit_epsilon:
 		wake_for(peer, Note.WOKE_HIT)
 		return
-	if body.intent.direction != Vector2.ZERO or body.intent.interact_held or body.intent.run:
+	if not body.intent.interact_held:
+		_bed_press.erase(peer)
+	if body.intent.direction != Vector2.ZERO or (body.intent.interact_held and not _bed_press.get(peer, false)) or body.intent.run:
 		wake_for(peer, Note.NONE)
 		return
 	if _states[peer] == State.BED:
@@ -1067,6 +1122,8 @@ func _tell(peer: int, note: Note) -> void:
 	if peer == _local_id():
 		show_note(note)
 	elif multiplayer.get_peers().has(peer):
+		if MATE_NOTES.has(note):
+			receive_mate.rpc_id(peer, String(shaken_by))
 		receive_note.rpc_id(peer, note)
 
 
@@ -1107,6 +1164,13 @@ func receive_rest(peers: PackedInt32Array, states: PackedByteArray, sleeping: in
 func receive_note(note: int) -> void:
 	if multiplayer.get_remote_sender_id() == HOST_ID:
 		show_note(note)
+
+
+## te-sacude: the companion (an NPC id) the next line is about, as the host says.
+@rpc("authority", "call_remote", "reliable")
+func receive_mate(npc_id: String) -> void:
+	if multiplayer.get_remote_sender_id() == HOST_ID:
+		shaken_by = StringName(npc_id)
 
 
 ## la-cama: this peer's player gets up from the bed at `until_s` (seconds since dawn), as the host says.
@@ -1287,7 +1351,8 @@ func _draw_local(delta: float) -> void:
 		return
 	_hint_left_s = HINT_EVERY_S
 	var local := _local_body()
-	overlay.hint(hint_text(), local != null and _tip_due(local))
+	# la-cama-de-verdad: the hurricane's own bar lies on the strip for as long as there is something to wait out.
+	overlay.hint(hint_text(), local != null and (_tip_due(local) or _blowing()))
 
 
 ## el-sueno-claro: the hour on this peer's clock ("02:40"), shown over closed eyes so the night is seen
@@ -1305,7 +1370,9 @@ func hint_text() -> String:
 	var body := _local_body()
 	if UsePlan.may_let_go(body, _session):
 		# hasta-aqui: down with nobody to come and nothing to drink.
-		return _texts().line(&"let_go", CoopSession.locale_of(_session)) % InputLabels.label_for(&"interact", _device, _texts(), CoopSession.locale_of(_session))
+		# hasta-aqui: with a promise still owed, letting go is what gets them up.
+		var let_go: StringName = &"let_go_promise" if body.meters.promise == SurvivalMeters.Promise.OWED else &"let_go"
+		return _texts().line(let_go, CoopSession.locale_of(_session)) % InputLabels.label_for(&"interact", _device, _texts(), CoopSession.locale_of(_session))
 	if body == null or not InputMap.has_action(ACTION) or not _can_act(_local_id(), body):
 		return ""
 	var why: Note = refusal_for(body)

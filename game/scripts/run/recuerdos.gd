@@ -23,7 +23,8 @@ const MAX_CHOSEN: int = 2
 const UNLOCK_FLAG: String = "keepsake_%s"
 ## lo-ganado: how far a closed keepsake is, and the run summary's line for what is close.
 const PROGRESS: String = "(%d de %d)"
-const CLOSEST: String = "Pa' la próxima: %s. %s"
+## cuarenta-viajes: with the word for what is won, as an ending and a way off have.
+const CLOSEST: String = "Pa' la próxima, un recuerdo: %s. %s"
 const UNREAD_ENDING: String = "Pa' la próxima, otro final: %s"
 ## una-meta-a-tu-alcance: the same for a player who has read none.
 const FIRST_ENDING: String = "Pa' la próxima, un final: %s"
@@ -337,31 +338,45 @@ static func _in_turn(open: Array[Goal], order: Array[StringName], start: int) ->
 	return open[0]
 
 
-# lo-visto: a cay this player has stood on with a way off they have never used, another one each run; null for none.
-# algo-que-querer: the first turn names one where it always stands, while there is any; the second, one where it
-# stands only in some runs, and says so. a-las-claras: and what to look for there, in that way off's own words.
+# lo-visto: a way off this player has never used from a cay they have stood on, another one each run; null for none.
+# algo-que-querer: the first turn names one where it always stands, while there is any; the second, one that stands
+# only in some runs, and says so. a-las-claras: and what to look for there, in that way off's own words.
+# cuarenta-viajes: any way off, not only the first of its cay, which left eight of fourteen never named. `roll` is
+# not the run's number: the goals come round in step with it, and the same few would be named for ever. A way off
+# used in this run (`now`) gives its place to the next one, and nobody else's turn moves.
 static func _untried_goal(perfil: Perfil, now: Dictionary, catalog: ContentCatalog, aboard: bool, turn: int) -> Goal:
-	# A cay's name to the hint of the first way off it that has one: the raft, which everybody knows, has none.
-	var always: Dictionary[String, String] = {}
-	var sometimes: Dictionary[String, String] = {}
+	var open: Array[Sight] = []
+	var stands: Array[Array] = []
 	for way: Sight in LoVisto.ways(catalog):
-		if LoVisto.seen(way, perfil) or Array(way.keys).any(func(key: String) -> bool: return now.has(key)):
+		# The raft, which everybody knows, has no hint.
+		if way.hint.is_empty() or LoVisto.seen(way, perfil):
 			continue
-		for isle: Sight in way.from:
-			var names: Dictionary[String, String] = always if way.always_from.has(isle) else sometimes
-			if LoVisto.seen(isle, perfil) and names.get(isle.name, "").is_empty():
-				names[isle.name] = way.hint
-	for isle: String in always:
-		sometimes.erase(isle)
-	var pool: Dictionary[String, String] = always if turn == 0 else sometimes
-	if pool.is_empty():
+		var known: Callable = func(isle: Sight) -> bool: return LoVisto.seen(isle, perfil)
+		var at: Array[Sight] = way.always_from.filter(known)
+		if turn > 0:
+			at = way.from.filter(known) if at.is_empty() else ([] as Array[Sight])
+		if not at.is_empty():
+			open.append(way)
+			stands.append(at)
+	if open.is_empty():
 		return null
-	var named: String = pool.keys()[perfil.runs % pool.size()]
-	var hint: String = pool[named]
-	named = LoVisto.mid_sentence(named)
-	var words: String = (GOAL_UNTRIED_WAY if aboard else UNTRIED_WAY) if turn == 0 else (GOAL_UNSURE_WAY if aboard else UNSURE_WAY)
-	var hinted: String = UNTRIED_WAY_HINT if turn == 0 else UNSURE_WAY_HINT
-	return _goal(WAY_GOALS[turn], 0.0, Habla.t(words) % named, Habla.t(hinted) % [named, hint] if not hint.is_empty() else "")
+	var roll: int = hash(perfil.runs)
+	var pick: int = roll % open.size()
+	if pick == hash(perfil.runs - 1) % open.size():
+		pick += 1
+	for step: int in open.size():
+		var here: int = (pick + step) % open.size()
+		var way: Sight = open[here]
+		if Array(way.keys).any(func(key: String) -> bool: return now.has(key)):
+			continue
+		# With what the first pick leaves of the roll, or each way off would always be named on the same cay.
+		var at: Array = stands[here]
+		@warning_ignore("integer_division")
+		var named: String = LoVisto.mid_sentence((at[(roll / open.size()) % at.size()] as Sight).name)
+		var words: String = (GOAL_UNTRIED_WAY if aboard else UNTRIED_WAY) if turn == 0 else (GOAL_UNSURE_WAY if aboard else UNSURE_WAY)
+		var hinted: String = UNTRIED_WAY_HINT if turn == 0 else UNSURE_WAY_HINT
+		return _goal(WAY_GOALS[turn], 0.0, Habla.t(words) % named, Habla.t(hinted) % [named, way.hint])
+	return null
 
 
 ## algo-que-querer: whether `perfil`'s player has landed with some oficio and never with `oficio`.
@@ -370,14 +385,24 @@ static func is_untried_oficio(oficio: StringName, perfil: Perfil) -> bool:
 
 
 ## algo-que-querer: another oficio for whoever has just played, or is about to play, `playing`: one they have never
-## landed with, a different one each run. Null before a first landing, while `playing` is itself untried, and with
-## none left.
+## landed with, a different one each run (cuarenta-viajes: or the one the goal asks for, so that a page does not
+## send them to two at once). Null before a first landing, while `playing` is itself untried, and with none left.
 static func other_oficio(perfil: Perfil, playing: StringName, catalog: ContentCatalog = null) -> BackgroundData:
 	var source: ContentCatalog = catalog if catalog != null else GameState.content
 	if perfil == null or source == null or perfil.landings <= 0 or is_untried_oficio(playing, perfil):
 		return null
 	var left: Array[StringName] = source.list_ids(&"backgrounds").filter(func(id: StringName) -> bool: return is_untried_oficio(id, perfil))
-	return source.get_entry(&"backgrounds", left[perfil.runs % left.size()]) as BackgroundData if not left.is_empty() else null
+	if left.is_empty():
+		return null
+	var asked: Array[StringName] = _oficios_asked(perfil, source).filter(func(id: StringName) -> bool: return left.has(id))
+	return source.get_entry(&"backgrounds", asked[0] if not asked.is_empty() else left[perfil.runs % left.size()]) as BackgroundData
+
+
+# The oficios to land with that the goal shown now asks for: none, but while it is a keepsake won that way.
+static func _oficios_asked(perfil: Perfil, catalog: ContentCatalog) -> Array[StringName]:
+	var goal: Goal = closest(perfil, catalog)
+	var asked: KeepsakeData = data(goal.id, catalog) if goal != null else null
+	return asked.unlock_ref_ids if asked != null and asked.unlock == KeepsakeData.UnlockKind.FINISH_WITH_BACKGROUND else ([] as Array[StringName])
 
 
 ## una-meta-a-tu-alcance: whether a player with this profile has got far enough to try something that asks

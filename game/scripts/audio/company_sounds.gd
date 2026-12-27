@@ -154,6 +154,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	if not session.item_tossed.is_connected(_on_tossed):
 		session.item_tossed.connect(_on_tossed)
 		session.item_handed.connect(_on_handed)
+		session.item_sipped.connect(_on_handed)
 		Suertes.of(session).told.connect(_on_told)
 		Llegadas.of(session).arrived.connect(_on_arrived)
 		AlBate.of(session).pitched.connect(_on_pitched)

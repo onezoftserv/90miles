@@ -21,6 +21,10 @@ extends Control
 ## Esc or a gamepad's B, and the hint says so; a new one is read to its end.
 
 signal finished
+## de-una-pantalla-a-otra: a line of the scene or of the libreta came in.
+signal line_written
+## de-una-pantalla-a-otra: both leaves were full, or the landing begins a clean pair: the leaf turns.
+signal leaf_turned
 
 ## A press this soon after the card shows is a button still held from the run: it skips nothing.
 const ACCEPT_DELAY_S: float = 0.5
@@ -34,11 +38,15 @@ const LEAF_PX: float = 252.0
 const LEFT_PX: float = 270.0
 const RIGHT_PX: float = 292.0
 const DAY_ROOM_PX: int = 2
+## The libreta's cover, over and under its paper.
+const COVER_PX: float = 6.0
 const PHOTO_SCENE: PackedScene = preload("res://scenes/shell/sight_picture.tscn")
 const PHOTO: Vector2 = Vector2(250.0, 132.0)
 const ACTIONS: Array[StringName] = [&"ui_accept", &"interact"]
 const HINT: String = "Pulsa para seguir"
 const HINT_KNOWN: String = "Pulsa para seguir · %s: al resumen"
+## con-los-dedos: the glass has no button over an ending; the phone's own back leaves it.
+const PHONE_BACK: String = "«Atrás» del teléfono"
 ## las-estampas: the shade over the libreta (as before), and how long it takes to come down over the
 ## picture once the scene's pages are read.
 const SHADE_ALPHA: float = 0.92
@@ -61,6 +69,9 @@ var photo: SightPicture = null
 ## cada-cosa-a-su-hora: how many times the leaf has turned.
 var leaves_turned: int = 0
 
+## de-una-pantalla-a-otra: whether the shell's fade still hides the card: its time does not run meanwhile.
+var in_the_dark: Callable = Callable()
+
 # Each page is {header, text}; a page with an empty header is written with no header line.
 var _pages: Array[Dictionary] = []
 var _shown: int = 0
@@ -71,6 +82,8 @@ var _playing: bool = false
 var _landing: bool = false
 var _shade_from: float = SHADE_ALPHA
 var _shade_t: float = SHADE_S
+# de-una-pantalla-a-otra: how the lines move on the caption.
+var _caption_feed: LineFeed = null
 
 @onready var card: PanelContainer = %Card
 @onready var shade: ColorRect = %Shade
@@ -84,6 +97,10 @@ var _shade_t: float = SHADE_S
 @onready var _scene_title: Label = %SceneTitle
 @onready var _scene_lines: VBoxContainer = %SceneLines
 @onready var hint: Label = %Hint
+
+
+func _ready() -> void:
+	_caption_feed = LineFeed.new(_scene_lines, caption)
 
 
 ## Reads `pages` back, the first at once. las-estampas: with `shown`, the ending's picture, the first
@@ -183,6 +200,8 @@ func leave() -> void:
 
 
 func _process(delta: float) -> void:
+	if in_the_dark.is_valid() and in_the_dark.call():
+		return
 	_say_keys()
 	advance(delta)
 
@@ -204,7 +223,8 @@ func _input(event: InputEvent) -> void:
 
 # The keys of the device in hand.
 func _say_keys() -> void:
-	var said: String = Habla.t(HINT_KNOWN) % InputLabels.close_label(InputLabels.current) if known else Habla.t(HINT)
+	var way_out: String = Habla.t(PHONE_BACK) if TouchNames.glass() else InputLabels.close_label(InputLabels.current)
+	var said: String = Habla.t(HINT_KNOWN) % way_out if known else Habla.t(HINT)
 	if hint.text != said:
 		hint.text = said
 
@@ -227,11 +247,14 @@ func _write_next() -> void:
 			_close_scene()
 		if index == landing_from:
 			_begin_landing()
-		_write_on_leaf(_entry(page))
+		var fresh: VBoxContainer = _entry(page)
+		_write_on_leaf(fresh)
+		LineFeed.come_in(fresh)
 	var carry: float = minf(_left_s, 0.0)
 	_left_s = Libreta.reading_time(page.get("text", "")) + carry
 	if _shown >= _pages.size():
 		_left_s += END_HOLD_S
+	line_written.emit()
 
 
 # la-libreta-de-vuelta: the days are over: the landing begins the right leaf, or a clean pair when the days
@@ -249,6 +272,7 @@ func _begin_landing() -> void:
 	cut.atlas = _view.get_texture()
 	cut.region = photo_region(picture, Vector2(_view.size))
 	photo.show_photo(cut)
+	HudPop.play(photo, HudPop.SLIDE, Vector2.DOWN)
 
 
 ## la-libreta-de-vuelta: what the photo shows of a picture `whole` large: whoever stands in it, in the middle.
@@ -279,7 +303,10 @@ func _write_on_leaf(entry: Control) -> void:
 
 
 # la-libreta-de-vuelta: the leaf turns: a clean pair, to be written from the top of its left leaf.
+# de-una-pantalla-a-otra: and it is seen to turn.
 func _turn() -> void:
+	LeafTurn.play(_book, false, COVER_PX)
+	leaf_turned.emit()
 	_wipe(_left)
 	_wipe(_right)
 	_landing = false
@@ -321,6 +348,7 @@ func _show_picture(shown: EndingPicture, scene_pages: int) -> void:
 		scene_count = 0
 	elif picture.get_parent() != _view:
 		_view.add_child(picture)
+		EndingLife.give(picture)
 	picture_view.visible = with_picture
 	caption.visible = with_picture
 	caption.custom_minimum_size.x = CAPTION_PX[Letra.size]
@@ -337,6 +365,7 @@ func _write_caption(page: Dictionary, first: bool) -> void:
 	if first:
 		_scene_title.text = page.get("text", "")
 		return
+	_caption_feed.before()
 	var line: VBoxContainer = _entry(page)
 	var words := line.get_child(-1) as Label
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -347,6 +376,7 @@ func _write_caption(page: Dictionary, first: bool) -> void:
 	_scene_lines.add_child(line)
 	while _scene_lines.get_child_count() > CAPTION_LINES:
 		_scene_lines.get_child(0).free()
+	_caption_feed.write()
 
 
 ## renglones-parejos: how wide a line of the caption may be: the caption without its edges.
@@ -358,8 +388,10 @@ func caption_text_px() -> float:
 
 # las-estampas: the scene is read: the caption goes, the libreta comes and the shade comes down.
 func _close_scene() -> void:
+	HudGhost.leave(caption, Vector2.DOWN, true)
 	caption.visible = false
 	_book.visible = true
+	HudPop.play(_book, HudPop.SLIDE, Vector2.DOWN)
 	_shade_from = shade.color.a
 	_shade_t = 0.0
 
@@ -368,7 +400,8 @@ func _step_shade(seconds: float) -> void:
 	if _shade_t >= SHADE_S:
 		return
 	_shade_t = minf(_shade_t + seconds, SHADE_S)
-	shade.color.a = lerpf(_shade_from, SHADE_ALPHA, _shade_t / SHADE_S)
+	# de-una-pantalla-a-otra: in the fade's own even steps.
+	shade.color.a = lerpf(_shade_from, SHADE_ALPHA, roundf(_shade_t / SHADE_S * ScreenFade.SHADE_STEPS) / ScreenFade.SHADE_STEPS)
 
 
 func _label(text: String) -> Label:

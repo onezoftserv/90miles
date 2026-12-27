@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Where a store's table plugs in
-The game SHALL have one place where a store's score table is asked, and it SHALL do only this: say the present time by the store's clock, open the table of a series, a date and one of the two trips, read the player's own entry, send one, read the friends' and read those around the player's. A copy with no store SHALL have one that answers nothing, and the game SHALL be whole with it. No screen, trip or save SHALL wait for an answer to go on, but for the 3 seconds of "The try on another computer". What a table answers SHALL be taken as somebody's word: names shown as plain text of at most 24 letters, and a row left out when its details do not lead to its number. Tests, bots and recordings SHALL reach no store. The same with exactly 1 player.
+The game SHALL have one place where a store's score table is asked, and it SHALL do only this: say the present time by the store's clock, say by a short sum whose entries these are, say whether a result that waits may go and whether what it holds of that account is this profile's, open the table of a series, a date and one of the two trips, read the player's own entry, send one, read the friends' and read those around the player's. A copy with no store SHALL have one that answers nothing, and the game SHALL be whole with it. No screen, trip or save SHALL wait for an answer to go on, but for the 3 seconds of "The try on another computer". "There is none" and "it could not say" SHALL be two answers. Looking at the page SHALL make no table; sending does. What a table answers SHALL be taken as somebody's word: names shown as plain text of at most 24 letters, and a row left out when its details do not lead to its number. Tests, bots and recordings SHALL reach no store. The same with exactly 1 player.
 
 #### Scenario: Solo, no store
 - **GIVEN** one offline player in a copy with no store
@@ -19,7 +19,7 @@ The game SHALL have one place where a store's score table is asked, and it SHALL
 - **THEN** that row is not in it
 
 ### Requirement: What goes to a table
-With a table ready, a counted daily SHALL send a 0 when it starts and its count with its details when it ends, to the table of its series, its date and its trip, one entry for each player of a party that started it. A trip repeated, gone along on, joined halfway, finished another day or on another series, or with no result SHALL send nothing at its end. A party's result SHALL always go as one that waited. A result that could not be sent SHALL wait in the profile, and SHALL be sent the next time the table is ready, and only after the table has said that it holds no result of this player's for that trip. A lone player's trip follows it with exactly 1 player.
+With a table ready, a counted daily SHALL send a 0 when it starts and its count with its details when it ends, to the table of its series, its date and its trip, one entry for each player of a party that started it. A result SHALL be sent only after the table has said that it holds no result of this player's for that trip; if it could not say, or says that there is nothing at all where this copy already sent the 0, nothing is sent. A trip repeated, gone along on, joined halfway, finished another day or on another series, or with no result SHALL send nothing at its end. A result that could not be sent SHALL wait in the profile and SHALL be sent by the same rule the next time the table is ready: today's first, then the newest, no more than 6 of other days in 10 minutes, and one that fails holds up none behind it. One that went, or that found another there, SHALL not be asked about again. A result SHALL go only with the store account that was in when its trip began, and one begun with none SHALL go with the one that is in. A lone player's trip follows all of it with exactly 1 player.
 
 #### Scenario: Solo, a landing without a connection
 - **GIVEN** one player in a store's copy who sets out with a connection and lands without one
@@ -31,13 +31,18 @@ With a table ready, a counted daily SHALL send a 0 when it starts and its count 
 - **WHEN** a result that was waiting could be sent
 - **THEN** it is not
 
+#### Scenario: Solo, two people on one computer
+- **GIVEN** one player whose result waits because there was no connection
+- **WHEN** her brother opens the game with his own store account
+- **THEN** nothing of hers goes up under his name, and it goes when she comes back
+
 #### Scenario: Three friends, one halfway
 - **GIVEN** a party's counted trip begun by two players and joined by a third on island 3, all in a store's copy
 - **WHEN** it lands
 - **THEN** two entries go up, each sent by its player's own game, and the third sends none
 
 ### Requirement: The try on another computer
-With a table ready, starting the lone player's counted daily SHALL first ask it for the player's own entry of that trip, for at most 3 seconds: the one exception to "One try counts", which asks only this computer. A party's trip SHALL wait for no table: the host knows of each player only what their own copy tells it (coop-networking "Whoever already went"). If it holds a result, the day SHALL be ended here too, with that result, and can only be repeated; the text to share SHALL then have no line about the death, since a table does not say what it was. If it holds a 0 and this computer knows nothing of the trip, the page SHALL say «Lo empezaste en otra computadora: allá lo sigues.» / "You started it on another computer. Continue it there." and start nothing. In neither case SHALL a trip of another day have been closed. If it does not answer, the trip SHALL start. With exactly 1 player and no store there is nothing to ask.
+With a table ready, starting the lone player's counted daily SHALL first ask it for the player's own entry of that trip, for at most 3 seconds: the one exception to "One try counts", which asks only this computer. A party's trip SHALL wait for no table: the host knows of each player only what their own copy tells it (coop-networking "Whoever already went"). If it holds a result, the day SHALL be ended here too, with that result, and can only be repeated; the text to share SHALL then have no line about the death, since a table does not say what it was. If it holds a 0 and this computer knows nothing of the trip, the page SHALL say «Lo empezaste en otra computadora: allá lo sigues.» / "You started it on another computer. Continue it there." and start nothing. In neither case SHALL a trip of another day have been closed. If it does not answer, or the account that is in is somebody else's, the trip SHALL start. With exactly 1 player and no store there is nothing to ask.
 
 #### Scenario: Solo, from the laptop to the desktop
 - **GIVEN** one player who died at mile 27 on their laptop

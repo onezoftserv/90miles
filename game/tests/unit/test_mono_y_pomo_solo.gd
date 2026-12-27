@@ -113,6 +113,18 @@ func _join(body: PlayerBody, id: StringName) -> CompanionBody:
 	return CompanionKeeper.of(shell.session).body_of(id)
 
 
+# la-gente-tambien: a companion walks with its legs and turns to who comes near, so its frame changes from
+# one moment to the next. Steps `companion`'s look, with the player before it, until it stands and shows its
+# standing picture; false when it never does.
+func _stands_before(body: PlayerBody, companion: CompanionBody, id: StringName) -> bool:
+	for i: int in 180:
+		body.global_position = companion.global_position + Vector2(0.0, 12.0)
+		companion.look.step(1.0 / 30.0)
+		if companion.sprite.texture == NpcLookData.frame_of(id):
+			return true
+	return false
+
+
 func test_a_solo_player_meets_papo_with_his_flask_and_he_keeps_it() -> void:
 	var copy := (GameState.content.get_entry(&"islands", &"sandbar") as IslandLayoutData).duplicate() as IslandLayoutData
 	copy.id = COPY_ID
@@ -130,7 +142,7 @@ func test_a_solo_player_meets_papo_with_his_flask_and_he_keeps_it() -> void:
 	var papo: CompanionBody = await _join(body, PAPO)
 	assert_not_null(papo, "one talk and he joins")
 	if papo != null and papo.sprite != null:
-		assert_same(papo.sprite.texture, NpcLookData.frame_of(PAPO), "he follows in the same look")
+		assert_true(_stands_before(body, papo, PAPO), "he follows in the same look")
 		assert_eq(_flask_missing(papo.sprite.texture), 0, "still carrying it")
 
 
@@ -154,5 +166,5 @@ func test_a_solo_player_meets_el_chino_in_his_tracksuit() -> void:
 	var chino: CompanionBody = await _join(body, CHINO)
 	assert_not_null(chino, "one talk and he joins")
 	if chino != null and chino.sprite != null:
-		assert_same(chino.sprite.texture, NpcLookData.frame_of(CHINO), "he follows in the same look")
+		assert_true(_stands_before(body, chino, CHINO), "he follows in the same look")
 		assert_gt(_white_suit(chino.sprite.texture), 0, "still in his tracksuit")

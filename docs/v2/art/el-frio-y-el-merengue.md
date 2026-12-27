@@ -40,7 +40,11 @@ Same cell (40×40), same point (20 px in, 38 down) and same dark line (`#222034`
 
 The gulls are the game's own: `creatures/seagull.png` and the galleguito's.
 
-**Where each goes in the game.** The four files again, over the ones `felo-y-el-tareco` copied to `tools/art/fixes/structures/`. In `structure_sheets.json`, the same four rows with more frames, one a cell: `tareco.png` 19, `tareco_soga.png` 8, `tareco_flota.png` 22, `cartel_felo.png` 8; their `loose` as it is. Tried with the tool: it gives back the same bytes. The two signs go into `structure_art.tres`, `sign_looks`, after the six. A row with fewer frames reads the first cells of the same file, so `felo-y-el-tareco` can be built with these sheets and its own numbers.
+**Where each goes in the game.** The four files again, over the ones `felo-y-el-tareco` copied to `tools/art/fixes/structures/`. In `structure_sheets.json`, the same four rows with more frames, one a cell: `tareco.png` 19, `tareco_soga.png` 8, `tareco_flota.png` 22, `cartel_felo.png` 8; their `loose` as it is. Tried with the tool: it gives back the same bytes. A row with fewer frames reads the first cells of the same file, so `felo-y-el-tareco` can be built with these sheets and its own numbers. `LOOSE` of `test_art_tracked.gd` has their rows since then.
+
+**What names the cells.** `data/tareco_frames_ocho.tres` goes over the game's `tareco_frames.tres`, with that name: it has Felo's looks as they were, and the fridge's and the cake's besides. `felo.py` writes both files. Each cell of `tareco.png` has the name it has in the table; the ropes are `refrigerador_soga` and `cake_soga`; in the sea they are `refrigerador_mar`, `cake_mar`, `cake_dos_mar`, `cake_uno_mar` and `cake_nada_mar`, of two frames. The two signs go into `structure_art.tres` from `data/cartel_felo_dos.txt`, with the keys `cartel_refrigerador` and `cartel_cake`.
+
+**Credits.** It is our own work: the new cells go in the lines the four sheets have in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/structures/`.
 
 **Shadows, the lift when two carry it, the rope ashore once it is tied:** as the six.
 
@@ -118,7 +122,7 @@ Looked at with each of the eight, with one person and with nine, with five chair
 - `SwoopSteal`: the place of the swoop at the cake, 12 px to the side it comes from and 1 px south.
 - `EndingArtData.thing_at` and the thing in `EndingPicture.build`, at the four spots above, with the cell it landed as.
 - `picture_rect` for `SeeThrough`: `Rect2(-12, -31, 24, 32)` for both.
-- Two sign looks more, `cartel_felo` 6 and 7 in `sign_looks`.
+- Two sign looks more in `sign_looks`: `cartel_refrigerador` and `cartel_cake`.
 
 ## Easy to undo by mistake
 

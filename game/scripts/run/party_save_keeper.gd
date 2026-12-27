@@ -77,11 +77,11 @@ func settle() -> void:
 
 func why_not() -> String:
 	var own := _body()
+	if _caught():
+		return CAUGHT if own.captive or own.taken else SOMEONE_CAUGHT
 	for body: PlayerBody in _bodies():
 		if not body.meters.dead and (body.left_island or body.meters.at_sea_source.is_valid() and body.meters.at_sea_source.call()):
 			return AT_SEA
-	if _caught():
-		return CAUGHT if own.captive or own.taken else SOMEONE_CAUGHT
 	for body: PlayerBody in _bodies():
 		if not body.meters.dead and (body.meters.last_stand or body.meters.downed):
 			return FALLEN if body == own else SOMEONE_FALLEN

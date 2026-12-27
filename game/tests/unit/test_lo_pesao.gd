@@ -405,3 +405,17 @@ func test_a_clients_copy_takes_only_well_formed_finds() -> void:
 	keeper.apply_load(0, DRUM, Vector2(260, 200), PackedInt32Array(), true)
 	assert_true(drum.consumed)
 	assert_false(me.heavy_hands)
+
+
+# la-que-falta: the find by the job goes in with the press, so the press is the job's and not the rope's.
+func test_solo_a_job_with_its_motor_beside_it_keeps_the_press() -> void:
+	_start()
+	var raft := _raft()
+	var at: Vector2 = raft.work_point.global_position
+	me.global_position = at
+	assert_true(raft.open_job_for(me, GameState.content.get_entry(&"recipes", FUERA_BORDA) as RecipeData))
+	assert_true(raft.job.waits_for_more(me))
+	keeper.lay(MOTOR, keeper.to_local(at) + Vector2(9.0, 0.0))
+	assert_false(raft.job.waits_for_more(me), "the motor lying there goes in")
+	assert_eq(raft.job.deposit(me), 1)
+	assert_true(raft.job.waits_for_more(me), "now it is the ropes it lacks")

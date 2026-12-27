@@ -35,9 +35,13 @@ She and the gulls look right and are mirrored by the way they face, as every cre
 | --- | --- | --- |
 | `sheets/boba.png`, `sheets/seagull_laugh.png` | `tools/art/fixes/creatures/`, then `game/assets/art/creatures/` | `creature_sheets.json`, below |
 | `data/boba_frames.tres` | `game/assets/art/creatures/boba_frames.tres` | by hand |
+| `data/seagull_frames.tres` | the same name there, over the game's: that file whole, with `laugh` at the end | by hand |
 | `sheets/nido_boba.png` | `tools/art/fixes/structures/`, then `game/assets/art/structures/` | `structure_sheets.json`, below |
+| `data/nido_boba_frames.tres` | beside it: `step_0` to `step_3`, and `rim` | by hand |
 
-Tried with both tools: they give back the same bytes. All of it is our own work: say so in the `License.txt` of both folders.
+Tried with both tools: they give back the same bytes. In the list of `tools/art/test_creatures.py`, `boba` goes after `boa` and `seagull_laugh` after `seagull_flight`.
+
+**Credits.** She and her nest are our own work: say so in the `License.txt` of the two `fixes` folders and of `creatures/` and `structures/`. **The laughing gull is not all ours**: its head is new, but its body is the one of the game's gull (Tiny, Tiny Heroes - Animals, Kacper Woźniak, CC BY 4.0). It goes in that pack's block of `game/assets/art/creatures/License.txt`, and `art/creatures/seagull_laugh.png` in the Seagull row of `game/assets/CREDITS.md`.
 
 ```json
 {"id": "boba", "size": [266, 28], "cell": [38, 28], "layers": [{"hand": "boba.png"}], "rim": true,
@@ -54,7 +58,12 @@ Tried with both tools: they give back the same bytes. All of it is our own work:
  "loose": [{"rows": [16, 17], "colours": ["#8f563b", "#595652", "#cdc5b3", "#663931", "#9badb7", "#d9a066", "#ffffff"]}]}
 ```
 
-The loose colours are the top of the near rim, which is cut out of the nest and has no dark line there on purpose.
+The loose colours are the top of the near rim, which is cut out of the nest and has no dark line there on purpose. The same goes into `LOOSE` of `game/tests/unit/test_art_tracked.gd`:
+
+```gdscript
+const TWIGS: PackedStringArray = ["8f563b", "595652", "cdc5b3", "663931", "9badb7", "d9a066", "ffffff"]
+"res://assets/art/structures/nido_boba.png": [[16, 17, TWIGS]],
+```
 
 **Her entry in `creature_art.tres`** is the one of `pajaro_bobo`, copied for the id `boba`, with no shadow while she sits. `move` keeps the order of the game's flight, so `glide_frame` 3 is still the glide.
 

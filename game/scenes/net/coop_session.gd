@@ -86,6 +86,8 @@ signal join_state_sent(peer_id: int)
 ## Every peer (coop-hands "Hand-over"): the host moved one unit of `item_id` from `from_peer`'s
 ## player to `to_peer`'s. The HUD floats it over both.
 signal item_handed(from_peer: int, to_peer: int, item_id: StringName)
+## la-cama-de-verdad: every peer: `to_peer`, with a full bag, drank `item_id` from `from_peer`'s hand.
+signal item_sipped(from_peer: int, to_peer: int, item_id: StringName)
 ## Every peer (ahi-te-va): `from_peer` threw one unit of `item_id` to `to_peer`, who caught it or not.
 signal item_tossed(from_peer: int, to_peer: int, item_id: StringName, caught: bool)
 ## This peer's hand-over was refused by the host (a HandOver.Reason), naming `to_peer`'s player.
@@ -1338,7 +1340,7 @@ func show_quick_chat(peer_id: int, slot: int) -> void:
 		return
 	# el-recomendado: a background with a voice of its own says its own line for the slot.
 	var own_line: String = Oficio.quick_line(speaker, slot, locale)
-	show_bubble(speaker, own_line if not own_line.is_empty() else phrases.text(slot, locale, speaker.is_woman()), phrases.voice(slot))
+	show_bubble(Cangrejos.figure_of(self, peer_id), own_line if not own_line.is_empty() else phrases.text(slot, locale, speaker.is_woman()), phrases.voice(slot))
 	quick_chat_shown.emit(peer_id, slot)
 
 
@@ -1706,12 +1708,33 @@ func give_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 	var reason: HandOver.Reason = HandOver.check(giver, slot, to, has_left(peer))
 	if reason != HandOver.Reason.OK:
 		return reason
+	if _sip_for(peer, slot, target_peer):
+		return HandOver.Reason.OK
 	var item_id: StringName = HandOver.give(giver, slot, to)
 	if item_id.is_empty():
 		return HandOver.Reason.FULL
 	Fechorias.tally(giver, Fechorias.Deed.GAVE)
 	show_handed.rpc(peer, target_peer, String(item_id))
 	return HandOver.Reason.OK
+
+
+# Host: `target_peer`, whose bag is full, drinks what `peer` holds out (`HandOver.sip`), and every peer is told.
+func _sip_for(peer: int, slot: int, target_peer: int) -> bool:
+	var id: StringName = HandOver.sip(body(peer), slot, body(target_peer))
+	if id.is_empty():
+		return false
+	Fechorias.tally(body(peer), Fechorias.Deed.GAVE)
+	show_sipped.rpc(peer, target_peer, String(id))
+	return true
+
+
+## Every peer: `to_peer` drank one `item_id` out of `from_peer`'s hand.
+@rpc("authority", "call_local", "reliable")
+func show_sipped(from_peer: int, to_peer: int, item_id: String) -> void:
+	if not _is_from_host() or item_id.length() > 64:
+		return
+	item_sipped.emit(from_peer, to_peer, StringName(item_id))
+	TakeFly.hand_over(self, body(from_peer), body(to_peer), StringName(item_id))
 
 
 ## Every peer: the host moved one unit of `item_id` from `from_peer` to `to_peer`.
@@ -1770,6 +1793,8 @@ func toss_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
 		Fechorias.tally(giver, Fechorias.Deed.THREW)
 		return HandOver.Reason.OK
 	var caught: bool = Toss.catches(to)
+	if caught and _sip_for(peer, slot, target_peer):
+		return HandOver.Reason.OK
 	if caught:
 		if HandOver.give(giver, slot, to).is_empty():
 			return HandOver.Reason.FULL
@@ -2382,6 +2407,10 @@ func draw_kill(at: Vector2, id: String = "", who: String = "") -> void:
 	puff.quiet = FallenLook.lay(entities, at, StringName(id), who if not _is_unsafe_node_name(who) else "") != null
 	add_child(puff)
 	puff.global_position = at
+	# la-pantalla-responde: the body may go before its last health comes. Its bar knows how it went.
+	var gone := entities.get_node_or_null(NodePath(who)) as Creature if not _is_unsafe_node_name(who) else null
+	if gone != null:
+		gone.slain = true
 	# The host counted it where it died. A client counts only a kind it knows.
 	if not multiplayer.is_server() and not id.is_empty() and _catalog().has_entry(&"creatures", StringName(id)):
 		run_record.count_kill(StringName(id))

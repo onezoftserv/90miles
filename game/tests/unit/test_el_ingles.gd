@@ -51,7 +51,7 @@ func _script_texts() -> PackedStringArray:
 	texts.append_array(PackedStringArray([
 		PauseMenu.ABANDON_QUESTION, PauseMenu.ABANDON_ACTION, GameShell.HOST_FAILED, LobbyScreen.MISSING_LINE, LobbyScreen.MISSING_ONE, LobbyScreen.CLOSE_LINE, HostLostScreen.PUT_AWAY_NEXT, HostLostScreen.PUT_AWAY_NEXT_DEAD, HostLostScreen.DEAD_NEXT, HostLostScreen.RETURNS_NEXT,
 		SummaryScreen.LANDED_HEADING, SummaryScreen.LIBRETA_HEADING, SummaryScreen.EXPERIENCIA_HEADING,
-		SummaryScreen.EXPERIENCIA_UP, SummaryScreen.EXPERIENCIA_DOWN, SummaryScreen.EXPERIENCIA_SAME,
+		SummaryScreen.EXPERIENCIA_UP, SummaryScreen.EXPERIENCIA_SAME, SummaryRow.RAISED, JourneyStrip.LANDED_LONGER, Recuerdos.CLOSEST,
 		SummaryScreen.EXPERIENCIA_DOWN_WITHOUT, SummaryScreen.EXPERIENCIA_GUEST, RecuerdosScreen.EASING_SHORT, RecuerdosScreen.EASING_SAME, RecuerdosScreen.LEVEL_OF_HOST, RecuerdosScreen.POINTS_DONE,
 		RecuerdosScreen.COST_SHORT, RecuerdosScreen.COST_SHORT_ONE, RecuerdosScreen.COST_OWNED, RecuerdosScreen.LOG_LANDED_WITHOUT, Recuerdos.FIRST_ENDING,
 		Recuerdos.UNREAD_ENDING, Recuerdos.GOAL_FIRST_ENDING, Recuerdos.GOAL_UNREAD_ENDING, Recuerdos.GOAL_DONE,
@@ -70,7 +70,7 @@ func _script_texts() -> PackedStringArray:
 		SummaryScreen.CUT_NOTE, SummaryScreen.SAVED_NOTE, SummaryScreen.SAVED_NOTE_DEAD, SummaryScreen.CUT_NOTE_DEAD, SummaryScreen.LEFT_NOTE, SummaryScreen.CUT_HEADING, RecuerdosKeeper.CUT_CAUSE, HostLostScreen.RUN_WAITS, HostLostScreen.NEXT_STEP_IN_RUN,
 		SummaryScreen.LEFT_HEADING, SummaryScreen.GIVEN_UP_HEADING, RecuerdosKeeper.LEFT_CAUSE, RecuerdosKeeper.SAVED_CAUSE, PauseMenu.ABANDON_LINE_DEAD, PauseMenu.ABANDON_LINE_HELD, PauseMenu.ABANDON_LINE_LAST, PauseMenu.ABANDON_LINE_END,
 		PauseMenu.TAKE_LINE, PauseMenu.SAVE_INSTEAD, SummaryScreen.LEFT_LAST_NOTE, SummaryScreen.CALLED_OFF_HEADING, SummaryScreen.CALLED_OFF_NOTE, RecuerdosKeeper.CALLED_OFF_CAUSE,
-		HostLostScreen.CALLED_OFF_TITLE, HostLostScreen.CALLED_OFF, HostLostScreen.CALLED_OFF_NEXT, JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN, JoinScreen.SAME_NET, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN,
+		HostLostScreen.CALLED_OFF_TITLE, HostLostScreen.CALLED_OFF, HostLostScreen.CALLED_OFF_NEXT, JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN, JoinScreen.SAME_NET, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN, LibretaEnding.PHONE_BACK,
 		SummaryScreen.SETS_OUT_AS, SummaryScreen.NEVER_LANDED, SummaryScreen.SETS_OUT_WITH, OficioScreen.LANDED_ONCE, OficioScreen.LANDED_TIMES, OficioScreen.NEVER_LANDED,
 	]))
 	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")

@@ -24,8 +24,8 @@ const PATH: String = "res://resources/overboard_tuning.tres"
 ## bota-algo: the same for a thing thrown over to make room: under what they made it for and a swimmer, over the
 ## lashing and the paddles, which are always in reach (a leak and a fish on the line go first by `AdriftPoint.usable_by`).
 @export var thrown_priority: int = 1
-## It blinks through its last seconds.
-@export var blink_s: float = 2.0
+## Its last seconds, through which it goes under a pixel at a time.
+@export var sink_s: float = 2.0
 ## At most this many things float at once (the oldest sinks first).
 @export var max_adrift: int = 8
 ## How long the rider's own line shows.

@@ -233,6 +233,23 @@ func test_the_false_lights_flicker_and_the_true_ones_never_do() -> void:
 	assert_eq(view.false_lit(tuning), view.false_lit(tuning), "steady within one flicker step")
 
 
+func test_with_reduced_flashes_one_false_light_is_out_and_moves_once_a_second() -> void:
+	var was: bool = HurtCues.reduce_flashes
+	HurtCues.reduce_flashes = true
+	var view := _view(_crossing(1, true))
+	var before: Array[bool] = []
+	for second: int in 6:
+		for part: float in [0.0, 0.4, 0.9]:
+			view.clock_s = float(second) + part
+			var lit: Array[bool] = view.false_lit(tuning)
+			assert_eq(lit.count(false), 1, "told apart from the true ones, which are all lit")
+			if part == 0.0:
+				assert_ne(lit, before, "another one each second")
+				before = lit
+			assert_eq(lit, before, "and nothing between")
+	HurtCues.reduce_flashes = was
+
+
 # las-luces-se-ven, exactly 1 player, offline: the lights stand where no window of the HUD is, from one end
 # of the vessel's way to the other, on either side.
 func test_no_window_of_the_hud_covers_the_lights() -> void:

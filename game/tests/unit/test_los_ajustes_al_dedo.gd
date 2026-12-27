@@ -110,6 +110,11 @@ func test_joining_fits_a_finger_whatever_it_says() -> void:
 		for line: String in lines:
 			join.show_failed(line)
 			await _is_for_a_finger(join, "%s, %s" % [line, language])
+		# toc-toc and palabra-de-balsero: the two longest, with one button more.
+		for line: String in ["%s %s" % [Habla.t(JoinScreen.NOT_OPEN_YET), Habla.t(JoinScreen.PORT_AGAIN)], Habla.t(JoinScreen.NOT_BACK_YET)]:
+			join.show_failed(line, NetFailure.Reason.NO_ANSWER_OUTSIDE, true)
+			assert_true(join.knock_button.visible)
+			await _is_for_a_finger(join, "%s, %s" % [line, language])
 		frame.free()
 
 
@@ -169,6 +174,36 @@ func test_a_volumes_cells_grow_with_its_buttons() -> void:
 	await _frames(3)
 	for part: StringName in SoundScreen.ROWS:
 		assert_eq(screen.sound_screen.bars[part].get_global_rect().size, bar.size, String(part))
+
+
+# al-alcance-del-dedo: the first and the last cell are beside a button, and the last row is over a box.
+func test_a_finger_on_the_cells_picks_the_level_and_nothing_beside_it() -> void:
+	for size: Vector2i in [WIDE_PHONE, PHONE_WITH_NO_BARS]:
+		var frame := _frame(size)
+		frame.shell.show_settings()
+		var screen := frame.shell.screen as SettingsScreen
+		await _frames(3)
+		var soft: bool = screen.soft_speech_box.button_pressed
+		await _picks(frame, screen.volume_bar, func() -> int: return screen.volume_bar.level)
+		assert_eq(screen.soft_speech_box.button_pressed, soft, "the box under it")
+		screen.open_sound()
+		await _frames(3)
+		var sound: SoundScreen = screen.sound_screen
+		var written: bool = sound.written_box.button_pressed
+		for part: StringName in SoundScreen.ROWS:
+			await _picks(frame, sound.bars[part], func() -> int: return (sound.bars[part] as LevelBar).level)
+		assert_eq(sound.written_box.button_pressed, written, "the box under the last one")
+		frame.free()
+
+
+func _picks(frame: PhoneFrame, bar: LevelBar, level: Callable) -> void:
+	var there: Rect2 = bar.get_global_rect()
+	for case: Array in [[there.end - Vector2(3.0, 11.0), 10], [there.position + Vector2(5.0, 11.0), 1], [there.end - Vector2(2.0, 2.0), 10], [Vector2(there.position.x + 5.0, there.end.y - 2.0), 1]]:
+		_touch(frame, case[0], true)
+		await _frames(2)
+		_touch(frame, case[0], false)
+		await _frames(2)
+		assert_eq(level.call(), case[1], "%s: %s in %s" % [bar.get_path().get_concatenated_names().right(40), case[0], there])
 
 
 # --- a computer ----------------------------------------------------------------------------------------

@@ -1,0 +1,30 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/farol.png" id="farol"]
+
+[sub_resource type="AtlasTexture" id="off_0"]
+atlas = ExtResource("farol")
+region = Rect2(0, 0, 8, 12)
+
+[sub_resource type="AtlasTexture" id="lit_0"]
+atlas = ExtResource("farol")
+region = Rect2(8, 0, 8, 12)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("off_0")
+}],
+"loop": false,
+"name": &"off",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("lit_0")
+}],
+"loop": false,
+"name": &"lit",
+"speed": 1.0
+}]

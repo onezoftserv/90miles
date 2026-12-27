@@ -30,6 +30,7 @@ func _first_ways() -> Dictionary[StringName, String]:
 	var norte := NorteTuning.standard()
 	for level: int in range(1, norte.levels() + 1):
 		out[StringName("norte_%d" % level)] = norte.line(level, "es")
+	out[StringName("norte_%d_noche" % norte.cloud_from_level)] = norte.night_line("es")
 	var tide := load("res://resources/tide_tuning.tres") as TideTuning
 	for step: int in range(1, tide.flood_lines_es.size() + 1):
 		out[StringName("marea_%d" % step)] = tide.flood_line(step, "es")

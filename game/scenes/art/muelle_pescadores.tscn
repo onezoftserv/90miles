@@ -11,3 +11,5 @@ west = ExtResource("3_west")
 land_px = 50
 top_px = -34
 boards = Rect2(3, 9, 120, 29)
+piles = PackedVector2Array(63, 53, 91, 53, 118, 53)
+piles_west = PackedVector2Array(9, 53, 36, 53, 64, 53)

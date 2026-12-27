@@ -8,6 +8,12 @@ var address: String = ""
 var port: int = 0
 var token: String = ""
 var label: String = ""
+## toc-toc: the port this computer goes out by, 0 for whichever the system gives.
+var from_port: int = 0
+## toc-toc: the port that waits for the host's call, for a join that begins with it; null for any other.
+var door: FriendDoor = null
+## toc-toc: this computer's own router opened `from_port` for this game: asked again for the way back in.
+var by_router: bool = false
 
 
 ## An ENet target; its label is "address:port".
@@ -23,6 +29,15 @@ static func at_address(host_address: String, host_port: int) -> NetJoinTarget:
 static func with_token(platform_token: String, shown_label: String) -> NetJoinTarget:
 	var target := NetJoinTarget.new()
 	target.token = platform_token
+	target.label = shown_label
+	return target
+
+
+## toc-toc: a target nobody has the address of yet: `door` hears it from the host's call.
+static func at_door(open_door: FriendDoor, shown_label: String) -> NetJoinTarget:
+	var target := NetJoinTarget.new()
+	target.door = open_door
+	target.from_port = open_door.port
 	target.label = shown_label
 	return target
 

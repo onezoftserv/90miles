@@ -77,6 +77,17 @@
       "outline": "#000000"
     },
     {
+      "id": "patrol_boat_ends",
+      "size": [448, 104],
+      "cell": [56, 104],
+      "layers": [
+        {"hand": "patrol_boat_ends.png"}
+      ],
+      "rim": true,
+      "loose": [{"rows": [5, 27], "colours": ["#cbdbfc", "#847e87"]}, {"rows": [56, 97], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
+      "outline": "#000000"
+    },
+    {
       "id": "dinghy",
       "size": [168, 40],
       "cell": [56, 40],
@@ -202,7 +213,7 @@
     },
     {
       "id": "hutia",
-      "size": [416, 24],
+      "size": [448, 24],
       "cell": [32, 24],
       "layers": [
         {"hand": "hutia.png"}
@@ -212,7 +223,7 @@
     },
     {
       "id": "stray_dog",
-      "size": [540, 26],
+      "size": [576, 26],
       "cell": [36, 26],
       "layers": [
         {"hand": "stray_dog.png"}
@@ -352,6 +363,17 @@
       "outline": "#000000"
     },
     {
+      "id": "jet_ski_ends",
+      "size": [288, 64],
+      "cell": [36, 64],
+      "layers": [
+        {"hand": "jet_ski_ends.png"}
+      ],
+      "rim": true,
+      "loose": [{"rows": [39, 57], "colours": ["#ffffff", "#cbdbfc", "#8fe0f0"]}],
+      "outline": "#000000"
+    },
+    {
       "id": "serpiente",
       "size": [280, 28],
       "cell": [28, 28],
@@ -383,7 +405,7 @@
     },
     {
       "id": "iguana",
-      "size": [432, 20],
+      "size": [468, 20],
       "cell": [36, 20],
       "layers": [
         {"hand": "iguana.png"}
@@ -393,7 +415,7 @@
     },
     {
       "id": "perro_jibaro",
-      "size": [828, 26],
+      "size": [864, 26],
       "cell": [36, 26],
       "layers": [
         {"hand": "perro_jibaro.png"}
@@ -513,7 +535,7 @@
     },
     {
       "id": "rata",
-      "size": [416, 16],
+      "size": [442, 16],
       "cell": [26, 16],
       "layers": [
         {"hand": "rata.png"}

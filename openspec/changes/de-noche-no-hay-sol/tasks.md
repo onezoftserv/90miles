@@ -1,0 +1,4 @@
+- [x] 1.1 `NorteTuning.night_line` and the state `norte_2_noche`: three ways, Spanish and English; `NorteWatch` says them at night.
+- [x] 1.2 `MeterVoices`: the still's and the catcher's tips ask the ground, and the still's waits out the warning of a squall, the hurricane or fog.
+- [x] 1.3 The pelican's sight line speaks of whoever says it.
+- [x] 1.4 Tests, 1 player offline: night and day, steel and sand, a squall called off, and no sight line that says "than you".
