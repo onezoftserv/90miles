@@ -7,7 +7,7 @@ TBD - created by archiving change la-travesia. Update Purpose after archive.
 ## Requirements
 
 ### Requirement: The promise
-When a run starts, each player SHALL see on their own HUD a cream paper card (the sign note's look, as wide as its words and the sign note's 240 px at most, centred; under the objective row with its top at y 44 ashore, in the sign note's place while that player rides a crossing) under the header "Día 1 · Milla 0" with that run's promise: three or four short handwritten sentences in the second person saying who the balsero left on the shore and what they promised, ending "Son noventa millas." The promise SHALL be picked from the `promise` pool of `game/resources/dialogue/libreta_lines.tres`: from (run seed + the player's look slot) modulo the pool's size on, the first one this install's player has not read in an earlier finished run, and once all of them were read the one read longest ago. So one seed gives a new profile one promise, the new players of one co-op run each get a different one, and a player's runs never open on the same one twice until all were told. The landing's answer SHALL be that promise's own. A run left for later and gone back to keeps its promise. The pool SHALL hold 18 promises, each with its answer for the landing. The card SHALL never pause, hold or block play: it leaves by itself after its reading time (1 s plus 1 s per 15 characters), an interact press with nothing else to do dismisses it and still reaches the game (a press on what the prompt names, or that a note, a window or the run menu takes, leaves it), and it waits, its time standing still, while a sign's note, the run menu or its map is open, a window lies over it or a danger is called at sea. The promise is not one of the libreta's island lines. A run that is gone on with (one player's, a party's, or a guest's who comes back into it) SHALL open instead on the last page written in that player's libreta, under its own day and mile, once the island they are on has its line; with no page written yet it opens on the promise. "Cómo se juega" waits behind either.
+When a run starts, each player SHALL see on their own HUD a cream paper card (the sign note's look, as wide as its words and the sign note's 240 px at most, centred; under the objective row with its top at y 44 ashore, low, its bottom at y 300, while that player rides a crossing) under the header "Día 1 · Milla 0" with that run's promise: three or four short handwritten sentences in the second person saying who the balsero left on the shore and what they promised, ending "Son noventa millas." The promise SHALL be picked from the `promise` pool of `game/resources/dialogue/libreta_lines.tres`: from (run seed + the player's look slot) modulo the pool's size on, the first one this install's player has not read in an earlier finished run, and once all of them were read the one read longest ago. So one seed gives a new profile one promise, the new players of one co-op run each get a different one, and a player's runs never open on the same one twice until all were told. The landing's answer SHALL be that promise's own. A run left for later and gone back to keeps its promise. The pool SHALL hold 18 promises, each with its answer for the landing. The card SHALL never pause, hold or block play: it leaves by itself after its reading time (1 s plus 1 s per 15 characters), an interact press with nothing else to do dismisses it and still reaches the game (a press on what the prompt names, or that a note, a window or the run menu takes, leaves it), and it waits, its time standing still, while a sign's note, the run menu or its map is open, a window lies over it or a danger is called at sea. The promise is not one of the libreta's island lines. A run that is gone on with (one player's, a party's, or a guest's who comes back into it) SHALL open instead on the last page written in that player's libreta, under its own day and mile, once the island they are on has its line; with no page written yet it opens on the promise. "Cómo se juega" waits behind either.
 
 #### Scenario: Solo run opens on the promise
 - GIVEN a 1-player offline run with run seed 3
@@ -65,7 +65,7 @@ When a run starts, each player SHALL see on their own HUD a cream paper card (th
 - THEN the landing's page ends on the fifth promise's answer
 
 ### Requirement: A line per island
-Each time the party arrives on an island of index 2 or more, each living player's libreta SHALL gain one line, shown on that player's card for its reading time under the header "Día <day> · Milla <mile>" (the mile from `Journey.mile_at`) and kept in arrival order. The line SHALL be about the cay itself, from its pool (`isle_<cay>`, or `isle_<cay>.<variant>`; at least 2 lines for every cay of island 2 or later), picked by the slot among the ones this player never read; with none left, or for a cay with no pool, it SHALL come from the stop's pool (`stop_<index>`, at least 8 lines per stop of the journey; the shared `other` pool for a stop with none), picked from the run seed, the slot and the index. A line of any pool (a cay's, a stop's, the shared one, the mourning, worn and night ones and the landing's) that this install's player read in an earlier finished run SHALL be passed over for the next in the pool, until all of them were read; then the one read longest ago is written. The profile keeps the ids read, bounded, with the promise's among them ("The promise"). An island that already has its line SHALL write nothing more, so an island restarted after a capture, reached again after being sent back, or gone back to another day, never writes twice. Island 1 writes none. A dead player's libreta writes no more. The libreta is local: nothing is sent to another peer and nothing in the simulation reads it.
+Each time the party arrives on an island of index 2 or more, each living player's libreta SHALL gain one line, shown on that player's card for its reading time under the header "Día <day> · Milla <mile>" (the mile from `Journey.mile_at`) and kept in arrival order. The line SHALL be about the cay itself, from its pool (`isle_<cay>`, or `isle_<cay>.<variant>`; at least 2 lines for every cay of island 2 or later), picked by the slot among the ones this player never read; with none left, or for a cay with no pool, it SHALL come from the stop's pool (`stop_<index>`, at least 8 lines per stop of the journey; the shared `other` pool for a stop with none), picked from the run seed, the slot and the index. A line of any pool (a cay's, a stop's, the shared one, the mourning, worn and night ones and the landing's) that this install's player read in an earlier finished run SHALL be passed over for the next in the pool, until all of them were read; then the one read longest ago is written. The profile keeps the ids read, bounded, with the promise's among them ("The promise"). A cay that already has its line SHALL write no other of its own, so an island restarted after a capture, reached again after being sent back, or gone back to another day, never writes twice ("Back on the same cay" adds a note); another cay of the same stop, taken at the fork after a capture, has its own. Island 1 writes none. A dead player's libreta writes no more. The libreta is local: nothing is sent to another peer and nothing in the simulation reads it.
 
 #### Scenario: Solo arrival on the coast cay
 - GIVEN a 1-player offline run on the sandbar
@@ -75,7 +75,7 @@ Each time the party arrives on an island of index 2 or more, each living player'
 #### Scenario: Solo capture restart
 - GIVEN a 1-player run whose libreta holds island 2's line
 - WHEN a capture restarts the previous island and the player then reaches island 2 again
-- THEN the libreta still holds exactly one line about that island, the same one, beside the guard's
+- THEN the libreta still holds exactly one line of the island's own, the same one, beside the guard's and a note about being back
 
 #### Scenario: Solo, four runs to island 2
 - GIVEN a 1-player profile that has read every line about the coast cay, and a pool of eight lines for island 2
@@ -92,13 +92,18 @@ Each time the party arrives on an island of index 2 or more, each living player'
 - WHEN the player goes on with it
 - THEN the libreta holds the line it had, on its day, and no night one
 
+#### Scenario: Solo, the other cay of the fork
+- GIVEN a 1-player run whose libreta holds the line of one of the two cays of stop 3
+- WHEN a capture sends the player back and they head for the other one
+- THEN the libreta gains that cay's own line
+
 ### Requirement: Lines that answer the run
-An arrival line SHALL answer what the peer already holds, in this order: a teammate who died since the last line (the `mourning` pool; written for each new death, fond and with a laugh in it, as at a Cuban wake, never at the death itself, never a name or a count); else, on a cay none of whose lines this player has read in this run or an earlier one, a line about that cay; else a beached raft under 50 integrity (the `worn` pool, at most once a run); else an arrival at night (the `night` pool, at most once a run); else the line of "A line per island". The `worn` and the `night` line SHALL be written only while the one in turn was read no later than the line "A line per island" would write, a line never read counting as the oldest, so that neither pool comes round sooner than the rest. The `worn` and `night` pools SHALL hold at least 8 lines each.
+An arrival line SHALL answer what the peer already holds, in this order: a teammate who died since the last line (the `mourning` pool; written for each new death, fond and with a laugh in it, as at a Cuban wake, never at the death itself, never a name or a count); else, once a run, the raft that brought them being no more ("The raft that brought them is no more"); else, on a cay none of whose lines this player has read in this run or an earlier one, a line about that cay; else a beached raft under 50 integrity (the `worn` pool, at most once a run); else an arrival at night (the `night` pool, at most once a run); else the line of "A line per island". The `worn` and the `night` line SHALL be written only while the one in turn was read no later than the line "A line per island" would write, a line never read counting as the oldest, so that neither pool comes round sooner than the rest. The `worn` and `night` pools SHALL hold at least 8 lines each.
 
 #### Scenario: Solo never mourns
 - GIVEN a 1-player offline run
 - WHEN the player arrives on any island
-- THEN no `mourning` line is written, and the line is the cay's, the stop's, the worn one or the night one
+- THEN no `mourning` line is written, and the line is the cay's, the stop's, the worn one, the night one or the one about a raft that is no more
 
 #### Scenario: A teammate died on the last island
 - GIVEN a 2-player run in which one player died on island 2
@@ -116,7 +121,7 @@ An arrival line SHALL answer what the peer already holds, in this order: a teamm
 - THEN the line is one of the stop's they have not read, and the night one waits for a run in which it was read longer ago
 
 ### Requirement: The libreta's words
-Every libreta text SHALL be handwritten, Spanish first with an English line beside it that keeps key slang, in the Cuban spoken voice (CLAUDE.md "Writing and dialogue"): the promise in the second person, the lines in the balsero's first person. No text names or quotes a real person, laughs at a death, shows a count of the dead, retells a specific incident or names a brand or a song (docs/LORE.md). A line written on reaching an island or land SHALL be true whatever the player came in (a raft, a boat, a board, a turtle, or swimming): only the lines for a worn raft, picked with that raft on the beach, name it. Every promise SHALL be at most 180 characters and wrap to at most 7 lines of the card; every other line at most 125 characters and 5 lines. A data test holds all of them to it.
+Every libreta text SHALL be handwritten, Spanish first with an English line beside it that keeps key slang, in the Cuban spoken voice (CLAUDE.md "Writing and dialogue"): the promise in the second person, the lines in the balsero's first person. No text names or quotes a real person, laughs at a death, shows a count of the dead, retells a specific incident or names a brand or a song (docs/LORE.md). A line written on reaching an island or land SHALL be true whatever the player came in (a raft, a boat, a board, a turtle, or swimming): only the lines for a worn raft, picked with that raft on the beach, and those for a raft that broke up ("The raft that brought them is no more") name it. Every promise SHALL be at most 180 characters and wrap to at most 7 lines of the card; every other line at most 125 characters and 5 lines. A data test holds all of them to it.
 
 #### Scenario: One player reads any line
 - GIVEN any line of `libreta_lines.tres`
@@ -129,7 +134,7 @@ Every libreta text SHALL be handwritten, Spanish first with an English line besi
 - **THEN** the line names no raft and no oar
 
 ### Requirement: Runs talk to each other
-When a run ends, by death or by landing, the last line of that player's libreta (the line written on land after a landing) SHALL be saved, in both languages, in `user://perfil.cfg`: a versioned file that holds nothing else and never a name. A run that wrote no line keeps the line before it. A missing, broken or newer-version file reads as empty. On the next run the sandbar, in each of its variants and however it is dressed, SHALL hold a second sign two cells east of the hut note, reading in the sign note "Una hoja de libreta que devolvió la mar, pa' quien venga detrás:" and that line, since the line speaks of a cay further on; before any run has left one it shows a default line. Each peer shows its own profile's line. Tests SHALL use a scratch path (the profile sits beside the settings file the shell is given), never the real file.
+When a run ends, by death or by landing, the last line of that player's libreta (the line written on land after a landing) SHALL be saved, in both languages, in `user://perfil.cfg`: a versioned file that holds nothing else and never a name. A run that wrote no line keeps the line before it. A missing, broken or newer-version file reads as empty. On the next run the sandbar, in each of its variants and however it is dressed, SHALL hold a second sign two cells east of the hut note, reading in the sign note "Una hoja de libreta que devolvió la mar, todavía mojá:" and that line in quotation marks, since the line speaks of a cay further on; what the line itself quotes takes the inner marks (“ ” in Spanish, ' in English); before any run has left one it shows a default line. Each peer shows its own profile's line. Tests SHALL use a scratch path (the profile sits beside the settings file the shell is given), never the real file.
 
 #### Scenario: Solo first run
 - GIVEN a 1-player game with no profile file
@@ -250,7 +255,7 @@ In a co-op run every peer's album SHALL keep the run's kills when the run ends, 
 - **THEN** the album keeps it as before (the solo player is the host)
 
 ### Requirement: How to play on the first runs
-On a profile's first two runs, the libreta card SHALL show a "Cómo se juega" page ("How to play") right after the promise, naming the keys bound for walking, running, crouching to hide, picking up / opening / working, using the held item, hitting and sleeping, and saying that swimming tires. On a phone's glass it names no button for running and says that one runs past the ring (phone-play "Words for a phone"). Keys come from the input map, by the names the controls page gives them ("Mayús", "Espacio") and as the gamepad names them when a gamepad is plugged in. Each is drawn as a key, as on every sign of a run, and no key is broken in two by the end of a row. The page waits behind the promise, leaves only once its whole reading time has passed on show, whatever is pressed (its time stands still while a sign's note, a window, the run menu, its map or a danger covers it), never pauses, and shows on that peer only. From a profile's third run it no longer shows. With exactly 1 player, offline, it shows the same. The page sits at the foot of the screen, where it covers no speech bubble over the player.
+On a profile's first two runs, the libreta card SHALL show a "Cómo se juega" page ("How to play") after the promise, and after the page of a landing when there is one ("The page after a landing"), naming the keys bound for walking, running, crouching to hide, picking up / opening / working, using the held item, hitting and sleeping, and saying that swimming tires. On a phone's glass it names no button for running and says that one runs past the ring (phone-play "Words for a phone"). Keys come from the input map, by the names the controls page gives them ("Mayús", "Espacio") and as the gamepad names them when a gamepad is plugged in. Each is drawn as a key, as on every sign of a run, and no key is broken in two by the end of a row. The page waits behind the promise, leaves only once its whole reading time has passed on show, whatever is pressed (its time stands still while a sign's note, a window, the run menu, its map or a danger covers it), never pauses, and shows on that peer only. From a profile's third run it no longer shows. With exactly 1 player, offline, it shows the same. The page sits at the foot of the screen, where it covers no speech bubble over the player.
 
 #### Scenario: Solo first run
 - **GIVEN** a solo run, offline, with exactly 1 player, on a profile with no runs
@@ -363,7 +368,7 @@ An extra line written while the player rides a crossing (a bottle's paper, a cre
 - **THEN** the libreta's entry is under the mile half way between islands 2 and 3
 
 ### Requirement: First sights take turns
-A kind's first-sight line SHALL be up for its whole time (1.5 s plus 1 s per 15 characters) before another kind's is said. With several new kinds in sight, those that can hurt (damage of their own, or the coast guard) go first, then the nearest. Only a kind that can hurt cuts in on a harmless one's line, no sooner than 1 s after it began, and the harmless line is said again afterwards. A harmless kind's line waits while the player says something else, and none is said while the shell's fade covers this peer's picture. A kind whose turn has not come SHALL NOT be kept as seen. Solo: the same.
+A kind's first-sight line SHALL be up for its whole time (1.5 s plus 1 s per 15 characters) before another kind's is said. With several new kinds in sight, those that can hurt (damage of their own, or the coast guard) go first, then the nearest. Only a kind that can hurt cuts in on a harmless one's line, no sooner than 1 s after it began, and the harmless line is said again afterwards if it had been up for less than half its time (ui-shell "The first sight of a creature gives way"). A harmless kind's line waits while the player says something else or somebody is talking to them, and none is said while the shell's fade covers this peer's picture. A kind whose turn has not come SHALL NOT be kept as seen. Solo: the same.
 
 #### Scenario: Two harmless kinds
 - **GIVEN** 1 player with a hutía 2 tiles away and a pelican 4 tiles away, both never seen
@@ -371,7 +376,7 @@ A kind's first-sight line SHALL be up for its whole time (1.5 s plus 1 s per 15 
 - **THEN** the hutía's line is up for its whole time and the pelican's follows it
 
 #### Scenario: A warning cuts in
-- **GIVEN** 1 player saying the hutía's line
+- **GIVEN** 1 player who has just begun to say the hutía's line
 - **WHEN** a land crab never seen before comes into sight
 - **THEN** the crab's line takes its place, has its whole time, and the hutía's is said again
 
@@ -379,6 +384,11 @@ A kind's first-sight line SHALL be up for its whole time (1.5 s plus 1 s per 15 
 - **GIVEN** 1 player whose picture is covered by the fade of a landing, with a land crab in sight
 - **WHEN** two seconds go by
 - **THEN** nothing is said and the crab is not kept as seen, and its line is said once the picture is back
+
+#### Scenario: In a talk
+- **GIVEN** 1 player with a talk open and a pelican never seen in sight
+- **WHEN** a land crab never seen comes close, and later the talk is closed
+- **THEN** the crab's line is said at once, over the talk, and the pelican's once the talk is closed
 
 ### Requirement: What somebody who knows shows stays written
 When every way off an island is shown at once (from a lookout, or by a companion who knows them), the libreta SHALL keep the hint of each, on every player's screen, exactly as it keeps a way found on foot, and SHALL no longer say that there is another to look for. The hints SHALL not be shown a second time on the notice row. A player who joins later SHALL have them written too. The same holds for exactly 1 player, offline.
@@ -474,14 +484,94 @@ While the carrier that brought the party floats off this landing, "Pa' salir de 
 - **THEN** it says nothing of a car
 
 ### Requirement: A sight line for whoever bleeds
-A creature kind that goes for blood MAY hold a second sight line, in Spanish and English and shorter than 70 letters. A player who is bleeding when they first see that kind SHALL say it in place of the kind's usual line, and of its night line. It is still said once ever, and the album's row keeps the usual line. The reef shark holds one. With exactly 1 player, offline, it is the same.
+A creature kind that goes for blood MAY hold a second sight line, in Spanish and English and shorter than 70 letters. A player who is bleeding when they first see that kind SHALL say it in place of the kind's usual line, and of its night line. A kind that goes for whoever is worn out MAY hold one more, by the same rules, said when the player's energy is under what that kind strikes at and they are not bleeding. It is still said once ever, and the album's row keeps the usual line. The reef shark holds both. With exactly 1 player, offline, it is the same.
 
 #### Scenario: Solo, bleeding
 - **GIVEN** 1 player, offline, bleeding, who never saw a reef shark
 - **WHEN** one comes within 7 tiles
 - **THEN** they say that they are bleeding and to keep out of the water
 
+#### Scenario: Solo, worn out
+- **GIVEN** 1 player, offline, not bleeding, with energy 15, who never saw a reef shark
+- **WHEN** one comes within 7 tiles
+- **THEN** they say that they have no strength left and to keep out of the water, and not that they can be easy
+
 #### Scenario: Solo, whole
-- **GIVEN** 1 player, offline, not bleeding, who never saw a reef shark
+- **GIVEN** 1 player, offline, not bleeding and with energy 20 or more, who never saw a reef shark
 - **WHEN** one comes within 7 tiles
 - **THEN** they say the shark's usual line
+
+### Requirement: Back on the same cay
+A landing on an island of index 2 or more that the party has landed on before in the run SHALL write a note in each living player's libreta, shown on their card: one of the six lines of `de_vuelta`, the first they never read, then the one read longest ago. The island's own line stays one. The only way back is a capture's, so the lines MAY speak of the coast guard. The first island writes none, nor does a guest who came in later. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, sent back and here again
+- **GIVEN** one offline player who landed on the coast cay, was captured there and sent back to the sandbar
+- **WHEN** they land on the coast cay again
+- **THEN** the card shows a line about being back, and the libreta holds the cay's own line and that note
+
+#### Scenario: Solo, a third time
+- **GIVEN** the same player, sent back and landed once more
+- **THEN** the card says it in other words
+
+#### Scenario: Solo, gone on with
+- **GIVEN** a 1-player run left for later on a cay it landed on twice
+- **WHEN** the player goes on with it
+- **THEN** the card opens on that note, once
+
+### Requirement: Let go by the coast guard
+When a whole-party capture ends with the party set down on the next island (the plea heard, the favour, Marisol), each living player's libreta SHALL write a note of that boat, once a run, in one of two ways, the one the player has not read; the cay writes its own line all the same. A landing by any other way, or a capture that sends the party back, writes none. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, the captain lets them go
+- **GIVEN** one offline player captured on island 2 whose plea is heard
+- **WHEN** they are set down on island 3
+- **THEN** the libreta holds island 3's own line and a note about arriving on the guard's launch
+
+#### Scenario: Two players
+- **GIVEN** a host and a client let go together
+- **WHEN** both stand on the next island
+- **THEN** each one's libreta holds the note
+
+### Requirement: The page after a landing
+When the last run of a player's profile ended with them on land, their next run SHALL show a second page after the promise, under the same header: one of the three lines of the pool `after_landing`, in turn by how many times they have landed. The libreta page lists it after the promise. A run after one that did not land, or that landed without them, has none, and a run gone on with keeps its own. Solo: the same with exactly 1 player, offline.
+
+#### Scenario: Solo, the run after the first landing
+- **GIVEN** one offline player whose last run landed
+- **WHEN** a new run opens
+- **THEN** the card shows the promise and then, under "Día 1 · Milla 0", a line about having made it already
+
+#### Scenario: Solo, after a death
+- **GIVEN** one offline player who landed two runs ago and died in the last one
+- **WHEN** a new run opens
+- **THEN** the card shows the promise alone
+
+### Requirement: The raft that brought them is no more
+The first time in a run that the party reaches an island and the raft that brought it broke up at sea, or came ashore and the landing took it apart, each living player's libreta SHALL write that as the island's line, from a pool of its own (`wrecked`, at least three lines). Only a new death goes before it. The cay's own line, if it was never read, waits for another visit. Solo the same.
+
+#### Scenario: Solo, ashore without a raft
+- **GIVEN** exactly one player, offline, whose raft broke up on the way to a cay they had never seen
+- **WHEN** they come ashore
+- **THEN** the day's page tells of the raft, and the next island's tells of the island
+
+### Requirement: Whoever was pulled aboard gets off
+When the party lands from a crossing on which somebody pulled the castaway aboard, each living player's libreta SHALL note that he got off, once a run, in the way that player has read least of at least two. Not when the raft broke up or the cutter took it. Every peer knows whom a crossing helped from the crossing's result.
+
+#### Scenario: Solo, a castaway brought ashore
+- **GIVEN** exactly one player, offline, who pulled the castaway aboard
+- **WHEN** the raft lands on the next island
+- **THEN** the libreta writes the island's line and, after it, that the castaway went on his way
+
+### Requirement: The book at the end is no list of walls
+The first painted slogan a player reads in a run SHALL have a page of its own in the libreta. Every other SHALL be kept in fewer words, where the player can look it up during the run, and be left out of the book at the end and of the page the sea sends back.
+
+#### Scenario: Solo, five slogans and a landing
+- **GIVEN** exactly one player, offline, who read five slogans on an island and then landed
+- **WHEN** the book at the end is read
+- **THEN** one page is about a painted wall
+
+### Requirement: The American deck is for who was on it
+The libreta's page about being caught by the American cutter SHALL be written only for the players who were on the crossing it stopped. Whoever Rodríguez's squad had taken ashore keeps the page of that. With exactly 1 player, offline, the page is the one of the way they were caught.
+
+#### Scenario: Yuni was ashore
+- **GIVEN** Yuni taken on the island and Papo rammed at sea, and one scene for both
+- **WHEN** the scene ends
+- **THEN** Papo's libreta has a page about the cutter and Yuni's has none

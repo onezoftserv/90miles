@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `con-la-luz-encendida`: the Build check goes on with a kept run once its button can be seen (2026-12-27). Since `de-una-pantalla-a-otra` the game takes no press in the dark between two screens, and the check pressed there. The FAQ tells a host whose router says no to look up their address first, and to keep both messages out of comments; the guide says thirst is harder alone. The trailer's stage hides a player's line before the dark is drawn, and the ball game's picture is taken with the coconut in sight.

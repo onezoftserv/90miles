@@ -30,7 +30,7 @@ A raft SHALL be a shared build site: any player can deposit materials into it; p
 - THEN build progress does not advance
 
 ### Requirement: Weather gating
-Tarp-sail SHALL require trade wind; binoculars-swim SHALL require clear weather and energy ≥ 100 for each swimmer; signal-boat SHALL only succeed in the first hour after dusk or the last before dawn; the board (tabla) SHALL require trade wind. (Changes docs/GAME_DESIGN.md §7.)
+Tarp-sail SHALL require trade wind; binoculars-swim SHALL require clear weather and energy ≥ 100 for each swimmer; signal-boat SHALL only succeed in the first hour after dusk, the last before dawn or, with a mirror under a clear sky, the hour of noon; the board (tabla) SHALL require trade wind. (Changes docs/GAME_DESIGN.md §7.)
 
 #### Scenario: Tarp-sail without trade wind
 - GIVEN a party with everything else the tarp-sail route needs
@@ -43,7 +43,7 @@ Tarp-sail SHALL require trade wind; binoculars-swim SHALL require clear weather 
 - THEN the route does not start and the board is not used up; when the weather turns to trade wind, activating it starts the route
 
 ### Requirement: Split parties
-When a route takes a subset of the party, the island SHALL remain active for the others; the next island waits until all living players arrive or die. Because a session runs one live level (coop-networking, decided 2026-11-05), riders whose crossing has ended wait on the next island's shore instead of playing it: they are out of play (hidden, not hurt by anything, their meters frozen), they do not count as company or as a teammate who could revive someone, and they see who is still playing, a disconnected one marked as such. A rider whom the patrol's cutter rammed on the way reached no shore: their line says that the patrol has them. When no living player is left on the island (each has died, been removed or left by a route) and no crossing is still running (a crossing whose every rider has died runs no longer: it goes with the island it left, and no peer's game keeps it), the host SHALL load the next island for every peer: the waiting and arriving players land on its landing cells, within 5 tiles of each other, with the health and energy they had, and can survive there. A dropped player who is still on the island keeps it open until removed, but once such dropped players are all that keep waiting riders from landing, each is removed within 30 s (coop-networking "Disconnect handling"); with no rider waiting, the full 90 s hold. A dropped rider still in a crossing holds the load until that crossing ends. A removed player counts as dead; a waiting rider who drops and rejoins stays a waiting rider. A client never loads an island on its own. With exactly 1 player there is no wait: the next island loads as soon as the player's crossing ends, and if they die in the crossing the run ends as a death.
+When a route takes a subset of the party, the island SHALL remain active for the others; the next island waits until all living players arrive, die or are carried over ("Going on without waiting"). Because a session runs one live level (coop-networking, decided 2026-11-05), riders whose crossing has ended wait on the next island's shore instead of playing it: they are out of play (hidden, not hurt by anything, their meters frozen), they do not count as company or as a teammate who could revive someone, and they see who is still playing, a disconnected one marked as such. A rider whom the patrol's cutter rammed on the way reached no shore: their line says that the patrol has them. When no living player is left on the island (each has died, been removed, left by a route or been carried over) and no crossing is still running (a crossing whose every rider has died runs no longer: it goes with the island it left, and no peer's game keeps it), the host SHALL load the next island for every peer: the waiting and arriving players land on its landing cells, within 5 tiles of each other, with the health and energy they had, and can survive there. A dropped player who is still on the island keeps it open until removed, but once such dropped players are all that keep waiting riders from landing, each is removed within 30 s (coop-networking "Disconnect handling"); with no rider waiting, the full 90 s hold. A dropped rider still in a crossing holds the load until that crossing ends. A removed player counts as dead; a waiting rider who drops and rejoins stays a waiting rider. A client never loads an island on its own. With exactly 1 player there is no wait: the next island loads as soon as the player's crossing ends, and if they die in the crossing the run ends as a death.
 
 #### Scenario: Half the party leaves
 - GIVEN two of four players leave by a route
@@ -86,7 +86,7 @@ When a route takes a subset of the party, the island SHALL remain active for the
 - THEN the run stays open and the client's player is removed only after the full 90 s
 
 #### Scenario: On the last island the short hold ends the run
-- GIVEN a 2-player run on the coast cay, which names no next island, where the first player's crossing has ended and the second drops there
+- GIVEN a 2-player run on the journey's last island where the first player's crossing has ended and the second drops there
 - WHEN 30 s pass without the second player rejoining
 - THEN the second player is removed and counts as dead, and the run is over
 
@@ -160,7 +160,7 @@ Binoculars-and-swim SHALL start only while the weather is clear, when the starte
 - THEN the route does not start; in calm at energy 100 and not bleeding it starts for that player and the binoculars stay in the inventory
 
 ### Requirement: Starting a route
-A player SHALL ask to start a route by an intent that names only the route. Only the host acts on it, for the sending peer's own player, alive, standing, still on the island and in reach of the starter. The host checks that the route is offered and discovered, that its requirements hold and that no patrol boat sees the launch (guardacostas-stealth "Launch in view"), picks the riders and emits `route_started` with the riders' peer ids. A refused request changes nothing; a seen one is a spot. With exactly 1 player the solo player is the host and takes the same path.
+A player SHALL ask to start a route by an intent that names only the route. Only the host acts on it, for the sending peer's own player, alive, standing, still on the island and in reach of the starter. The host checks that the route is offered and discovered, that its requirements hold and that no patrol boat sees the launch (guardacostas-stealth "Launch in view"), picks the riders and emits `route_started` with the riders' peer ids. A refused request changes nothing; one that would be seen is first a warning and then a spot (guardacostas-stealth "A seen launch is a spot"). With exactly 1 player the solo player is the host and takes the same path.
 
 #### Scenario: Client asks, host picks
 - GIVEN a 2-player session with a built raft and both players beside it at night, out of every searchlight
@@ -169,7 +169,7 @@ A player SHALL ask to start a route by an intent that names only the route. Only
 
 #### Scenario: Solo launch seen by day
 - **GIVEN** a 1-player run, offline, on the sandbar at 14:00 in calm weather with a built raft and its patrol boat out
-- **WHEN** the player holds interact on the raft for 1 s
+- **WHEN** the player holds interact on the raft for 1 s, twice within 6 s
 - **THEN** the route does not start, the raft stays on the beach and the patrol boat raises an alert on the player
 
 ### Requirement: Riders by capacity
@@ -177,7 +177,7 @@ The host SHALL pick riders among living, standing players on the island within t
 
 #### Scenario: One stays behind
 - GIVEN a 2-player run in calm weather, both carrying binoculars and beside each other, one at energy 100 and one at energy 99
-- WHEN the first uses the binoculars
+- WHEN the first uses the binoculars twice within 6 s
 - THEN only the first leaves; the second stays on the island, can still build and launch the raft, and can swim once at energy 100
 
 ### Requirement: Leaving before the crossing exists
@@ -229,8 +229,8 @@ A route requirement that asks for an item and is marked to be used up SHALL take
 
 #### Scenario: Each rider spends their own
 - **GIVEN** a party of 3 in trade wind beside each other, two of them carrying one rigged board each, on that route
-- **WHEN** one of the two asks to start it
-- **THEN** the two board carriers ride and each has spent their own board; the third stays on the island with nothing spent
+- **WHEN** one of the two asks to start it twice within 6 s
+- **THEN** the two board carriers ride and each has spent their own board; the third stays on the island with nothing spent, and the first ask spent nothing
 
 #### Scenario: The starter's fuel jug
 - **GIVEN** a 1-player run, a player carrying 2 fuel jugs, on a route that uses up 1 fuel jug from the starter
@@ -333,7 +333,7 @@ A built raft that has not launched (beached after a crossing, or built and still
 #### Scenario: A Mecánico mends faster
 - **GIVEN** a 1-player run whose only player is a Mecánico, at a beached raft at 50 of 100 with a mend's inputs deposited
 - **WHEN** they work it for 5 s
-- **THEN** the raft is at 70 of 100
+- **THEN** the raft is at 85 of 100
 
 ### Requirement: Raft fittings
 A built raft that has not launched SHALL take each fitting once, after its inputs and work time (Building skill, twice as fast for a Mecánico). The three fittings are clavazón (4 nails, 20 s: maximum and integrity +20), defensas (1 inner tube and 1 rope, 10 s) and toldo (1 tarp and 2 driftwood, 15 s). A fitting the raft has is refused. A new fitting whose effects use existing stats is a data file with no script change. With exactly 1 player, that player fits the raft alone.
@@ -364,7 +364,7 @@ A mend or a fitting SHALL be one job on the raft at a time, started by any playe
 #### Scenario: Two players pool a mend
 - **GIVEN** a 2-player run whose raft is beached at 50 of 100, the host's player carrying 1 driftwood and the client's 1 rope
 - **WHEN** the host's player starts a mend, both deposit and the client's player works it for 10 s
-- **THEN** the raft is at 70 of 100 on both peers
+- **THEN** the raft is at 85 of 100 on both peers
 
 #### Scenario: One job at a time
 - **GIVEN** a 1-player run whose raft has an unfinished mend
@@ -487,7 +487,7 @@ The `dolphins` route SHALL be a SIGHTING route (`game/resources/routes/dolphins.
 
 #### Scenario: Co-op, only the rested go
 - **GIVEN** a host at 60 energy and a client at 100 beside the pod at dawn
-- **WHEN** the client asks to start the dolphins
+- **WHEN** the client asks to start the dolphins twice within 6 s
 - **THEN** only the client leaves and the host keeps the island and its routes
 
 ### Requirement: Clock conditions
@@ -582,7 +582,7 @@ The `turtle` route SHALL be a SIGHTING route (`game/resources/routes/turtle.tres
 
 #### Scenario: Two seats for three
 - **GIVEN** three players beside a freed and fed Vieja
-- **WHEN** a client asks to start the turtle
+- **WHEN** a client asks to start the turtle twice within 6 s
 - **THEN** the client and the nearest other player leave, the third stays with the raft still on offer, and Vieja is gone for every peer
 
 ### Requirement: Tarp sail
@@ -727,7 +727,7 @@ The effect `GRANT_ROUTE` SHALL make the island the party is on offer its route f
 
 #### Scenario: She holds four and he counts himself
 - **GIVEN** four players by the boat
-- **WHEN** one of them boards
+- **WHEN** one of them boards, and again within 6 s
 - **THEN** that player and the two nearest the boat leave, and the fourth stays
 
 #### Scenario: A client has the boat
@@ -800,12 +800,12 @@ When the last tide's last step comes, the host SHALL start the island's raft rou
 - **THEN** both peers have left by the raft route on the host and on the client
 
 ### Requirement: The sea closed by the hurricane
-On the storm key no route SHALL launch from the party's landing until the hurricane has passed: a launch, a hail or a boarding asked while the hurricane is warned or blowing is refused by the host with the reason that the sea is too rough ("La mar 'tá muy picá. Hasta que no pase el ciclón no sale na'."), spending nothing; once the trade wind comes in, routes launch as on any island. Every peer's prompt says so while it holds. With exactly 1 player, offline, the lone player's launch is refused and then allowed by the same rule.
+On the storm key no route SHALL launch from the party's landing until the hurricane has passed: a launch, a hail or a boarding asked while the hurricane is warned or blowing is refused by the host with the reason that nothing leaves until the hurricane passes ("Hasta que no pase el ciclón no sale na'."), spending nothing; once the trade wind comes in, routes launch as on any island. Every peer's prompt says so while it holds. With exactly 1 player, offline, the lone player's launch is refused and then allowed by the same rule.
 
 #### Scenario: Solo cannot leave before the storm
 - **GIVEN** one offline player on the storm key with a whole raft, 30 s after the landing
 - **WHEN** they launch it
-- **THEN** the launch is refused with the rough-sea line and the raft and its integrity are unchanged; after the hurricane has passed the same launch sails
+- **THEN** the launch is refused with that line and the raft and its integrity are unchanged; after the hurricane has passed the same launch sails
 
 ### Requirement: Tying the raft down
 On an island whose hurricane has not come in yet (the storm key, from the landing until the storm starts), a raft that is not tied down SHALL offer a job at its work point, "Amarrar la balsa": 2 rope and 3 s of work, fed and worked by anyone as a mend is. When the job is done the raft is tied, and it stays tied until it sails. When the hurricane comes in, a raft that is not tied down is smashed: it is gone with its fittings, and its locker's stacks, 2 driftwood and 1 rope lie where it stood; a tied raft loses the hurricane's damage to a tied raft (25) of its integrity, never below 5, and keeps everything else, but for an unfinished job that is not the plain mend when it is left under 30: that one ends and its materials go back as at a launch ("A raft too loose to sail keeps her mend free"). The raft's site stays, so a raft can be built again there. The tie and the smash are host state that every client and a late joiner see. With exactly 1 player, offline, the lone player ties the raft down alone.
@@ -1032,12 +1032,17 @@ When the host refuses to start a route for a player, it SHALL tell that player t
 - **THEN** the row reads "Sin candela al lado no te ven."
 
 ### Requirement: A found route's hint
-When the host finds a route on an island, every peer still on the island SHALL show on its notice row the hint of the island chain's row for that route (a handmade island: the first chain row, by chain id, that names the route with a hint), in pages of at most two rows of the notice, 6 s each, as few as hold it and about as long as each other, so none is left with a last word alone. It SHALL wait for what the row is already saying (inventory-hud "Pages wait their turn"). A route SHALL be told once per island. A route with no hint SHALL show nothing.
+When the host finds a route on an island, every peer still on the island SHALL show on its notice row the hint of the island chain's row for that route (a handmade island: the first chain row, by chain id, that names the route with a hint), in pages of at most two rows of the notice, each for the time that inventory-hud "Pages wait their turn" gives it, as few as hold it and about as long as each other, so none is left with a last word alone. It SHALL wait for what the row is already saying (inventory-hud "Pages wait their turn"). It SHALL be told once per run ("A way out is taught once"). A route with no hint SHALL show nothing. A hint that speaks of the hurricane as over (`hint_after_storm`) SHALL wait until it has passed on an island that has one, and then be told.
 
 #### Scenario: The pod at dawn
 - **GIVEN** exactly one offline player on an island offering the dolphins
 - **WHEN** they find the pod at dawn
-- **THEN** the notice row shows "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
+- **THEN** the notice row shows "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa. Con fuerza pa' nadar te vas con ellos, que con esa gente no se mete ni el tiburón."
+
+#### Scenario: Solo, the wind after the hurricane
+- **GIVEN** exactly one offline player who finds the sail's route on the storm key before the hurricane
+- **WHEN** the hurricane has been warned, and then has passed
+- **THEN** nothing is said of that route's wind until it has passed, and then its hint shows
 
 #### Scenario: A line one word too long
 - **GIVEN** exactly one offline player and a line one word longer than a page
@@ -1094,7 +1099,7 @@ When a carrier that may not stop (see "Carriers that may not stop") goes past, t
 - **THEN** the client hears the refusal naming Ramón, and the host's own HUD hears nothing
 
 ### Requirement: Ramón remembers the trip
-When a carrier that the island's row names (Ramón for the sandbar's boat) takes riders, the host SHALL set the run flag `rode_with_<npc id>` (`rode_with_ramon`). A carrier that goes past SHALL set nothing. On the first reef, Ramón's first talk to a player SHALL open with the trip when the flag is set, then ask about the blue raft as his plain greeting does, then offer his favour; without the flag his plain greeting plays. Solo alternative: none needed; the lone rider is remembered.
+When a carrier that the island's row names (Ramón for the sandbar's boat) takes riders, the host SHALL set the run flag `rode_with_<npc id>` (`rode_with_ramon`). A carrier that goes past SHALL set nothing. On the first reef, Ramón's first talk to a player SHALL open with the trip when the flag is set, then ask about the blue raft as his plain greeting does, then offer his favour; without the flag he greets them as he otherwise would (npcs-dialogue "Ramón remembers where you met"). Solo alternative: none needed; the lone rider is remembered.
 
 #### Scenario: Solo, remembered on the first reef
 - **GIVEN** exactly one offline player who rode Ramón's boat off the sandbar
@@ -1126,7 +1131,7 @@ The board (`routes/tabla.tres`) SHALL be an item-use route of `tabla_vela`: it n
 
 #### Scenario: One board, two players
 - **GIVEN** a host with a rigged board and a client beside them with none, in the trade wind
-- **WHEN** the host uses the board
+- **WHEN** the host uses the board twice within 6 s
 - **THEN** only the host leaves, on both peers, and the client stays ashore
 
 ### Requirement: A rolled starter that does not fit
@@ -1157,7 +1162,7 @@ The coast cay SHALL list one rolled row: `esperanza_ii`, chance 0.4, carrier Ram
 
 #### Scenario: Four players, three seats
 - **GIVEN** four players within the boarding radius, one of them carrying three nails
-- **WHEN** that player boards
+- **WHEN** that player boards, and again within 6 s
 - **THEN** the riders are that player and the two others nearest the boat, and the fourth stays on the island
 
 ### Requirement: La Esperanza II sails at night
@@ -1265,7 +1270,7 @@ Route `bote_familia` SHALL be the fishing boat of Rosita's family on the storm k
 - **THEN** the boat's route is discovered, and the boat floats on the water by the shore nearest the family's house
 
 ### Requirement: Tying the family's boat down
-A carrier whose route is tied against the hurricane (`RouteData.storm_tie`: the family's boat) SHALL take its care only while the island's hurricane is warned and more than 2 s from coming in, the same window as the raft's tie. A player beside it holds "Amarrar el bote" for 8 s, with nothing in hand needed and nothing spent, and it is tied: ready to ride, and the run flag `bote_familia_amarrado` (the route's id and `_amarrado`) is set, whose line every peer reads ("El bote de la familia 'tá amarrao. Cuando pase el ciclón, el marido de Rosita te saca de aquí."). Outside that window no tie is offered, and a hold that ends outside it on the host ties nothing. When the hurricane comes in, a carrier not tied SHALL be lost: gone for every peer, carrying nobody, and the run flag `bote_familia_perdido` is set, whose line every peer reads ("El ciclón se llevó el bote de la familia."); a tied one holds. The tie and the loss are the host's, and every client and a late joiner see them. With exactly 1 player, offline, the lone player ties it alone.
+A carrier whose route is tied against the hurricane (`RouteData.storm_tie`: the family's boat) SHALL take its care only while the island's hurricane is warned and more than 2 s from coming in, the same window as the raft's tie. A player beside it holds "Amarrar el bote" for 8 s, with nothing in hand needed and nothing spent, and it is tied: ready to ride, and the run flag `bote_familia_amarrado` (the route's id and `_amarrado`) is set, whose line every peer reads ("El bote de la familia 'tá amarrao. Cuando pase el ciclón, el dueño te saca de aquí."). Outside that window no tie is offered, and a hold that ends outside it on the host ties nothing. When the hurricane comes in, a carrier not tied SHALL be lost: gone for every peer, carrying nobody, and the run flag `bote_familia_perdido` is set, whose line every peer reads ("Llegó el ciclón, y lo primero que cogió fue el bote de la familia."); a tied one holds. The tie and the loss are the host's, and every client and a late joiner see them. With exactly 1 player, offline, the lone player ties it alone.
 
 #### Scenario: Solo ties the boat down
 - **GIVEN** exactly one offline player beside the family's boat, 30 s after landing on the storm key, with an empty bag
@@ -1571,7 +1576,7 @@ A route MAY name the run flag that says its vessel is at the bottom (`RouteData.
 - **THEN** the guard says that they sank it, as before
 
 ### Requirement: A launch that leaves a friend ashore
-When a launch would leave on the island a friend who could still come (living, free, connected and not among its riders; one on the ground counts), the launch prompt SHALL name them before the companions who would stay ("Papo se queda", "Papo y chela se quedan"). The first press SHALL be only a warning: the host starts nothing, spends nothing and hails no carrier, whoever pressed reads who stays ("¿Y Papo? Se queda en tierra. Si es de verdad, dale otra vez.", or how many), and each friend who would stay reads who is about to go, for 6 s ("Yuni se va ya. ¡Corre o pega un grito, que te deja!"). A second press of the same player within 6 s SHALL start it. The patrol's own warning comes first. The last tide, which takes everybody, asks nothing. Solo: there is no friend to leave, and the first press goes.
+When a launch would leave on the island a friend who could still come (living, free, connected and not among its riders; one on the ground counts), the launch prompt SHALL name them before the companions who would stay ("Papo se queda", "Papo y chela se quedan"; three or more are counted together, "Se quedan 3 en tierra"). The first press SHALL be only a warning: the host starts nothing, spends nothing and hails no carrier, whoever pressed reads who stays ("¿Y Papo? Se queda en tierra. Si es de verdad, dale otra vez.", or how many), and each friend who would stay reads who is about to go, for 6 s ("Yuni se va ya. ¡Pega un grito, que te deja!"). A second press of the same player within 6 s SHALL start it, unless it would leave a friend the first did not name: then it warns again, as a first press does. With the libreta, the map or another page of the menu open, a friend hears only the refusal's sound; the note of who left waits until they close it. The patrol's own warning comes first. The last tide, which takes everybody on their feet and free, asks nothing. Solo: there is no friend to leave, and the first press goes.
 
 #### Scenario: One of three is still ashore
 - **GIVEN** Yuni and chela beside a built raft and Papo 20 tiles away, with no patrol to see them
@@ -1586,3 +1591,128 @@ When a launch would leave on the island a friend who could still come (living, f
 - **GIVEN** exactly one player, offline, beside a built raft that nobody watches
 - **WHEN** they hold the launch
 - **THEN** the raft leaves at the first press
+
+#### Scenario: Somebody else walks off
+- **GIVEN** Yuni, warned a moment ago that Papo would stay
+- **WHEN** Papo comes to the raft, chela walks away, and Yuni holds the launch again within 6 s
+- **THEN** the raft stays, Yuni reads that chela stays, chela reads that Yuni is about to go, and the next press goes
+
+#### Scenario: Left behind while reading
+- **GIVEN** Papo with the libreta open as the raft leaves without him
+- **WHEN** he closes it a minute later
+- **THEN** he reads who took the raft
+
+### Requirement: A friend at their phone is ashore too
+When a launch would leave ashore a living, free friend whose phone has said that they left the game for a moment, the prompt SHALL name them and the first press SHALL only warn, as with a friend who is playing. A friend whose line fell and said nothing SHALL ask for no second press. Solo: there is no friend to leave, and the first press goes.
+
+#### Scenario: A message in the middle of a launch
+- **GIVEN** Yuni and chela beside a built raft, and Papo 20 tiles away, whose phone has said that he is in another app
+- **WHEN** Yuni holds the launch
+- **THEN** the prompt names Papo, the raft stays and Yuni reads that he stays
+- **AND** a second press within 6 s leaves without him
+
+#### Scenario: A line that fell
+- **GIVEN** the same, but Papo's line fell and his game said nothing
+- **THEN** the prompt does not name him, and the first press goes
+
+#### Scenario: Solo goes at once
+- **GIVEN** exactly 1 player, offline, beside a built raft that nobody watches
+- **WHEN** they hold the launch
+- **THEN** the raft leaves at the first press
+
+### Requirement: Going on without waiting
+When at least one player waits alive on the next shore and every living player still on the island reads "En la luna" (ui-shell "Teammate state word"), any of those who wait MAY ask the host to go on. It SHALL NOT be offered while one of those ashore has no signal, is disconnected, or is on a route, nor while a call is already on. The host SHALL then call the ones ashore for 30 s, counted by each one's own copy of the game from when the call shows there. Any key, button, touch or real move of the mouse of theirs, in any window, SHALL stop the call for everybody; a mouse nudged by a table is nobody. Only when the copy of every called player has said that nobody answered SHALL the party go on: each called player lands with the rest, alive, with what they carry and their meters as they were, and every living companion still on the island comes too, but one who asked to stay there. From the journey's last island there is nowhere to land, so the run SHALL end there for everybody as when the last friend crosses, and whoever was carried over arrived too, by the way off of a friend who waited. Nobody else can say it for them, and a word that comes sooner than the time allows is not believed. With no word from them 8 s past the time, or when what allowed the call is no longer so, the call SHALL end with nothing changed. Solo: nobody waits, so nothing is offered, asked or sent.
+
+#### Scenario: Nobody answers
+- **GIVEN** Yuni and chela on the next shore, and Papo ashore reading "En la luna" with 2 rope and thirst 41
+- **WHEN** chela asks to go on and nobody touches Papo's computer for 30 s
+- **THEN** the three land on the next island, Papo alive with his 2 rope and his thirst
+
+#### Scenario: He was only at the door
+- **GIVEN** the same call
+- **WHEN** Papo presses any key at second 29
+- **THEN** the call ends on every screen, Papo is still on the island, and there is no more offer
+
+#### Scenario: A friend with a bad line
+- **GIVEN** the same call, and Papo's line cut for 8 s at second 20
+- **WHEN** Papo presses a key at second 25
+- **THEN** he is not taken along: the call ends when his line is back
+
+#### Scenario: A line that does not come back
+- **GIVEN** the same call and no word from Papo's copy
+- **WHEN** 38 s have passed on the host
+- **THEN** the call ends and Papo is where he was
+
+#### Scenario: Alone
+- **GIVEN** exactly one player, offline, who has touched nothing for an hour
+- **WHEN** the island is looked at
+- **THEN** nobody is called and nobody is moved
+
+#### Scenario: From the last island
+- **GIVEN** two players on the journey's last island, one of whom crossed, and Tomás, who has asked to stay there
+- **WHEN** the other asks to go on and nobody answers
+- **THEN** both screens show the run's summary under "Llegaste", with the same ending, and it says that Tomás stayed
+
+### Requirement: A way out is taught once
+A found route's hint whose pages have all been on show for as long as it takes to read them SHALL NOT show again in the run, a cay the guard sends the party back to and a run kept for another day included; the libreta keeps it. To a player who has read that same hint whole in two earlier runs, one line SHALL name the way off in place of its pages: «Otra salida que ya conoces: %s. Lo que lleva 'tá en la libreta.» / "Another way off you already know: %s. What it takes is in the libreta." A hint a climb found (a lighthouse, a mast) follows the same two rules. Nor SHALL it show in the run once somebody has told it ("A way out waits its turn"), which is no reading of it. The same hint is the same route in the same words: four cays that tell of the dolphins alike count as one, and a hint that is reworded is new. What was read is kept with the lines this install's player was told (`Perfil.heard_lines`), nowhere else. Each peer's own screen; the same with exactly 1 player, offline.
+
+#### Scenario: Solo, back on the same cay
+- **GIVEN** exactly one offline player who has read the whole hint of the fisherman's boat and is caught by the guard
+- **WHEN** they are back on that cay and the boat passes again
+- **THEN** the notice row does not teach it again, and the libreta still has it
+
+#### Scenario: Solo, covered before it was read
+- **GIVEN** exactly one offline player whose hint left the row before its last page was read
+- **WHEN** the same way off is found again
+- **THEN** its hint shows whole
+
+#### Scenario: Solo, from the tower
+- **GIVEN** exactly one offline player who has read one way off's hint on the lighthouse's cay
+- **WHEN** they climb the tower, which shows that one and another
+- **THEN** the row says what lies ahead and tells of the other alone
+
+#### Scenario: Solo, the third run
+- **GIVEN** exactly one offline player who read the dolphins' hint whole in two earlier runs
+- **WHEN** they find the pod
+- **THEN** the row shows the one line with the route's name and none of the pages
+
+### Requirement: A way out waits its turn
+A route's hint SHALL NOT show while somebody is talking to the player: a page on show leaves the row as the talk opens, and a hint not yet read whole starts again after it. When whoever is talking is the one that way off is about (the row's carrier, `starter_npc_id`, or who tells of it, `told_by_npc_id`), the hint SHALL be dropped for the run, and the libreta keeps it. It SHALL be dropped too when its boat has gone, and with the island: once the player is away from it, or on another, what was left is not said and what is on show leaves the row. On the storm key every hint of something to gather or to wait for (the sail, the stranded launch, the almendrón, the board) SHALL wait until the hurricane has passed. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, Ramón tells it himself
+- **GIVEN** exactly one offline player whose row begins to tell of La Esperanza II as they walk up to Ramón
+- **WHEN** Ramón's talk opens
+- **THEN** the hint leaves the row and does not come back, and the libreta has it
+
+#### Scenario: Solo, somebody else is talking
+- **GIVEN** exactly one offline player with a hint of two pages on show
+- **WHEN** Papo talks to them
+- **THEN** no page shows while he talks, and the hint is told whole once he is done
+
+#### Scenario: Solo, putting to sea
+- **GIVEN** exactly one offline player whose row shows the hint of the sail
+- **WHEN** their raft leaves
+- **THEN** the hint leaves the row, and the crossing's own lines have it
+
+#### Scenario: Solo, the launch before the hurricane
+- **GIVEN** exactly one offline player who finds the stranded launch on the storm key with the hurricane on its way
+- **WHEN** the hurricane has passed
+- **THEN** only then does the row speak of its parts
+
+### Requirement: A hint says what to do, and names nobody unknown
+A route's hint SHALL say what the way off asks for, and speak of the hour it shows as well as of the others: the dolphins' says that whoever has the strength to swim goes with them, and the fishing boat's says at noon what it takes at noon. It SHALL name nobody the player may not have met: the family's boat's says that a boat is loose off the house and to ask about it, and the deal is Rosita's to tell. Solo the same.
+
+#### Scenario: Solo, the pod in sight
+- **GIVEN** exactly one offline player who finds the pod as it passes
+- **WHEN** they read its hint
+- **THEN** it says that they can go with them, and what for
+
+#### Scenario: Solo, the fisherman at noon
+- **GIVEN** exactly one offline player on the sandbar with the fisherman's boat passing at noon
+- **WHEN** the hint shows
+- **THEN** its first page says that at noon he looks at nobody without a mirror, and its second what brings him at night
+
+#### Scenario: Solo, landing on the storm key
+- **GIVEN** exactly one offline player who has not met Rosita
+- **WHEN** they find the family's boat
+- **THEN** the notice names nobody and tells them to ask about the boat before the hurricane

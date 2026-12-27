@@ -1,2 +1,0 @@
-## 5. Milestone C
-- [x] `bicho-que-se-ve-venir`: what an animal does is seen as it is done (2026-12-23): no notes in its coils nor in a fight, and their marks off one's face; meat is offered as it falls out and not before; a stolen coconut flies to the crab, which carries it home over its claws; the boa goes round the one it holds; two crabs on one spot are two; a stroke hits the dog that leaps into it; a dog that circles shows its side; and a claw stays on a guest until it hurts
