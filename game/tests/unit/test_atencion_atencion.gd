@@ -26,9 +26,11 @@ const HAILS: Array[String] = ["loudhailer", "chase_hail", "caught"]
 # Every way the coast guard has on land, [Spanish, English] by a name for it.
 func _on_land() -> Dictionary[String, Array]:
 	var out: Dictionary[String, Array] = {}
-	for cause: int in PatrolData.ALERT_CAUSES.size():
-		if not BOAT.patrol.cause_line(cause, "es").is_empty():
-			out["boat %s" % PatrolData.ALERT_CAUSES[cause]] = [BOAT.patrol.cause_ways(cause, "es"), BOAT.patrol.cause_ways(cause, "en")]
+	# lo-nunca-leido: the men on the water bike have words of their own for what they hear.
+	for creature: CreatureData in [BOAT, SKI]:
+		for cause: int in PatrolData.ALERT_CAUSES.size():
+			if not creature.patrol.cause_line(cause, "es").is_empty():
+				out["%s %s" % [creature.id, PatrolData.ALERT_CAUSES[cause]]] = [creature.patrol.cause_ways(cause, "es"), creature.patrol.cause_ways(cause, "en")]
 	for level: int in range(1, BOAT.patrol.vigil_lines_es.size() + 1):
 		out["boat level %d" % level] = [BOAT.patrol.vigil_ways(level, "es"), BOAT.patrol.vigil_ways(level, "en")]
 	for creature: CreatureData in [BOAT, SKI, LAUNCH]:
@@ -113,7 +115,7 @@ func test_on_duty_they_speak_by_the_book_and_the_jet_ski_and_the_riders_do_not()
 		for word: String in ["pa'", "na'", "to'", "'tá", "'toy", "asere"]:
 			assert_false(line.contains(word), line)
 	# "Nadie nada así" swims, so it stays whole.
-	var ski: String = " ".join(SKI.patrol.alert_lines_es + SKI.patrol.give_up_lines_es + SKI.patrol.taken_lines_es).replace("Nadie nada así", "")
+	var ski: String = " ".join(SKI.patrol.cause_ways(PatrolData.ALERT_CAUSES.find(&"noise"), "es") + SKI.patrol.alert_lines_es + SKI.patrol.give_up_lines_es + SKI.patrol.taken_lines_es).replace("Nadie nada así", "")
 	assert_string_contains(ski, "na'")
 	for word: String in PeopleRig.TEXTBOOK:
 		assert_false(ski.contains(word), "%s in %s" % [word, ski])

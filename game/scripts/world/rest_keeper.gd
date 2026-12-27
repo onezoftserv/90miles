@@ -137,6 +137,8 @@ enum Note {
 	MATE_DRY,
 	MATE_FADING,
 	MATE_GONE,
+	## lo-nunca-leido: what they waited beside is gone: a friend left on it.
+	WOKE_LEFT,
 }
 
 const NODE_NAME: StringName = &"Rest"
@@ -189,6 +191,7 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.MATE_DRY: &"rest_mate_dry",
 	Note.MATE_FADING: &"rest_mate_fading",
 	Note.MATE_GONE: &"rest_mate_gone",
+	Note.WOKE_LEFT: &"rest_woke_left",
 }
 const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"let_go_promise", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_bed_until_tomorrow", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_done", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea", &"woke_dark", &"woke_hungry", &"rest_sleep_bugs", &"rest_sleep_mending", &"rest_sleep_no_mend", &"rest_sleep_starving", &"rest_meanwhile_still", &"rest_meanwhile_eat", &"rest_hint_roof", &"rest_wait_pays"]
 
@@ -869,7 +872,7 @@ func _step_wait(peer: int, body: PlayerBody, delta: float) -> void:
 	elif body.meters.thirst <= tuning.wait_thirst_min:
 		wake_for(peer, Note.THIRST)
 	elif not _raft_waits():
-		wake_for(peer, Note.WOKE_CLEAR)
+		wake_for(peer, Note.WOKE_CLEAR if _can_leave() else Note.WOKE_LEFT)
 	else:
 		body.meters.rest(delta, tuning.siesta_energy_per_s, 0.0)
 
@@ -886,6 +889,11 @@ func _raft_waits() -> bool:
 	if wait_source.is_valid():
 		return bool(wait_source.call())
 	return Objective.leaving_waits(_session)
+
+
+# lo-nunca-leido: whether there is still something to leave on.
+func _can_leave() -> bool:
+	return wait_source.is_valid() or Objective.can_leave(_session)
 
 
 # la-cama: one host step of a day in a bed: neither the hour, nor a fire, nor an empty meter gets them

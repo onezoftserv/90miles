@@ -404,8 +404,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_promise_owed_1"), 
 script = ExtResource("3_dl")
 id = &"libreta_stop_2_1"
 speaker_id = &"player"
-text_es = "Desde aquí todavía se ven las luces de la costa. Primera vez que las veo to'as prendidas."
-text_en = "You can still see the lights of the coast from here. First time I've seen them all on."
+text_es = "De noche, desde aquí todavía se ven las luces de la costa. Y to'as prendidas, por primera vez en la vida."
+text_en = "At night you can still see the lights of the coast from here. All of them on, for the first time in my life."
 
 [sub_resource type="Resource" id="Line_libreta_stop_2_2"]
 script = ExtResource("3_dl")
@@ -473,8 +473,8 @@ text_en = "The coast is gone. I thought I'd feel something big. I felt hungry."
 script = ExtResource("3_dl")
 id = &"libreta_stop_3_2"
 speaker_id = &"player"
-text_es = "El arrecife no perdona un pie descalzo. Las chancletas las dejé en la orilla, pa' que la vieja creyera que yo volvía."
-text_en = "The reef doesn't forgive a bare foot. I left my flip-flops on the shore so my vieja would think I was coming back."
+text_es = "Estos cayos no perdonan un pie descalzo. Las chancletas las dejé en la orilla, pa' que la vieja creyera que yo volvía."
+text_en = "These cays don't forgive a bare foot. I left my flip-flops on the shore so my vieja would think I was coming back."
 
 [sub_resource type="Resource" id="Line_libreta_stop_3_3"]
 script = ExtResource("3_dl")
@@ -549,8 +549,8 @@ text_en = "I've been talking to the sea for a while now. The bad part is it's ri
 script = ExtResource("3_dl")
 id = &"libreta_stop_4_4"
 speaker_id = &"player"
-text_es = "En mi casa a esta hora 'tán viendo la novela, si no se fue la luz. Aquí la luz no se va: se pone."
-text_en = "At home right now they're watching the novela, if the power's not out. Here the light doesn't go out: it sets."
+text_es = "En mi casa la luz se va a la hora de la novela. Aquí la luz no se va: se pone."
+text_en = "At home the power goes out right when the novela comes on. Here the light doesn't go out: it sets."
 
 [sub_resource type="Resource" id="Line_libreta_stop_4_5"]
 script = ExtResource("3_dl")

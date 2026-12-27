@@ -493,7 +493,8 @@ func _closing(key: int, actor: PlayerBody) -> Array[StringName]:
 		return _lines_of(_quest_state(ACTIVE), key, actor)
 	for at: int in range(favours.size() - 1, 0, -1):
 		var each: QuestData = favours[at]
-		if _done.has(each.id) and _state(_favour_state(each, AFTER), actor) != null:
+		# hasta-en-balsa: what closes a favour of another island may speak of what stands there.
+		if _done.has(each.id) and not _not_here.has(each.id) and _state(_favour_state(each, AFTER), actor) != null:
 			return _lines_of(_favour_state(each, AFTER), key, actor)
 	return _lines_of(_quest_state(AFTER), key, actor)
 

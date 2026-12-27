@@ -341,8 +341,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_call_robb
 script = ExtResource("3_line")
 id = &"otros_balseros_call_thieves_1"
 speaker_id = &"otros_balseros"
-text_es = "¡Ahí vienen los ladrones! ¡Guarden to'!"
-text_en = "Here come the thieves! Hide everything!"
+text_es = "¡Guarden to', que ya nos robaron una vez!"
+text_en = "Hide everything, we've been robbed once already!"
 emotion = 3
 
 [sub_resource type="Resource" id="State_call_thieves"]
@@ -454,8 +454,8 @@ ref_id = &"huracan_paso"
 script = ExtResource("3_line")
 id = &"otros_balseros_call_storm_1"
 speaker_id = &"otros_balseros"
-text_es = "¡Eh, familia! ¡Viene un ciclón! ¡Busca techo!"
-text_en = "Hey, family! Hurricane coming! Find a roof!"
+text_es = "¡Eh, familia! ¡Hay ciclón! ¡Busca techo!"
+text_en = "Hey, family! There's a hurricane! Find a roof!"
 emotion = 4
 
 [sub_resource type="Resource" id="State_call_storm"]
@@ -901,8 +901,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_call_robb
 script = ExtResource("3_line")
 id = &"otros_balseros_call_thieves_b_1"
 speaker_id = &"otros_balseros"
-text_es = "¡Los ladrones otra vez! ¡Na' más queda mi primo! ¡Escóndelo!"
-text_en = "The thieves again! All we've got left is my cousin! Hide him!"
+text_es = "¡Otra vez no! ¡Na' más queda mi primo! ¡Escóndelo!"
+text_en = "Not again! All we've got left is my cousin! Hide him!"
 emotion = 3
 
 [sub_resource type="Resource" id="State_call_thieves_b"]

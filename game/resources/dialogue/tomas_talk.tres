@@ -251,8 +251,8 @@ text_en = "In ninety-four I came through here. Here's how you get out, write it 
 script = ExtResource("3_line")
 id = &"tomas_reveal_2"
 speaker_id = &"tomas"
-text_es = "En el dos mil cinco dormí en esta misma piedra. Apunta cómo se sale: %s."
-text_en = "In two thousand five I slept on this very rock. Here's how you get off it, write it down: %s."
+text_es = "En el dos mil cinco dormí por aquí mismo. Apunta cómo se sale: %s."
+text_en = "In two thousand five I slept right around here. Here's how you get out, write it down: %s."
 
 [sub_resource type="Resource" id="State_reveal"]
 script = ExtResource("2_state")
@@ -308,8 +308,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_refuse_tabla_1"), 
 script = ExtResource("3_line")
 id = &"tomas_ask_stay_1"
 speaker_id = &"tomas"
-text_es = "En el noventa y cinco llegaron los pies secos; en el diecisiete se acabaron. Hasta aquí llego yo, mijo. Déjame en este cayo, que aquí no me devuelve nadie."
-text_en = "Ninety-five gave us dry feet and seventeen took them away. This is as far as I go, mijo. Leave me on this cay, nobody sends me back from here."
+text_es = "En el diecisiete se acabaron los pies secos. Hasta aquí llego yo, mijo. Un pescador amigo me recoge antes de la marea, y de su cayo no me devuelve nadie."
+text_en = "In seventeen they did away with dry feet. This is as far as I go, mijo. A fisherman I know is picking me up before the tide, and nobody sends me back from his cay."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ask_stay"]
@@ -336,10 +336,10 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_stay_wave_1")])
 script = ExtResource("3_line")
 id = &"tomas_insisted_1"
 speaker_id = &"tomas"
-text_es = "'Tá bien, 'tá bien, cojones. Voy. Pero si me devuelven una cuarta vez, la culpa es tuya."
-text_en = "Fine, fine, damn it. I'm coming. But if they send me back a fourth time, it's on you."
-text_es_soft = "'Tá bien, 'tá bien. Voy. Pero si me devuelven una cuarta vez, la culpa es tuya."
-text_en_soft = "Fine, fine. I'm coming. But if they send me back a fourth time, it's on you."
+text_es = "'Tá bien, 'tá bien, cojones. Voy, y hasta en balsa. Pero si me devuelven otra vez, la culpa es tuya."
+text_en = "Fine, fine, damn it. I'm coming, raft and all. But if they send me back again, it's on you."
+text_es_soft = "'Tá bien, 'tá bien. Voy, y hasta en balsa. Pero si me devuelven otra vez, la culpa es tuya."
+text_en_soft = "Fine, fine. I'm coming, raft and all. But if they send me back again, it's on you."
 emotion = 3
 
 [sub_resource type="Resource" id="State_insisted"]
@@ -1901,8 +1901,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ending_chair_1_b")
 script = ExtResource("3_line")
 id = &"tomas_ending_wave_1_b"
 speaker_id = &"narrator"
-text_es = "En el último cayo, Tomás dice adiós con el sombrero hasta que le duele el brazo. Después se quita los zapatos y les busca un clavo: ya no van a ningún lao."
-text_en = "On the last cay, Tomás waves his hat until his arm hurts. Then he takes off his shoes and finds them a nail to hang on: they're not going anywhere anymore."
+text_es = "En el último cayo, Tomás dice adiós con el sombrero hasta que le duele el brazo. Esa noche, en casa de su amigo el pescador, les busca un clavo a los zapatos: ya no van a ningún lao."
+text_en = "On the last cay, Tomás waves his hat until his arm hurts. That night, at his friend the fisherman's, he finds his shoes a nail to hang on: they're not going anywhere anymore."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_wave_b"]
@@ -1997,8 +1997,8 @@ amount = 2.0
 script = ExtResource("3_line")
 id = &"tomas_presento_1"
 speaker_id = &"tomas"
-text_es = "En el cuarenta y cuatro me pusieron Tomás, y ya tu gente me embulló. Yo sé por dónde se sale, y en balsa, ni muerto."
-text_en = "In forty-four they named me Tomás, and now your people talked me into this. I know the ways out. No rafts."
+text_es = "En el cuarenta y cuatro me pusieron Tomás, y ya tu gente me embulló. Yo sé por dónde se sale, y de balsas ni me hables."
+text_en = "In forty-four they named me Tomás, and now your people talked me into this. I know the ways out. Don't mention rafts."
 
 [sub_resource type="Resource" id="State_presento"]
 script = ExtResource("2_state")

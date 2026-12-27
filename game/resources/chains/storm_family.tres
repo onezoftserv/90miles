@@ -35,8 +35,8 @@ guaranteed = true
 starter_poi_id = &"casa_de_la_familia"
 starter_required = true
 told_by_npc_id = &"rosita"
-hint_es = "Hay un bote de pesca suelto frente a la casa. Pregunta por él antes del ciclón, que puede ser tu salida."
-hint_en = "There's a fishing boat in front of the house, and nobody's tied it down. Ask about it before the hurricane: it could be your way off the cay."
+hint_es = "Frente a la casa hay un bote de pesca. Si 'tá amarrao, aguanta el ciclón; suelto, se lo lleva. Pregunta por él, que puede ser tu salida."
+hint_en = "There's a fishing boat in front of the house. Tied down, it rides out the hurricane; loose, it's gone. Ask about it: it could be your way off the cay."
 
 [sub_resource type="Resource" id="Resource_not_sunk"]
 script = ExtResource("90_condition")

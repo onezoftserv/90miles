@@ -34,6 +34,18 @@ hull_water_row = 42
 hull_up_px = Vector3i(18, 40, 56)
 hull_down_px = Vector3i(18, 39, 56)
 alert_s = 15.0
+cause_lines_es = Dictionary[StringName, String]({
+&"noise": "¡Eh! ¿Quién 'tá metiendo bulla ahí? ¡Bajito, que te oímos!"
+})
+cause_lines_en = Dictionary[StringName, String]({
+&"noise": "Hey! Who's making that racket? Keep it down, we can hear you!"
+})
+cause_more_es = Dictionary[StringName, PackedStringArray]({
+&"noise": PackedStringArray("¿Y esa bulla? ¡Compadre, que uno vino a trabajar tranquilo!", "¡Oye, esa bulla se oye hasta en la unidad! ¡Y después el lío es conmigo!")
+})
+cause_more_en = Dictionary[StringName, PackedStringArray]({
+&"noise": PackedStringArray("What's that racket? Come on, compadre, we came out here for a quiet shift!", "Hey, they can hear that racket all the way back at base! And I'm the one who'll catch it!")
+})
 alert_lines_es = PackedStringArray("¡Eh, tú! ¡Pa' fuera del agua, que te vimos!", "¡No te muevas, asere! Esto es zona de vigilancia, ¿oíste?", "¡Oye! La piscina 'tá cerrá. ¡Pa' la orilla!", "¡Sal de ahí, anda! ¡No me hagas tirarme, que no traje toalla!", "¡Aguanta ahí! La gasolina que gaste contigo me la descuentan.", "¡Eh! ¿Y tú pa' dónde vas? ¡Eso 'tá lejísimo!")
 alert_lines_en = PackedStringArray("Hey, you! Out of the water, we saw you!", "Stay right there, asere! This is a surveillance zone, you hear?", "Hey! The pool's closed. Back to shore!", "Come on, get out of there! Don't make me jump in, I didn't bring a towel!", "Hold it right there! Any gas I burn on you comes out of my pay.", "Hey! Where do you think you're going? That's way too far!")
 give_up_lines_es = PackedStringArray("Na', se nos fue. Dale pa'l otro lao.", "¿Tú viste algo? Yo tampoco. Así no hay que escribir na'.", "Nadie nada así. Eso era un manatí.", "Vámonos, que aquí no hay na' y ya tengo una nalga dormía.", "Se fue. Quítate esos espejuelos oscuros, que no ves na'.")

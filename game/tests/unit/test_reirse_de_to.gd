@@ -72,7 +72,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"duelo_luto_rite_3": "rowing for two: they owe me one",
 	&"duelo_luto_rite_4": "how they cheated at dominoes",
 	&"duelo_memorial_rite_1": "what a knot",
-	&"duelo_memorial_rite_2": "pulled the vest off over their head because of the heat",
+	&"duelo_memorial_rite_2": "the owner is already in Hialeah and forgot to tell anyone",
 	&"duelo_memorial_rite_3": "empty hands and tremendous optimism",
 	&"duelo_cruz_visit_1": "pauses left for the one who always interrupted",
 	&"duelo_cruz_visit_2": "would say the other way was shorter",

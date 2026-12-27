@@ -405,7 +405,7 @@ script = ExtResource("3_line")
 id = &"el_chino_ending_table"
 speaker_id = &"narrator"
 text_es = "El Chino se trepa a la mata más alta con el teléfono en la mano, buscando una raya. «Aquí no hay wifi, {socio|socio}». Lo dice contento."
-text_en = "El Chino climbs the tallest palm with his phone in his hand, looking for one bar. \"No wifi here, {socio|socio}.\" He says it happily."
+text_en = "El Chino climbs the tallest tree with his phone in his hand, looking for one bar. \"No wifi here, {socio|socio}.\" He says it happily."
 
 [sub_resource type="Resource" id="State_ending_table"]
 script = ExtResource("2_state")
@@ -1359,8 +1359,8 @@ ref_id = &"lancheros_robbed"
 script = ExtResource("3_line")
 id = &"el_chino_noticias_asalto"
 speaker_id = &"el_chino"
-text_es = "Te limpiaron, socio. Míralo por el lao bueno: ya no tienes na' que esconder."
-text_en = "They cleaned you out, socio. Bright side: you've got nothing left to hide."
+text_es = "Los lancheros pasaron la escoba, socio. Míralo por el lao bueno: queda menos que esconder."
+text_en = "The smugglers cleaned house, socio. Bright side: there's less left to hide."
 emotion = 5
 slot = &"asalto"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_asalto")])

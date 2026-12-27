@@ -60,8 +60,8 @@ ref_id = &"rode_with_ramon"
 script = ExtResource("3_line")
 id = &"ramon_greet_rode_1"
 speaker_id = &"ramon"
-text_es = "¡Mira quién llegó! ¿Viste que La Esperanza sí flota? Tú dudaste, que yo te vi la cara."
-text_en = "Look who made it! See? La Esperanza does float. You doubted her, I saw your face."
+text_es = "¡Mira quién llegó! La Esperanza flotó, pa' que conste. En la orilla hubo quien puso cara de duda, y yo la vi."
+text_en = "Look who made it! La Esperanza floated, for the record. Somebody back on that shore had doubt written all over their face, and I saw it."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_greet_rode_2"]
@@ -276,22 +276,22 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_prompt_giv
 script = ExtResource("3_line")
 id = &"ramon_trade_ok_1"
 speaker_id = &"ramon"
-text_es = "Trato hecho. Soga buena, de la del noventa y cuatro."
-text_en = "Done deal. Good rope, the ninety-four kind."
+text_es = "Trato hecho, mijo. Yo no regateo, que me duele la espalda."
+text_en = "Done deal, mijo. I don't haggle: it hurts my back."
 
 [sub_resource type="Resource" id="Line_ramon_trade_ok_2"]
 script = ExtResource("3_line")
 id = &"ramon_trade_ok_2"
 speaker_id = &"ramon"
-text_es = "Llévatela. Y amárrala con calma."
-text_en = "Take it. And don't rush the knot."
+text_es = "Llévatelo, mijo. En el noventa y cuatro yo to' lo vendía por metro."
+text_en = "Take it, mijo. In ninety-four I sold everything by the meter."
 
 [sub_resource type="Resource" id="Line_ramon_trade_ok_3"]
 script = ExtResource("3_line")
 id = &"ramon_trade_ok_3"
 speaker_id = &"ramon"
-text_es = "Hecho, mijo. Si se parte, me traes los dos pedazos y te oigo."
-text_en = "Done, mijo. If it breaks, bring me both halves and I'll listen."
+text_es = "Hecho, mijo. Si te sale malo, me lo traes y te oigo."
+text_en = "Done, mijo. If it turns out bad, bring it back and I'll listen."
 
 [sub_resource type="Resource" id="Line_ramon_trade_ok_4"]
 script = ExtResource("3_line")
@@ -330,8 +330,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_trade_gift_1"), Su
 script = ExtResource("3_line")
 id = &"ramon_trade_short_1"
 speaker_id = &"ramon"
-text_es = "Con eso no alcanza. Yo cobro por metro."
-text_en = "That won't cover it. I charge by the meter."
+text_es = "Con eso no alcanza, mijo. Ni en el noventa y cuatro alcanzaba."
+text_en = "That won't cover it, mijo. It wouldn't have in ninety-four either."
 
 [sub_resource type="Resource" id="Line_ramon_trade_short_2"]
 script = ExtResource("3_line")
@@ -537,8 +537,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"ramon_esperanza_ii_ready_2"
 speaker_id = &"ramon"
-text_es = "Con eso la tabla aguanta hasta allá y de vuelta. Súbete, y que se arrimen los tuyos: hay sitio pa' dos na' más."
-text_en = "With those the plank holds there and back. Climb aboard, and call your people close: there's room for two more, that's all."
+text_es = "Con eso la tabla aguanta hasta allá y de vuelta. Súbete. Si traes gente, que se arrime: hay sitio pa' dos na' más."
+text_en = "With those the plank holds there and back. Climb aboard. If you've got people with you, get them close: there's room for two more, that's all."
 emotion = 1
 
 [sub_resource type="Resource" id="Condition_not_night"]
@@ -651,7 +651,7 @@ script = ExtResource("3_line")
 id = &"ramon_la_foto_done_2"
 speaker_id = &"ramon"
 text_es = "Detrás dice «Pa' mi viejo. Nos vemos allá». Allá, mijo. Si la balsa llegó sin él, digo yo que se bajó en otro cayo: ese nunca esperó la parada, ni en la guagua."
-text_en = "On the back it says \"For my old man. See you over there.\" Over there, mijo. If the raft got here without him, I say he hopped off at some other cay: he never waited for his stop."
+text_en = "On the back it says \"For my old man. See you over there.\" Over there, mijo. If the raft got here without him, I say he hopped off at some other cay: he never waited for his stop, not even on the guagua."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_ramon_la_foto_done_3"]
@@ -949,7 +949,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"ramon_las_nasas_done_3"
 speaker_id = &"ramon"
-text_es = "Y lo prometido: La Esperanza II 'tá amarrada ahí mismito, en la orilla. Va el que se suba y los dos que estén más cerca. Cuando quieran, se suben."
+text_es = "Y lo prometido: La Esperanza II 'tá amarrada ahí mismito, en la orilla. Va el que se suba y los dos que estén más cerca. Cuando quieras, te subes."
 text_en = "And as promised: La Esperanza II is tied up right there on the shore. Whoever boards goes, with the two standing closest. When you're ready, climb aboard."
 emotion = 1
 
@@ -2935,8 +2935,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"ramon_chat_companion_6"
 speaker_id = &"ramon"
-text_es = "Nereida, mi mujer, decía que yo ronco como un motor de petróleo. Si es verdad me avisas, mijo: sería el único motor que he tenido."
-text_en = "My wife, Nereida, used to say I snore like a diesel. If it's true, let me know, mijo: it'd be the only engine I ever owned."
+text_es = "Nereida, mi mujer, decía que yo ronco como un motor de petróleo. Si es verdad me avisas, mijo: sería el único motor mío que no pide petróleo."
+text_en = "My wife, Nereida, used to say I snore like a diesel. If it's true, let me know, mijo: it'd be the only engine of mine that doesn't ask for fuel."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_ramon_chat_companion_7"]

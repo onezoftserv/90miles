@@ -35,8 +35,8 @@ emotion = 6
 script = ExtResource("6_ofart")
 id = &"captura_aqui_singular"
 speaker_id = &"rodriguez"
-text_es = "Mira, dos actas tan seguidas no me las firma nadie. Quédate ahí, que yo no te vi. Los fósforos sí me los llevo."
-text_en = "Look, nobody signs two reports this close together. Stay right there, I never saw you. The matches I'm taking, though."
+text_es = "Mira, dos actas tan seguidas no me las firma nadie. Quédate ahí, que yo no te vi. Y si te queda un fósforo, me lo llevo."
+text_en = "Look, nobody signs two reports this close together. Stay right there, I never saw you. And if you've got a match left, I'm taking it."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 
@@ -44,8 +44,8 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 script = ExtResource("6_ofart")
 id = &"captura_aqui_plural"
 speaker_id = &"rodriguez"
-text_es = "Miren, dos actas tan seguidas no me las firma nadie. Quédense ahí, que yo no los vi. Los fósforos sí me los llevo."
-text_en = "Look, nobody signs two reports this close together. Stay right there, I never saw you. The matches I'm taking, though."
+text_es = "Miren, dos actas tan seguidas no me las firma nadie. Quédense ahí, que yo no los vi. Y si les queda un fósforo, me lo llevo."
+text_en = "Look, nobody signs two reports this close together. Stay right there, I never saw you. And if any of you has a match left, I'm taking it."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 
@@ -1416,8 +1416,8 @@ on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_wcjqc"),
 script = ExtResource("6_ofart")
 id = &"captura_aqui_singular_b"
 speaker_id = &"rodriguez"
-text_es = "¿En el mismo cayo donde te dejé? Ya ni papel me queda. Quédate ahí, y pon cara de que te regañé. Los fósforos sí me los llevo."
-text_en = "On the same cay where I left you? I'm out of paper. Stay right there, and look like I gave you a talking-to. The matches I'm taking, though."
+text_es = "¿En el mismo cayo donde te dejé? Ya ni papel me queda. Quédate ahí, y pon cara de que te regañé. Y si te queda un fósforo, me lo llevo."
+text_en = "On the same cay where I left you? I'm out of paper. Stay right there, and look like I gave you a talking-to. And if you've got a match left, I'm taking it."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 
@@ -1425,8 +1425,8 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
 script = ExtResource("6_ofart")
 id = &"captura_aqui_plural_b"
 speaker_id = &"rodriguez"
-text_es = "¿En el mismo cayo donde los dejé? Ya ni papel me queda. Quédense ahí, y pongan cara de que los regañé. Los fósforos sí me los llevo."
-text_en = "On the same cay where I left you all? I'm out of paper. Stay right there, and everybody look like I gave you a talking-to. The matches I'm taking, though."
+text_es = "¿En el mismo cayo donde los dejé? Ya ni papel me queda. Quédense ahí, y pongan cara de que los regañé. Y si les queda un fósforo, me lo llevo."
+text_en = "On the same cay where I left you all? I'm out of paper. Stay right there, and everybody look like I gave you a talking-to. And if any of you has a match left, I'm taking it."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
 

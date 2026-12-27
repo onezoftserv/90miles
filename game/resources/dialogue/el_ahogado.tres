@@ -21,8 +21,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_buried_1")])
 script = ExtResource("3_line")
 id = &"el_ahogado_ending_searched_1"
 speaker_id = &"el_ahogado"
-text_es = "Un domingo el paquete llegó a Hialeah. Oda leyó la carta y se rió llorando: «En la mano dijo, y en la mano fue». Dónde estaba él, nadie se lo supo decir. Les hizo café igual."
-text_en = "One Sunday the packet reached Hialeah. Oda read the letter, laughing and crying: \"Right in my hand, like he said.\" Nobody could tell her where he lay. She made them coffee anyway."
+text_es = "Un domingo el paquete llegó a Hialeah. Oda leyó la carta y se rió llorando: «En la mano dijo, y en la mano fue». Dónde estaba él, nadie se lo supo decir. Hizo café igual."
+text_en = "One Sunday the packet reached Hialeah. Oda read the letter, laughing and crying: \"Right in my hand, like he said.\" Nobody could tell her where he lay. She made coffee anyway."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_searched"]

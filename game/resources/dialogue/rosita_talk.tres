@@ -119,8 +119,8 @@ text_en = "Away from the door, mijo. This lasts a while and then it goes. It alw
 script = ExtResource("3_line")
 id = &"rosita_storm_3"
 speaker_id = &"rosita"
-text_es = "Mi marido decía que el ciclón es como el jefe de sector: hace mucho ruido, pero si no te mueves, pasa."
-text_en = "My husband used to say the hurricane is like the neighborhood cop: lots of noise, but if you keep still, it passes."
+text_es = "Mi marido siempre dice que el ciclón es como el jefe de sector: hace mucho ruido, pero si no te mueves, pasa."
+text_en = "My husband always says the hurricane is like the neighborhood cop: lots of noise, but if you keep still, it passes."
 
 [sub_resource type="Resource" id="Line_rosita_after_1"]
 script = ExtResource("3_line")
@@ -154,8 +154,8 @@ text_en = "What the hurricane throws on the beach belongs to whoever picks it up
 script = ExtResource("3_line")
 id = &"rosita_after_5"
 speaker_id = &"rosita"
-text_es = "Ahora sí, la brisa 'tá buena. Sal ya, mijo, antes de que el mar se ponga bravo otra vez."
-text_en = "Now's the time, the trade wind is good. Go now, mijo, before the sea turns rough again."
+text_es = "Ahora sí, mijo: después del ciclón el mar queda cansao. Sal antes de que coja fuerzas otra vez."
+text_en = "Now's the time, mijo: after the hurricane the sea's worn out. Go before it gets its strength back."
 
 [sub_resource type="Resource" id="Line_rosita_greet_bote"]
 script = ExtResource("3_line")
@@ -168,8 +168,8 @@ text_en = "And my husband's boat is loose by the shore. If there's still time, h
 script = ExtResource("3_line")
 id = &"rosita_warn_bote"
 speaker_id = &"rosita"
-text_es = "¿Y el bote? Si el ciclón lo coge suelto, mañana lo buscamos en Bimini junto con tu balsa."
-text_en = "And the boat? If the hurricane catches it loose, tomorrow we'll be looking for it in Bimini along with your raft."
+text_es = "¿Y el bote? Si el ciclón lo coge suelto, mañana lo buscamos en Bimini, y Bimini no devuelve na'."
+text_en = "And the boat? If the hurricane catches it loose, tomorrow we'll be looking for it in Bimini, and Bimini never gives anything back."
 
 [sub_resource type="Resource" id="Line_rosita_after_bote"]
 script = ExtResource("3_line")
@@ -196,15 +196,15 @@ text_en = "If you're worn out, lie down in my bed. Sleep a whole day, nobody's r
 script = ExtResource("3_line")
 id = &"rosita_cama_quedense"
 speaker_id = &"rosita"
-text_es = "¿Ves? Un día en mi cama y pareces {otro|otra}. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
-text_en = "See? A day in my bed and you're like new. Stay, mijo. No lines here, no ration book, no block committee. Just the hurricane, and that one warns you first."
+text_es = "¿Ves? Un día en mi cama y cualquiera sale como nuevo. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
+text_en = "See? A day in my bed and anybody's good as new. Stay, mijo. No lines here, no ration book, no block committee. Just the hurricane, and that one warns you first."
 
 [sub_resource type="Resource" id="Line_rosita_silla"]
 script = ExtResource("3_line")
 id = &"rosita_silla"
 speaker_id = &"rosita"
-text_es = "Esa silla de afuera no es de nadie. El que se sienta, se queda: aquí se le acaba el viaje. Pero se sientan to's o no se sienta ninguno, que yo no parto familias."
-text_en = "That chair outside is nobody's. Whoever sits, stays: the journey ends here. But everybody sits or nobody does. I don't split up families."
+text_es = "Esa silla de afuera no es de nadie. El que se sienta, se queda: aquí se le acaba el viaje. Y si vienen varios, se sientan to's o ninguno, que yo no parto familias."
+text_en = "That chair outside is nobody's. Whoever sits, stays: the journey ends here. And if there's more than one of you, everybody sits or nobody does: I don't split up families."
 
 [sub_resource type="Resource" id="Line_rosita_prompt_1"]
 script = ExtResource("3_line")

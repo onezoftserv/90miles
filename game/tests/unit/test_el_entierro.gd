@@ -332,6 +332,9 @@ func test_the_prompt_names_her() -> void:
 	assert_eq(grave.prompt_id_for(body), Sepultura.PROMPT_ID)
 	assert_eq(grave.prompt_target(body, "es"), "la tumba de Marisol")
 	assert_eq(grave.prompt_target(body, "en"), "Marisol's grave")
+	# lo-nunca-leido: and the prompt on the screen shows it; "la tumba" alone never told two graves apart.
+	assert_eq(" ".join(InteractPrompt.head_parts(grave, body, "E", words, "es")), "[E] Cavar la tumba de Marisol")
+	assert_eq(" ".join(InteractPrompt.head_parts(grave, body, "E", words, "en")), "[E] Dig Marisol's grave")
 	assert_eq(grave.hold_time_for(body), 2.5)
 	_hand(SHOVEL)
 	assert_eq(grave.hold_time_for(body), 2.5, "the shovel digs more, not faster")

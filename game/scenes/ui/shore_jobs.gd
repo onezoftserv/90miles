@@ -162,7 +162,9 @@ func _is_open(job: Job) -> bool:
 			# ... and one to light the fire; the rest stay by the raft.
 			return party and _on_their_feet().front() == local_peer and ready and Objective.launch_waits(session) and LaunchSight.lured_boat(session) == null
 		Job.FISH:
-			return session.body(local_peer).inventory.capability_slot(DataEnums.Capability.LINE_FISH) >= 0
+			# lo-nunca-leido: under a red tide what bites is poison.
+			var red: bool = session.run_record != null and session.run_record.has_flag(MareaRoja.FLAG)
+			return not red and session.body(local_peer).inventory.capability_slot(DataEnums.Capability.LINE_FISH) >= 0
 		Job.PLAY:
 			return _playmate() != 0
 	return false

@@ -253,7 +253,7 @@ func reword(id: StringName, lines: Array[StringName], player: PlayerBody, npc_ta
 		var state: StringName = _state_of(npc_talk, line_id)
 		if swapped.has(state):
 			continue
-		var watched: Array[StringName] = npc_talk.state_lines(StringName(prefix + String(state)), key) if not state.is_empty() else ([] as Array[StringName])
+		var watched: Array[StringName] = npc_talk.state_lines(StringName(prefix + String(state)), key, player) if not state.is_empty() else ([] as Array[StringName])
 		if watched.is_empty():
 			said.append(line_id)
 		else:

@@ -1868,8 +1868,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_greet_llegamos_1")]
 script = ExtResource("3_line")
 id = &"papo_greet_ciclon_1"
 speaker_id = &"papo"
-text_es = "¡Agárrate de la lancha, mijo, que esta no se mueve ni con ciclón!"
-text_en = "Grab on to the launch, mijo! This one won't move, not even for a hurricane!"
+text_es = "¡Deja la lancha, mijo, y busca techo! Esta no se mueve ni con ciclón. Tú sí."
+text_en = "Forget the launch, mijo, find a roof! She won't budge in a hurricane. You will."
 emotion = 4
 
 [sub_resource type="Resource" id="State_greet_ciclon"]

@@ -121,6 +121,10 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	if item.stack_size > 1:
 		card._add(tuning.word(&"stack", locale) % item.stack_size, Tone.DIM, width)
 	var about: String = Habla.both(item.description_es, item.description_en, locale)
+	# lo-nunca-leido: the map's card gives the hint that its note gave (SecretHunt.map_text).
+	if about.contains(SecretHunt.SLOT):
+		var secret := SecretTuning.standard()
+		about = SecretHunt.map_text(secret, secret.compass_spot_kind, locale)
 	# cada-cosa-sirve: a keepsake has no notes; what it does for its holder is said instead.
 	var keepsake := item as KeepsakeData
 	if about.is_empty() and keepsake != null:

@@ -85,8 +85,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_prompt")])
 script = ExtResource("3_line")
 id = &"caridad_greet_1"
 speaker_id = &"caridad"
-text_es = "Pase, pase, que esa puerta no cierra desde el ciclón. Yo soy Caridad. Aquí me dicen la del faro, aunque el faro no prende desde el noventa y uno."
-text_en = "Come in, come in, that door has not shut since the hurricane. I am Caridad. Here they call me the lighthouse woman, though the light has not burned since ninety-one."
+text_es = "Pase, pase, que esa puerta no cierra desde el ciclón. Yo soy Caridad. Aquí me dicen la del faro, aunque el faro no tiene corriente desde el noventa y uno."
+text_en = "Come in, come in, that door has not shut since the hurricane. I am Caridad. Here they call me the lighthouse woman, though the lighthouse has had no power since ninety-one."
 
 [sub_resource type="Resource" id="Line_caridad_greet_2"]
 script = ExtResource("3_line")
@@ -113,13 +113,19 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"caridad_greet_maestro_2"
 speaker_id = &"caridad"
-text_es = "Enseñé navegación doce años en la academia naval del Mariel, hasta que me botaron. El faro no prende desde el noventa y uno. Yo sí."
-text_en = "I taught navigation for twelve years at the naval academy in Mariel, until they threw me out. The light has not burned since ninety-one. I still do."
+text_es = "Enseñé navegación doce años en la academia naval del Mariel, hasta que me botaron. El faro no tiene corriente desde el noventa y uno. Yo sí."
+text_en = "I taught navigation for twelve years at the naval academy in Mariel, until they threw me out. The lighthouse has had no power since ninety-one. I still have mine."
+
+[sub_resource type="Resource" id="Condition_nunca_vista"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"caridad"
+negate = true
 
 [sub_resource type="Resource" id="State_02_greet"]
 script = ExtResource("2_state")
 state = &"greet"
-conditions = Array[ExtResource("4_condition")]([SubResource("Condition_maestro_talker")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_maestro_talker"), SubResource("Condition_nunca_vista")])
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_greet_maestro_1"), SubResource("Line_caridad_greet_maestro_2")])
 
@@ -282,8 +288,8 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_done_maestro_3"
 speaker_id = &"caridad"
-text_es = "Y esto va de colega a colega: la Virgen de la Caridad, como yo. A mí ya no me tiene que levantar nadie. A quien la lleve, quién sabe."
-text_en = "And this goes from one teacher to another: the Virgin of Charity. La Caridad, like me. Nobody needs to lift me up anymore. As for whoever carries it, who knows."
+text_es = "Y esto es para quien enseña, de colega a colega: la Virgen de la Caridad, como yo. A mí ya no me tiene que levantar nadie. A quien la lleve, quién sabe."
+text_en = "And this is for whoever does the teaching, from one colleague to another: the Virgin of Charity. La Caridad, like me. Nobody needs to lift me up anymore. As for whoever carries it, who knows."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_done_maestro_4"]
@@ -304,8 +310,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_el_queroseno_don
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_after_1"
 speaker_id = &"caridad"
-text_es = "Esta noche prendo. Si ve la luz desde el agua, no la salude: reme."
-text_en = "Tonight I light it. If you see the light from the water, do not wave at it: row."
+text_es = "Si ve mi luz desde el agua, no la salude: reme."
+text_en = "If you see my light from the water, do not wave at it: row."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_after_2"]
@@ -458,7 +464,7 @@ emotion = 7
 script = ExtResource("2_state")
 state = &"caridad_la_carta_after"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_la_carta_after_1"), SubResource("Line_caridad_la_carta_after_2")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_la_carta_after_1"), SubResource("Line_caridad_la_carta_after_2"), SubResource("Line_caridad_el_queroseno_after_1"), SubResource("Line_caridad_el_queroseno_after_2")])
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_after_alfredo_1"]
 script = ExtResource("3_line")
@@ -595,8 +601,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_again_1"
 script = ExtResource("3_line")
 id = &"caridad_leccion_wait_1"
 speaker_id = &"caridad"
-text_es = "Todavía no. Deje pasar un par de horas, que el cielo se mueva, y me la vuelve a enseñar."
-text_en = "Not yet. Let a couple of hours go by, so the sky moves, and then show it to me again."
+text_es = "Todavía no. Deje que el cielo se mueva un rato, y me la busca otra vez."
+text_en = "Not yet. Let the sky move a while, and then find it for me again."
 
 [sub_resource type="Resource" id="State_24_caridad_leccion_wait"]
 script = ExtResource("2_state")
@@ -678,8 +684,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_found_3"
 script = ExtResource("3_line")
 id = &"caridad_leccion_wrong_guard"
 speaker_id = &"caridad"
-text_es = "No. Esa es una de las guardianas de la Polar: le da vueltas, como todas. Siga las dos del borde del Carro, y pruebe dentro de una hora."
-text_en = "No. That is one of the guardians: it circles Polaris, like all the rest. Follow the two at the lip of the Dipper, and try again in an hour."
+text_es = "No. Esa es una de las guardianas de la Polar: le da vueltas, como todas. Siga las dos del borde del Carro, o la W de Casiopea, y pruebe dentro de una hora."
+text_en = "No. That is one of the guardians: it circles Polaris, like all the rest. Follow the two at the lip of the Dipper, or Cassiopeia's W, and try again in an hour."
 
 [sub_resource type="Resource" id="State_30_caridad_leccion_wrong_guard"]
 script = ExtResource("2_state")
@@ -703,8 +709,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_wrong_br
 script = ExtResource("3_line")
 id = &"caridad_leccion_wrong"
 speaker_id = &"caridad"
-text_es = "No. Esa da vueltas como todas. Pruebe otra vez dentro de una hora, y esta vez siga las dos del borde del Carro."
-text_en = "No. That one circles like all the rest. Try again in an hour, and this time follow the two at the lip of the Dipper."
+text_es = "No. Esa da vueltas como todas. Pruebe otra vez dentro de una hora, y esta vez siga las dos del borde del Carro, o la W de Casiopea."
+text_en = "No. That one circles like all the rest. Try again in an hour, and this time follow the two at the lip of the Dipper, or Cassiopeia's W."
 
 [sub_resource type="Resource" id="State_32_caridad_leccion_wrong"]
 script = ExtResource("2_state")
@@ -754,8 +760,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_s
 script = ExtResource("3_line")
 id = &"caridad_ending_credits_devuelto"
 speaker_id = &"narrator"
-text_es = "En el cayo del faro, Caridad vio pasar la lancha de vuelta y supo quién iba en la cubierta. A la noche siguiente prendió la lámpara otra vez, pa' los próximos."
-text_en = "On the lighthouse cay, Caridad watched the patrol boat go back and knew who was on deck. The next night she lit the lamp again, for the next ones."
+text_es = "En el cayo del faro, Caridad vio pasar el guardacostas de vuelta y supo quién iba en la cubierta. A la noche siguiente prendió la lámpara otra vez, pa' los próximos."
+text_en = "On the lighthouse cay, Caridad watched the cutter go back and knew who was on deck. The next night she lit the lamp again, for the next ones."
 emotion = 2
 
 [sub_resource type="Resource" id="State_36_ending_credits_devuelto"]
@@ -806,8 +812,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_letter_ke
 script = ExtResource("3_line")
 id = &"caridad_ending_letter_devuelto"
 speaker_id = &"narrator"
-text_es = "La carta de Caridad volvió a Cuba en la lancha, seca en su nailon. Nadie la abrió. Caridad tampoco: revisó que al sobre no le faltara un acento y la guardó en su gaveta."
-text_en = "Caridad's letter came back to Cuba on the patrol boat, dry in its plastic. Nobody opened it, not even Caridad: she checked the envelope for a missing accent and put it back in her drawer."
+text_es = "La carta de Caridad volvió a Cuba en el guardacostas, seca en su nailon. Nadie la abrió. Caridad tampoco: revisó que al sobre no le faltara un acento y la guardó en su gaveta."
+text_en = "Caridad's letter came back to Cuba on the cutter, dry in its plastic. Nobody opened it, not even Caridad: she checked the envelope for a missing accent and put it back in her drawer."
 emotion = 2
 
 [sub_resource type="Resource" id="State_40_ending_letter_devuelto"]
@@ -832,8 +838,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_lamp_unke
 script = ExtResource("3_line")
 id = &"caridad_ending_lamp_unkept_devuelto"
 speaker_id = &"narrator"
-text_es = "De regreso, la lancha pasó frente al faro prendido, con la casa vacía. En la cubierta to' el mundo se enderezó, como cuando entra la maestra al aula."
-text_en = "On the way back the patrol boat went by the lit lighthouse and its empty house. Everyone on deck sat up straight, the way a class does when the teacher walks in."
+text_es = "De regreso, el guardacostas pasó frente al faro prendido, con la casa vacía. En la cubierta to' el mundo se enderezó, como cuando entra la maestra al aula."
+text_en = "On the way back the cutter went by the lit lighthouse and its empty house. Everyone on deck sat up straight, the way a class does when the teacher walks in."
 emotion = 2
 
 [sub_resource type="Resource" id="State_42_ending_lamp_unkept_devuelto"]
@@ -858,8 +864,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_letter_fo
 script = ExtResource("3_line")
 id = &"caridad_ending_letter_found_devuelto"
 speaker_id = &"narrator"
-text_es = "La carta de Caridad volvió a Cuba en la lancha, seca en su nailon. Quien la llevaba la guardó: pa'l próximo viaje."
-text_en = "Caridad's letter came back to Cuba on the patrol boat, dry in its plastic. Whoever had it put it away, for the next trip."
+text_es = "La carta de Caridad volvió a Cuba en el guardacostas, seca en su nailon. Quien la llevaba la guardó: pa'l próximo viaje."
+text_en = "Caridad's letter came back to Cuba on the cutter, dry in its plastic. Whoever had it put it away, for the next trip."
 emotion = 2
 
 [sub_resource type="Resource" id="State_44_ending_letter_found_devuelto"]
@@ -1181,8 +1187,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_s
 script = ExtResource("3_line")
 id = &"caridad_ending_credits_devuelto_b"
 speaker_id = &"narrator"
-text_es = "En el cayo del faro, Caridad vio la lancha de vuelta y sacó la libreta de notas. «Repite el curso», apuntó. No es mala nota: sus mejores alumnos fueron repitentes."
-text_en = "On the lighthouse cay, Caridad saw the patrol boat going back and took out her gradebook. \"Repeats the year,\" she wrote. It's not a bad grade: her best students all repeated."
+text_es = "En el cayo del faro, Caridad vio el guardacostas de vuelta y sacó la libreta de notas. «Repite el curso», apuntó. No es mala nota: sus mejores alumnos fueron repitentes."
+text_en = "On the lighthouse cay, Caridad saw the cutter going back and took out her gradebook. \"Repeats the year,\" she wrote. It's not a bad grade: her best students all repeated."
 emotion = 2
 
 [sub_resource type="Resource" id="State_36_ending_credits_devuelto_b"]
@@ -1259,8 +1265,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_lamp_unke
 script = ExtResource("3_line")
 id = &"caridad_ending_lamp_unkept_devuelto_b"
 speaker_id = &"narrator"
-text_es = "De regreso, la lancha pasó por el faro, prendido y sin nadie. El oficial preguntó quién lo encendió. En la cubierta to' el mundo se interesó de pronto por las estrellas."
-text_en = "On the way back the patrol boat passed the lighthouse, lit and empty. The officer asked who had turned it on. Everyone on deck took a sudden interest in the stars."
+text_es = "De regreso, el guardacostas pasó por el faro, prendido y sin nadie. El oficial preguntó quién lo encendió. En la cubierta to' el mundo se interesó de pronto por las estrellas."
+text_en = "On the way back the cutter passed the lighthouse, lit and empty. The officer asked who had turned it on. Everyone on deck took a sudden interest in the stars."
 emotion = 2
 
 [sub_resource type="Resource" id="State_42_ending_lamp_unkept_devuelto_b"]

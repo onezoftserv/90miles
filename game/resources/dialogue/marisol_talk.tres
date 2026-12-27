@@ -222,6 +222,28 @@ state = &"refuse_vessel"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_refuse_vessel_1"), SubResource("Line_marisol_refuse_vessel_2")])
 
+[sub_resource type="Resource" id="Line_marisol_refuse_binoculars_swim_1"]
+script = ExtResource("3_line")
+id = &"marisol_refuse_binoculars_swim_1"
+speaker_id = &"marisol"
+text_es = "¿A nado? Con siete meses no llego ni a amarrarme un zapato. Vete tú, que yo espero la balsa."
+text_en = "Swimming? Seven months along, I can't even reach my shoes to tie them. You go, I'll wait for the raft."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_marisol_refuse_binoculars_swim_2"]
+script = ExtResource("3_line")
+id = &"marisol_refuse_binoculars_swim_2"
+speaker_id = &"marisol"
+text_es = "Nadando no, que el polizón todavía no aprende. Si ves una balsa, me la mandas."
+text_en = "Not by swimming: the stowaway hasn't learned yet. If you see a raft, send it my way."
+emotion = 5
+
+[sub_resource type="Resource" id="State_refuse_binoculars_swim"]
+script = ExtResource("2_state")
+state = &"refuse_binoculars_swim"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_refuse_binoculars_swim_1"), SubResource("Line_marisol_refuse_binoculars_swim_2")])
+
 [sub_resource type="Resource" id="Line_marisol_refuse_tabla_1"]
 script = ExtResource("3_line")
 id = &"marisol_refuse_tabla_1"
@@ -1929,5 +1951,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_flask_empty_1"),
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_baby_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_ending_deck_b"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_presento"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_refuse_binoculars_swim"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_baby_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_ending_deck_b"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_presento"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
 id = &"marisol_talk"

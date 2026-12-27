@@ -99,7 +99,6 @@ static func make(id: Variant, entity_name: String, at: Vector2, with_figure: Var
 func _init() -> void:
 	prompt_id = PROMPT_ID
 	tool_kind = TOOL_KIND
-	hides_contents = true
 	hold_time_s = EntierroTuning.standard().dig_hold_s
 	# Flat on the sand, under the players and the things that stand up.
 	z_index = -1
@@ -153,7 +152,8 @@ func prompt_id_for(by: Node) -> StringName:
 
 ## «la tumba de Marisol», in `locale`.
 func prompt_target(_by: Node, locale: String) -> String:
-	return _words.line(TARGET_LINE, locale) % companion_name(locale)
+	# lo-nunca-leido: "la tumba del Chino".
+	return (_words.line(TARGET_LINE, locale) % companion_name(locale)).replace(" de El ", " del ")
 
 
 ## The companion's name in `locale`, or its id.

@@ -128,7 +128,7 @@ func test_solo_meets_splints_rests_and_lands_with_her() -> void:
 	var state := CompanionState.of_node(dayana)
 	assert_eq(state.statuses, [&"tobillo"] as Array[StringName], "her body shows the ankle")
 	var block: CompanionData = keeper.members[DAYANA].npc.companion
-	assert_eq(CompanionNeed.of(state, block, CompanionBadgeTuning.new()), CompanionNeed.Kind.CARRY, "the badge: she cannot walk")
+	assert_eq(CompanionNeed.of(state, block, CompanionBadgeTuning.new()), CompanionNeed.Kind.CURE, "hasta-en-balsa: her badge asks for what mends it")
 	# She limps after the player: never faster than half a walk.
 	body.global_position = _far_cell(dayana.global_position, 12.0)
 	var from: Vector2 = dayana.global_position

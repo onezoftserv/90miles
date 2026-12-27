@@ -109,8 +109,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call
 script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_robbed_1"
 speaker_id = &"lancheros_del_fardo"
-text_es = "Lo nuestro, y un poquito más por la molestia. ¡Arranca!"
-text_en = "What's ours, and a little extra for the trouble. Start her up!"
+text_es = "Y si ves otro fardo, déjalo quieto. ¡Arranca!"
+text_en = "And if you see another bale, leave it alone. Start her up!"
 
 [sub_resource type="Resource" id="State_call_robbed"]
 script = ExtResource("2_state")
@@ -229,8 +229,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call
 script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_robbed_b_1"
 speaker_id = &"lancheros_del_fardo"
-text_es = "Listo, cuentas claras. La propina la escogimos nosotros. ¡Arranca!"
-text_en = "There, all square. We helped ourselves to a tip. Start her up!"
+text_es = "Listo. La propina la escogimos nosotros. ¡Arranca!"
+text_en = "There. We helped ourselves to a tip. Start her up!"
 
 [sub_resource type="Resource" id="State_call_robbed_b"]
 script = ExtResource("2_state")
@@ -241,8 +241,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call
 script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_robbed_c_1"
 speaker_id = &"lancheros_del_fardo"
-text_es = "Lo nuestro, y un recuerdito de la playa. ¡Arranca!"
-text_en = "What's ours, and a little souvenir from the beach. Start her up!"
+text_es = "Un recuerdito de la playa, y nos vamos. ¡Arranca!"
+text_en = "A little souvenir from the beach, and we're off. Start her up!"
 
 [sub_resource type="Resource" id="State_call_robbed_c"]
 script = ExtResource("2_state")

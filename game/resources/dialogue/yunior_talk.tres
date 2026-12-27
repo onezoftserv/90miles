@@ -165,8 +165,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubReso
 script = ExtResource("3_line")
 id = &"yunior_chat_3b"
 speaker_id = &"yunior"
-text_es = "Ahora sí carga, ¿tú viste? La rayita sube. Na' más falta la señal, y eso es cosa de la Yuma."
-text_en = "Now it really is charging, see? The little bar's going up. All that's missing is a signal, and that's up to la Yuma."
+text_es = "Ahora sí carga, ¿tú viste? La rayita sube. En la Yuma llamo a mami de verdad, con video y to'."
+text_en = "Now it really is charging, see? The little bar's going up. In la Yuma I'm calling my mom for real, video and everything."
 emotion = 1
 
 [sub_resource type="Resource" id="State_chat_phone"]
@@ -510,8 +510,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"yunior_charger_done_2"
 speaker_id = &"yunior"
-text_es = "Na' más falta señal, y en el último cayo hay seguro. Toma, mi libreta de la escuela: cuídamela tú, que yo la mojo."
-text_en = "Now we just need signal, the last cay's got to have some. Here, my school notebook: you keep it, I get it wet."
+text_es = "Na' más falta señal, y mientras más cerca de la Yuma, más hay. Toma, mi libreta de la escuela: cuídamela tú, que yo la mojo."
+text_en = "Now we just need signal, and the closer to la Yuma, the more there is. Here, my school notebook: you keep it, I get it wet."
 emotion = 5
 
 [sub_resource type="Resource" id="State_yunior_el_telefono_done"]
@@ -682,8 +682,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_deck_call_
 script = ExtResource("3_line")
 id = &"yunior_ending_table"
 speaker_id = &"narrator"
-text_es = "Yunior les enseña a los nietos de Rosita a patear una pelota. De noche sube a la duna con el teléfono, a ver si le entra una raya pa' llamar a su mamá."
-text_en = "Yunior teaches Rosita's grandkids to kick a ball. At night he climbs the dune with his phone, hoping for one bar to call his mom."
+text_es = "Yunior les enseña a los nietos de Rosita a patear una pelota. De noche sube a la duna con el teléfono y le cuenta el marcador a su mamá, haya raya o no."
+text_en = "Yunior teaches Rosita's grandkids to kick a ball. At night he climbs the dune with his phone and tells his mom the score, signal or no signal."
 
 [sub_resource type="Resource" id="State_ending_table"]
 script = ExtResource("2_state")
@@ -1239,7 +1239,7 @@ script = ExtResource("3_line")
 id = &"yunior_noticias_chalupa"
 speaker_id = &"yunior"
 text_es = "¿Le quitaste la chalupa a la guardia? ¡Y sin falta, asere! El árbitro ni pitó."
-text_en = "You took the guard's dinghy? Clean steal, asere! The ref didn't even blow the whistle."
+text_en = "You took the guards' dinghy? Clean steal, asere! The ref didn't even blow the whistle."
 emotion = 1
 slot = &"chalupa"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_chalupa")])

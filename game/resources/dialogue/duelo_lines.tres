@@ -15,8 +15,8 @@ text_en = "Someone bound north stayed here. May the earth lie lighter on them th
 script = ExtResource("3_dl")
 id = &"duelo_epitaph_2"
 speaker_id = &"narrator"
-text_es = "Remó hasta donde pudo y protestó hasta el final. Lo que falta lo remamos nosotros."
-text_en = "Rowed as far as they could and complained the whole way. We'll row the rest."
+text_es = "Remó hasta donde pudo y protestó hasta el final. Lo que falta, que lo reme otro."
+text_en = "Rowed as far as they could and complained the whole way. Somebody else can row the rest."
 
 [sub_resource type="Resource" id="Line_duelo_epitaph_3"]
 script = ExtResource("3_dl")
@@ -110,8 +110,8 @@ text_en = "I don't know whose raft it was, but that is one fine knot. I left som
 script = ExtResource("3_dl")
 id = &"duelo_memorial_rite_2"
 speaker_id = &"player"
-text_es = "Un chaleco vacío en la arena, todavía abrochao. Pa' mí que se lo sacó por la cabeza, del calor. Le dejé algo, por si vira a buscarlo."
-text_en = "An empty life vest on the sand, still buckled. If you ask me, they pulled it off over their head, it was that hot. I left something, in case they come back for it."
+text_es = "Una balsa vacía y nadie alrededor. Pa' mí que el dueño ya 'tá en Hialeah y se le olvidó avisar. Le dejé algo, por si vira."
+text_en = "An empty raft and nobody around. If you ask me, the owner's already in Hialeah and forgot to tell anyone. I left something, in case they come back."
 
 [sub_resource type="Resource" id="Line_duelo_memorial_rite_3"]
 script = ExtResource("3_dl")

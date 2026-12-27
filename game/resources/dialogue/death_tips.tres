@@ -327,8 +327,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_el_viejo_1")])
 script = ExtResource("3_dl")
 id = &"tip_el_tigre_1"
 speaker_id = &"narrator"
-text_es = "No nades en lo hondo. Si te ronda, dale en las agallas cuando saque la aleta y abra la boca."
-text_en = "Don't swim in the deep. If it circles you, hit the gills when the fin comes up and the mouth opens."
+text_es = "No nades en lo hondo. Si te ronda, dale en el hocico cuando saque la aleta y abra la boca."
+text_en = "Don't swim in the deep. If it circles you, hit it on the snout when the fin comes up and the mouth opens."
 
 [sub_resource type="Resource" id="State_el_tigre"]
 script = ExtResource("2_ds")

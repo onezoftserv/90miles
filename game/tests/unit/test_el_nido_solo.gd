@@ -271,7 +271,7 @@ func test_solo_digs_the_nest_by_hand_and_vieja_refuses_for_good() -> void:
 	body.global_position = vieja.global_position
 	routes.discover_check()
 	assert_eq(vieja.prompt_id_for(body), &"spurned_turtle")
-	assert_eq(" ".join(InteractPrompt.head_parts(vieja, body, "E", words, "es")), "[E] No te carga la Vieja: le sacaste los huevos")
+	assert_eq(" ".join(InteractPrompt.head_parts(vieja, body, "E", words, "es")), "[E] No te carga la Vieja: le sacaron los huevos")
 	assert_true(vieja.usable_by(body), "her refusal shows")
 	vieja.interacted.emit(body)
 	assert_false(vieja.freed, "using her does nothing")

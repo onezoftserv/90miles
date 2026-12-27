@@ -143,7 +143,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"caldero_cook": PackedStringArray("Cocinar:", "Cook:"),
 &"caldero_take": PackedStringArray("Recoger", "Take back"),
 &"caldero_distil": PackedStringArray("Destilar agua de mar:", "Distill seawater:"),
-&"rack_hang": PackedStringArray("Tender al sol:", "Hang in the sun:"),
+&"rack_hang": PackedStringArray("Tender a secar:", "Hang to dry:"),
 &"rack_take": PackedStringArray("Recoger del tendedero:", "Take off the rack:"),
 &"roast_put": PackedStringArray("Asar:", "Roast:"),
 &"boil_put": PackedStringArray("Hervir:", "Boil:"),
@@ -194,7 +194,7 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"free_turtle": PackedStringArray("a la Vieja", "La Vieja"),
 &"cut_net": PackedStringArray("la Vieja", "La Vieja"),
 &"feed_turtle": PackedStringArray("la Vieja", "La Vieja"),
-&"spurned_turtle": PackedStringArray("la Vieja: le sacaste los huevos", "La Vieja: you took her eggs"),
+&"spurned_turtle": PackedStringArray("la Vieja: le sacaron los huevos", "La Vieja: her eggs were taken"),
 &"nest_turtle": PackedStringArray("su nido (y la Vieja no te carga)", "her nest (and La Vieja won't carry you)"),
 &"route_wreck_repair": PackedStringArray("la lancha", "the launch"),
 &"free_wreck_repair": PackedStringArray("la lancha", "the launch"),
@@ -213,7 +213,7 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"free_bote_familia": PackedStringArray("el bote", "the boat"),
 &"route_almendron": PackedStringArray("el almendrón", "the almendrón"),
 &"free_almendron": PackedStringArray("al almendrón", "the almendrón"),
-&"route_chalupa": PackedStringArray("la chalupa de la guardia", "the guard's dinghy"),
+&"route_chalupa": PackedStringArray("la chalupa de la guardia", "the guards' dinghy"),
 &"loosen_shaft": PackedStringArray("al almendrón", "the almendrón"),
 &"pry_nails": PackedStringArray("a las planchas", "the plates"),
 &"pry_no_tool": PackedStringArray("las planchas", "the plates"),
@@ -781,6 +781,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"rest_mate_gone": PackedStringArray("%s no despertó. Ya le debe 'tar haciendo el cuento entero a San Pedro.", "%s didn't wake up. Saint Peter must be getting the whole story by now."),
 &"rest_woke_night": PackedStringArray("Cayó la noche. ¡A zarpar!", "Night fell. Time to set off!"),
 &"rest_woke_clear": PackedStringArray("Ya no hay quien te vea zarpar. ¡Arriba!", "Nobody can see you launch now. Up!"),
+&"rest_woke_left": PackedStringArray("Ya no queda en qué salir, así que tampoco hay qué esperar. ¡Arriba!", "There's nothing left to leave on, so there's nothing to wait for. Up!"),
 &"rest_woke_bed": PackedStringArray("Dormiste un día entero en la cama de la familia. Te levantas de paquete.", "You slept a whole day in the family's bed. You get up good as new."),
 &"rest_woke_dawn": PackedStringArray("Amaneció. Dormiste %d h: algo es algo.", "Dawn. You slept %d h: better than nothing."),
 &"rest_woke_blink": PackedStringArray("Amaneció, y casi no pegaste un ojo.", "Dawn, and you barely slept."),
@@ -956,7 +957,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"chalupa_sola_w": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l oeste. Con los remos puestos.", "The guards left their dinghy alone on the shore to the west. Oars and all."),
 &"chalupa_vuelve": PackedStringArray("La guardia vuelve a su chalupa. Ya no hay quien se la lleve.", "The guards are heading back to their dinghy. No stealing it now."),
 &"chapuzon_anchor": PackedStringArray("¡La lancha de la guardia echó el ancla! La tripulación se tiró al agua y el capitán se acostó en la proa a coger sol.", "The patrol boat dropped anchor! The crew jumped in the water and the captain lay down on the bow to catch some sun."),
-&"chapuzon_seen": PackedStringArray("¡Capitán, hay un elemento en el agua!", "Captain, there is an individual in the water!"),
+&"chapuzon_seen": PackedStringArray("¡Capitán, hay un elemento en la zona!", "Captain, there is an individual in the area!"),
 &"chapuzon_taken": PackedStringArray("Te llevaste de la lancha una bengala y un chaleco salvavidas.", "You took a flare and a life vest off the boat."),
 &"chapuzon_full": PackedStringArray("No tienes dónde cargar lo de la lancha.", "You've got nowhere to carry the boat's things."),
 &"chapuzon_over": PackedStringArray("La tripulación subió a la lancha y levó el ancla. Se acabó el chapuzón.", "The crew climbed back aboard and weighed anchor. Swim time is over."),
@@ -1120,7 +1121,7 @@ watcher_lines = Dictionary[StringName, PackedStringArray]({
 &"storm_wait": PackedStringArray("Se espera que pase el ciclón", "Waiting for the hurricane to pass")
 })
 flag_lines = Dictionary[StringName, PackedStringArray]({
-&"pescador_radio": PackedStringArray("El radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarlos.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),
+&"pescador_radio": PackedStringArray("El radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarte.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),
 &"gps_rumbo": PackedStringArray("El GPS arrancó pa' una sola lectura: ya sabes dónde 'tás. La próxima travesía no te saca del rumbo.", "The GPS woke up for a single reading: now you know where you are. The next crossing won't push you off course."),
 &"pescador_farol": PackedStringArray("A lo lejos, una lancha prendió y apagó las luces tres veces. ¡Alguien vio el farol!", "Far off, a boat flashed its lights three times. Someone saw the lamp!"),
 &"pescador_dron": PackedStringArray("El dron vio el saludo, dio una vuelta y se fue pa'l norte. Esa noticia llega a Miami antes que tú.", "The drone saw the wave, circled once and went north. That news will reach Miami before you do."),
@@ -1130,5 +1131,5 @@ flag_lines = Dictionary[StringName, PackedStringArray]({
 &"pescador_concurso": PackedStringArray("«¡Ganó la balsa del cayo! ¡Se lleva un colchón ortopédico!» Y al aire le pidieron a los del canal 68 que te esperen en el Estrecho.", "\"The raft on the cay wins! An orthopedic mattress!\" And on the air they asked the channel 68 boats to look out for you in the Straits."),
 &"bote_familia_amarrado": PackedStringArray("El bote de la familia 'tá amarrao. Cuando pase el ciclón, el dueño te saca de aquí.", "The family's boat is tied down. Its owner will take you off the cay once the hurricane passes."),
 &"bote_familia_perdido": PackedStringArray("Llegó el ciclón, y lo primero que cogió fue el bote de la familia.", "The hurricane's here, and the first thing it took was the family's boat."),
-&"set_piece:patrol_dinghy:robada": PackedStringArray("Se llevaron la chalupa de la guardia. Rodríguez no se va a olvidar de esto.", "The guard's dinghy was taken. Rodríguez won't forget this.")
+&"set_piece:patrol_dinghy:robada": PackedStringArray("Se llevaron la chalupa de la guardia. Rodríguez no se va a olvidar de esto.", "The guards' dinghy was taken. Rodríguez won't forget this.")
 })
