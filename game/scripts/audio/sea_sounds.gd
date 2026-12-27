@@ -11,8 +11,8 @@ extends Node
 ## - A rider going into the water, climbing back, tied down and let loose; louder for this peer's own.
 ## - a-su-tiempo: the weed that lets go of a hull and the water that closes over a wreck, as each is drawn.
 ## - Each stroke of a paddle, as the hands that hold it pull (PlayerLook.gesture_beat), from its side.
-## - The raft's ropes (entre-socios): each pull of the hands on one, the knot that makes it fast, and the blow that
-##   the tight ones take; and the rope of a raft in tow, now and then.
+## - The raft's ropes (entre-socios): each pull of the hands on one, higher as it tightens (la-mar-con-lo-suyo), the
+##   knot that makes it fast, and the blow that the tight ones take; and the rope of a raft in tow, now and then.
 ## The swell, the sail, the stern line and the bolts are WorldSounds'; the cutter and the arrival RunSounds'.
 ## The first sight of a crossing only seeds, so a joiner hears nothing old. It writes nothing to the session,
 ## adds no synced property or RPC and never draws from the simulation's dice, so it never changes the
@@ -55,6 +55,8 @@ var _voice_in_s: float = 0.0
 # By rope: seconds to its next pull, and whether it was heard made fast. The blows the ropes had taken.
 var _pull_in_s: PackedFloat32Array = []
 var _made_fast: Array[bool] = []
+# How many takes of a pull there are beside the first.
+var _haul_takes: int = 0
 var _held: int = 0
 var _tow_in_s: float = 0.0
 var _dice := RandomNumberGenerator.new()
@@ -80,6 +82,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	if tuning == null:
 		tuning = SeaSoundTuning.standard()
 	_weak = ThresholdCue.new(tuning.weak_share, tuning.weak_rearm_share)
+	_haul_takes = (load(SoundBank.STANDARD_PATH) as SoundBank).entry(tuning.rope_haul_id).take_count()
 	out.bind(run_session, peer_id)
 	_dice.randomize()
 	_bound = true
@@ -333,6 +336,7 @@ func _on_gesture_beat(gesture: StringName, _frame: int, body: PlayerBody) -> voi
 
 func _step_ropes(crossing: Crossing, delta: float) -> void:
 	var ropes: CrossingRopes = crossing.ropes
+	var first: int = _first_rope(ropes)
 	for index: int in mini(ropes.pulled.size(), _pull_in_s.size()):
 		if ropes.is_tight(index) and not _made_fast[index]:
 			_made_fast[index] = true
@@ -343,12 +347,34 @@ func _step_ropes(crossing: Crossing, delta: float) -> void:
 		var pullers: int = ropes.hands_on(index)
 		if pullers > 0 and _pull_in_s[index] <= 0.0:
 			_pull_in_s[index] = tuning.haul_every_s if pullers == 1 else tuning.haul_together_s
-			var own: bool = ropes.hands.get(_ear_peer(), -1) == index
-			out.place(tuning.rope_haul_id, ropes.spot_of(crossing, index), 0.0 if own else tuning.mate_db)
+			_pull(crossing, index, index == first)
 	# The blow that breaks her is nobody's joke (as CrossingRopes.line_for).
 	if ropes.held > _held and crossing.integrity.intact():
 		out.play(tuning.ropes_held_id)
 	_held = ropes.held
+
+
+# la-mar-con-lo-suyo: one pull of rope `index`, higher the tighter it is, so the ear learns how much is left. `first`:
+# the one heard as it is, when hands are on more than one. A rope keeps to one of the takes, which are not all tuned
+# alike, and counts its own repeats: two taken up together go on pulling together, and one would hide the other.
+func _pull(crossing: Crossing, index: int, first: bool) -> void:
+	var ropes: CrossingRopes = crossing.ropes
+	var own: bool = ropes.hands.get(_ear_peer(), -1) == index
+	var db: float = (0.0 if own else tuning.mate_db) + (0.0 if first else tuning.haul_other_db)
+	var pitch: float = lerpf(tuning.haul_slack_pitch, tuning.haul_tight_pitch, ropes.pulled[index])
+	var guard := StringName("%s_%d" % [tuning.rope_haul_id, index])
+	out.place(tuning.rope_haul_id, ropes.spot_of(crossing, index), db, 0.0, pitch, guard, index % (_haul_takes + 1))
+
+
+# The rope this player's hands are on, or else the first with any on it; -1 with none.
+func _first_rope(ropes: CrossingRopes) -> int:
+	var own: int = ropes.hands.get(_ear_peer(), -1)
+	if own >= 0:
+		return own
+	for index: int in ropes.pulled.size():
+		if ropes.hands_on(index) > 0:
+			return index
+	return -1
 
 
 # As its drawing (CrossingTowLook): a raft astern while the boat is whole.

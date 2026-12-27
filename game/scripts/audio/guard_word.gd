@@ -122,6 +122,11 @@ func of_call(boat: Creature) -> StringName:
 	return &""
 
 
+## la-mar-con-lo-suyo: the ears have left the island: an all-clear about to be heard is not kept for the landing.
+func drop_calm() -> void:
+	_calm_at_s = INF
+
+
 ## After the boats were read: what is due now, empty for nothing.
 func due(boats: Array[Creature]) -> StringName:
 	_remember(boats)
