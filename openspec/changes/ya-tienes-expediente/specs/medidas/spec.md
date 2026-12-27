@@ -26,7 +26,7 @@ It does not go with Operativo nacional, which has the same answer (hide), nor wi
 - **THEN** the crossing is the one it would have been without the medida
 
 ### Requirement: The plane takes pictures
-It is the exception to "The patrol plane", "What the plane sees" and "The box" (`island-generation`) and, for the plane, to "What a heading says of the island" (`journey`). With this medida the plane SHALL come on every island its bands fit, from island 3 on, once in each stay, as soon as it is day and the weather lets it, at its moment after the landing. No roll is asked, one visit does not keep it from the next island, and neither does a heading that sells the plane; such a heading never reads as spent. It SHALL make one pass, heard as long before as today, over a player who is out on the island. It SHALL see within 11 tiles (data) whoever today's plane would see for its spot time, or a fire that is lit. What it sees is one photo: it drops no box, sets nothing that today's plane sets, and goes. Its lines SHALL say how the photo came out, to whoever is in it, and to the others who is.
+It is the exception to "The patrol plane", "What the plane sees" and "The box" (`island-generation`) and, for the plane, to "What a heading says of the island" (`journey`). With this medida the plane SHALL come on every island its bands fit, from island 3 on, once in each stay, as soon as it is day and the weather lets it, at its moment after the landing. No roll is asked, one visit does not keep it from the next island, and neither does a heading that sells the plane; such a heading never reads as spent. It SHALL make one pass, heard as long before as today, over a player who is out on the island. It SHALL see within 11 tiles (data) whoever today's plane would see for its spot time, or a fire that is lit. What it sees is one photo: it drops no box, sets nothing that today's plane sets, and goes. The photo, the plane's and the drone's, SHALL be seen as one and never as a shot: one blink under the camera, and round whoever is in it the corners of a camera's screen, that end as the white border of a print. Its lines SHALL say how the photo came out, to whoever is in it, and to the others who is.
 
 A lit fire, for the plane and for the drone, is one that a player of the run laid. Somebody else's signal fire, scrub that smokes, a lamp, a torch, a stick in a hand and the raft's stove and lamp are nobody's photo; when the neighbor's fire is all there was, the row SHALL say so. With exactly 1 player, offline, the same.
 
@@ -88,11 +88,15 @@ Whoever sleeps in the open SHALL be woken as it comes, and so SHALL whoever slee
 - **THEN** the three get 5 of Ánimo each, and all four read whose photo it is; had the fourth posed too, 10 each
 
 ### Requirement: A cutter for each photo
-It is the exception to "The American cutter", "The radio brings the cutter" and "The cutter closes the coast" (`crossing`), and, with two, to "The cutter's sweep", "The cutter's chase and ram" and "What was read is what comes". With this medida a crossing that is not the last SHALL meet: with no photo of the plane's or the drone's, the Cuban cutter, if it is the first of the run (the card's photo) or if anything brings it today; with one, the American one in its place, as today; with two, two American ones. The two are never of different countries, and a report that called the Cuban one is spent all the same.
+It is the exception to "The American cutter", "The radio brings the cutter" and "The cutter closes the coast" (`crossing`), and, with two, to "The cutter's sweep", "The cutter's chase and ram" and "What was read is what comes"; and, in the wave behind what a cutter pushes, to "Crossing rocks and debris look" (`art-pass`), whose foam is never white. With this medida a crossing that is not the last SHALL meet: with no photo of the plane's or the drone's, the Cuban cutter, if it is the first of the run (the card's photo) or if anything brings it today; with one, the American one in its place, as today; with two, two American ones. The two are never of different countries, and a report that called the Cuban one is spent all the same.
 
 With one it is today's beat: the window, the sweep, the chase, tying down, the dark side. With two, both SHALL sweep in the same window, one from each side, so that no lane is dark: whoever is tied is not seen, as today, and a raft that is seen is reached. Where the vessel has no lash point (the board, a swim) only one SHALL come, and on the board the row SHALL say so; every other vessel can have two, under tow or motor too. A squall keeps them in port as today, and a crossing too short for them opens with a row that says so; the photos are spent.
 
-The sea SHALL not be cleared for them. Driftwood that falls inside the window SHALL stay where it was. Rocks, sharks, swells and waterspouts that fall inside it SHALL come at the nearest free time outside it, or else in the place of a plain piece that one can pick up; what fits nowhere is left out. A free time is as far from every other beat as the plan asks of any two, after the calm start, before the reef and outside a squall's blow; a beat keeps its kind and its lane, and the bottle, the bale and the encounters stay. And each cutter SHALL push one piece of driftwood ahead of it, that comes down the raft's own line (lane 0, where the current takes it back whenever nobody paddles), while the light sweeps, and does what any does. So paddling for the dark also gets one out of its way, and tying down does not. The host plans it once and sends it.
+The sea SHALL not be cleared for them. Driftwood that falls inside the window SHALL stay where it was. Rocks, sharks, swells and waterspouts that fall inside it SHALL come at the nearest free time outside it, or else in the place of a plain piece that one can pick up; what fits nowhere is left out. A free time is as far from every other beat as the plan asks of any two, after the calm start, before the reef and outside a squall's blow; a beat keeps its kind and its lane, and the bottle, the bale and the encounters stay. And each cutter SHALL push one piece of driftwood ahead of it, that comes down the raft's own line (lane 0, where the current takes it back whenever nobody paddles), while the light sweeps, and does what any does. So paddling for the dark also gets one out of its way, and tying down does not. The host plans it once and sends it. It SHALL be told from the driftwood that was already there: another log, on the front of a white wave up to 48 px wide that hits nothing.
+
+While fog takes the light, as today, no beam shines, nobody is seen and a chase is lost at its end; and no piece is pushed: one that has not come into sight by then stays away for good, and one that has goes on.
+
+While a beam lies on the vessel, every peer SHALL see the open eye over each living rider who is loose and the closed one over each who is tied, placed as "Hidden mark" (`inventory-hud`) places its own, with the interact prompt over the highest of them. The hole's own prompt (`balsa-de-segunda-mano`) stays 32 px under the deck's middle, under the beam too, for it covers no eye; every other prompt goes over the highest eye. Nobody may take the cutters for ships that shoot: what shines SHALL be a cone of light with no line in it, and with a photo on file somebody SHALL stand on the bow with the photo held up over the rail, at night in its own colours, where neither the crossing's strip nor its words cover it once the chase has closed in.
 
 The lines of `lines.md` SHALL come before today's, which fill in for the rest. What a capture by either costs and gives is as today. With exactly 1 player, offline, the same.
 
@@ -110,6 +114,26 @@ The lines of `lines.md` SHALL come before today's, which fill in for the rest. W
 - **GIVEN** two photos and the player loose at the paddle as both lights cross
 - **WHEN** they have been lit for the spot time
 - **THEN** there is no dark side to paddle to, and after the chase they are taken aboard, to the island before the one they left, with what a capture by the Americans gives today
+
+#### Scenario: Solo, am I tied already
+- **GIVEN** one offline player at the paddle with a cutter's light on the raft
+- **WHEN** they finish tying down with the light still there
+- **THEN** the open eye over them has become the closed one, and it goes with the light
+
+#### Scenario: Four aboard, who is loose
+- **GIVEN** two photos and four aboard at night, three of them tied
+- **WHEN** both lights cross on the raft
+- **THEN** all four see three closed eyes and one open, over the one who is loose
+
+#### Scenario: Solo, two photos and fog
+- **GIVEN** one offline player with two photos on a raft, in fog that comes before the cutters and stays
+- **WHEN** the ten seconds of the sweep go by with the player loose
+- **THEN** the two come and no light shines, the player is not seen, no piece is pushed, and both photos are spent
+
+#### Scenario: Solo, fog in the chase
+- **GIVEN** the same player seen by both, the second piece not yet in sight
+- **WHEN** fog comes in before the chase ends
+- **THEN** both lose the raft at its end, nobody is taken aboard, and the second piece does not come
 
 #### Scenario: Solo, a photo and a report
 - **GIVEN** one offline player at the lighthouse, reported by the launch of six o'clock and photographed by the plane
