@@ -149,6 +149,10 @@ static func is_quiet(watcher: PlayerBody, with: ApuntesTable) -> bool:
 func is_watched(creature: Creature, row: Apunte, watcher: PlayerBody) -> bool:
 	if not creature.is_visible_in_tree() or creature.windup > 0.0:
 		return false
+	# la-ultima-mirada: out at sea a shark is there for the vessel or whoever swims, whatever its state says: the crossing
+	# only puts it on its place.
+	if creature.data.id == CreatureThreats.SHARK_ID and session.has_left(session.peer_of(watcher)):
+		return false
 	if creature.global_position.distance_to(watcher.global_position) > table.sight_of(row) * TILE_PX:
 		return false
 	var state: StringName = state_of(creature)

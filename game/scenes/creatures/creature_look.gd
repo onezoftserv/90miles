@@ -289,7 +289,8 @@ func _place(entry: CreatureArtEntry, state: StringName, frame_height: float, del
 		water.shader = WATERLINE_SHADER
 		sprite.material = water
 	water.set_shader_parameter(&"water_line_y", entry.water_line_px - frame_height / 2.0 - motion.low_px + motion.height_px)
-	water.set_shader_parameter(&"under_water", entry.under_water)
+	water.set_shader_parameter(&"under_water", entry.under_water * (1.0 - motion.deep))
+	sprite.visible = motion.deep < 1.0
 
 
 # Whether the creature swims in the sea of a crossing under way.

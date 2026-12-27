@@ -2062,8 +2062,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"tomas_flask_full_2"
 speaker_id = &"tomas"
-text_es = "Ya 'tá hasta la boca, mijo. Tómatela tú, que la sed no pide carné de identidad."
-text_en = "It's full to the top, mijo. You drink it: thirst doesn't ask for your ID."
+text_es = "Ya 'tá hasta la boca, mijo. Tómatela tú, que lo que me tocaba tomar me lo tomé en el setenta."
+text_en = "It's full to the top, mijo. You drink it: I did all my drinking back in seventy."
 emotion = 1
 
 [sub_resource type="Resource" id="State_flask_full"]

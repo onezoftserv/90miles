@@ -2119,8 +2119,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_flask_full_1"), 
 script = ExtResource("3_line")
 id = &"alfredo_flask_empty_1"
 speaker_id = &"alfredo"
-text_es = "My God, el pomo 'tá seco. Diagnóstico: sed. Tratamiento: agua, please."
-text_en = "My God, the flask is dry. Diagnosis: thirst. Treatment: water, please."
+text_es = "Le tomé el pulso al pomo, mijo: nothing. Agua, please."
+text_en = "I took the flask's pulse, mijo: nada. Water, please."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_alfredo_flask_empty_2"]

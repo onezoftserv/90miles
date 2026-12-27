@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 func refresh() -> void:
 	if get_parent() != null:
 		var body := get_parent() as PlayerBody
-		position = Vector2(0.0, label_top_over(get_parent()) - top_px()) + (DragLook.off_of(body) if body != null else Vector2.ZERO)
+		position = Vector2(0.0, label_top_over(get_parent()) - top_px()) + (PlayerLook.off_of(body) if body != null else Vector2.ZERO)
 	if meters == null:
 		_carry()
 		return

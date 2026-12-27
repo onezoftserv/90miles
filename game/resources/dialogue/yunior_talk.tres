@@ -2011,8 +2011,8 @@ slot = &"golpe"
 script = ExtResource("3_line")
 id = &"yunior_mar_turbonada_1"
 speaker_id = &"yunior"
-text_es = "¡Ducha sin jabón! Mi mamá no se puede enterar."
-text_en = "A shower with no soap! My mom can't find out."
+text_es = "¡Maestra, se mojó la tarea! ¡Esta vez sí se mojó!"
+text_en = "Teacher, my homework got wet! This time it really did!"
 emotion = 5
 slot = &"turbonada"
 
