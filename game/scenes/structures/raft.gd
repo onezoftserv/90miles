@@ -39,8 +39,6 @@ const FAR_END_PX: float = 48.0
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
 ## cada-cosa-a-mano: what a palm on a side takes from its land: any side without one is better.
 const PALM_LAND: int = -100
-## quien-cae-suelta: from the flame of the lamp on a beached raft (LightKind.flame_at) down to the lamp's own foot.
-const LAMP_FOOT: Vector2 = Vector2(0.0, 1.0)
 ## A raft takes at most this many fittings, whatever a forged message says.
 ## el-cajon: 10, was 8; the cajón and the fogón make nine fittings, and a raft may have them all.
 const MAX_FITTINGS: int = 10
@@ -475,7 +473,7 @@ func job_offset(recipe: RecipeData) -> Vector2:
 	if recipe.id == lamp.raft_fitting_id and lamp.raft_kind != null:
 		var session := CoopSession.of(self)
 		var cell := Vector2i((position / float(IslandLayout.TILE)).floor())
-		return LaidLight.on_raft(session.terrain if session != null else TerrainQuery.new(), cell) + lamp.raft_kind.flame_at + LAMP_FOOT
+		return LaidLight.on_raft(session.terrain if session != null else TerrainQuery.new(), cell, lamp.raft_kind)
 	var work: Vector2 = work_offset()
 	var nearest: Vector2 = Vector2.INF
 	for foot: Vector2 in _fittings_look.feet_of(recipe.id):

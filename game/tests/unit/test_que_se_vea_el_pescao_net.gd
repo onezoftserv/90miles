@@ -106,9 +106,8 @@ func test_a_guest_who_cooks_where_they_stand_has_it_before_them_on_every_screen(
 		var hangs := func() -> bool: return over.roast._seen == 1 and _flight(session, PutFly) == null
 		assert_true(await wait_until(hangs, TIMEOUT_S), "%s: it hangs there" % _named(session))
 		await wait_process_frames(2)
-		assert_eq((over.get_node(^"Look") as StructureLook).z_index, StructureLook.OVER_FEET_Z, "%s: they stand on the fire" % _named(session))
-		assert_eq(over.roast.z_index, StructureLook.OVER_FEET_Z, "%s: and what hangs over it is before them" % _named(session))
-		assert_eq(over.pot.z_index, StructureLook.OVER_FEET_Z, _named(session))
+		for drawn: Node2D in [over.get_node(^"Look"), over.roast, over.pot]:
+			assert_true(DrawOrder.drawn_after(drawn, session.body(id)), "%s: they stand on the fire, and its %s is before them" % [_named(session), drawn.name])
 	get_tree().process_frame.disconnect(watch)
 	assert_eq(flown.size(), 3, "every screen saw it fly")
 	assert_eq(under, [] as Array[String], "and before them")
@@ -141,10 +140,10 @@ func test_what_a_guest_sets_down_as_they_walk_goes_with_their_hand_on_every_scre
 	var walks := func() -> bool:
 		return all.all(func(session: CoopSession) -> bool: return session.body(id).position.x > from[_named(session)] + 20.0)
 	assert_true(await wait_until(walks, TIMEOUT_S), "they walk on every screen")
-	# Stepped by hand from here on, however long this machine's frames are.
+	# Stepped by hand from here on, however long this machine's frames are (a node starts processing as it is ready).
 	var hold := func(node: Node) -> void:
 		if node is WorldItem:
-			node.set_process(false)
+			node.ready.connect(node.set_process.bind(false), CONNECT_ONE_SHOT)
 	get_tree().node_added.connect(hold)
 	var let_go: WorldItem = all[0].set_down_for(id, 0)
 	assert_not_null(let_go)
@@ -197,7 +196,7 @@ func test_a_guest_sees_what_the_host_stows_go_over_their_head_into_the_box() -> 
 	# Stepped by hand, however long this machine's frames are.
 	var hold := func(node: Node) -> void:
 		if node is PutFly:
-			node.set_process(false)
+			node.ready.connect(node.set_process.bind(false), CONNECT_ONE_SHOT)
 	get_tree().node_added.connect(hold)
 	assert_eq(box.put_from(giver, 0), 1)
 	for session: CoopSession in all:

@@ -12,6 +12,6 @@ Who watched the filmed play saw five moments in which the thing somebody had jus
 
 ## Impact
 
-- Specs: art-pass ("What is put in goes out of the hands", "What is won flies to the hands", "A raft ashore is underfoot" modified), crafting-inventory ("Setting a stack down" modified), inventory-hud ("The prompt never covers a player", "A fire underfoot is seen" modified).
+- Specs: art-pass ("What is put in goes out of the hands", "What is won flies to the hands", "A raft ashore is underfoot", "What lies behind a big picture shows", "Nobody is lost behind a building" modified), crafting-inventory ("Setting a stack down" modified), inventory-hud ("The prompt never covers a player", "A fire underfoot is seen" modified).
 - Code: `StructureLook`, `PutFly`, `WorldItem`, `CoopSession._let_go_of`, `TakeWatch` and `Interactable.use`, `Raft`, `RaftLocker`, `Asador`, `Caldero`, `FoodPoint`, `InteractPrompt`.
 - Drawing only: no rule, number, message or text changes. With one player offline the same.

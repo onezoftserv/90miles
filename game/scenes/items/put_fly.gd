@@ -44,6 +44,9 @@ var texture: Texture2D = null
 var from: Vector2 = Vector2.INF
 ## Seconds until it leaves the hands: the kinds go one after another.
 var wait_s: float = 0.0
+## cada-cual-en-su-fila: how many of it go in, and whether they were taken again on the way (`call_back`).
+var count: int = 1
+var is_taken: bool = false
 
 var _age_s: float = -1.0
 var _way: Vector2i = Vector2i.DOWN
@@ -77,6 +80,23 @@ static func landed(thing: Node, id: StringName, count: int) -> int:
 		if fly.into == thing and (id.is_empty() or fly.item_id == id):
 			seen = mini(seen, fly.had)
 	return seen
+
+
+## cada-cual-en-su-fila: `id` was taken again from the thing in `session` where it lies at `at` (global pixels, TakeWatch).
+## What of it is still on its way there goes no further and is seen no more; returns where each was, for the flight to who
+## took it starts there. Until it would have landed it counts on as on its way (`landed`): the state without it may reach a
+## client after this.
+static func call_back(session: Node, id: StringName, at: Vector2) -> Array[Vector2]:
+	var there: Array[PutFly] = []
+	for node: Node in session.get_tree().get_nodes_in_group(GROUP):
+		var fly := node as PutFly
+		if fly.get_parent() == session and fly.item_id == id and not fly.is_taken:
+			there.append(fly)
+	var turned: Array[Vector2] = []
+	for fly: PutFly in there:
+		if there.any(func(other: PutFly) -> bool: return other.into == fly.into and other._goes_to(at)):
+			turned.append(fly._turn_back())
+	return turned
 
 
 ## The hand a thing that `by` lets go of leaves, for a place `down` on the ground (both in the body's parent's coordinates): the
@@ -142,8 +162,8 @@ func step(delta: float) -> void:
 	_at = (from.lerp(place, t) + Vector2(0.0, -sin(PI * t) * height_px())).round()
 	# Its place among the others is where it lies on the ground: behind the giver's row while it is before them, and before the
 	# row of what it goes into, however high in that its place is.
-	global_position = _at if z_index > 0 else Vector2(_at.x, minf(giver.global_position.y - 1.0, maxf(_at.y, maxf(place.y, _whole().global_position.y) + 1.0)))
-	visible = true
+	global_position = _at if z_index > 0 else Vector2(_at.x, minf(giver.global_position.y - 1.0, maxf(_at.y, maxf(place.y, _row_of(_whole())) + 1.0)))
+	visible = not is_taken
 	queue_redraw()
 
 
@@ -175,13 +195,41 @@ func _leave() -> void:
 	if toward.length() >= PlayerLook.FACE_PX and (look == null or not look.facing.moving()):
 		_way = Facing.way_of(toward)
 	if from == Vector2.INF:
-		var feet: Vector2 = giver.global_position + giver.drawn_off
-		from = feet + HANDS[_way] + Vector2(0.0, look.hands_drop() if look != null else 0.0)
+		from = _hands(_way)
 		# que-se-vea-el-pescao: what goes no higher than the head of one with their back to us would be behind them all the
 		# way: it goes up over the head and down into its place.
+		var feet: Vector2 = giver.global_position + giver.drawn_off
 		if not _is_over() and place.y > feet.y - OVER_HEAD_PX and absf(place.x - feet.x) < PlayerLook.TILE_PX:
 			_lob_px = (from.y + place.y) / 2.0 - feet.y + OVER_HEAD_PX
 	bend(giver, toward)
+
+
+# Where a thing is in the giver's hands as they are now, turned `way`.
+func _hands(way: Vector2i) -> Vector2:
+	var look := giver.get_node_or_null(^"Look") as PlayerLook
+	return giver.global_position + giver.drawn_off + HANDS[way] + Vector2(0.0, look.hands_drop() if look != null else 0.0)
+
+
+# Whether `at` is where its kind lies in what it goes into, for any number of them up to all there are with it.
+func _goes_to(at: Vector2) -> bool:
+	if not is_instance_valid(into) or not into.has_method(&"put_spot"):
+		return false
+	for took: int in range(1, had + count + 1):
+		if (into.call(&"put_spot", item_id, 0, took) as Vector2).distance_to(at) < 1.0:
+			return true
+	return false
+
+
+# It is seen no more. Returns where it was: in the hands, if it has not left them yet, and then nobody bends for it.
+func _turn_back() -> Vector2:
+	is_taken = true
+	visible = false
+	if flying():
+		return _at
+	_age_s = 0.0
+	if from == Vector2.INF:
+		from = _hands(_faced(giver)) if is_instance_valid(giver) else place
+	return from
 
 
 # Whether it goes over everybody: from all but a body that faces away, and from that one too where what it goes into is drawn
@@ -193,7 +241,13 @@ func _is_over() -> bool:
 	var whole: Node2D = _whole()
 	var look := whole.get_node_or_null(^"Look") as Node2D
 	var level: int = look.z_index if look != null else 0
-	return level > 0 or (level == 0 and giver.global_position.y - 1.0 <= whole.global_position.y)
+	return level > 0 or (level == 0 and giver.global_position.y - 1.0 <= _row_of(whole))
+
+
+# cada-cual-en-su-fila: the row `whole` is sorted on, which for a fire is that of whoever stands on it (StructureLook).
+func _row_of(whole: Node2D) -> float:
+	var look: Node = whole.get_node_or_null(^"Look")
+	return look.call(&"row") if look != null and look.has_method(&"row") else whole.global_position.y
 
 
 # What stands among the others where it goes: that thing, or what it is a part of (a pot's fire).
@@ -208,7 +262,7 @@ func _whole() -> Node2D:
 func _land() -> void:
 	_is_down = true
 	remove_from_group(GROUP)
-	if into.has_method(&"put_landed"):
+	if not is_taken and into.has_method(&"put_landed"):
 		into.call(&"put_landed", item_id, place)
 
 

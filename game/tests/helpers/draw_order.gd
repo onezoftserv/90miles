@@ -11,6 +11,8 @@ extends RefCounted
 ## - a y-sorted node's own drawing is in that list too, at its own origin and first among equal y,
 ##   so a child above that origin is drawn before its y-sorted parent (design.md K30);
 ## - elsewhere a node draws before its children, and children in tree order.
+## cada-cual-en-su-fila: what a fire draws while somebody stands on it is sorted before its own place, on the renderer alone
+## (FrontRow), so its place in the list is asked of its look (StructureLook.row).
 ## Only CanvasItems of one canvas are compared: no CanvasLayer, top_level or show_behind_parent.
 
 const Z_MIN: int = RenderingServer.CANVAS_ITEM_Z_MIN
@@ -96,7 +98,9 @@ static func y_in(sorter: CanvasItem, node: Node) -> float:
 	var canvas_item := node as CanvasItem
 	if canvas_item == null:
 		return 0.0
-	return (sorter.get_global_transform().affine_inverse() * canvas_item.get_global_transform()).origin.y
+	var at: Vector2 = canvas_item.get_global_transform().origin
+	var look := canvas_item.get_node_or_null(^"Look") as StructureLook
+	return (sorter.get_global_transform().affine_inverse() * Vector2(at.x, look.row() if look != null else at.y)).y
 
 
 ## The nodes from just below `ancestor` down to `node`, `node` last.

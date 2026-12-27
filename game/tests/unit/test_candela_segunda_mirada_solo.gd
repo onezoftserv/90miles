@@ -362,13 +362,14 @@ func test_solo_what_burns_on_a_thing_goes_with_it() -> void:
 	# A raft's planks reach from its place towards the land: 64 px of them.
 	var beside: float = 0.0
 	spot.source = LightSpot.Source.RAFT
+	spot.use_kind(keeper.tuning.raft_kind)
 	for shore: Array in [[Vector2i(0, 20), 1.0], [Vector2i(39, 20), -1.0]]:
 		var raft := Node2D.new()
 		raft.position = (Vector2(shore[0] as Vector2i) + Vector2(0.5, 0.5)) * TILE
 		session.add_child(raft)
 		var lamp := LaidLight.of(spot)
 		raft.add_child(lamp)
-		var at: float = lamp.position.x + keeper.tuning.raft_kind.flame_at.x
+		var at: float = lamp.position.x
 		var middle: float = 24.0 * float(shore[1])
 		assert_between(at, middle - 26.0, middle + 26.0, "the lamp stands on the planks of a raft on either shore")
 		beside = lamp.position.y

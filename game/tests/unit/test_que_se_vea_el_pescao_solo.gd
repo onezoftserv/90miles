@@ -127,7 +127,7 @@ func _takes() -> Array[TakeFly]:
 
 
 # Where `thing` comes in the drawing: its level, and in that the row it is sorted on, its own or that of what it is a
-# part of. The greater is drawn over the other.
+# part of (cada-cual-en-su-fila: a fire says its row itself, StructureLook.row). The greater is drawn over the other.
 func _order(thing: Node2D) -> Vector2:
 	var level: int = thing.z_index
 	var row: Node2D = thing
@@ -139,7 +139,8 @@ func _order(thing: Node2D) -> Vector2:
 		if not is_sorted:
 			row = over as Node2D
 		over = over.get_parent()
-	return Vector2(level, row.global_position.y)
+	var drawn := row.get_node_or_null(^"Look") as StructureLook
+	return Vector2(level, drawn.row() if drawn != null else row.global_position.y)
 
 
 # --- 1: on the fire ------------------------------------------------------------------------------------
@@ -152,8 +153,8 @@ func test_solo_what_cooks_is_on_the_flames_side_of_whoever_stands_on_the_fire() 
 	for at: Vector2 in [Vector2(0.0, 2.0), Vector2(3.0, 5.0), Vector2(0.0, 20.0), Vector2(0.0, -12.0), Vector2(0.0, 2.0)]:
 		body.global_position = fire.global_position + at
 		drawn.step(STEP_S)
-		var is_on_it: bool = drawn.z_index == StructureLook.OVER_FEET_Z
-		assert_eq(is_on_it, at.y > 0.0 and at.y < 10.0, "%s: on it or not" % at)
+		var is_on_it: bool = at.y > 0.0 and at.y < 10.0
+		assert_eq(drawn.row() > body.global_position.y, is_on_it or at.y < 0.0, "%s: on it or not" % at)
 		for over: Node2D in [fire.roast, fire.pot]:
 			assert_eq(_order(over) > _order(body), _order(drawn) > _order(body), "%s: %s is where the flame is" % [at, over.name])
 			assert_eq(_order(over) > _order(body), is_on_it or at.y < 0.0, "%s: %s before them" % [at, over.name])
@@ -346,6 +347,12 @@ func test_solo_the_box_opens_round_whoever_is_behind_it() -> void:
 	assert_not_null(drawn.sprite.material, "as the other tall things do")
 	var through: Array[Node] = drawn.sprite.get_children().filter(func(child: Node) -> bool: return child is SeeThrough)
 	assert_eq(through.size(), 1, "once")
+	# cada-cual-en-su-fila: and it does open: round who is behind it, and round nobody before it.
+	var opens := through[0] as SeeThrough
+	body.global_position = raft.locker.global_position + Vector2(0.0, -8.0)
+	assert_eq(opens.points_behind(), PackedVector3Array([Vector3(body.global_position.x, body.global_position.y, GrowthView.PLAYER_RADIUS)]), "round who is behind it")
+	body.global_position = raft.locker.global_position + Vector2(0.0, 8.0)
+	assert_eq(opens.points_behind(), PackedVector3Array(), "whole for who stands before it")
 
 
 func test_solo_what_goes_into_the_box_from_below_is_seen_going_in() -> void:

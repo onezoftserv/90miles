@@ -81,12 +81,12 @@ const ROD: PackedStringArray = ["d9a066", "663931", "fae8c4", "ffffff", "cbdbfc"
 
 | Drawing | Sheet and cell (x, y, w, h) | Anchor | Frames | Over and under |
 | --- | --- | --- | --- | --- |
-| The raft, its fittings, its box, its stove, its shadow | the game's own | as ashore: `raft.png`'s top left at (`side` * 36 - 48, -59) from its place, lower by its site's drop | its own | z -2 |
-| The two logs, for a way up or down the screen | `rolos.png` (0, 0, 104, 72), (104, 0, ...), (208, 0, ...), (312, 0, ...) | Top left 4 px left of the raft's own corner, on its row | 4, one every 3 px of the way | z -2, after the shadow and before the raft and all its fittings |
+| The raft, its fittings, its box, its stove, its shadow | the game's own | as ashore: `raft.png`'s top left at (`side` * 36 - 48, -59) from its place, lower by its site's drop | its own | as ashore: the raft z -3, what is laid on its deck -2, its shadow -4; its box, its stove and its lamp on their own rows |
+| The two logs, for a way up or down the screen | `rolos.png` (0, 0, 104, 72), (104, 0, ...), (208, 0, ...), (312, 0, ...) | Top left 4 px left of the raft's own corner, on its row | 4, one every 3 px of the way | z -3, after the shadow and before the raft |
 | The two logs, for a way to a side | `rolos.png` (416, 0, 104, 72), (520, 0, ...), (624, 0, ...), (728, 0, ...) | the same | the same | the same |
 | The trail | `rastro.png` (column * 16, row * 16, 16, 16) | A piece a tile, on the tile's own corner | 1 | flat on the ground: z `DecorView.FLAT_Z` (-9), under the site's ropes and every shadow |
 | The man who looks for his dog | look `el_que_busca_al_perro` | as everybody | the game's own | as everybody |
-| Whoever pushes | the body's `carry_*` and `work_*` | At one of the nine places round the raft, below | 6 and 2 | as everybody; behind the raft, z -3: it hides their feet |
+| Whoever pushes | the body's `carry_*` and `work_*` | At one of the nine places round the raft, below | 6 and 2 | as everybody; behind the raft, z -4: it hides their feet |
 
 **The logs** show from the moment the wood is put under and stay under the raft for good, on its site too. The frame is `floor(way in px / 3) % 4`, so they turn with what the raft moves and stand when it stands. They are on the raft's own rows and never fall behind it: a raft that rolls over two logs would leave them behind, but nobody carries them round here, and it is not missed. The way to a side shows two round ends under the drums, the crack in each going round. The way up or down shows one log before the drums and the ends of another at both sides.
 
@@ -106,7 +106,7 @@ Each piece has the ground of its own tile, by row: 0 sand (`BEACH`, `DUNE`), 1 s
 | Right end | (49, -8), (49, -28) | `_side`, flipped, facing left | On the lower and on the upper tube |
 | Left end | (-49, -8), (-49, -28) | `_side`, facing right | The same |
 | Front, the screen's foot | (-24, 12), (0, 12), (24, 12) | `_up` | On the drums, hidden by their own back |
-| Back | (-24, -46), (0, -46) | `_down`, z -3 | On the edge of the deck, which hides them from the waist down |
+| Back | (-24, -46), (0, -46) | `_down`, z -4 | On the edge of the deck, which hides them from the waist down |
 
 - For a raft that leans east, whoever pushes it from inland to a sea in the west is at 85 px from its place and 8 up.
 - Each takes the free place nearest to their body, in the order they took hold, and keeps it until they let go. The picture goes there and back in 0.1 s, in whole pixels, with its shadow.

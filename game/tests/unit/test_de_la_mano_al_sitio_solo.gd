@@ -706,8 +706,9 @@ func test_solo_from_below_a_fire_what_goes_on_it_is_never_behind_it() -> void:
 			var hidden: int = 0
 			while fly.progress() < 1.0:
 				fly.step(STEP_S)
-				hidden += int(fly.z_index < drawn.z_index or (fly.z_index == drawn.z_index and fly.global_position.y <= fire.global_position.y))
-				if drawn.z_index == 0:
+				hidden += int(fly.z_index < drawn.z_index or (fly.z_index == drawn.z_index and fly.global_position.y <= drawn.row()))
+				# cada-cual-en-su-fila: on the fire its row is past theirs.
+				if drawn.row() < body.global_position.y:
 					assert_true(fly.z_index == 0 and fly.global_position.y < body.global_position.y, "%.0f px below: from behind their back" % below)
 			assert_eq(hidden, 0, "%.0f px below, %s" % [below, "into the pot" if on_pot else "onto the sticks"])
 			fly.free()

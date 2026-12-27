@@ -168,10 +168,10 @@ func test_a_fire_at_the_players_feet_is_drawn_over_them() -> void:
 	var look := fire.get_node(^"Look") as StructureLook
 	body.global_position = AWAY + Vector2(2.0, 4.0)
 	look.step()
-	assert_eq(look.z_index, StructureLook.OVER_FEET_Z)
+	assert_true(DrawOrder.drawn_after(look, body))
 	body.global_position = AWAY + Vector2(2.0, 14.0)
 	look.step()
-	assert_eq(look.z_index, 0, "in front of it, they cover it as they should")
+	assert_true(DrawOrder.drawn_after(body, look), "in front of it, they cover it as they should")
 
 
 # --- the raft ---

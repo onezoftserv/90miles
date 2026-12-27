@@ -2568,7 +2568,12 @@ func draw_take(item_id: StringName, at: Vector2, peer_id: int, fished: bool = fa
 	var player := body(peer_id)
 	if player == null or not at.is_finite():
 		return
-	_fly_to(item_id, at, player, 0.0, 0.0, fished)
+	# cada-cual-en-su-fila: what is taken again while it is still on its way there comes from where it is by then.
+	var on_the_way: Array[Vector2] = PutFly.call_back(self, item_id, at)
+	for from: Vector2 in on_the_way:
+		_fly_to(item_id, from, player, 0.0, 0.0)
+	if on_the_way.is_empty():
+		_fly_to(item_id, at, player, 0.0, 0.0, fished)
 
 
 # Draws `item_id` flying from `at` (global pixels) into `player`'s hands, in its own time and as high as it asks
@@ -2621,6 +2626,7 @@ func draw_put(path: NodePath, ids: PackedStringArray, had: PackedInt32Array, cou
 		fly.into = into
 		fly.item_id = id
 		fly.had = had[index]
+		fly.count = counts[index]
 		fly.place = into.call(&"put_spot", id, had[index], counts[index]) if into.has_method(&"put_spot") else into.global_position + PutFly.MIDDLE_PX
 		fly.from = from if from.is_finite() else Vector2.INF
 		fly.wait_s = index * PutFly.NEXT_S
