@@ -625,11 +625,12 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	var now: float = crossing.elapsed_s
 	var leak_s: float = _read_from_s(crossing, _leak_line_until_s - text.line_s)
 	var leak_late: bool = leak_s > _leak_line_until_s - text.line_s
-	if _is_up(now, leak_s) and (_known_leaks > 0 or not leak_late):
+	if (_known_leaks > 0 and _is_up(now, leak_s)) if leak_late else now < _leak_line_until_s:
 		calls.append(Call.new(leak_s, INF, HudText.pick(text.leak, locale), 0, true, leak_late))
 	var struck_s: float = _read_from_s(crossing, _struck_line_until_s - text.line_s)
-	if _is_up(now, struck_s):
-		calls.append(Call.new(struck_s, INF, _in_other_words("piedra", text.rock_struck, locale, _times_struck - 1), 0, false, struck_s > _struck_line_until_s - text.line_s))
+	var struck_late: bool = struck_s > _struck_line_until_s - text.line_s
+	if _is_up(now, struck_s) if struck_late else now < _struck_line_until_s:
+		calls.append(Call.new(struck_s, INF, _in_other_words("piedra", text.rock_struck, locale, _times_struck - 1), 0, false, struck_late))
 	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	var swimmer: PlayerBody = _swimmer(crossing)

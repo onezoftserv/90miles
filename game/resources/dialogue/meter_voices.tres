@@ -2365,7 +2365,7 @@ script = ExtResource("3_dl")
 id = &"morale_50_lloviendo_1"
 speaker_id = &"player"
 text_es = "Tengo una gotera en el ánimo. Eso en mi edificio se arregla con un cubo y un chiste."
-text_en = "My spirits have sprung a leak. In my building we fix that with a bucket and a joke."
+text_en = "My spirits have sprung a leak. In my building the fix for that is a bucket and a joke."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_morale_50_lloviendo_2"]
