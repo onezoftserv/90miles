@@ -10,6 +10,10 @@ const PATH: String = "res://resources/run_save_tuning.tres"
 @export var silent_after_s: float = 9.0
 ## The harm done on an island that stays done when the island is begun again.
 @export var kept_flags: Array[StringName] = []
+## la-obra-perdida: the share of the Sed, Hambre and Energía of the landing that whoever goes on has at the least. The
+## raft half built is lost with the island, so what building it cost mostly comes back; under 1, so that stopping
+## again and again on one island is worth less each time.
+@export_range(0.0, 1.0) var work_back_share: float = 0.85
 
 
 static func standard() -> RunSaveTuning:
