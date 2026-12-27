@@ -434,7 +434,7 @@ msgid "El viaje no se pudo guardar. ¿Queda espacio en el disco?"
 msgstr "The run could not be saved. Is there room on the disk?"
 
 msgid "El viaje se acaba aquí. Te llevas lo que ganaste."
-msgstr "The run ends here. You keep what you won."
+msgstr "The run ends here. You keep what you earned."
 
 msgid "El viaje se guarda aquí con lo de cada uno y la partida se cierra para todos. Al abrirlo otra vez, se empieza en la orilla de esta isla, sin lo que se hizo ni se encontró en ella."
 msgstr "The run is saved here with what each player has, and the game closes for everyone. Opening it again starts on this island's shore, without what was done or found on it."
@@ -722,7 +722,7 @@ msgid "La libreta"
 msgstr "The libreta"
 
 msgid "La partida se cierra para todos. Te llevas lo que ganaste."
-msgstr "The game closes for everyone. You keep what you won."
+msgstr "The game closes for everyone. You keep what you earned."
 
 msgid "La partida se cierra y el viaje se pierde para todos."
 msgstr "The game closes and the run is lost for everyone."
@@ -833,7 +833,7 @@ msgid "Lo lleva tu balsa. Otra vez y se lo quitas."
 msgstr "It's on your raft. Press again to take it off."
 
 msgid "Lo que ganaste"
-msgstr "What you won"
+msgstr "What you earned"
 
 msgid "Lo que te llevas de una travesía a otra: lo aprendido, los puntos y los recuerdos que escoges."
 msgstr "What you carry from one run to the next: what you learned, your points and the keepsakes you pick."
@@ -1142,7 +1142,7 @@ msgid "Quien hospeda lo dio por terminado."
 msgstr "The host called it off."
 
 msgid "Quien hospeda lo dio por terminado. Lo que ganaste es tuyo."
-msgstr "The host called it off. What you won is yours."
+msgstr "The host called it off. What you earned is yours."
 
 msgid "Quien hospeda no contesta. Si la partida sigue abierta, dale a «Conectar» otra vez ya. Si se cerró, espera a que la abra."
 msgstr "The host isn't answering. If the game is still open, press \"Connect\" again right away. If it closed, wait for them to open it."
@@ -1175,7 +1175,7 @@ msgid "Sales de %s."
 msgstr "You set out as %s."
 
 msgid "Sales de la partida y te llevas lo que ganaste hasta aquí."
-msgstr "You leave the game and keep what you won so far."
+msgstr "You leave the game and keep what you earned so far."
 
 msgid "Salir"
 msgstr "Exit"
@@ -1304,7 +1304,7 @@ msgid "Te faltó una pa' tu marca."
 msgstr "One short of your best."
 
 msgid "Te llevas lo que ganaste."
-msgstr "You keep what you won."
+msgstr "You keep what you earned."
 
 msgid "Te queda un solo oficio por pasar al otro lado."
 msgstr "Just one oficio left to take across."
