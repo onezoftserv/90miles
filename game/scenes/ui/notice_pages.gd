@@ -15,7 +15,7 @@ extends Node
 ## Every page of `line`, said by `by`, has been on show for as long as it takes to read.
 signal line_read(line: String, by: StringName)
 
-## Seconds each page shows.
+## Seconds a page shows, at least (page_s).
 const PAGE_S: float = 6.0
 ## Seconds a page has to be on show for a player to have read what matters of it.
 const READ_S: float = 3.0
@@ -118,6 +118,11 @@ func step(delta: float) -> void:
 		_show_next()
 
 
+## dicho-como-es: how long `text` shows: PAGE_S, or as long as the row itself says it takes to read.
+static func page_s(text: String) -> float:
+	return maxf(PAGE_S, HudNotice.read_s(text))
+
+
 # The page on show has been read `delta` seconds more.
 func _count(delta: float) -> void:
 	var unread: bool = _seen_s < READ_S
@@ -148,7 +153,7 @@ func _take_down() -> void:
 func _show_next() -> void:
 	_on_show = _left.pop_front()
 	_seen_s = 0.0
-	row.show_line(_on_show.text, PAGE_S, HudNotice.Priority.ALERT)
+	row.show_line(_on_show.text, page_s(_on_show.text), HudNotice.Priority.ALERT)
 
 
 # The page on show goes back to the head of the line when nobody has had time to read it, once. Lost a second time,

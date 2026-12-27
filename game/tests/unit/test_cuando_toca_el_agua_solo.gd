@@ -514,6 +514,49 @@ func test_solo_a_shark_killed_in_its_pass_is_heard_to_die_and_not_to_rush() -> v
 	assert_eq(ear.count(died), 1, "the rider killed it, and hears that")
 
 
+# Another thread's reader, 2026-12-27: the rules bring nothing once the small shark that stands for the tiger is dead.
+func test_solo_the_tiger_turns_and_goes_as_her_small_shark_is_killed() -> void:
+	var crossing := _shark(6.0)
+	crossing.boss_pass = 0
+	var seen := _shark_seen(crossing)
+	_run(crossing, 5.0)
+	var stands := _stand_in(crossing)
+	assert_not_null(stands)
+	if stands == null:
+		return
+	(stands.get_node(^"Look") as CreatureLook).step(STEP_S)
+	stands.struck(9999.0, crossing.body_of(HOST))
+	await wait_process_frames(2)
+	_run(crossing, 0.2)
+	var her: CrossingSharks.Shown = CrossingSharks.of(crossing).shown(0)
+	assert_eq(her.data.id, &"el_tigre")
+	assert_false(her.felled, "she is not dead")
+	assert_eq(her.part, SharkPass.Part.FLEEING, "she turns")
+	assert_eq(ear.count(SEA.shooed_id), 1, "and is heard to go: %s" % [ear.shots])
+	var whole: float = crossing.integrity.value
+	_run(crossing, 5.0)
+	assert_eq(crossing.integrity.value, whole, "the rules bring nothing")
+	assert_eq([seen[&"lunged"].size(), seen[&"bit"].size()], [0, 0], "and nothing is seen to")
+	assert_eq([ear.count(SEA.boss_fin_id), ear.count(SEA.lunge_id), ear.count(SEA.bite_id), ear.count(SEA.shooed_id)], [1, 0, 0, 1], "nor heard: %s" % [ear.shots])
+	assert_false(her.sprite.visible)
+
+
+func test_solo_the_tiger_who_has_struck_goes_her_own_way() -> void:
+	var crossing := _shark(6.0)
+	crossing.boss_pass = 0
+	_run(crossing, 6.3)
+	var stands := _stand_in(crossing)
+	assert_not_null(stands)
+	if stands == null:
+		return
+	(stands.get_node(^"Look") as CreatureLook).step(STEP_S)
+	stands.struck(9999.0, crossing.body_of(HOST))
+	await wait_process_frames(2)
+	_run(crossing, 0.3)
+	assert_ne(CrossingSharks.of(crossing).shown(0).part, SharkPass.Part.FLEEING)
+	assert_eq(ear.count(SEA.shooed_id), 0, "%s" % [ear.shots])
+
+
 func test_solo_a_hammerhead_that_swims_under_the_raft_speaks_for_itself() -> void:
 	var crossing := _raft()
 	var cornuda := GameState.content.get_entry(&"creatures", &"cornuda") as CreatureData

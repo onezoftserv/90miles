@@ -241,13 +241,13 @@ func release() -> int:
 func _process(delta: float) -> void:
 	# A "q" typed into a text field is not the quick-chat button.
 	var typing: bool = get_viewport().gui_get_focus_owner() is LineEdit
-	var off: bool = typing or _menu_open()
+	var off: bool = typing or _menu_open() or _called()
 	# sin-apretar: one press opens the wheel and the next picks what it points at.
 	# con-los-dedos: a finger that slides to a phrase picks it by leaving the glass.
 	var one: bool = twice()
 	var held: bool = _press.read(one, Input.is_action_pressed(ACTION), not off) and not off
 	if off:
-		# The menu came over the wheel: nothing was picked.
+		# The menu or a call came over the wheel: nothing was picked.
 		selected = -1
 		_held_s = -1.0
 	if held:
@@ -275,6 +275,12 @@ func _process(delta: float) -> void:
 func _menu_open() -> bool:
 	var hud := get_parent() as RunHud
 	return hud != null and hud.pause_menu != null and hud.pause_menu.visible
+
+
+# seguir-sin: the key that answers "¿Sigues ahí?" says and points at nothing.
+func _called() -> bool:
+	var hud := get_parent() as RunHud
+	return hud != null and hud.luna != null and hud.luna.holds()
 
 
 # suelta-al-caer: a pad's stick alone points for a pad. The mouse beside it rests somewhere too, and used to

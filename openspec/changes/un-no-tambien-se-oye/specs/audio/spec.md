@@ -4,7 +4,7 @@
 - When the notice row answers a press of this peer's own player with a refusal (the ground or the water will not have what they would set up, or they are too tired to dive), `no_id` SHALL be heard with it. A press that is told nothing SHALL make no sound.
 - `no_id` SHALL be heard too for a press on what does nothing now: a prompt listed in `idle_prompts`, a structure that shows only what it waits for, and an animal that takes no notice of that player. A bucket that comes up before the hold on it is over SHALL be no such thing.
 - However many of these presses are refused, and by whichever of the two (the row or the thing), `no_id` SHALL be heard at most once every `no_gap_s`.
-- What a dead player asks for (to point, to warn, to nudge, and a warning with a crab's claws) and does not get shown within `asked_wait_s` SHALL be heard by that player as `no_id`, `asked_no_db` softer, and by nobody else. What else a crab does SHALL NOT be.
+- What a dead player, or one who waits alive on the next shore, asks for (to point, to warn, to nudge, and a warning with a crab's claws) and does not get shown within `asked_wait_s` SHALL be heard by that player as `no_id`, `asked_no_db` softer, and by nobody else. What else a crab does SHALL NOT be.
 - A press on a choice of a set piece that asks for what the player has not got, and one that asks a trader with nothing in hand, SHALL be heard as `refuse` and not as a press, once for each press.
 - This and the sounds below SHALL write nothing to the session, add no synced property or RPC, and draw none of the game's random numbers.
 

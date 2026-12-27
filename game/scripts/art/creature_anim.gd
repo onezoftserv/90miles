@@ -119,11 +119,12 @@ func observe(position: Vector2, delta: float) -> bool:
 
 
 ## The animation to show this frame, `delta` after the last call: a one-shot while it lasts, else
-## `pick` (an airborne state counts as moving).
-func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, facing: Vector2, delta: float) -> StringName:
+## `pick` (an airborne state counts as moving). `own` is where the creature itself faces when `facing` is where its
+## bite turns it (bicho-que-se-ve-venir, SideTurn).
+func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, facing: Vector2, delta: float, own: Vector2 = Vector2.ZERO) -> StringName:
 	var state_name := StringName(String(state).to_lower())
 	var names: PackedStringArray = frames.get_animation_names() if frames != null else PackedStringArray()
-	facing_drawn = _drawn_facing(frames, names, state_name, facing, delta)
+	facing_drawn = _drawn_facing(frames, names, state_name, facing, own, delta)
 	if _one_shot_left_s > 0.0:
 		_one_shot_left_s -= delta
 	if state_name != _state:
@@ -151,7 +152,7 @@ func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, faci
 
 
 # A long animal's facing goes through its turn; with no frames to measure it is taken as it is.
-func _drawn_facing(frames: SpriteFrames, names: PackedStringArray, state: StringName, facing: Vector2, delta: float) -> Vector2:
+func _drawn_facing(frames: SpriteFrames, names: PackedStringArray, state: StringName, facing: Vector2, own: Vector2, delta: float) -> Vector2:
 	if not turns:
 		turn.drawn = facing
 		return facing
@@ -159,4 +160,4 @@ func _drawn_facing(frames: SpriteFrames, names: PackedStringArray, state: String
 		return facing
 	if frames.get_frame_texture(names[0], 0).get_size().x < LONG_PX:
 		return facing
-	return turn.step(facing, SideTurn.has_views(names, state), delta)
+	return turn.step(facing, SideTurn.has_views(names, state), delta, own)

@@ -1,0 +1,330 @@
+{
+ "id": "sea_day_punto",
+ "about": "The crossing by day, another argument: a punto from the country, in C, for two people who cannot agree on how to count to six. The clarinet says three twos, the trombone says two threes and turns her tune upside down to prove it. First she has the last word, very small, and they sulk. Then he is sorry: he plays her tune the right way up, and she plays his upside down. It lasts eight bars. They start again and he has the last word, very low. In the end they play the same phrase together, his two long notes and her three short ones, and each thinks it was theirs. It is what the claves had been saying since the first bar.",
+ "bpm": 136,
+ "meter": 3,
+ "seed": 33,
+ "room": "mar",
+ "form": ["laud", "she", "he", "row", "hole", "sulk", "peace", "row2", "both", "wink"],
+ "band": {
+  "clarinet": {
+   "db": -1,
+   "pan": -0.4
+  },
+  "wah": {
+   "voice": "trombone_wah",
+   "db": 1.5,
+   "pan": 0.38
+  },
+  "laud": {
+   "voice": "tres",
+   "db": 0,
+   "pan": -0.12
+  },
+  "guitar": {
+   "db": -11.5,
+   "gate": 0.8
+  },
+  "jug": {
+   "voice": "tuba",
+   "db": -1.5,
+   "gate": 0.7
+  },
+  "clave": {
+   "play": "clave_68",
+   "db": -9
+  },
+  "guiro": {
+   "voice": "guiro",
+   "play": "guiro_cha",
+   "db": -10.5
+  },
+  "scrape": {
+   "voice": "guiro_short",
+   "play": "guiro_cha",
+   "db": -10.5
+  },
+  "maracas": {
+   "play": "maracas_68",
+   "db": -14
+  },
+  "claps": {
+   "voice": "clap",
+   "play": "claps",
+   "db": -10
+  }
+ },
+ "sections": {
+  "laud": {
+   "chords": "C F | G7 | C F | G7",
+   "who": [],
+   "lines": {
+    "laud": "E5e*0.85 G5e*0.6 E5e*0.55 F5e*0.8 A5e*0.6 F5e*0.55 | G5e*0.85 F5e*0.55 D5e*0.75 F5e*0.5 B4e*0.75 D5e*0.5 | C5e*0.8 E5e*0.6 G4e*0.55 A4e*0.75 C5e*0.6 F4e*0.5 | G4e*0.75 B4e*0.55 D5e*0.7 B4e*0.5 G4q*0.6",
+    "guitar": "C3e*0.62 re E3+G3+C4e*0.5 F2e*0.54 re F3+A3+C4e*0.44 | G2e*0.42 re D3+F3+B3e*0.5 re D3+F3+B3e*0.44 re | C3e*0.62 re E3+G3+C4e*0.5 F2e*0.54 re F3+A3+C4e*0.44 | G2e*0.42 re D3+F3+B3e*0.5 re rq",
+    "jug": "rh. | rh. | C2q*0.75 rh | G1q*0.75 rh",
+    "clave": "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65"
+   },
+   "db": 2,
+   "fill": false,
+   "levels": {
+    "guitar": -2
+   }
+  },
+  "she": {
+   "chords": [
+    "C | G7 | G7 | G7 C C",
+    "C7 | F | Dm7 G7 | G7 G7 C"],
+   "who": [],
+   "lines": {
+    "clarinet": [
+     "C5e*0.75 B4e*0.6 C5e*0.65 E5q*0.8 C5e*0.6 | G5q*0.9 F5q*0.75 D5e*0.7 re | B4e*0.75 A4e*0.6 B4e*0.65 D5q*0.8 B4e*0.6 | F5q*0.9 D5q*0.7 E5e*0.75 re",
+     "re C5e*0.65 E5e*0.7 G5q*0.85 Bb5e*0.75 | A5q.*0.95 G5e*0.7 F5e*0.7 re | F5q*0.8 D5e*0.65 B4q.*0.75 | G4q*0.85 B4q*0.85 C5e*0.95 re"],
+    "wah": [
+     "rh. | rh re G3e*0.4 | rh. | rh.",
+     "rh. | rh re F3e*0.45 | rh. | rh."],
+    "guitar": [
+     "C3e*0.62 re E3+G3+C4e*0.5 G2e*0.34 re E3+G3+C4e*0.44 | G2e*0.42 re D3+F3+B3e*0.5 re D3+F3+B3e*0.44 re | G2e*0.42 re D3+F3+B3e*0.5 D3e*0.54 re D3+F3+B3e*0.44 | G2e*0.42 re E3+G3+C4e*0.5 re E3+G3+C4e*0.44 re",
+     "C3e*0.62 re G3+Bb3+C4e*0.5 G2e*0.34 re G3+Bb3+C4e*0.44 | F2e*0.62 re F3+A3+C4e*0.5 re F3+A3+C4e*0.44 re | D3e*0.62 re F3+A3+C4e*0.5 G2e*0.34 re D3+F3+B3e*0.44 | G2e*0.42 re D3+F3+B3e*0.5 re E3+G3+C4e*0.44 re"],
+    "jug": [
+     "C2q*0.75 re G1e*0.6 rq | G1q*0.75 rh | G1q*0.75 re D2e*0.6 rq | G1q*0.75 rh",
+     "C2q*0.75 re G1e*0.6 rq | F2q*0.75 rh | D2q*0.75 re G1e*0.6 rq | G1q*0.75 rh"],
+    "clave": [
+     "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65",
+     "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65"],
+    "guiro": [
+     "C4q*0.6 re C4q*0.5 re | C4q*0.6 rh | C4q*0.6 re C4q*0.5 re | C4q*0.6 rh",
+     "C4q*0.6 re C4q*0.5 re | rh. | C4q*0.6 re C4q*0.5 re | C4q*0.6 rh"],
+    "scrape": [
+     "rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re | rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re",
+     "rq C4e*0.5 rq C4e*0.5 | rh. | rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re"]
+   },
+   "fill": false
+  },
+  "he": {
+   "chords": [
+    "G7 C | C7 | F | C",
+    "Dm7 | Fm6 | G7 C | G7 G7 C"],
+   "who": ["maracas"],
+   "lines": {
+    "wah": [
+     "G3q*0.65 B3e*0.6 C4q.*0.75 | rh. | A3e*0.75 Bb3e*0.6 A3e*0.65 F3q*0.85 A3e*0.65 | C4q.*0.9 G3q*0.75 re",
+     "F3e*0.75 F#3e*0.6 F3e*0.65 D3q*0.85 F3e*0.65 | Ab3q.*0.9 F3q*0.75 re | G3q.*0.95 C3q.*0.95 | rh."],
+    "clarinet": [
+     "rh. | rh. | rh. | rh.",
+     "rh. | rh. | rh. | G4q*0.85 B4q*0.85 C5e*1 re"],
+    "laud": [
+     "rh. | E5e*0.7 G5e*0.5 Bb5e*0.65 G5e*0.5 E5e*0.6 C5e*0.45 | rh. | rq E5e*0.5 G5e*0.55 C5e*0.5 re",
+     "rh. | rq D5e*0.5 F5e*0.55 Ab5e*0.6 re | rh. | rh."],
+    "guitar": [
+     "G2e*0.42 re B3+D4+F4e*0.5 rq. | C3e*0.62 re C4+E4+G4e*0.5 G2e*0.34 re C4+E4+G4e*0.44 | F2e*0.62 re C4+F4+A4e*0.5 C3e*0.54 re C4+F4+A4e*0.44 | C3e*0.62 re C4+E4+G4e*0.5 G2e*0.34 re C4+E4+G4e*0.44",
+     "D3e*0.62 re D4+F4+A4e*0.5 A2e*0.54 re D4+F4+A4e*0.44 | F2e*0.62 re D4+F4+Ab4e*0.5 C3e*0.54 re D4+F4+Ab4e*0.44 | G2e*0.42 re B3+D4+F4e*0.5 C3e*0.54 re C4+E4+G4e*0.44 | G2+B3+D4+F4e*0.5 re G2+B3+D4+F4e*0.5 re C3+C4+E4+G4e*0.62 re"],
+    "jug": [
+     "rh. | C2q*0.75 rh | F2q*0.75 re C2e*0.6 rq | C2q*0.75 rh",
+     "D2q*0.75 re A1e*0.6 rq | F2q*0.75 rh | G1q*0.75 re C2q*0.75 re | rh."],
+    "clave": [
+     "rh. | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65",
+     "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65"]
+   },
+   "fill": false
+  },
+  "row": {
+   "chords": [
+    "A7 Dm | A7 A7 Dm | B7 Em | B7 B7 Em",
+    "C7 F | F | D7 G | G7"],
+   "who": [],
+   "lines": {
+    "wah": [
+     "A3q.*0.85 D3q.*0.9 | rh. | B3q.*0.9 E3q.*0.9 | rh.",
+     "C4e.*0.85 G3e.*0.8 rq. | C4q.*0.9 F3q.*0.85 | D4e.*0.9 A3e.*0.85 rq. | D4q.*0.95 G3e*0.95 rq"],
+    "clarinet": [
+     "rh. | A4q*0.8 C#5q*0.8 D5e*0.9 re | rh. | B4q*0.85 D#5q*0.85 E5e*0.95 re",
+     "rq. C5e*0.8 F5e*0.75 A5e*0.85 | A4q*0.85 C5q*0.85 F5e*0.9 re | rq. D5e*0.8 G5e*0.75 B5e*0.85 | D5q*0.9 F5q*0.9 G5e*1 re"],
+    "guitar": [
+     "A2+G3+A3+Db4e*0.62 rq D3+F3+A3+D4e*0.62 rq | A2+G3+A3+Db4e*0.62 re A2+G3+A3+Db4e*0.62 re D3+F3+A3+D4e*0.62 re | B2+F#3+A3+B3e*0.62 rq E2+E3+G3+B3e*0.62 rq | B2+F#3+A3+B3e*0.62 re B2+F#3+A3+B3e*0.62 re E2+E3+G3+B3e*0.62 re",
+     "C3e*0.62 re G3+Bb3+C4e*0.5 F2e*0.54 re F3+A3+C4e*0.44 | F2+F3+A3+C4e*0.62 re F2+F3+A3+C4e*0.62 re F2+F3+A3+C4e*0.62 re | D3e*0.62 re F#3+A3+C4e*0.5 G2e*0.34 re G3+B3+D4e*0.44 | D3+F3+G3+B3e*0.62 re D3+F3+G3+B3e*0.62 re D3+F3+G3+B3e*0.62 re"],
+    "jug": [
+     "A1q*0.75 re D2q*0.75 re | rh. | B1q*0.75 re E2q*0.75 re | rh.",
+     "C2q*0.75 rh | F2q*0.75 re F2q*0.75 re | D2q*0.75 rh | G1q*0.75 re G1q*0.75 re"],
+    "clave": [
+     "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65",
+     "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65"]
+   },
+   "fill": false
+  },
+  "hole": {
+   "chords": "G7 | G7 G7 C",
+   "who": [],
+   "lines": {
+    "clarinet": "rh. | G4q*0.5 B4q*0.5 C5q*0.55",
+    "clave": "C4q.*0.9 C4q.*0.85 | C4q*0.5 C4q*0.4 C4q*0.45"
+   },
+   "levels": {
+    "clave": 8,
+    "clarinet": 5
+   },
+   "fill": false
+  },
+  "sulk": {
+   "chords": [
+    "Am | G | F | E7",
+    "Am | Dm | F | E7"],
+   "who": [],
+   "lines": {
+    "laud": [
+     "A4e*0.75 C5e*0.55 E5e*0.6 A5q*0.8 E5e*0.55 | G5e*0.75 D5e*0.5 B4e*0.7 D5e*0.5 G4q*0.65 | F4e*0.7 A4e*0.55 C5e*0.6 F5q*0.8 C5e*0.55 | E5e*0.75 D5e*0.5 B4e*0.7 G#4e*0.55 E4q*0.6",
+     "re E5e*0.6 A5e*0.7 C5q.*0.75 | F5q*0.75 D5e*0.6 A4e*0.5 rq | re C5e*0.6 F5e*0.7 A4q.*0.7 | B4e*0.65 G#4e*0.5 E4e*0.55 re rq"],
+    "clarinet": [
+     "rh. | rh. | rh. | rh.",
+     "rh. | rh A4e*0.4 re | rh. | rh."],
+    "wah": [
+     "rh. | rh. | rh. | rh.",
+     "rh. | rh. | rh. | rh E3e*0.45 re"],
+    "guitar": [
+     "A2e*0.57 E3e*0.38 A3e*0.43 C4e*0.47 A3e*0.43 E3e*0.38 | G2e*0.31 D3e*0.48 G3e*0.25 B3e*0.46 D4e*0.52 B3e*0.41 | F2e*0.49 C3e*0.35 F3e*0.29 A3e*0.49 C4e*0.41 A3e*0.43 | E2e*0.45 B2e*0.27 E3e*0.38 G#3e*0.48 D4e*0.52 B3e*0.41",
+     "A2e*0.57 E3e*0.38 A3e*0.43 C4e*0.47 A3e*0.43 E3e*0.38 | rh. | F2e*0.49 C3e*0.35 F3e*0.29 A3e*0.49 C4e*0.41 A3e*0.43 | rh."],
+    "jug": [
+     "rh. | rh. | rh. | rh.",
+     "A1q*0.75 rh | rh. | F2q*0.75 rh | rh."]
+   },
+   "levels": {
+    "laud": 3.5,
+    "guitar": 6
+   },
+   "fill": false
+  },
+  "peace": {
+   "chords": [
+    "Am | G | F | E7",
+    "Am | Dm | G7 | C"],
+   "who": [],
+   "lines": {
+    "wah": [
+     "A3e*0.6 G#3e*0.5 A3e*0.55 C4q*0.7 A3e*0.55 | E4q*0.75 D4q*0.65 B3e*0.55 re | C4e*0.6 B3e*0.5 C4e*0.6 F4q*0.75 C4e*0.6 | D4q*0.75 B3q*0.65 G#3e*0.55 re",
+     "rh. | rh. | B3e*0.55 C4e*0.45 B3e*0.5 G3q*0.6 B3e*0.5 | G3q.*0.65 E3q*0.55 re"],
+    "clarinet": [
+     "rh. | rh. | rh. | rh.",
+     "E5e*0.7 F5e*0.6 E5e*0.6 C5q*0.75 E5e*0.6 | D5q.*0.8 A4q*0.65 re | D5e*0.7 Eb5e*0.6 D5e*0.6 B4q*0.75 D5e*0.6 | E5q.*0.8 C5q*0.65 re"],
+    "guitar": [
+     "A2e*0.57 E3e*0.38 A3e*0.43 C4e*0.47 A3e*0.43 E3e*0.38 | G2e*0.31 D3e*0.48 G3e*0.25 B3e*0.46 D4e*0.52 B3e*0.41 | F2e*0.49 C3e*0.35 F3e*0.29 A3e*0.49 C4e*0.41 A3e*0.43 | E2e*0.45 B2e*0.27 E3e*0.38 G#3e*0.48 D4e*0.52 B3e*0.41",
+     "A2e*0.57 E3e*0.38 A3e*0.43 C4e*0.47 E4e*0.57 C4e*0.41 | D3e*0.83 A3e*0.43 D4e*0.52 F4e*0.58 D4e*0.52 A3e*0.43 | G2e*0.31 D3e*0.48 F3e*0.29 B3e*0.46 F3e*0.29 D3e*0.48 | C3e*0.62 G3e*0.25 C4e*0.41 E4e*0.64 C4e*0.41 G3e*0.25"],
+    "jug": [
+     "A1q*0.75 rh | rh. | F2q*0.75 rh | rh.",
+     "A1q*0.75 rh | rh. | G1q*0.75 rh | rh."]
+   },
+   "levels": {
+    "guitar": 4.5,
+    "clarinet": 1,
+    "wah": 1
+   },
+   "fill": false
+  },
+  "row2": {
+   "chords": [
+    "C | G7 | C | G7",
+    "F | G7 | G7 C | G7"],
+   "who": [],
+   "lines": {
+    "clarinet": [
+     "C5e*0.75 B4e*0.6 C5e*0.65 E5q*0.8 C5e*0.6 | G5q*0.9 F5q*0.75 D5e*0.7 re | E5e*0.8 D5e*0.65 E5e*0.7 G5q*0.85 E5e*0.65 | B5q*0.95 G5q*0.8 F5e*0.75 re",
+     "A4q*0.85 C5q*0.85 F5e*0.95 re | D5q*0.9 F5q*0.9 G5e*1 re | rh. | G4e*0.6 re rh"],
+    "wah": [
+     "rh. | G3e*0.75 F#3e*0.6 G3e*0.65 B3q*0.85 G3e*0.65 | E4q.*0.9 C4q*0.75 re | G3e*0.75 F#3e*0.6 G3e*0.65 B3q*0.85 D4e*0.75",
+     "C4q.*0.9 F3q.*0.9 | D4q.*0.95 G3e*0.95 rq | G3q.*0.6 C3q.*0.65 | rh."],
+    "laud": [
+     "rh. | rh. | rh. | rh.",
+     "rh. | rh. | rh. | rq G4e*0.6 B4e*0.65 D5e*0.7 F5e*0.75"],
+    "guitar": [
+     "C3e*0.62 re G3+C4+E4e*0.5 G2e*0.34 re G3+C4+E4e*0.44 | G2e*0.42 re F3+B3+D4e*0.5 rq. | C3e*0.62 re G3+C4+E4e*0.5 G2e*0.34 re G3+C4+E4e*0.44 | G2e*0.42 re F3+B3+D4e*0.5 rq.",
+     "F2+A3+C4+F4e*0.62 re F2+A3+C4+F4e*0.62 re F2+A3+C4+F4e*0.62 re | D3+G3+B3+D4e*0.62 re D3+G3+B3+D4e*0.62 re D3+G3+B3+D4e*0.62 re | rh. | rh."],
+    "jug": [
+     "C2q*0.75 re G1e*0.6 rq | G1q*0.75 rh | C2q*0.75 re G1e*0.6 rq | G1q*0.75 rh",
+     "F2q*0.75 re F2q*0.75 re | G1q*0.75 re G1q*0.75 re | rh. | rh."],
+    "clave": [
+     "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65",
+     "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.5 C4q.*0.4 | rh."],
+    "guiro": [
+     "C4q*0.6 re C4q*0.5 re | C4q*0.6 rh | C4q*0.6 re C4q*0.5 re | C4q*0.6 rh",
+     "C4q*0.6 re C4q*0.5 re | rh. | rh. | rh."],
+    "scrape": [
+     "rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re | rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re",
+     "rq C4e*0.5 rq C4e*0.5 | rh. | rh. | rh."]
+   },
+   "db": -1.2,
+   "fill": false
+  },
+  "both": {
+   "chords": [
+    "C | G7 | G7 | G7 C C",
+    "C7 | F | F | G7 G7 C"],
+   "who": ["maracas"],
+   "lines": {
+    "clarinet": [
+     "C5e*0.75 B4e*0.6 C5e*0.65 E5q*0.8 C5e*0.6 | G5q*0.9 F5q*0.75 D5e*0.7 re | B4e*0.75 A4e*0.6 B4e*0.65 D5q*0.8 B4e*0.6 | F5q*0.9 D5q*0.7 E5e*0.75 re",
+     "re C5e*0.65 E5e*0.7 G5q*0.85 Bb5e*0.75 | A5q.*0.95 G5e*0.7 F5e*0.7 re | A4q.*0.9 F4q.*0.9 | G4q*0.9 B4q*0.9 C5e*1 re"],
+    "wah": [
+     "C4e*0.75 B3e*0.6 C4e*0.65 E4q*0.8 C4e*0.6 | G4q*0.9 F4q*0.75 D4e*0.7 re | B3e*0.75 A3e*0.6 B3e*0.65 D4q*0.8 B3e*0.6 | F4q*0.9 D4q*0.7 E4e*0.75 re",
+     "re C4e*0.65 E4e*0.7 G4q*0.85 Bb4e*0.75 | A4q.*0.95 G4e*0.7 F4e*0.7 re | A3q.*0.9 F3q.*0.9 | G3q*0.9 B3q*0.9 C4e*1 re"],
+    "laud": [
+     "rh. | rh re B4e*0.6 | rh. | rh re G5e*0.6",
+     "E5e*0.5 G5e*0.4 E5e*0.4 Bb4e*0.5 E5e*0.4 G4e*0.4 | A4e*0.5 C5e*0.4 F5e*0.5 C5e*0.4 A4e*0.5 re | rh. | rh."],
+    "guitar": [
+     "C3e*0.62 re E3+G3+C4e*0.5 G2e*0.34 re E3+G3+C4e*0.44 | G2e*0.42 re D3+F3+B3e*0.5 re D3+F3+B3e*0.44 re | G2e*0.42 re D3+F3+B3e*0.5 D3e*0.54 re D3+F3+B3e*0.44 | G2e*0.42 re E3+G3+C4e*0.5 re E3+G3+C4e*0.44 re",
+     "C3e*0.62 re E3+G3+Bb3e*0.5 G2e*0.34 re E3+G3+Bb3e*0.44 | F2e*0.62 re C3+F3+A3e*0.5 re C3+F3+A3e*0.44 re | F2e*0.62 re C3+F3+A3e*0.5 C3e*0.54 re C3+F3+A3e*0.44 | G2e*0.42 re D3+F3+B3e*0.5 re E3+G3+C4e*0.44 re"],
+    "jug": [
+     "C2q*0.75 re G1e*0.6 rq | G1q*0.75 rq D2e*0.6 re | G1q*0.75 re D2e*0.6 rq | G1q*0.75 rq C2e*0.6 re",
+     "C2q*0.75 re G1e*0.6 rq | F2q*0.75 rq C2e*0.6 re | F2q*0.75 re C2e*0.6 rq | G1q*0.75 rq C2e*0.6 re"],
+    "clave": [
+     "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65",
+     "C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65 | C4q.*0.75 C4q.*0.6 | C4q*0.75 C4q*0.6 C4q*0.65"],
+    "guiro": [
+     "C4q*0.6 re C4q*0.5 re | C4q*0.6 rh | C4q*0.6 re C4q*0.5 re | C4q*0.6 rh",
+     "C4q*0.6 re C4q*0.5 re | C4q*0.6 rh | C4q*0.6 re C4q*0.5 re | C4q*0.6 rh"],
+    "scrape": [
+     "rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re | rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 C4e*0.35 C4e*0.5 C4e*0.35",
+     "rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re | rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 C4e*0.35 C4e*0.5 C4e*0.35"]
+   },
+   "db": -1.1,
+   "fill": false
+  },
+  "wink": {
+   "chords": [
+    "C | Am | C | Am",
+    "F | G7 G7 C | F | G7 G7 C"],
+   "who": [],
+   "lines": {
+    "clarinet": [
+     "G4e*0.6 C5e*0.65 E5e*0.7 D5q*0.8 G5e*0.75 | E5q*0.85 D5e*0.65 C5e*0.7 A4e*0.7 re | rh. | rh.",
+     "A4q.*0.95 F4q.*0.95 | G4q*0.95 B4q*0.95 C5e*1 re | A4q.*0.65 F4q.*0.65 | rh."],
+    "wah": [
+     "rh. | rh. | G3e*0.6 C4e*0.65 E4e*0.7 D4q*0.8 G4e*0.75 | E4q*0.85 D4e*0.65 C4e*0.7 A3e*0.7 re",
+     "A3q.*0.95 F3q.*0.95 | G3q*0.95 B3q*0.95 C4e*1 re | rh. | G3q*0.65 B3q*0.65 C4q*0.7"],
+    "laud": [
+     "rh. | rh. | E5e*0.6 G5e*0.45 C5e*0.45 G5q*0.55 E5e*0.45 | C5q*0.6 E5q*0.55 A5e*0.6 re",
+     "A4+C5q.*0.7 F4+A4q.*0.65 | G4+B4q*0.7 B4+D5q*0.7 C5+E5e*0.75 re | rh. | rh."],
+    "guitar": [
+     "C3e*0.62 re E3+G3+C4e*0.5 rq. | A2e*0.62 re E3+A3+C4e*0.5 E2e*0.54 re E3+A3+C4e*0.44 | C3e*0.62 re E3+G3+C4e*0.5 rq. | A2e*0.62 re E3+A3+C4e*0.5 E2e*0.54 re E3+A3+C4e*0.44",
+     "F2+F3+A3+C4e*0.62 rq F2+F3+A3+C4e*0.62 rq | D3+F3+G3+B3e*0.62 re D3+F3+G3+B3e*0.62 re C3+E3+G3+C4e*0.62 re | rh. | rh."],
+    "jug": [
+     "C2q*0.75 re G1e*0.6 rq | A1q*0.75 rh | C2q*0.75 re G1e*0.6 rq | A1q*0.75 rh",
+     "F2q*0.75 re F2q*0.75 re | G1e*0.75 re G1e*0.75 re C2e*0.75 re | rh. | rh."],
+    "clave": [
+     "C4q.*0.5 C4q.*0.4 | C4q*0.5 C4q*0.4 C4q*0.45 | C4q.*0.5 C4q.*0.4 | C4q*0.5 C4q*0.4 C4q*0.45",
+     "C4q.*0.5 C4q.*0.4 | C4q*0.5 C4q*0.4 C4q*0.45 | C4q.*0.9 C4q.*0.8 | C4q*0.9 C4q*0.8 C4q*0.9"],
+    "guiro": [
+     "C4q*0.6 re C4q*0.5 re | C4q*0.6 rh | C4q*0.6 re C4q*0.5 re | C4q*0.6 rh",
+     "C4q*0.6 re C4q*0.5 re | C4q*0.6 rh | rh. | rh."],
+    "scrape": [
+     "rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re | rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re",
+     "rq C4e*0.5 rq C4e*0.5 | rq C4e*0.55 re C4e*0.5 re | rh. | rh."],
+    "claps": [
+     "rh. | rh. | rh. | rh.",
+     "C4q.*0.8 C4q.*0.7 | C4q*0.8 C4q*0.7 C4q*0.8 | rh. | rh."]
+   },
+   "db": -0.8,
+   "fill": false,
+   "levels": {
+    "clave": 4
+   }
+  }
+ }
+}

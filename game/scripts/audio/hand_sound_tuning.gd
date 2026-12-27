@@ -86,8 +86,9 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 @export var no_gap_s: float = 1.0
 ## The prompts that only say what is missing or being waited for: a press on them does nothing.
 @export var idle_prompts: Array[StringName] = []
-## What a dead player asks for (Anima.Act) is answered on every screen, or not at all: too soon, too far or with nothing
-## there. After so many seconds with no answer it was a no, this much softer than one to the living.
+## What whoever helps from afar asks for (Anima.Act: the dead, and who waits on the next shore) is answered on every
+## screen, or not at all: too soon, too far or with nothing there. After so many seconds with no answer it was a no, this
+## much softer than the no to a press of one's own hands.
 @export var asked_wait_s: float = 0.5
 @export_range(-24.0, 0.0, 0.5) var asked_no_db: float = -6.0
 

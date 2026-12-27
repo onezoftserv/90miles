@@ -90,6 +90,7 @@ func ready_for(creature: Creature, body: PlayerBody) -> bool:
 ## It took `item_id` off the line: it dives with it, then carries it off.
 func took(creature: Creature, item_id: StringName) -> void:
 	creature.carried[item_id] = creature.carried.get(item_id, 0) + 1
+	creature.took(item_id, target)
 	watched_s = 0.0
 	_dive_left_s = DIVE_S
 	enter(State.DIVE)

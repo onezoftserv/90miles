@@ -54,6 +54,8 @@ class Shown:
 	var foam_s: float = 0.0
 	## Its shark was killed: nothing of it is drawn any more.
 	var felled: bool = false
+	## The small shark that stood for the tiger was killed before her strike: she has had enough, and goes.
+	var driven: bool = false
 	## Whether it is known which hull the strike took (a row of boards learns it from the strike itself).
 	var seated: bool = false
 
@@ -214,7 +216,7 @@ func _step_pass(crossing: Crossing, index: int, pass_shown: Shown, t: float, del
 			pass_shown.sprite.visible = false
 		_hide_creature(crossing, index, pass_shown, t)
 		return
-	if crossing.shooed.has(index) and not look.fleeing():
+	if (crossing.shooed.has(index) or pass_shown.driven) and not look.fleeing():
 		look.flee(t)
 		fled.emit(look.at)
 		marks.throws.splash(look.at, true)
@@ -407,14 +409,17 @@ func _rules_shark(crossing: Crossing, near: Vector2) -> Creature:
 	return null
 
 
-# Its shark killed, a pass is drawn no more. The tiger's own pass is not over by that: the rules send her all the
-# same, so she swims on, and the small shark that stood for her leaves nothing on the water.
+# Its shark killed, a pass is over: the rules bring nothing more, and it is drawn no more. The tiger is not dead by that:
+# the small shark that stood for her leaves nothing on the water, and she turns and goes as one that was sent off. If she
+# has struck by then, she goes the way she goes.
 func _heed(crossing: Crossing, index: int, pass_shown: Shown) -> void:
 	var look := pass_shown.creature.get_node_or_null(^"Look") as CreatureLook
 	if look == null:
 		return
 	if crossing.is_boss_pass(index):
-		look.felled.connect(func() -> void: _clear_fallen(crossing))
+		look.felled.connect(func() -> void:
+			_clear_fallen(crossing)
+			pass_shown.driven = pass_shown.last_t < 0.0)
 	else:
 		look.felled.connect(func() -> void: pass_shown.felled = true)
 

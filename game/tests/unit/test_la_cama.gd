@@ -259,7 +259,7 @@ func test_a_lone_player_lies_down_at_any_hour_and_the_party_sleeps() -> void:
 	assert_eq(keeper.asleep, 1)
 	keeper._process(0.016)
 	assert_eq(keeper.overlay.title_shown(), "Durmiendo en la cama de la familia…")
-	assert_eq(keeper.overlay.count_shown(), "Te levantas a las 14:00", "one player: the hour, no count")
+	assert_eq(keeper.overlay.count_shown(), "Te levantas mañana a las 14:00", "one player: the hour, no count")
 	keeper.ask_wake()
 	keeper.step(STEP_S)
 	assert_eq(rates.back(), 1.0, "up: time runs as it did")

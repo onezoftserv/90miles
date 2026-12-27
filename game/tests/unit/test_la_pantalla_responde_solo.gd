@@ -12,6 +12,8 @@ const RAFT_SCENE: PackedScene = preload("res://scenes/structures/raft.tscn")
 const CARD_SCENE: PackedScene = preload("res://scenes/ui/libreta_card.tscn")
 const FRAME_S: float = 1.0 / 60.0
 const HOLD_STEP_S: float = 0.1
+## Where the window with the raft's state ends, left of the crossing's row.
+const RAFT_WINDOW_END_PX: float = 135.0
 
 var session: CoopSession
 var hud: RunHud
@@ -27,6 +29,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	HurtCues.reduce_flashes = false
+	Letra.size = Letra.Size.NORMAL
 	get_tree().paused = false
 	WeatherManager.stop()
 	NetManager.leave()
@@ -207,6 +210,26 @@ func test_solo_a_rock_ahead_is_marked_on_the_side_to_row() -> void:
 		for box: Rect2 in mark.chevrons():
 			assert_true(mark.flag().encloses(box))
 			assert_eq(box.position, box.position.round(), "whole pixels")
+
+
+# la-flecha-no-tapa: the flag asked how wide the words are in small letters, so with large ones it lay over
+# "¡Una tromba por la izquierda! ¡Vete pa' la derecha y rema!".
+func test_solo_with_large_letters_the_flag_covers_no_word_either() -> void:
+	Letra.size = Letra.Size.LARGE
+	for extra: int in [0, CrossingBeat.WATERSPOUT] as Array[int]:
+		for lane: int in [-1, 1] as Array[int]:
+			var sea := _sea([CrossingBeat.create(20.0, K.ROCK, lane, extra)])
+			_sail(sea, 15.8)
+			var mark := _mark(sea)
+			assert_true(mark.visible and mark.way != 0, "called, with a side to row")
+			var wide: float = Letra.widest_px(sea._line.text.split("\n"))
+			var words := Rect2(mark.position.x + (mark.size.x - wide) / 2.0, mark.position.y, wide, mark.size.y)
+			var flag := Rect2(mark.position + mark.flag().position, mark.flag().size)
+			assert_gt(wide, 0.0)
+			assert_false(flag.intersects(words), "beside the words: %s" % sea._line.text)
+			assert_gte(flag.position.x, RAFT_WINDOW_END_PX, "clear of the raft's window: %s" % sea._line.text)
+			assert_lte(flag.end.x, 640.0 - RAFT_WINDOW_END_PX)
+			assert_lte(sea._line.text.split("\n").size(), CrossingHud.LARGE_LINE_ROWS)
 
 
 func test_solo_the_chevrons_walk_outward_and_hurry_at_the_end() -> void:

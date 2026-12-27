@@ -9,15 +9,20 @@ extends Node
 ##   first one follows shortly.
 ## - Its turn (SoundData.turn) comes after every other music of the run but the work radio's, which plays in its
 ##   rests: it stops for them, and comes back a while after they have gone, never in the middle of a tune.
+##   con-otra-melodia: but at sea the tune waits where it was cut, and goes on from there as soon as they have gone.
 ## - que-la-musica-respire: on an island it does not begin a tune that the patrol's march is about to stop, and a tune
 ##   that was stopped before anybody could hear it is still the next one.
 ## - otra-conga: a place with more than one tune of its own begins with another one each run, by turns.
+##   con-otra-melodia: the lists that are a whole run's (the sea's, the nights') go on round from one crossing to the
+##   next and from one night to the next.
 ## - Whoever watches a teammate hears that teammate's (EarSpot); a player who is dead with nobody to watch, or gone,
-##   hears none.
+##   hears none. con-otra-melodia: a crab has the beach's.
 ## It reads state this peer already holds, writes nothing to the session, adds no synced property or RPC, and its
 ## dice are its own, so it never changes the simulation. Solo and offline it works the same.
 
 enum Place { NOWHERE, ISLAND, ISLAND_SQUALL, ISLAND_NIGHT, SEA, SEA_SQUALL, SEA_NIGHT }
+
+const AT_SEA: Array[Place] = [Place.SEA, Place.SEA_SQUALL, Place.SEA_NIGHT]
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -47,6 +52,8 @@ var _pool: Array[StringName] = []
 var _family: int = -1
 var _last: StringName = &""
 var _fresh: bool = true
+# con-otra-melodia: how many tunes of each list that goes round were heard in this run.
+var _told: Dictionary[Place, int] = {}
 # que-la-musica-respire: how long the tune playing is, and what `_last` and `_fresh` were before it.
 var _length_s: float = 0.0
 var _last_before: StringName = &""
@@ -91,16 +98,18 @@ func step(delta: float) -> void:
 	var here: Place = place_now()
 	var kind: int = int(family_source.call()) if here == Place.ISLAND else -1
 	if here != place or kind != _family:
+		_stop()
 		place = here
 		_family = kind
 		_pool = _pool_of(here, kind)
 		_fresh = true
-		_stop()
 		left_s = tuning.first_rest_s
 	if _pool.is_empty():
 		return
 	if _silenced():
-		_unhear()
+		if AT_SEA.has(place):
+			_wait(delta)
+			return
 		_stop()
 		left_s = tuning.after_other_s
 		return
@@ -129,10 +138,13 @@ func place_now() -> Place:
 	return Place.ISLAND_SQUALL if squall else Place.ISLAND_NIGHT if night else Place.ISLAND
 
 
-## The tune that comes next: a place's own first one, then any but the one just heard.
+## The tune that comes next: on an island by day its own first one, then any but the one just heard; elsewhere the one
+## after the last that was heard there.
 func next_tune() -> StringName:
 	if _pool.is_empty():
 		return &""
+	if place != Place.ISLAND:
+		return _pool[_told.get(place, 0) % _pool.size()]
 	if _fresh and _pool[0] != _last:
 		return _pool[0]
 	var others: Array[StringName] = _pool.filter(func(id: StringName) -> bool: return id != _last)
@@ -172,6 +184,7 @@ func _rest() -> float:
 func _play(id: StringName) -> void:
 	var sound: SoundData = _bank().entry(id)
 	if sound == null or sound.stream == null:
+		_told[place] = _told.get(place, 0) + 1
 		left_s = _rest()
 		return
 	tune = id
@@ -187,17 +200,35 @@ func _play(id: StringName) -> void:
 func _stop() -> void:
 	if tune.is_empty():
 		return
+	# que-la-musica-respire: whoever heard only the first bars of the tune has not had it yet.
+	if left_s > 0.0 and _length_s - left_s < tuning.heard_after_s:
+		_last = _last_before
+		_fresh = _fresh_before
+	else:
+		_told[place] = _told.get(place, 0) + 1
 	var out: Node = _out()
 	if is_instance_valid(out):
 		out.call(&"set_loop_level", tune, 0.0)
 	tune = &""
 
 
-# que-la-musica-respire: whoever heard only the first bars of the tune has not had it yet.
-func _unhear() -> void:
-	if not tune.is_empty() and _length_s - left_s < tuning.heard_after_s:
-		_last = _last_before
-		_fresh = _fresh_before
+# con-otra-melodia: another music has the turn at sea. The tune is still asked for, so the service lays it down where it
+# was and takes it up there, and its time is counted only while it is heard, going out. With nothing playing the rest waits.
+func _wait(delta: float) -> void:
+	if tune.is_empty():
+		return
+	if _sounds():
+		left_s = maxf(left_s - delta, 0.0)
+	if left_s < tuning.sea_least_s:
+		_stop()
+		left_s = _rest()
+
+
+# Whether the tune is still heard, by the service that plays it. One that has no players (a check's) says no.
+func _sounds() -> bool:
+	var out: Node = _out()
+	var player := out.call(&"loop_player", tune) as AudioStreamPlayer if out.has_method(&"loop_player") else null
+	return player != null and not player.stream_paused
 
 
 # que-la-musica-respire: whether a patrol boat's march would stop a tune begun now before it had been heard. That a boat
@@ -219,7 +250,10 @@ func _silenced() -> bool:
 	return bool(_out().call(&"turn_taken", tune if not tune.is_empty() else _pool[0]))
 
 
+# Whether this peer's player is at sea. A crab is ashore, whomever its player watched.
 func _riding() -> bool:
+	if EarSpot.as_crab(session, local_peer):
+		return false
 	var ear_peer: int = EarSpot.peer(session, local_peer)
 	for node: Node in session.get_children():
 		var crossing := node as Crossing

@@ -238,13 +238,27 @@ func _step_sharks(crossing: Crossing, fresh: bool) -> void:
 			_struck[index] = true
 			if not fresh and not gone:
 				out.place(tuning.lunge_id, crossing.fins[index])
+	for index: int in crossing.fins:
+		if _is_driven(crossing, index):
+			_leaves(crossing, index, fresh)
 	for index: int in crossing.shooed:
-		if _shooed.has(index):
-			continue
-		_shooed[index] = true
-		# A pass the stern line's blood put off (CrossingTroll.draw_shark) never had a fin.
-		if not fresh and crossing.fins.has(index):
-			out.place(tuning.shooed_id, crossing.fins[index])
+		_leaves(crossing, index, fresh)
+
+
+# The tiger turns and goes as the small shark that stood for her is killed, and is heard to, as one that was shooed.
+static func _is_driven(crossing: Crossing, index: int) -> bool:
+	var sharks: CrossingSharks = CrossingSharks.of(crossing)
+	var seen: CrossingSharks.Shown = sharks.shown(index) if sharks != null else null
+	return seen != null and seen.driven
+
+
+func _leaves(crossing: Crossing, index: int, fresh: bool) -> void:
+	if _shooed.has(index):
+		return
+	_shooed[index] = true
+	# A pass the stern line's blood put off (CrossingTroll.draw_shark) never had a fin.
+	if not fresh and crossing.fins.has(index):
+		out.place(tuning.shooed_id, crossing.fins[index])
 
 
 # cuando-toca-el-agua: whether the shark of pass `index` has gone for them: as it is seen to, or by the clock where this

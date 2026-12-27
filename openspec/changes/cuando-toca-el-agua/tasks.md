@@ -9,6 +9,7 @@
 - [x] 1.7 `WorldSounds` and `TideKeeper.coming_flood`: the tide as it starts to come, by the greatest that comes, once.
 - [x] 1.8 The recipes of `flare_throw` (its thump at 0.35 s) and `tide_surge` (a tone that climbs an octave), rendered beside the old ones, looked at and measured over the sea (design, "The two recipes").
 - [x] 1.9 A second look: one sound for a cliff gone over with crouch held, for a swell that breaks the raft and for the bite that ends a run; no step from whoever stands still in the shallows; a wet step as loud as a stroke near a patrol; a shark killed in its pass is over (design, D3, D4, D9, D10, D14, D14b).
+- [x] 1.10 A third look, by another thread's reader: the tides of a bar left behind are not heard at sea, and the tiger turns and goes as the small shark that stood for her is killed, in the drawing and by ear.
 
 ## 2. Checks
 

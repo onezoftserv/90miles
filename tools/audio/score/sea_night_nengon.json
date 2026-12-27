@@ -1,0 +1,233 @@
+{
+ "id": "sea_night_nengon",
+ "about": "The crossing by night, another one: a nengón in B flat, the great-grandfather of the son, for a tres, a thumb box, a scraper that is the oar and a low clarinet that hums so as not to fall asleep. He falls asleep, in the middle of the tune, and the oar stops. They knock on the wood; he comes back from the top, a beat late, as if nothing had happened. The tres tries it his way and it goes better, so that is how everybody plays it, and that is how the son was invented, or so he says. They stop to look at the stars, they play it once more, and somebody says shhh. The tres tiptoes off and drops off himself, one step from the last note, and the clarinet, who had left a phrase half said, finishes it for the two of them.",
+ "bpm": 104,
+ "clave": "2-3",
+ "seed": 34,
+ "room": "mar",
+ "loud_db": -19.0,
+ "form": ["oar", "hum", "nap", "late", "caught", "son", "coro", "stars", "son2", "hush"],
+ "band": {
+  "clarinet": {
+   "db": -3,
+   "pan": 0.1
+  },
+  "tres": {
+   "play": "tres_guajeo",
+   "db": 0,
+   "center": 66
+  },
+  "marimbula": {
+   "db": -1.5
+  },
+  "oar": {
+   "voice": "guiro",
+   "play": "guiro_cha",
+   "db": -11
+  },
+  "guayo": {
+   "play": "guayo_changui",
+   "db": -17
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -16
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -13
+  },
+  "fingers": {
+   "voice": "bongo_finger",
+   "play": "bongo_martillo",
+   "db": -3
+  },
+  "bongo": {
+   "voice": "bongo_lo",
+   "play": "bongo_martillo",
+   "db": -9
+  }
+ },
+ "sections": {
+  "oar": {
+   "chords": "Bb | F7",
+   "who": [],
+   "lines": {
+    "tres": "F4e*0.6 re Bb4e*0.5 D5e*0.6 re Bb4e*0.45 D5e*0.55 re | F4e*0.6 re A4e*0.5 C5e*0.6 re A4e*0.45 Eb5e*0.6 C5e*0.5",
+    "marimbula": "Bb1q.*0.5 F2q.*0.85 Bb2q*0.75 | F2q.*1 C2q.*0.45 A1q*0.5",
+    "oar": "C4q*0.6 rh. | C4q*0.6 rh.",
+    "clarinet": "Bb3h*0.5 rh | rw"
+   },
+   "db": 1.2,
+   "fill": false
+  },
+  "hum": {
+   "chords": [
+    "Bb | F7 | F7 | Bb",
+    "Bb | F7 | F7 | Bb"],
+   "who": [],
+   "lines": {
+    "clarinet": [
+     "D4q.*0.75 C4e*0.6 Bb3q*0.7 G3q*0.65 | A3q.*0.7 C4e*0.6 Eb4h*0.75 | Eb4q.*0.75 D4e*0.6 C4q*0.7 A3q*0.65 | Bb3q.*0.7 D4e*0.6 F4q.*0.75 re",
+     "D4q.*0.75 C4e*0.6 Bb3q*0.7 G3q*0.65 | A3q.*0.7 C4e*0.6 F4h*0.8 | Eb4q.*0.75 C4e*0.6 A3q*0.65 C4q*0.7 | Bb3h.*0.75 rq"],
+    "tres": [
+     "F4e*0.6 re Bb4e*0.5 D5e*0.6 re Bb4e*0.45 D5e*0.55 re | F4e*0.6 re A4e*0.5 C5e*0.6 re A4e*0.45 Eb5e*0.6 C5e*0.5 | F4e*0.6 re A4e*0.5 C5e*0.6 re Eb5e*0.55 C5e*0.5 A4e*0.45 | F4e*0.6 re Bb4e*0.5 D5e*0.6 re Bb4e*0.5 F4q*0.55",
+     "D5e*0.6 re Bb4e*0.5 F4e*0.55 re Bb4e*0.45 D5e*0.55 re | C5e*0.6 re A4e*0.5 F4e*0.55 re A4e*0.5 C5e*0.55 Eb5e*0.6 | F4e*0.6 re A4e*0.5 C5e*0.6 re Eb5e*0.55 C5e*0.5 A4e*0.45 | F4e*0.55 Bb4e*0.5 D5e*0.55 F5e*0.65 re D5e*0.55 Bb4e*0.5 G4e*0.5"],
+    "marimbula": [
+     "Bb1q.*0.5 F2q.*0.85 Bb2q*0.75 | F2q.*1 C2q.*0.45 F2q*0.85 | F2q.*1 C2q.*0.45 A1q*0.5 | Bb1q.*0.5 F2q.*0.85 Bb1q*0.35",
+     "Bb2q.*0.85 F2q.*0.85 Bb1q*0.4 | F2q.*1 C2q.*0.45 F2q*0.85 | F2q.*1 C2q.*0.45 A1q*0.5 | Bb1q.*0.5 F2q.*0.85 Bb2q*0.75"],
+    "oar": [
+     "C4q*0.6 rh. | C4q*0.6 rh. | C4q*0.6 rh. | C4q*0.6 rh.",
+     "C4q*0.6 rh. | C4q*0.6 rh. | C4q*0.6 rh. | C4q*0.6 rh."]
+   },
+   "fill": false
+  },
+  "nap": {
+   "chords": [
+    "Bb | F7 | F7",
+    "F7 | F7 | F7"],
+   "who": [],
+   "lines": {
+    "clarinet": [
+     "D4q.*0.65 C4e*0.5 Bb3q*0.55 G3q*0.5 | A3q.*0.5 C4e*0.45 Eb4h*0.45 | Eb4h*0.35 C4h*0.25",
+     "rw | rw | rh re F4e*0.9 rq"],
+    "tres": [
+     "F4e*0.6 re Bb4e*0.5 D5e*0.6 re Bb4e*0.45 D5e*0.55 re | F4e*0.6 re A4e*0.5 C5e*0.6 re A4e*0.45 Eb5e*0.6 C5e*0.5 | F4e*0.51 re A4e*0.42 C5e*0.51 re Eb5e*0.47 C5e*0.42 A4e*0.38",
+     "F4e*0.5 re A4e*0.45 C5e*0.5 re rq. | re A4e*0.45 re A4e*0.5 rh | rw"],
+    "marimbula": [
+     "Bb1q.*0.5 F2q.*0.85 Bb2q*0.75 | F2q.*1 C2q.*0.45 F2q*0.85 | F2q.*1 C2q.*0.45 F2q*0.85",
+     "F2q.*1 C2q.*0.4 rq | F2q.*0.95 C2q.*0.4 rq | F2q*0.9 rh."],
+    "oar": [
+     "C4q*0.6 rh. | C4q*0.45 rh. | rw",
+     "rw | rw | rw"],
+    "fingers": [
+     "rw | rw | rw",
+     "rw | rh C4q*0.6 C4q*0.6 | C4q*0.8 C4e*0.7 C4e*0.8 rh"]
+   },
+   "db": 0.8,
+   "fill": false,
+   "levels": {
+    "fingers": 3
+   }
+  },
+  "late": {
+   "chords": "Bb | F7 | F7 | Bb",
+   "who": [],
+   "lines": {
+    "clarinet": "rq D4q*0.85 C4e*0.7 Bb3q*0.75 G3e*0.65 | re A3q*0.7 C4q.*0.7 Eb4q*0.8 | rq Eb4q*0.8 D4e*0.65 C4q*0.7 A3e*0.65 | re Bb3q*0.7 D4q.*0.7 F4e*0.8 re",
+    "tres": "F4+Bb4+D5e*0.6 re rq rh | rh rq re A4e*0.4 | F4+A4+Eb5e*0.55 re rq rh | rh re D5e*0.45 F5e*0.5 re",
+    "marimbula": "Bb1q.*0.5 rq. rq | F2q.*0.95 rh re | F2q.*0.95 rh A1e*0.45 | Bb1q.*0.45 F2q.*0.85 Bb1q*0.45",
+    "oar": "rq C4q*0.65 rh | rw | rq C4q*0.6 rh | rw"
+   },
+   "fill": false
+  },
+  "caught": {
+   "chords": "Bb | F7 | F7 | Bb",
+   "who": ["clave", "maracas"],
+   "lines": {
+    "tres": "rq D5q*0.75 C5e*0.6 Bb4q*0.7 G4e*0.6 | re A4q*0.65 C5q.*0.65 Eb5q*0.65 | rq Eb5q*0.7 D5e*0.6 C5q*0.65 A4e*0.6 | re Bb4q*0.65 D5q.*0.7 F4e*0.5 re",
+    "clarinet": "rw | rw | rw | rh re F3e*0.65 G3e*0.7 Bb3e*0.75",
+    "marimbula": "Bb1q.*0.45 F2q.*0.85 F2q*1 | rq. C2q.*0.45 F2q*1 | rq. C2q.*0.45 Bb1q*0.45 | rq. F2q.*0.85 Bb1q*0.45",
+    "oar": "rq C4q*0.55 rh | rw | rq C4q*0.55 rh | rw",
+    "fingers": "C4e*0.4 C4e*0.3 C4e*0.45 C4e*0.3 C4e*0.4 C4e*0.3 C4e*0.6 C4e*0.35 | C4e*0.4 C4e*0.3 C4e*0.45 C4e*0.3 C4e*0.4 C4e*0.3 C4e*0.6 C4e*0.35 | C4e*0.4 C4e*0.3 C4e*0.45 C4e*0.3 C4e*0.4 C4e*0.3 C4e*0.6 C4e*0.35 | C4e*0.4 C4e*0.3 C4e*0.45 C4e*0.3 C4e*0.4 C4e*0.6 C4e*0.6 C4e*0.7"
+   },
+   "db": 0.5,
+   "levels": {
+    "tres": 2
+   },
+   "fill": false
+  },
+  "son": {
+   "chords": "Bb | F7 | F7 | Bb",
+   "who": ["clave", "maracas", "guayo", "tres"],
+   "lines": {
+    "clarinet": "rq D4e*0.85 D4e*0.65 C4e*0.7 Bb3q*0.8 G3e*0.65 | re A3q*0.7 C4e*0.7 Eb4q*0.85 C4q*0.7 | rq F4e*0.85 Eb4e*0.7 C4e*0.7 A3q*0.8 C4e*0.65 | re Bb3q*0.7 D4e*0.75 F4q*0.85 D4e*0.65 re",
+    "marimbula": "rq. F2q.*0.9 F2q*1 | rq. C2q.*0.45 F2q*1 | rq. C2q.*0.45 Bb1q*0.45 | rq. F2q.*0.9 Bb1q*0.45",
+    "oar": "rq C4q*0.55 rh | rw | rq C4q*0.55 rh | rw",
+    "fingers": "C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq | C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq | C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq | C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq",
+    "bongo": "rh. C4e*0.6 re | rh. C4e*0.6 re | rh. C4e*0.6 re | rh. C4e*0.6 C4e*0.45"
+   },
+   "levels": {
+    "tres": -3.5
+   },
+   "fill": false
+  },
+  "coro": {
+   "chords": "Bb | Eb | F7 | Bb7",
+   "who": ["clave", "maracas", "guayo"],
+   "lines": {
+    "clarinet": "rq F4q*0.85 D4e*0.7 F4q*0.8 re | rw | rq Eb4q*0.85 C4e*0.7 Eb4q*0.8 re | rw",
+    "tres": "F4+Bb4+D5e*0.55 re rq rh | re G4e*0.55 Bb4e*0.6 Eb5q*0.7 D5e*0.6 Bb4q*0.65 | F4+A4+C5e*0.55 re rq rh | re Bb4e*0.55 D5e*0.6 F5q*0.6 D5e*0.55 Ab4q*0.65",
+    "marimbula": "rq. F2q.*0.9 Eb2q*1 | rq. Bb1q.*0.4 F2q*1 | rq. C2q.*0.45 Bb1q*0.45 | rq. F2q.*0.9 Eb2q*1",
+    "oar": "rq C4q*0.55 rh | rw | rq C4q*0.55 rh | rw",
+    "fingers": "C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq | C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq | C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq | C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq",
+    "bongo": "rh. C4e*0.6 re | C4e*0.45 rq. C4e*0.5 rq C4e*0.6 | rh. C4e*0.6 re | C4e*0.45 rq. C4s*0.5 C4s*0.5 C4e*0.6 rq"
+   },
+   "levels": {
+    "tres": 2
+   },
+   "fill": false
+  },
+  "stars": {
+   "chords": [
+    "Eb | Bb | F7 | Bb",
+    "Eb | Bb/D | C7 | F7"],
+   "who": ["maracas"],
+   "lines": {
+    "tres": [
+     "rq G4+Eb5q*0.6 Bb4+G5q.*0.65 F5e*0.6 | F4+D5q.*0.6 Bb4q.*0.6 F4q*0.55 | rq A4+C5q*0.55 C5+Eb5q.*0.6 D5e*0.6 | D4+Bb4q.*0.6 F4e*0.45 Bb4e*0.5 D5e*0.55 rq",
+     "rq Eb5e*0.65 F5e*0.7 Bb4+G5q*0.65 Bb5q*0.75 | re D5+F5q*0.6 Bb4+D5q.*0.6 Bb4q*0.6 | Bb4+G5q.*0.65 E5e*0.6 re C5q*0.6 E5e*0.6 | A4+F5q.*0.65 Eb5e*0.6 re C5q*0.6 A4e*0.6"],
+    "clarinet": [
+     "G3h.*0.5 rq | F3h.*0.5 rq | Eb3h.*0.75 rq | D3h.*0.6 rq",
+     "Eb3h.*0.75 rq | F3h.*0.5 rq | E3h.*0.55 rq | F3h*0.5 A3q*0.6 rq"],
+    "marimbula": [
+     "Eb2q.*1 Bb1q.*0.4 Bb1q*0.45 | rq. F2q.*0.85 F2q*0.95 | rq. C2q.*0.45 Bb1q*0.45 | rq. F2q.*0.85 Eb2q*1",
+     "rq. Bb1q.*0.4 D2q*0.95 | rq. F2q.*0.85 C2q*0.5 | rq. G2q.*0.5 F2q*0.95 | rq. C2q.*0.45 Bb1q*0.45"],
+    "oar": [
+     "rq C4q*0.55 rh | rw | rq C4q*0.55 rh | rw",
+     "rq C4q*0.55 rh | rw | rq C4q*0.55 rh | rw"],
+    "bongo": [
+     "rw | rw | rw | rw",
+     "rw | rw | rw | rh rq C4s*0.5 C4s*0.6 C4e*0.7"]
+   },
+   "levels": {
+    "tres": 1.5
+   },
+   "fill": false
+  },
+  "son2": {
+   "chords": "Bb7 | Eb | F7 | Bb",
+   "who": ["clave", "maracas", "guayo"],
+   "lines": {
+    "clarinet": "rq D4q*0.8 F4e*0.7 Ab4q*0.85 F4e*0.65 | re G4q*0.85 Eb4q.*0.7 Bb3q*0.65 | rq C4q*0.75 D4e*0.7 Eb4q*0.8 A3e*0.65 | re D4q*0.8 C4e*0.65 Bb3q*0.8 rq",
+    "tres": "F4e*0.55 re Ab4e*0.5 D5e*0.6 re Bb4e*0.5 Ab4e*0.55 re | G4e*0.55 re Bb4e*0.5 Eb5e*0.6 re Bb4e*0.5 G4e*0.55 re | rq Eb5q*0.75 F5e*0.65 G5q*0.75 C5e*0.6 | re F5q*0.8 Eb5e*0.65 D5q*0.8 rq",
+    "marimbula": "rq. F2q.*0.9 Eb2q*1 | rq. Bb1q.*0.4 F2q*1 | rq. C2q.*0.45 Bb1q*0.45 | rq. F2q.*0.9 Bb1q*0.45",
+    "oar": "rq C4q*0.55 rh | rw | rq C4q*0.55 rh | rw",
+    "fingers": "C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq | C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq | C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 C4e*0.45 C4e*0.3 rq | C4e*0.45 C4e*0.3 C4e*0.5 C4e*0.3 rh",
+    "bongo": "rh. C4e*0.6 re | rh. C4e*0.6 re | rh. C4e*0.6 re | rh rq C4s*0.5 C4s*0.6 C4e*0.7"
+   },
+   "fill": false
+  },
+  "hush": {
+   "chords": "Bb | F7 | F7 | F7",
+   "who": [],
+   "lines": {
+    "bongo": "C4e*0.7 C4s*0.5 C4s*0.55 C4e*0.75 re rh | rw | rw | rw",
+    "fingers": "re rq C4e*0.6 rh | rw | rw | rw",
+    "maracas": "rh C4s*0.35 C4s*0.5 C4s*0.65 C4s*0.75 C4s*0.7 C4s*0.55 C4s*0.4 C4s*0.25 | rw | rw | rw",
+    "clarinet": "rw | A3q.*0.6 C4e*0.5 Eb4h*0.6 | rw | rh C4q*0.6 A3q*0.6",
+    "tres": "rw | rw | F4e*0.55 re G4e*0.55 re A4q.*0.6 re | rw",
+    "marimbula": "Bb1q*0.4 rh. | F2q.*1 C2q.*0.45 F2q*0.85 | F2q.*1 C2q.*0.45 F2q*0.85 | F2q.*1 C2q.*0.45 A1q*0.5",
+    "oar": "rw | C4q*0.6 rh. | rw | C4q*0.6 rh."
+   },
+   "levels": {
+    "maracas": 9,
+    "tres": 3.5,
+    "clarinet": 2,
+    "marimbula": 2,
+    "fingers": 3
+   },
+   "fill": false
+  }
+ }
+}

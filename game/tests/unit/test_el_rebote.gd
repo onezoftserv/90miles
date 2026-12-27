@@ -151,6 +151,8 @@ func test_a_creature_crouches_in_its_windup_lunges_on_release_and_recoils_when_s
 	var look := rat.get_node(^"Look") as CreatureLook
 	look.step(FRAME)
 	var rest: Vector2 = look.sprite.position
+	# Its brain turns it to the one it pinches (bicho-que-se-ve-venir).
+	rat.facing = Vector2.RIGHT
 	rat.windup = 0.6
 	look.step(FRAME)
 	assert_gt(look.sprite.position.y, rest.y, "crouched in the windup")

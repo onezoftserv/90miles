@@ -7,7 +7,7 @@ The body has the same trouble with time. In the water of a crossing the row says
 ## What Changes
 
 - **A press that gets a no hears a no.** `refuse`, once a second at most: where the row at the bottom says why the ground or the water will not have it, and where the thing beside the player only says what it lacks or waits for. A choice of a place that asks for what the player has not got says no as well, and so does an ask to a trader with nothing in hand. Those two are windows, and answer each press as every menu does.
-- **What the dead ask for and do not get is a soft no**, to them alone, and so are a crab's claws that go up at nothing.
+- **What the dead, and whoever waits on the next shore, ask for and do not get is a soft no**, to them alone, and so are a crab's claws that go up at nothing.
 - **Eight seconds from drowning the player is out of breath**, once each time they are in the water, as the row says so, and before any warning that waits its turn. Nobody yawns in the water of a crossing.
 - **Thirst is a dry mouth**: two clicks of a dry tongue, a breath and the voice that says uh oh. It is written, "Boca seca", and it waits its turn among the other warnings.
 - **A drink from a friend's hand is a swallow**, when the cup gets there, softer for whoever looks on. One thrown from further off leaves the hand first.

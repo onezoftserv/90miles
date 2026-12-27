@@ -50,7 +50,8 @@ func test_a_warned_fin_is_the_threat_until_its_strike_is_behind() -> void:
 	_run(crossing.tuning.shark_lead_s + tuning.shark_linger_s + 0.5)
 	assert_false(music.threat_now(), "the pass is behind")
 	assert_true(music.in_danger(), "the stem holds for a while")
-	_run(tuning.calm_after_s + 0.5)
+	# 2026-12-27, change con-otra-melodia: at sea it holds for `sea_calm_after_s`, and it held for `calm_after_s` as on an island.
+	_run(tuning.sea_calm_after_s + 0.5)
 	assert_false(music.in_danger())
 	assert_eq(levels[tuning.danger_id], 0.0)
 
@@ -63,6 +64,7 @@ func test_a_shooed_fin_is_no_threat() -> void:
 	assert_false(music.threat_now())
 
 
+# 2026-12-27, change con-otra-melodia: with no cutter about, that is: one has the march (test_con_otra_melodia_solo.gd).
 func test_no_patrol_layer_at_sea() -> void:
 	_run(1.0)
 	assert_eq(music.patrol_raw(), 0.0)

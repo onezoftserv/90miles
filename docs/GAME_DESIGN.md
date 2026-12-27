@@ -340,7 +340,7 @@ Survivors are the players and companions who reach land. The first match wins, i
 
 ## 14. Roguelite progression
 
-Permadeath per run: a solo death ends it, and in co-op it ends when everybody is dead (a friend can come back once, above). A solo run can be left and gone on with another day from the shore of its island; what was lost there stays lost, and a death takes the run with it. Between runs you unlock **memories**: keepsakes you can start with.
+Permadeath per run: a solo death ends it, and in co-op it ends when everybody is dead (a friend can come back once, above). A solo run can be left and gone on with another day from the shore of its island; the health and the things lost there stay lost, most of the thirst, hunger and energy spent there comes back (`la-obra-perdida`), and a death takes the run with it. Between runs you unlock **memories**: keepsakes you can start with.
 
 | Keepsake | Effect | Unlock |
 | --- | --- | --- |

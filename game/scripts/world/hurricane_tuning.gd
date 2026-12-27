@@ -31,6 +31,9 @@ const PATH: String = "res://resources/hurricane_tuning.tres"
 @export var warned_en: String
 @export var started_es: String
 @export var started_en: String
+## dicho-como-es: what they say as it comes in when they are already under a roof or in a dry pit.
+@export var covered_es: String
+@export var covered_en: String
 @export var passed_es: String
 @export var passed_en: String
 ## The notice row's short line for each, for a peer with no standing player of its own.
@@ -95,13 +98,15 @@ func sea_rising(weather: WeatherData, elapsed_s: float) -> bool:
 	return elapsed_s < falls_at
 
 
-## The line said for `moment` (&"warned", &"started" or &"passed") in `locale`.
+## The line said for `moment` (&"warned", &"started", &"covered" or &"passed") in `locale`.
 func line(moment: StringName, locale: String) -> String:
 	match moment:
 		&"warned":
 			return Habla.both(warned_es, warned_en, locale)
 		&"started":
 			return Habla.both(started_es, started_en, locale)
+		&"covered":
+			return Habla.both(covered_es, covered_en, locale)
 		&"passed":
 			return Habla.both(passed_es, passed_en, locale)
 	return ""

@@ -195,7 +195,7 @@ func _attack(creature: Creature, world: CreatureWorld, body: PlayerBody, delta: 
 		var stack: InventorySlot = Creature.stack_of(body.inventory, body.inventory.held_food())
 		var id: StringName = world.take_held(body, data.id)
 		if not id.is_empty():
-			creature.carry(id, 1, stack.uses_left, stack.spoil_left_s)
+			creature.carry(id, 1, stack.uses_left, stack.spoil_left_s, body)
 			forget_path()
 			enter(State.STEAL)
 

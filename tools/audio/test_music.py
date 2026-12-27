@@ -18,11 +18,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import music  # noqa: E402
 
 PIECE_IDS = {
-    "music_title", "music_night", "music_danger", "music_danger_mozambique", "music_hunt", "music_patrol", "music_patrol_retreta", "music_boss",
+    "music_title", "music_lobby_domino", "music_night", "music_danger", "music_danger_mozambique", "music_hunt", "music_patrol", "music_patrol_retreta", "music_boss",
     "song_son", "song_guaguanco", "song_bolero", "radio_faena", "radio_concurso", "fiesta",
     "ending_todos", "ending_llegada", "ending_solo", "ending_devuelto", "ending_nino", "ending_quedaron", "ending_lost",
     "landing_tune", "lost_tune",
-    "music_night_criolla", "sea_day", "sea_night", "sea_storm",
+    "music_night_criolla", "music_night_trova", "sea_day", "sea_day_punto", "sea_night", "sea_night_nengon", "sea_storm",
     "tune_sandbar", "tune_sandbar_tres", "tune_coast_cay", "tune_reef", "tune_mangrove", "tune_rocky", "tune_lighthouse", "tune_storm", "tune_wreck", "tune_final",
     "tune_pregon", "tune_sucu", "tune_siesta", "radio_novela", "radio_pelota",
 }

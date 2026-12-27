@@ -77,7 +77,7 @@ func test_solo_a_line_of_two_pages_does_not_turn_its_page_in_the_black() -> void
 		notice.pages.step(0.1)
 	assert_eq(notice.shown_text(), pages[0], "whoever wakes reads it from the beginning")
 	black[0] = false
-	for _turn: int in roundi(NoticePages.PAGE_S / 0.1) - 3:
+	for _turn: int in roundi(NoticePages.page_s(pages[0]) / 0.1) - 3:
 		notice._process(0.1)
 		notice.pages.step(0.1)
 	assert_eq(notice.shown_text(), pages[0], "with all its time")
