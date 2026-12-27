@@ -1,7 +1,8 @@
 extends GutTest
 ## segunda-lectura, one player, offline: what whoever lies on the deck in a last stand reads of the cutter, of the
-## jellyfish and of the far squall (crossing "Calls to whoever is down"); a fall while the course is held (crossing "Falling
-## in"); the flag of a danger (ui-shell); and what the notice says of Yoyo's tow once it is spent (npcs-dialogue).
+## jellyfish and of the far squall (crossing "A danger called to whoever is down"); a fall while the course is held
+## (crossing "Overshoot warning line"); the flag of a danger (ui-shell); and what the notice says of
+## Yoyo's tow once it is spent (npcs-dialogue).
 
 const K := CrossingBeat.Kind
 const FOG: StringName = &"neblina"

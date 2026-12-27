@@ -1,10 +1,10 @@
 ## ADDED Requirements
 
 ### Requirement: The boatman's going is told as it is
-When the boatman leaves with his motor mended, the notice of it SHALL say that he waits out at sea for the tow only while the run still has it. Once a raft has left with it, whoever is still on his island SHALL read that he left with the motor coughing, and no word of a tow or of waiting, in Spanish and in English. It reads the run's own flag, the same on every peer. To a player who never talked to him every notice of his going SHALL speak of a boatman, and not name him. Solo: the lone player leaves with the tow or without it, and while they are on his island it is still there, so they read the first.
+When the boatman leaves with his motor mended, the notice of it SHALL say that he waits out at sea for the tow only while the run still has it. Once a raft has left with it, whoever is still on his island SHALL read that he left with the motor coughing, and no word of a tow or of waiting, in Spanish and in English. It reads the run's own flag, the same on every peer. To a player who has not talked to him since they joined every notice of his going SHALL speak of a boatman, and not name him. Solo: until the lone player leaves with it the tow is there, and they read the first; sent back to his island after a crossing that used it, they read the second.
 
 #### Scenario: A friend left with the tow
-- **GIVEN** a party of two whose first raft left with Yoyo's tow, and a player who stayed on his island
+- **GIVEN** a party of two whose first raft left with Yoyo's tow, and a player who had talked to him and stayed on his island
 - **WHEN** dusk starts and he leaves
 - **THEN** the notice reads "Yoyo salió con el motor tosiendo. El motor se despidió por los dos."
 

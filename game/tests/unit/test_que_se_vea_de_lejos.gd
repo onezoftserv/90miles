@@ -397,6 +397,33 @@ func test_a_goal_that_names_friends_who_lost_their_connection_takes_two_rows() -
 		assert_eq(ObjectiveRow.drop_px(), usual)
 
 
+# segunda-lectura: a note that is up as the goal breaks, or is whole again, goes with it; and it counts every row, three
+# where three friends with long names have all lost their connection.
+func test_a_note_that_is_up_goes_down_with_the_goals_rows_and_back() -> void:
+	_alone()
+	hud.set_process(false)
+	hud.note_label.set_process(false)
+	var row: ObjectiveRow = hud.objective_row
+	for letters: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE]:
+		Letra.size = letters
+		hud._dress()
+		row.show_line("Busca agua")
+		hud.note_label.show_text("Sube la marea.")
+		var was: Vector2 = hud.note_label.position
+		for gone: Array in [
+				[2, "En la orilla. Esperando a: %s, %s (desconectado), %s" % LONG_NAMES],
+				[3, "En la orilla. Esperando a: ElGuajiroDeYagua (desconectado), LaNegraTomasaCUB (desconectado), CamagueyanoXXL99 (desconectado)"]]:
+			row.show_line(gone[1] as String)
+			await wait_process_frames(1)
+			hud.note_label.step(0.016)
+			assert_eq(row.label.get_line_count(), gone[0] as int, gone[1] as String)
+			assert_gte(hud.note_label.get_rect().position.y, row.get_rect().end.y, "under every row of it")
+			assert_eq(hud.note_label.position.x, was.x)
+		row.show_line("Busca agua")
+		hud.note_label.step(0.016)
+		assert_eq(hud.note_label.position, was, "and back up")
+
+
 # segunda-lectura: every goal that ends before a weather in two rows is clear of the meters: its edges, its mark and the
 # gap to it count too.
 func test_solo_no_goal_before_a_weather_reaches_the_meters() -> void:

@@ -31,7 +31,8 @@ const CALL_HURRY: StringName = &"call_hurry"
 const LEFT_NOTICE: StringName = &"left_notice"
 const LEFT_FIXED_NOTICE: StringName = &"left_fixed_notice"
 const LEFT_SPENT_NOTICE: StringName = &"left_spent_notice"
-## segunda-lectura: what each of them ends in for a player who never talked to him, whom his name tells nothing.
+## segunda-lectura: what each of them ends in for a player who has not talked to him since they joined, whom his
+## name tells nothing.
 const TO_A_STRANGER: String = "_stranger"
 const PARTS_PROMPT: StringName = &"parts_prompt"
 ## A sanity bound on a host message.

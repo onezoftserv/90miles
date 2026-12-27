@@ -78,7 +78,7 @@ const AHEAD_ALPHA: float = 0.55
 ## lo-armado-cumple: what a recipe is for, under it: lighter than the recipe and still easy to read.
 const NOTE_ALPHA: float = 0.75
 
-## From one line of the route's words to the next (pixels); a phone's are larger.
+## From one line of the route's words to the next (pixels); in large letters they are farther apart.
 var line_px: float = 10.0
 ## How much lower than their marks the route's words stand: letters with their air taken from over them do not
 ## have their middle where their line has it.

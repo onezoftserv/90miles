@@ -71,7 +71,7 @@ static func band() -> Rect2:
 	return LARGE_BAND if Letra.is_large() else BAND
 
 
-## How much lower whatever stands under the row stands with the letters of now, and under a second row.
+## How much lower whatever stands under the row stands with the letters of now, and under the rows after its first.
 static func drop_px() -> float:
 	return band().end.y - BAND.end.y + _second_px
 
@@ -112,7 +112,8 @@ func _place() -> void:
 	position = Vector2(minf(left, _end_px - width) if Letra.is_large() else left, room.position.y)
 
 
-# segunda-lectura: in two rows, no wider than they need, a line that would reach the meters or the friends.
+# segunda-lectura: in two rows (three for three long names that have all gone), no wider than they need, a line that
+# would reach the meters or the friends.
 func _break_rows() -> void:
 	label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	label.custom_minimum_size.x = 0.0
@@ -120,7 +121,7 @@ func _break_rows() -> void:
 	var most: float = 2.0 * minf(middle - LARGE_LEFT_PX, FRIENDS_AT_PX[Letra.size] - middle) - _edges_px()
 	var small: bool = not label.has_theme_font_override(&"font")
 	var breaks: bool = small and HudStyle.text_px(label.text, HudStyle.FONT, HudStyle.FONT_PX) > most
-	_second_px = SECOND_ROW_PX if breaks else 0.0
+	_second_px = SECOND_ROW_PX * (HudStyle.rows_in(label, label.text, most) - 1) if breaks else 0.0
 	if breaks:
 		HudStyle.even(label, most)
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

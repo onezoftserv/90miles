@@ -12,14 +12,14 @@
 
 - Whoever is down reads the cutter's opening page when it says no more than what is so, and the jellyfish's call without its order. The guard's page in fog and the far squall's sixth way order nothing to anybody.
 - A fall while the course is held is not one to be cheered back from.
-- "Yoyo salió con el motor tosiendo. El motor se despidió por los dos." for whoever stays once his tow has gone; and "un lanchero" for whoever never talked to him.
+- "Yoyo salió con el motor tosiendo. El motor se despidió por los dos." for whoever stays once his tow has gone; and "un lanchero" for whoever has not talked to him since they joined.
 - With "Grande", beside a goal that has no room before it, the weather is read in one row of small letters. Beside the friends' window the weather's rows are as wide as before; with nobody there they may be wider, and no hint takes three.
-- With either size of letters, a goal that would reach the meters or the friends is read in two rows, and what stands under it stands a row lower.
+- With either size of letters, a goal that would reach the meters or the friends is read in two rows, and what stands under it stands a row lower, a note that was already up too.
 - The word beside a meter waits under a danger's flag too.
 - A friend's name, and what is said of them, that has no room in large letters is read whole in the small ones.
 - The picture of a phone's glass turns its lines with the buttons.
 
-Words and drawing only. No balance number changes and nothing new is sent between peers. With exactly one player, offline: the cutter's page, the jellyfish, the squall, the course held by the GPS's reading, the flag, the tide's hint and the left hand's picture; the rest needs a friend.
+Words and drawing only. No balance number changes and nothing new is sent between peers. With exactly one player, offline: the cutter's page, the jellyfish, the squall, the boatman who goes without having been met, the flag, the tide's hint and the left hand's picture; the rest needs a friend.
 
 ## Capabilities
 
@@ -28,7 +28,7 @@ Words and drawing only. No balance number changes and nothing new is sent betwee
 ### Modified Capabilities
 - `crossing`: "A danger called to whoever is down".
 - `npcs-dialogue`: new, "The boatman's going is told as it is".
-- `ui-shell`: "Objective row", "Large letters reach the run's windows".
+- `ui-shell`: "HUD layout" (from the text of `seguir-sin`), "Objective row", "Large letters reach the run's windows".
 
 `phone-play` "The glass explained" and `crossing` "Overshoot warning line" already say what the game does now.
 
@@ -36,5 +36,6 @@ Words and drawing only. No balance number changes and nothing new is sent betwee
 
 - `game/scripts/crossing/crossing_cutter.gd`, `crossing_calls.gd` (`cutter_warning_asks`), `crossing_drift.gd`; `game/scenes/crossing/crossing_hud.gd` (`flag_rect`, the jellyfish); `game/resources/crossing_text.tres`, `cutter_tuning.tres`.
 - `game/scripts/npc/boatman_keeper.gd`, `game/resources/dialogue/yoyo_talk.tres` (`left_spent_notice`).
-- `game/scenes/ui/objective_row.gd`, `run_hud.gd`, `teammate_block.gd`; `game/scenes/phone/glass_picture.gd`.
+- `game/scenes/ui/objective_row.gd`, `note_label.gd`, `run_hud.gd`, `teammate_block.gd`; `game/scenes/phone/glass_picture.gd`.
+- Comments only, where `los-menus-en-grande`, `la-musica-cuando-toca` and `lo-que-hay-aqui` left an older word: `comfort_screen.gd`, `summary_screen.gd` (one constant's name), `libreta_page.gd`, `audio_manager.gd`, `interact_prompt.gd`; and a line of the log of `measure_android.py`.
 - `test_segunda_lectura_solo.gd`; `test_que_se_vea_de_lejos.gd` for the windows and `test_el_cristal_explicado.gd` for the left hand.
