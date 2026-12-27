@@ -114,7 +114,8 @@ func raised_px() -> float:
 
 
 ## como-lo-traes: how far to the side the name stands so that no edge of the picture cuts it: a hurt friend at the
-## edge had half a name for as long as they stood there. Whoever goes out of the picture takes their name along.
+## edge had half a name for as long as they stood there. Whoever goes out of the picture takes their name along
+## (whole_row).
 func aside_px() -> float:
 	return aside_of(self, Letra.width_px(label.text))
 
@@ -131,11 +132,12 @@ static func aside_of(by: CanvasItem, wide: float) -> float:
 	return roundf(clampf(half - to_left, 0.0, half) - clampf(half - to_right, 0.0, half))
 
 
-## como-lo-traes: whether all of a row at `words`, a rect on the screen of the world, is in the picture that `by` is in,
-## from top to bottom: half a row of letters is not read. The picture is of whole pixels, and one over the edge already
-## cuts the capitals.
+## como-lo-traes: whether all of a row at `words`, a rect on the screen of the world, is in the picture that `by` is in:
+## half a row of letters is not read. The picture is of whole pixels, and one over the edge already cuts the capitals.
+## ningun-nombre-tapao: from side to side too. A name steps aside while its body is in the picture (aside_of); past the
+## edge the friend's arrow has it, and what was left of it here was cut for as long as they stood there.
 static func whole_row(words: Rect2, by: CanvasItem) -> bool:
-	return roundf(words.position.y) >= 0.0 and roundf(words.end.y) <= by.get_viewport_rect().end.y
+	return Rect2(Vector2.ZERO, by.get_viewport_rect().size).encloses(Rect2(words.position.round(), words.end.round() - words.position.round()))
 
 
 ## con-nombre-y-apellido: where the words of the name are, in world pixels, with the name raised `up` pixels.
