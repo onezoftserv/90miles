@@ -58,7 +58,8 @@ func _ready() -> void:
 	scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: _show_more())
 	_list.resized.connect(_show_more)
 	scroll.resized.connect(_show_more)
-	ReadOn.hold(scroll, is_visible_in_tree)
+	# Not while a page covers the list.
+	ReadOn.hold(scroll, scroll.is_visible_in_tree)
 	back_button.grab_focus()
 
 

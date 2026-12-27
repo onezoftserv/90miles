@@ -8,7 +8,6 @@ const WAYS: Dictionary[StringName, int] = {&"ui_down": 1, &"ui_up": -1}
 ## How long a direction is held before it goes on, and how fast then: a row of large letters every 60 ms.
 const AFTER_S: float = 0.4
 const PX_S: float = 260.0
-const PUSHED: float = 0.5
 
 var box: ScrollContainer = null
 ## Whether up and down are the box's now.
@@ -26,6 +25,11 @@ static func hold(in_box: ScrollContainer, while_so: Callable) -> void:
 	made.box = in_box
 	made.may = while_so
 	in_box.add_child(made)
+
+
+## How far down is held now, up being less than nothing.
+static func held() -> float:
+	return Input.get_axis(&"ui_up", &"ui_down")
 
 
 ## Whether `event` is up or down, the moves of a stick already pushed among them.
@@ -47,8 +51,9 @@ static func is_same_push(event: InputEvent, action: StringName) -> bool:
 
 
 func _process(delta: float) -> void:
-	var way: float = Input.get_axis(&"ui_up", &"ui_down")
-	if InputLabels.current != InputLabels.Device.GAMEPAD or absf(way) < PUSHED or not may.call():
+	# Above nothing just from where a push counts as a step: the stick's dead zone is taken off already.
+	var way: float = held()
+	if InputLabels.current != InputLabels.Device.GAMEPAD or way == 0.0 or not may.call():
 		_held_s = 0.0
 		_part_px = 0.0
 		return

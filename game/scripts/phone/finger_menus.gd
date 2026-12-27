@@ -13,6 +13,8 @@ const ROW: float = 24.0
 const GAP: int = 4
 ## The list of "Lo visto", as wide as its longest heading with its cells.
 const SEEN_LIST_PX: float = 271.0
+## What is pressed in "Recuerdos", at the left of what is told of it.
+const PRESSED_PX: float = 264.0
 ## The least width of a button that stands alone at a window's foot.
 const FOOT_WIDTH: float = 128.0
 ## siempre-a-la-vista: the most a row of the summary's goal takes, beside the foot's two buttons.
@@ -278,19 +280,28 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	var about := screen.effect.get_parent() as Control
 	var left := _rows()
 	about.get_parent().add_child(left)
-	for part: StringName in [&"%List", &"%Boosts", &"%EndingsSide"]:
+	var endings := screen.get_node(^"%EndingsSide") as Control
+	for part: StringName in [&"%List", &"%Boosts"]:
 		_move(screen.get_node(NodePath(part)) as Control, left)
+	# "Lo visto" and "La balsa" have lists of their own, and need the room.
+	var others: Array[Control] = [screen.seen_page, screen.raft_page]
+	if TouchNames.on:
+		_move(endings, left)
+	else:
+		# Nothing in the log under the endings takes the focus: it has a box of its own, which is read on.
+		endings.custom_minimum_size.x = PRESSED_PX
+		scrolled(screen.endings_log, true)
+		others.append(endings)
 	var pressed := scrolled(left)
 	about.get_parent().move_child(pressed, 0)
-	# "Lo visto" and "La balsa" have lists of their own, and need the room.
-	for page: Control in [screen.seen_page, screen.raft_page]:
-		page.visibility_changed.connect(func() -> void: pressed.visible = not (screen.seen_page.visible or screen.raft_page.visible))
+	for page: Control in others:
+		page.visibility_changed.connect(func() -> void: pressed.visible = not others.any(func(other: Control) -> bool: return other.visible))
 	# The longest words about a cay, in large letters under its postcard.
 	screen.seen_page.scroll.custom_minimum_size.x = SEEN_LIST_PX
 	(screen.seen_page.picture.get_parent() as BoxContainer).add_theme_constant_override(&"separation", GAP - 1)
 	screen.seen_page.about.add_theme_constant_override(&"line_spacing", screen.seen_page.about.get_theme_constant(&"line_spacing") - 1)
 	left.get_parent_control().size_flags_horizontal = Control.SIZE_FILL
-	left.custom_minimum_size.x = 264.0
+	left.custom_minimum_size.x = PRESSED_PX
 	# The button that gives a point back is a "-" and no wider.
 	screen.get_node(^"%Boosts").child_entered_tree.connect(func(row: Node) -> void:
 		for button: Node in row.get_children():
@@ -355,7 +366,8 @@ static func _summary(screen: SummaryScreen) -> void:
 	screen.goal_plate.get_parent().move_child(screen.goal_plate, 0)
 	screen.goal_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	screen.goal_px = GOAL_WIDTH
-	# Its two rows are as tall as the button beside them, so the foot is no taller for it.
+	# With no edge over and under them, two rows are as tall as a phone's button; on a computer, or with a third row, the
+	# foot grows and the list gives up the room.
 	var snug := screen.goal_plate.get_theme_stylebox(&"panel").duplicate() as StyleBox
 	snug.content_margin_top = 0.0
 	snug.content_margin_bottom = 0.0
@@ -550,6 +562,9 @@ static func _pause(menu: PauseMenu) -> void:
 
 static func _lobby(screen: LobbyScreen) -> void:
 	_middle(screen.panel, 560.0)
+	if not TouchNames.on:
+		# A host alone, with three friends to call for and the words about Windows, filled more than the picture.
+		(screen.get_node(^"Panel/Box") as BoxContainer).add_theme_constant_override(&"separation", GAP)
 	for button: Button in [screen.copy_button, screen.invite_button, screen.oficio_button, screen.pinta_button, screen.recuerdos_button, screen.start_button, screen.leave_button]:
 		_foot(button)
 	# The other addresses beside the button too, in the height it has anyway: with a journey to go on with and three

@@ -6,4 +6,5 @@
 - [x] 4. The map whole, with its names pressed by keys (`finger_map.gd`)
 - [x] 5. "Letra grande" in the first window, and "Tamaño de la letra" in Comodidad, in Spanish and in English; the player's guide says the new name (`name_prompt.gd`, `comfort_screen.tscn`, `en_menus.json`, `docs/release/`)
 - [x] 6. Tests, with exactly 1 player offline: every window with "Normal" as its scene draws it, every window read whole with "Grande" in both languages, every button reached with the arrows, the size picked in a run and back
-- [x] 7. Every window looked at with both sizes and in both languages
+- [x] 7. What a second reader found: the log under the endings read to its end, "La balsa" and "Lo visto" opened on a row in sight, nothing held from before the summary, holding it from any button of its row, room for the flag of a landed oficio, and the lobby of a host alone inside the picture
+- [x] 8. Every window looked at with both sizes and in both languages

@@ -152,8 +152,8 @@ func test_the_page_opens_on_its_heading() -> void:
 	var list: ScrollContainer = page.seen_page.scroll
 	assert_true(page.seen_page.buttons()[1].has_focus())
 	assert_eq(list.scroll_vertical, 0, "the heading is not cut")
-	var last: Button = page.seen_page.buttons()[LoVistoPage.ROWS_ON_SHOW - 1]
-	assert_lte(last.get_global_rect().end.y, list.get_global_rect().end.y, "the last row it holds the top for is whole")
+	var last: Button = page.seen_page.buttons()[9]
+	assert_lte(last.get_global_rect().end.y, list.get_global_rect().end.y, "the tenth row is whole under it")
 	page.seen_page.buttons()[-1].grab_focus()
 	await wait_process_frames(4)
 	assert_gt(list.scroll_vertical, 0, "further down it scrolls with the focus")

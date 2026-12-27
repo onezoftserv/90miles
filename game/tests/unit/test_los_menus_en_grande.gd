@@ -218,6 +218,19 @@ func test_the_lobby_and_the_friends_in_other_houses() -> void:
 		lobby.show_turned_away(NetFailure.Reason.BUILD_DIFFERS, "1.5.10")
 		await _is_read(lobby, "and one more who knocked, %s" % language)
 		assert_true(lobby.knock.is_visible_in_tree() and lobby.rematch_line.is_visible_in_tree(), "the group's trip stays in sight")
+		# All a computer's lobby may hold: long names still reading what they won, the trip, the address and who knocked.
+		lobby.perfil_source = func() -> Perfil: return Perfil.new(Perfil.path_beside(settings_path))
+		lobby.show_line(Habla.t(LobbyScreen.PARTY_LANDED_TIMES) % [112, 14])
+		lobby.show_roster({1: "Yusimí Caridad", 2: "Maikel Wilfredo", 3: "Dayana Milagros", 4: "Primo de Esquina"} as Dictionary[int, String], 1, {} as Dictionary[int, Array], READING)
+		for reason: NetFailure.Reason in [NetFailure.Reason.BUILD_DIFFERS, NetFailure.Reason.FULL] as Array[NetFailure.Reason]:
+			lobby.show_turned_away(reason, "Primo de Esquina")
+			await _is_read(lobby, "the fullest of all, %d, %s" % [reason, language])
+		# Alone with a trip to go on with, its three friends called for, and nobody comes in.
+		lobby.show_line(Habla.t(LobbyScreen.KEPT_LINE) % [6, 123] + "\n" + Habla.t(LobbyScreen.MISSING_LINE) % ", ".join(["Maikel Wilfredo", "Dayana Milagros", "Primo de Esquina"]))
+		lobby.show_roster({1: "Yusimí Caridad"} as Dictionary[int, String])
+		lobby.note.text = LobbyScreen.NOBODY_COMES
+		await _is_read(lobby, "alone, with the trip's friends called for, %s" % language)
+		assert_true(lobby.recuerdos_button.is_visible_in_tree() and lobby.note.is_visible_in_tree())
 		lobby.free()
 		var invite := (load("res://scenes/shell/invite_screen.tscn") as PackedScene).instantiate() as InviteScreen
 		shell.screen.add_child(invite)
@@ -270,7 +283,48 @@ func _long_played() -> Perfil:
 		{"number": 23, "landed": true, "days": 14, "islands": 6, "end": "", "ending": String(Finales.ids()[0])},
 		{"number": 22, "landed": false, "days": 9, "islands": 4, "end": "Sed", "ending": ""},
 	])
+	# As many as the page tells.
+	for before: int in RecuerdosScreen.LOG_SHOWN - 2:
+		perfil.run_log.append({"number": 21 - before, "landed": false, "days": 9, "islands": 4, "end": "Sed", "ending": ""})
 	return perfil
+
+
+# The names of the raft's page all bought, with the tenth on the raft.
+func _tenth_name() -> Perfil:
+	var perfil := _long_played()
+	for ware: RaftWare in LaBalsa.wares().names:
+		perfil.raft_wares.append(String(ware.id))
+	perfil.raft_name = String(LaBalsa.wares().names[9].id)
+	return perfil
+
+
+func test_a_page_opens_on_its_row_in_sight() -> void:
+	for letters: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE] as Array[Letra.Size]:
+		var shell := _shell(letters)
+		var screen := RECUERDOS_SCENE.instantiate() as RecuerdosScreen
+		shell.screen.add_child(screen)
+		screen.show_profile(_tenth_name())
+		await _frames(3)
+		screen.show_side(RecuerdosScreen.PageSide.RAFT)
+		await _frames(5)
+		var row: Button = screen.raft_page.buttons()[9]
+		assert_true(row.has_focus(), "the name the raft has, %d" % letters)
+		assert_true(_whole_in(screen.raft_page.scroll, row), "in sight, %d" % letters)
+		if letters == Letra.Size.NORMAL:
+			assert_eq(screen.raft_page.scroll.scroll_vertical, 0, "and the heading with it")
+		for sight: Sight in LoVisto.isles().slice(0, 9):
+			screen.perfil.add_count(sight.keys[0])
+		screen.show_profile(screen.perfil)
+		screen.show_side(RecuerdosScreen.PageSide.SEEN)
+		await _frames(5)
+		row = screen.seen_page.buttons()[9]
+		assert_true(row.has_focus(), "the first cay still to see, %d" % letters)
+		assert_true(_whole_in(screen.seen_page.scroll, row), "in sight, %d" % letters)
+		shell.free()
+
+
+func _whole_in(list: ScrollContainer, row: Control) -> bool:
+	return list.get_global_rect().grow(0.5).encloses(row.get_global_rect())
 
 
 func test_recuerdos_on_every_side() -> void:
@@ -298,11 +352,13 @@ func test_recuerdos_on_every_side() -> void:
 		shell.free()
 
 
+# The summary has the picture to itself, as after a run.
 func _ended(shell: GameShell, players: int) -> SummaryScreen:
 	var screen := SUMMARY_SCENE.instantiate() as SummaryScreen
 	var now: Array[float] = [0.0]
 	screen.clock = func() -> float: return now[0]
-	shell.screen.add_child(screen)
+	shell.screen.hide()
+	shell.add_child(screen)
 	screen.perfil = Perfil.new(Perfil.path_beside(settings_path))
 	screen.settings = shell.settings
 	screen.show_summary(FullSummary.make(true, players), "Otra vez")
@@ -567,6 +623,60 @@ func test_a_stick_held_down_goes_on_reading_and_stops_with_it() -> void:
 	read = credits.scroll.scroll_vertical
 	await wait_seconds(0.2)
 	assert_eq(credits.scroll.scroll_vertical, read, "and stops with the stick")
+	# Wherever a push counts as a step, holding it goes on.
+	credits.scroll.scroll_vertical = 0
+	await _stick(0.6)
+	await wait_seconds(ReadOn.AFTER_S + 0.3)
+	assert_gt(credits.scroll.scroll_vertical, CreditsScreen.SCROLL_STEP_PX, "a stick halfway too")
+	# "Licencias" covers them on a phone.
+	(credits.get_node(^"Panel") as Control).hide()
+	read = credits.scroll.scroll_vertical
+	await wait_seconds(ReadOn.AFTER_S + 0.3)
+	assert_eq(credits.scroll.scroll_vertical, read, "not under a page")
+	await _stick(0.0)
+
+
+# With "Normal" the five buttons of the summary stand in one row, and the list is read from any of them.
+func test_the_summary_goes_on_from_any_button_of_its_row() -> void:
+	var shell := _shell(Letra.Size.NORMAL)
+	var screen := _ended(shell, 4)
+	await _frames(3)
+	for button: Button in [screen.restart_button, screen.home_button, screen.recuerdos_button, screen.oficio_button, screen.pinta_button]:
+		button.show()
+		button.grab_focus()
+		screen.scroll.scroll_vertical = 0
+		await _stick(1.0)
+		await wait_seconds(ReadOn.AFTER_S + 0.2)
+		assert_gt(screen.scroll.scroll_vertical, SummaryScreen.SCROLL_STEP_PX, button.name)
+		await _stick(0.0)
+
+
+# endings-progression "No skipping the summary": whoever dies walking still pushes the stick.
+func test_what_was_held_from_before_the_summary_does_not_move_it() -> void:
+	for letters: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE] as Array[Letra.Size]:
+		var shell := _shell(letters)
+		await _stick(1.0)
+		var screen := SUMMARY_SCENE.instantiate() as SummaryScreen
+		var now: Array[float] = [0.0]
+		screen.clock = func() -> float: return now[0]
+		shell.screen.hide()
+		shell.add_child(screen)
+		screen.show_summary(FullSummary.make(true, 1), "Otra vez")
+		await wait_seconds(ReadOn.AFTER_S + 0.2)
+		assert_eq(screen.scroll.scroll_vertical, 0, "nothing moves before a press counts, %d" % letters)
+		now[0] = SummaryScreen.ACCEPT_DELAY_S + 0.1
+		screen.show_all_prizes()
+		now[0] += SummaryScreen.ACCEPT_DELAY_S + 0.1
+		await wait_seconds(SummaryScreen.ACCEPT_DELAY_S + ReadOn.AFTER_S + 0.2)
+		assert_true(screen.restart_button.has_focus())
+		assert_eq(screen.scroll.scroll_vertical, 0, "nor after, with the same push, %d" % letters)
+		await _stick(0.0)
+		await _frames(2)
+		await _stick(1.0)
+		await wait_seconds(ReadOn.AFTER_S + 0.2)
+		assert_gt(screen.scroll.scroll_vertical, SummaryScreen.SCROLL_STEP_PX, "a new one reads on, %d" % letters)
+		await _stick(0.0)
+		shell.free()
 
 
 # What the page tells at its right is longer than its room: to the right from a row, and down.
@@ -589,6 +699,33 @@ func test_a_text_that_does_not_fit_is_read_on_with_the_keys() -> void:
 		await _press(&"ui_down")
 	assert_almost_eq(box.scroll_vertical, box.get_v_scroll_bar().max_value - box.size.y, 1.0)
 	assert_ne(get_viewport().gui_get_focus_owner(), box, "and then down goes on to the buttons")
+
+
+# The log of the last runs stands under the endings there.
+func test_the_log_under_the_endings_is_read_to_its_end() -> void:
+	var shell := _shell()
+	var screen := RECUERDOS_SCENE.instantiate() as RecuerdosScreen
+	shell.screen.add_child(screen)
+	screen.show_profile(_long_played())
+	screen.turn_page(true)
+	await _is_read(screen, "the endings and seven runs")
+	screen.ending_buttons()[-1].grab_focus()
+	await _press(&"ui_down")
+	var box := get_viewport().gui_get_focus_owner() as ScrollContainer
+	assert_not_null(box, "the log has the focus")
+	if box == null:
+		return
+	assert_true(box.is_ancestor_of(screen.endings_log))
+	for press: int in 20:
+		if get_viewport().gui_get_focus_owner() != box:
+			break
+		await _press(&"ui_down")
+	assert_almost_eq(box.scroll_vertical, box.get_v_scroll_bar().max_value - box.size.y, 1.0)
+	assert_ne(get_viewport().gui_get_focus_owner(), box, "and then down goes on to the buttons")
+	# Back to the keepsakes, and what is pressed is there again.
+	screen.turn_page(false)
+	await _is_read(screen, "the keepsakes again")
+	assert_true(screen.buttons()[0].is_visible_in_tree())
 
 
 # --- from one size to the other ------------------------------------------------------------------------
