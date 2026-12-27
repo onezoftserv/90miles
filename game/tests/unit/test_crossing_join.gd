@@ -109,6 +109,7 @@ func _client_swims(host: CoopSession, client_id: int) -> Crossing:
 	host.body(client_id).inventory.add(&"binoculars", 1)
 	host.body(client_id).meters.energy = 100.0
 	host.body(1).meters.energy = 99.0
+	host.start_route_for(client_id, &"binoculars_swim")  # the first press only warns who stays (uno-se-apura)
 	assert_true(host.start_route_for(client_id, &"binoculars_swim"))
 	var crossing := host.get_node_or_null("Crossing0") as Crossing
 	if crossing != null:

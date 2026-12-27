@@ -335,7 +335,7 @@ def still_duena():
         ".......knnnTT2BkkmmRRRRRRRRRRk..",
         ".......knlnTT2kkmRRRRRRRRRRRRk..",
         ".......k1TTT2kTkkRRRRRRRRRRRrk..",
-        "........krr2kTTTkkrRRRRRRRRRrrk.",
+        "........kBB2kTTTkkrRRRRRRRRRrrk.",
         ".........kkkTTTkkkkrRRRRRRRRrrk.",
         "..........kTT2k.kTkkrrRRRRRRrrk.",
         ".........kTT2k..kTTkkrRRRRRRrrk.",

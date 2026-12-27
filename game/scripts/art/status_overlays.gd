@@ -8,6 +8,8 @@ extends RefCounted
 ## it is copied on every draw. Drawing only: nothing here is read by a rule.
 
 const NAME: String = "Status_%s"
+## la-gente-tambien: the overlay's own note of whether its status is active.
+const ACTIVE: StringName = &"active"
 
 
 ## Draws on `sprite` the overlay of each of `statuses` whose id is in `active`, and hides the rest.
@@ -30,8 +32,27 @@ static func draw(sprite: Sprite2D, statuses: Array[CompanionStatusData], active:
 			layer.centered = sprite.centered
 			layer.offset = sprite.offset
 			sprite.add_child(layer)
+		layer.set_meta(ACTIVE, shown)
 		layer.visible = shown
 		layer.flip_h = sprite.flip_h
+
+
+## la-gente-tambien: follows the figure as it turns: the overlays are drawn for its front frame, so from the
+## side and from behind they are not shown.
+static func turn(sprite: Sprite2D, front: bool) -> void:
+	if sprite == null:
+		return
+	for child: Node in sprite.get_children():
+		var layer := child as Sprite2D
+		if layer == null or not layer.has_meta(ACTIVE):
+			continue
+		layer.visible = front and bool(layer.get_meta(ACTIVE))
+		layer.flip_h = sprite.flip_h
+
+
+## Whether `sprite` has an overlay to show, from the front.
+static func any(sprite: Sprite2D) -> bool:
+	return sprite != null and sprite.get_children().any(func(layer: Node) -> bool: return layer.has_meta(ACTIVE) and bool(layer.get_meta(ACTIVE)))
 
 
 ## The overlay sprite of status `id` on `sprite`, shown or not, or null when none was made.

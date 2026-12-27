@@ -516,7 +516,7 @@ func _pad_craft(agent: Agent, raft: Raft, recipe: StringName) -> void:
 # Walks by the stick until the prompt offers `point`.
 func _stand_at(agent: Agent, point: Interactable, limit_s: float = 4.0) -> bool:
 	var frames: int = roundi(limit_s * FRAMES_PER_S)
-	while frames > 0 and is_instance_valid(point):
+	while frames > 0 and is_instance_valid(point) and _still_plays(agent):
 		if shell.hud.prompt.target == point:
 			_stick(Vector2.ZERO)
 			await _frames(2)
@@ -526,8 +526,14 @@ func _stand_at(agent: Agent, point: Interactable, limit_s: float = 4.0) -> bool:
 		await _frames(2)
 		frames -= 2
 	_stick(Vector2.ZERO)
-	_problem("no prompt for %s where it is: %s" % [point.name if is_instance_valid(point) else &"?", " / ".join(shell.hud.prompt.lines())])
+	if _still_plays(agent):
+		_problem("no prompt for %s where it is: %s" % [point.name if is_instance_valid(point) else &"?", " / ".join(shell.hud.prompt.lines())])
 	return false
+
+
+# The run can end while the bot walks to somebody: then there is no HUD, and nobody to talk to.
+func _still_plays(agent: Agent) -> bool:
+	return not _over and is_instance_valid(shell) and shell.hud != null and is_instance_valid(agent.body) and not agent.body.meters.dead
 
 
 func _run_task(agent: Agent) -> void:
@@ -601,7 +607,7 @@ func _tour(agent: Agent) -> void:
 	await _tour_card()
 	_expect(not agent.body.intent.crouch, "standing after B", "the player ducked")
 	for node: Node in _host.get_tree().get_nodes_in_group(NpcBody.GROUP) + _host.get_tree().get_nodes_in_group(CompanionState.GROUP):
-		if _over or not is_instance_valid(agent.body) or not is_instance_valid(node):
+		if not _still_plays(agent) or not is_instance_valid(node):
 			break
 		await _talk(agent, node as Node2D)
 	if is_instance_valid(agent.body):
@@ -657,7 +663,8 @@ func _talk(agent: Agent, to: Node2D) -> void:
 			return
 		agent.running = false
 		var until_s: float = game_s + 60.0
-		while not agent.path.is_empty() and game_s < until_s and body.global_position.distance_to(on.global_position) > InteractionPicker.REACH_PX * 0.5:
+		while not agent.path.is_empty() and game_s < until_s and _still_plays(agent) and body.global_position.distance_to(on.global_position) > InteractionPicker.REACH_PX * 0.5:
+			_keep_alive(body)
 			_walk(agent)
 			_stick(body.intent.direction)
 			await _frames(4)

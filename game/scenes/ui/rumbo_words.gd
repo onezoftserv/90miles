@@ -86,10 +86,7 @@ func viewer() -> int:
 ## que-se-lea: an island's name inside a sentence: "El cayo del faro" is "el cayo del faro" there. A name
 ## that does not begin with an article keeps its capital.
 static func mid_sentence(island: String) -> String:
-	for article: String in ["El ", "La ", "Los ", "Las ", "The ", "A "]:
-		if island.begins_with(article):
-			return island[0].to_lower() + island.substr(1)
-	return island
+	return Habla.inside(island)
 
 
 ## The fork's line in `locale` for the islands `offered`: their names joined ("A, B o C").

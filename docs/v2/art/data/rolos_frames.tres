@@ -1,0 +1,72 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/rolos.png" id="rolos"]
+
+[sub_resource type="AtlasTexture" id="down_0"]
+atlas = ExtResource("rolos")
+region = Rect2(0, 0, 104, 72)
+
+[sub_resource type="AtlasTexture" id="down_1"]
+atlas = ExtResource("rolos")
+region = Rect2(104, 0, 104, 72)
+
+[sub_resource type="AtlasTexture" id="down_2"]
+atlas = ExtResource("rolos")
+region = Rect2(208, 0, 104, 72)
+
+[sub_resource type="AtlasTexture" id="down_3"]
+atlas = ExtResource("rolos")
+region = Rect2(312, 0, 104, 72)
+
+[sub_resource type="AtlasTexture" id="side_0"]
+atlas = ExtResource("rolos")
+region = Rect2(416, 0, 104, 72)
+
+[sub_resource type="AtlasTexture" id="side_1"]
+atlas = ExtResource("rolos")
+region = Rect2(520, 0, 104, 72)
+
+[sub_resource type="AtlasTexture" id="side_2"]
+atlas = ExtResource("rolos")
+region = Rect2(624, 0, 104, 72)
+
+[sub_resource type="AtlasTexture" id="side_3"]
+atlas = ExtResource("rolos")
+region = Rect2(728, 0, 104, 72)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("down_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("down_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("down_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("down_3")
+}],
+"loop": true,
+"name": &"down",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("side_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("side_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("side_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("side_3")
+}],
+"loop": true,
+"name": &"side",
+"speed": 1.0
+}]

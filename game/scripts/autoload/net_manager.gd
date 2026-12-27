@@ -168,7 +168,7 @@ func request_join(target: NetJoinTarget) -> NetRequest:
 	backend.join(request)
 	_calling = null
 	# The watchdog counts from the request until connected_to_server (design.md D8).
-	var timeout_s: float = backend.profile.join_timeout_s if backend.profile != null else 0.0
+	var timeout_s: float = backend.join_wait_s(target)
 	if timeout_s > 0.0 and request == _request \
 			and (request.is_pending() or request.state == NetRequest.State.READY):
 		_watch_left_s = timeout_s

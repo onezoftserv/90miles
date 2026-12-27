@@ -111,6 +111,11 @@ func test_only_the_client_who_hailed_hears_ramon_go_past() -> void:
 	client.route_refused.connect(func(id: StringName, key: StringName, ref: StringName, _amount: int) -> void: heard.append([id, key, ref]))
 	var host_heard: Array = []
 	host.route_refused.connect(func(id: StringName, key: StringName, ref: StringName, _amount: int) -> void: host_heard.append([id, key, ref]))
+	client.start_route(BOAT)  # the first press only warns who stays (uno-se-apura)
+	assert_true(await wait_until(func() -> bool: return not heard.is_empty(), TIMEOUT_S), "the client hears who stays")
+	assert_eq(passed, [], "nobody was hailed yet")
+	heard.clear()
+	host_heard.clear()
 	client.start_route(BOAT)
 	assert_true(await wait_until(func() -> bool: return not heard.is_empty(), TIMEOUT_S), "the client hears it")
 	assert_eq(passed, [[BOAT, client_id]], "the host's answer: it went past the client")
@@ -140,6 +145,7 @@ func test_a_client_who_rides_ramons_boat_is_remembered_by_the_host() -> void:
 			always.success_chance = 1.0
 			host_routes.offered[i] = always
 	assert_false(host.run_record.has_flag(IslandRoutes.rode_flag(&"ramon")))
+	client.start_route(BOAT)  # the first press only warns who stays (uno-se-apura)
 	client.start_route(BOAT)
 	assert_true(await wait_until(func() -> bool: return host_routes.has_left(client_id), TIMEOUT_S), "the client boards")
 	assert_true(host.run_record.has_flag(&"rode_with_ramon"), "the host's run remembers who carried them")

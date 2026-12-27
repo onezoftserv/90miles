@@ -14,6 +14,8 @@ const STANDARD_PATH: String = "res://assets/art/structures/shelter_art.tres"
 @export var hut_shade: Dictionary[StringName, bool] = {}
 ## la-cueva-se-ve: the chains whose picture is of a cave (the reef's): it stands over the shade that the tides
 ## know for the cave's (TideBand.cave_cells) and over no other, or the car run aground would lie in one too.
+## hueco-entre-piedras: El Loco's key too, whose cave is drawn by its own place. Everywhere else the shade over
+## rock is a roof (the guard post, the village's houses, the lighthouse keeper's), and nobody there speaks of a cave.
 @export var caves: Dictionary[StringName, bool] = {}
 
 

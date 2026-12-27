@@ -1,0 +1,3 @@
+## 5. Milestone C
+closes: Getting in without touching the router
+- [x] `toc-toc` (2026-12-23): a friend in another house whose invitation is not enough sends the host a "Toc, toc", the host pastes it, both games call each other and both routers let the answer in, with no server; over IPv6 too where both have it. The host's window also says when Windows shuts the game out, and no longer blames the internet company for two routers at home. Every kind of house tried with every other in a small internet of software (`tools/net/two_homes.py`); what is left without a way in, and a plan not built for asking a public service for the address: `docs/reviews/2026-12-23-friends-from-other-houses.md`. Tests `test_toc_toc.gd`, `test_toc_toc_solo.gd` (1 player)

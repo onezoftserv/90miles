@@ -159,3 +159,14 @@ func test_one_rider_plugs_the_next_leak_in_half_the_time() -> void:
 	CrossingRig.hold(crossing, body, 0.6)
 	CrossingRig.release(crossing, body)
 	assert_eq(crossing.leaks.list.size(), 0)
+
+
+func test_solo_a_cup_is_nobody_else_s_to_drink() -> void:
+	var session := _session()
+	var body := session.body(CoopSession.HOST_ID)
+	body.inventory.add(&"rain_cup", 1)
+	body.meters.thirst = 20.0
+	assert_false(HandOver.drinks_now(body, 0, null))
+	assert_eq(session.give_for(CoopSession.HOST_ID, 0, CoopSession.HOST_ID), HandOver.Reason.NO_RECEIVER)
+	assert_eq(body.inventory.count_id(&"rain_cup"), 1)
+	assert_almost_eq(body.meters.thirst, 20.0, 0.01)

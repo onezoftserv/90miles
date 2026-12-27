@@ -8,8 +8,8 @@ extends HBoxContainer
 ## and a sun-yellow marker sails the track between two pips (a crossing to or from an off-graph cay
 ## is given progress 0 by RunHud: the miles stay at the island left and the marker rests on its pip). When the party arrives on an island
 ## whose act differs from the one it left, the words give way to the act's name ("Los cayos") in
-## the sun yellow for ACT_SHOW_S of the time the row is on show (an arrival's paper card covers the
-## row first; the name waits for it to leave). Every number comes from Journey and the island index every peer
+## the sun yellow for ACT_SHOW_S of the time the row is on show (the screen of the arrival and its paper
+## card cover the row first; the name waits for both to leave). Every number comes from Journey and the island index every peer
 ## holds, so the row is the same on every peer. RunHud feeds it every frame and hides it while a
 ## sign note is open or a screen is over the run. Nothing moves but the marker: no blink, no fade.
 ## Drawing only.
@@ -59,8 +59,9 @@ func _process(delta: float) -> void:
 
 ## One frame of the act's name; tests step it by hand.
 func step(delta: float) -> void:
-	# The name's time runs only while the row can be read: a paper card over it holds the name back.
-	if _act_left_s <= 0.0 or not is_visible_in_tree():
+	# The name's time runs only while the row can be read: a paper card over it holds the name back, and
+	# que-la-musica-respire so does the screen of the landing.
+	if _act_left_s <= 0.0 or not is_visible_in_tree() or ScreenFade.hides(self):
 		return
 	_act_left_s -= delta
 	if _act_left_s <= 0.0:
@@ -107,6 +108,11 @@ func at_sea() -> bool:
 ## Whether an act's name shows in place of the miles.
 func announcing() -> bool:
 	return _act_left_s > 0.0
+
+
+## que-la-musica-respire: seconds the act's name has been up where it could be read, 0 with none up.
+func announced_s() -> float:
+	return ACT_SHOW_S - _act_left_s if announcing() else 0.0
 
 
 ## The words on show: the miles, or an act's name.

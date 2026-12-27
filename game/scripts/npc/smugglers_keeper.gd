@@ -51,6 +51,8 @@ enum Mood { UNSEEN, DEAL, ROB }
 ## Run flags: they robbed somebody; somebody paid them.
 const ROBBED_FLAG: StringName = &"lancheros_robbed"
 const DEALT_FLAG: StringName = &"lancheros_dealt"
+## la-gente-tambien: a crew stood on this peer less than this long ago was there already: it makes no trip.
+const JUST_STOOD_MS: int = 1000
 
 ## Host: totals of the run (a test reads them).
 var robbed_units: int = 0
@@ -67,6 +69,8 @@ var _gone: Dictionary[StringName, int] = {}
 var _ashore: Dictionary[StringName, bool] = {}
 # This peer (la-vuelta): the crews whose offer its own player has heard, as the host said.
 var _offered: Dictionary[StringName, bool] = {}
+# Every peer: NPC id -> when its crew was stood on this island (engine ms).
+var _stood_ms: Dictionary[StringName, int] = {}
 var _hud: RunHud = null
 
 
@@ -90,7 +94,7 @@ func node_name() -> StringName:
 
 func _ready() -> void:
 	# A crew stood (on the host or from the host's word) shows only while it is ashore; nobody else is touched.
-	keeper.placed.connect(_show)
+	keeper.placed.connect(_on_stood)
 
 
 func smugglers_of(id: StringName) -> SmugglersData:
@@ -290,8 +294,12 @@ func set_ashore(npc_id: String, ashore: bool) -> void:
 	var id := StringName(npc_id)
 	if not _is_from_host() or smugglers_of(id) == null:
 		return
+	var crew := keeper.body_of(id)
+	var was: bool = crew != null and crew.visible
 	_ashore[id] = ashore
 	_show(id)
+	if crew != null and crew.visible != was and Time.get_ticks_msec() - _stood_ms.get(id, -JUST_STOOD_MS) > JUST_STOOD_MS:
+		LanchaTrip.go(crew, ashore)
 	ashore_changed.emit(id, ashore)
 
 
@@ -312,6 +320,8 @@ func leave(npc_id: String, dealt: bool) -> void:
 	if not _is_from_host() or smugglers_of(id) == null:
 		return
 	var npc_talk := keeper.talk_of(id)
+	if is_ashore(id):
+		LanchaTrip.go(keeper.body_of(id), false)
 	keeper.withdraw(id)
 	_ashore.erase(id)
 	_offered.erase(id)
@@ -407,6 +417,13 @@ func _arrive(id: StringName) -> void:
 func _tell(id: StringName, ashore: bool) -> void:
 	if is_host():
 		set_ashore.rpc(String(id), ashore)
+
+
+# A crew has just been stood, on the host or from the host's word.
+func _on_stood(id: StringName) -> void:
+	if smugglers_of(id) != null:
+		_stood_ms[id] = Time.get_ticks_msec()
+	_show(id)
 
 
 # This peer: crew `id`'s figure and talk point show only while they are ashore.

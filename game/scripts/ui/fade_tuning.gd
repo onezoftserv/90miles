@@ -16,6 +16,19 @@ extends Resource
 @export var skip_in_s: float = 0.2
 ## A press this soon after the fade began is the press already under way: it skips nothing.
 @export var skip_after_s: float = 0.25
+## de-una-pantalla-a-otra: a run that ended with no landing: seconds the still of its last moment is held
+## before the dark, and seconds the dark then takes.
+@export var breath_s: float = 0.35
+@export var ending_out_s: float = 0.8
+## de-una-pantalla-a-otra: a run that ended on a death seen on this screen. Seconds the game stays in view as it is,
+## with no press to skip it; seconds the dark takes to close round whoever fell last, seconds it then leaves them in
+## view, and seconds it takes to shut. All but the first are whole pictures of the circle's (12 a second).
+@export var still_s: float = 0.6
+@export var close_s: float = 0.75
+@export var rest_s: float = 0.75
+@export var shut_s: float = 0.16
+## The radius it rests at, in pixels of the 640x360 picture: they, and what got them if it stands beside them.
+@export var rest_px: float = 44.0
 ## The longest the screen may stay anything but clear before the fade clears itself.
 @export var safety_s: float = 5.0
 ## The longest step one frame may move the fade, so the frame that builds an island does not

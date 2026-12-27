@@ -1,0 +1,26 @@
+# The things people sit round and hold (la-gente-tambien). tools/art/people_things.py draws
+# game/assets/art/fx/<name>.png from this file, one picture a name.
+#
+#   = <name> <width>x<height>     starts a picture; the rows after it are its pixels:
+#       .  nothing     #  outline     a  plank, lit     b  plank     s  seam     c  crate     d  crate, shade
+#
+# domino_table: a board of three planks over a fish crate, seen from above and in front.
+
+= domino_table 30x17
+.############################.
+#aaaaaaaaaaaaaaaaaaaaaaaaaaaa#
+#abbbbbbbbbbbbbbbbbbbbsbbbbbb#
+#ssssssssssssssssssssssssssss#
+#abbbbbbsbbbbbbbbbbbbbbbbbbbb#
+#abbbbbbbbbbbbbbbbbbbbbbbbbbb#
+#ssssssssssssssssssssssssssss#
+#abbbbbbbbbbbbbbbsbbbbbbbbbbb#
+#abbbbbbbbbbbbbbbbbbbbbbbbbbb#
+#dddddddddddddddddddddddddddd#
+.############################.
+...#cccdccccccccccccccdccc#...
+...#cccd##############dccc#...
+...#cccdccccccccccccccdccc#...
+...#dddd##############dddd#...
+...#cccdccccccccccccccdccc#...
+...########################...

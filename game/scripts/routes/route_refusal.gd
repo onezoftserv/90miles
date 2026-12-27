@@ -35,6 +35,11 @@ const GLARE: StringName = &"route_glare"
 const NOT_HERE: StringName = &"route_not_here"
 ## el-ciclon: the storm key's hurricane is warned or blowing: no route starts until it passes.
 const SEA_CLOSED: StringName = &"route_sea_closed"
+## uno-se-apura: the first press of a launch that would leave a friend ashore (the id is who, as said; the
+## number, how many), and what those friends read meanwhile (the id is who is about to go).
+const LEAVES: StringName = &"route_leaves"
+const LEAVES_MORE: StringName = &"route_leaves_more"
+const GOING: StringName = &"route_going"
 const NOT_NOW: StringName = &"not_now"
 ## DAY_PHASE_IS: one key per phase (DataEnums.DayPhase order), so each reads naturally.
 const PHASES: Array[StringName] = [&"route_dawn", &"route_day", &"route_dusk", &"route_night"]
@@ -150,6 +155,10 @@ static func line(key: StringName, ref: StringName, amount: int, words: HudText, 
 	if form.is_empty():
 		return words.refusal(NOT_NOW, locale)
 	match key:
+		LEAVES, GOING:
+			return form % ref
+		LEAVES_MORE:
+			return form % amount
 		ITEM:
 			return form % _lower(HudText.item_name(ref, locale))
 		WEATHER:

@@ -14,6 +14,10 @@ extends Resource
 @export var thirst_swim_factor: float
 ## At night; multiplies whatever else applies.
 @export var thirst_night_factor: float
+## a-solas: with nobody else in the run, at any hour (MeterContext.lone).
+@export var thirst_lone_factor: float
+## a-solas: what the night multiplies by for that player, in place of `thirst_night_factor`.
+@export var thirst_lone_night_factor: float
 ## Health lost per second while thirst is empty.
 @export var dry_health_per_s: float
 

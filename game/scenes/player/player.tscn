@@ -130,6 +130,9 @@ properties/36/replication_mode = 1
 properties/37/path = NodePath("SurvivalMeters:gains_taken")
 properties/37/spawn = true
 properties/37/replication_mode = 1
+properties/38/path = NodePath("PlayerNet:net_idle")
+properties/38/spawn = true
+properties/38/replication_mode = 1
 
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_bag"]
 properties/0/path = NodePath("PlayerNet:net_inventory")

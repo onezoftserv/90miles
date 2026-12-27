@@ -36,11 +36,15 @@ When a player sets off, any hint about the island's ways off or the fork ahead S
 - **THEN** the row is empty of it at sea
 
 ### Requirement: The sail and the breeze
-With a sail fitted, on an island that has the crossing under sail, the raft's launch prompt SHALL say whether the breeze that shortens the crossing further is blowing; the sail pulls without it. It never refuses the launch.
+With a sail fitted, on an island that has the crossing under sail, the raft's launch prompt SHALL say whether the breeze that shortens the crossing further is blowing; the sail pulls without it. Where whoever boards could ride the Gulf Stream (escape-routes "Ride the Gulf Stream") it says nothing of the breeze, which would not shorten that crossing. It never refuses the launch.
 
 #### Scenario: A calm morning
 - **WHEN** a lone player stands at a raft with its sail up and no breeze blows
 - **THEN** the prompt adds "Con brisa llegas más rápido."
+
+#### Scenario: Solo, the Gulf Stream is shorter
+- **WHEN** a lone Maestro with compass and charts stands at a raft with its sail up on the last bar, in a calm or a breeze
+- **THEN** the prompt says nothing of the breeze
 
 ## MODIFIED Requirements
 
@@ -107,3 +111,67 @@ While the current island's raft site or built raft has its centre outside the vi
 - **GIVEN** a solo player, offline, in the open on the storm key, with the objective row reading "Busca techo al sureste" and the raft site out of view to the north
 - **WHEN** the HUD is drawn
 - **THEN** the arrow points at the roof in the south-east, and at the raft again once the hurricane has passed
+
+### Requirement: Objective at launch and at sea
+While the local player has left the island on a crossing, the objective row SHALL read "Aguanta hasta tierra" ("Hold on till land"). Otherwise, while the island's built raft stands under the line its launch is warned at (50), it reads "Remienda la balsa: 18/100" ("Mend the raft: 18/100") with the raft's integrity and maximum, by day and by night, unless the raft is too worn to be let go (under 30) and another way off is ready, which is then the goal ("The goal follows another way off"). One at 30 or more, which may leave, is told so only where it can be mended: on an island that keeps a rope only for a raft too worn to leave (`ChainData.loose_raft_kit`, the last bar), and while neither the player nor a mate standing there carries a rope, or the cloth that braids one (or that a mechanic caulks with), the row goes on to the lines after it. Otherwise, while the island's raft is built and the launch would not wait for the dark ("Objective waits for the dark"), it reads the island's launch line (content-data "Launch lines"), or the default "Zarpa pa'l norte" ("Set off north"). With exactly 1 player, offline, the lines are the same.
+
+#### Scenario: Built, then at sea
+- **GIVEN** a solo player, offline, on the sandbar at night with the raft built
+- **WHEN** the HUD is drawn, and again after they launch
+- **THEN** the row reads "Zarpa pa'l cayo", then "Aguanta hasta tierra" for the whole crossing
+
+#### Scenario: The coast cay uses the default line
+- **GIVEN** a solo player, offline, who reached the coast cay with an intact raft, at night
+- **WHEN** the HUD is drawn
+- **THEN** the objective row reads "Zarpa pa'l norte"
+
+#### Scenario: Solo lands with a broken raft
+- **GIVEN** a solo player, offline, on an island by day whose beached raft is at 18 of 100
+- **WHEN** the HUD is drawn, and again with the raft mended to 53
+- **THEN** the row reads "Remienda la balsa: 18/100", then "Espera la noche pa' zarpar" while a patrol boat would see the launch
+
+#### Scenario: The last bar has no rope for a raft that may leave
+- **GIVEN** a solo player, offline, on the last bar at night with an empty bag and a raft at 40 of 100
+- **WHEN** the HUD is drawn, and again with a rope in the bag
+- **THEN** the row reads the launch line, then "Remienda la balsa: 40/100"
+
+### Requirement: When the raft-site arrow hides
+The raft-site arrow SHALL be hidden while what it points at (the site, or the roof or the other way off while the goal is one) is on screen, while the local player has left the island on a crossing, while the crafting list or a sign note is open, while a screen is over the run, while it would touch a window of the HUD, a speech bubble, whoever is speaking, or a call of the guard, and while the player waits for the hurricane to pass under cover or has only a pit to dig. With exactly 1 player, offline, the same holds.
+
+#### Scenario: No arrow at sea
+- **GIVEN** a solo player, offline, on a crossing
+- **WHEN** the HUD is drawn
+- **THEN** no raft-site arrow shows
+
+#### Scenario: Solo speaks where the arrow is
+- **GIVEN** a solo player, offline, with the raft site off the top of the screen
+- **WHEN** they say a line whose window reaches the arrow
+- **THEN** the arrow is hidden until the line goes
+
+#### Scenario: A friend speaks where the arrow is
+- **GIVEN** two players side by side with the raft site off the top of the screen
+- **WHEN** the other one says a line whose window reaches the arrow
+- **THEN** the arrow is hidden until the line goes
+
+### Requirement: Rest button and hint
+The input map SHALL have a `rest` action (R on the keyboard, the right stick's button on a gamepad), listed on the Controles card as "Descansar, dormir" with its current bindings. While this peer's own player is on their feet and a rest would be accepted where they stand (by the rules a peer can read: the hour, the ground, the shade, a lit fire or a roof), the screen shows the standing hint "[R] Echar una siesta", "[R] Esperar la noche" or "[R] Acostarte a dormir" (the siesta and the sleep followed by the energy they give now, "(+60 de energía)", when there is any to gain: survival-meters "What a night's sleep pays is said") with the button's label for the device in use; within `wait_hint_tiles` (6) of what they leave on (the raft, or another way off that is ready: "The goal follows another way off") while it waits for the dark, a player in the sun reads "Pa' esperar la noche, [R] bajo techo" (a palm's shadow is no shade by the rules); a player awake at night with nowhere to sleep reads "Fogatica y [R] al lado: la noche vuela" once a night, for `night_tip_s` (10) after `night_tip_after_s` (8) of it, while at least `night_tip_left_s` (90) of night is left, there is nothing ready to leave on (no raft built and no other way off ready), no threat is known and no friend is out on a crossing; with more than one living player on the island it reads "Fogatica y [R] to's: la noche vuela" ("Small fire, everyone [R]: the night flies"), since the night flies only when all of them lie down; otherwise no hint. A line too wide for the room beside the meters window goes under it. A solo player sees the same hint.
+
+#### Scenario: The hint follows the place
+- **GIVEN** one offline player at 12:40 with energy 40
+- **WHEN** they stand in shade, then in the sun, then at night by a lit fire, then the fire goes out
+- **THEN** the hint reads "[R] Echar una siesta (+28 de energía)", nothing, "[R] Acostarte a dormir (+60 de energía)", nothing
+
+#### Scenario: Solo, told how the night goes by
+- **GIVEN** one offline player on their feet at nightfall, with no fire or roof near and the raft not built
+- **WHEN** 9 s pass, then 10 more
+- **THEN** the strip reads "Fogatica y [R] al lado: la noche vuela", then nothing for the rest of that night
+
+#### Scenario: Two friends, told how the night goes by
+- **GIVEN** a host and a client on their feet at nightfall, with no fire or roof near and the raft not built
+- **WHEN** 9 s pass
+- **THEN** both read "Fogatica y [R] to's: la noche vuela"; with the friend out at sea instead, the one ashore reads nothing
+
+#### Scenario: Solo, the skiff is ready and no raft is built
+- **GIVEN** one offline player on their feet at nightfall, with no fire or roof near, no raft and the skiff mended
+- **WHEN** 9 s pass
+- **THEN** no night tip shows

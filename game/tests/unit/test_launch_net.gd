@@ -204,5 +204,5 @@ func test_a_client_reads_the_stage_and_its_bar() -> void:
 	client.body(me).global_position = site.global_position
 	var hud := _hud(client)
 	hud.prompt.tick(0.1)
-	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Construir Balsa", "Etapa 2/4: Armar el piso", "50 %"]))
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Construir Balsa", "Etapa 2/4: Armar el piso", "Esta etapa: Energía -15, Sed -4", "50 %"]))
 	assert_almost_eq(hud.prompt.bar_progress(), 0.5, 0.001)

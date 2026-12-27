@@ -17,6 +17,10 @@ const FLAMES: int = 4
 const SMOKES: int = 2
 const FLAME_FPS: float = 8.0
 const SMOKE_FPS: float = 2.0
+## la-candela-viva: where the smoke climbs from, over the mast's foot, and the rows of its sheet's last two
+## frames that are embers on the yard (the smoke over them is drawn as every smoke is).
+const SMOKE_FROM: Vector2 = Vector2(0.0, -32.0)
+const EMBERS: Rect2 = Rect2(0.0, 17.0, 32.0, 4.0)
 const BURST_SIZE: Vector2 = Vector2(32.0, 40.0)
 const BURSTS: int = 6
 const BURST_FPS: float = 9.0
@@ -32,6 +36,17 @@ const BURST_FOOT: Vector2 = Vector2(16.0, 34.0)
 var falls: Array[Dictionary] = []
 
 var _heard: SeaLightning = null
+## la-candela-viva: the smoke of the burning yard, and of what is left of it, off the top of the mast.
+var _smoke: SmokeColumn = SmokeColumn.new()
+
+
+func _ready() -> void:
+	_smoke.tone = SmokeColumn.Tone.DARK
+	_smoke.height_px = 44.0
+	_smoke.count = 7
+	_smoke.life_s = 2.2
+	_smoke.feeding = false
+	add_child(_smoke)
 
 
 func _process(delta: float) -> void:
@@ -48,6 +63,11 @@ func step(delta: float) -> void:
 		_heard.fell.connect(_on_fell)
 	for fall: Dictionary in falls:
 		fall["age_s"] = float(fall["age_s"]) + delta
+	_smoke.feeding = fire_frame() >= 0
+	if _smoke.feeding:
+		var foot: Vector2 = crossing.sail.mast.global_position
+		_smoke.position = to_local(foot + CrossingRide.at(crossing, foot)) + SMOKE_FROM
+		_smoke.tone = SmokeColumn.Tone.DARK if fire_frame() < FLAMES else SmokeColumn.Tone.PALE
 	falls = falls.filter(func(fall: Dictionary) -> bool: return float(fall["age_s"]) * BURST_FPS < BURSTS)
 	queue_redraw()
 
@@ -89,4 +109,7 @@ func _draw() -> void:
 
 
 func _draw_frame(sheet: Texture2D, size: Vector2, index: int, top_left: Vector2) -> void:
+	if sheet == fire and index >= FLAMES:
+		draw_texture_rect_region(sheet, Rect2(top_left.floor() + EMBERS.position, EMBERS.size), Rect2(EMBERS.position + Vector2(index * size.x, 0.0), EMBERS.size))
+		return
 	draw_texture_rect_region(sheet, Rect2(top_left.floor(), size), Rect2(Vector2(index * size.x, 0.0), size))

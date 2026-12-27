@@ -12,7 +12,7 @@ import png
 
 PERSON = (16, 28)
 # frames a sheet holds, for the sheets of more than one
-FRAMES = {"car": 5, "comite_post": 2, "pozo_faro": 3, "cantera": 3, "animo_places": 4, "ahogado": 3, "turtle_nest": 2, "crab_nest": 4}
+FRAMES = {"car": 5, "comite_post": 2, "pozo_faro": 5, "cantera": 3, "animo_places": 4, "ahogado": 3, "turtle_nest": 2, "crab_nest": 4}
 
 
 def drawn(image, x0, width):

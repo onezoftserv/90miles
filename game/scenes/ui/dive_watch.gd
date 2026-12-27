@@ -123,7 +123,7 @@ func _tell(key: StringName) -> void:
 	if key == TIRED_LINE:
 		_show(words.line(key, locale))
 		return
-	var said: StringName = StringName(key + ONCE) if PlayerInput.toggles_pace or TouchNames.on else key
+	var said: StringName = StringName(key + ONCE) if PlayerInput.toggles_pace or TouchNames.glass() else key
 	_show(words.line(said, locale) % InputLabels.label_for(DIVE_ACTION, InputLabels.current, words, locale))
 
 

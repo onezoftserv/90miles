@@ -292,9 +292,9 @@ HEAD = (
 )
 # What a face does, from row 9 of the head: laughing with her eyes shut, looking at us, dark glasses.
 FACES = {
-    "laughs": (".k(kk(())(kk)]k.", ".kk((k())k((kk..", "..k((()))(((]k..", "..k)(rwwwr()]k..", "...k)(rrr)]k...."),
-    "looks": (".k(kk(((((kk)]k.", ".kkwk((((kw(kk..", "..kwU(())Uw(]k..", "..k)((rrr(()]k..", "...k)(((())]k..."),
-    "glasses": (".kRRRRRRRRRRRRk.", ".kkRnnnRRnnnRk..", "..kRnnR(RnnRk...", "..k)(rwwwr()]k..", "...k)(rrr)]k...."),
+    "laughs": (".k(kk(())(kk)]k.", ".kk((k())k((kk..", "..k((()))(((]k..", "..k)(]ww](()]k..", "...k)(]])(]k...."),
+    "looks": (".k(kk(((((kk)]k.", ".kkwk((((kw(kk..", "..kwU(())Uw(]k..", "..k)((]]((()]k..", "...k)(((())]k..."),
+    "glasses": (".kRRRRRRRRRRRRk.", ".kkRnnnRRnnnRk..", "..kRnnR(RnnRk...", "..k)(]ww](()]k..", "...k)(]])(]k...."),
 }
 BUST = (
     "......)))]......",
@@ -307,6 +307,8 @@ BUST = (
     "...uuuuuuuUUU...",
     "...uuuuuuuUUU...",
 )
+# The deepest shade of the darkest skin is nearly black, and along a jaw it is a beard: on these faces it goes a tone up.
+JAW = {2: {"]": "p"}}
 LADY = (32, 33)
 # The row where the water starts on her, and what she stirs up: foam, then her own shape seen through clean water.
 WET = 28
@@ -349,11 +351,11 @@ def lady(skin, cap, flowers, suit, face, up=0, other_way=False):
     limb(dry, [(24, 17), (24, 12), (22, 8), (18, 5), (13, 4)], tones)
     for x, y in ((1, 5), (10, 3)):
         stamp(dry, [f".{a}{a}.", f"{a}{a}{a}{b}", f"{a}{a}{b}{b}", f".{b}{b}."], x, y)
-    dress = dict(zip("abc", cap), **dict(zip("fg", flowers)), **dict(zip("uU", suit)))
+    dress = dict(zip("abc", cap), **dict(zip("fg", flowers)), **dict(zip("uU", suit)), **JAW.get(skin, {}))
     sitios_a.put(dry, BUST, 8, 22, skin, **dress)
     outline(dry, "k")
     sitios_a.put(dry, HEAD, 8, 8, skin, **dress)
-    sitios_a.put(dry, FACES[face], 8, 17, skin)
+    sitios_a.put(dry, FACES[face], 8, 17, skin, **JAW.get(skin, {}))
     closed(dry)
     over(im, kit.cut(dry, 0, up, LADY[0], WET))
     for y, wide, key in ((1, 13, "Q"), (2, 11, "Q"), (3, 9, "Q"), (4, 6, "X")):
@@ -436,8 +438,8 @@ def teacher():
     outline(im, "k")
     head = mirrored(stage.rows_of(kit.pose(kit.person("body_woman", skin, "", "", ""), "side"), 4, 18))
     over(im, head, 2, 6)
-    # what she is calling out, and a hoop in her ear
-    stamp(im, ["rr"], 14, 23)
+    # what she is calling out, a row of skin under the white of her eye, and a hoop in her ear
+    stamp(im, ["33", "bb"], 14, 22)
     dot(im, 20, 20, "y")
     stamp(im, CURLS, 11, 6)
     return im

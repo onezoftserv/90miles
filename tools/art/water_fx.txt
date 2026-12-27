@@ -1,0 +1,135 @@
+# What a body does to the water (del-agua-a-la-balsa): rings, a swimmer's wake and loose foam, drawn as text in
+# the way of ride_fx.txt (its head says how). Built by the same tool:
+#   python3 -I tools/art/ride_fx.py --recipe tools/art/water_fx.txt
+# into game/assets/art/sea/<picture>.png, a picture's frames side by side.
+
+# A ring on the water where a foot went in, an arm came down or a body went under, opening and gone.
+= anillo 30x11
+- 1
+.
+.
+.
+.
+...........gggggggg
+..........f........f
+...........ffffffff
+- 2
+.
+.
+.
+..........gggg..gggg
+.......ggg..........ggg
+......f................f
+.......fff..........fff
+..........ffff..ffff
+- 3
+.
+.
+..........ccc....ccc
+......ccc............ccc
+....cc..................cc
+...g......................g
+....gg..................gg
+......ggg............ggg
+..........gggg..gggg
+- 4
+.
+...........ss....ss
+......ss..............ss
+.
+..s........................s
+.
+..c........................c
+.
+......cc..............cc
+...........cc....cc
+
+# The water parting behind a swimmer who keeps up with the vessel, its dashes going astern.
+= estela_nado 28x18
+- 1
+........gg........gg
+........gg........gg
+.
+.......gg..........gg
+......gg............gg
+.
+.....g................g
+.....c................c
+.
+....c..................c
+...c....................c
+.
+..c......................c
+.
+.
+.s........................s
+.
+.
+- 2
+.
+........gg........gg
+.......gg..........gg
+.
+......gg............gg
+......g..............g
+.
+.....c................c
+....c..................c
+.
+...c....................c
+...c....................c
+.
+..s......................s
+.
+.
+s..........................s
+.
+- 3
+........gg........gg
+.
+.......gg..........gg
+.......gg..........gg
+.
+......g..............g
+.....g................g
+.
+....c..................c
+....c..................c
+.
+...c....................c
+.
+.
+.s........................s
+.
+.
+s..........................s
+
+# Foam that something fast left on the water, coming apart.
+= espuma_suelta 15x6
+- 1
+...ffff..ff
+..fgfffffff.f
+.ffffggfffffff
+.gggffffggfffg
+..ggggggggggg
+....ggg..gg
+- 2
+...gff...ff
+..g..fff..f.f
+.ff.g..ff...ff
+.g..ffg..g..fg
+..gg..gg..gg
+....g....g
+- 3
+....g.....g
+..g...gg.....g
+.g...g...g...
+.g..g.....g..g
+..c...cc...c
+....c....c
+- 4
+....s.......
+..........s
+..s....s
+...........s
+.....s...

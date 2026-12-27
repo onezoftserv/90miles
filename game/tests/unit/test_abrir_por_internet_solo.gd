@@ -241,6 +241,7 @@ func test_a_host_alone_opens_the_game_from_the_lobby() -> void:
 	assert_eq(invite.field.text, OUTSIDE)
 	assert_eq(get_viewport().gui_get_focus_owner(), invite.copy_button)
 	assert_false(invite.steps.visible, "nothing is left to do by hand")
+	assert_false(invite.help.visible)
 	invite.copy_button.pressed.emit()
 	var read: Dictionary = NetPeers.read_address(copied[0])
 	assert_eq([read["address"], read["port"]], [OUTSIDE, port])
@@ -254,6 +255,24 @@ func test_a_host_alone_opens_the_game_from_the_lobby() -> void:
 	shell.free()
 	router.finish()
 	router.make_client = func() -> Object: return UPNP.new()
+
+
+# A router that opens nothing may still tell the address, seconds later: what the host has done meanwhile stays.
+func test_a_refusal_does_not_take_what_the_host_wrote() -> void:
+	_house.refuses = true
+	var invite := (load("res://scenes/shell/invite_screen.tscn") as PackedScene).instantiate() as InviteScreen
+	add_child_autofree(invite)
+	invite.bind(null, PORT, "192.168.1.70")
+	invite._router = _router
+	for each: Array in [["", "", OUTSIDE], ["198.51.100.9", "198.51.100.9", OUTSIDE], ["", "198.51", "198.51"], [OUTSIDE + ":9000", OUTSIDE + ":9000", OUTSIDE + ":9000"]]:
+		invite.field.text = each[0]
+		invite._on_router_pressed()
+		invite._show_router()
+		invite.field.text = each[1]
+		await _settle(_router)
+		assert_eq(_router.state, RouterPort.State.REFUSED)
+		invite._show_router()
+		assert_eq(invite.field.text, each[2], "%s, and then %s" % [each[0], each[1]])
 
 
 func test_a_solo_run_opens_nothing() -> void:

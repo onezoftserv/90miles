@@ -1,0 +1,206 @@
+{
+  "parts": [
+    {
+      "id": "hair_yordan",
+      "over": "body_man",
+      "outline": "#000000",
+      "legend": {"B": "#8f563b", "C": "#cbdbfc", "D": "#595652", "L": "#2b93bd", "N": "#2fa9c4", "X": "#4fc7d1", "b": "#663931", "k": "#000000", "n": "#222034", "p": "#45283c", "q": "#323c39", "s": "#9badb7", "t": "#d9a066", "w": "#ffffff"},
+      "down": [
+        "................................",
+        "...........kkk.kk.kkk...........",
+        "..........ktqnktqktqnk..........",
+        ".........kqqnnqqnnqqnnk.........",
+        ".........knqtnnqtnnqtnk.........",
+        ".........knnqnnnqnnnqnk.........",
+        ".........kXXXXXXXXNNNNk.........",
+        ".........kXXwXXXXXNNNLk.........",
+        "........kwwwwwwwwwwwwCCk........",
+        "........kssCCCCCCCCCsssk........",
+        ".........kkkkkkkkkkkkkk.........",
+        ".........nn..........nn.........",
+        ".........nnpbkkbbkkbpnn.........",
+        ".........nnpBwkbbkwBpnn.........",
+        "..........kpbwDBBDwbpk..........",
+        "...........kbbbBBbbbk...........",
+        "...........kpbbnnbbpk...........",
+        "............kpbbbbpk............"
+      ],
+      "side": [
+        "................................",
+        "..........kkk.kk.kkk............",
+        ".........ktqnktqktqnk...........",
+        "........kqqnnqqnnqqnnk..........",
+        "........knqtnnqtnnqtnk..........",
+        ".........knqnnnqnnnqnk..........",
+        ".........kXXXXXXXXXNNk..........",
+        ".........kNXXXXXXXwXNkkk........",
+        ".........kkLNNNNNwwwwwwwk.......",
+        ".........knnkkkkkkssCCCCk.......",
+        ".........knnnnnn..kkkkkk........",
+        ".........knnnnn.................",
+        "..........knnnppbkkkBk..........",
+        "...........knnppbbwkBk..........",
+        "............kbnpbbwDBk..........",
+        "............kpbbbbbbBk..........",
+        "............kpbbbbnnk...........",
+        ".............kbpbbbpk..........."
+      ],
+      "up": [
+        "................................",
+        "...........kkk.kk.kkk...........",
+        "..........ktqnktqktqnk..........",
+        ".........kqqnnqqnnqqnnk.........",
+        ".........knqtnnqtnnqtnk.........",
+        ".........knnqnnnqnnnqnk.........",
+        ".........kXXXXXXXXNNNNk.........",
+        ".........kXXXXkkkkNNNLk.........",
+        ".........kNNNkqqnnkLLLk.........",
+        ".........kqnnqnnqnnnnnk.........",
+        ".........kqnnnnnnnnnnnk.........",
+        ".........knnnnnnnnnnnnk.........",
+        ".........knnnnnnnnnnnnk.........",
+        "..........knnnnnnnnnnk.........."
+      ]
+    },
+    {
+      "id": "hair_turista_toalla",
+      "over": "body_man",
+      "outline": "#000000",
+      "legend": {"6": "#c08a5a", "C": "#cbdbfc", "L": "#2b93bd", "N": "#2fa9c4", "R": "#d95763", "U": "#5b6ee1", "W": "#fae8c4", "Z": "#e6bf88", "k": "#000000", "r": "#ac3232", "t": "#d9a066", "w": "#ffffff"},
+      "down": [
+        "................................",
+        "................................",
+        "............kkkkkkkk............",
+        "..........kkWWWWWWWZkk..........",
+        "..........kWWWWWWWWZZk..........",
+        ".........kWWWWWWWWWZZZk.........",
+        ".........kRRRRRRRRRrrrk.........",
+        "........kkrrrrrrrrrrrrkk........",
+        ".......kWWWWWWWWWWWWZZZZk.......",
+        ".......kWZZZZZZZZZZZZZZ6k.......",
+        ".......kk66666666666666kk.......",
+        "........kkkkkkkkkkkkkkkk........",
+        "..........kwwwwwwwwwCk..........",
+        ".........kwwCwwwwwwCwCk.........",
+        ".........kwwCwwCCwwCwCk.........",
+        ".........kwCwwwwwwwwCwk.........",
+        ".........kwCwwwwRRRwwCk.........",
+        "........kwwCwwwwkkkwwCCk........",
+        "........kwCwwwwwRRRwwCwk........",
+        "........kwCwwwwRRRRRwCCk........",
+        "........kwCwwwwwUUUwwwCk........",
+        "........kNLNNNNwRwRwNkLk........",
+        "........kwwCkwwwwwwkk.k.........",
+        "........kNNk.kkkkkk.............",
+        ".........kk....................."
+      ],
+      "side": [
+        "................................",
+        "................................",
+        "............kkkkkk..............",
+        "..........kkWWWWWZkk............",
+        "..........kWWWWWWWZk............",
+        ".........kWWWWWWWWZZk...........",
+        ".........kRRRRRRRRrrk...........",
+        "........kkrrrrrrrrrrkk..........",
+        "......kkWWWWWWWWWWWWZZkk........",
+        ".....kWWZZZZZZZZZZZZZZZ6k.......",
+        ".....kk666666666666666kk........",
+        "......kkkkkkkkkkkkkkkkk.........",
+        "..........ttkwwwwwwwwCk.........",
+        "...........tkwCwwwwwwwk.........",
+        "...........kwwCwwwwwwwwk........",
+        "...........kwCwwwwwwwCCk........",
+        "..........kwwCwwwwRRwk..........",
+        "..........kwwCwwwwkkwk..........",
+        "..........kwCwwwwwRRwk..........",
+        "..........kwCwwwwRRRRk..........",
+        "..........kwCwwwwwUUwk..........",
+        "..........kNLNNNNwRwNk..........",
+        "..........kwwCkwwwwwCk..........",
+        "...........kwCkkkwwCk...........",
+        "............kk...kkk............"
+      ],
+      "up": [
+        "................................",
+        "................................",
+        "............kkkkkkkk............",
+        "..........kkWWWWWWWZkk..........",
+        "..........kWWWWWWWWZZk..........",
+        ".........kWWWWWWWWWZZZk.........",
+        ".........kRRRRRRRRRrrrk.........",
+        "........kkrrrrrrrrrrrrkk........",
+        ".......kWWWWWWWWWWWWZZZZk.......",
+        "......kWWZZZZZZZZZZZZZZZ6k......",
+        "......kk6666666666666666kk......",
+        "........kkttttttttttttkk........",
+        "........kwkttttttttttkCk........",
+        "........kwkttttttttttkCk........",
+        "........kwwkttttttttkCCk........",
+        "........kww..........CCk........",
+        "........kwwk........kCCk........",
+        "........kwk..........kCk........",
+        "........kNk..........kLk........",
+        "........kwk..........kCk........",
+        "........kk............kk........"
+      ]
+    }
+  ],
+  "clothes": [
+    {
+      "id": "outfit_yordan",
+      "from": "outfit_tee_shorts",
+      "over": "body_man",
+      "outline": "#000000",
+      "legs": {"#8f974a": "#4fc7d1", "#8a6f30": "#2fa9c4", "#524b24": "#2b93bd"},
+      "cut": {
+        "down": {
+          "top": 21,
+          "rows": [
+            ".........xxx........xxx........."
+          ]
+        }
+      },
+      "lay": {
+        "down": [
+          {
+            "mode": "on",
+            "top": 18,
+            "legend": {"R": "#d95763", "X": "#4fc7d1", "k": "#000000", "s": "#9badb7"},
+            "rows": [
+              "............R......R............",
+              "............XR....RX............",
+              ".............R....R.............",
+              "..............R..R..............",
+              "................Rs..............",
+              "................sk.............."
+            ]
+          }
+        ],
+        "side": [
+          {
+            "mode": "on",
+            "top": 19,
+            "legend": {"N": "#2fa9c4", "R": "#d95763"},
+            "rows": [
+              ".............R..................",
+              ".............NR.................",
+              "..............NR................"
+            ]
+          }
+        ],
+        "up": [
+          {
+            "mode": "on",
+            "top": 18,
+            "legend": {"R": "#d95763", "X": "#4fc7d1"},
+            "rows": [
+              ".............RRRRRR.............",
+              "............XX....XX............"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -55,7 +55,7 @@ hint_en = "A launch lies aground at the haul-out, beside the log rollers on the 
 script = ExtResource("2_route")
 route_id = &"gulf_stream"
 hint_es = "La brújula y las cartas andan por el cayo. Con {un maestro|una maestra} o con mar en el cuerpo, la corriente te lleva rápido; no te caigas."
-hint_en = "The compass and the charts are somewhere on the cay. With a {Maestro|Maestra} or sea time behind you, the current takes you fast; don't fall in."
+hint_en = "The compass and the charts are somewhere on the cay. With a {Maestro|Maestra} aboard or a few crossings behind you, the current takes you fast; don't fall in."
 
 [sub_resource type="Resource" id="Resource_tabla"]
 script = ExtResource("2_route")

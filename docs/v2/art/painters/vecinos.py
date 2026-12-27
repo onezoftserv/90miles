@@ -133,7 +133,7 @@ HAT_CHEWED = (
 SLEEPY = (
     "k(kk))kk(k",
     "k)))(()))k",
-    ".ksaassak.",
+    ".ksa))ask.",
     "ksa.kk.as.",
 )
 LAP = (
@@ -270,9 +270,12 @@ HAIR_SIDES = (
     ".knp))))))))pnk.",
     ".knp))))))))pnk.",
 )
-MOUSTACHE = (
-    ".kknnnnnnkk.",
-    ".kn)wwww)nk.",
+# From the row under the whites of his eyes: skin, two teeth with a cheek at each side, and a goatee. It is the face of
+# hair_del_paquete (people_pasito.json): change both.
+GRIN = (
+    "..)))(()))..",
+    "...)[ww[)...",
+    "....nnnn....",
 )
 
 
@@ -287,7 +290,7 @@ def paquete(beat):
     man = body(1, rows=(0, 25), outfit="outfit_tee_shorts", cloth=("#fbf236", "#df7126", "#8f563b", "#663931"))
     over(dry, man, 16, 9)
     put(dry, HAIR_SIDES, 24, 16)
-    put(dry, MOUSTACHE, 26, 26)
+    put(dry, GRIN, 26, 25)
     put(dry, BAG, 21, 3)
     if beat:
         # the little light of the disk blinks, and the wind lays the bag's ears over
@@ -821,6 +824,7 @@ def hielo(beat):
     rect(dry, 11, 30, 28, 1, "n")
     man = body(1, rows=(6, 25), outfit="outfit_tee_shorts", cloth=("#99e550", "#6abe30", "#37946e", "#4b692f"))
     over(dry, man, 9, 8)
+    put(dry, (")))(()))",), 21, 24)  # skin between the whites of his eyes and the scarf
     put(dry, SCARF, 19, 25)
     put(dry, BEANIE, 17, 5)
     rect(dry, 9, 33, 46, 1, "w")
@@ -1072,8 +1076,30 @@ def sheet():
     return out
 
 
+# What names the sheet in the game: a node of the crossing, as every sheet of sea/ is on one.
+IN_THE_CROSSING = f"""; The neighbour's node, for game/scenes/crossing/crossing.tscn. The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Script" path="res://scenes/crossing/crossing_vecino_look.gd" id="39_vecino"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/vecinos.png" id="40_vecinos"]
+
+; 2. After the last [node]:
+[node name="Vecino" type="Sprite2D" parent="." groups=["art_view"]]
+visible = false
+z_index = -29
+texture = ExtResource("40_vecinos")
+centered = false
+offset = Vector2({-MIDDLE}, {-LINE})
+hframes = 2
+vframes = {len(ROWS)}
+script = ExtResource("39_vecino")
+"""
+
+
 def main():
     kit.write(sheet(), "vecinos")
+    (kit.OUT / "data").mkdir(parents=True, exist_ok=True)
+    (kit.OUT / "data" / "crossing_vecino.txt").write_text(IN_THE_CROSSING, encoding="utf-8", newline="\n")
     boards(kit.CAPTURES / "sea_crossing.png", kit.CAPTURES / "sea_large_letters.png")
 
 

@@ -17,6 +17,15 @@ const HIDDEN_RANGES: Array[Vector2i] = [
 	Vector2i(0x200B, 0x200F), Vector2i(0x202A, 0x202E), Vector2i(0x2060, 0x206F),
 	Vector2i(0xFEFF, 0xFEFF),
 ]
+## cual-es-cual: a letter written in two pieces, as some computers and phones copy it, and the one the fonts have.
+const IN_PIECES: Dictionary[String, String] = {
+	"a\u0301": "á", "e\u0301": "é", "i\u0301": "í", "o\u0301": "ó", "u\u0301": "ú", "u\u0308": "ü", "n\u0303": "ñ",
+	"A\u0301": "Á", "E\u0301": "É", "I\u0301": "Í", "O\u0301": "Ó", "U\u0301": "Ú", "U\u0308": "Ü", "N\u0303": "Ñ",
+}
+## cual-es-cual: the letters that only an accent tells from the plain one, and the plain ones in the same order. The ñ is
+## a letter of its own: Ñico is not Nico.
+const ACCENTED: String = "áàâäãåéèêëíìîïóòôöõúùûü"
+const PLAIN: String = "aaaaaaeeeeiiiiooooouuuu"
 ## 0 is automatic; 1 to MAX_SCALE is fixed.
 const MAX_SCALE: int = 4
 ## sound-pass "Volume level" (owner Q1 A): steps of 10 %, 80 % on a fresh install.
@@ -24,6 +33,9 @@ const MAX_VOLUME: int = 10
 const DEFAULT_VOLUME: int = 8
 ## cada-cosa-a-su-volumen: the volumes under `volume`, by their names here and in the file.
 const VOLUME_PARTS: Array[StringName] = [&"music", &"ambience", &"effects", &"voices"]
+## cual-es-cual: the section of the file with `crew`, and how many of them are kept.
+const CREW: String = "crew"
+const MAX_CREW: int = 12
 ## recetas-de-oficio: the background a fresh install plays (a BackgroundData id), and the longest id
 ## the file may hold.
 const DEFAULT_BACKGROUND: StringName = &"pescador"
@@ -78,6 +90,8 @@ var voices: int = MAX_VOLUME:
 		voices = clampi(value, 0, MAX_VOLUME)
 ## sonidos-por-escrito "Escribir los sonidos": the run's HUD names what is heard, and from which side.
 var written_sounds: bool = false
+## con-el-telefono-callao: the box above was touched once. Until then a phone with its sound off decides.
+var written_chosen: bool = false
 ## las-malas-palabras "Sin malas palabras": handwritten lines and found texts show their clean
 ## variants on this install's screen (Habla.soft). Off on a fresh install: the swearing is intended.
 var soft_speech: bool = false
@@ -86,6 +100,9 @@ var pinta: String = ""
 ## se-ve-el-cambio: the hair each body had when the player last changed from it in "Tu pinta". Not saved: it
 ## lasts while the game is open, however often the window is.
 var hair_left: Dictionary[StringName, StringName] = {}
+## cual-es-cual: the look slot each friend had the last time they played in a game this install hosted, by player id,
+## the latest last: their clothes keep their colour from one evening to the next (CoopSession.looks_away).
+var crew: Dictionary[String, int] = {}
 ## el-ingles "Idioma": "es" or "en" (Habla.LOCALES); Spanish on a fresh install.
 var language: String = "es"
 ## recetas-de-oficio: the background this install's player plays (a BackgroundData id), picked on the
@@ -103,8 +120,10 @@ var pad_names: int = 0:
 ## letras-con-el-mando: the address this install tried to join last, "" before the first; it never
 ## leaves this computer (a phone's own backup takes it along with the rest: telefono-nuevo).
 var last_address: String = ""
+## toc-toc: what the last invitation said of that host's house (HouseNote), "" for an address alone.
+var last_house: String = ""
 ## la-invitacion: the public address this install's player wrote for friends in other houses, "" before
-## the first. It leaves this computer only inside the invitation they copy.
+## the first. It leaves this computer only inside the invitation or the "Toc, toc" they copy.
 var public_address: String = ""
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.
@@ -212,15 +231,25 @@ static func _load(file_path: String) -> GameSettings:
 	var written_value: Variant = config.get_value("audio", "written", false)
 	if written_value is bool:
 		settings.written_sounds = written_value
+	var chosen_value: Variant = config.get_value("audio", "written_chosen", false)
+	if chosen_value is bool:
+		settings.written_chosen = chosen_value
 	var names_value: Variant = config.get_value("play", "pad_names", 0)
 	if names_value is int and names_value >= 0 and names_value <= InputLabels.Pad.size():
 		settings.pad_names = names_value
 	var address_value: Variant = config.get_value("play", "last_address", "")
 	if address_value is String and NetPeers.read_address(address_value)["slip"] == NetPeers.Slip.NONE:
 		settings.last_address = address_value
+	var house_value: Variant = config.get_value("play", "last_house", "")
+	if house_value is String and HouseNote.find(house_value) != null:
+		settings.last_house = house_value
 	var public_value: Variant = config.get_value("play", "public_address", "")
 	if public_value is String:
 		settings.public_address = public_value
+	var crew_kept: Dictionary = _section(config, CREW)
+	for id: String in crew_kept:
+		if crew_kept[id] is int:
+			settings.remember_seat(id, crew_kept[id])
 	settings.keys = KeyBinds.checked(_section(config, "keys"), true)
 	settings.pads = KeyBinds.checked(_section(config, "pad"), false)
 	settings._base = settings._to_config()
@@ -282,11 +311,13 @@ func _to_config() -> ConfigFile:
 	config.set_value("play", "left_handed", left_handed)
 	config.set_value("play", "pad_names", pad_names)
 	config.set_value("play", "last_address", last_address)
+	config.set_value("play", "last_house", last_house)
 	config.set_value("play", "public_address", public_address)
 	config.set_value("audio", "volume", volume)
 	for part: StringName in VOLUME_PARTS:
 		config.set_value("audio", part, get(part))
 	config.set_value("audio", "written", written_sounds)
+	config.set_value("audio", "written_chosen", written_chosen)
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)
 	config.set_value("player", "pinta", pinta)
@@ -294,7 +325,9 @@ func _to_config() -> ConfigFile:
 		config.set_value("keys", action, keys[action])
 	for action: StringName in pads:
 		config.set_value("pad", action, pads[action])
-	SafeConfig.keep_unknown(_read_file, config, ["keys", "pad"])
+	for id: String in crew:
+		config.set_value(CREW, id, crew[id])
+	SafeConfig.keep_unknown(_read_file, config, ["keys", "pad", CREW])
 	return config
 
 
@@ -322,9 +355,33 @@ static func called(raw: String, her: bool = Habla.woman) -> String:
 	return (DEFAULT_NAME_HER if her else DEFAULT_NAME) + rest
 
 
+## cual-es-cual: `id`'s player has look slot `slot` in a game hosted here. The MAX_CREW who played last are kept.
+func remember_seat(id: String, slot: int) -> void:
+	if id.is_empty() or slot < 0 or slot >= NetPeers.MAX_PLAYERS:
+		return
+	crew.erase(id)
+	crew[id] = slot
+	while crew.size() > MAX_CREW:
+		crew.erase(crew.keys()[0])
+
+
+## cual-es-cual: whether `a` and `b` are one name to whoever reads them: "jose" and "José".
+static func same_name(a: String, b: String) -> bool:
+	return _plain(a) == _plain(b)
+
+
+static func _plain(text: String) -> String:
+	var plain: String = text.to_lower()
+	for i: int in ACCENTED.length():
+		plain = plain.replace(ACCENTED[i], PLAIN[i])
+	return plain
+
+
 ## A name with control, text-direction and invisible characters removed, trimmed and cut to
 ## MAX_NAME_LENGTH; `fallback` when nothing printable is left.
 static func clean_name(raw: String, fallback: String = DEFAULT_NAME) -> String:
+	for pieces: String in IN_PIECES:
+		raw = raw.replace(pieces, IN_PIECES[pieces])
 	var kept := ""
 	for i: int in raw.length():
 		if is_printable(raw.unicode_at(i)):

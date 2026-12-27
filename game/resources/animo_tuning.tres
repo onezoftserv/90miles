@@ -28,6 +28,8 @@ vignette = 0.15
 energy_per_s = 0.0
 energy_floor = 0.0
 phantoms = false
+means_es = "Enciende candela o busca compañía."
+means_en = "Light a fire or find company."
 
 [sub_resource type="Resource" id="Tier_hundio"]
 script = ExtResource("1_tier")
@@ -41,6 +43,8 @@ vignette = 0.4
 energy_per_s = 0.1
 energy_floor = 25.0
 phantoms = true
+means_es = "Te chupa la fuerza: candela, música o gente."
+means_en = "It saps your strength: fire, music or people."
 
 [resource]
 script = ExtResource("2_tuning")

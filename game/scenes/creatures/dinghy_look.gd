@@ -4,17 +4,15 @@ extends Node2D
 ## boat's creature node that its SquadLook makes and places at `dinghy_px` every frame. The creature
 ## sorts its children by y, so the dinghy sorts by its own place on the beach, not the boat's. It shows
 ## `row` while it is between the boat and the landing and `beached` once it lies on the landing with the
-## squad ashore, mirrored by the way it last rowed. barcos-de-verdad: it is a boat its squad fits in, so
-## while it rows two of the guard's own looks sit in it, one at the oars and one looking out, and it is cut
-## at its water line; drawn up on the sand it is whole and throws a shadow. Drawing only (`art_view`): it is placed by the look
-## from the boat's synced state and writes nothing back.
+## squad ashore, mirrored by the way it last rowed. barcos-de-verdad: it is a boat its squad fits in, cut
+## at its water line; drawn up on the sand it is whole and throws a shadow. la-gente-tambien: whoever sits in
+## it (its crew, a DinghyCrew, or a captive) is seen from the near rail up (NearSide). Drawing only
+## (`art_view`): it is placed by the look from the boat's synced state and writes nothing back.
 
 const NODE_NAME: StringName = &"DinghyLook"
 const ROW: StringName = &"row"
 const BEACHED: StringName = &"beached"
 const ROW_FPS: float = 4.0
-## How much of a sitting soldier shows over the gunwale (frame rows from the head down).
-const SEATED_ROWS: int = 25
 ## The boat's shadow on the sand: its half size, and its middle from the keel's.
 const SHADOW_HALF: Vector2 = Vector2(22.0, 4.0)
 const SHADOW_AT: Vector2 = Vector2(0.0, 1.0)
@@ -22,15 +20,17 @@ const SHADOW_AT: Vector2 = Vector2(0.0, 1.0)
 var sprite: AnimatedSprite2D = null
 ## True when it shows mirrored (rowing toward -x).
 var mirrored: bool = false
-## The soldiers sitting in it, from the oars forward, and its shadow on the sand.
-var crew: Array[Sprite2D] = []
+## Its shadow on the sand. la-gente-tambien: the near side of the hull, and who is with the boat (null: nobody).
 var shadow: HullShadow = null
+var near: NearSide = null
+var crew: DinghyCrew = null
 var _art: GuardacostasArt = GuardacostasArt.standard()
 var _last: Vector2 = Vector2.INF
 
 
 func _ready() -> void:
 	add_to_group(&"art_view")
+	y_sort_enabled = true
 	sprite = AnimatedSprite2D.new()
 	sprite.name = &"Sprite"
 	sprite.centered = false
@@ -38,8 +38,8 @@ func _ready() -> void:
 	shadow = HullShadow.create(SHADOW_HALF, SHADOW_AT)
 	add_child(shadow)
 	add_child(sprite)
-	for seat: int in _art.dinghy_seats.size():
-		_seat_soldier(seat)
+	near = NearSide.along(_art.dinghy_rail)
+	add_child(near)
 
 
 ## Shows the dinghy at `at` (session pixels, its keel's middle), `beached` or rowing.
@@ -55,7 +55,6 @@ func show_at(at: Vector2, beached: bool) -> void:
 	sprite.offset = _art.dinghy_offset(mirrored)
 	shadow.visible = beached
 	var row: int = _art.dinghy_water_row
-	_place_crew(beached)
 	var animation: StringName = BEACHED if beached else ROW
 	if sprite.sprite_frames == null or not sprite.sprite_frames.has_animation(animation):
 		return
@@ -67,45 +66,33 @@ func show_at(at: Vector2, beached: bool) -> void:
 		sprite.frame = 0
 	elif not sprite.is_playing() or sprite.animation != animation:
 		sprite.play(animation)
+	near.show_of(sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame), Vector2.ZERO, sprite.offset, mirrored, sprite.material)
 
 
-# A soldier of the guard's looks for seat `seat`, seen from the side and cut at the gunwale.
-func _seat_soldier(seat: int) -> void:
-	if _art.soldier_looks.is_empty():
+## la-gente-tambien: the `count` soldiers who row it or haul it over sand, one frame on; none with 0.
+func step_crew(delta: float, count: int, on_sand: bool) -> void:
+	if count <= 0:
+		if crew != null:
+			crew.queue_free()
+			crew = null
 		return
-	var frames: SpriteFrames = LookComposer.compose(_art.soldier_looks[seat % _art.soldier_looks.size()]).frames
-	var pose: StringName = PlayerPose.animation(PlayerPose.Pose.STANDING, Facing.Dir.RIGHT)
-	if frames == null or not frames.has_animation(pose):
-		return
-	var standing := frames.get_frame_texture(pose, 0) as AtlasTexture
-	if standing == null:
-		return
-	var seated := AtlasTexture.new()
-	seated.atlas = standing.atlas
-	seated.region = Rect2(standing.region.position, Vector2(standing.region.size.x, float(SEATED_ROWS)))
-	var soldier := Sprite2D.new()
-	soldier.name = "Crew%d" % seat
-	soldier.centered = false
-	soldier.texture = seated
-	sprite.add_child(soldier)
-	crew.append(soldier)
+	if crew == null:
+		crew = DinghyCrew.new()
+		add_child(crew)
+		crew.muster(count, _art, on_sand)
+	crew.step(delta, global_position, mirrored, on_sand, sprite.frame if sprite != null else 0)
 
 
-# The crew in their seats while the boat rows: the first with their back to the bow, the others facing it.
-func _place_crew(beached: bool) -> void:
-	for seat: int in crew.size():
-		var soldier: Sprite2D = crew[seat]
-		soldier.visible = not beached
-		var at: Vector2i = _art.dinghy_seats[seat]
-		var x: float = float(_art.dinghy_cell.x - 1 - at.x if mirrored else at.x)
-		soldier.flip_h = mirrored != (seat == 0)
-		soldier.position = sprite.offset + Vector2(x - soldier.texture.get_size().x * 0.5, float(at.y - SEATED_ROWS))
+## la-gente-tambien: where soldier `index` of its squad is with the boat now, in absolute pixels.
+func place_of(index: int, on_sand: bool) -> Vector2:
+	return global_position + DinghyCrew.place(index, mirrored, on_sand)
 
 
 ## Hides the dinghy (the squad is aboard).
 func hide_dinghy() -> void:
 	visible = false
 	_last = Vector2.INF
+	step_crew(0.0, 0, false)
 
 
 ## The animation on show.

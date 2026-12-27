@@ -156,8 +156,9 @@ def main():
     if found:
         raise SystemExit("\n".join(found[:20]))
     kit.write(made, "costa_luces_a")
-    # what goes into the game with the four new places: every row there is, in the order of Landfall.IDS
-    kit.write(kit.stacked([luces.lights_sheet(), made, luces_b.sheet()], 0), "costa_luces_ocho")
+    # what goes into the game with the four new places: every row there is, in the order of Landfall.IDS, on
+    # nothing: on the dark sheet of a board each lamp would be a box over the coast
+    kit.write(kit.stacked([luces.lights_sheet(), made, luces_b.sheet()], 0, "."), "costa_luces_ocho")
     boards()
     return 0
 

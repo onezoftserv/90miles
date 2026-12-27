@@ -21,8 +21,13 @@ extends CanvasLayer
 ## still pushed past the warn share, and tells when a navigator aboard holds the course.
 ## el-aviso-primero: a danger that was called has the row before anything else (`danger_line`), and the
 ## crossing's opening pages wait for it.
+## la-pantalla-responde: a danger slides into the row under a red edge, with chevrons on the side to row
+## (DangerMark); news pops in; a line that ends thins out.
 ## It only reads its parent crossing, every frame, so every peer draws what it has; only that
 ## crossing's riders see it.
+
+## la-pantalla-responde: a danger that was not called before has just taken the row. For a sound.
+signal danger_told(line: String)
 
 const LAYER: int = 3
 ## Each window is an empty panel with its text laid over it on the same rect, as the kit's own thin
@@ -87,6 +92,12 @@ var _label: Label
 var _track: Control
 var _line_panel: PanelContainer
 var _line: Label
+# la-pantalla-responde: the red edge and the chevrons, and when the last danger told was called.
+var _danger: DangerMark = DangerMark.new()
+var _told_at_s: float = -1.0
+# The danger `danger_now` read last, and how wide its words are, so a frame reads them once.
+var _called: Call = null
+var _words_px: float = 0.0
 var _track_left_px: float = 60.0
 var _known_leaks: int = 0
 var _leak_line_until_s: float = -1.0
@@ -101,6 +112,9 @@ var _broke_line_until_s: float = -1.0
 var _wrecked_line_until_s: float = -1.0
 var _was_broken: bool = false
 var _refloated_line_until_s: float = -1.0
+# a-bordo-no: whether the viewer was in the water at the last look, and until when the word of the fall stays.
+var _was_in_water: bool = false
+var _fell_line_until_s: float = -1.0
 # letra-entera: how many rows the line on show takes.
 var _line_rows: int = 1
 # lo-justo: how wide the window round that line is (0 before the first).
@@ -160,6 +174,11 @@ func _ready() -> void:
 	_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_CHAR
 	add_child(_line)
 	_place(_line, LINE_RECT)
+	_danger.name = "Danger"
+	add_child(_danger)
+	# The row has said nothing yet, so it has no line to thin out.
+	_line_panel.visible = false
+	_line.visible = false
 	_refresh()
 
 
@@ -318,12 +337,18 @@ class Call:
 	var at_s: float
 	var due_s: float
 	var line: String
+	## la-pantalla-responde: the side to row, -1, 1 or 0, and whether it asks something: a rock that hit
+	## is told, and asks nothing.
+	var way: int
+	var asks: bool
 
 
-	func _init(called_at_s: float, lands_at_s: float, words: String) -> void:
+	func _init(called_at_s: float, lands_at_s: float, words: String, side_to_row: int = 0, asks_now: bool = true) -> void:
 		at_s = called_at_s
 		due_s = lands_at_s
 		line = words
+		way = side_to_row
+		asks = asks_now
 
 
 func _afloat_line(broke: bool, called: String, planks: int, locale: String) -> String:
@@ -332,7 +357,8 @@ func _afloat_line(broke: bool, called: String, planks: int, locale: String) -> S
 	return HudText.pick(text.broke_named, locale) % [called, planks] if broke else HudText.pick(text.refloated_named, locale) % called
 
 
-## The line showing now, or "". el-aviso-primero: a raft just broken or afloat again first, then the
+## The line showing now, or "". a-bordo-no: whoever drowns, or is about to beside a deck, reads that and nothing
+## else. el-aviso-primero: then a raft just broken or afloat again, then the
 ## dangers called (`danger_line`), and only with none of them the crossing's opening pages, how the last
 ## one went, and the news.
 func current_line(locale: String = Habla.locale) -> String:
@@ -340,10 +366,21 @@ func current_line(locale: String = Habla.locale) -> String:
 	if crossing == null or crossing.plan == null:
 		return ""
 	var now: float = crossing.elapsed_s
+	# a-bordo-no: whoever has the wood in hand reads how it floats again, which is what saves them.
+	var saves: bool = now < _broke_line_until_s and crossing.can_refloat_by(_viewer())
+	var strength: String = _strength_line(crossing, locale) if not crossing.finished and not saves else ""
+	if not strength.is_empty():
+		return strength
+	# Once the break has had its own time, whoever is about to drown with no deck reads that.
+	var sinks: bool = not saves and now >= _broke_line_until_s - text.line_s and crossing.strength_left_s(_viewer()) <= text.drown_lead_s
 	# a-flote: a broken raft says how it floats again, and says it when it does, by name if it has one.
-	if now < maxf(_broke_line_until_s, _refloated_line_until_s):
+	if now < maxf(_broke_line_until_s, _refloated_line_until_s) and not sinks:
 		var session := crossing.session()
-		return _afloat_line(now < _broke_line_until_s, LaBalsa.name_in(session.run_record, crossing.raft_number) if session != null else "", crossing.tuning.refloat_count, locale)
+		var called: String = LaBalsa.name_in(session.run_record, crossing.raft_number) if session != null else ""
+		var short: int = _wood_short(crossing)
+		if now < _broke_line_until_s and short > 0:
+			return HudText.pick(text.broke_no_wood, locale) % short if called.is_empty() else HudText.pick(text.broke_named_no_wood, locale) % [called, short]
+		return _afloat_line(now < _broke_line_until_s, called, crossing.tuning.refloat_count, locale)
 	# lo-que-dice-la-mar: any other vessel that breaks says so, with what they held if it went in.
 	if now < _wrecked_line_until_s:
 		var dropped: String = crossing.overboard.line_for(crossing, _viewer(), locale)
@@ -396,7 +433,7 @@ func current_line(locale: String = Habla.locale) -> String:
 	# lo-que-se-lleva-el-mar, pesca-de-arrastre, botella-al-mar, el-fardo, fogon-a-bordo: the viewer's
 	# dropped item, the stern line's fish, the bottle fished out, the bale in sight or taken, the stove
 	# doused or a portion eaten.
-	for extra: String in [crossing.overboard.line_for(crossing, _viewer(), locale), crossing.troll.line_for(crossing, locale), crossing.bottle.line_for(crossing, locale), crossing.fardo.line_for(crossing, locale), crossing.encounter_line(locale), crossing.stove.line_for(crossing, _viewer(), locale)]:
+	for extra: String in [crossing.overboard.line_for(crossing, _viewer(), locale), HudText.pick(text.fell_in, locale) if now < _fell_line_until_s else "", crossing.troll.line_for(crossing, locale), crossing.bottle.line_for(crossing, locale), crossing.fardo.line_for(crossing, locale), crossing.encounter_line(locale), crossing.stove.line_for(crossing, _viewer(), locale)]:
 		if not extra.is_empty():
 			return extra
 	if now < _lookout_line_until_s:
@@ -410,10 +447,20 @@ func current_line(locale: String = Habla.locale) -> String:
 ## newest call has the row for `line_s`; past that it goes to the one that lands soonest. So each is
 ## read when it is called, and the last seconds belong to what is about to hit.
 func danger_line(locale: String = Habla.locale) -> String:
+	var danger: Call = danger_now(locale)
+	return danger.line if danger != null else ""
+
+
+## The danger that has the row, or null.
+func danger_now(locale: String = Habla.locale) -> Call:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.plan == null or crossing.finished:
-		return ""
+		return null
 	var now: float = crossing.elapsed_s
+	# a-bordo-no: whoever drowns, or is about to. It says no side to go to, so it wears no mark.
+	var strength: String = _strength_line(crossing, locale)
+	if not strength.is_empty():
+		return Call.new(now, now + crossing.strength_left_s(_viewer()), strength, 0, false)
 	var newest: Call = null
 	var soonest: Call = null
 	for call: Call in _calls(crossing, locale):
@@ -422,9 +469,8 @@ func danger_line(locale: String = Habla.locale) -> String:
 			newest = call
 		if soonest == null or call.due_s < soonest.due_s or (is_equal_approx(call.due_s, soonest.due_s) and call.at_s < soonest.at_s):
 			soonest = call
-	if newest != null:
-		return newest.line
-	return soonest.line if soonest != null else ""
+	_called = newest if newest != null else soonest
+	return _called
 
 
 ## lo-que-falta-por-decir: whether the viewer swims, which leaves no eyes for a page (the run HUD asks by name).
@@ -453,7 +499,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	if now < _leak_line_until_s:
 		calls.append(Call.new(_leak_line_until_s - text.line_s, INF, HudText.pick(text.leak, locale)))
 	if now < _struck_line_until_s:
-		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, _in_other_words("piedra", text.rock_struck, locale, _times_struck - 1)))
+		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, _in_other_words("piedra", text.rock_struck, locale, _times_struck - 1), 0, false))
 	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	var swimmer: PlayerBody = _swimmer(crossing)
@@ -462,7 +508,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	# la-tromba: from its call until it passes, with the side it bears down on now.
 	var spout: CrossingBeat = crossing.waterspout_coming()
 	if spout != null and swimmer == null:
-		calls.append(Call.new(maxf(spout.time_s - crossing.tuning.waterspout_warn_s, 0.0), spout.time_s, crossing.waterspout_line(locale)))
+		calls.append(Call.new(maxf(spout.time_s - crossing.tuning.waterspout_warn_s, 0.0), spout.time_s, crossing.waterspout_line(locale), CrossingSteer.WEST if spout.lane > crossing.steer.position else CrossingSteer.EAST))
 	# coop-hands "Vigía": with a rider on watch the squall's lines come the vigía's lead earlier, and a
 	# fin's line shows from when it was seen.
 	var lead: float = crossing.early_lead_s()
@@ -503,15 +549,32 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 			# lo-que-dice-la-mar: once called it stays called, though the lookout who saw it goes to paddle.
 			var called: bool = crossing.warned_early(index) or now >= lane_s - Crossing.EPSILON_S
 			if swimmer == null and called and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
-				calls.append(Call.new(lane_s, beat.time_s, _course_line(crossing, beat, locale)))
+				var way: int = CrossingCourse.way_round(crossing, beat)
+				calls.append(Call.new(lane_s, beat.time_s, _course_line(beat, way, locale), way))
 	if swimmer != null:
 		calls.append_array(_swim_calls(crossing, swimmer, locale))
 	return calls
 
 
+# a-bordo-no: what the row says before anything else to the viewer in the water: that they have no strength
+# left and drown, losing Salud every second; and, with a deck to climb, that they are about to
+# (`drown_lead_s`), since climbing answers whatever else comes at them.
+func _strength_line(crossing: Crossing, locale: String) -> String:
+	var left_s: float = crossing.strength_left_s(_viewer())
+	var deck: bool = _has_deck(crossing)
+	if left_s <= Crossing.EPSILON_S:
+		return HudText.pick(text.drowning_climb if deck else text.drowning_adrift, locale)
+	return HudText.pick(text.weak_climb, locale) if deck and left_s <= text.drown_lead_s else ""
+
+
 # a-nado: what comes down on the viewer in the water, until they are out of its lane or it is past them.
+# a-bordo-no: and with no deck to climb, their own strength, `drown_lead_s` before it runs out: a call among
+# the others, which say which way to swim.
 func _swim_calls(crossing: Crossing, swimmer: PlayerBody, locale: String) -> Array[Call]:
 	var calls: Array[Call] = []
+	var strength_s: float = crossing.strength_left_s(_viewer())
+	if strength_s <= text.drown_lead_s and not _has_deck(crossing):
+		calls.append(Call.new(crossing.elapsed_s + strength_s - text.drown_lead_s, crossing.elapsed_s + strength_s, HudText.pick(text.weak_adrift, locale)))
 	for item: RefCounted in crossing.plan.events:
 		var beat := item as CrossingBeat
 		var from_s: float = maxf(beat.time_s - (crossing.tuning.waterspout_warn_s if beat.is_waterspout() else crossing.tuning.hazard_lead_s), 0.0)
@@ -526,7 +589,7 @@ func _swim_calls(crossing: Crossing, swimmer: PlayerBody, locale: String) -> Arr
 			words = text.spout_swim_east if east else text.spout_swim_west
 		elif beat.kind == CrossingBeat.Kind.ROCK:
 			words = text.rock_swim_east if east else text.rock_swim_west
-		calls.append(Call.new(from_s, beat.time_s, HudText.pick(words, locale)))
+		calls.append(Call.new(from_s, beat.time_s, HudText.pick(words, locale), side))
 	return calls
 
 
@@ -551,8 +614,8 @@ func _see_strikes(crossing: Crossing) -> void:
 
 
 # piedra-al-frente: what the row says of `beat` on the course.
-func _course_line(crossing: Crossing, beat: CrossingBeat, locale: String) -> String:
-	var east: bool = CrossingCourse.way_round(crossing, beat) == CrossingSteer.EAST
+func _course_line(beat: CrossingBeat, way: int, locale: String) -> String:
+	var east: bool = way == CrossingSteer.EAST
 	if beat.kind == CrossingBeat.Kind.ROCK:
 		return HudText.pick(text.rock_go_east if east else text.rock_go_west, locale)
 	return HudText.pick(text.debris_go_east if east else text.debris_go_west, locale)
@@ -624,6 +687,7 @@ func _refresh() -> void:
 	_label.visible = shown and not covered
 	_track.visible = shown
 	if not shown:
+		_danger.hush()
 		_line_panel.visible = false
 		_line.visible = false
 		shown_line = ""
@@ -643,6 +707,15 @@ func _refresh() -> void:
 	if floatable and not _could_refloat:
 		_broke_line_until_s = crossing.elapsed_s + text.line_s * 2.0
 	_could_refloat = floatable
+	# a-bordo-no: a fall is said, after the line of what the sea took from the hands, if it took something.
+	var in_water: bool = _swimmer(crossing) != null
+	if in_water and not _was_in_water and _has_deck(crossing) and _seen_s >= 0.0:
+		_fell_line_until_s = crossing.elapsed_s + text.line_s
+	elif not in_water:
+		_fell_line_until_s = -1.0
+	elif crossing.elapsed_s < _fell_line_until_s and not crossing.overboard.line_for(crossing, _viewer(), _locale()).is_empty():
+		_fell_line_until_s = crossing.elapsed_s + text.line_s
+	_was_in_water = in_water
 	var broken: bool = crossing.vessel_of(_viewer()).broken
 	if broken and not _was_broken and not floatable:
 		_wrecked_line_until_s = crossing.elapsed_s + text.line_s
@@ -665,13 +738,19 @@ func _refresh() -> void:
 	var passed_s: float = crossing.elapsed_s - _seen_s if _seen_s >= 0.0 else 0.0
 	_seen_s = crossing.elapsed_s
 	_hold_opening(crossing, locale, passed_s)
+	_called = null
 	var said: String = current_line(locale)
+	var danger: Call = _called
 	# por-que-se-puso-triste: how an encounter ended waits while the row is another's.
 	for encounter: CrossingEncounter in crossing.encounters:
 		encounter.wait_turn(crossing, said, locale, passed_s)
 	var job_line: String = jobs.line(crossing, locale)
 	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
 	var rows: PackedStringArray = line_rows(said)
+	var before: String = _line.text if _line_panel.visible else ""
+	if said.is_empty():
+		HudGhost.leave(_line_panel)
+		HudGhost.leave(_line)
 	_line_rows = maxi(rows.size(), 1)
 	_line_wide = Letra.widest_px(rows) + 2.0 * HudStyle.WORDS_PAD if not rows.is_empty() else 0.0
 	Letra.dress(_line)
@@ -680,7 +759,39 @@ func _refresh() -> void:
 	shown_line = said
 	_line.visible = _line_panel.visible
 	_place_line()
+	_answer(crossing, danger, said, before)
 	_track.queue_redraw()
+
+
+# a-bordo-no: how many pieces of the wood that floats the broken raft again the viewer lacks. 0 with friends in the
+# water: one of them may carry it, and a client knows only its own bag.
+func _wood_short(crossing: Crossing) -> int:
+	var body: PlayerBody = crossing.body_of(_viewer())
+	if body == null or crossing.peers().size() > 1:
+		return 0
+	return maxi(crossing.tuning.refloat_count - body.inventory.count_id(crossing.tuning.refloat_item), 0)
+
+
+# la-pantalla-responde: the row says that its line changed from `before`. A danger called since the last
+# one told slides in; any other new line pops. The words, their plate and the mark move as one.
+func _answer(crossing: Crossing, danger: Call, said: String, before: String) -> void:
+	if danger != null and danger.line != said:
+		danger = null
+	if danger != null and danger.asks:
+		if _line.text != before or not _danger.visible:
+			_words_px = 0.0
+			for row: String in _line.text.split("\n"):
+				_words_px = maxf(_words_px, HudStyle.text_px(row))
+		_danger.tell(line_rect(), danger.way, danger.due_s - crossing.elapsed_s, _words_px)
+	else:
+		_danger.hush()
+	var told: bool = danger != null and danger.asks and danger.at_s > _told_at_s + Crossing.EPSILON_S
+	if told:
+		_told_at_s = danger.at_s
+		danger_told.emit(said)
+	if told or (_line.text != before and _line.visible):
+		for piece: Control in [_line_panel, _line, _danger] as Array[Control]:
+			HudPop.play(piece, HudPop.SLIDE if told else HudPop.POP, Vector2.DOWN)
 
 
 # deriva-a-la-vista: the strip, its track and the line row follow `strip_rect` and `line_rect`.

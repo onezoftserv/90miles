@@ -47,12 +47,15 @@ signal sign_pressed(sign_node: IslandSign)
 signal set_piece_pressed(site: SetPieceSite)
 ## dicho-a-tiempo: the local player tapped a thing whose work asks for the button held: the HUD says so.
 signal tapped_a_hold
+## la-pantalla-responde: a timed hold was seen through on this screen. For a sound.
+signal hold_finished
 ## aqui-no: a press with nothing in reach to take it: the HUD says why the thing in hand is not set up here.
 signal pressed_on_nothing
 
 ## la-otra-salida: the raft's sail, the crossing it is for and the weather that one needs.
 const SAIL_FITTING: StringName = &"raft_vela"
 const SAIL_ROUTE: StringName = &"tarp_sail"
+const STREAM_ROUTE: StringName = &"gulf_stream"
 const BREEZE: StringName = &"brisa"
 ## aqui-no: seconds a prompt has to be gone for a press to be about nothing it offered.
 const OFFER_GONE_S: float = 1.0
@@ -66,6 +69,8 @@ const TAP_S: float = 0.5
 const AGAIN_S: float = 4.0
 ## la-primera-pagina: a hold this long says its seconds before it begins ("Armar Fogatica (12 s)").
 const SAYS_TIME_S: float = 4.0
+## lo-que-cuesta: a press that takes this much energy or more says so; a cast's 4 floats up when it is paid.
+const SAYS_ENERGY: float = 5.0
 ## bota-algo: the words of a thing the press passes over for want of room, by what the bag says of it.
 const PASSED_KEYS: Dictionary[StringName, StringName] = {BagRoom.NO_SLOT_KEY: &"passed_no_slot", BagRoom.TOO_HEAVY_KEY: &"passed_too_heavy"}
 ## el-cocodrilo: the prompt verb of getting loose from a creature's hold.
@@ -176,6 +181,9 @@ var _facts: PackedStringArray = []
 var _seconds_px: float = 0.0
 var _mark_at: Vector2 = NO_MARK
 var _mark_s: float = 0.0
+# la-pantalla-responde: what the prompt is shown over, and how its drawing follows its place.
+var _shown_on: Node2D = null
+var _motion: PromptMotion = PromptMotion.new()
 
 @onready var panel: PanelContainer = $Panel
 @onready var ring: HudRing = $Ring
@@ -207,6 +215,9 @@ static func head_parts(on: Interactable, by: Node, key: String, words: HudText, 
 	if not verb.is_empty():
 		lead = "%s %s" % [lead, verb]
 	var named: String = "" if on.hides_contents else on.prompt_target(by, locale)
+	# pa-remendar: "[E] Recoger el cancionero". A person's or an animal's name keeps its capital.
+	if on.get_parent() is WorldItem:
+		named = Habla.inside(named)
 	if named.is_empty():
 		# inventory-hud "Vessel words in crossing prompts" (menu-clarity design D8): the route's
 		# own vessel first ("tie_down.car"), else the plain words (the raft's).
@@ -277,7 +288,8 @@ static func stage_line(site: BuildSite, words: HudText, locale: String) -> Strin
 
 ## The lines a build site's prompt adds for `player` (the local one), top first: the stage line of a
 ## staged site, "Sin fuerzas: come o descansa." while the build costs energy the player has none of, then
-## what is missing or, once all of it is in, the progress line (the stage's own on a staged site).
+## what is missing or, once all of it is in, what the rest of the stage takes from them ("Esta etapa: Energía
+## -30, Sed -8", lo-que-cuesta) and the progress line (the stage's own on a staged site).
 ## `bar` gets the progress the bar shows, or stays below 0 with no bar.
 static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, locale: String, bar: Array[float]) -> PackedStringArray:
 	var shown: PackedStringArray = []
@@ -290,9 +302,26 @@ static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, loc
 	if needs.is_empty():
 		var value: float = site.stage_progress()
 		bar[0] = value
+		var price: String = stage_price(site, player, words, locale)
+		if not price.is_empty():
+			needs.append(price)
 		needs.append(words.line(&"percent", locale) % roundi(value * 100.0))
 	shown.append_array(needs)
 	return shown
+
+
+## lo-que-cuesta: what the work left in the stage of `site` takes from `player` at their own pace: "Esta etapa:
+## Energía -30, Sed -8"; "" for work with no cost.
+static func stage_price(site: BuildSite, player: PlayerBody, words: HudText, locale: String) -> String:
+	if player == null or player.crafter == null or site.stage_count() == 0:
+		return ""
+	var takes: Vector2 = player.crafter.price_of(site.recipe, site.stage_end(site.stage_index()) - site.progress())
+	var said := PackedStringArray()
+	if takes.x >= 1.0:
+		said.append(EffectLine.change(DataEnums.Meter.ENERGY, -takes.x, words, locale))
+	if takes.y >= 1.0:
+		said.append(EffectLine.change(DataEnums.Meter.THIRST, -takes.y, words, locale))
+	return words.line(&"stage_price", locale) % ", ".join(said) if not said.is_empty() else ""
 
 
 ## The launch warning (inventory-hud "Launch warning") while a launch of `raft`'s route from where
@@ -303,13 +332,14 @@ static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSessio
 
 
 ## la-otra-salida (ui-shell "The sail and the breeze"): with the sail fitted, on an island that has the crossing
-## under sail, whether the breeze that makes it shorter still is blowing. The sail pulls without it too.
-static func sail_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+## under sail, whether the breeze that makes it shorter still is blowing. The sail pulls without it too. Not a word
+## where `player` could ride the Gulf Stream: that crossing is the shorter one, and a breeze takes its place.
+static func sail_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String, player: PlayerBody = null) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	if raft == null or run_session == null or run_session.climate == null or not raft.fittings.has(SAIL_FITTING):
 		return shown
 	var routes := run_session.get_node_or_null(^"Routes") as IslandRoutes
-	if routes != null and routes.offers(SAIL_ROUTE):
+	if routes != null and routes.offers(SAIL_ROUTE) and not routes.variant_holds(STREAM_ROUTE, player):
 		shown.append(words.line(&"sail_breeze" if run_session.climate.weather_id == BREEZE else &"sail_calm", locale))
 	return shown
 
@@ -349,7 +379,47 @@ static func tired_lines(player: PlayerBody, words: HudText, locale: String) -> P
 	var shown: PackedStringArray = []
 	if player != null and player.meters != null and player.meters.energy < CrossingTuning.standard().launch_tired_below:
 		shown.append(words.line(&"launch_tired", locale))
+	shown.append_array(hungry_lines(player, words, locale))
 	return shown
+
+
+## a-bordo-no (inventory-hud "The launch's strength warning"): the line a launch prompt adds while `player` has
+## Sed or Hambre under what a body needs to mend and carries something good for it: nothing is eaten or drunk
+## aboard. Rotten food is no such thing, and a plant nobody has named yet is not told apart by it.
+static func hungry_lines(player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if player == null or player.meters == null or player.inventory == null:
+		return shown
+	var meters: SurvivalMeters = player.meters
+	var dry: bool = meters.thirst < meters.tuning.mend_thirst_at
+	var empty: bool = meters.hunger < meters.tuning.mend_hunger_at
+	for slot: InventorySlot in player.inventory.slots:
+		if slot.is_empty():
+			continue
+		var item: ItemData = player.inventory.item_for(slot.item_id)
+		if Spoilage.state(item, slot) == Spoilage.State.PODRIDO or PlantLooks.hides(item, player):
+			continue
+		if (dry and _feeds(item, DataEnums.Meter.THIRST, player)) or (empty and _feeds(item, DataEnums.Meter.HUNGER, player)):
+			shown.append(words.line(&"launch_eat", locale))
+			break
+	return shown
+
+
+# Whether `player` can use `item` on themself now and ends with more of `meter` for it, all that it takes back
+# later counted (seawater, the rum).
+static func _feeds(item: ItemData, meter: DataEnums.Meter, player: PlayerBody) -> bool:
+	if item == null:
+		return false
+	for use: ItemUseData in item.uses:
+		if use.can_target_others or not ConditionCheck.all_hold(use.conditions, player):
+			continue
+		var gives: float = 0.0
+		for effect: EffectData in use.effects:
+			if effect != null and effect.kind == EffectData.Kind.METER_ADD and effect.meter == meter:
+				gives += effect.amount
+		if gives > 0.0:
+			return true
+	return false
 
 
 ## no-te-cabe (crafting-inventory "A full bag says so"): the row over a thing that would go in `player`'s
@@ -432,30 +502,48 @@ static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession
 	return PackedStringArray([words.line(&"raft_board", locale) % words.line(VariantWatch.heading_key(way), locale)])
 
 
+## pa-remendar (inventory-hud "The launch says where the mending is"): the line the launch prompt of `raft` adds while
+## the goal on the island `island` is to mend her. The launch answers round her own cell and the mending all over the
+## rest of her, so whoever came to mend and stopped there set off on a raft that falls apart.
+static func mend_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, island: IslandLayoutData, words: HudText, locale: String) -> PackedStringArray:
+	if player == null or run_session == null or raft.work_point == null:
+		return PackedStringArray()
+	var goal := Objective.from(run_session, run_session.peer_of(player), island, words, locale)
+	var way: Vector2i = CreatureNav.cell_of(raft.work_point.global_position) - CreatureNav.cell_of(player.global_position)
+	if goal.step != Objective.Step.MEND or way == Vector2i.ZERO:
+		return PackedStringArray()
+	return PackedStringArray([words.line(&"raft_mend", locale) % words.line(VariantWatch.heading_key(way), locale)])
+
+
 ## a-bordo: the line a launch prompt adds while a launch of `route` from `anchor` by `player` would
 ## leave a companion who joined the party on the island ("Papo se queda"): the ones standing beyond
 ## the boarding radius or with no room after the players who would ride (RouteLauncher.riders). Two
 ## are named ("Papo y Dayana se quedan"); more, or two whose line would not fit STAY_LINE_PX, are
-## counted ("Se quedan 3 compañeros"). None when everyone boards. The keeper is found by its group.
+## counted ("Se quedan 3 compañeros"). uno-se-apura: the friends who play and would stay are named before
+## them, wherever they are on the island. None when everyone boards. The keeper is found by its group.
 ## It never refuses the launch.
 static func companion_lines(route: RouteData, anchor: Vector2, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	if route == null or player == null or run_session == null or not player.is_inside_tree():
-		return shown
-	var keeper: Node = null
-	for node: Node in player.get_tree().get_nodes_in_group(&"companion_keepers"):
-		if node.multiplayer == run_session.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"staying_names"):
-			keeper = node
-			break
-	if keeper == null:
 		return shown
 	var candidates: Array[PlayerBody] = []
 	for peer: int in run_session.peer_ids():
 		var other := run_session.body(peer)
 		if other != null and not other.left_island:
 			candidates.append(other)
-	var riding: int = maxi(RouteLauncher.riders(route, player, candidates, anchor).size(), 1)
-	var names: PackedStringArray = keeper.call(&"staying_names", route, anchor, riding, locale)
+	var riders: Array[PlayerBody] = RouteLauncher.riders(route, player, candidates, anchor)
+	var names := PackedStringArray()
+	# uno-se-apura: the friends who would stay come first.
+	if not riders.is_empty():
+		for friend: PlayerBody in RouteStay.friends(run_session, candidates, riders):
+			names.append(run_session.player_name(run_session.peer_of(friend)))
+	var keeper: Node = null
+	for node: Node in player.get_tree().get_nodes_in_group(&"companion_keepers"):
+		if node.multiplayer == run_session.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"staying_names"):
+			keeper = node
+			break
+	if keeper != null:
+		names.append_array(keeper.call(&"staying_names", route, anchor, maxi(riders.size(), 1), locale))
 	var stays: String = stay_line(names, words, locale)
 	if not stays.is_empty():
 		shown.append(stays)
@@ -623,6 +711,12 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	tick(delta)
+	_motion.follow(self, _shown_on, _hud_place(_shown_on))
+
+
+# Where `on` stands in the HUD now.
+func _hud_place(on: Node2D) -> Vector2:
+	return (to_hud.call(on.get_global_transform_with_canvas().origin) as Vector2).round() if is_instance_valid(on) else Vector2.ZERO
 
 
 ## Follows `player` from now on.
@@ -691,7 +785,9 @@ func tick(delta: float) -> void:
 			_hide()
 		return
 	if held:
-		_press.advance(delta)
+		if _press.advance(delta) and _press.duration_s > 0.0:
+			RingFinish.leave(ring)
+			hold_finished.emit()
 		_pressed_s += delta
 		body.hud_keeps_press = _goes_on()
 		body.hud_press_lasts = body.hud_keeps_press and not _press.running
@@ -703,6 +799,9 @@ func tick(delta: float) -> void:
 	shown.append_array(Candela.lines(target, body, text, _locale()))
 	shown.append_array(waiting_lines(target, body, text, _locale()))
 	shown.append_array(tool_lines(target, body, text, _locale()))
+	var water := target as DrinkSpot
+	if water != null and not water.effects.is_empty():
+		shown.append(water.effect_text(body, text, _locale()))
 	_bar_value = NO_BAR
 	_facts = PackedStringArray()
 	var site := target.get_parent() as BuildSite
@@ -723,8 +822,9 @@ func tick(delta: float) -> void:
 	var raft := target.get_parent() as Raft
 	if raft != null and target == raft.interactable:
 		_facts = raft_facts(raft, text, _locale())
+		shown.append_array(mend_lines(raft, body, session, layout.call(), text, _locale()))
 		shown.append_array(raft_lines(raft, text, _locale()))
-		shown.append_array(sail_lines(raft, session, text, _locale()))
+		shown.append_array(sail_lines(raft, session, text, _locale(), body))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
 		shown.append_array(tired_lines(body, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))
@@ -758,10 +858,18 @@ func tick(delta: float) -> void:
 	_working = held and target.prompt_player() == null and not target is HandWork and (_bar_value != NO_BAR or (site == null and _has_ring(target)))
 	if _working and shown.size() > 1:
 		# a-la-primera: a staged build's bar is its stage's, not the whole build's, so its stage is named by it.
-		var head: String = shown[0]
-		if site != null and site.stage_count() > 0 and not (body.player_input != null and body.player_input.keeps_press()):
-			head = stage_line(site, text, _locale())
-		shown = PackedStringArray([head, shown[shown.size() - 1]]) if _bar_value != NO_BAR else PackedStringArray([shown[0]])
+		var staged: bool = site != null and site.stage_count() > 0
+		var kept := PackedStringArray([stage_line(site, text, _locale()) if staged and not _press_kept() else shown[0]])
+		# lo-que-cuesta: work that goes slowly for want of strength says so all the while, in the name's place;
+		# under the stage's, or under how to let go, where one press holds (sin-apretar).
+		if site != null and site.needs_strength(body):
+			if staged or _press_kept():
+				kept.append(text.line(&"no_strength", _locale()))
+			else:
+				kept[0] = text.line(&"no_strength", _locale())
+		if _bar_value != NO_BAR:
+			kept.append(shown[shown.size() - 1])
+		shown = kept
 	_show(shown)
 
 
@@ -920,15 +1028,22 @@ func _pick_mute() -> Interactable:
 	return best
 
 
+# sin-apretar: whether one press is holding the job for the player now.
+func _press_kept() -> bool:
+	return body.hud_keeps_press and body.player_input != null and body.player_input.keeps_press()
+
+
 # The head line, or the key with the verb and then the target when one line is too wide for both.
 func _lines_for(on: Interactable) -> PackedStringArray:
 	_seconds_px = 0.0
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
-	if body.hud_keeps_press and body.player_input != null and body.player_input.keeps_press():
+	if _press_kept():
 		# sin-apretar: one press holds it, so what the button does now is let go.
 		return PackedStringArray(["%s %s" % [KEY_FORMAT % key, text.prompt_verb(LET_GO_VERB, _locale())]])
 	var bare := head_parts(on, body, key, text, _locale())
-	var parts := with_time(bare, on.hold_time_for(body), text, _locale())
+	# lo-que-cuesta: a body with no energy left pays none.
+	var energy: float = on.energy_for(body) if body.meters.energy > SurvivalMeters.EMPTY_EPSILON else 0.0
+	var parts := with_time(bare, on.hold_time_for(body), text, _locale(), energy, on.slowed_by_water(body))
 	_seconds_px = Letra.width_px("".join(parts)) - Letra.width_px("".join(bare))
 	if parts[1].is_empty():
 		return PackedStringArray([parts[0]])
@@ -943,12 +1058,21 @@ func _lines_for(on: Interactable) -> PackedStringArray:
 
 ## la-primera-pagina: `parts` (`head_parts`) with the seconds of a hold of `SAYS_TIME_S` or more at the end
 ## of what it names, or of its verb with nothing named; a name that ends in brackets takes them into its own.
-static func with_time(parts: PackedStringArray, hold_s: float, words: HudText, locale: String) -> PackedStringArray:
-	if hold_s < SAYS_TIME_S:
+## lo-que-cuesta: with why it is that long for soaked hands (`wet`), and the `energy` it takes of
+## `SAYS_ENERGY` or more, however short: "Fogatica (18 s, manos mojás, Energía -10)".
+static func with_time(parts: PackedStringArray, hold_s: float, words: HudText, locale: String, energy: float = 0.0, wet: bool = false) -> PackedStringArray:
+	var price := PackedStringArray()
+	if hold_s >= SAYS_TIME_S:
+		price.append(words.line(&"hold_seconds", locale) % ceili(hold_s - 0.01))
+		if wet:
+			price.append(words.line(&"hold_wet", locale))
+	if energy >= SAYS_ENERGY:
+		price.append(EffectLine.change(DataEnums.Meter.ENERGY, -energy, words, locale))
+	if price.is_empty():
 		return parts
 	var said: PackedStringArray = parts.duplicate()
 	var last: int = 0 if said[1].is_empty() else 1
-	var takes: String = words.line(&"hold_seconds", locale) % ceili(hold_s - 0.01)
+	var takes: String = ", ".join(price)
 	said[last] = "%s, %s)" % [said[last].trim_suffix(")"), takes] if said[last].ends_with(")") else "%s (%s)" % [said[last], takes]
 	return said
 
@@ -1032,6 +1156,7 @@ func _show(said: PackedStringArray) -> void:
 	_show_bar(shown.size() - 1)
 	_set_lines(shown, indents)
 	visible = true
+	_shown_on = target
 	_mark_s += get_physics_process_delta_time()
 	queue_redraw()
 
@@ -1056,6 +1181,7 @@ func _show_grip() -> void:
 	_show_bar(0)
 	_set_lines(shown, [0.0] as Array[float])
 	visible = true
+	_shown_on = body
 	queue_redraw()
 
 
@@ -1084,6 +1210,7 @@ func _show_waiting(point: Interactable) -> void:
 	bar.visible = false
 	_set_lines(shown, indents)
 	visible = true
+	_shown_on = point
 	queue_redraw()
 
 
@@ -1096,8 +1223,9 @@ func mark_position() -> Vector2:
 func _draw() -> void:
 	if _mark_at == NO_MARK:
 		return
-	# A down-pointing 5x3 chevron with a 1 px dark edge, its tip on the mark, bobbing 1 px.
-	var tip: Vector2 = _mark_at - position + Vector2(0.0, -1.0 if fmod(_mark_s, MARK_BOB_S * 2.0) < MARK_BOB_S else 0.0)
+	# A down-pointing 5x3 chevron with a 1 px dark edge, its tip on the mark, bobbing 1 px. It stays on
+	# its target while the prompt's drawing walks.
+	var tip: Vector2 = _mark_at - position - HudPop.offset_of(self) + Vector2(0.0, -1.0 if fmod(_mark_s, MARK_BOB_S * 2.0) < MARK_BOB_S else 0.0)
 	for row: int in 3:
 		var half: float = 2.0 - row
 		draw_rect(Rect2(tip + Vector2(-half - 1.0, row - 3.0), Vector2(half * 2.0 + 3.0, 2.0)), HudStyle.OUTLINE)
@@ -1203,6 +1331,7 @@ func _hide() -> void:
 	_bar_value = NO_BAR
 	ring.set_value(0.0)
 	visible = false
+	_shown_on = null
 
 
 func _locale() -> String:

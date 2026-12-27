@@ -23,6 +23,8 @@ var brought: bool = false
 var net_target: Vector2 = Vector2.ZERO
 var handle: HeavyHandle = null
 var icon: Sprite2D = null
+## la-gente-tambien: how it is drawn while it is carried (drawing only).
+var look: HeavyLook = null
 ## Host (camina-parejo D9): how far off its place it is drawn: as far as its carriers' figures are off their
 ## bodies. Its place, which the rules read, follows their bodies.
 var drawn_off: Vector2 = Vector2.ZERO:
@@ -51,6 +53,8 @@ static func create(load_item: StringName, at: Vector2, keeper: Node) -> HeavyLoa
 	made.handle.name = HANDLE_NAME
 	made.handle.keeper = keeper
 	made.add_child(made.handle)
+	made.look = HeavyLook.new(made)
+	made.add_child(made.look)
 	return made
 
 

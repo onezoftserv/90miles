@@ -16,6 +16,10 @@ var shaded: Dictionary[Vector2i, bool] = {}
 ## whoever stands on it while it is no water (`is_indoors`), and nothing else: it takes no shade decal, hides
 ## no fire's smoke, and nothing is placed or grown by it (`is_roofed`).
 var indoors: Dictionary[Vector2i, bool] = {}
+## techo-que-tape: cells of `shaded` with nothing over them that keeps the weather off (the beached car's chassis):
+## shade to the sun's rules, and neither dry nor shelter (`is_indoors`). For everything that is placed or
+## smokes by a roof they stay roofed (`is_roofed`), so nothing on an island moves.
+var open_shade: Dictionary[Vector2i, bool] = {}
 ## la-pala: cells a structure shades from the sun but leaves open to the sky (a dug pit), counted per
 ## structure. They are shade to the sun's rules and hide a player (`is_shaded`), but they keep no
 ## rain off and hide no fire's smoke (`is_roofed`), and the structure draws itself, so the terrain
@@ -58,7 +62,7 @@ func current_at(_cell: Vector2i) -> Vector2:
 
 ## el-manglar: a mangrove cell is shade too, under its canopy (no direct sun), though not a roof.
 func is_shaded(cell: Vector2i) -> bool:
-	return is_indoors(cell) or structure_shade.has(cell) or terrain_at(cell) == DataEnums.Terrain.MANGROVE
+	return is_indoors(cell) or open_shade.has(cell) or structure_shade.has(cell) or terrain_at(cell) == DataEnums.Terrain.MANGROVE
 
 
 func has_shade() -> bool:
@@ -77,6 +81,8 @@ func is_roofed(cell: Vector2i) -> bool:
 
 ## The ground as it is now: the sea takes a kiosk's back at high tide and a house's in the surge.
 func is_indoors(cell: Vector2i) -> bool:
+	if open_shade.has(cell):
+		return false
 	return is_roofed(cell) or (indoors.has(cell) and not TerrainQuery.is_water(terrain_at(cell)))
 
 
@@ -87,8 +93,8 @@ func is_sheltered(cell: Vector2i) -> bool:
 
 
 ## The roofs, the houses and the dry pits, as the crow flies; the first in reading order of two as near.
-func nearest_shelter(from: Vector2i) -> Vector2i:
-	if is_sheltered(from):
+func nearest_shelter(from: Vector2i, but_not: Callable = Callable()) -> Vector2i:
+	if is_sheltered(from) and not (but_not.is_valid() and but_not.call(from)):
 		return from
 	var best: Vector2i = NO_CELL
 	var best_far: int = 0
@@ -96,6 +102,8 @@ func nearest_shelter(from: Vector2i) -> Vector2i:
 		for cell: Vector2i in cells:
 			var far: int = (cell - from).length_squared()
 			if not is_sheltered(cell) or (best != NO_CELL and (far > best_far or (far == best_far and (cell.y > best.y or (cell.y == best.y and cell.x > best.x))))):
+				continue
+			if but_not.is_valid() and but_not.call(cell):
 				continue
 			best = cell
 			best_far = far

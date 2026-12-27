@@ -131,7 +131,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_one"
 speaker_id = &"rodriguez"
 text_es = "Por lo menos comiste. Los fósforos no te los quito, que ya firmé. Pa'trás, pa'l cayo de antes."
-text_en = "At least you ate. I'm not taking your matches, I've signed already. Back you go, to the cay you came from."
+text_en = "At least you ate. I'm not taking your matches, I've signed already. One cay back you go."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_one")])
 
@@ -140,7 +140,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_many"
 speaker_id = &"rodriguez"
 text_es = "Por lo menos comieron. Los fósforos no se los quito, que ya firmé. Pa'trás, pa'l cayo de antes."
-text_en = "At least you all ate. I'm not taking your matches, I've signed already. Back you go, to the cay you came from."
+text_en = "At least you all ate. I'm not taking your matches, I've signed already. One cay back you go."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
 
@@ -318,7 +318,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_one_b"
 speaker_id = &"rodriguez"
 text_es = "¿Esas galletas son de las buenas? Guárdame una. Los fósforos quédatelos, que quitártelos lleva otra planilla. Pa'trás, pa'l cayo de antes."
-text_en = "Are those the good crackers? Save me one. Keep your matches: taking them is a whole other form. Back you go, to the cay you came from."
+text_en = "Are those the good crackers? Save me one. Keep your matches: taking them is a whole other form. One cay back you go."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_one")])
 
@@ -327,7 +327,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_many_b"
 speaker_id = &"rodriguez"
 text_es = "¿Esas galletas son de las buenas? Guárdenme una. Los fósforos quédenselos, que quitárselos lleva otra planilla. Pa'trás, pa'l cayo de antes."
-text_en = "Are those the good crackers? Save me one. You can all keep your matches: taking them is a whole other form. Back you go, to the cay you came from."
+text_en = "Are those the good crackers? Save me one. You can all keep your matches: taking them is a whole other form. One cay back you go."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
 
@@ -365,7 +365,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_one_c"
 speaker_id = &"rodriguez"
 text_es = "Dicen que ahí el agua sale fría. No me cuentes, que después me amargo. Los fósforos son tuyos. Pa'trás, pa'l cayo de antes."
-text_en = "They say the water comes out cold on that ship. Don't tell me, it'll only make me bitter. The matches are yours. Back you go, to the cay you came from."
+text_en = "They say the water comes out cold on that ship. Don't tell me, it'll only make me bitter. The matches are yours. One cay back you go."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_one")])
 
@@ -374,7 +374,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_many_c"
 speaker_id = &"rodriguez"
 text_es = "Dicen que ahí el agua sale fría. No me cuenten, que después me amargo. Los fósforos son de ustedes. Pa'trás, pa'l cayo de antes."
-text_en = "They say the water comes out cold on that ship. Nobody tell me, it'll only make me bitter. The matches are yours. Back you all go, to the cay you came from."
+text_en = "They say the water comes out cold on that ship. Nobody tell me, it'll only make me bitter. The matches are yours. One cay back you all go."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
 

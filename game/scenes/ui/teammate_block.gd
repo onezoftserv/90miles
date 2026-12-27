@@ -14,6 +14,8 @@ extends VBoxContainer
 ## The clothing ramps: row 0 the key ramp, row n + 1 look slot n; column 1 the base shade.
 const PLAYER_RAMPS: Texture2D = preload("res://assets/art/palette/player_ramps.png")
 const BASE_SHADE: int = 1
+## How far that colour goes towards white where it writes a name, so it reads over the sea and the grass.
+const NAME_LIGHTEN: float = 0.6
 ## "Sin conexión" in the kit's grey (#9badb7, 6.84:1 on the dark window).
 const DROPPED_COLOR: Color = Color(0.60784314, 0.67843137, 0.71764706)
 const DROPPED_WORD: String = "Sin conexión"
@@ -23,6 +25,8 @@ const AWAY_WORD: String = "Al teléfono"
 const SILENT_WORD: String = "Sin señal"
 ## te-esperan: a teammate lying down to rest, whom the rest of the party can join.
 const RESTING_WORD: String = "Descansa"
+## uno-se-apura: a teammate who has done nothing at all for a good while, in the same grey.
+const IDLE_WORD: String = "En la luna"
 ## donde-se-metio: the coast guard has them, or rowed them away; in the alert red, with the seconds until they
 ## are set ashore again when that is known ("Preso 54 s").
 const TAKEN_WORD: String = "{Preso|Presa}"
@@ -59,6 +63,12 @@ static func chip_color(slot: int) -> Color:
 	return color
 
 
+## cual-es-cual: the ink of the name of whoever has look slot `slot`, wherever it is written in the world: their arrow,
+## over their head, over their crab.
+static func ink_of(slot: int) -> Color:
+	return chip_color(slot).lerp(Color.WHITE, NAME_LIGHTEN)
+
+
 ## Shows one teammate: their name, health (0-100), state word ("" for none) and look slot.
 ## cada-cual-lo-suyo: with no state to say, what they are looking for ("sogas") in its place.
 func show_teammate(shown_name: String, shown_health: float, shown_state: String, look_slot: int, shown_errand: String = "") -> void:
@@ -77,7 +87,7 @@ func show_teammate(shown_name: String, shown_health: float, shown_state: String,
 	if shown_state.is_empty():
 		state_label.theme_type_variation = &""
 		state_label.add_theme_color_override(&"font_color", DROPPED_COLOR)
-	elif shown_state in [DROPPED_WORD, AWAY_WORD, SILENT_WORD, RESTING_WORD]:
+	elif shown_state in [DROPPED_WORD, AWAY_WORD, SILENT_WORD, RESTING_WORD, IDLE_WORD]:
 		state_label.theme_type_variation = &""
 		state_label.add_theme_color_override(&"font_color", DROPPED_COLOR)
 	else:

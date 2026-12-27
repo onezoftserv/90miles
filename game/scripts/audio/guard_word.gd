@@ -4,6 +4,7 @@ extends RefCounted
 ## (a new alert serial) and the lines this peer's player reads about who watches the sea (LureWatch, Humareda), and
 ## plays what it answers:
 ## - Somebody was seen: the alarm. Nobody was found, the hour, a launch reporting in: the all-clear.
+##   que-la-musica-respire: that one a moment later, and not at all if a boat has raised the alarm by then or still hunts.
 ## - The squad went ashore after something else and nobody watches the sea: the sea opens, a breath after the alarm that
 ##   brought them. When it ends the sea shuts, and that is heard in place of the all-clear that falls on it. The party's
 ##   own smoke or noise holds the guard until somebody is seen; somebody else's signal fire until its squad is back
@@ -32,6 +33,8 @@ var _boat: Creature = null
 var _shut_at_s: float = INF
 var _said_s: float = -INF
 var _alert_s: float = -INF
+# que-la-musica-respire: when the all-clear that a boat called is to be heard.
+var _calm_at_s: float = INF
 # By boat (instance id): its squad as last seen. The boat's call comes as the squad is back, not before.
 var _squads: Dictionary[int, int] = {}
 # By peer: the boat that hauled them out of the water, for as long as they are not free.
@@ -94,6 +97,7 @@ func of_call(boat: Creature) -> StringName:
 	if PatrolRoute.is_alert_state(boat.state_id):
 		_alert_s = _now_s
 		_shut_at_s = INF
+		_calm_at_s = INF
 		return bank.patrol_alert_id
 	if _in_scene():
 		return &""
@@ -105,15 +109,17 @@ func of_call(boat: Creature) -> StringName:
 	if gone:
 		_forget_the_sea()
 		_said_s = _now_s
+		_calm_at_s = INF
 		return tuning.rowed_off_id
 	# This is the boat whose squad was away, whether the line that says so came before it or is still to come.
 	if (_open or _shut_at_s < INF) and boat.squad_state == PatrolRoute.Squad.NONE and _was_out(boat):
 		_forget_the_sea()
 		_said_s = _now_s
+		_calm_at_s = INF
 		return tuning.sea_shut_id
-	if _shut_at_s < INF or _now_s - _said_s < tuning.one_moment_s:
-		return &""
-	return bank.patrol_calm_id
+	if _shut_at_s == INF and _now_s - _said_s >= tuning.one_moment_s:
+		_calm_at_s = minf(_calm_at_s, _now_s + tuning.one_moment_s)
+	return &""
 
 
 ## After the boats were read: what is due now, empty for nothing.
@@ -121,10 +127,16 @@ func due(boats: Array[Creature]) -> StringName:
 	_remember(boats)
 	if _in_scene():
 		_forget_the_sea()
+		_calm_at_s = INF
 	if _now_s >= _shut_at_s:
 		_shut_at_s = INF
 		_said_s = _now_s
+		_calm_at_s = INF
 		return tuning.sea_shut_id
+	if _now_s >= _calm_at_s:
+		_calm_at_s = INF
+		if not _hunting(boats):
+			return bank.patrol_calm_id
 	if _now_s >= _open_at_s:
 		_open_at_s = INF
 		_open = true
@@ -139,6 +151,8 @@ func _shut(spotted: bool) -> void:
 	# What was not heard to open is not heard to shut: then the boat's own call says it all.
 	var heard: bool = _open
 	_forget_the_sea()
+	if heard or spotted:
+		_calm_at_s = INF
 	if not heard:
 		return
 	if not spotted:
@@ -161,6 +175,12 @@ func _forget_the_sea() -> void:
 func _in_scene() -> bool:
 	var scene := CaptureScene.of(_session)
 	return scene != null and scene.playing
+
+
+# Whether any of `boats` is after somebody now. One that waits for its squad says nothing of its own.
+func _hunting(boats: Array[Creature]) -> bool:
+	return boats.any(func(boat: Creature) -> bool:
+		return boat.state_id in [PatrolRoute.State.ALERT_LOCK, PatrolRoute.State.ALERT_SEARCH, PatrolRoute.State.CHASE])
 
 
 # Whether the squad of `boat` was still away at the last look.

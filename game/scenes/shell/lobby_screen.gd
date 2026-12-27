@@ -55,10 +55,6 @@ const INVITE_SCENE: PackedScene = preload("res://scenes/shell/invite_screen.tscn
 const COPY_TEXT: String = "Copiar invitación"
 const COPIED_TEXT: String = "Copiada"
 const MAX_OTHER_ADDRESSES: int = 2
-## quien-toca: who knocked and could not come in, for the host (show_turned_away()).
-const KNOCK_VERSION: String = "Alguien quiso entrar con la versión %s y la tuya es la %s. Quien tenga el número más bajo tiene que bajar el juego nuevo."
-const KNOCK_BUILD: String = "Alguien quiso entrar con otra copia de la misma versión. Instalen todos el mismo zip."
-const KNOCK_FULL: String = "%s quiso entrar, pero ya son cuatro."
 ## quien-toca: under the address once the host has been alone for ALONE_S: where the permission is that
 ## Windows asks for only once.
 const NOBODY_COMES: String = "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
@@ -115,6 +111,9 @@ var recuerdos: RecuerdosScreen = null
 ## window shows.
 var own_id: int = CoopSession.HOST_ID
 var _own_slot: int = 0
+# cual-es-cual: the look the host dealt this player, and what the look window shows of everybody else aboard.
+var _own_look: String = ""
+var _friends: Array[Array] = []
 
 # The host's session is still opening: no roster, no start, only Salir.
 var _opening: bool = false
@@ -187,13 +186,7 @@ func _process(delta: float) -> void:
 func show_turned_away(reason: NetFailure.Reason, who: String) -> void:
 	if not is_host:
 		return
-	match reason:
-		NetFailure.Reason.VERSION_DIFFERS:
-			knock.text = Habla.t(KNOCK_VERSION) % [who, NetVersion.version()]
-		NetFailure.Reason.FULL:
-			knock.text = Habla.t(KNOCK_FULL) % who
-		_:
-			knock.text = KNOCK_BUILD
+	knock.text = NetFailure.turned_away_line(reason, who)
 	knock.visible = true
 	# quien-toca-se-oye: the host waits with the chat before them, not this window.
 	MenuSounds.say(MenuSoundTuning.Said.KNOCKED)
@@ -220,8 +213,8 @@ func own_slot() -> int:
 	return _own_slot
 
 
-## Four seats: the host first, then the others in join order, then "Libre"; the heading counts
-## who is aboard. While the session opens there are no seats. `looks` is each peer's [look slot, pinta]
+## Four seats: the host first, then the others by their look slot (cual-es-cual: whoever left and came back stands where
+## they stood), or as they joined where the looks do not say, then "Libre"; the heading counts who is aboard. While the session opens there are no seats. `looks` is each peer's [look slot, pinta]
 ## (CoopSession.looks_aboard); a peer without one stands in the look of their seat. al-bote: the peers in `reading`
 ## are still on the summary of the run before: their rows say so, and their place on the raft waits for them.
 func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOST_ID, looks: Dictionary[int, Array] = {}, reading: Dictionary[int, bool] = {}) -> void:
@@ -237,16 +230,25 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 	for peer_id: int in roster:
 		if peer_id != host_id:
 			order.append(peer_id)
+	if order.all(func(peer_id: int) -> bool: return looks.has(peer_id)):
+		order.sort_custom(func(a: int, b: int) -> bool: return b != host_id and (a == host_id or looks[a][0] < looks[b][0]))
+	_friends.clear()
 	for peer_id: int in order:
 		var tag: String = HOST_TAG if peer_id == host_id else READING_TAG if reading.has(peer_id) else ""
 		var look: Array = looks.get(peer_id, [standing.size(), ""])
-		_add_row(GameSettings.called(roster[peer_id], Pinta.is_woman(look[1], look[0])) + (Habla.t(tag) if not tag.is_empty() else ""))
+		var called: String = GameSettings.called(roster[peer_id], Pinta.is_woman(look[1], look[0]))
+		_add_row(called + (Habla.t(tag) if not tag.is_empty() else ""))
 		standing.append([] if tag == READING_TAG else look)
-		if peer_id == own_id and look[0] != _own_slot:
+		if peer_id != own_id:
+			_friends.append([called, look[0], look[1]])
+		elif look[0] != _own_slot or look[1] != _own_look:
 			_own_slot = look[0]
+			_own_look = look[1]
 			if pinta_screen != null:
-				pinta_screen.sit(_own_slot)
+				pinta_screen.sit(_own_slot, _own_look)
 			_refresh_oficio()
+	if pinta_screen != null:
+		pinta_screen.meet(_friends)
 	_seated = order
 	_aboard = _rows.get_child_count()
 	if _aboard != before:
@@ -254,7 +256,7 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 	if _aboard > 1 and not _usual_note.is_empty():
 		note.text = _usual_note
 		_usual_note = ""
-	crew.show_crew(standing)
+	crew.show_crew(standing, order.find(own_id) if order.size() > 1 else -1)
 	if _opening:
 		heading.text = HEADING
 		return
@@ -434,6 +436,9 @@ func _add_row(text: String, free: bool = false) -> void:
 	row.text = text
 	if free:
 		row.set_meta(&"free", true)
+	else:
+		# cual-es-cual: a name is nobody's to translate, whoever is called "Salir" or "Libre".
+		row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	HudStyle.keep_rows(row)
 	_rows.add_child(row)
 
@@ -455,7 +460,8 @@ func ask_pinta() -> void:
 	MenuLook.hold_behind(panel, true)
 	pinta_screen.changed.connect(pinta_changed.emit)
 	pinta_screen.closed.connect(_on_pinta_closed)
-	pinta_screen.ask(settings, _own_slot)
+	pinta_screen.ask(settings, _own_slot, _own_look)
+	pinta_screen.meet(_friends)
 
 
 func _on_pinta_closed() -> void:
@@ -545,6 +551,10 @@ func _refresh_role() -> void:
 	if _opening:
 		waiting.text = OPENING
 	_refresh_oficio()
+	# cual-es-cual: down from what is one's own goes to the start of the trip. The nearest button under "Tu pinta" was
+	# "Cerrar partida", one press from sending everybody home.
+	for button: Button in [oficio_button, pinta_button, recuerdos_button]:
+		button.focus_neighbor_bottom = ^"%Start" if host_view else ^""
 	# dos-tocayos: a friend who just came in lands on their own trade, so one press more of the button
 	# that connected them does not take them out again.
 	(start_button if host_view else oficio_button if oficio_button.visible else leave_button).grab_focus()

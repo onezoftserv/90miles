@@ -46,6 +46,8 @@ const ROWS: Array[Dictionary] = [
 	{"id": &"map", "label": "Mapa", "keys": [&"map"], "pad": [&"map"]},
 	{"id": &"fullscreen", "label": "Pantalla completa", "keys": [&"toggle_fullscreen"], "pad": []},
 ]
+## The `point` row with "Un toque en vez de mantener la tecla".
+const POINT_TWICE: String = "Señalar (dos toques)"
 ## The arrow keys, and their words for a font that lacks the glyph.
 const ARROWS: Dictionary[int, String] = {
 	KEY_UP: "↑",
@@ -139,10 +141,14 @@ func refresh() -> void:
 		_add_cells(["", KEYBOARD_HEADING, GAMEPAD_HEADING], HEADS)
 	var text := HudText.load_default()
 	for row: Dictionary in ROWS:
+		# A phone's picture always fills its glass.
+		if row["id"] == &"fullscreen" and TouchNames.on:
+			continue
 		var group: bool = row.get("group", false)
 		if group and _in_run and _solo:
 			continue
-		var label: String = Habla.t(row["label"]) + (Habla.t(GROUP_MARK) if group and not _in_run else "")
+		var words: String = POINT_TWICE if row["id"] == &"point" and QuickChatWheel.twice() else row["label"]
+		var label: String = Habla.t(words) + (Habla.t(GROUP_MARK) if group and not _in_run else "")
 		var keys: String = keyboard_text(row)
 		var pad: String = gamepad_text(row, text)
 		if TouchNames.glass():

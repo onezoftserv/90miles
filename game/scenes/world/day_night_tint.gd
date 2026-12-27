@@ -46,7 +46,7 @@ func step(delta: float) -> void:
 ## travel-fade "No blend behind a fade": called while a fade covers the screen. For the rest of
 ## the day phase the sky is in now, the tint is that phase's own colour with no blend from the
 ## phase before, so a phase that changed (or was still blending) in the dark is never seen
-## blending as the fade clears. The weather's colour is the sky's at once too. Drawing only.
+## blending as the fade clears. The weather's colour is the sky's at once too, and so is the night's dark. Drawing only.
 func snap() -> void:
 	if sky != null:
 		_snapped_phase = sky.clock.phase()
@@ -54,6 +54,9 @@ func snap() -> void:
 		var vfx := get_node_or_null(^"WeatherVfx") as WeatherVfx
 		if vfx != null:
 			vfx.settle()
+		var night := get_node_or_null(^"NightDarkness") as NightDarkness
+		if night != null:
+			night.settle()
 
 
 ## The colour drawn now: the phase's (settled once snapped, see `snap`) times the weather's so far.

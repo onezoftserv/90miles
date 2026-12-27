@@ -1,6 +1,6 @@
 """Paints the raft that is for sale and the raft that is lent, or lies up in the bushes (docs/v2/art/se-vende-balsa.md
 and docs/v2/art/y-la-balsa-otra-vez.md): the raft on its side with its chain, the sign, the rod and its line, the two
-rollers and the trail they leave.
+rollers and the trail they leave; and in docs/v2/art/data/ what names each of those sheets in the game.
 
 Usage: python3 -I docs/v2/art/painters/venta.py
 """
@@ -294,7 +294,7 @@ def _worn(npc):
 # How the two players of the boards are made: body, skin row, outfit, hair and the clothes' four colours.
 BLUE = ("body_man", 1, "outfit_tee_shorts", "hair_1", kit.PLAYERS["blue"])
 YELLOW = ("body_man", 2, "outfit_tee_shorts", "hair_0", kit.PLAYERS["yellow"])
-RED = ("body_woman", 0, "outfit_tee_shorts", "hair_2", kit.PLAYERS["red"])
+RED = ("body_woman", 0, "outfit_tee_saya", "hair_2", kit.PLAYERS["red"])
 GREEN = ("body_man", 0, "outfit_tee_shorts", "hair_4", kit.PLAYERS["green"])
 
 
@@ -314,11 +314,16 @@ def moving(who, name, index=0, folder=None, item=""):
     for gap in range(frame.head[1], frame.torso[1]):
         lay(clothed, frame.source, 18 + low, 19 + low, (frame.torso[0], gap))
     head = frame.head_from or frame.source
+    ramps = png.read_png(kit.ART / "palette" / "skin_ramps.png")
+    if frame.eyes_shut and head[1] < 2:  # a blink, as the game draws it: the lids under the hair
+        lid = ramps.get(1, skin)[:3] + (255,)
+        for x in ((13, 14, 17, 18), (18, 19))[head[1]]:
+            for row, colour in enumerate((lid, RGBA["k"], lid)):
+                clothed.set(head[0] * 32 + x, head[1] * 32 + 14 + low + row, colour)
     lay(clothed, head, 0, 18 + low, frame.head)
     lay(kit.part(hair, folder), head, 0, 32, frame.head)
     if item:
         lay(kit.part(item, folder), frame.source, 0, 32, frame.torso)
-    ramps = png.read_png(kit.ART / "palette" / "skin_ramps.png")
     colours = {key: png.parse_colour(text)[:3] + (255,) for key, text in gestures.LEGEND.items()}
     colours["x"] = RGBA["."]
     colours.update({key: ramps.get(at, skin)[:3] + (255,) for at, key in enumerate("WXYZ")})
@@ -1108,6 +1113,28 @@ SEEKER_LOOK = "el_que_busca_al_perro"
 SITTERS = ("balsera_trenza", "balsera_rubia", "balsero_gorra", "balsero_flaco", "balsero_viejo")
 
 
+# What names the sheets in the game, for balsa.frames_file: an animation a look. The cork lies still six times as long as
+# it is under, 2.4 s and 0.4. The logs' frame goes by the way and not by a clock, so their pace says nothing.
+HELD = {
+    "balsa_en_venta": (("raft", "balsa_en_venta", ((0, 0, *UP),), 1.0), ("chain", "balsa_en_venta", ((UP[0], 0, *UP),), 1.0),
+                       ("folded", "cartel_venta", ((26, 27, 26, 12),), 1.0)),
+    "vara": (("cork", "vara", ((0, 0, 40, 48),) * 6 + ((40, 0, 40, 48),), 2.5), ("bite", "vara", ((80, 0, 40, 48),), 1.0),
+             ("bait", "carnada", ((0, 0, 24, 12),), 1.0)),
+    "rolos": tuple((name, "rolos", tuple(((first + turn) * LOGS[0], 0, *LOGS) for turn in range(TURNS)), 1.0)
+                   for name, first in (("down", 0), ("side", TURNS))),
+}
+
+
+def tiles_file():
+    """The trail's TileSet, ready to copy: one source, a tile for each cell of its sheet."""
+    cells = [f"{x}:{y}/0 = 0" for y in range(len(SOILS)) for x in range(2 * len(PIECES))]
+    return "\n".join([
+        '[gd_resource type="TileSet" format=3]', "",
+        '[ext_resource type="Texture2D" path="res://assets/art/decals/rastro.png" id="1_sheet"]', "",
+        '[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_rastro"]', 'texture = ExtResource("1_sheet")']
+        + cells + ["", "[resource]", 'sources/0 = SubResource("TileSetAtlasSource_rastro")', ""])
+
+
 def check():
     """What breaks the rules in anything of this file. Open on purpose: the rod, thin as a line, and what lies on the
     sea; the ends of the logs under the raft; the trail, which is ground."""
@@ -1144,7 +1171,12 @@ def main():
         (PEOPLE / f"{entry[0]}.tres").write_text(balsa.part_file(*entry), encoding="utf-8", newline="\n")
     look = balsa.look_file(SEEKER_LOOK, SEEKER[1], SEEKER[2], SEEKER[3], "item_correa", SEEKER_CLOTH, "carry")
     look = look.replace('&"carry"', '&"carry", &"work"')
-    (balsa.DATA / f"{SEEKER_LOOK}.tres").write_text(look, encoding="utf-8", newline="\n")
+    texts = {f"{SEEKER_LOOK}.tres": look, "rastro_tiles.tres": tiles_file(),
+             "cartel_venta.txt": balsa.signs_text("cartel_venta", (26, 39), ("cartel_venta",),
+                                                  "The seller's sign as it stands, for se-vende-balsa.")}
+    texts.update({f"{name}_frames.tres": balsa.frames_file(looks) for name, looks in HELD.items()})
+    for name, text in texts.items():
+        (balsa.DATA / name).write_text(text, encoding="utf-8", newline="\n")
     only = sys.argv[1:]
     for name, paint in list(globals().items()):
         if name.startswith("boards_") and (not only or name[7:] in only):

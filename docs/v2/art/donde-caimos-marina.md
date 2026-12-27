@@ -14,7 +14,7 @@ Painter: `python3 -I docs/v2/art/painters/caimos_marina.py` (with `caimos.py`, w
 
 ## The drawings
 
-One sheet, `sheets/landfall_marina.png` (336×270), which becomes `game/assets/art/endings/landfall_marina.png`. The data, `data/landfall_marina.tres`, goes beside it as it is. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
+One sheet, `sheets/landfall_marina.png` (336×270), which becomes `game/assets/art/endings/landfall_marina.png`. The data, `data/landfall_marina.tres`, goes beside it as it is, and names it. Its credit, as our own work, goes in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/endings/`. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
 
 | What | Cell (x, y, w, h) | Stands on | Over and under | Faces, flip |
 | --- | --- | --- | --- | --- |
@@ -37,15 +37,15 @@ In a yacht's cell the water line is row 76. The rows under it are the ripple. Un
 
 **The footprints** (`trail`) come along the sand, up the way in and over the boards, and end at (166, 85), at the feet of a lone player. Four or nine people stand over the end of them.
 
-**His look** is `data/el_de_la_carpeta.tres`, for `game/scenes/npc/looks/`: silver hair with a parting like a ruler, his sunglasses pushed up on it before sunrise, blazer, white trousers, white deck shoes. His parts are `hair_planchao`, `outfit_blazer` and `item_carpeta` in `sheets/people/`, each with its `.tres`, for `game/assets/art/characters/parts/`. The recipe's entries go into `tools/art/companions.json` ("parts" and "clothes"), and the new ids into the list of `game/tests/unit/test_look_parts.gd`. Tried in a copy of the game: its tests of the parts and of the looks pass. His nearest neighbour in the game is Alfredo, 142 px different (the rule asks 60).
+**His look** is `data/el_de_la_carpeta.tres`, for `game/scenes/npc/looks/`: silver hair with a parting like a ruler, his sunglasses pushed up on it before sunrise, blazer, white trousers, white deck shoes. His parts are `hair_planchao`, `outfit_blazer` and `item_carpeta` in `sheets/people/`, each with its `.tres`, for `game/assets/art/characters/parts/`. The recipe's entries go into `tools/art/companions.json` ("parts" and "clothes"), and the new ids into the [closed lists](README.md): `hair_planchao`, `item_carpeta` (`COMPANION_PARTS`), `outfit_blazer` (`CLOTHES`), and all three in `SHIPPED`. In the `License.txt` there the head and the clipboard are our own work, and `outfit_blazer`, cut from the game's `outfit_uniform`, goes in MetroCity's block. Tried in a copy of the game: its tests of the parts and of the looks pass. His nearest neighbour in the game is Alfredo, 142 px different (the rule asks 60).
 
 **The row that copies the sheet**, for `tools/art/structure_sheets.json`, with the sheet as `tools/art/fixes/structures/estampa_landfall_marina.png`. Tried: it gives back the same bytes.
 
 ```json
 {"out": "endings/landfall_marina.png", "frame": [336, 270], "frames": [[{"hand": "estampa_landfall_marina.png"}]],
  "loose": [{"rows": [0, 97], "colours": ["#1f649c", "#2670a8", "#fbf236", "#8fe0f0", "#efcf9c", "#eec39a", "#d9a066",
-                                         "#e4b488", "#c08a5a", "#8f563b", "#663931", "#fae8c4", "#f6dcb4", "#45283c"]},
-           {"rows": [98, 269], "colours": ["#8fe0f0", "#45a9cf", "#9badb7", "#847e87", "#cbdbfc", "#fbf236"]}]}
+                                         "#e4b488", "#c08a5a", "#8f563b", "#663931"]},
+           {"rows": [98, 269], "colours": ["#8fe0f0", "#45a9cf", "#9badb7", "#847e87", "#fbf236"]}]}
 ```
 
 The loose colours are the edges with no dark line on purpose: the water under the dock and what shines in it, the dock's two ends (which run out of the picture), the ripple, the thin steel rails and the bulbs.

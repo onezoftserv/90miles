@@ -98,7 +98,9 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	elif turned == Spoilage.State.PASADO:
 		card._add(tuning.word(&"turning", locale) % span(left_s, tuning, locale), Tone.WARN, width)
 	elif spoil_s > 0.0 and left_s > 0.0:
-		card._add(tuning.word(&"spoils_left", locale) % [span(left_s, tuning, locale), span(spoil_s, tuning, locale)], Tone.WARN, width)
+		# lo-que-cuesta: until it feeds half, not until it rots: that is what "fresco" is for.
+		var fresh_s: float = maxf(left_s - Spoilage.tuning().pasado_below * spoil_s, 1.0)
+		card._add(tuning.word(&"spoils_left", locale) % span(fresh_s, tuning, locale), Tone.WARN, width)
 	elif spoil_s > 0.0:
 		card._add(tuning.word(&"spoils", locale) % span(spoil_s, tuning, locale), Tone.WARN, width)
 	var touch: PackedStringArray = pickup_parts(item, body, words, locale)
@@ -334,7 +336,8 @@ static func pickup_parts(item: ItemData, body: PlayerBody, words: HudText, local
 		if effect == null or effect.kind != EffectData.Kind.APPLY_STATUS:
 			continue
 		var status: String = words.status_word(effect.status, locale)
-		if not status.is_empty() and not parts.has(status):
+		# lo-que-cuesta: nor what the line says already, now with how bad it is ("quemadura (Salud -10 en 20 s)").
+		if not status.is_empty() and not Array(parts).any(func(part: String) -> bool: return part == status or part.begins_with(status + " (")):
 			parts.append(status)
 	return parts
 

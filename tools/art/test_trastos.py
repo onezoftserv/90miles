@@ -15,7 +15,7 @@ PERSON = (16, 28)
 LYING = ("sign_papel", "sign_tabla")
 # Frames in a row; one for every other picture.
 FRAMES = {
-    "chest": 2, "rain_catcher": 2, "destilador": 5, "caldero": 4, "buried_cache": 2, "cave_cache": 2, "cofre_capitan": 4,
+    "chest": 2, "rain_catcher": 4, "destilador": 5, "caldero": 4, "buried_cache": 2, "cave_cache": 2, "cofre_capitan": 4,
     "nevera_abierta": 2, "jaba_abierta": 2, "hueco": 2, "rumbo_post": 2, "manual_stand": 5, "board": 3, "domino_box": 2,
     "tendedero": 3, "promise_candle": 2, "rite_flowers": 2, "cama_familia": 2, "nasa": 5, "pry_plate": 5,
 }

@@ -103,6 +103,9 @@ var net_silent: bool = false
 ## me-estan-llamando: dropped because this player's phone said that it was leaving the game. The session writes
 ## it on the host; every peer reads it.
 var net_away: bool = false
+## uno-se-apura: this player has done nothing at all for IdleWatch.IDLE_S. The session writes it on the host; every
+## peer reads it.
+var net_idle: bool = false
 ## The player's inventory as Inventory.to_net() writes it: the host's, shown on every peer. BagSync sends it.
 var net_inventory: Array = []
 ## guardacostas-capture: the player's capture state as PlayerBody.capture_code() writes it (none, a

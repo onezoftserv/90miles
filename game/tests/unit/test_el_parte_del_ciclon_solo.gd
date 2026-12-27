@@ -77,7 +77,7 @@ func test_the_lone_player_reads_the_warning_first_then_where_the_hotel_is() -> v
 	await wait_until(func() -> bool: return not hud.variant_watch.told.is_empty(), 20.0 * PACE)
 	Engine.time_scale = 1.0
 	assert_eq(hud.variant_watch.told, [HOTEL] as Array[StringName], "then the hotel")
-	assert_eq(hud.variant_watch.last_line, "¡Un hotel a medio hacer, allá pa'l sureste! Si aguantó tanto ciclón, aguanta otro con nosotros adentro.")
+	assert_eq(hud.variant_watch.last_line, "¡Un hotel a medio hacer, allá pa'l sureste! Si aguantó tanto ciclón, aguanta otro conmigo adentro.")
 	assert_eq(_bubble(shell).text, hud.variant_watch.last_line)
 
 

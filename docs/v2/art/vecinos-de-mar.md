@@ -2,7 +2,7 @@
 
 ![The neighbours by day, beside a person of the game](boards/vecinos_dia.png)
 
-Design only: nothing here is in the game yet. Spec: `openspec/changes/vecinos-de-mar/`. `python3 -I docs/v2/art/painters/vecinos.py` paints all of it, the sheet and the eleven boards.
+Design only: nothing here is in the game yet. Spec: `openspec/changes/vecinos-de-mar/`. `python3 -I docs/v2/art/painters/vecinos.py` paints all of it, the sheet, its node's lines and the eleven boards.
 
 ![Both frames](boards/vecinos_tiempos.png)
 ![East of the raft](boards/vecinos_este.png)
@@ -15,7 +15,7 @@ One file, `sheets/vecinos.png`, 128x480: 10 rows of 2 cells, each cell 64x48. It
 
 - **How it gets there.** Copy it to `tools/art/fixes/mood/vecinos.png`; add this row to `tools/art/mood_fx.json`, its name to `tools/art/fixes/mood/License.txt` and `game/assets/art/sea/License.txt`, and `"sea/vecinos.png"` to the list in `tools/art/test_mood.py`, between `sea/tromba.png` and `sea/wake_bow.png`. `mood.py` only knows strips of one row, so the whole sheet goes in as one frame. It has no `"outline"` key because its waterline is open on purpose.
   `{"source": "vecinos.png", "to": "sea/vecinos.png", "frame": [128, 480], "frames": 1}`
-- **In the scene.** A `Sprite2D` with `hframes = 2`, `vframes = 10`, `centered = false`, `offset = Vector2(-32, -42)`, whole-pixel positions.
+- **In the scene.** The node `Vecino` of `scenes/crossing/crossing.tscn`, which is also what names the sheet; its lines are in `data/crossing_vecino.txt`, ready to paste. It is a `Sprite2D` with `hframes = 2`, `vframes = 10`, `centered = false`, `offset = Vector2(-32, -42)`, hidden until somebody comes, and its script is `crossing_vecino_look.gd`. Whole-pixel positions.
 - **Anchor, the same for all ten rows.** The left edge of column 32 (the middle of the thing) and the top edge of row 42 (the last dry row; the foam is on row 43). That point is the neighbour's place on the sea.
 - **Frames.** Frame 0 at x = 0, frame 1 at x = 64, 0.6 s each, for ever: `floor(elapsed_s / 0.6) % 2`, from the crossing's clock so every peer sees the same. Put the 0.6 in data; it is not `flotsam_bob_s` (0.5).
 - **Drawn over and under.** The crossing has no y-sort; it goes by `z_index`. Give the neighbours **-29**: over the sea (-40), the wakes (-35), the sights (-31) and the hazards (-30); under the swell (-25), the raft (-20), the riders (0) and the bubbles (21). The manatee is under the raft on purpose: when it bumps, it goes below the planks.
@@ -24,7 +24,7 @@ One file, `sheets/vecinos.png`, 128x480: 10 rows of 2 cells, each cell 64x48. It
 | Row | What it is | Cell (x, y, w, h) | What moves on frame 1, besides the one-pixel rock | Turned to | Flip on the east side |
 | --- | --- | --- | --- | --- | --- |
 | `corcho` | A man asleep over his line on a sawn block of packing foam, a corner bitten off, a strip of brown tape and the place of the fridge it came round: chewed straw hat, grey moustache, bottle for a reel | 0, 0, 64, 48 | The cork goes up as he goes down | Front, line to the right | Yes |
-| `paquete` | The courier in a truck's tube, the week's shows in a tied bag on his head, one hand on it | 0, 48, 64, 48 | The disk's green light goes out, the bag's ears lie over | Front | Yes |
+| `paquete` | The courier in a truck's tube, the week's shows in a tied bag on his head, one hand on it; the face of `hair_del_paquete` ([un-pasito-al-fondo.md](un-pasito-al-fondo.md)): two teeth, a goatee | 0, 48, 64, 48 | The disk's green light goes out, the bag's ears lie over | Front | Yes |
 | `camara` | The man waiting for the ferry: arms folded over a green shirt, dark glasses, feet up, a paper with a 4 in his hat band | 0, 96, 64, 48 | His feet stay up while the tube goes down | Front, feet to the right | **No: use row `camara_este`** |
 | `inspector` | The beach inspector in a pedal boat, tie, shorts, white socks and office shoes, the other seat empty, holding out a clipboard | 0, 144, 64, 48 | His foot stays up on the pedal while the boat goes down, the blades under the red cover turn, the splash behind changes | Right | Yes |
 | `manati` | The manatee, 45 px from the tail to the lip, 22 wide in the back, 38 with its paddles | 0, 192, 64, 48 | Tail and paddles beat | Down the screen | Either way |

@@ -362,6 +362,18 @@ class RecipeTest(unittest.TestCase):
                 for other, theirs in takes[:number - 1]:
                     self.assertGreater(rms([a - b for a, b in zip(samples, theirs)]), 0.01, f"{name} is not {other} again")
 
+    def test_one_that_speaks_says_what_is_written(self):
+        """que-la-musica-respire: a take of the guards' loudhailer is its own words, not the first ones varied."""
+        for sid, sound in self.sounds.items():
+            if "said" not in sound:
+                continue
+            self.assertEqual(len(sound["said"]), int(sound["takes"]) - 1, sid)
+            self.assertEqual(sfx.take(sound, 1)["parts"], sound["parts"], sid)
+            for number, parts in enumerate(sound["said"], 2):
+                self.assertEqual(sfx.take(sound, number)["parts"], parts, f"{sid} {number}")
+                self.assertNotEqual([p.get("start") for p in parts], [p.get("start") for p in sound["parts"]], f"{sid} {number}")
+        self.assertIn("said", self.sounds["loudhailer"])
+
     def test_a_blow_is_heard_as_it_is_seen(self):
         # a-su-tiempo: what is played as something is seen to strike, shut or land is there within 60 ms.
         window = sfx.RATE // 200

@@ -37,5 +37,6 @@ hut_shade = Dictionary[StringName, bool]({
 &"wreck_freighter:yates": true
 })
 caves = Dictionary[StringName, bool]({
-&"reef_traps": true
+&"reef_traps": true,
+&"rock_colony": true
 })

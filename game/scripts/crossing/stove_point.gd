@@ -3,12 +3,12 @@ extends Interactable
 ## fogon-a-bordo: the tin stove on a fitted raft's deck at sea. A rider aboard holds interact on it to
 ## eat a portion from the pot ("Comer"); it yields to an open leak within reach. It only reports the
 ## hold; the host's CrossingStove decides. It also draws the stove as this peer has it (drawing
-## only): the fogón's own frames, lit or cold, and the pot on it with its broth.
+## only): the fogón's own frames, lit or cold, and the pot on it with its broth, which is the camp fire's own
+## pot (la-candela-viva: Caldero's looks, with the flame at its sides and its steam).
 
 const PROMPT_ID: StringName = &"fogon_eat"
-## lo-que-se-prende: the pot is the one that hangs over a fire ashore, `empty` or `broth_1` to `broth_3`,
-## its foot this far above the stove's.
-const POT: SpriteFrames = preload("res://assets/art/structures/caldero_frames.tres")
+## The pot's picture stands with its foot this far above the stove's.
+const POT: SpriteFrames = Caldero.ART
 const POT_FOOT_PX: float = -9.0
 ## Under the riders, over the deck (as the stern line).
 const LOOK_Z: int = -18
@@ -16,6 +16,8 @@ const LOOK_Z: int = -18
 var crossing: Crossing = null
 var stove: CrossingStove = null
 var _sprite: AnimatedSprite2D = null
+var _flame: FlameOver = null
+var _boil: PotBoil = null
 var _drawn: Array = []
 
 
@@ -30,6 +32,8 @@ func _ready() -> void:
 	# The pot this node draws stands on the stove, so the stove is drawn first.
 	_sprite.show_behind_parent = true
 	add_child(_sprite)
+	_flame = FlameOver.over(_sprite)
+	_boil = PotBoil.round_pot(self, Vector2(0.0, POT_FOOT_PX - 1.0), false)
 
 
 func _process(_delta: float) -> void:
@@ -42,6 +46,9 @@ func _process(_delta: float) -> void:
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
+	_flame.follow(shown and stove.lit)
+	_boil.position = _sprite.position
+	_boil.show_state(shown and stove.lit and _pot_stands(), broth())
 
 
 func usable_by(by: Node) -> bool:
@@ -80,15 +87,23 @@ func _show_stove(shown: bool) -> void:
 
 
 func _draw() -> void:
-	if _drawn.is_empty() or not _drawn[0] or stove == null or not (stove.mounted or stove.portions > 0):
+	if _drawn.is_empty() or not _drawn[0] or not _pot_stands():
 		return
 	PropLook.draw(self, POT, pot_look(), POT_FOOT_PX, _drawn[1])
 
 
 ## The pot's look for what is in it.
 func pot_look() -> StringName:
-	var count: int = stove.ids.size() + stove.portions if stove != null else 0
-	return &"empty" if count <= 0 else StringName("broth_%d" % mini(count, 3))
+	return Caldero.look_for(broth())
+
+
+## How much shows in the pot: what waits to cook and the portions of what is cooked.
+func broth() -> int:
+	return stove.ids.size() + stove.portions if stove != null else 0
+
+
+func _pot_stands() -> bool:
+	return stove != null and (stove.mounted or stove.portions > 0)
 
 
 func _item(id: StringName) -> ItemData:

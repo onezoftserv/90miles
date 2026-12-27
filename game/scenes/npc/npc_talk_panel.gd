@@ -6,7 +6,7 @@ extends Control
 ## is sent: the keeper hands it the lines the host chose and it paces them here. Each line stays
 ## the capture scene's hold (1 s plus 1 s per 15 characters, never less than its reveal plus 2 s);
 ## an interact press shows the whole line, and a second goes to the next. It closes after the last
-## line, on pause, when the player walks more than LEAVE_PX away, goes down or leaves, when a
+## line, on pause, when the player walks more than LEAVE_PX away, is hit, goes down or leaves, when a
 ## screen or the capture scene takes the HUD, or when the NPC goes. While it is open, and until
 ## interact is let go after it closes, the player's intent carries no interact press
 ## (`PlayerBody.hud_holds_interact`), as under a sign note. Its bottom sits above the inventory band.
@@ -39,6 +39,8 @@ const INTERACT_ACTION: StringName = &"interact"
 const NARRATOR: StringName = &"narrator"
 ## The talk ends when the player is farther than this from the NPC (3 tiles).
 const LEAVE_PX: float = 48.0
+## So much health gone at once is a hit, and ends the talk.
+const HIT_HEALTH: float = 2.0
 ## A press this soon after the panel opens is the hold that opened it: it skips nothing.
 const SKIP_AFTER_S: float = 0.2
 
@@ -64,6 +66,8 @@ var _saying: Habladera = null
 var _voice: HablaVoice = null
 # The body whose interact press this panel holds, until interact is let go.
 var _held_body: PlayerBody = null
+# la-cama-de-verdad: the health the player had a frame ago; below 0, not read yet.
+var _health: float = -1.0
 var _card: PanelContainer = PanelContainer.new()
 var _frame: PanelContainer = PanelContainer.new()
 var _portrait: TextureRect = TextureRect.new()
@@ -115,12 +119,14 @@ func play(npc: NpcData, lines: Array[DialogueLineData], speaker: Node2D = null) 
 	_index = -1
 	_open = true
 	_open_s = 0.0
+	_health = -1.0
 	_hold()
 	_name.text = npc.get_display_name(locale)
 	_portrait.texture = NpcBody.portrait_of(npc)
 	_next()
 	visible = true
 	if not was_open:
+		HudPop.play(self, HudPop.SLIDE, Vector2.DOWN)
 		opened.emit()
 
 
@@ -128,6 +134,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
+	HudGhost.leave(self, Vector2.DOWN)
 	visible = false
 	_lines = []
 	_index = -1
@@ -136,6 +143,18 @@ func close() -> void:
 
 func is_open() -> bool:
 	return _open
+
+
+## la-gente-tambien: the NPC whose words are coming out now (their body moves its hands): none once the line
+## is all said, and none for the narrator's lines and the player's own.
+func talking_id() -> StringName:
+	if not _open or _npc == null or _index < 0 or _index >= _lines.size() or revealed_chars() >= _text.text.length():
+		return &""
+	var said_by: StringName = _lines[_index].speaker_id
+	if said_by.is_empty() or said_by == _npc.id:
+		return _npc.id
+	var other: NpcData = voice_of(_lines[_index], _npc)
+	return other.id if other != _npc else &""
 
 
 ## The speaker's name, the line on show and its id; "" while closed.
@@ -194,7 +213,7 @@ func step(delta: float) -> void:
 		_let_go()
 	if not _open:
 		return
-	if not _may_stay_open():
+	if not _may_stay_open() or _was_hit():
 		close()
 		return
 	_open_s += delta
@@ -205,6 +224,7 @@ func step(delta: float) -> void:
 			return
 	_text.visible_characters = revealed_chars()
 	_voice.say(_saying.due(elapsed_s * CaptureScene.REVEAL_CHARS_PER_S))
+	PortraitTalk.show_on(_portrait, _text.text, revealed_chars(), elapsed_s)
 	var revealed: bool = revealed_chars() >= _text.text.length()
 	var lit: bool = HurtCues.reduce_flashes or fposmod(elapsed_s, ScenePanel.ARROW_ON_S + ScenePanel.ARROW_OFF_S) < ScenePanel.ARROW_ON_S
 	_arrow.visible = revealed and lit
@@ -280,6 +300,17 @@ func _may_stay_open() -> bool:
 	if _speaker == null:
 		return true
 	return is_instance_valid(_speaker) and _speaker.is_inside_tree() and NpcBody.gap(_speaker, body.global_position) <= LEAVE_PX
+
+
+# la-cama-de-verdad: whether something has just hit the player: they must see it and move, not read on. What
+# drains slowly (thirst, a burn) ends no talk.
+func _was_hit() -> bool:
+	var body := _body()
+	if body == null:
+		return false
+	var before: float = _health
+	_health = body.meters.health
+	return before >= 0.0 and _health <= before - HIT_HEALTH
 
 
 func _body() -> PlayerBody:

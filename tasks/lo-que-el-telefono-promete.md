@@ -1,0 +1,2 @@
+## v1.5 (Android
+- [x] What the phone's words promise is so (2026-12-23, findings of the promises pass): the store's text and "Tus datos" say what stays on the phone, what goes to a friend's and that the invitation carries your home's address; a run is kept on land and its cay started over; with a gamepad in hand the settings, the trade and the first steps' page name its buttons; a stick that drifts no longer keeps the screen lit

@@ -101,6 +101,10 @@ const VIGIL_EPSILON: float = 0.000001
 ## the middle of the hull and not of its riders, and the row the sea comes up to. (0, 0) centres the frame.
 @export var hull_middle_px: Vector2i = Vector2i.ZERO
 @export var hull_water_row: int = 0
+## del-agua-a-la-balsa: the same in its pictures from the stern (`_up`) and from the bow (`_down`): the pixel on the
+## creature's position (x, y) and the row the sea comes up to (z).
+@export var hull_up_px: Vector3i = Vector3i.ZERO
+@export var hull_down_px: Vector3i = Vector3i.ZERO
 ## Range in degrees over which the beam's centre swings (+/- half of it) round the island.
 @export var searchlight_arc_deg: float = 0.0
 ## Spot meter seconds gained per second while lit and not hidden.

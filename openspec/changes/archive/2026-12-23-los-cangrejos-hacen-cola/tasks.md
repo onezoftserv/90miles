@@ -3,3 +3,4 @@
 - [x] 1.3 `CreatureWorld.kin_of`: the others of its kind on the island, which `pack_of` now goes through.
 - [x] 1.4 Tests, 1 player offline: twelve and thirty-six crabs round whoever stands still, three at a time, the rest at the food, a place left is taken; two players counted apart.
 - [x] 1.5 Bot runs with and without it on the same forty seeds, the careful player alone: 35 landed before and 35 after, 38 of the 40 to the second. It climbs aboard when the dark comes and was never where this happens.
+- [x] 1.6 The count is the island's (`CreatureWorld.thief_pinches`), dropped at dawn by `CreatureSpawner.apply_phase`; a killed crab gives nothing back (1-player test).

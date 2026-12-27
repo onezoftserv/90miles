@@ -173,7 +173,7 @@ func _refresh() -> void:
 ## lo-que-falta-por-decir: until the trader has answered, how what is held out is changed: the panel opens on
 ## whatever was in the hand, and nothing said that the strip's own keys still work.
 func hand_line() -> String:
-	if TouchNames.on:
+	if TouchNames.glass():
 		return text.line(&"trade_hand_touch", locale)
 	if _device() == InputLabels.Device.GAMEPAD:
 		return text.line(&"trade_hand_pad", locale) % [_key(InventoryStrip.PREV_ACTION), _key(InventoryStrip.NEXT_ACTION)]

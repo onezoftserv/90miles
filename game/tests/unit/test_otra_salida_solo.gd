@@ -231,3 +231,28 @@ func test_every_way_that_wants_work_fits_the_row() -> void:
 				lines.append(text.objective_line(&"way_fix", locale) % [name, 0, way.care_step_progress(given).y, " o ".join(things)])
 			for line: String in lines:
 				assert_lte(HudStyle.text_px(line), ROW_PX, "%s: %s" % [way.id, line])
+
+
+func test_the_sail_says_nothing_of_a_breeze_that_would_take_the_gulf_stream_away() -> void:
+	var body := _run([&"raft", &"tarp_sail", &"gulf_stream"] as Array[StringName])
+	island.beach_raft(100.0)
+	var raft := session.get_node(Objective.RAFT_NAME) as Raft
+	raft.refit([&"raft_vela"] as Array[StringName])
+	body.global_position = raft.global_position
+	routes.discovered[&"gulf_stream"] = true
+	assert_eq(InteractPrompt.sail_lines(raft, session, text, "es", body).size(), 1, "nobody can ride the Stream yet")
+	body.background_id = &"maestro"
+	for id: StringName in [&"compass", &"charts"]:
+		body.inventory.add(id, 1)
+	assert_true(routes.variant_holds(&"gulf_stream", body))
+	assert_eq(InteractPrompt.sail_lines(raft, session, text, "es", body).size(), 0)
+	# dormido-no-muerde: and the player, who speaks as the breeze rises, does not hurry anybody either.
+	WeatherManager.stop()
+	var watch := WeatherWatch.new()
+	add_child_autofree(watch)
+	watch.set_process(false)
+	watch.bind(session, 1, null)
+	var breeze := GameState.content.get_entry(&"weather", &"brisa") as WeatherData
+	assert_ne(watch.field_for(breeze), &"sail_line", "the Stream is the shorter crossing")
+	body.inventory.remove_id(&"charts")
+	assert_eq(watch.field_for(breeze), &"sail_line", "without the charts the sail is the best there is")

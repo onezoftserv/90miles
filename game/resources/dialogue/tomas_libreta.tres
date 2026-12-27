@@ -15,8 +15,8 @@ text_en = "Old Tomás. His third time out. Every story starts with a year and en
 script = ExtResource("3_line")
 id = &"tomas_libreta_2"
 speaker_id = &"player"
-text_es = "Tomás conoce todas las salidas de cada cayo. Camina a la mitad y en balsa no se monta: lancha, tortuga o delfines."
-text_en = "Tomás knows every way off every cay. Walks at half speed and won't get on a raft: launch, turtle or dolphins."
+text_es = "Tomás conoce todas las salidas de cada cayo. Camina a la mitad y en balsa no se monta: bote, almendrón, tortuga o delfines."
+text_en = "Tomás knows every way off every cay. Walks at half speed. No rafts for him: a boat, an almendrón, a turtle or dolphins."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

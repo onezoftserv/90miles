@@ -1,8 +1,9 @@
 class_name PhoneOpening
 extends CanvasLayer
-## sin-un-salto: from the tap on the icon a phone shows our raft on a ground of one colour (tools/build/opening.py)
-## until the game draws. The game's first picture is that same ground and nothing else, which any phone draws at
-## once. The title is made and drawn under it, however long its first pictures take, and then the ground clears.
+## sin-un-salto: a phone shows our raft on a ground of one colour from the tap on the icon (tools/build/opening.py)
+## and while the game is made ready (PhoneDoor). The first picture of the game's own frame is that same ground and
+## nothing else, which any phone draws at once. The title is made and drawn under it, however long its first
+## pictures take, and then the ground clears.
 
 signal cleared
 

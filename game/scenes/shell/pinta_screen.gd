@@ -8,7 +8,8 @@ extends Control
 ## lobby. pelos-ganados: the hair row goes on with the hairs and hats this install's profile has won;
 ## the ones left to win are never named. se-ve-el-cambio: the window shows the seat the player has (the first
 ## one's outside a lobby), in its colour; a change of body brings that body's usual hair, unless the player picked
-## theirs, and going back gives back the one it had.
+## theirs, and going back gives back the one it had. cual-es-cual: over a lobby, the friends aboard stand in a row
+## under it as they look now, and the note says whose hair one has: it is all that is seen of a friend in the water.
 
 ## The window is done and can go.
 signal closed
@@ -25,6 +26,10 @@ const HAIR_ROW: String = "Pelo: %s"
 const SLOT_TEXT: String = "La de siempre"
 const SLOT_NOTE: String = "Ahora: la pinta de siempre."
 const OWN_NOTE: String = "Ahora: tu pinta. La ropa lleva el color de tu puesto."
+## cual-es-cual: the host dealt another hair because somebody aboard has the usual one (CrewLooks.unlike), and whoever
+## picked the hair of a friend.
+const DEALT_NOTE: String = "Ahora: la pinta de siempre con otro pelo, para que nadie te confunda."
+const SAME_HAIR_NOTE: String = "Llevas el mismo pelo que %s: en el agua y de noche se ven iguales."
 const TO_WIN_NOTE: String = "Hay pelos y sombreros que se ganan en el camino."
 const LOOK_SCENE: String = "res://scenes/art/player_look.tscn"
 ## The preview's scale.
@@ -34,6 +39,9 @@ const PREVIEW_SCALE: float = 3.0
 const PREVIEW_WAYS: Array[Facing.Dir] = [Facing.Dir.DOWN, Facing.Dir.LEFT, Facing.Dir.UP, Facing.Dir.RIGHT]
 const MIRROR_FEET: Vector2 = Vector2(18.0, 37.0)
 const MIRROR_PX: Vector2 = Vector2(36.0, 42.0)
+## cual-es-cual: a friend's place in the row, and where their feet are in it.
+const FRIEND_PX: Vector2 = Vector2(22.0, 32.0)
+const FRIEND_FEET: Vector2 = Vector2(11.0, 31.0)
 
 var settings: GameSettings
 ## The install's profile, beside its settings: what it has won.
@@ -48,11 +56,15 @@ var seat: int = 0
 @onready var note: Label = %Note
 @onready var back_button: Button = %Back
 @onready var preview_box: Control = %Preview
+@onready var friends_row: Control = %Friends
 
 var preview: AnimatedSprite2D = null
 
 # Which way the figure faces (an index of PREVIEW_WAYS).
 var _facing: int = 0
+# cual-es-cual: the look the host dealt the player, "" where none did, and the friends aboard: [name, look slot, pinta].
+var _dealt: String = ""
+var _friends: Array[Array] = []
 
 
 func _ready() -> void:
@@ -86,28 +98,73 @@ func rows() -> Array[Button]:
 	return [body_button, skin_button, hair_button]
 
 
-## Shows `source`'s pinta, on whoever has look slot `slot`, and saves into it from now on.
-func ask(source: GameSettings, slot: int = 0) -> void:
+## Shows `source`'s pinta, on whoever has look slot `slot`, and saves into it from now on. `dealt` is the look the host
+## gave them, "" where there is no host to say.
+func ask(source: GameSettings, slot: int = 0, dealt: String = "") -> void:
 	settings = source
 	perfil = Perfil.load_from(Perfil.path_beside(source.path))
-	sit(slot)
+	sit(slot, dealt)
 	body_button.grab_focus()
 
 
-## The player has look slot `slot` now (somebody left the lobby, and they moved up).
-func sit(slot: int) -> void:
+## The player has look slot `slot` now, and the look the host `dealt` them.
+func sit(slot: int, dealt: String = "") -> void:
 	seat = clampi(slot, 0, NetPeers.MAX_PLAYERS - 1)
+	_dealt = Pinta.look_of(dealt)
 	if preview.material is ShaderMaterial:
 		# Row 0 of player_ramps.png is the key ramp.
 		(preview.material as ShaderMaterial).set_shader_parameter(&"slot_row", seat + 1)
 	_show()
 
 
-## The pinta the rows show: the install's own, or the look of the player's seat.
+## cual-es-cual: the friends aboard, each [name, look slot, pinta], as they look now. None: no row.
+func meet(friends: Array[Array]) -> void:
+	if friends == _friends:
+		return
+	_friends = friends.duplicate(true)
+	for child: Node in friends_row.get_children():
+		friends_row.remove_child(child)
+		child.queue_free()
+	for friend: Array in _friends:
+		friends_row.add_child(_place_of(friend))
+	friends_row.visible = not _friends.is_empty()
+	_show()
+
+
+func _place_of(friend: Array) -> Control:
+	var place := HBoxContainer.new()
+	place.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var stand := Control.new()
+	stand.custom_minimum_size = FRIEND_PX
+	var figure: AnimatedSprite2D = LobbyCrew.figure_of(friend[1], friend[2])
+	figure.offset = PlayerPose.OFFSET
+	figure.position = FRIEND_FEET - Vector2(0.0, PlayerLook.FEET_PX)
+	stand.add_child(figure)
+	place.add_child(stand)
+	var named := Label.new()
+	named.theme_type_variation = &"PanelLabel"
+	named.text = friend[0]
+	named.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	named.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	named.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	place.add_child(named)
+	return place
+
+
+## cual-es-cual: the names of the friends aboard whose hair the player has.
+func same_hair() -> PackedStringArray:
+	var names := PackedStringArray()
+	for friend: Array in _friends:
+		if CrewLooks.hair_in(friend[1], friend[2]) == Pinta.hair_of(shown_pinta()):
+			names.append(friend[0])
+	return names
+
+
+## The pinta the rows show: the install's own, or the look the host dealt, or the look of the player's seat.
 func shown_pinta() -> String:
 	if settings != null and not settings.pinta.is_empty():
 		return settings.pinta
-	return Pinta.from_look(BodyArt.standard().look_for_slot(seat))
+	return _dealt if not _dealt.is_empty() else Pinta.from_look(BodyArt.standard().look_for_slot(seat))
 
 
 ## Steps row `row` (`Row`) by `direction` and saves.
@@ -148,6 +205,8 @@ func close() -> void:
 func _keep(pinta: String) -> void:
 	settings.pinta = Pinta.checked(pinta)
 	settings.save()
+	# What the host makes of it comes back with the lobby's list.
+	_dealt = ""
 	# Whoever is seen from behind turns to the front for a change.
 	_facing = 0
 	(%Turn as Timer).start()
@@ -162,9 +221,13 @@ func _show() -> void:
 	skin_button.text = Habla.t(SKIN_ROW) % words[1]
 	hair_button.text = Habla.t(HAIR_ROW) % words[2]
 	var own: bool = settings != null and not settings.pinta.is_empty()
-	note.text = Habla.t(OWN_NOTE if own else SLOT_NOTE)
-	if Estrenos.left_to_win(perfil):
-		note.text += " " + Habla.t(TO_WIN_NOTE)
+	var alike: PackedStringArray = same_hair()
+	if own and not alike.is_empty():
+		note.text = Habla.t(SAME_HAIR_NOTE) % ", ".join(alike)
+	else:
+		note.text = Habla.t(OWN_NOTE if own else DEALT_NOTE if pinta != Pinta.from_look(BodyArt.standard().look_for_slot(seat)) else SLOT_NOTE)
+		if Estrenos.left_to_win(perfil):
+			note.text += " " + Habla.t(TO_WIN_NOTE)
 	slot_button.disabled = not own
 	var look := Pinta.apply(BodyArt.standard().look_for_slot(seat), pinta)
 	var composed := LookComposer.compose(look)

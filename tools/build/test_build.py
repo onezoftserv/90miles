@@ -28,6 +28,7 @@ CI = ROOT / ".github/workflows/ci.yml"
 BUILD = ROOT / ".github/workflows/build.yml"
 ANDROID = ROOT / ".github/workflows/android.yml"
 STORE = ROOT / ".github/workflows/android-store.yml"
+WALL = ROOT / ".github/workflows/windows-wall.yml"
 
 
 class Versions(unittest.TestCase):
@@ -189,7 +190,7 @@ class Zips(unittest.TestCase):
             self.assertRegex(english, f'"{re.escape(now)}[,.]?"', said)
         outside = set(re.findall("«([^»]+)»", spanish)) - {said for said, _now in named}
         self.assertEqual(outside, {"de invitados", "puertos", "Port forwarding", "NAT", "Servidor virtual", "origen", "cuál es mi IP", "Abierto", "Mediodía", "Zarpar",
-                                   "firewall", "Permitir una aplicación", "Cambiar la configuración", "¡Alto!"})
+                                   "Permitir una aplicación a través del firewall", "Cambiar la configuración", "¡Alto!"})
         self.assertTrue(any(text.startswith("Abierto.") for text in menus))
         # palabra-de-balsero: what the raft's own prompt says, which is in the HUD's words and not in the menus'.
         self.assertIn('&"launch": PackedStringArray("Zarpar", "Set off")', (ROOT / "game/resources/hud_text.tres").read_text(encoding="utf-8"))
@@ -347,6 +348,24 @@ Input Reader State:
 """)
         self.assertEqual(check_android.key_devices(state), ["/dev/input/event1"])
 
+    def test_a_phone_that_is_not_there_yet_is_asked_for_root_again(self):
+        phone = check_android.Phone.__new__(check_android.Phone)
+        asked = []
+
+        def run(*args, **_more):
+            asked.append(args[0])
+            if asked.count("root") < 3 and args[0] == "root":
+                raise check_android.CheckError("adb: unable to connect for root: closed")
+            return ""
+
+        phone.run = run
+        with unittest.mock.patch.object(check_android.time, "sleep"):
+            phone.as_root()
+        self.assertEqual(asked, ["root", "wait-for-device"] * 3)
+        phone.run = unittest.mock.Mock(side_effect=check_android.CheckError("closed"))
+        with unittest.mock.patch.object(check_android.time, "sleep"), self.assertRaises(check_android.CheckError):
+            phone.as_root()
+
     def test_a_film_goes_through_a_log_too(self):
         with tempfile.TemporaryDirectory() as held, unittest.mock.patch.dict(sys.modules, {"PIL": unittest.mock.MagicMock()}):
             (Path(held) / "start.mp4").write_bytes(b"film" * 3000)
@@ -397,6 +416,9 @@ Input Reader State:
         fit = (ROOT / "game/scripts/phone/phone_fit.gd").read_text(encoding="utf-8")
         self.assertIn(f"const WORTH_FILLING: float = {check_android.WORTH_FILLING}", fit)
         self.assertEqual(check_android.errors_in("a\nE/godot: SCRIPT ERROR: x\nI/godot: y\nE/godot   : ERROR: z\n"), ["E/godot: SCRIPT ERROR: x", "E/godot   : ERROR: z"])
+        self.assertEqual(check_android.errors_in("E/ActivityManager(5): ANR in com.android.intentresolver (com.android.intentresolver/.ChooserActivity)\n"), [])
+        silent = f"E/ActivityManager(5): ANR in {check_android.PACKAGE} ({check_android.PACKAGE}/com.godot.game.GodotApp)"
+        self.assertEqual(check_android.errors_in(silent), [silent])
 
     def test_the_check_waits_for_what_a_slow_phone_says_late(self):
         logs = ["", "I/godot: x\n", "I/godot: PHONE NET lo 127.0.0.1\n", "never read"]
@@ -672,6 +694,7 @@ class Workflow(unittest.TestCase):
         self.build = BUILD.read_text(encoding="utf-8")
         self.android = ANDROID.read_text(encoding="utf-8")
         self.store = STORE.read_text(encoding="utf-8")
+        self.wall = WALL.read_text(encoding="utf-8")
 
     def test_the_build_uses_the_checks_own_godot(self):
         for name in ("GODOT_VERSION", "GODOT_SHA512"):
@@ -679,6 +702,9 @@ class Workflow(unittest.TestCase):
             self.assertEqual(line.search(self.build).group(0), line.search(self.ci).group(0))
             self.assertEqual(line.search(self.android).group(0), line.search(self.ci).group(0))
             self.assertEqual(line.search(self.store).group(0), line.search(self.ci).group(0))
+        # A Windows Godot, so another sum.
+        version = re.compile(r'^  GODOT_VERSION: ".+"$', re.M)
+        self.assertEqual(version.search(self.wall).group(0), version.search(self.ci).group(0))
         line = re.compile(r'^  TEMPLATES_SHA512: ".+"$', re.M)
         self.assertEqual(line.search(self.android).group(0), line.search(self.build).group(0))
         self.assertEqual(line.search(self.store).group(0), line.search(self.build).group(0))
@@ -723,7 +749,7 @@ class Workflow(unittest.TestCase):
         self.assertEqual(self.box("1.0.1 1.0.2 1.0.3 1.0.4 1.0.5 1.0.6 1.0.7")[:2], (1, []))
 
     def test_actions_are_pinned_by_commit(self):
-        for action in re.findall(r"uses: (\S+)", self.build + self.android + self.store):
+        for action in re.findall(r"uses: (\S+)", self.build + self.android + self.store + self.wall):
             self.assertRegex(action, r"@[0-9a-f]{40}$")
 
     def test_the_owners_key_is_only_for_a_copy_asked_by_hand(self):

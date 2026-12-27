@@ -117,6 +117,10 @@ func test_the_tide_is_drawn_from_a_thread_and_only_where_it_reached() -> void:
 		assert_true(view.is_working(), "worked out aside")
 		assert_true(await wait_until(func() -> bool: return not view.is_working(), 5.0), "and drawn when it is ready")
 		assert_true(view.paint.tiles[&"Sand"].has(band[0]) == (kind == DataEnums.Terrain.BEACH), "the band is drawn as it stands")
+		# la-tierra-viva: the foam by the band and the bushes in it wait till the sea's edge has run over it.
+		for second: int in ceili(TideCreep.TURN_S + TideCreep.DRY_S) + 2:
+			view.creep.advance(1.0)
+		assert_eq(view.creep.way, TideCreep.Way.NONE, "the edge has run its way")
 		_drawn_as(view, _worked(island.terrain, COAST_CAY, island.built))
 
 

@@ -463,9 +463,27 @@ func _read_indoors(catalog: ContentCatalog) -> void:
 		for poi_id: StringName in poi_cells:
 			inside.append_array(_inside_poi(content.get_entry(&"pois", poi_id) as PoiData, poi_cells[poi_id]))
 		inside.append_array(_inside_parajes(content))
+		_read_open_shade(content)
 	for cell: Vector2i in inside:
 		if not terrain.shaded.has(cell) and WALKABLE.has(terrain.terrain_at(cell)):
 			terrain.indoors[cell] = true
+
+
+# techo-que-tape: the shade of a place whose data says that it is no roof (the beached car), told to the terrain.
+func _read_open_shade(content: ContentCatalog) -> void:
+	for route_id: StringName in route_starts:
+		_open_poi(content.get_entry(&"pois", _layout.route_start_pois.get(route_id, &"")) as PoiData, route_starts[route_id])
+	for poi_id: StringName in poi_cells:
+		_open_poi(content.get_entry(&"pois", poi_id) as PoiData, poi_cells[poi_id])
+
+
+func _open_poi(poi: PoiData, anchor: Vector2i) -> void:
+	if poi == null or not poi.open_to_sky or poi.shade_tiles < 0:
+		return
+	var side: int = 2 * poi.shade_tiles + 1
+	for cell: Vector2i in _cells_in([Rect2i(-poi.shade_tiles, -poi.shade_tiles, side, side)], anchor):
+		if terrain.shaded.has(cell):
+			terrain.open_shade[cell] = true
 
 
 # The ground inside the building of `poi` standing at `anchor`. One that roofs no cell has an inside only when

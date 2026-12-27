@@ -4,7 +4,7 @@ extends GutTest
 ## line that cannot wait cuts in, and what it cut is said after it; and nobody says old news.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
-const FIRST: String = "El sol me tumbó. Sombra, agua o un coco, hasta que se me quite."
+const FIRST: String = "El sol me tumbó. Un techo, agua o un coco, hasta que se me quite."
 const SECOND: String = "Con esta lluvia no hay guardafronteras. Si nos vamos, es ahora."
 const THIRD: String = "Va a entrar el norte."
 const DANGER: String = "¡Un tiburón!"
