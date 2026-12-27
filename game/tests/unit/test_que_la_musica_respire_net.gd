@@ -145,6 +145,9 @@ func _launch(host: GameShell, papo: GameShell, who: Array[int]) -> bool:
 		host.session.body(id).global_position = raft.global_position + (Vector2.ZERO if who.has(id) else Vector2(0.0, -30.0 * TILE))
 	WeatherManager.sky.start_at(NIGHT_S)
 	await wait_physics_frames(3)
+	# 2026-12-27, change uno-se-apura: the first press of a launch that leaves a living friend ashore only warns.
+	if host.session.peer_ids().any(func(id: int) -> bool: return not who.has(id) and not host.session.body(id).meters.dead):
+		assert_false(host.session.start_route_for(who[0], &"raft"), "a friend would stay ashore")
 	assert_true(host.session.start_route_for(who[0], &"raft"), "the raft leaves")
 	var at_sea := func() -> bool: return not host.crossings.is_empty() and not papo.crossings.is_empty() and (papo.crossings[0] as Crossing).plan != null
 	if not await _soon(at_sea, "at sea on both"):
