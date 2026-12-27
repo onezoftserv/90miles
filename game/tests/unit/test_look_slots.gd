@@ -3,7 +3,7 @@ extends GutTest
 ## task 5.5; design.md D5, C2): the host gives each new body the lowest free look slot and sends it
 ## as the spawn payload's `look`, the only look data on the wire; every peer and every late joiner
 ## reads it into the body's plain `look_slot` and draws that slot's look from balsero_art.tres; a
-## removed body frees its slot, a rejoin keeps it, a joiner while a dropped body waits takes the
+## removed body's slot waits for its player while there is another, a rejoin keeps it, a joiner while a dropped body waits takes the
 ## dropped body's slot. A solo player is slot 0.
 
 const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(48.0, 48.0), Vector2(64.0, 48.0), Vector2(80.0, 48.0)]

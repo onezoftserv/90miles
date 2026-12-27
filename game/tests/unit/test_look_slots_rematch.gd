@@ -1,8 +1,8 @@
 extends GutTest
 ## art-pass "Look slots in a rematch" (design D6): the host keeps each connected player's look slot
 ## from the run that ended, by peer id (nobody reconnects), whatever order their join requests come
-## in; a player new to the party takes the lowest slot nobody holds or keeps for a connected peer;
-## a kept slot of a peer that is not connected is free. `look_slots()` is what the host hands over.
+## in; a player new to the party takes the lowest slot nobody holds, keeps for a connected peer or, while
+## there is another, had before they went away; a slot kept by peer id for one that is not connected is free. `look_slots()` is what the host hands over.
 ## 1 player, offline: nothing kept, slot 0.
 
 const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(48.0, 48.0), Vector2(64.0, 48.0), Vector2(80.0, 48.0)]

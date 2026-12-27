@@ -903,9 +903,10 @@ func _continue(request: NetRequest) -> void:
 
 # The server peer is installed: the host's run, and the lobby with the host alone. A rematch passes
 # the look slots each connected player keeps (art-pass "Look slots in a rematch").
-func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
+func _on_hosting(kept_looks: Dictionary[int, int] = {}, kept_places: Dictionary[String, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
+	session.looks_away = kept_places
 	# A kept trip deals the clothes its own people had in it first, below.
 	session.looks_before.assign(settings.crew)
 	if not _going_on.is_empty():
@@ -1293,10 +1294,12 @@ func _rematch() -> void:
 		return
 	turn_page()
 	var kept_looks: Dictionary[int, int] = session.look_slots()
+	# cual-es-cual: and by player, for whoever left at the summary or whose line drops on the way.
+	var kept_places: Dictionary[String, int] = session.looks_away.duplicate()
 	_end_run()
 	_rematch_lobby = true
 	rematch.call_party()
-	_on_hosting(kept_looks)
+	_on_hosting(kept_looks, kept_places)
 
 
 # A client, inside the host's rematch call (design D4): the run is rebuilt now, not deferred, so the

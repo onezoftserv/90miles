@@ -458,6 +458,24 @@ func test_the_moonlit_sea_and_the_day_hide_nobody() -> void:
 	assert_false(dark.hides(Vector2(5000.0, 5000.0)))
 
 
+func test_whoever_has_landed_watches_the_rest_in_the_seas_own_night() -> void:
+	var session := CrossingRig.make_session(self, 3)
+	var crossing := CrossingRig.launch_on(session, &"raft", [2, 3] as Array[int], 100.0, 60.0)
+	assert_not_null(crossing)
+	var dark := NightDarkness.make(session)
+	add_child_autofree(dark)
+	WeatherManager.sky.start_at(500.0)
+	await wait_process_frames(3)
+	assert_almost_eq(dark.level, dark.tuning.darkness, 0.001, "ashore, an island's")
+	session.body(1).left_island = true
+	session.watched = session.body(2)
+	dark.settle()
+	await wait_process_frames(2)
+	assert_almost_eq(dark.level, dark.tuning.sea_darkness, 0.001)
+	assert_false(dark.hides(session.body(3).global_position + Vector2(5000.0, 0.0)), "dry on the raft, nobody is hidden")
+	session.watched = null
+
+
 func _fog() -> WeatherData:
 	for id: StringName in GameState.content.list_ids(&"weather"):
 		var kind := GameState.content.get_entry(&"weather", id) as WeatherData

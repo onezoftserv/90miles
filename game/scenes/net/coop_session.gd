@@ -3138,7 +3138,7 @@ func look_slots() -> Dictionary[int, int]:
 
 
 # art-pass "Look slots in a rematch": the slot `peer_id` kept from the run that ended, unless a body
-# holds it; otherwise the lowest free slot.
+# holds it; otherwise the lowest that is free and waits for nobody away.
 func _look_slot_for(peer_id: int) -> int:
 	var kept: int = carried_looks.get(peer_id, -1)
 	if kept >= 0 and kept < LOOK_SLOTS:
@@ -3150,9 +3150,9 @@ func _look_slot_for(peer_id: int) -> int:
 
 
 # art-pass "Player look slots" (design.md D5): the lowest slot no body holds, skipping slots kept in
-# a rematch for connected peers not spawned yet; with every slot held (four players, one of them
+# a rematch for connected peers not spawned yet and, while there is another, those that wait for somebody
+# away (`_slot_to_spare`), as a removed friend's does; with every slot held (four players, one of them
 # dropped and waiting), the lowest slot a dropped body holds, shared until that body is removed.
-# Removing a body frees its slot.
 func _free_look_slot() -> int:
 	var held: Dictionary[int, bool] = {}
 	for peer_id: int in _bodies:

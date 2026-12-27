@@ -67,8 +67,9 @@ static func letters_of(names: PackedStringArray) -> PackedStringArray:
 	return _keep(asked, letters)
 
 
-## `letters_of` in `glyphs` letters at most, and still never the same for two: where what tells two of them apart comes
-## later than that, the first letters, "…" and what does: "Mari…Lo" and "Mari…Lu" of Mariana López and Mariana Luz.
+## `letters_of` in `glyphs` letters at most: where what tells two of them apart comes later than that, the first
+## letters, "…" and what does: "Mari…Lo" and "Mari…Lu" of Mariana López and Mariana Luz. In six letters or fewer two
+## names that part late may still come out the same.
 static func marks_of(names: PackedStringArray, glyphs: int) -> PackedStringArray:
 	var marks := PackedStringArray()
 	var letters: PackedStringArray = letters_of(names)
