@@ -65,9 +65,11 @@ static func feed(creature: Creature, by: PlayerBody) -> bool:
 		if creature.brain == null or not creature.brain.fed(creature, by, counter):
 			return false
 		by.inventory.take_from_hand(ToolVerbs.held_slot(by), 1)
+		Giving.handed(by, creature.global_position, item.id, true)
 		return true
 	if not by.inventory.take_from_hand(ToolVerbs.held_slot(by), 1):
 		return false
+	Giving.handed(by, creature.global_position, item.id, true)
 	creature.sleep_for(counter.duration_s)
 	return true
 

@@ -104,6 +104,15 @@ func step(delta: float, now: Moment) -> void:
 	lag = lag.round()
 
 
+## se-te-ve-en-el-cuerpo: a body that lay in the water is on its own feet again: where it swims, its head comes up as
+## after a plunge.
+func come_up() -> void:
+	if _was == In.WATER and sink >= SWIMS_FROM and act == Act.NONE:
+		surfaced = true
+		_begin(Act.RISE)
+		_rise()
+
+
 ## Where the figure was last drawn: known here, because its body may have been put somewhere else since.
 func drawn() -> Vector2:
 	return _at + lag

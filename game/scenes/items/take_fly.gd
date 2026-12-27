@@ -61,6 +61,9 @@ func _ready() -> void:
 	if look != null and fished:
 		from = look.hands.fishing.caught(self, from)
 	global_position = from
+	if look != null and life_s > 0.0:
+		# se-te-ve-en-el-cuerpo: whoever is thrown something looks at it coming.
+		look.look_for(from - _hands())
 
 
 func _process(delta: float) -> void:
@@ -76,7 +79,8 @@ func step(delta: float) -> void:
 		if _age_s >= whole_s and is_instance_valid(target):
 			var look := target.get_node_or_null(^"Look")
 			if look != null and look.has_method(&"bounce_take"):
-				look.call(&"bounce_take")
+				# se-te-ve-en-el-cuerpo: a throw is taken from where it came.
+				look.call(&"bounce_take", from - _hands() if life_s > 0.0 else Vector2.ZERO)
 			arrived.emit(target)
 		queue_free()
 		return

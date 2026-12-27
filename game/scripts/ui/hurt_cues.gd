@@ -20,3 +20,16 @@ static func tuning() -> HurtCueTuning:
 	if _tuning == null:
 		_tuning = load(TUNING_PATH) as HurtCueTuning
 	return _tuning
+
+
+## se-te-ve-en-el-cuerpo: a watch over one body's Salud. The body, the bars and the ears ask the same one, so a
+## blow that is seen is heard and the other way round.
+static func health_watch() -> MeterWatch:
+	var cues: HurtCueTuning = tuning()
+	return MeterWatch.new(cues.change_margin, cues.steady_forget_s, cues.blow_margin, cues.rest_blow_margin)
+
+
+## One frame of it: `meters` now.
+static func sort_health(watch: MeterWatch, meters: SurvivalMeters, delta: float) -> MeterWatch.Change:
+	var body := meters.get_parent() as PlayerBody
+	return watch.observe(meters.health, meters.dead, delta, body != null and body.rest_state != 0)

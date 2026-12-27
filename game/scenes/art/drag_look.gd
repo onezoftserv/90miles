@@ -2,7 +2,8 @@ class_name DragLook
 extends Node2D
 ## la-gente-tambien (art-pass "What is dragged has weight"): a downed teammate and whoever drags them, drawn as
 ## one thing: a line from the puller's hands to the body, however far behind it comes, a body that comes on in
-## tugs, furrows in the sand and a puff at each tug. A child of the dragged player's look; the host knows who
+## tugs, furrows in the sand and a puff at each tug. se-te-ve-en-el-cuerpo: the body comes to half a tile from whoever
+## pulls, so its figure is drawn as far behind them as it takes for both to be seen. A child of the dragged player's look; the host knows who
 ## drags, and every other peer sees it from where the body goes, straight toward the one who pulls.
 
 ## A tug each so many seconds: the body hangs back a pixel, then comes.
@@ -19,10 +20,18 @@ const REACH_TILES: float = 8.0
 const IN_LINE: float = 0.85
 ## A puller's hands are full this long after the last frame it was seen pulling.
 const LET_GO_S: float = 0.12
+## se-te-ve-en-el-cuerpo: how far from the puller's place the lying figure is drawn, in px: beside them, below them
+## and above them, where the puller's own height is in the way; and how fast it goes there and back.
+const BESIDE_PX: float = 22.0
+const BELOW_PX: float = 16.0
+const ABOVE_PX: float = 24.0
+const BEHIND_PX_S: float = 40.0
 
 ## How far the dragged figure hangs back now, and whether this player pulls somebody.
 var tug: Vector2 = Vector2.ZERO
 var pulls: bool = false
+## How far from its place the dragged figure is drawn, off whoever pulls it. It stays there until it gets up.
+var behind: Vector2 = Vector2.ZERO
 var puller: PlayerBody = null
 var trail: DragTrail = null
 var _way: Vector2 = Vector2.ZERO
@@ -30,6 +39,7 @@ var _last: Vector2 = Vector2.INF
 var _tug_s: float = 0.0
 var _tugs: int = 0
 var _pulls_s: float = 0.0
+var _behind_at: Vector2 = Vector2.ZERO
 
 
 func _init() -> void:
@@ -40,8 +50,9 @@ func _init() -> void:
 
 ## One frame of `body`, drawn by `look`.
 func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
-	_pulls_s = maxf(_pulls_s - delta, 0.0)
+	# Asked before the time goes: one long frame is no letting go.
 	pulls = _pulls_s > 0.0
+	_pulls_s = maxf(_pulls_s - delta, 0.0)
 	var here: Vector2 = body.global_position + body.drawn_off
 	var gone: Vector2 = here - _last if _last != Vector2.INF else Vector2.ZERO
 	_last = here
@@ -63,11 +74,12 @@ func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
 	else:
 		tug = Vector2.ZERO
 		_tug_s = 0.0
+	_step_behind(delta, look, body, gone)
 	if trail == null and puller != null:
 		trail = DragTrail.new()
 		add_child(trail)
 	if trail != null:
-		trail.step(delta, here + Vector2(0.0, PlayerLook.FEET_PX - 1.0), puller != null and moves)
+		trail.step(delta, here + behind + Vector2(0.0, PlayerLook.FEET_PX - 1.0), puller != null and moves)
 	if puller != null or was != null:
 		queue_redraw()
 
@@ -75,7 +87,34 @@ func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
 func _draw() -> void:
 	if puller == null or not is_instance_valid(puller):
 		return
-	RopeLine.draw(self, BODY + tug, (puller.global_position + puller.drawn_off + HANDS - global_position).round(), SAG_PX)
+	RopeLine.draw(self, BODY + tug + behind, (puller.global_position + puller.drawn_off + HANDS - global_position).round(), SAG_PX)
+
+
+## How far from the place of `body` its figure is drawn for one who drags it: whatever goes over it goes along.
+static func behind_of(body: PlayerBody) -> Vector2:
+	var look := body.get_node_or_null(^"Look") as PlayerLook if body != null else null
+	return look.acts.drag.behind if look != null and look.acts.drag != null else Vector2.ZERO
+
+
+# Away from the puller while there is one, and where it was left once they let go. On its feet again it comes back to
+# its place, once it stands.
+func _step_behind(delta: float, look: PlayerLook, body: PlayerBody, gone: Vector2) -> void:
+	if gone.length() > Facing.TELEPORT_TILES * IslandLayout.TILE:
+		_behind_at = Vector2.ZERO
+	var to: Vector2 = _behind_at
+	if puller != null:
+		var off: Vector2 = body.global_position + body.drawn_off - puller.global_position - puller.drawn_off
+		var away: Vector2 = off.normalized() if off.length() > 0.5 else -_way
+		to = away * maxf(_room_px(away) - off.length(), 0.0)
+	elif not PlayerPose.lies(look.pose) and look.acts.held == &"":
+		to = Vector2.ZERO
+	_behind_at = _behind_at.move_toward(to, BEHIND_PX_S * delta)
+	behind = _behind_at.round()
+
+
+# How far off the figure has to lie on the side `away` of the puller.
+static func _room_px(away: Vector2) -> float:
+	return away.x * away.x * BESIDE_PX + away.y * away.y * (BELOW_PX if away.y > 0.0 else ABOVE_PX)
 
 
 func _step_tug(delta: float, body: PlayerBody) -> void:
@@ -85,7 +124,7 @@ func _step_tug(delta: float, body: PlayerBody) -> void:
 	if _tug_s < before:
 		_tugs += 1
 		if _tugs % PUFF_TUGS == 0 and GroundLook.is_dry(body, body.global_position):
-			BeastFx.stamp(body, body.position + body.drawn_off - _way * 12.0 + Vector2(0.0, PlayerLook.FEET_PX), BeastFx.Kind.PUFF, PUFF_BEHIND_PX)
+			BeastFx.stamp(body, body.position + body.drawn_off + behind - _way * 12.0 + Vector2(0.0, PlayerLook.FEET_PX), BeastFx.Kind.PUFF, PUFF_BEHIND_PX)
 
 
 # Who drags `body`: the host's own answer, else the nearest free player it is coming straight toward. A captive

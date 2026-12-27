@@ -15,6 +15,13 @@ uniform sampler2D ramps : filter_nearest;
 uniform bool water_line_on = false;
 // Look/Sprite-local px: the water row - 27 + the swim drop = 19 - 27 + 12 = +4, the feet line.
 uniform float water_line_y = 4.0;
+// se-te-ve-en-el-cuerpo (LyingWater): the side a lying head is on (1 right, -1 left, 0 nobody lies in water), and how
+// many px higher than at the head the line crosses the chest and the legs. The head's cell column 12 and the
+// chest's 7 are where the lying rule of tools/art/poses.py puts them.
+uniform vec3 lying_water = vec3(0.0);
+const float LYING_HEAD_X = -4.0;
+const float LYING_CHEST_X = -9.0;
+varying float look_local_x;
 // damage-feedback D4, the hurt blink, after the water-line cut: white for the frame of a hit, hidden
 // on half of each blink, or a steady tint (alpha 0: none) with "Reducir destellos".
 uniform bool hurt_white = false;
@@ -24,12 +31,18 @@ uniform vec4 hurt_tint : source_color = vec4(0.0);
 void vertex() {
 	art_modulate = COLOR;
 	art_local_y = VERTEX.y;
+	look_local_x = VERTEX.x;
 }
 
 void fragment() {
 	vec4 texel = art_swap_key(texture(TEXTURE, UV), ramps, slot_row);
 	if (water_line_on) {
-		texel.a = art_local_y < water_line_y ? texel.a : 0.0;
+		float line_y = water_line_y;
+		float along = look_local_x * lying_water.x;
+		if (lying_water.x != 0.0 && along < LYING_HEAD_X) {
+			line_y -= along < LYING_CHEST_X ? lying_water.z : lying_water.y;
+		}
+		texel.a = art_local_y < line_y ? texel.a : 0.0;
 	}
 	if (hurt_white) {
 		texel.rgb = vec3(1.0);

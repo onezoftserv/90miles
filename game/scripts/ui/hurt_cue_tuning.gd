@@ -9,6 +9,11 @@ extends Resource
 @export var change_margin: float = 3.0
 ## Seconds without a change in one direction before its steady rate is forgotten.
 @export var steady_forget_s: float = 1.0
+## se-te-ve-en-el-cuerpo: the same margin for Salud lost: under the least any creature takes at once (an ant's 2, less
+## what a wound closes meanwhile), over what the drains take together between two of the host's updates.
+@export var blow_margin: float = 1.5
+## And while the body rests, when each of those updates holds a second of the night.
+@export var rest_blow_margin: float = 2.6
 
 @export_group("Body blink")
 ## How long the hurt blink lasts.

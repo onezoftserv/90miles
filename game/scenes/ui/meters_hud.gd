@@ -599,12 +599,12 @@ func _refresh_rows() -> void:
 func _sort(bar: MeterBar, meters: SurvivalMeters, delta: float) -> bool:
 	var watch: MeterWatch = _watches.get(bar.meter)
 	if watch == null:
-		watch = MeterWatch.new(_tuning.change_margin, _tuning.steady_forget_s)
+		watch = HurtCues.health_watch() if bar.meter == DataEnums.Meter.HEALTH else MeterWatch.new(_tuning.change_margin, _tuning.steady_forget_s)
 		_watches[bar.meter] = watch
 	var value: float = meters.value(bar.meter)
 	var old: float = _last.get(bar.meter, value)
 	_last[bar.meter] = value
-	var change: MeterWatch.Change = watch.observe(value, meters.dead, delta)
+	var change: MeterWatch.Change = HurtCues.sort_health(watch, meters, delta) if bar.meter == DataEnums.Meter.HEALTH else watch.observe(value, meters.dead, delta)
 	if change == MeterWatch.Change.NONE:
 		return false
 	bar.show_change(old, value, change)

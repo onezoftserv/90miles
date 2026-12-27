@@ -41,6 +41,12 @@ const TILE_PX: float = 16.0
 ## just north of a drawn deck or board, between the crossing's sea (-40) and its deck (-20), so the
 ## planks hide the body under them and only the head shows above; 0 everywhere else.
 const UNDER_DECK_Z: int = -21
+## se-te-ve-en-el-cuerpo: one who is dragged, over the ground and under whoever stands on it.
+const DRAGGED_Z: int = -1
+## A body turned sideways that braces itself stands with its feet apart: this frame of the walk, this much lower, so
+## both are on the ground.
+const BRACED_FRAME: int = 1
+const BRACED_PX: float = 2.0
 ## el-rebote: the figure's drawn height, the feet line under the body's origin, and the rise of
 ## thirst or hunger in one frame that reads as a drink or a meal.
 const FIGURE_PX: float = 28.0
@@ -61,8 +67,10 @@ var _material: ShaderMaterial = null
 ## la-pinta: the pinta the look was last composed with.
 var _pinta: String = ""
 var _tuning: HurtCueTuning = HurtCues.tuning()
-var _health_watch: MeterWatch = MeterWatch.new(_tuning.change_margin, _tuning.steady_forget_s)
+var _health_watch: MeterWatch = HurtCues.health_watch()
 var _blink: HurtBlink = HurtBlink.new(_tuning.blink_s, _tuning.blink_hz)
+## se-te-ve-en-el-cuerpo: how much longer the body swings.
+var _swing_left_s: float = 0.0
 ## The Brush tile the bush front copies now, [source, atlas coords, alternative]; [] while hidden.
 var bush_tile: Array = []
 ## el-roce: the bush cell the body is in (NO_BUSH: none), and the seconds its rustle has run (-1:
@@ -85,6 +93,8 @@ var bounce: BodyBounce = BodyBounce.new()
 var run_dust: RunDust = null
 ## las-manos-en-la-obra: the prints it leaves on the sand.
 var sand_prints: SandPrints = SandPrints.new()
+## se-te-ve-en-el-cuerpo: what the wind and the current do with it.
+var stance: WindStance = WindStance.new()
 ## la-gente-se-mueve: what the body does with itself (work, a swing, a drink, a blink), and the frame its
 ## last beat was told for.
 var gesture: BodyGesture = BodyGesture.new()
@@ -125,6 +135,7 @@ func _ready() -> void:
 	tube_front.position = swim_ring.position
 	add_child(hands)
 	add_child(sand_prints)
+	add_child(stance)
 	run_dust = RunDust.new()
 	run_dust.name = &"RunDust"
 	add_child(run_dust)
@@ -140,7 +151,7 @@ func _exit_tree() -> void:
 # as children, so nobody else frees them.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:
-		for own: Variant in [hands, sand_prints]:
+		for own: Variant in [hands, sand_prints, stance]:
 			if is_instance_valid(own) and (own as Node).get_parent() == null:
 				(own as Node).free()
 
@@ -161,11 +172,12 @@ func step(delta: float) -> void:
 	water.read(body, delta)
 	# camina-parejo: a figure let back to where its body stands walks nowhere, and turns to nothing.
 	var let_go: Vector2 = body.net.motion.let_go if body.net != null else Vector2.ZERO
-	facing.observe(body.global_position + body.drawn_off - let_go + water.way(), delta)
-	water.face()
-	position = ride_px + body.drawn_off + water.lag()
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
+	facing.lies = body.downed or dead
+	facing.observe(stance.of_its_own(body.global_position + body.drawn_off - let_go + water.way(), body, facing, delta), delta)
+	water.face()
+	position = ride_px + body.drawn_off + water.lag()
 	pose = water.pose_for(PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving(), BodyLook.seat_of(body)))
 	acts.step(delta, self, body)
 	_step_fall(delta)
@@ -180,7 +192,11 @@ func step(delta: float) -> void:
 		sprite.visible = false
 		shadow.visible = false
 	_draw_tube(body)
-	z_index = UNDER_DECK_Z if _north_of_a_deck(body) else 0
+	if _north_of_a_deck(body):
+		z_index = UNDER_DECK_Z
+	else:
+		# se-te-ve-en-el-cuerpo: who is dragged lies behind whoever drags them.
+		z_index = DRAGGED_Z if acts.drag != null and acts.drag.puller != null else 0
 	water.finish(delta, _material, tube_back.visible)
 	_draw_bush_front(body)
 	_rustle(delta)
@@ -188,6 +204,7 @@ func step(delta: float) -> void:
 	_draw_bounce(meters, delta)
 	if run_dust != null:
 		run_dust.step(delta, pose == PlayerPose.Pose.RUN and facing.moving(), _dir_vector(facing.dir), body.terrain.terrain_at(body.cell()))
+	stance.step(delta, braced(), body.terrain.terrain_at(body.cell()))
 	sand_prints.step(delta, body, pose in [PlayerPose.Pose.WALK, PlayerPose.Pose.RUN, PlayerPose.Pose.CROUCH])
 
 
@@ -229,9 +246,12 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 		elif hands.doing != &"":
 			doing = hands.doing
 			at = hands.toward
+		elif acts.hands_full:
+			# se-te-ve-en-el-cuerpo: whoever holds the rope lets go of it for no word and no need.
+			pass
 		elif body.has_node(NodePath(CoopSession.BUBBLE_NAME)):
 			doing = BodyGesture.TALK
-		elif NeedTell.GESTURES.has(need) and not body.heavy_hands:
+		elif NeedTell.GESTURES.has(need) and not body.heavy_hands and not braced():
 			doing = NeedTell.GESTURES[need]
 	gesture.asked_frame = hands.frame if doing != &"" and doing == hands.doing else -1
 	if doing == BodyGesture.DUEL:
@@ -243,6 +263,9 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 		facing.turn(gesture.toward)
 	elif hands.doing == BodyGesture.FISH and not facing.moving():
 		# In the shallows only the head shows: it looks at the water it fishes.
+		facing.turn(hands.toward)
+	elif hands.offered.gift != null and not facing.moving():
+		# se-te-ve-en-el-cuerpo: one who crouches already gives from there.
 		facing.turn(hands.toward)
 
 
@@ -301,12 +324,22 @@ func _draw_pose(heavy: bool = false) -> void:
 	if acts.held != &"" and sprite.sprite_frames.has_animation(acts.held):
 		_hold_frame(acts.held, acts.held_frame)
 		return
-	var doing: StringName = _gesture_animation() if not heavy else &""
+	# se-te-ve-en-el-cuerpo: hands that hold a load or a rope do nothing else, but a blow bends any body.
+	var free: bool = gesture.now == BodyGesture.HURT or not (heavy or acts.hands_full)
+	var doing: StringName = _gesture_animation() if free else &""
 	if water.flails():
 		_hold_frame(BodyGesture.animation(BodyGesture.CHEER, Facing.row_name(facing.dir)), water.flail_frame())
 		return
-	if doing != &"":
+	if holds_out() and hands.offered.kneels() and drawn == PlayerPose.Pose.STANDING:
+		_hold_frame(PlayerPose.animation(PlayerPose.Pose.CROUCH, facing.dir), 0)
+		return
+	var firm: bool = braced() and facing.dir in [Facing.Dir.LEFT, Facing.Dir.RIGHT] and not (heavy or acts.hands_full)
+	if doing != &"" and not (firm and gesture.now in [BodyGesture.BLINK, BodyGesture.LOOK]):
 		_hold_frame(doing, gesture.frame)
+		return
+	if firm:
+		_hold_frame(&"walk_side", BRACED_FRAME)
+		sprite.offset.y += BRACED_PX
 		return
 	var fps: float = PlayerPose.fps(drawn, moving, facing.speed()) if _still_left_s <= 0.0 else 0.0
 	if fps <= 0.0:
@@ -329,7 +362,8 @@ func _draw_bush_front(body: PlayerBody) -> void:
 		var cell: Vector2i = brush.local_to_map(brush.to_local(body.global_position + body.drawn_off))
 		var source: int = brush.get_cell_source_id(cell)
 		var atlas_source := brush.tile_set.get_source(source) as TileSetAtlasSource if source >= 0 else null
-		if atlas_source != null:
+		# se-te-ve-en-el-cuerpo: a building's floor lies over the bushes that were there: none grows through it.
+		if atlas_source != null and not body.terrain.is_indoors(cell):
 			var atlas: Vector2i = brush.get_cell_atlas_coords(cell)
 			bush_tile = [source, atlas, brush.get_cell_alternative_tile(cell)]
 			bush_front.texture = TerrainArt.data().front_sheet(source, atlas_source.texture)
@@ -461,8 +495,16 @@ func fall_angle() -> float:
 		return 0.0
 	var tuning: BodyTellTuning = need_tell.tuning
 	var share: float = 1.0 - clampf(_fall_left_s / maxf(tuning.fall_s, 0.001), 0.0, 1.0)
-	var side: float = -1.0 if facing.last_side == Facing.Dir.LEFT else 1.0
-	return side * PI / 2.0 * share * share
+	return _fall_side() * PI / 2.0 * PlayerPose.fall_turn(share)
+
+
+func _fall_side() -> float:
+	return -1.0 if facing.last_side == Facing.Dir.LEFT else 1.0
+
+
+## se-te-ve-en-el-cuerpo: whether it stands against what carries it: on its feet on dry ground, going nowhere of its own.
+func braced() -> bool:
+	return stance.carries() and pose == PlayerPose.Pose.STANDING and not facing.moving() and not water.holds()
 
 
 # A body on its feet that goes down or dies falls, then lies still for the hold. A body first seen
@@ -510,15 +552,21 @@ func hurt_blink() -> HurtBlink:
 
 # A hit on this peer's copy of the body starts the blink; the frame is drawn, then the blink moves on.
 func _draw_hurt(meters: SurvivalMeters, delta: float) -> void:
-	if meters != null and _health_watch.observe(meters.health, meters.dead, delta) == MeterWatch.Change.HIT:
+	if meters != null and HurtCues.sort_health(_health_watch, meters, delta) == MeterWatch.Change.HIT:
 		_blink.start()
 		bounce.kick(bounce.tuning.hit_kick)
 		gesture.play(BodyGesture.HURT)
+	var hides: bool = _blink.hidden(HurtCues.reduce_flashes)
+	# se-te-ve-en-el-cuerpo: a swing is not seen to come from nobody: its body turns white where it would go.
+	var swings: bool = _swing_left_s > 0.0 or gesture.now == BodyGesture.SWING
+	_swing_left_s = maxf(_swing_left_s - delta, 0.0)
+	# What it holds goes and comes with it; a line in the water stays there.
+	hands.visible = not hides or swings or hands.fishing.kind != FishingLook.Kind.NONE
 	if _material != null:
 		var reduce: bool = HurtCues.reduce_flashes
-		_material.set_shader_parameter(&"hurt_white", _blink.white(reduce))
+		_material.set_shader_parameter(&"hurt_white", _blink.white(reduce) or (hides and swings))
 		# A body that falls or lies is never hidden: the fall is the thing to see (las-manos-en-la-obra D12).
-		_material.set_shader_parameter(&"hurt_hidden", _blink.hidden(reduce) and not PlayerPose.lies(pose))
+		_material.set_shader_parameter(&"hurt_hidden", hides and not swings and not PlayerPose.lies(pose))
 		_material.set_shader_parameter(&"hurt_tint", _tuning.tint_color if _blink.tinted(reduce) else Color(0.0, 0.0, 0.0, 0.0))
 	_blink.advance(delta)
 
@@ -541,10 +589,16 @@ static func _dir_vector(dir: Facing.Dir) -> Vector2:
 
 
 ## el-rebote: the body took something from the ground (TakeFly calls this as the item reaches the
-## hands): a dip.
-func bounce_take() -> void:
+## hands): a dip. se-te-ve-en-el-cuerpo: `toward` where it came from, which the body turns to.
+func bounce_take(toward: Vector2 = Vector2.ZERO) -> void:
 	bounce.kick(bounce.tuning.take_kick)
-	gesture.play(BodyGesture.TAKE)
+	gesture.play(BodyGesture.TAKE, toward.normalized() * FACE_PX * 2.0)
+
+
+## se-te-ve-en-el-cuerpo: something is on its way to its hands from `toward`: a body that stands looks there.
+func look_for(toward: Vector2) -> void:
+	if toward.length() >= FACE_PX and not facing.moving() and gesture.now not in [BodyGesture.SWING, BodyGesture.HURT]:
+		facing.turn(toward)
 
 
 ## el-rebote: a tick of work landed on what the body works (WorkFx calls this): a beat.
@@ -554,10 +608,26 @@ func bounce_work() -> void:
 
 
 ## el-rebote: the body swung (SwingArc calls this as it appears): a lunge; la-gente-se-mueve: `toward` what it
-## swung at.
+## swung at. se-te-ve-en-el-cuerpo: aimed well past FACE_PX, for a direction's length is a hair under 1 as often as
+## not, and then the body threw over its shoulder.
 func bounce_swing(toward: Vector2 = Vector2.ZERO) -> void:
 	bounce.kick(bounce.tuning.swing_kick)
-	gesture.play(BodyGesture.SWING, toward * FACE_PX)
+	gesture.shake_off()
+	gesture.play(BodyGesture.SWING, toward.normalized() * FACE_PX * 2.0)
+	_swing_left_s = BodyGesture.ONCE_S[BodyGesture.SWING]
+
+
+## se-te-ve-en-el-cuerpo: whether the body can still be seen to hold what it swings (SwingArc asks): not once a blow
+## has bent it, it goes down, or the water closed over it.
+func holds_swing() -> bool:
+	return gesture.now != BodyGesture.HURT and PlayerPose.shows_body(pose) and not PlayerPose.lies(pose)
+
+
+## se-te-ve-en-el-cuerpo: whether it holds something out to somebody now (OfferLook): on its feet or crouched, and still.
+func holds_out() -> bool:
+	if hands.offered.gift == null or facing.moving():
+		return false
+	return pose == PlayerPose.Pose.CROUCH or (pose == PlayerPose.Pose.STANDING and gesture.now == BodyGesture.WORK)
 
 
 ## las-manos-en-la-obra: how much lower than on a standing body the hands are drawn, in px: a crouched one's,
@@ -592,7 +662,8 @@ func _draw_bounce(meters: SurvivalMeters, delta: float) -> void:
 		bounce.reset()
 		_was_moving = moving
 		sprite.scale = Vector2.ONE
-		sprite.position = Vector2.ZERO
+		# The figure comes off its feet as it falls, or its head would land a step away from where it then lies.
+		sprite.position = PlayerPose.fall_slide(absf(sprite.rotation) / (PI / 2.0), _fall_side())
 		return
 	if moving and not _was_moving:
 		bounce.kick(bounce.tuning.start_kick)

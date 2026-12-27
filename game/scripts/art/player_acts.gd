@@ -70,7 +70,7 @@ func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
 	if drag != null:
 		drag.step(delta, look, body)
 	hands_full = captive.led or (drag != null and drag.pulls)
-	var tug: Vector2 = drag.tug if drag != null else Vector2.ZERO
+	var tug: Vector2 = drag.tug + drag.behind if drag != null else Vector2.ZERO
 	var lean: Vector2 = table.lean_px(body) if table != null else Vector2.ZERO
 	aside = tug + captive.seat_px + _seat.round() + lean + Vector2(chat.step(delta), 0.0) + _hauled(delta)
 

@@ -16,11 +16,13 @@ var fishing: FishingLook = FishingLook.new()
 var tool: ToolInHand = ToolInHand.new()
 var making: MakingLook = MakingLook.new()
 var mouthful: Mouthful = Mouthful.new()
+## se-te-ve-en-el-cuerpo: what they hold out to somebody else.
+var offered: OfferLook = OfferLook.new()
 
 
 func _init() -> void:
 	name = &"Hands"
-	for part: Node2D in [fishing, tool, making, mouthful]:
+	for part: Node2D in [fishing, tool, making, mouthful, offered]:
 		add_child(part)
 
 
@@ -28,6 +30,7 @@ func _init() -> void:
 func read(body: PlayerBody, look: PlayerLook, delta: float) -> void:
 	var task: BodyTask = BodyTask.of(body) if PlayerPose.shows_body(look.pose) and not PlayerPose.lies(look.pose) else null
 	fishing.step(delta, body, look, task)
+	offered.take(body, delta)
 	doing = &""
 	frame = -1
 	toward = Vector2.ZERO
@@ -35,13 +38,17 @@ func read(body: PlayerBody, look: PlayerLook, delta: float) -> void:
 		doing = BodyGesture.FISH
 		frame = fishing.body_frame()
 		toward = fishing.water - body.global_position
+	elif offered.gift != null:
+		doing = BodyGesture.WORK
+		frame = BodyGesture.STRIKE_FRAME if offered.reaches() else 0
+		toward = offered.gift.place() - body.global_position - body.drawn_off
 	elif mouthful.body_frame() >= 0:
 		doing = BodyGesture.USE
 		frame = mouthful.body_frame()
 	elif task != null:
 		doing = BodyGesture.WORK
 		toward = task.at - body.global_position
-	tool.take(body, task if fishing.kind == FishingLook.Kind.NONE else null)
+	tool.take(body, task if fishing.kind == FishingLook.Kind.NONE and offered.gift == null else null)
 	making.follow(task)
 
 
@@ -55,3 +62,4 @@ func show_over(body: PlayerBody, look: PlayerLook, delta: float) -> void:
 	fishing.hold(look)
 	making.beat(look.gesture.now == BodyGesture.WORK and look.gesture.frame == BodyGesture.STRIKE_FRAME, show_behind_parent)
 	mouthful.step(delta, body, look)
+	offered.hold(look)

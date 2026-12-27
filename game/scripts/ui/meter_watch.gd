@@ -7,12 +7,22 @@ extends RefCounted
 ## same time is a HIT; any other loss is a DRAIN. A rise at least `margin` above the recent steady
 ## rise is a JUMP; a slower one is nothing. The first value, a value after `reset()` and every value
 ## while dead only set where it starts.
+## se-te-ve-en-el-cuerpo: a blow is no part of what goes on steadily, or a pinch a second would hide every pinch
+## after the first: a HIT leaves the steady rate as it was, and a rate too old is gone for good. Salud has a
+## smaller margin of its own for a loss (`HurtCues.health_watch`), and a larger one while its body rests.
 ## Feedback only: it reads, never writes, and draws no random numbers.
 
 enum Change { NONE, HIT, DRAIN, JUMP }
 
+## The rest of a night (RestKeeper) reaches a peer a moment after it is over: its margin holds this long.
+const AFTER_REST_S: float = 0.25
+
 ## How far past the steady change a change at once must go.
 var margin: float = 3.0
+## The same for a loss alone, and for a loss while the body rests, when one of a peer's frames can hold a second
+## or more of the night's.
+var loss_margin: float = 3.0
+var rest_loss_margin: float = 3.0
 ## Seconds without a change in one direction before its steady rate is forgotten.
 var forget_s: float = 1.0
 ## The signed size of the latest HIT (negative) or JUMP (positive), past the steady change.
@@ -22,11 +32,16 @@ var _has_base: bool = false
 var _last: float = 0.0
 var _losses: _Trend = _Trend.new()
 var _gains: _Trend = _Trend.new()
+var _rests: bool = false
+var _since_rest_s: float = INF
 
 
-func _init(change_margin: float = 3.0, steady_forget_s: float = 1.0) -> void:
+## Without a `hit_margin` (or `rest_margin`) a loss has the margin every change has.
+func _init(change_margin: float = 3.0, steady_forget_s: float = 1.0, hit_margin: float = 0.0, rest_margin: float = 0.0) -> void:
 	margin = change_margin
 	forget_s = steady_forget_s
+	loss_margin = hit_margin if hit_margin > 0.0 else change_margin
+	rest_loss_margin = rest_margin if rest_margin > 0.0 else loss_margin
 
 
 ## Forgets the body: the next value only sets where it starts (a rebind, a spectate switch).
@@ -36,9 +51,15 @@ func reset() -> void:
 	_gains = _Trend.new()
 
 
-## One drawn frame: `value` now, whether the body is dead, and the frame's seconds.
-func observe(value: float, dead: bool, delta: float) -> Change:
+## One drawn frame: `value` now, whether the body is dead, the frame's seconds, and whether the body rests.
+func observe(value: float, dead: bool, delta: float, resting: bool = false) -> Change:
 	var step: float = maxf(delta, 0.0)
+	_since_rest_s = 0.0 if resting else _since_rest_s + step
+	if resting != _rests:
+		# What a second of the night takes says nothing of a second awake.
+		_rests = resting
+		_losses.rate = 0.0
+		_gains.rate = 0.0
 	_losses.since_s += step
 	_gains.since_s += step
 	if dead or not _has_base:
@@ -50,7 +71,7 @@ func observe(value: float, dead: bool, delta: float) -> Change:
 	if is_zero_approx(moved):
 		return Change.NONE
 	if moved < 0.0:
-		var hit: float = _losses.sudden(-moved, margin, forget_s)
+		var hit: float = _losses.sudden(-moved, rest_loss_margin if _since_rest_s < AFTER_REST_S else loss_margin, forget_s)
 		if hit > 0.0:
 			last_change = -hit
 			return Change.HIT
@@ -62,7 +83,7 @@ func observe(value: float, dead: bool, delta: float) -> Change:
 	return Change.NONE
 
 
-# The steady change in one direction: its rate per second and the time since its last step.
+# The steady change in one direction: its rate per second and the time since its last change.
 class _Trend:
 	extends RefCounted
 
@@ -72,10 +93,11 @@ class _Trend:
 	var since_s: float = 0.0
 
 	# How far `amount` (positive) goes past what the steady rate gives since the last step, when that
-	# is at least `margin`; otherwise 0, and `amount` becomes the steady rate. Either way it is a step.
+	# is at least `margin`; otherwise 0, and `amount` becomes the steady rate.
 	func sudden(amount: float, margin: float, forget_s: float) -> float:
-		var steady: float = rate if since_s <= forget_s else 0.0
-		var excess: float = amount - steady * since_s
+		if since_s > forget_s:
+			rate = 0.0
+		var excess: float = amount - rate * since_s
 		var interval: float = since_s
 		since_s = 0.0
 		if excess >= margin:

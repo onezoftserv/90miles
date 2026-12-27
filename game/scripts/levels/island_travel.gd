@@ -76,6 +76,8 @@ const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
 	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper", &"LightKeeper",
 	Cangrejos.NODE_NAME, Suertes.NODE_NAME, Llegadas.NODE_NAME, SinGasolina.NODE_NAME, SeguirSin.NODE_NAME, AlBate.NODE_NAME,
+	# se-te-ve-en-el-cuerpo: freed with the furniture, only the host would make it again, when it has something to tell.
+	Giving.NODE_NAME,
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island

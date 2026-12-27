@@ -72,7 +72,7 @@ func leave() -> void:
 # Nobody swung: it is in the batter's hands. A batted one raises what it falls on, unless it is caught.
 func _come_down() -> void:
 	if is_instance_valid(batter):
-		batter.bounce_take()
+		batter.bounce_take(from - to)
 	if marks_spot and is_inside_tree() and not _someone_under():
 		var ground: bool = not GroundLook.is_water(self, global_position)
 		BeastFx.stamp(self, to + Vector2(0.0, BeastFx.GROUND_PX), BeastFx.Kind.PUFF if ground else BeastFx.Kind.SPLASH)

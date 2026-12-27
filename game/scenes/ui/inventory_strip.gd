@@ -682,6 +682,9 @@ func _begin_use() -> void:
 	_use_item_id = body.inventory.slots[selected].item_id
 	var item := ItemUser.item_at(body, selected)
 	_use_timer.start(item.uses[plan.use_index].time_s)
+	if plan.target != null:
+		# se-te-ve-en-el-cuerpo: whoever is given it, and everybody else, sees it held out.
+		Giving.of(session).offer(_use_slot, plan.target_peer)
 
 
 # Whether the hold in progress still names the use it began with, and that use still passes.
@@ -709,6 +712,8 @@ func _cancel_use() -> void:
 	if view != null:
 		view.set_ring(0.0)
 	_use_timer.reset()
+	if _use_plan != null and _use_plan.target_peer != 0:
+		_offer_over()
 	_use_plan = null
 	_use_slot = -1
 	_use_item_id = &""
@@ -791,6 +796,8 @@ func _begin_give() -> void:
 	_give_to = to
 	_tossing = far
 	_give_timer.start(_party.handover_hold_s)
+	if not far:
+		Giving.of(session).offer(_give_slot, session.peer_of(to))
 
 
 # suelta-algo (inventory-hud "Setting down with the give button"): nobody in reach to give to, so the hold
@@ -850,11 +857,19 @@ func _cancel_give() -> void:
 	if view != null:
 		view.set_ring(0.0)
 	_give_timer.reset()
+	if _give_to != null and not _tossing:
+		_offer_over()
 	_dropping = false
 	_tossing = false
 	_give_slot = -1
 	_give_item_id = &""
 	_give_to = null
+
+
+# se-te-ve-en-el-cuerpo: nothing is held out any more.
+func _offer_over() -> void:
+	if session != null and is_instance_valid(session) and session.is_inside_tree():
+		Giving.of(session).withdraw()
 
 
 # The host refused a hand-over this peer's check let through (the state moved under it).

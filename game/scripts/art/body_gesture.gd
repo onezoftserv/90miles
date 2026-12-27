@@ -105,6 +105,12 @@ func play(gesture: StringName, at: Vector2 = Vector2.ZERO) -> void:
 	toward = at
 
 
+## se-te-ve-en-el-cuerpo: who strikes back straightens up to do it: the blow taken leaves the body to the swing.
+func shake_off() -> void:
+	if _once == HURT:
+		_once = &""
+
+
 ## A tick of work landed: the hands come down on it now.
 func strike() -> void:
 	_struck_s = 0.0

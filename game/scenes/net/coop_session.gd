@@ -460,6 +460,8 @@ func _ready() -> void:
 	# a-quien-le-toca: rock, paper, scissors between two of them.
 	Suertes.of(self)
 	AlBate.of(self)
+	# se-te-ve-en-el-cuerpo: who holds something out to whom.
+	Giving.of(self)
 	Llegadas.of(self)
 	SinGasolina.of(self)
 	SeguirSin.of(self)

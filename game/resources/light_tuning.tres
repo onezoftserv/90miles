@@ -61,6 +61,7 @@ sea_night_sight_tiles = 6.0
 glint_tiles = 0.75
 beam_glint_step_tiles = 1.25
 fade_s = 6.0
+last_light_s = 1.0
 dusk_s = 20.0
 dusk_share = 0.25
 close_s = 20.0

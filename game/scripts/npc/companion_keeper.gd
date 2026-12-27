@@ -455,6 +455,7 @@ func _first_meal(id: StringName, player: PlayerBody, block: CompanionData, at: V
 		return ASK_FOOD
 	if not _eats(item, player) or not ItemUser.hand_over_one(player, player.held_slot):
 		return _refusal(item, player)
+	Giving.handed(player, at, item.id)
 	# After the talk is answered, as any joining: the standing figure is the one being talked to.
 	_join.call_deferred(id, at, gain, player)
 	return JOIN
@@ -537,6 +538,7 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	var key: int = by.get_instance_id()
 	var block: CompanionData = member.npc.companion
 	var item := held_item(by)
+	var had: int = by.inventory.count_id(item.id) if item != null else 0
 	var fill: float = CompanionVitals.fill_of(block, item.id) if item != null else 0.0
 	var gain: float = _meal_of(item, block, by) if block.has_meters else 0.0
 	var lines: Array[StringName] = []
@@ -621,6 +623,9 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	if lines.is_empty():
 		# la-foto: for the player who talks, so a chat variant holds (Ramón's companion chat).
 		lines = npc_talk.state_lines(CHAT, key, by)
+	if item != null and by.inventory.count_id(item.id) < had:
+		# se-te-ve-en-el-cuerpo: something went from hand to hand.
+		Giving.handed(by, body.global_position, item.id)
 	# la-gente-distingue: no first meeting for the libreta, whose pages tell of somebody found standing on a cay.
 	keeper.say_to(by, body.npc_id, lines, false)
 
