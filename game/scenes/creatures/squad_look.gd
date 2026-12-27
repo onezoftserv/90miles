@@ -19,6 +19,10 @@ extends Node2D
 ##   read longest ago (atencion-atencion, CoopSession.called). A landing or leaving call shows over the soldier nearest
 ##   the landing, a spot call over a soldier giving chase.
 ## CreatureRig processes no frames, so tests drive `step` themselves.
+## - te-llevan-preso: every soldier's place at the boat is the landing itself, the middle of its hull, so near it the
+##   figure is drawn at a place of its own at the hull's side, where the crew that takes the boat out goes on from. The
+##   dinghy is let down at the side of the launch that looks to the beach and is taken up there. Soldiers stand in the
+##   water they are in (Wading).
 
 ## la-gente-tambien, the sounds' moments: this soldier saw a player and runs; it caught one; its boat's keel
 ## touched the sand.
@@ -45,6 +49,16 @@ const STEP_OUT_TILES: float = 4.0
 const OUT_PX_S: float = 60.0
 ## How near a captive the one who leads them is, at most.
 const LEASH_TILES: float = 3.0
+## te-llevan-preso: how long the launch takes to let its dinghy down, from how high, and in how many steps; and the
+## places beside its hull it goes to the water at, from the boat's own: past its near side and past its ends, for the
+## hull seen from its side and from an end.
+const LOWER_S: float = 0.5
+const LOWER_PX: float = 14.0
+const LOWER_STEPS: float = 5.0
+const BESIDE: Vector2 = Vector2(86.0, 52.0)
+const BESIDE_END: Vector2 = Vector2(62.0, 72.0)
+const BESIDE_Y: float = 30.0
+const HALF: Vector2 = Vector2(26.0, 0.0)
 
 ## True while the dinghy is drawn, and where (session pixels).
 var dinghy_visible: bool = false
@@ -81,6 +95,19 @@ var _leads: PlayerBody = null
 var _out: Vector2 = Vector2.ZERO
 var _rowed_in_s: float = INF
 var _on_sand: bool = false
+var _wading: Wading = null
+var _shadow: DropShadow = null
+# te-llevan-preso: the dinghy its boat's squad came in, once this soldier's figure stands with it, and its number.
+var _with: DinghyLook = null
+# Where it stood as it came to the boat, or out of it: it leaves the hull's side when it goes from there.
+var _stood: Vector2 = Vector2.INF
+# Where the figure is on its own way to its place at the hull (absolute px; INF: it is where its creature is).
+var _walked: Vector2 = Vector2.INF
+var _number: int = 0
+# The boat was seen with its squad aboard (so what it does next is seen from the start), and where beside its hull the
+# dinghy goes down (Vector2.INF: nobody saw it let down).
+var _seen_whole: bool = false
+var _beside: Vector2 = Vector2.INF
 
 
 func _ready() -> void:
@@ -90,6 +117,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	step(delta)
+
+
+# te-llevan-preso: a soldier who goes aboard is gone from one frame to the next, on a client before the word that the
+# squad rows out has come: its dinghy's crew takes over at once.
+func _exit_tree() -> void:
+	if not is_instance_valid(_with):
+		return
+	var creature := get_parent() as Creature
+	if creature != null and creature.state_id == SearchCapture.State.RETURN:
+		_with.desert()
+	else:
+		_with.forget_soldier(_number)
 
 
 ## Draws the soldier or the dinghy as they are now, and speaks a new squad call.
@@ -105,8 +144,10 @@ func step(delta: float) -> void:
 		var out: bool = creature.squad_state != PatrolRoute.Squad.NONE and creature.landing.x >= 0 and not creature.dinghy_stolen
 		dinghy_visible = out
 		if out:
-			var landing: Vector2 = IslandLayout.cell_center(creature.landing)
-			dinghy_px = creature.global_position.lerp(landing, clampf(creature.dinghy_t, 0.0, 1.0))
+			if _seen_whole:
+				_seen_whole = false
+				_beside = _beside_of(creature)
+			dinghy_px = _way_px(creature) - Vector2(0.0, _aloft_px(creature))
 		_draw_dinghy(creature, out, delta)
 		_speak(creature)
 	# telefono-humilde: only a soldier has anything drawn here.
@@ -136,20 +177,28 @@ func _draw() -> void:
 func _draw_soldier(creature: Creature, delta: float) -> void:
 	if soldier_sprite == null:
 		_make_soldier(creature)
-	_out = _out.move_toward(Vector2.ZERO, OUT_PX_S * delta)
+	var apart: Vector2 = _at_the_boat(creature, delta)
+	# Clear of the hull first, then along it.
+	_out = Vector2(move_toward(_out.x, apart.x, OUT_PX_S * delta), move_toward(_out.y, apart.y, OUT_PX_S * delta))
 	position = _out.round()
+	visible = _with == null or _with.crew == null
 	if life != null:
-		var captive := CaptiveLook.led_by(creature, LEASH_TILES)
-		if captive == null and creature.state_id == SearchCapture.State.RETURN and is_instance_valid(_leads) and CaptiveLook.is_led(_leads) and _leads.movement_state == MovementStep.Move.DRAGGED:
+		var captive: PlayerBody = null
+		if creature.state_id == SearchCapture.State.RETURN and is_instance_valid(_leads) and CaptiveLook.is_led(_leads) and CaptiveLook.is_dragged(_leads) and BoatRider.of(_leads) == null:
 			# The squad leaves with the one it holds: the rope stays till they sit in the boat.
 			captive = _leads
+		else:
+			captive = CaptiveLook.led_by(creature, LEASH_TILES)
 		_leads = captive
 		life.life.let_go = creature.let_go_px()
+		_wading.sink_in(life.life, creature, creature.global_position + position)
 		life.step(delta, creature, creature.global_position + position, captive.global_position - creature.global_position if captive != null else Vector2.ZERO)
 		facing = life.life.facing
 		pose = PlayerPose.Pose.STANDING if not facing.moving() else (PlayerPose.Pose.RUN if life.life.running() else PlayerPose.Pose.WALK)
 		life.life.draw_on(soldier_sprite)
-		run_dust.step(delta, pose == PlayerPose.Pose.RUN, PersonLife.way(facing.dir))
+		_shadow.visible = true
+		_wading.show_on(delta, soldier_sprite, _shadow, creature.global_position + position, facing.moving())
+		run_dust.step(delta, pose == PlayerPose.Pose.RUN and _wading.sink == 0, PersonLife.way(facing.dir))
 		rope_to = (CaptiveLook.hands_of(captive) - global_position).round() if captive != null else Vector2.INF
 		if life.noticed:
 			noticed.emit()
@@ -171,6 +220,9 @@ func _make_soldier(creature: Creature) -> void:
 	shadow.name = &"Shadow"
 	shadow.position = PersonLife.SHADOW
 	add_child(shadow)
+	_shadow = shadow
+	_wading = Wading.new(self)
+	_number = GuardacostasArt.node_number(String(creature.name)) % DinghyCrew.SEATS.size()
 	soldier_sprite = AnimatedSprite2D.new()
 	soldier_sprite.name = &"Soldier"
 	soldier_sprite.centered = false
@@ -201,9 +253,63 @@ func _from_the_boat(creature: Creature) -> Vector2:
 			continue
 		if look.dinghy.global_position.distance_to(creature.global_position) > STEP_OUT_TILES * IslandLayout.TILE:
 			continue
-		var index: int = GuardacostasArt.node_number(String(creature.name)) % DinghyCrew.SEATS.size()
-		return look.dinghy.place_of(index, look._on_sand) - creature.global_position
+		look.dinghy.stands[_number] = _number
+		_stood = creature.global_position
+		return look.dinghy.place_of(_number, look._on_sand) - creature.global_position
 	return Vector2.ZERO
+
+
+# te-llevan-preso: how far from its own place the figure goes while it is with its boat: to its place at the hull's
+# side when it goes back to it, and until it goes off on its search. One who runs after somebody runs where it runs.
+func _at_the_boat(creature: Creature, delta: float) -> Vector2:
+	var with: DinghyLook = null
+	var hull: DinghyLook = null
+	var goes_back: bool = creature.state_id == SearchCapture.State.RETURN or creature.state_id == SearchCapture.State.ESCORT
+	if goes_back:
+		_stood = creature.global_position
+	elif _stood.is_finite() and (creature.state_id == SearchCapture.State.CHASE or creature.global_position.distance_to(_stood) > 1.0):
+		_stood = Vector2.INF
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var look := node as SquadLook
+		if look.dinghy == null or not look.dinghy_visible or look.multiplayer != multiplayer or not look.lies_ashore():
+			continue
+		var off: Vector2 = creature.global_position - look.dinghy.global_position
+		if _stood.is_finite() and DinghyLook.ROUND.has_point(off):
+			with = look.dinghy
+		if DinghyLook.HULL.has_point(off):
+			hull = look.dinghy
+	if with != _with:
+		if is_instance_valid(_with):
+			_with.forget_soldier(_number)
+		_with = with
+	if with != null or hull != null:
+		creature.add_to_group(BoatAfloat.RIDES)
+	elif creature.is_in_group(BoatAfloat.RIDES):
+		creature.remove_from_group(BoatAfloat.RIDES)
+	if with == null:
+		_walked = Vector2.INF
+		return _round_the_hull(creature.global_position - hull.global_position) if hull != null else Vector2.ZERO
+	# The creature goes into the hull; the figure goes on from where it was to its own place, and round the hull to it.
+	var keel: Vector2 = with.global_position
+	var here: Vector2 = _walked if _walked.is_finite() else creature.global_position + _out
+	var next: Vector2 = keel + DinghyLook.way_round(here - keel, with.stand_for(_number, here) - keel)
+	_walked = here.move_toward(next, OUT_PX_S * delta)
+	with.note_soldier(_number, _walked)
+	_out = _walked - creature.global_position
+	return _out
+
+
+# te-llevan-preso: one who goes off from the landing goes along the hull that lies there, on the side it is drawn on,
+# not through it. `off` is its place from the keel's middle.
+func _round_the_hull(off: Vector2) -> Vector2:
+	var near_side: bool = off.y + _out.y >= DinghyLook.HULL.get_center().y
+	return Vector2(0.0, (DinghyLook.HULL.end.y if near_side else DinghyLook.HULL.position.y) - off.y)
+
+
+## te-llevan-preso: whether its boat's dinghy lies on the landing, its squad ashore or on the point of leaving.
+func lies_ashore() -> bool:
+	var creature := get_parent() as Creature
+	return creature != null and (creature.squad_state == PatrolRoute.Squad.ASHORE or creature.squad_state == PatrolRoute.Squad.ROWING_OUT)
 
 
 # The dinghy as a child of the boat's creature node, so it sorts by its own place on the beach.
@@ -211,7 +317,11 @@ func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 	if not out:
 		_row = null
 		_rowed_in_s = INF
-		if dinghy != null:
+		_beside = Vector2.INF
+		_seen_whole = creature.squad_state == PatrolRoute.Squad.NONE
+		if dinghy != null and dinghy.visible:
+			if _seen_whole and not creature.dinghy_stolen:
+				_hand_over(creature)
 			dinghy.hide_dinghy()
 		return
 	if dinghy == null:
@@ -230,8 +340,71 @@ func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 		beached.emit()
 	_on_sand = on_sand
 	_rowed_in_s = 0.0 if creature.squad_state == PatrolRoute.Squad.ROWING_IN else _rowed_in_s + delta
-	dinghy.show_at(at, ashore or on_sand)
-	dinghy.step_crew(delta, creature.data.patrol.squad_size if rowing else 0, on_sand)
+	var leaves: bool = creature.squad_state == PatrolRoute.Squad.ROWING_OUT
+	dinghy.show_at(at, ashore or on_sand, leaves, _aloft_px(creature) > 0.0)
+	dinghy.modulate.a = _hung_alpha(creature)
+	dinghy.step_riders(delta, creature, not rowing or (leaves and creature.dinghy_t > 0.9))
+	if leaves and _beside.is_finite() and creature.dinghy_t <= _lowering(creature):
+		_hand_over(creature)
+	dinghy.step_crew(delta, creature.data.patrol.squad_size if rowing or dinghy.is_deserted() else 0, on_sand)
+
+
+# te-llevan-preso: whoever sat in the dinghy as it came alongside climbs over to the launch's deck, before it is taken up.
+func _hand_over(creature: Creature) -> void:
+	var deck := creature.get_node_or_null(^"PatrolLook") as PatrolLook
+	if deck == null:
+		return
+	for rider: BoatRider in dinghy.give_riders():
+		deck.take_aboard(rider)
+
+
+# te-llevan-preso: where beside the launch its dinghy goes to the water, from the boat's place: before its near side or
+# past one of its ends, whichever is nearest to the landing and has water under the whole of it. INF: nowhere.
+func _beside_of(creature: Creature) -> Vector2:
+	var deck := creature.get_node_or_null(^"PatrolLook") as PatrolLook
+	var landing: Vector2 = IslandLayout.cell_center(creature.landing)
+	var by: Vector2 = BESIDE if deck == null or deck.view == CreatureAnim.SIDE else BESIDE_END
+	var best: Vector2 = Vector2.INF
+	for spot: Vector2 in [Vector2(0.0, by.y), Vector2(by.x, BESIDE_Y), Vector2(-by.x, BESIDE_Y)] as Array[Vector2]:
+		var at: Vector2 = creature.global_position + spot
+		if not (GroundLook.is_water(creature, at) and GroundLook.is_water(creature, at + HALF) and GroundLook.is_water(creature, at - HALF)):
+			continue
+		if not best.is_finite() or at.distance_to(landing) < (creature.global_position + best).distance_to(landing):
+			best = spot
+	return best
+
+
+# The seconds of the row the dinghy takes to go down, as a share of its way.
+func _lowering(creature: Creature) -> float:
+	var row_s: float = SquadPlan.row_time_s(creature.position / IslandLayout.TILE, creature.landing, creature.data.patrol.landing_speed_tiles_s)
+	return clampf(LOWER_S / maxf(row_s, LOWER_S * 2.0), 0.0, 0.5)
+
+
+# te-llevan-preso: the way the dinghy is drawn on: from beside the launch, once it is on the water, to its landing at the
+# moment the boat's rule has it there. Whoever saw nothing of its beginning sees it where the rule has it.
+func _way_px(creature: Creature) -> Vector2:
+	var landing: Vector2 = IslandLayout.cell_center(creature.landing)
+	if not _beside.is_finite():
+		return creature.global_position.lerp(landing, clampf(creature.dinghy_t, 0.0, 1.0))
+	var down: float = _lowering(creature)
+	var share: float = clampf((clampf(creature.dinghy_t, 0.0, 1.0) - down) / (1.0 - down), 0.0, 1.0)
+	return (creature.global_position + _beside).lerp(landing, share)
+
+
+# How far it still has to go down to the water, 1 to 0 in even steps.
+func _hung(creature: Creature) -> float:
+	if not _beside.is_finite() or creature.squad_state == PatrolRoute.Squad.ASHORE:
+		return 0.0
+	return ceilf((1.0 - clampf(creature.dinghy_t / maxf(_lowering(creature), 0.001), 0.0, 1.0)) * LOWER_STEPS) / LOWER_STEPS
+
+
+func _aloft_px(creature: Creature) -> float:
+	return roundf(_hung(creature) * LOWER_PX)
+
+
+# Swung out over the side, and in again: it comes up in steps while it is still high.
+func _hung_alpha(creature: Creature) -> float:
+	return clampf(2.0 - 1.8 * _hung(creature), 0.2, 1.0)
 
 
 # A new squad call: a call window over one of this boat's soldiers. On a client the call can arrive

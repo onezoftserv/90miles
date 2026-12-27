@@ -74,6 +74,9 @@ var spot_shown: float = 0.0
 var downed: bool = false
 ## The player left the island by a route (escape-routes): hidden, not simulated, not ticked.
 var left_island: bool = false
+## te-llevan-preso: out of play (left_island) and still drawn: the coast guard is taking them to its launch. Only what
+## draws them, and the step their soldier leads them by, asks it. IslandArrival sets it, on every peer.
+var led_away: bool = false
 ## la-orilla-del-mapa (player-movement "The edge of the map"): where this body's own steps may take it, in
 ## world pixels: the island's or the crossing's ground less half a tile, so it never leaves the picture.
 ## No size (a scene that sets none) holds nobody.
@@ -239,7 +242,8 @@ func is_woman() -> bool:
 ## One simulation step from the current intent. Interactions run only where the world is
 ## authoritative (the host, or offline); a client predicting its own player passes false.
 func advance(delta: float, with_interaction: bool = true) -> void:
-	if left_island:
+	# te-llevan-preso: whoever is caught while the scene plays goes on behind their soldier.
+	if left_island and not (led_away and captive):
 		return
 	var result: MovementStep
 	# la-piedra: the cell a step of its own starts from; none while down, captive or dragged.

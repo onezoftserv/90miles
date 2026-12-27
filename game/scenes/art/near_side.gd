@@ -34,6 +34,14 @@ func _init() -> void:
 	material = look
 
 
+## te-llevan-preso: the rail from now on, for a hull that is seen from another side.
+func rail_of(other: PackedVector2Array) -> void:
+	if other == rail:
+		return
+	rail = other
+	_shown = null
+
+
 ## Shows the near side of `whole`, a sheet's cell, drawn from `from` (its top left corner) round the boat's own
 ## place `at`, mirrored or not, looking as the sprite it belongs to does with `like`.
 func show_of(whole: Texture2D, at: Vector2, from: Vector2, flipped: bool, like: Material) -> void:

@@ -129,6 +129,9 @@ func test_a_solo_players_capture_is_staged_and_the_hud_comes_back() -> void:
 	var stage: CaptureStage = hud.capture_stage
 	assert_not_null(stage, "the HUD stages the scene")
 	assert_eq(stage.bars_in, 0.0)
+	# te-llevan-preso: near enough to be in the picture with the boat; one caught far off is kept in it (its own tests).
+	var landing: Vector2 = IslandLayout.cell_center(boat.landing)
+	body.global_position = landing + Vector2(-4.0, 0.0) * TILE
 	await _capture()
 	assert_true(keeper.playing)
 	assert_true(stage.staged)
@@ -144,12 +147,12 @@ func test_a_solo_players_capture_is_staged_and_the_hud_comes_back() -> void:
 	hud.scene_panel.step(0.0)
 	assert_true(hud.scene_panel.visible)
 	assert_false(hud.screen_shown, "input stays open")
-	# The view frames the docked boat and its landing.
-	var expected: Vector2 = CaptureStage.framing_offset(session, body)
-	var landing: Vector2 = IslandLayout.cell_center(boat.landing)
-	assert_eq(expected, (((boat.global_position + landing) / 2.0) + Vector2(0.0, CaptureStage.FRAME_LIFT_PX) - body.global_position).round(), "the boat and its landing, in the open middle")
+	# The view frames the docked boat and its landing: te-llevan-preso, whatever the body's own place in it.
+	assert_same(CaptureStage.nearest_boat(session, body), boat)
+	var expected: Vector2 = (boat.global_position + landing) / 2.0 + Vector2(0.0, CaptureStage.FRAME_LIFT_PX)
+	assert_eq(CaptureStage.framed_px(boat), (boat.global_position + landing) / 2.0, "the boat and its landing")
 	stage.tick(1.0)
-	assert_eq(body.camera.offset, expected, "eased onto it")
+	assert_almost_eq(body.camera.get_screen_center_position(), expected, Vector2(0.51, 0.51), "eased onto it, in the open middle")
 	# The end: everything back.
 	while keeper.playing:
 		keeper.skip()
@@ -170,7 +173,7 @@ func test_with_no_boat_in_sight_the_view_stays() -> void:
 	(boat.brain as PatrolRoute).set_clock(1.0)
 	boat.advance(0.0)
 	assert_false(PatrolRoute.is_in_sight_state(boat.state_id), "the boat is on the horizon")
-	assert_eq(CaptureStage.framing_offset(session, body), Vector2.ZERO)
+	assert_null(CaptureStage.nearest_boat(session, body))
 	await _capture()
 	shell.hud.capture_stage.tick(1.0)
 	assert_eq(body.camera.offset, Vector2.ZERO)

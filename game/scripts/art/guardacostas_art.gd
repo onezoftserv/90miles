@@ -21,6 +21,14 @@ const STANDARD_PATH: String = "res://assets/art/creatures/guardacostas_art.tres"
 ## as it comes: the pixel on the boat's position (x, y) and the row the sea comes up to (z), as PatrolData has them.
 @export var hull_up_px: Vector3i = Vector3i.ZERO
 @export var hull_down_px: Vector3i = Vector3i.ZERO
+## te-llevan-preso: where whoever it caught sits on its deck, the first of them first, and its near rail over them, inside
+## a cell seen from the side, from the stern and from the bow, as `dinghy_rail` has it.
+@export var hull_deck: Array[Vector2i] = []
+@export var hull_deck_up: Array[Vector2i] = []
+@export var hull_deck_down: Array[Vector2i] = []
+@export var hull_rail: PackedVector2Array = PackedVector2Array()
+@export var hull_rail_up: PackedVector2Array = PackedVector2Array()
+@export var hull_rail_down: PackedVector2Array = PackedVector2Array()
 ## The dinghy: `row` and `beached`, each cell `dinghy_cell` pixels.
 @export var dinghy_frames: SpriteFrames = null
 @export var dinghy_cell: Vector2i = Vector2i(56, 40)

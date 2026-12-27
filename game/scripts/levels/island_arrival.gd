@@ -13,9 +13,27 @@ static func hold(body: PlayerBody) -> void:
 	if not body.left_island:
 		body.set_meta(HELD_COLLISION_META, [body.collision_layer, body.collision_mask])
 	body.left_island = true
+	body.led_away = false
 	body.visible = false
 	body.collision_layer = 0
 	body.collision_mask = 0
+
+
+## te-llevan-preso (guardacostas-stealth "The arrest is seen to its end"): `body`, just held, was caught here: it
+## is out of play like any other, and stays in the picture until it lands somewhere or `out_of_sight`.
+static func keep_in_sight(body: PlayerBody) -> void:
+	if not body.left_island:
+		return
+	body.led_away = true
+	body.visible = true
+
+
+## te-llevan-preso: the picture is done with `body`: it waits unseen, as whoever is held does.
+static func out_of_sight(body: PlayerBody) -> void:
+	if not body.led_away:
+		return
+	body.led_away = false
+	body.visible = not body.left_island
 
 
 ## Puts `body` back in play on `ground` at `at`: visible and solid again, on the island's terrain,
@@ -31,6 +49,7 @@ static func land(body: PlayerBody, at: Vector2, ground: TerrainQuery) -> void:
 		body.collision_layer = 1
 		body.collision_mask = 1
 	body.left_island = false
+	body.led_away = false
 	body.visible = true
 	body.set_gripped(false)
 	# guardacostas-capture: a taken captive lands with the party, no longer taken.

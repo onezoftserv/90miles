@@ -11,6 +11,11 @@ extends Control
 ## writes game state.
 ## en-alta-mar: a scene that follows a ram at sea stands before the open sea and the cutter that rammed the
 ## vessel (CaptureSea, behind the bars), not the island the crossing left; the camera stays.
+## te-llevan-preso: the camera is a child of the body, and the host sets that body down in a boat: so what is kept here is
+## a place of the world (`view_px`), and the offset is worked out from wherever the body is, every frame. That place is
+## the boat's (`framed_px`), brought back towards this peer's own captive for as long as the boat is too far off to show
+## both. A friend rowed away while the others play on is followed to the launch the same way, with no bars; then the view
+## turns to a teammate behind a short fade. A party set down where it was caught comes out of the dark standing there.
 
 const BAR_PX: float = 28.0
 const BAR_COLOR: Color = Color(0.0, 0.0, 0.0, 1.0)
@@ -21,6 +26,13 @@ const NOTICE_S: float = 5.0
 ## 30 px above the view's centre: the framed point is put there.
 const FRAME_LIFT_PX: float = 30.0
 const VIEW: Vector2 = Vector2(640.0, 360.0)
+## te-llevan-preso: how far from the middle of the view this peer's own captive may be before the view goes with them:
+## to either side, up (under the top bar) and down (over the scene panel).
+const KEEP_SIDE_PX: float = 230.0
+const KEEP_UP_PX: float = 108.0
+const KEEP_DOWN_PX: float = 74.0
+## The framed place jumping farther than this in a frame is another place: the view eases there.
+const JUMP_PX: float = 24.0
 
 var hud: RunHud = null
 var session: CoopSession = null
@@ -29,12 +41,25 @@ var scene: CaptureScene = null
 var staged: bool = false
 ## How far the bars are in, 0 to 1.
 var bars_in: float = 0.0
-## The camera offset aimed at, and where it eased from.
+## The camera offset aimed at (the last one worked out), and how the view gets there.
 var frame_target: Vector2 = Vector2.ZERO
-var _frame_from: Vector2 = Vector2.ZERO
 var _frame_t: float = 1.0
 var _easing: bool = false
-var _camera: Camera2D = null
+## te-llevan-preso: the middle of the view now, in the world (INF while the camera is left alone), where it eased from,
+## and what it framed last.
+var view_px: Vector2 = Vector2.INF
+var _view_from: Vector2 = Vector2.ZERO
+var _framed_px: Vector2 = Vector2.INF
+# What is framed was chosen with the boat's squad out: it stays when they are aboard again, with the launch in it.
+var _with_landing: bool = false
+# Whether this peer's own player is taken and watches nobody yet.
+var _rides: bool = false
+var _was_out: bool = false
+# Whether the host has set this peer's own captive down in a boat, and the middle of the view as it was last drawn.
+var _seated: bool = false
+var _last_view: Vector2 = Vector2.INF
+var _seen_own: bool = false
+var _boat: Creature = null
 var _text: HudText = HudText.load_default()
 var _sea: CaptureSea = null
 
@@ -44,6 +69,8 @@ func _ready() -> void:
 	focus_mode = Control.FOCUS_NONE
 	position = Vector2.ZERO
 	size = VIEW
+	# After every body has its place of this frame, and the shake of a hit has written the offset.
+	process_priority = 2
 	_sea = CaptureSea.new()
 	_sea.name = &"Sea"
 	add_child(_sea)
@@ -63,6 +90,7 @@ func bind(run_hud: RunHud, run_session: CoopSession) -> void:
 	scene.scene_started.connect(_on_started)
 	scene.scene_ended.connect(_on_ended)
 	scene.confiscation_shown.connect(_on_confiscated)
+	scene.released_here.connect(_on_released)
 
 
 ## Slides the bars and eases the camera `delta` seconds on.
@@ -70,15 +98,18 @@ func tick(delta: float) -> void:
 	var goal: float = 1.0 if staged else 0.0
 	var was_in: float = bars_in
 	bars_in = move_toward(bars_in, goal, delta / SLIDE_S)
-	if _frame_t < 1.0:
-		_frame_t = minf(1.0, _frame_t + delta / FRAME_S)
+	_watch_own()
+	if not staged and (_easing or bars_in > 0.0) and _is_dark():
+		# Nobody sees it go: whoever comes out of the dark is somewhere else.
+		bars_in = 0.0
+		_frame_t = 1.0
 	if _sea != null:
 		_sea.show_share(roundf(bars_in * ScreenFade.SHADE_STEPS) / ScreenFade.SHADE_STEPS)
-	# The camera is written only while it eases or the scene is staged; otherwise it is left alone.
+	# The camera is written only while it eases or the view is held; otherwise it is left alone.
+	if staged or _rides or _easing:
+		_hold_view(delta)
 	var camera: Camera2D = _local_camera()
-	if camera != null and (staged or _easing):
-		camera.offset = _frame_from.lerp(frame_target, _ease(_frame_t))
-	_easing = _frame_t < 1.0
+	_last_view = _base_of(camera) + camera.offset if camera != null else Vector2.INF
 	if bars_in != was_in:
 		queue_redraw()
 
@@ -90,12 +121,10 @@ func bar_rects() -> Array[Rect2]:
 	return [Rect2(0.0, 0.0, VIEW.x, height), Rect2(0.0, VIEW.y - height, VIEW.x, height)] as Array[Rect2]
 
 
-## The camera offset that frames the boat for `body` (Vector2.ZERO with no boat in sight): the patrol
-## boat in a sight state nearest the body, or the midpoint of it and its landing while its squad is out,
-## put FRAME_LIFT_PX above the view's centre, in the open space between the top bar and the panel.
-static func framing_offset(run_session: CoopSession, body: PlayerBody) -> Vector2:
+## The patrol boat in a sight state nearest `body`, or null.
+static func nearest_boat(run_session: CoopSession, body: PlayerBody) -> Creature:
 	if run_session == null or body == null or run_session.entities == null:
-		return Vector2.ZERO
+		return null
 	var best: Creature = null
 	for node: Node in run_session.entities.get_children():
 		var boat := node as Creature
@@ -105,12 +134,14 @@ static func framing_offset(run_session: CoopSession, body: PlayerBody) -> Vector
 			continue
 		if best == null or boat.position.distance_to(body.global_position) < best.position.distance_to(body.global_position):
 			best = boat
-	if best == null:
-		return Vector2.ZERO
-	var target: Vector2 = best.global_position
-	if best.squad_state != PatrolRoute.Squad.NONE and best.landing.x >= 0:
-		target = (target + IslandLayout.cell_center(best.landing)) / 2.0
-	return (target + Vector2(0.0, FRAME_LIFT_PX) - body.global_position).round()
+	return best
+
+
+## What the scene frames of `boat`: itself, or the middle of it and its landing while its squad is out.
+static func framed_px(boat: Creature) -> Vector2:
+	if boat.squad_state != PatrolRoute.Squad.NONE and boat.landing.x >= 0:
+		return (boat.global_position + IslandLayout.cell_center(boat.landing)) / 2.0
+	return boat.global_position
 
 
 ## "Te quitaron: " and the items' names in `locale`, joined with ", ", cut with "…" at the notice row.
@@ -126,17 +157,22 @@ func _on_started() -> void:
 	staged = true
 	if hud != null:
 		hud.set_staged(true)
-	var at_sea: bool = scene.backdrop != CaptureScene.Backdrop.ISLAND
 	if _sea != null:
 		_sea.cutter = scene.backdrop
-	_ease_to(Vector2.ZERO if at_sea else framing_offset(session, _local_body()))
+	_frame_anew()
 
 
 func _on_ended() -> void:
 	staged = false
 	if hud != null:
 		hud.set_staged(false)
-	_ease_to(Vector2.ZERO)
+	_ease_on()
+
+
+## te-llevan-preso: the party is set down where it was caught: the picture closes on what they saw last and opens on the
+## beach.
+func _on_released() -> void:
+	_cover()
 
 
 func _on_confiscated(ids: PackedStringArray) -> void:
@@ -145,12 +181,122 @@ func _on_confiscated(ids: PackedStringArray) -> void:
 	hud.notice.show_line(confiscation_text(ids, CoopSession.locale_of(session), _text), NOTICE_S, HudNotice.Priority.ALERT)
 
 
-func _ease_to(offset: Vector2) -> void:
+# --- the view (te-llevan-preso) --------------------------------------------------------------------
+
+# A boat and a place of its own for what is shown from now on.
+func _frame_anew() -> void:
+	_boat = null
+	_framed_px = Vector2.INF
+	_with_landing = false
+	_ease_on()
+
+
+# The view eases to where it belongs now, from where it is.
+func _ease_on() -> void:
 	var camera: Camera2D = _local_camera()
-	_frame_from = camera.offset if camera != null else Vector2.ZERO
-	frame_target = offset
+	if camera != null:
+		_view_from = _base_of(camera) + camera.offset
 	_frame_t = 0.0
 	_easing = true
+
+
+# Holds the middle of the view on its place of the world, or brings it back to the body's own.
+func _hold_view(delta: float) -> void:
+	var camera: Camera2D = _local_camera()
+	if camera == null:
+		_easing = false
+		return
+	var base: Vector2 = _base_of(camera)
+	var goal: Vector2 = _goal(base)
+	if _frame_t < 1.0:
+		_frame_t = minf(1.0, _frame_t + delta / FRAME_S)
+	view_px = _view_from.lerp(goal, _ease(_frame_t))
+	frame_target = goal - base
+	camera.offset = (view_px - base).round()
+	_easing = _frame_t < 1.0
+	if not _easing and not staged and not _rides:
+		camera.offset = Vector2.ZERO
+		frame_target = Vector2.ZERO
+		view_px = Vector2.INF
+
+
+# The middle of the view to come to: the framed place, with this peer's own captive kept in the open middle.
+func _goal(base: Vector2) -> Vector2:
+	var body: PlayerBody = _local_body()
+	if body == null or not (staged or _rides) or (staged and scene.backdrop != CaptureScene.Backdrop.ISLAND):
+		return base
+	if not is_instance_valid(_boat) or _boat.is_queued_for_deletion() or not PatrolRoute.is_in_sight_state(_boat.state_id):
+		_boat = nearest_boat(session, body)
+		_with_landing = false
+	if _boat == null:
+		return base
+	var framed: Vector2 = framed_px(_boat) + Vector2(0.0, FRAME_LIFT_PX)
+	if _boat.squad_state != PatrolRoute.Squad.NONE:
+		_with_landing = true
+	elif _with_landing and _framed_px.is_finite():
+		framed = _framed_px
+	if _framed_px.is_finite() and framed.distance_to(_framed_px) > JUMP_PX:
+		_view_from = view_px if view_px.is_finite() else base
+		_frame_t = 0.0
+	_framed_px = framed
+	var own: Vector2 = body.global_position + body.drawn_off
+	var rider := BoatRider.of(body)
+	if rider != null:
+		own = rider.global_position
+	elif not body.is_visible_in_tree():
+		return framed
+	return Vector2(clampf(framed.x, own.x - KEEP_SIDE_PX, own.x + KEEP_SIDE_PX), clampf(framed.y, own.y - KEEP_DOWN_PX, own.y + KEEP_UP_PX))
+
+
+# The middle of the view `camera` would show with no offset: its own place kept inside its limits, as the engine does it.
+static func _base_of(camera: Camera2D) -> Vector2:
+	var corner: Vector2 = camera.global_position - VIEW / 2.0
+	if camera.limit_enabled:
+		corner.x = minf(maxf(corner.x, camera.limit_left), camera.limit_right - VIEW.x)
+		corner.y = maxf(minf(corner.y, camera.limit_bottom - VIEW.y), camera.limit_top)
+	return corner + VIEW / 2.0
+
+
+# This peer's own player, taken while the others play on: the view stays with the boat they sit in, and when it is at
+# the launch, or they were on it already, it turns to a teammate behind the fade of a journey.
+func _watch_own() -> void:
+	var body: PlayerBody = _local_body()
+	var seated: bool = body != null and body.captive and (body.captive_aboard or CaptiveLook.in_boat(body))
+	if seated != _seated and _last_view.is_finite() and not staged and not _rides:
+		_view_from = _last_view
+		_frame_t = 0.0
+		_easing = true
+	_seated = seated
+	var out: bool = body != null and body.taken and body.left_island
+	var rides: bool = out and body.led_away and not staged
+	if rides and not _rides:
+		_frame_anew()
+	elif _rides and not rides and not staged:
+		var camera: Camera2D = _local_camera()
+		if camera != null:
+			camera.offset = Vector2.ZERO
+		view_px = Vector2.INF
+		_easing = false
+		_frame_t = 1.0
+	_rides = rides
+	var watches: bool = out and not body.led_away and not staged
+	if watches and not _was_out and _seen_own:
+		_cover()
+	_was_out = watches
+	_seen_own = body != null
+
+
+func _cover() -> void:
+	var fade := ScreenFade.over(self) if is_inside_tree() else null
+	if fade != null:
+		fade.cover(fade.tuning.travel_color)
+
+
+func _is_dark() -> bool:
+	if not is_inside_tree():
+		return false
+	var fade := ScreenFade.over(self)
+	return fade != null and fade.draws and fade.is_dark()
 
 
 func _local_body() -> PlayerBody:

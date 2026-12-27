@@ -22,6 +22,11 @@ extends Node2D
 ## level: the next one says it is the same (`vigil_echo_<locale>`), once an island, and the others nothing. CreatureRig processes no frames, so tests drive `step` themselves.
 ## la-ultima-lectura: what it tells of the watch comes on a quiet pass: not while it is after somebody or has its
 ## people ashore, nor right after it was said that all is quiet.
+##
+## te-llevan-preso (art-pass "The launch comes from the open sea", "Whoever is in a guard's boat sits in it"): the rule
+## has the boat there or gone from one instant to the next; drawn, it sails in from the open sea in the last seconds of
+## its horizon and out to it from where it was last seen, its light and whoever is on its deck with it (`trip`). Whoever
+## it hauled aboard, or its dinghy brought, sits on the deck behind the near rail (BoatRider).
 
 ## Every patrol look of the tree: the boats of an island ask each other who has called a level.
 const GROUP: StringName = &"patrol_looks"
@@ -44,6 +49,32 @@ const MOVING_PX: float = 0.01
 const AFLOAT_PX: float = 3.0
 ## del-agua-a-la-balsa: how long a hull that turns right round is seen from its bow or its stern on the way.
 const COMES_ROUND_S: float = 0.4
+## te-llevan-preso: how long the launch takes to come in from the open sea or to go out to it, how far it is seen on the
+## way, and how long and in how many steps it fades at the far end.
+const SAIL_S: float = 1.6
+const SAIL_PX: float = 112.0
+const FADE_S: float = 0.6
+const FADE_STEPS: float = 4.0
+## The boat's clock went on more than this since it was last drawn: nobody watched it come or go.
+const UNWATCHED_S: float = 1.0
+## How the water is looked over for the way out: in steps of this many px.
+const LOOK_PX: float = 16.0
+## Whoever is on the deck: they sort over the hull and under its near side; hauled aboard no farther from the boat.
+const DECK_PX: float = 1.0
+const HAULED_PX: float = 48.0
+## How long somebody who is taken may be in none of the boats drawn.
+const UNSEATED_S: float = 0.4
+## The place on the stern of a hull of its own (la-moto), from the boat's: from the side with the bow toward +x, and
+## from an end.
+const OWN_STERN: Vector2 = Vector2(-26.0, -4.0)
+const OWN_STERN_END: Vector2 = Vector2(0.0, 6.0)
+
+enum Trip {
+	## At the place its rule has it, or nowhere.
+	NONE,
+	IN,
+	OUT,
+}
 
 ## True while the hull is drawn (the boat is in its lap or an alert).
 var hull_visible: bool = false
@@ -66,6 +97,21 @@ var vigil_echoed: bool = false
 ## del-agua-a-la-balsa: the view of the hull drawn, CreatureAnim.SIDE, UP (from its stern) or DOWN (from its bow).
 var view: StringName = CreatureAnim.SIDE
 
+## te-llevan-preso: the way it is on, outside its rule, and who is on its deck.
+var trip: Trip = Trip.NONE
+var riders: Array[BoatRider] = []
+
+var _near: NearSide = null
+var _trip_s: float = 0.0
+# The way to the open sea, and where the boat was last drawn in sight (absolute px).
+var _sea: Vector2 = Vector2.ZERO
+var _left_at: Vector2 = Vector2.INF
+# In sight at the last step (-1: there was none), the boat's clock then, and its light.
+var _was_in_sight: int = -1
+var _route_t: float = 0.0
+var _shone: bool = false
+var _seen_before: bool = false
+var _unseated_s: float = 0.0
 var _turn: SideTurn = SideTurn.new()
 var _has_ends: bool = false
 var _serial: int = -1
@@ -113,12 +159,12 @@ func step(delta: float) -> void:
 	hull_visible = in_sight
 	if hull == null:
 		_make_hull(creature.data.patrol)
+	_sail(creature, in_sight, delta)
 	_draw_hull(creature, delta)
+	_step_deck(creature, delta)
 	if light == null:
 		_make_light(creature.data.patrol)
-	light.visible = in_sight and creature.light_on
-	light.rotation = deg_to_rad(creature.beam)
-	light.texture_scale = reach_scale(creature.data.patrol, creature.vigilance)
+	_shine(creature, in_sight)
 	if not _speak(creature, state):
 		_speak_vigilance(creature, in_sight)
 
@@ -128,6 +174,169 @@ func step(delta: float) -> void:
 static func top_y() -> float:
 	var art: GuardacostasArt = GuardacostasArt.standard()
 	return art.hull_top_y() if art != null else -16.0
+
+
+# --- in from the open sea and out to it (te-llevan-preso) ------------------------------------------
+
+# Begins, goes on with and ends the boat's way in or out, and puts the whole drawing where it is on it.
+func _sail(creature: Creature, in_sight: bool, delta: float) -> void:
+	var watched: bool = _was_in_sight >= 0 and absf(creature.route_t - _route_t) <= UNWATCHED_S + delta
+	_route_t = creature.route_t
+	_trip_s += delta
+	if in_sight:
+		if _was_in_sight == 0 and trip != Trip.IN and watched:
+			_set_out(creature, Trip.IN, 0.0)
+	elif _was_in_sight == 1:
+		if watched and _left_at.is_finite():
+			_set_out(creature, Trip.OUT, 0.0)
+	elif creature.state_id == PatrolRoute.State.HORIZON:
+		var left_s: float = creature.data.patrol.horizon_warning_s - creature.route_t
+		if trip != Trip.IN and watched and left_s <= SAIL_S:
+			_set_out(creature, Trip.IN, SAIL_S - left_s)
+	elif trip == Trip.IN:
+		# Called home before it was there.
+		_set_out(creature, Trip.OUT, 0.0)
+	_was_in_sight = 1 if in_sight else 0
+	if trip == Trip.OUT and (in_sight or _trip_s >= SAIL_S):
+		trip = Trip.NONE
+	elif trip == Trip.IN and in_sight and _trip_s >= SAIL_S:
+		trip = Trip.NONE
+	var share: float = clampf(_trip_s / SAIL_S, 0.0, 1.0)
+	var off: Vector2 = Vector2.ZERO
+	match trip:
+		Trip.IN:
+			off = _sea * SAIL_PX * (1.0 - share) * (1.0 - share)
+		Trip.OUT:
+			off = _left_at + _sea * SAIL_PX * share * share - creature.global_position
+	position = off.round()
+	modulate.a = sail_alpha()
+	if trip != Trip.OUT:
+		_left_at = creature.global_position + position
+
+
+func _set_out(creature: Creature, way: Trip, since_s: float) -> void:
+	_sea = _open_sea(creature, _left_at if way == Trip.OUT else creature.global_position)
+	trip = way if _sea != Vector2.ZERO else Trip.NONE
+	_trip_s = since_s
+
+
+## How much of the boat is drawn on its way, in even steps: all of it at the place its rule has it.
+func sail_alpha() -> float:
+	if trip == Trip.NONE:
+		return 1.0
+	var near_s: float = _trip_s if trip == Trip.IN else SAIL_S - _trip_s
+	return clampf(ceilf(near_s / FADE_S * FADE_STEPS) / FADE_STEPS, 0.0, 1.0)
+
+
+# The way from `at` with nothing but water on it for as far as the boat is seen to go, and land the nearest behind it.
+func _open_sea(creature: Creature, at: Vector2) -> Vector2:
+	var best: Vector2 = Vector2.ZERO
+	var best_px: float = INF
+	for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN, Vector2.UP] as Array[Vector2]:
+		var px: float = 0.0
+		while px <= SAIL_PX and GroundLook.is_water(creature, at + way * px):
+			px += LOOK_PX
+		if px <= SAIL_PX:
+			continue
+		var behind: float = 0.0
+		while behind < SAIL_PX * 8.0 and GroundLook.is_water(creature, at - way * behind):
+			behind += LOOK_PX
+		if behind < best_px:
+			best_px = behind
+			best = way
+	return best
+
+
+# The searchlight, at the boat's rule; on its way in it comes up in steps, and on its way out it goes down as it goes.
+func _shine(creature: Creature, in_sight: bool) -> void:
+	light.texture_scale = reach_scale(creature.data.patrol, creature.vigilance)
+	light.energy = LIGHT_ENERGY * (sail_alpha() if in_sight or trip == Trip.OUT else sail_alpha() * 0.5)
+	if in_sight:
+		light.visible = creature.light_on
+		light.rotation = deg_to_rad(creature.beam)
+		_shone = creature.light_on
+	elif trip == Trip.IN:
+		light.visible = creature.data.patrol.searchlight_phases.has(WeatherManager.phase())
+		light.rotation = (-_sea).angle()
+	else:
+		light.visible = trip == Trip.OUT and _shone
+
+
+# --- the deck (te-llevan-preso) --------------------------------------------------------------------
+
+## Whoever its dinghy brought alongside climbs over to the deck.
+func take_aboard(rider: BoatRider) -> void:
+	if not is_instance_valid(rider):
+		return
+	rider.change_to(self)
+	riders.append(rider)
+
+
+func _step_deck(creature: Creature, delta: float) -> void:
+	for index: int in range(riders.size() - 1, -1, -1):
+		var gone: bool = not is_instance_valid(riders[index]) or not riders[index].holds()
+		if not gone and hull.visible:
+			continue
+		if is_instance_valid(riders[index]):
+			riders[index].leave()
+		riders.remove_at(index)
+	if creature.is_inside_tree():
+		var waits: PlayerBody = null
+		for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
+			var body := node as PlayerBody
+			if body == null or body.multiplayer != creature.multiplayer or BoatRider.of(body) != null:
+				continue
+			if body.taken and body.led_away:
+				waits = body
+			if not hull_visible or not body.captive_aboard:
+				continue
+			if (body.left_island and not body.led_away) or body.global_position.distance_to(creature.global_position) > HAULED_PX:
+				continue
+			var made := BoatRider.board(body, self, true, not _seen_before)
+			if made != null:
+				riders.append(made)
+		# Taken, and no boat this peer sees has them, not even the dinghy that is about to: nobody who is gone stands on
+		# the beach.
+		_unseated_s = _unseated_s + delta if waits != null else 0.0
+		if _unseated_s > UNSEATED_S:
+			IslandArrival.out_of_sight(waits)
+	_seen_before = true
+	for index: int in riders.size():
+		var seat: Vector2 = deck_px(index)
+		var ground: float = hull.position.y + DECK_PX
+		riders[index].sit(delta, global_position + Vector2(seat.x, ground), ground - seat.y)
+		if riders[index].over >= 1.0 and riders[index].body.taken:
+			# At the launch: whoever is taken watches somebody else from here on.
+			IslandArrival.out_of_sight(riders[index].body)
+	_show_near_side()
+
+
+## Where the one who came `index`th sits, from the boat's place, for the hull as it is drawn now.
+func deck_px(index: int) -> Vector2:
+	if own_hull:
+		return Vector2(-OWN_STERN.x if mirrored else OWN_STERN.x, OWN_STERN.y) if view == CreatureAnim.SIDE else OWN_STERN_END
+	var spots: Array[Vector2i] = _art.hull_deck if view == CreatureAnim.SIDE else (_art.hull_deck_up if view == CreatureAnim.UP else _art.hull_deck_down)
+	if spots.is_empty():
+		return Vector2.ZERO
+	var spot: Vector2i = spots[index % spots.size()]
+	if hull.flip_h:
+		spot.x = _art.hull_cell.x - 1 - spot.x
+	return hull.position + hull.offset + Vector2(spot)
+
+
+# The hull's near rail over whoever sits on the deck; nothing with nobody there.
+func _show_near_side() -> void:
+	var wanted: bool = not riders.is_empty() and hull.visible and not own_hull
+	if not wanted:
+		if _near != null:
+			_near.visible = false
+		return
+	if _near == null:
+		_near = NearSide.along(_art.hull_rail)
+		add_child(_near)
+	_near.visible = true
+	_near.rail_of(_art.hull_rail if view == CreatureAnim.SIDE else (_art.hull_rail_up if view == CreatureAnim.UP else _art.hull_rail_down))
+	_near.show_of(hull.sprite_frames.get_frame_texture(hull.animation, hull.frame), hull.position, hull.offset, hull.flip_h, hull.material)
 
 
 func _make_hull(patrol: PatrolData) -> void:
@@ -152,14 +361,17 @@ func _make_hull(patrol: PatrolData) -> void:
 
 # The launch side-on, mirrored by its heading, or from its end, moving or idle, its place on the boat's position.
 func _draw_hull(creature: Creature, delta: float) -> void:
-	hull.visible = hull_visible
-	var heading: Vector2 = _turn.step(creature.facing, _has_ends, delta)
+	hull.visible = hull_visible or trip != Trip.NONE
+	var goes: Vector2 = creature.facing
+	if trip != Trip.NONE:
+		goes = _sea if trip == Trip.OUT else -_sea
+	var heading: Vector2 = _turn.step(goes, _has_ends, delta)
 	view = CreatureAnim.facing_suffix(heading) if _has_ends and heading != Vector2.ZERO else CreatureAnim.SIDE
 	if view == CreatureAnim.SIDE and absf(heading.x) > 0.01:
 		mirrored = heading.x < 0.0
-	var moved: bool = _last_position != Vector2.INF and creature.position.distance_to(_last_position) > MOVING_PX
+	var moved: bool = trip != Trip.NONE or (_last_position != Vector2.INF and creature.position.distance_to(_last_position) > MOVING_PX)
 	_last_position = creature.position
-	if not hull_visible or hull.sprite_frames == null:
+	if not hull.visible or hull.sprite_frames == null:
 		return
 	hull.flip_h = mirrored and view == CreatureAnim.SIDE
 	var patrol: PatrolData = creature.data.patrol
@@ -390,6 +602,7 @@ static func _stem(data: CreatureData, alerting: bool, cause: int) -> String:
 
 func _hide() -> void:
 	hull_visible = false
+	trip = Trip.NONE
 	if hull != null:
 		hull.visible = false
 	if light != null:

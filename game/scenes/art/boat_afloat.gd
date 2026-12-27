@@ -8,6 +8,9 @@ extends RefCounted
 const SHADER: Shader = preload("res://scenes/art/boat_afloat.gdshader")
 ## A water line no picture reaches: the boat is drawn whole.
 const UNCUT_Y: float = 10000.0
+## te-llevan-preso: who is in a boat, or stands at its side as its crew: nobody is behind the hull they are drawn with,
+## so none opens round them (SeeThrough).
+const RIDES: StringName = &"rides_a_boat"
 ## Read when a boat is first drawn, never while scripts load: SeeThrough knows every creature and player,
 ## and they know the looks that call this, a circle that left the island's build site empty.
 const SEE_THROUGH: String = "res://scenes/art/see_through.gd"

@@ -94,8 +94,12 @@ func read(body: PlayerBody, delta: float) -> void:
 	var lay_in_water: bool = lying.wet()
 	lying.step(delta, body, crossing, lies)
 	_up_in_water = lying.wet() if lies else _up_in_water and crossing == null and body.movement_state in LYING_STATES and TerrainQuery.is_water(body.terrain.terrain_at(body.cell()))
-	if lies or (body.movement_state == MovementStep.Move.DRAGGED and not _up_in_water):
+	# te-llevan-preso: a captive goes through the water on their feet, as deep in it as the soldier who leads them.
+	var led: bool = body.movement_state == MovementStep.Move.DRAGGED and CaptiveLook.is_led(body)
+	if lies or (body.movement_state == MovementStep.Move.DRAGGED and not led and not _up_in_water):
 		_now.is_in = WaterPassage.In.NOWHERE
+	elif led:
+		_read_led(body)
 	elif crossing != null:
 		_read_sea(body)
 	else:
@@ -298,6 +302,15 @@ func _read_ground(body: PlayerBody) -> void:
 			_on_cliff = ground == DataEnums.Terrain.CLIFF
 	# With no water about, nothing is known of how it got in or out.
 	_now.put = _now.is_in != was and not WadeDepth.by_water(body)
+
+
+# te-llevan-preso: nothing of a led captive's state says that they are in the water: the ground they are led over does.
+func _read_led(body: PlayerBody) -> void:
+	_over = Vector2.ZERO
+	_now.is_in = WaterPassage.In.WATER if TerrainQuery.is_water(body.terrain.terrain_at(body.cell())) else WaterPassage.In.DRY
+	_now.by = WaterPassage.By.GROUND
+	_now.edge = _now.at
+	_now.depth = WadeDepth.depth_of(body, tuning)
 
 
 func _on_beat(gesture: StringName, _frame: int) -> void:
