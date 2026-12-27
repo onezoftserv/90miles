@@ -100,10 +100,16 @@ func step(delta: float) -> void:
 	if _left_s < -STALE_S:
 		_pending = null
 		return
-	if _left_s > 0.0 or screen_shown or OwnVoice.busy(session, local_peer):
+	if _left_s > 0.0:
+		return
+	if screen_shown or OwnVoice.busy(session, local_peer):
+		_held = true
 		return
 	var landed: IslandLayoutData = _pending
 	_pending = null
+	# lo-que-se-dice-y-lo-que-hay: one that waited for a talk or a page is not said to whoever got there meanwhile.
+	if _held and _names_a_way(landed) and _been_there(landed):
+		return
 	# el-polizon: whoever joined aboard the others' raft never stood on it.
 	if session.off_island(local_peer):
 		return
@@ -114,10 +120,15 @@ func step(delta: float) -> void:
 func _cannot_see(landed: IslandLayoutData) -> bool:
 	if session.sky == null or not LaunchSight.blind_in(session.sky.weather.current):
 		return false
-	if not ChainVariants.landing_far(landed) and not ChainVariants.landing_line(landed, "es").contains(HEADING):
+	if not _names_a_way(landed):
 		return false
 	var storm: HurricaneKeeper = HurricaneKeeper.of(session)
 	return storm == null or not storm.sea_closed()
+
+
+# Whether `landed`'s line says which way something is, or tells of a far place.
+func _names_a_way(landed: IslandLayoutData) -> bool:
+	return ChainVariants.landing_far(landed) or ChainVariants.landing_line(landed, "es").contains(HEADING)
 
 
 # a-su-hora: whether the player came to the place `landed`'s line tells of, or, for one that names the way in its own
@@ -177,7 +188,8 @@ func _write(line: String) -> void:
 	if Letra.wrap(line, HudNotice.TEXT_PX).size() > HudNotice.ROWS_MAX:
 		notice.pages.add(line, PAGES_BY)
 	else:
-		notice.show_line(line, show_s(line))
+		# la-tropa-entera: as a refusal, a hint's next page took the row from it in two seconds.
+		notice.show_line(line, show_s(line), HudNotice.Priority.ALERT)
 
 
 # The word for the way from the landing to the POI the line points at; a-su-hora: from the player, for a line that

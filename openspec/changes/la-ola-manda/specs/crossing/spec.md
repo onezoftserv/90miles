@@ -37,9 +37,9 @@ The first bolt of a crossing that falls in the water near a rider aboard SHALL b
 - **THEN** the first is spoken of with no order in it, and at the second they say to get down
 
 ### Requirement: The Strait's opening makes no bargain
-The opening of the final crossing SHALL name the squall as most likely, in every way and in both languages, and SHALL NOT say that whoever hurries is spared it.
+The opening of a final crossing that has a squall in its plan SHALL name it as what nearly always comes, in every way and in both languages, and no opening SHALL say that whoever hurries is spared it.
 
 #### Scenario: Solo, on the Strait
-- **GIVEN** one offline rider on the final crossing
+- **GIVEN** one offline rider on the final crossing, with a squall in its plan
 - **WHEN** it opens
-- **THEN** the row names the current, the sharks and a squall that is most likely, within two rows
+- **THEN** the row names the current, the sharks and a squall, within two rows

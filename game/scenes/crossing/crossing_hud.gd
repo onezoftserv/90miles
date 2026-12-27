@@ -556,7 +556,7 @@ func danger_now(locale: String = Habla.locale) -> Call:
 	var wave: Call = null
 	for call: Call in _calls(crossing, locale):
 		if now < call.at_s + text.line_s - Crossing.EPSILON_S and (newest == null or call.at_s > newest.at_s \
-				or (is_equal_approx(call.at_s, newest.at_s) and call.due_s < newest.due_s)):
+				or (is_equal_approx(call.at_s, newest.at_s) and (call.late or not newest.late) and (call.late != newest.late or call.due_s < newest.due_s))):
 			newest = call
 		if soonest == null or call.due_s < soonest.due_s or (is_equal_approx(call.due_s, soonest.due_s) and call.at_s < soonest.at_s):
 			soonest = call
@@ -568,17 +568,32 @@ func danger_now(locale: String = Habla.locale) -> Call:
 
 # The call that has the row `now`. la-ola-manda: `wave`, a swell that sweeps off whoever lets go as it lands (or null),
 # has its last `grip_s`, and nothing called within `line_s` of it takes the row before: a rock is called 5 s ahead, and
-# is read as the wave has passed. A line put off by the wave leaves as much to whatever lands next.
+# is read as the wave has passed (`_read_from_s`). A line put off by the wave leaves as much to whatever lands next.
 func _first_of(newest: Call, soonest: Call, wave: Call, now: float) -> Call:
 	if wave != null and now >= wave.due_s - text.grip_s - Crossing.EPSILON_S:
 		return wave
 	if newest == null or (wave != null and newest.at_s > wave.due_s - text.line_s):
 		return soonest
-	return soonest if newest.late and now >= soonest.due_s - text.grip_s - Crossing.EPSILON_S else newest
+	if newest.late:
+		return soonest if now >= soonest.due_s - text.grip_s - Crossing.EPSILON_S else newest
+	# al-pasar-la-ola: what a wave put off has not been read yet. The one that waited longest ago or lands too soon after
+	# the newest one's own time goes before it, and is not covered by one called a moment after the wave.
+	if _waited(newest) and soonest.due_s < newest.at_s + text.line_s + text.grip_s:
+		return soonest
+	return soonest if _waited(soonest) and now < soonest.at_s + text.line_s - Crossing.EPSILON_S else newest
 
 
-# la-ola-manda: from when a call made at `at_s` that is said once (a hole, a rock that hit, a fin at a friend's board, a
-# squall that asks nothing) is read: at once, or as the swell that keeps the row from it lands.
+# Whether a swell put `call` off: it counts as made as that landed (`_read_from_s`).
+func _waited(call: Call) -> bool:
+	return (get_parent() as Crossing).plan.events.any(func(item: RefCounted) -> bool:
+		var beat := item as CrossingBeat
+		return beat.kind == CrossingBeat.Kind.SWELL and is_equal_approx(beat.time_s, call.at_s))
+
+
+# la-ola-manda: from when a call made at `at_s` is read: at once, or as the swell that keeps the row from it lands.
+# al-pasar-la-ola: every call, what asks for something too: they count as called at that moment, all of them, so the one
+# that lands first is read first. Those said once (a hole, a rock that hit, a fin at a friend's board, a squall that asks
+# nothing) are `late` besides, and come before it.
 func _read_from_s(crossing: Crossing, at_s: float) -> float:
 	if not _is_loose(crossing):
 		return at_s
@@ -623,9 +638,11 @@ func names_the_bow() -> bool:
 func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	var calls: Array[Call] = []
 	var now: float = crossing.elapsed_s
+	var swimmer: PlayerBody = _swimmer(crossing)
 	var leak_s: float = _read_from_s(crossing, _leak_line_until_s - text.line_s)
 	var leak_late: bool = leak_s > _leak_line_until_s - text.line_s
-	if (_known_leaks > 0 and _is_up(now, leak_s)) if leak_late else now < _leak_line_until_s:
+	# al-pasar-la-ola: nobody plugs a hole from the water: whoever swims is told to climb, and of the hole once aboard.
+	if swimmer == null and ((_known_leaks > 0 and _is_up(now, leak_s)) if leak_late else now < _leak_line_until_s):
 		calls.append(Call.new(leak_s, INF, HudText.pick(text.leak, locale), 0, true, leak_late))
 	var struck_s: float = _read_from_s(crossing, _struck_line_until_s - text.line_s)
 	var struck_late: bool = struck_s > _struck_line_until_s - text.line_s
@@ -633,18 +650,18 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 		calls.append(Call.new(struck_s, INF, _in_other_words("piedra", text.rock_struck, locale, _times_struck - 1), 0, false, struck_late))
 	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
-	var swimmer: PlayerBody = _swimmer(crossing)
-	if cutter_at_s >= 0.0 and now < cutter_at_s + text.line_s:
+	var cutter_told_s: float = _read_from_s(crossing, cutter_at_s)
+	if cutter_at_s >= 0.0 and now < cutter_told_s + text.line_s:
 		# la-orilla-del-cangrejo: in fog it sees nobody and the call asks nothing, unless it chases them already.
 		var blind: bool = CrossingCutter.fogged() and crossing.cutter.phase(crossing) != CrossingCutter.Phase.CHASE
-		calls.append(Call.new(cutter_at_s, INF, crossing.cutter.line_for(crossing, locale, _viewer()), 0, not blind))
+		calls.append(Call.new(cutter_told_s, INF, crossing.cutter.line_for(crossing, locale, _viewer()), 0, not blind, cutter_told_s > cutter_at_s))
 	# la-tromba: from its call until it passes, with the side it bears down on; la-ultima-lectura: the one called
 	# first, while that way holds.
 	var spout: CrossingBeat = crossing.waterspout_coming()
 	if spout != null and swimmer == null:
 		var spout_at: int = crossing.plan.index_of(spout)
 		_called_side[spout_at] = CrossingCourse.spout_way(crossing, spout, _called_side.get(spout_at, 0))
-		calls.append(Call.new(maxf(spout.time_s - crossing.tuning.waterspout_warn_s, 0.0), spout.time_s, crossing.waterspout_line(locale, _called_side[spout_at]), _called_side[spout_at]))
+		calls.append(Call.new(_read_from_s(crossing, maxf(spout.time_s - crossing.tuning.waterspout_warn_s, 0.0)), spout.time_s, crossing.waterspout_line(locale, _called_side[spout_at]), _called_side[spout_at]))
 	# coop-hands "Vigía": with a rider on watch the squall's lines come the vigía's lead earlier, and a
 	# fin's line shows from when it was seen.
 	var lead: float = crossing.early_lead_s()
@@ -660,9 +677,9 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 				var near_s: float = maxf(beat.time_s - text.squall_near_s - lead, 0.0)
 				# lo-que-dice-la-mar: in words for what the viewer rides, and once where it asks nothing.
 				var squall_asks: bool = CrossingCalls.squall_asks(crossing, _viewer())
-				var told_s: float = near_s if squall_asks else _read_from_s(crossing, near_s)
+				var told_s: float = _read_from_s(crossing, near_s)
 				if now >= near_s - Crossing.EPSILON_S and (squall_asks or _showing(now, told_s)):
-					calls.append(Call.new(told_s, beat.time_s, HudText.pick(CrossingCalls.squall(crossing, _viewer(), text), locale), 0, true, told_s > near_s))
+					calls.append(Call.new(told_s, beat.time_s, HudText.pick(CrossingCalls.squall(crossing, _viewer(), text), locale), 0, true, not squall_asks and told_s > near_s))
 			CrossingBeat.Kind.SHARK_PASS:
 				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
 				var fin_s: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
@@ -670,12 +687,12 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 				if now >= fin_s - Crossing.EPSILON_S and not crossing.is_shooed(beat) and (not crossing.is_board_route() or crossing.fins.has(index)):
 					var mine: bool = CrossingCalls.footing(crossing, _viewer()) != CrossingCalls.Footing.BOARD or crossing.fin_is_at(index, _viewer())
 					# One that somebody else has to shoo asks nothing, so it is said once.
-					var told_s: float = fin_s if mine else _read_from_s(crossing, fin_s)
+					var told_s: float = _read_from_s(crossing, fin_s)
 					if not mine and not _showing(now, told_s):
 						continue
 					# la-jefa-avisa: the tiger's pass is named as hers.
 					var words: PackedStringArray = CrossingCalls.fin(crossing, _viewer(), beat.side() == CrossingBeat.Side.EAST, crossing.is_boss_pass(index), text, mine)
-					calls.append(Call.new(told_s, beat.time_s, HudText.pick(words, locale), 0, true, told_s > fin_s))
+					calls.append(Call.new(told_s, beat.time_s, HudText.pick(words, locale), 0, true, not mine and told_s > fin_s))
 			CrossingBeat.Kind.SWELL:
 				var swell_s: float = maxf(beat.time_s - crossing.swell.lead_s(crossing), 0.0)
 				# a-nado: it sweeps nobody who is in the water already.
@@ -690,7 +707,7 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 			# lo-que-dice-la-mar: once called it stays called, though the lookout who saw it goes to paddle.
 			var called: bool = crossing.warned_early(index) or now >= lane_s - Crossing.EPSILON_S
 			if swimmer == null and called and _has_deck(crossing) and CrossingCourse.hits(crossing, beat):
-				calls.append(Call.new(lane_s, beat.time_s, _course_line(crossing, beat, index, locale), _called_side[index]))
+				calls.append(Call.new(_read_from_s(crossing, lane_s), beat.time_s, _course_line(crossing, beat, index, locale), _called_side[index]))
 	if swimmer != null:
 		calls.append_array(_swim_calls(crossing, swimmer, locale))
 	else:
@@ -860,7 +877,15 @@ func _opening_line(crossing: Crossing, locale: String) -> String:
 		var held: bool = course == CrossingDrift.Mode.HELD
 		# lo-que-dice-la-mar: her light eases the current, so its page is for a crossing that has one.
 		var eased: bool = crossing.lamp_lit and crossing.route.current_tiles_per_s > 0.0 and not held
-		var page: String = strait.opening_line(clock_s, locale, eased, _fisherman(crossing) != null, way, held)
+		# al-pasar-la-ola: a motor or a tow gets there before any squall, so it is named only when one is to come.
+		var squall_s: float = crossing.plan.squall_hit_s()
+		var squall: bool = squall_s >= 0.0 and squall_s < crossing.plan.length_s
+		var met: bool = _fisherman(crossing) != null
+		# And with the patrol kept in port by that squall, the page that promises it gives way to the word that it is.
+		var page_s: float = strait.line_s / float(maxi(strait.opening_pages(false, met), 1))
+		if not met and clock_s >= page_s and clock_s < strait.line_s and crossing.cutter.phase(crossing) == CrossingCutter.Phase.IN_PORT:
+			return ""
+		var page: String = strait.opening_line(clock_s, locale, eased, met, way, held, squall)
 		if not page.is_empty():
 			return page
 	if crossing.in_stream and clock_s < text.stream_line_s:
@@ -980,7 +1005,14 @@ func _refresh() -> void:
 		shown_line = ""
 		return
 	var open: int = crossing.leaks.count_on(0) if not crossing.is_board_route() else crossing.leaks.count_on(_viewer())
-	if open > _known_leaks:
+	# al-pasar-la-ola: one that opens while the viewer swims is called as they are back aboard.
+	if _swimmer(crossing) != null:
+		# One that still waited for the wave, or whose line the fall cut short, was not told either.
+		if crossing.elapsed_s < _leak_line_until_s:
+			_known_leaks = maxi(_known_leaks - 1, 0)
+			_leak_line_until_s = -1.0
+		open = mini(open, _known_leaks)
+	elif open > _known_leaks:
 		_leak_line_until_s = crossing.elapsed_s + text.line_s
 	_known_leaks = open
 	var has_lookout: bool = crossing.lookout != 0

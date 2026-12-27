@@ -172,6 +172,23 @@ func test_a_companion_speaks_up_by_itself_once_and_the_talk_does_not_repeat_it()
 	assert_false(news.speak_up(), "nobody near to hear it")
 
 
+# la-tropa-entera: told to one in a talk, called out to the rest on the next island: in other words where there are any.
+func test_what_one_was_told_is_called_out_to_the_others_in_another_way() -> void:
+	var body := _open()
+	_with_chino(body)
+	var talk := _keeper().talk_of(CHINO)
+	_flag(ACTA)
+	var first := talk.fresh_news(1, body)
+	assert_not_null(first)
+	var ways: Array = talk.news_lines().filter(func(line: DialogueLineData) -> bool: return line.slot == first.slot)
+	talk.mark_told(first, 1)
+	var other := talk.fresh_news(2, body)
+	assert_eq(other.slot, first.slot, "a friend has not heard it")
+	assert_eq(other.id == first.id, ways.size() < 2, "of %d ways" % ways.size())
+	var kept: Dictionary = RunSnapshot.fields_out(talk, RunSnapshot.TALK)
+	assert_true((kept[&"_told"] as Dictionary).has("%s|%d" % [first.id, NpcTalk.NOBODY]), "a run left for later knows it")
+
+
 func test_talking_to_a_companion_brings_it_up_too() -> void:
 	var body := _open()
 	var chino := _with_chino(body)

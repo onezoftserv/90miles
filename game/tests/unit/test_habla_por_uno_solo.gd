@@ -117,7 +117,7 @@ func _own_lines() -> Dictionary[String, String]:
 					for text: String in [line.text_es, line.text_en, line.text_es_soft, line.text_en_soft]:
 						lines[text] = "%s, %s" % [id, line.id]
 	var bottle := BottleTuning.standard()
-	for text: String in bottle.libreta_found + bottle.libreta_wreck:
+	for text: String in bottle.libreta_found + bottle.libreta_wreck + bottle.libreta_wreck_friend:
 		lines[text] = "bottle_tuning"
 	var hurricane := HurricaneTuning.standard()
 	for text: String in [hurricane.warned_es, hurricane.warned_en, hurricane.warned_no_raft_es, hurricane.warned_no_raft_en, hurricane.started_es, hurricane.started_en, hurricane.passed_es, hurricane.passed_en]:

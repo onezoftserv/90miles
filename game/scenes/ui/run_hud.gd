@@ -177,6 +177,8 @@ var _return_left_s: float = 0.0
 var _return_again: bool = false
 # quien-fue: the line of who left without this player, which waits for an alert said once and does not cover it.
 var _left_said: String = ""
+# la-tropa-entera: who came back, by the line of `_return_lines` that says so.
+var _back_of: Dictionary[String, String] = {}
 ## la-ultima-lectura: this peer started seeing things and the notice has not said it yet.
 var _visions_untold: bool = false
 # cabos-de-los-textos: looks to let go by first: the body tells of its stroke in its own turn.
@@ -1205,7 +1207,7 @@ func refresh() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	clock.show_climate(session.climate, _text, locale, phase_label)
 	# mareas (ui-shell "Tide mark"): the tide beside the clock, on an island.
-	TideMark.refresh_on(self, session, clock.get_parent() as Control, session.off_island(local_peer))
+	TideMark.refresh_on(self, session, clock.get_parent() as Control, session.view_off_island(local_peer))
 	refresh_objective(locale)
 	refresh_journey(locale)
 	refresh_raft(locale)
@@ -1590,7 +1592,7 @@ func objective_layout() -> IslandLayoutData:
 func refresh_weather() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	# al-agua: the bar's tide is no news to a player who has left it.
-	var tide: String = flood_watch.hint(locale) if flood_watch != null and not session.off_island(local_peer) else ""
+	var tide: String = flood_watch.hint(locale) if flood_watch != null and not session.view_off_island(local_peer) else ""
 	if not _fits_by_the_crew(tide):
 		tide = flood_watch.hint(locale, true)
 	var shown: String = hurricane_watch.hint(locale) if hurricane_watch != null else ""
@@ -1761,7 +1763,18 @@ func _on_friends_back(peers: Array[int]) -> void:
 		if peer_id == local_peer:
 			_say_return(&"returned_self")
 		else:
-			_say_return(&"returned_friend_down" if _is_down() else &"returned_friend", session.player_name(peer_id))
+			_return_lines.append(_back_line(session.player_name(peer_id)))
+
+
+# la-tropa-entera: that the friend `named` came back, in the words for how this player is now: they are chosen again as the
+# line is said (`_say_returns`), and whoever fell or got up meanwhile reads what holds.
+func _back_line(named: String) -> String:
+	var key: StringName = &"returned_friend_down" if _is_down() else &"returned_friend"
+	if is_instance_valid(_local_body) and _local_body.meters.dead:
+		key = &"returned_friend_watched"
+	var line: String = _text.line(key, CoopSession.locale_of(session)) % named
+	_back_of[line] = named
+	return line
 
 
 ## al-caido-lo-suyo: `riders` reached the next island while this peer's player is still on this one, and those of them
@@ -1886,8 +1899,12 @@ func _say_returns(delta: float = 0.0) -> void:
 			# quien-fue: what threatens now is read first: nothing can be done any more about who left.
 			if _return_lines[0] == _left_said:
 				return
-			_return_lines.append(notice.shown_text())
+			# la-tropa-entera: a companion's death comes back by itself (MateWatch).
+			if mate_watch == null or notice.shown_text() != mate_watch.last_line:
+				_return_lines.append(notice.shown_text())
 	var line: String = _return_lines.pop_front()
+	if _back_of.has(line):
+		line = _back_line(_back_of[line])
 	_return_again = _return_again and line == _return_said
 	_return_said = line
 	_return_left_s = RETURN_READ_S

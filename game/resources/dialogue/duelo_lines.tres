@@ -43,8 +43,8 @@ text_en = "If you pass this way, sit a while and tell them some gossip. They lov
 script = ExtResource("3_dl")
 id = &"duelo_epitaph_6"
 speaker_id = &"narrator"
-text_es = "El mar no se lo llevó to'. Los cuentos los dejó, y hay pa' rato."
-text_en = "The sea did not take everything. It left us the stories, enough for a good long while."
+text_es = "Aquí no se quedó to'. Los cuentos siguen viaje, y hay pa' rato."
+text_en = "Not everything stays here. The stories are traveling on, enough for a good long while."
 
 [sub_resource type="Resource" id="State_epitaph"]
 script = ExtResource("2_ds")
@@ -137,8 +137,8 @@ text_en = "I sat a while beside their cross and caught them up on the gossip. I 
 script = ExtResource("3_dl")
 id = &"duelo_cruz_visit_2"
 speaker_id = &"player"
-text_es = "Le conté cuánto falta. Seguro me diría que por el otro lao era más corto."
-text_en = "I told them how far there is to go. I know just what they'd say: the other way was shorter."
+text_es = "Al lao de su cruz le conté cuánto falta. Seguro me diría que por el otro lao era más corto."
+text_en = "At their cross, I told them how far there is to go. I know just what they'd say: the other way was shorter."
 
 [sub_resource type="Resource" id="Line_duelo_cruz_visit_3"]
 script = ExtResource("3_dl")

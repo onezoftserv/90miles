@@ -196,6 +196,29 @@ func test_solo_what_became_of_the_castaway_is_said_once_the_danger_has_passed() 
 	crossing.queue_free()
 
 
+# al-pasar-la-ola: dangers kept the row while the dolphins went by, so nobody is told that they left.
+func test_solo_dolphins_nobody_read_of_are_not_said_goodbye_to() -> void:
+	for seen: bool in [false, true]:
+		var shell := _shell()
+		var crossing := _crossing_with(shell, POD)
+		var hud := crossing.get_node(^"Hud") as CrossingHud
+		var met: CrossingEncounter = crossing.encounter_of(POD)
+		var said: Array[String] = []
+		while crossing.elapsed_s < 58.0:
+			if not seen and met.state == 0:
+				hud._struck_line_until_s = crossing.elapsed_s + 1.0
+			CrossingRig.run(crossing, 0.2)
+			hud._process(0.2)
+			if not said.has(hud.shown_line):
+				said.append(hud.shown_line)
+		assert_eq(met.state, CrossingEncounter.LOST)
+		assert_eq(said.has(_tuning(POD).sight_line[0]), seen, "%s" % [said])
+		assert_eq(said.has(_tuning(POD).lost_line[0]), seen, "%s" % [said])
+		assert_false(met.is_met_now(crossing) and not seen)
+		crossing.free()
+		shell.free()
+
+
 func test_solo_the_turtle_is_freed_and_leaves_her_net() -> void:
 	var tuning := _tuning(TURTLE)
 	var shell := _shell()

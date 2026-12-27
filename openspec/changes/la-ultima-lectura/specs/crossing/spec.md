@@ -63,12 +63,12 @@ The way out named for a waterspout, to a rider aboard, and for a rock, debris or
 - **THEN** the row still says right until they are out of its lane or it has passed
 
 ### Requirement: The Strait with the course held
-When somebody aboard holds the vessel's course as the final crossing opens (a navigator, or the party's position known), the first page of its opening SHALL say that the course holds and that sharks and a squall are what is left, and SHALL NOT say that the current drags them east. Each way of the opening has such a first page, in its own voice and in both languages, the fisherman's opening too; its second page is the same as ever. The page of Caridad's lamp is not shown then. A client waits for the host's word on the course before it opens. With exactly 1 player, offline, the same: the lone player is their own navigator.
+When somebody aboard holds the vessel's course as the final crossing opens (a navigator, or the party's position known), the first page of its opening SHALL say that the course holds and that sharks, and a squall where one is to come, are what is left, and SHALL NOT say that the current drags them east. Each way of the opening has such a first page, in its own voice and in both languages, the fisherman's opening too; its second page is the same as ever. The page of Caridad's lamp is not shown then. A client waits for the host's word on the course before it opens. With exactly 1 player, offline, the same: the lone player is their own navigator.
 
 #### Scenario: Solo, a navigator on the last stretch
-- **GIVEN** one offline player with a compass and charts aboard a raft on the final crossing
+- **GIVEN** one offline player with a compass and charts aboard a raft on the final crossing, with a squall in its plan
 - **WHEN** it opens
-- **THEN** the row reads "El Estrecho. La corriente hala, y el rumbo 'tá agarrao. Quedan tiburones, y casi fijo una turbonada.", and then the usual page about the last patrol and Florida
+- **THEN** the row reads "El Estrecho. La corriente hala, y el rumbo 'tá agarrao. Quedan tiburones, y casi siempre turbonada.", and then the usual page about the last patrol and Florida
 
 #### Scenario: Solo, with nobody to hold it
 - **GIVEN** the same player with no compass

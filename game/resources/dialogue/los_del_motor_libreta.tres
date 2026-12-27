@@ -45,8 +45,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"los_del_motor_libreta_known_3"
 speaker_id = &"player"
-text_es = "Los del motor me pidieron que votara, a ver quién tiene la razón. Voté en blanco, y ahora 'tán bravos los tres."
-text_en = "The motor people had me vote on who's right. I left it blank, and now all three are mad at me."
+text_es = "Los del motor siguen votando quién tiene la culpa. La lavadora es la única callada, y es la que más sabe."
+text_en = "The motor people are still voting on whose fault it is. Only the washing machine keeps quiet, and it knows the most."
 emotion = 5
 
 [sub_resource type="Resource" id="State_known"]

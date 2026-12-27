@@ -15,8 +15,8 @@ text_en = "Yamilé and Suset have spent eleven days in the mangrove, since the b
 script = ExtResource("3_line")
 id = &"yamile_met_2"
 speaker_id = &"player"
-text_es = "Yamilé dice que to' el mundo le ve la historia en la cara y nadie se la pregunta. Le pregunté. No era esa."
-text_en = "Yamilé says everyone sees her story in her face and nobody asks. I asked. It wasn't that one."
+text_es = "Yamilé y Suset vinieron en la excursión, a acompañar. La lancha se hundió, y el mangle no da propina."
+text_en = "Yamilé and Suset came along on the tour, for company. The boat sank, and mangroves don't tip."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

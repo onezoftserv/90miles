@@ -238,7 +238,7 @@ func test_solo_the_rag_is_not_taken_for_the_one_in_the_letter() -> void:
 class WreckHere:
 	extends Node
 
-	func on_wreck_island() -> bool:
+	func knows_of_wreck() -> bool:
 		return true
 
 

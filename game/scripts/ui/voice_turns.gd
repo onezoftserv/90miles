@@ -20,6 +20,8 @@ const MAX_SETS: int = 255
 const MAX_BYTES: int = MAX_SETS * NetPeers.MAX_PLAYERS
 ## About how many times a run says a line of one set: a set starts where that many in a row are the least read.
 const A_RUN_SAYS: int = 4
+## la-tropa-entera: a count with this bit is a place that a newcomer was given (`join`): of that set they have said nothing.
+const PLACED: int = 128
 ## cada-cual-por-su-lao: the quarter of a set each look slot begins at: the first two halves apart.
 const QUARTERS: Array[int] = [0, 2, 1, 3]
 
@@ -76,8 +78,9 @@ static func apart(slot: int, count: int) -> int:
 
 
 ## The player of look slot `slot` speaks from the set `key` of dialogue `id` once more: which time it is this run,
-## from 0. Counted in `state`, the run's, on every peer that shows the line.
-static func turn(state: Dictionary, slot: int, common: StringName, id: StringName, key: StringName, catalog: ContentCatalog) -> int:
+## from 0. Counted in `state`, the run's, on every peer that shows the line. la-tropa-entera: a time whose line is the
+## last one some friend said is stepped over, unless the set is `limited` (said a given number of times a run).
+static func turn(state: Dictionary, slot: int, common: StringName, id: StringName, key: StringName, catalog: ContentCatalog, limited: bool = false) -> int:
 	var at: int = _index_of(common, id, key, catalog) if catalog != null else -1
 	if at < 0 or slot < 0 or slot >= NetPeers.MAX_PLAYERS:
 		return 0
@@ -86,9 +89,25 @@ static func turn(state: Dictionary, slot: int, common: StringName, id: StringNam
 	var counts: PackedByteArray = _counts(state)
 	if counts.size() <= at:
 		counts.resize((slot + 1) * row)
-	var nth: int = counts[at]
-	counts[at] = (nth + 1) % 256
+	var nth: int = counts[at] & (PLACED - 1) if limited else _past_friends(counts, slot, at - slot * row, row, _sizes(common, catalog)[at - slot * row])
+	counts[at] = (nth + 1) % PLACED
 	state[COUNTS_KEY] = counts
+	return nth
+
+
+# la-tropa-entera: the next time of look slot `slot` in the set `at` (of `size` lines, in rows of `row`) whose line is no
+# friend's last one, nor their own; the very next time when each of them is somebody's.
+static func _past_friends(counts: PackedByteArray, slot: int, at: int, row: int, size: int) -> int:
+	var own: int = counts[slot * row + at]
+	var nth: int = own & (PLACED - 1)
+	var last: Array[int] = []
+	for friend: int in counts.size() / row:
+		var said: int = counts[friend * row + at]
+		if friend != slot and said > 0 and said < PLACED:
+			last.append((said - 1 + apart(friend, size)) % size)
+	for step: int in (size if nth == 0 or own >= PLACED else size - 1):
+		if not last.has((nth + step + apart(slot, size)) % size):
+			return nth + step
 	return nth
 
 
@@ -99,7 +118,7 @@ static func times(state: Dictionary, slot: int, common: StringName, id: StringNa
 		return 0
 	at += slot * _sets(common, catalog)
 	var counts: PackedByteArray = _counts(state)
-	return counts[at] if at < counts.size() else 0
+	return counts[at] & (PLACED - 1) if at < counts.size() else 0
 
 
 ## The player of look slot `slot` is gone from the run: whoever takes the slot starts to count anew. A state in which
@@ -138,10 +157,10 @@ static func join(state: Dictionary, slot: int, common: StringName, limited: Arra
 		var friends: Array[int] = []
 		for friend: int in counts.size() / row:
 			if counts[friend * row + at] > 0:
-				said.append(counts[friend * row + at])
+				said.append(counts[friend * row + at] & (PLACED - 1))
 				friends.append(friend)
 		if not said.is_empty():
-			counts[slot * row + at] = _clear_of(said, friends, slot, sizes[at])
+			counts[slot * row + at] = mini(_clear_of(said, friends, slot, sizes[at]), PLACED - 1) | PLACED
 	state[COUNTS_KEY] = counts
 
 
@@ -158,7 +177,7 @@ static func _clear_of(said: Array[int], friends: Array[int], slot: int, size: in
 		var line: int = (from + apart(slot, size)) % size
 		if not last.has(line) and (not next_up.has(line) or clear == most):
 			clear = from
-	return mini(clear, 255)
+	return clear
 
 
 ## que-cuadre: the host's counts, `told`, in `state`, but for the rows of the look slots in `waiting`: their players have

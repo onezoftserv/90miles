@@ -42,8 +42,8 @@ text_en = "Old Tomás says this is his third try. Last time it was his third, to
 script = ExtResource("3_line")
 id = &"tomas_libreta_known_3"
 speaker_id = &"player"
-text_es = "Le pregunté a Tomás si esta vez se monta en balsa. Me contestó con tres años distintos, y en ninguno era que sí."
-text_en = "I asked Tomás if he'd get on a raft this time. He gave me three different years, and it was no in every one."
+text_es = "Tomás lleva to's los años en la cabeza. Si este sale bien, un día de estos empieza un cuento con él."
+text_en = "Tomás carries every year around in his head. If this one turns out well, he'll start a story with it someday."
 
 [sub_resource type="Resource" id="State_known"]
 script = ExtResource("2_state")

@@ -36,6 +36,8 @@ const SEED_SALT: int = 0x0a71a0
 const SET_PIECES: StringName = &"set_pieces"
 ## The pools of the mourning lines (states of the dialogue `DueloTuning.lines_id`).
 const EPITAPH: StringName = &"epitaph"
+## la-tropa-entera: under it this game remembers which epitaphs it has written.
+const EPITAPH_STEM: String = "duelo_epitafio"
 const RITE_CROSS: StringName = &"rite_cross"
 const LUTO_RITE: StringName = &"luto_rite"
 const MEMORIAL_RITE: StringName = &"memorial_rite"
@@ -312,8 +314,13 @@ static func visited(libreta: LibretaKeeper, sign_node: Node) -> Dictionary:
 	if keeper == null or keeper.lines == null:
 		return {}
 	var book: Libreta = libreta.book()
-	var line := keeper.lines.line_for(cross.visit_pool, book.run_seed + book.slot + keeper.index, 0)
-	var entry: Dictionary = libreta.note(cross.visit_key, line)
+	# la-tropa-entera: each cross of the run in words this player has not read, or read longest ago.
+	var found: Array[DialogueLineData] = keeper.lines.pool(cross.visit_pool)
+	var ids: Array[StringName] = []
+	for each: DialogueLineData in found:
+		ids.append(each.id)
+	var from: int = book.run_seed + book.slot + keeper.index + maxi(keeper.crosses.find(cross), 0)
+	var entry: Dictionary = libreta.note_fresh(cross.visit_key, ids, func(at: int) -> DialogueLineData: return found[at], from)
 	if cross.remembered and libreta.perfil != null and libreta.perfil.has_cruz():
 		libreta.perfil.clear_cruz()
 	return entry
@@ -408,13 +415,22 @@ func _on_died(fallen: PlayerBody) -> void:
 		other.meters.morale_event(SurvivalMeters.MoraleEvent.ALLY_DIED)
 		Luto.weigh(other.meters, index, tuning)
 		_tell_luto(peer_id)
-	var epitaph := lines.line_for(EPITAPH, _run_seed() + fallen.look_slot + index, crosses.size()) if lines != null else null
+	var epitaph := epitaph_for(_run_seed() + fallen.look_slot + index)
 	if epitaph == null:
 		return
 	var cell: Vector2i = fell_cell(fallen)
 	if cell != NO_CELL and crosses.size() < MAX_CROSSES:
 		raise_cross(IslandLayout.cell_center(cell), epitaph.id, CrossKind.FALLEN)
 	_remember(fallen, cell, epitaph.id)
+
+
+## Host, la-tropa-entera: what one more cross says: of the ways there are the one this game has never written, else the one
+## it wrote longest ago, so two friends lost on two cays do not get the same words; with no memory, by `from` and how many
+## crosses stand here. Null with no lines.
+func epitaph_for(from: int) -> DialogueLineData:
+	if lines == null:
+		return null
+	return lines.line_for(EPITAPH, _session.way_of(EPITAPH_STEM, lines.count(EPITAPH), from + crosses.size()), 0)
 
 
 ## Host, el-que-vuelve: `count` of the dead come back with the party's landing, so the living put down as

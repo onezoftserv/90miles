@@ -69,7 +69,7 @@ func step() -> void:
 	# la-marea-viva: once before each king tide comes in, on this peer's island: not out at sea, nor under a screen
 	# that would hide it, where it waits.
 	var keeper := TideKeeper.of(session)
-	var coming: bool = keeper != null and keeper.king_coming() and not session.off_island(local_peer)
+	var coming: bool = keeper != null and keeper.king_coming() and not session.view_off_island(local_peer)
 	if not coming:
 		_viva_was = false
 	elif not _viva_was and not screen_shown:

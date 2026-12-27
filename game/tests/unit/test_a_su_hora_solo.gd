@@ -251,6 +251,26 @@ func test_solo_whoever_reached_the_hole_in_the_fog_is_told_nothing() -> void:
 	assert_true(watch.told.is_empty(), "they know where it is")
 
 
+# lo-que-se-dice-y-lo-que-hay: a talk or a page keeps the line back as the fog does.
+func test_solo_whoever_walked_there_while_a_page_was_up_is_told_nothing() -> void:
+	var shell := await _by_the_hole()
+	var built: IslandLayout = shell.island.built
+	var hole: Vector2i = built.poi_cells[ChainVariants.landing_poi(ChainVariants.layout_on(shell.session))]
+	for waited: bool in [true, false]:
+		var watch := VariantWatch.new()
+		watch.set_process(false)
+		add_child_autofree(watch)
+		watch.bind(shell.session, 1, null)
+		watch.screen_shown = waited
+		_free_mouth(shell)
+		shell.session.body(1).global_position = IslandLayout.cell_center(built.landing_cells()[0])
+		watch.step(VariantWatch.DELAY_S + 0.1)
+		shell.session.body(1).global_position = IslandLayout.cell_center(hole + Vector2i(3, 0))
+		watch.screen_shown = false
+		watch.step(0.1)
+		assert_eq(watch.told.size(), 0 if waited else 1, "waited: %s" % waited)
+
+
 func test_solo_a_way_told_late_is_from_where_they_stand() -> void:
 	var shell := await _by_the_hole()
 	var watch := VariantWatch.new()

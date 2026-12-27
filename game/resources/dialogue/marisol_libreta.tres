@@ -28,8 +28,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_libreta_1"), Sub
 script = ExtResource("3_line")
 id = &"marisol_libreta_known_1"
 speaker_id = &"player"
-text_es = "Marisol otra vez, con la barriga por delante y el coco en la mano. Me brindó un buchito, medido."
-text_en = "Marisol again, belly first, coconut in hand. She offered me a sip. A measured one."
+text_es = "Marisol otra vez, con la barriga por delante y el mismo coco en la mano. A ese coco ya hay que ponerle nombre también."
+text_en = "Marisol again, belly first, same coconut in hand. By now that coconut needs a name too."
 
 [sub_resource type="Resource" id="Line_marisol_libreta_known_2"]
 script = ExtResource("3_line")
@@ -42,8 +42,8 @@ text_en = "Sat with Marisol for a while. There's room for the three of us, and t
 script = ExtResource("3_line")
 id = &"marisol_libreta_known_3"
 speaker_id = &"player"
-text_es = "Le llevé a Marisol tres nombres pa'l bebé. Ya tiene uno pa' hembra y otro pa' varón. Los míos, pa' la balsa."
-text_en = "I brought Marisol three names for the baby. She's already got one for a girl and one for a boy. Mine can go on the raft."
+text_es = "Siete meses tenía Marisol la otra vez, y siete meses tiene. Ese niño no sale hasta que vea la Florida."
+text_en = "Marisol was seven months along last time, and she's seven months along now. That kid's not coming out till he sees Florida."
 
 [sub_resource type="Resource" id="State_known"]
 script = ExtResource("2_state")

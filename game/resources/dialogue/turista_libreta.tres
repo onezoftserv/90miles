@@ -34,8 +34,8 @@ text_en = "The tourist still has one bar of signal and no towel. Some people tak
 script = ExtResource("3_line")
 id = &"turista_libreta_known_3"
 speaker_id = &"player"
-text_es = "Le pregunté al canadiense por qué sigue aquí. Dice que el hotel no devuelve el dinero."
-text_en = "I asked the Canadian why he's still here. He says the hotel doesn't give refunds."
+text_es = "El canadiense sigue esperando la toalla, con una fe que yo ya no le tengo ni a la cola del pollo."
+text_en = "The Canadian's still waiting for his towel, with a faith I no longer have even in the chicken line."
 
 [sub_resource type="Resource" id="State_known"]
 script = ExtResource("2_state")

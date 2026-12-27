@@ -2242,6 +2242,15 @@ func off_island(peer: int) -> bool:
 	return player != null and player.left_island
 
 
+## la-tropa-entera: whether what `peer`'s screen shows is away from the island: where their own player is or, for one who
+## died and looks on, where the friend they watch is. The clocks of a shore they left are no news. Only this peer's own.
+func view_off_island(peer: int) -> bool:
+	var player := body(peer)
+	if player != null and player.meters.dead and is_instance_valid(watched) and watched != player:
+		return off_island(peer_of(watched))
+	return off_island(peer)
+
+
 # The sender of the RPC being handled; a call to ourselves (solo, or the host) has none.
 func _sender() -> int:
 	var sender: int = multiplayer.get_remote_sender_id()

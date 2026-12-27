@@ -124,6 +124,12 @@ static func tied_up(session: CoopSession) -> bool:
 	return in_port(session) and not squad_out(session)
 
 
+## lo-que-se-dice-y-lo-que-hay: whether the boat that goes round this island is tied up in port: PatrolForecast leaves the
+## ones away out then, and whoever follows its rounds would have nothing to say of it. Not of one that goes out by day only.
+static func round_in_port(session: CoopSession) -> bool:
+	return tied_up(session) and boats_of(session).any(func(boat: Creature) -> bool: return PatrolForecast.seconds_to_pass(boat) >= 0.0)
+
+
 ## Whether a boat of `session`'s island has its people ashore, or rowing in or out.
 static func squad_out(session: CoopSession) -> bool:
 	return is_instance_valid(session) and boats_of(session).any(func(boat: Creature) -> bool: return boat.squad_state != PatrolRoute.Squad.NONE)

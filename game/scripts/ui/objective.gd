@@ -165,7 +165,8 @@ static func watching(session: CoopSession, text: HudText, locale: String) -> Goa
 ## Whoever has the least time left comes first, and each gets a friend of their own while there are enough on
 ## their feet: somebody with a drink before somebody without; of those with one the nearest, of those without
 ## by their place at the raft. While a hurricane blows, a friend who lies out in it is passed over and takes nobody's
-## cup. The row is where a new player reads that a drink is what stands a friend up.
+## cup. The row is where a new player reads that a drink is what stands a friend up. lo-que-se-dice-y-lo-que-hay: on the
+## journey's last island there is none to look for, and it says so.
 static func raise(session: CoopSession, peer: int, text: HudText, locale: String) -> Goal:
 	var free: Array[int] = hands(session)
 	if not free.has(peer):
@@ -192,7 +193,10 @@ static func raise(session: CoopSession, peer: int, text: HudText, locale: String
 				goes = hand
 		if goes == peer:
 			var cup: bool = UsePlan.friend_cup_slot(session.body(peer), friend) >= 0
-			var goal := Goal.new(Step.RAISE, text.objective_line(&"raise" if cup else &"raise_dry", locale) % [session.player_name(other), ceili(maxf(friend.meters.downed_time_left_s, 0.0))])
+			var key: StringName = &"raise"
+			if not cup:
+				key = &"raise_none" if Journey.is_last(ConditionCheck.journey_index_of(session.body(peer))) else &"raise_dry"
+			var goal := Goal.new(Step.RAISE, text.objective_line(key, locale) % [session.player_name(other), ceili(maxf(friend.meters.downed_time_left_s, 0.0))])
 			goal.friend = friend
 			goal.has_cup = cup
 			return goal

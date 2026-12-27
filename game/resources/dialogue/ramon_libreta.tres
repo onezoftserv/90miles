@@ -44,6 +44,19 @@ state = &"met_esperanza_ii_greet"
 pick = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_libreta_bote_1")])
 
+[sub_resource type="Resource" id="Line_ramon_libreta_known_bote_1"]
+script = ExtResource("3_line")
+id = &"ramon_libreta_known_bote_1"
+speaker_id = &"player"
+text_es = "La Esperanza II de Ramón sigue esperando tres clavos. El nombre lo avisaba."
+text_en = "Ramón's La Esperanza II is still hoping for three nails. It's right there in her name."
+
+[sub_resource type="Resource" id="State_known_esperanza_ii_greet"]
+script = ExtResource("2_state")
+state = &"known_esperanza_ii_greet"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_libreta_known_bote_1")])
+
 [sub_resource type="Resource" id="Line_ramon_libreta_known_1"]
 script = ExtResource("3_line")
 id = &"ramon_libreta_known_1"
@@ -74,5 +87,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_libreta_known_1"),
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"ramon"
-states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_met_esperanza_ii_greet"), SubResource("State_known")])
+states = Array[ExtResource("2_state")]([SubResource("State_met"), SubResource("State_met_esperanza_ii_greet"), SubResource("State_known"), SubResource("State_known_esperanza_ii_greet")])
 id = &"ramon_libreta"

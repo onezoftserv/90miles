@@ -82,7 +82,7 @@ func _remark() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var way: StringName = VariantWatch.heading_key(at.cell - CreatureNav.cell_of(player.global_position))
 	var bottle: Node = session.get_node_or_null(BOTTLE)
-	var key: StringName = OTHER_KEY if bottle != null and bottle.call(&"on_wreck_island") == true else LINE_KEY
+	var key: StringName = OTHER_KEY if bottle != null and bottle.call(&"knows_of_wreck") == true else LINE_KEY
 	_say_once(key, _text.line(key, locale), tuning.line_delay_s, tuning.line_s, _text.line(way, locale))
 
 

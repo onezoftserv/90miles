@@ -176,16 +176,16 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_llegada_lighthouse_
 script = ExtResource("3_dl")
 id = &"propia_llegada_storm_family_hotel_2"
 speaker_id = &"player"
-text_es = "¡Un hotel, allá pa'l {rumbo}! A medio hacer, como to'. Si viene un ciclón, me hospedo sin reservación."
-text_en = "A hotel, off to the {rumbo}! Half built, like everything. If a hurricane comes, I'm checking in without a reservation."
+text_es = "¡Un hotel, allá pa'l {rumbo}! A medio hacer, como to'. Con ciclón o sin ciclón, me hospedo sin reservación."
+text_en = "A hotel, off to the {rumbo}! Half built, like everything. Hurricane or no hurricane, no reservation needed."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_storm_family_hotel_3"]
 script = ExtResource("3_dl")
 id = &"propia_llegada_storm_family_hotel_3"
 speaker_id = &"player"
-text_es = "Por fin un hotel donde me dejan entrar: a medio hacer, allá pa'l {rumbo}. Buen techo si viene un ciclón."
-text_en = "Finally, a hotel that'll let me in: half built, off to the {rumbo}. A good roof if a hurricane comes."
+text_es = "Por fin un hotel donde me dejan entrar: a medio hacer, allá pa'l {rumbo}. Buen techo pa' cualquier ciclón."
+text_en = "Finally, a hotel that'll let me in: half built, off to the {rumbo}. A good roof for any hurricane."
 emotion = 5
 
 [sub_resource type="Resource" id="State_llegada_storm_family_hotel"]

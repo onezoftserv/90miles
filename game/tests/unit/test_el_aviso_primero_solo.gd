@@ -253,3 +253,94 @@ func test_solo_the_blur_leaves_the_warning_sharp() -> void:
 		for rect: Rect2 in panel.blur_clear_rects():
 			kept = kept or rect.encloses(wanted)
 		assert_true(kept, "%s is sharp in %s" % [wanted, panel.blur_clear_rects()])
+
+
+# al-pasar-la-ola: what a wave put off counts as called when it lands, all of it, and the one that hits first is read first.
+func test_solo_a_rock_put_off_by_a_wave_is_read_before_a_squall_that_is_far() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(30.0, K.SWELL, 0, EAST), CrossingBeat.create(33.0, K.ROCK, 0), CrossingBeat.create(39.5, K.SQUALL, 0)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	assert_true(CrossingCourse.hits(crossing, beats[1] as CrossingBeat), "it lies in their way")
+	var hud := _hud(crossing)
+	_to(crossing, 29.4)
+	assert_eq(hud.current_line("es"), SwellTuning.standard().from_east[0])
+	CrossingRig.hold(crossing, crossing.body_of(1), 0.7)
+	assert_eq(crossing.rider_state(1), Crossing.Rider.ABOARD, "they held on")
+	var rock: Array[String] = [text.rock_go_east[0], text.rock_go_west[0]]
+	while crossing.elapsed_s < 32.8:
+		assert_has(rock, hud.current_line("es"), "second %.1f: a pace aside takes them past it" % crossing.elapsed_s)
+		_watch(crossing, hud, crossing.elapsed_s + 0.2)
+	_to(crossing, 33.3)
+	assert_eq(hud.current_line("es"), text.squall_near[0], "and now the squall, with time to tie down")
+
+
+# The same rock, and a squall called a moment after the wave: the newest call does not cover what is about to hit.
+func test_solo_a_squall_called_as_the_wave_has_passed_waits_for_the_rock() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(30.0, K.SWELL, 0, EAST), CrossingBeat.create(33.0, K.ROCK, 0), CrossingBeat.create(40.3, K.SQUALL, 0)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	var hud := _hud(crossing)
+	_to(crossing, 29.4)
+	CrossingRig.hold(crossing, crossing.body_of(1), 0.7)
+	var rock: Array[String] = [text.rock_go_east[0], text.rock_go_west[0]]
+	while crossing.elapsed_s < 32.7:
+		assert_has(rock, hud.current_line("es"), "second %.1f" % crossing.elapsed_s)
+		_watch(crossing, hud, crossing.elapsed_s + 0.2)
+	_to(crossing, 33.2)
+	assert_eq(hud.current_line("es"), text.squall_near[0])
+
+
+# And one called well before the wave, by a lookout at the bow, that lands right after it.
+func test_solo_what_waited_does_not_cover_a_rock_called_long_before() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(30.0, K.SWELL, 0, EAST), CrossingBeat.create(33.5, K.ROCK, 0), CrossingBeat.create(39.3, K.SQUALL, 0)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	var hud := _hud(crossing)
+	crossing.early[1] = true
+	_to(crossing, 26.8)
+	var rock: Array[String] = [text.rock_go_east[0], text.rock_go_west[0]]
+	assert_has(rock, hud.current_line("es"), "seen from the bow, before the wave has the row")
+	_to(crossing, 29.4)
+	CrossingRig.hold(crossing, crossing.body_of(1), 0.7)
+	while crossing.elapsed_s < 33.2:
+		assert_has(rock, hud.current_line("es"), "second %.1f" % crossing.elapsed_s)
+		_watch(crossing, hud, crossing.elapsed_s + 0.2)
+
+
+# al-pasar-la-ola: one that waited for the wave that swept them off is still to be told as they climb back.
+func test_solo_a_hole_that_waited_for_the_wave_is_told_once_aboard() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(20.0, K.SWELL, 0, EAST)]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	var hud := _hud(crossing)
+	_watch(crossing, hud, 18.6)
+	crossing.leaks.open(0, false, 3)
+	_watch(crossing, hud, 19.9)
+	assert_eq(hud.current_line("es"), SwellTuning.standard().from_east[0], "the wave has the row")
+	_watch(crossing, hud, 20.2)
+	assert_eq(crossing.rider_state(1), Crossing.Rider.IN_WATER, "they did not hold on")
+	_watch(crossing, hud, 25.0)
+	assert_ne(hud.current_line("es"), text.leak[0])
+	crossing.bring_aboard(1)
+	var read_s: float = 0.0
+	for tick: int in 50:
+		_watch(crossing, hud, crossing.elapsed_s + 0.1)
+		read_s += 0.1 if hud.current_line("es") == text.leak[0] else 0.0
+	assert_almost_eq(read_s, text.line_s, 0.25)
+
+
+# al-pasar-la-ola: nobody plugs a hole from the water.
+func test_solo_a_hole_is_no_call_for_whoever_swims() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)
+	var hud := _hud(crossing)
+	_watch(crossing, hud, 5.0)
+	crossing.throw_in(1)
+	assert_eq(crossing.rider_state(1), Crossing.Rider.IN_WATER)
+	hud._process(0.0)
+	crossing.leaks.open(0, false, 3)
+	for tick: int in 5:
+		_watch(crossing, hud, crossing.elapsed_s + 0.1)
+		assert_eq(hud.current_line("es"), text.fell_in[0], "climb first")
+	crossing.bring_aboard(1)
+	assert_eq(crossing.rider_state(1), Crossing.Rider.ABOARD)
+	var read_s: float = 0.0
+	for tick: int in 50:
+		_watch(crossing, hud, crossing.elapsed_s + 0.1)
+		read_s += 0.1 if hud.current_line("es") == text.leak[0] else 0.0
+	assert_almost_eq(read_s, text.line_s, 0.25, "then the hole, its whole time")

@@ -9,7 +9,7 @@ Twelve more whole runs of the bot were read as the screen shows them (2026-12-27
 ## What changes
 - **A swell about to land keeps the row** for whoever is loose: its last 1.5 s are its own, and whatever is called within 3 s of it is read as it passes. A line said once does not lose its time to the wave.
 - **A bolt in the water gets a word of its own**, with no order in it, once a crossing. The lesson is kept for the mast.
-- **The Strait's opening promises no reward for speed.** It said "a squall if you dawdle", but the squall comes in nearly every crossing there, however fast the raft is. It says "most likely a squall".
+- **The Strait's opening promises no reward for speed.** It said "a squall if you dawdle", but the squall comes in nearly every crossing there, however fast the raft is. It says that one nearly always comes.
 
 ## Impact
 - Specs: `crossing`.

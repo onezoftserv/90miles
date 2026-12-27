@@ -176,7 +176,7 @@ func test_each_player_has_a_count_of_their_own() -> void:
 	assert_eq([turn.call(0, &"burnt"), turn.call(0, &"burnt"), turn.call(0, &"stung"), turn.call(3, &"burnt"), turn.call(3, &"burnt")], [0, 1, 0, 0, 1])
 	assert_eq((CoopSession.checked_world_state(state)[VoiceTurns.COUNTS_KEY] as PackedByteArray), state[VoiceTurns.COUNTS_KEY], "a joiner takes them")
 	VoiceTurns.forget(state, 0, CONTENT, GameState.content)
-	assert_eq([turn.call(0, &"burnt"), turn.call(3, &"burnt")], [0, 2], "whoever takes the place of one who left starts anew")
+	assert_eq([turn.call(0, &"burnt"), turn.call(3, &"burnt")], [0, 3], "whoever takes the place of one who left starts anew, and their friend steps over what they said (la-tropa-entera)")
 	assert_eq([turn.call(9, &"burnt"), turn.call(-1, &"burnt"), turn.call(0, &"no_such_set")], [0, 0, 0])
 	var unspoken: Dictionary = {}
 	VoiceTurns.forget(unspoken, 0, CONTENT, GameState.content)

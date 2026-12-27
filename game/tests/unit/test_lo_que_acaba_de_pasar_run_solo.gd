@@ -147,11 +147,16 @@ func test_solo_tania_knows_that_the_boat_stays_in_port() -> void:
 	assert_ne(badges.forecast_line("es"), "Lancha en puerto")
 	_squall()
 	assert_eq(badges.forecast_line("es"), "Lancha en puerto")
+	# lo-que-se-dice-y-lo-que-hay: the real one has gone over the horizon by then, and its rounds were left out.
+	boat.state_id = PatrolRoute.State.AWAY
+	assert_eq(badges.forecast_line("es"), "Lancha en puerto")
+	boat.state_id = PatrolRoute.State.LAP
 	boat.squad_state = PatrolRoute.Squad.ROWING_OUT
 	assert_ne(badges.forecast_line("es"), "Lancha en puerto", "it waits at the beach for its people, rain or no rain")
 	boat.squad_state = PatrolRoute.Squad.NONE
 	for topic: StringName in [&"turbonada"]:
 		keeper.talk_of(TANIA)._told["%s|%d" % [topic, body.get_instance_id()]] = true
+	boat.state_id = PatrolRoute.State.AWAY
 	assert_has(_talk(TANIA), &"tania_forecast_port_1")
 	WeatherManager.sky.weather.start_weather(NewsKeeper.QUIET_WEATHER)
 	shell.session.climate.weather_id = NewsKeeper.QUIET_WEATHER
