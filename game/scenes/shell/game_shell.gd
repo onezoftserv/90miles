@@ -923,7 +923,8 @@ func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
 			# no-ha-pasado: a run kept by an older copy says nothing of looks: the order they come in deals them.
 			var look: int = _going_on["players"][id].get("look", -1)
 			if id != _going_on["host"]:
-				session.remember_player(id, _going_on["players"][id]["hash"])
+				# la-firma: a run kept before it says nothing of how to know them.
+				session.remember_player(id, _going_on["players"][id].get("proof", PackedByteArray()))
 				if look >= 0:
 					session.looks_away[id] = look
 			elif look >= 0:
@@ -1482,7 +1483,7 @@ func _build_run(as_client: bool = false) -> void:
 	session.spawn_points = island.spawn_points(solo)
 	session.player_spawned.connect(_on_player_spawned)
 	session.player_rebound.connect(_on_player_rebound)
-	session.local_identity = settings.identity
+	session.local_identity = settings.identity_at_a_door() if as_client else settings.identity
 	session.removal_recorded.connect(_on_removal_recorded)
 	session.host_lost.connect(_on_host_lost)
 	session.host_away_changed.connect(_on_host_away)
