@@ -570,6 +570,7 @@ func _ready() -> void:
 	site_arrow.covered = screen_covered
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
+	teammate_pointers.unsaid = func() -> bool: return site_arrow.shown() and not site_arrow.picture_rect().has_area()
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)

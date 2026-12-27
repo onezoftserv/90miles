@@ -9,7 +9,7 @@ extends RefCounted
 const TALL: float = 32.0
 const GAP: int = 4
 ## The list of "Lo visto", as wide as its longest heading with its cells.
-const SEEN_LIST_PX: float = 270.0
+const SEEN_LIST_PX: float = 271.0
 ## The least width of a button that stands alone at a window's foot.
 const FOOT_WIDTH: float = 128.0
 ## siempre-a-la-vista: the most a row of the summary's goal takes, beside the foot's two buttons.

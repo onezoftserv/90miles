@@ -1,6 +1,6 @@
 """Tests for plant_looks.py, the identify game's look icons (openspec change fruta-roja D1): the
-fifteen looks keep the art rules, the shapes of a group share one silhouette (the colour is the
-look), the rule check catches each break, and the tracked icons are what the script draws.
+fifteen looks keep the art rules, the shapes of a group share one silhouette (the colour and
+the marks inside are the look), the rule check catches each break, and the tracked icons are what the script draws.
 
 Run: python -I -m unittest discover -s tools/art -p "test_*.py"
 """

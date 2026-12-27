@@ -174,6 +174,16 @@ func arrow_rect() -> Rect2:
 	return SiteArrow.place(SiteArrow.CENTRE + Vector2(SiteArrow.DIRECTIONS[_shown.octant]) * 1000.0)
 
 
+## Where the false arrow's picture is: where the real one's would be, and nowhere where the real one would have none.
+func arrow_picture_rect() -> Rect2:
+	var rect: Rect2 = arrow_rect()
+	if arrow_source == null or not rect.has_area():
+		return Rect2()
+	var windows: Array[Rect2] = []
+	windows.assign(arrow_source.avoid.call())
+	return SiteArrow.picture_beside(rect, SiteArrow.DIRECTIONS[_shown.octant], windows)
+
+
 ## The false patrol chip's rect in HUD pixels; empty unless one shows.
 func chip_rect() -> Rect2:
 	if _shown == null or _shown.kind != Aparecidos.Kind.FALSE_PATROL:
@@ -242,15 +252,13 @@ func figure_of(slot: int) -> Texture2D:
 func _draw_arrow() -> void:
 	if arrow_source == null:
 		return
-	var octant: int = _shown.octant
-	var texture: Texture2D = arrow_source.straight if octant % 2 == 0 else arrow_source.diagonal
-	if texture == null:
+	if arrow_source.straight == null or arrow_source.diagonal == null:
 		return
-	var rect: Rect2 = arrow_rect()
-	var quarter_turns: int = octant / 2 if octant % 2 == 0 else ((octant + 1) / 2) % 4
-	draw_set_transform(rect.position + SiteArrow.ARROW_SIZE / 2.0, float(quarter_turns) * PI / 2.0, Vector2.ONE)
-	draw_texture(texture, -SiteArrow.ARROW_SIZE / 2.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	SiteArrow.draw_arrow(self, _shown.octant, arrow_rect().get_center(), arrow_source.straight, arrow_source.diagonal)
+	# sin-fiarse-del-color: as the real one, or its picture would tell which is which.
+	var beside: Rect2 = arrow_picture_rect()
+	if beside.has_area():
+		SiteArrow.draw_picture(self, beside, arrow_source.picture())
 
 
 ## Where the dots over `player`'s head stand, in HUD pixels.
