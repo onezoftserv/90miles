@@ -121,10 +121,10 @@ Each peer SHALL ask for the inland loop at a level set by the share of growth te
 - **THEN** the lagoon loop is asked for and the surf is not
 
 ### Requirement: Place beds stop off the island and never change the simulation
-A player who rides a crossing, is dead or has no body SHALL hear none of the three place beds. The place beds SHALL read only the terrain and the player's tile, SHALL write nothing to the session or its players, and SHALL add no synced property and no RPC.
+A player who rides a crossing, is dead with nobody to watch, or has no body SHALL hear none of the three place beds; whoever watches a teammate hears those of the place that teammate is in ("Whoever watches hears"). The place beds SHALL read only the terrain and the player's tile, SHALL write nothing to the session or its players, and SHALL add no synced property and no RPC.
 
 #### Scenario: A dead player
-- **GIVEN** a player near the sea who dies
+- **GIVEN** a player near the sea who dies, with nobody else in the run to watch
 - **WHEN** the peer reads its state
 - **THEN** the three loops are asked down to 0
 
@@ -221,7 +221,7 @@ Every sound the game plays SHALL be listed by id in one sound bank content file,
 - **THEN** they fail and name the id
 
 ### Requirement: Playing a one-shot by id
-The audio service SHALL play a one-shot sound by its id at its bank level, with its pitch shifted at random within its spread, and SHALL play repeated requests for one id inside its repeat interval once. An empty or unlisted id SHALL play nothing and SHALL NOT fail. The service SHALL report every sound it plays, so checks can read what was asked for without an audio device.
+The audio service SHALL play a one-shot sound by its id at its bank level, with its pitch shifted at random within its spread and, for a tune written in C, by the key of the score heard most ("Short tunes are in the key of what plays"), and SHALL play repeated requests for one id inside its repeat interval once. An empty or unlisted id SHALL play nothing and SHALL NOT fail. The service SHALL report every sound it plays, so checks can read what was asked for without an audio device.
 
 #### Scenario: Solo pinch plays the hit
 - **GIVEN** a solo run, offline, with exactly 1 player at 100 health
@@ -392,12 +392,17 @@ Sound SHALL be client-side output only. Choosing, playing, muting or failing to 
 - **THEN** both end in the same simulated state
 
 ### Requirement: Loops end with the run
-Every loop SHALL stop when its run ends, however it ends: death, the run summary, abandoning the run, or the host being lost. In this pass no sound SHALL play on the title, lobby, credits or summary screens.
+Every loop of a run SHALL end when its run ends, however it ends: death, the run summary, abandoning the run, or the host being lost. From that moment nobody asks for it, it takes no turn and its level reads 0, and it SHALL go out and not be cut, over `run_out_s` or over its own fade when that is shorter. A run that begins before that SHALL have loops of its own. When everything is stopped at once, what is on its way out SHALL stop too.
 
 #### Scenario: Solo death silences the sea
 - **GIVEN** a solo run, offline, at night with the `sea` and `night` loops playing
 - **WHEN** the player dies and the run summary shows
-- **THEN** no loop is playing
+- **THEN** no loop of the run is asked for, and after a second and a half none is heard
+
+#### Scenario: Solo, the time of the last stand runs out
+- **GIVEN** one offline player on their last stand, with `last_stand` at full level
+- **WHEN** their time is up and the run ends with them
+- **THEN** `last_stand` is gone in 0.3 s, as it is when friends are alive, and the sea goes on going out under `died`
 
 ### Requirement: Volume level
 Each install SHALL keep a volume level that scales every sound and, under it, one for the music (scores, songs and radios), one for the ambience (sea, wind, rain, places), one for the effects and one for the voices (what people talk with), each 0 to 100 % in steps of 10 and whole on a fresh install. Warnings that loop (a patrol motor, the drone) are effects, so lowering the ambience or the music never hides them. It lasts across launches and is never synced to other players. A malformed stored value SHALL fall back to the default. Setting the level to 0 silences the game and changes nothing else. With exactly 1 player (solo, offline) it applies the same way.
@@ -457,7 +462,7 @@ A creature's sounds SHALL be fields of its `CreatureData` ("Sounds" group): a hu
 - **THEN** `crab_click` is played once and `hit_shell` once
 
 ### Requirement: Placed world cues
-Each peer SHALL play the world's creature, combat, boss, sighting and raft cues from the state it already holds, placed by distance and side from its own player: at the bank level within the tuning's near distance, fading to its far level at the hearing distance, and not at all beyond. The first state seen of anything only seeds. Every swing is heard, and every death puff of an animal; the puff of a thing that came apart plays `take_apart`, or `washed_off` while the hurricane blows, and never the animals' sound; a creature that vanished beside a puff plays its death sound. A swing or puff freed before its cue runs is passed over, with nothing heard and nothing logged. A boss's sting plays once as its bar shows and its roar as it turns enraged. A sighting's carrier plays its route's call as it shows, and a tended carrier plays the net cut and each feeding. A raft stove plays as it is lit.
+Each peer SHALL play the world's creature, combat, boss, sighting and raft cues from the state it already holds, placed by distance and side from its own player: at the bank level within the tuning's near distance, fading to its far level at the hearing distance, and not at all beyond. The first state seen of anything only seeds. Every swing is heard, and every death puff of an animal; the puff of a thing that came apart plays `take_apart`, or `washed_off` while the hurricane blows, and never the animals' sound; a creature that vanished beside a puff plays its death sound. A swing or puff freed before its cue runs is passed over, with nothing heard and nothing logged. A boss's sting and its roar are heard as "A boss comes in once" says. A sighting's carrier plays its route's call as it shows, and a tended carrier plays the net cut and each feeding. A raft stove plays as it is lit.
 
 #### Scenario: A kill
 - **GIVEN** a reef shark 2 tiles from the player
@@ -630,7 +635,7 @@ While a Músico's song plays, each peer SHALL play that song's loop at the bank'
 - **THEN** the son's loop is asked for at the song level and the other songs at 0, and when it ends the son's loop goes to 0
 
 ### Requirement: The shell's music outlives a run
-The title's loop SHALL play under every menu and be silent in a run and under the summary. The summary SHALL start its ending's theme. A run's end SHALL stop the run's loops and keep the title's and the endings' loops.
+The title's loop SHALL play under every menu and be silent in a run and under the summary. The summary SHALL start its ending's theme, a lost run's after its falling tune ("The losing tune comes first and then its theme"). A run's end SHALL end the run's loops ("Loops end with the run") and keep the title's and the endings' loops.
 
 #### Scenario: The summary's theme survives the run's end
 - **GIVEN** the summary started its ending's theme
@@ -1217,8 +1222,8 @@ The sounds of this change SHALL write nothing to the session, its bodies or its 
 
 ### Requirement: Menus are heard
 - One listener under the shell SHALL give every button, switch, picker, slider, hold panel, map and libreta page its sound as it enters the tree, without the screen naming one: `ui_move` as the highlight moves within `move_within_s` of a key, a stick or the mouse; `ui_press`, `ui_toggle`, `ui_slide` and `ui_back` for what is pressed; `choice_open` for a window of choices on the HUD; `map_open`, `map_close` and `page_turn` for paper. Buttons that differ SHALL be listed by node name in `game/resources/menu_sounds.tres`.
-- Of what is asked for in one frame only the sound that says most SHALL play, and none in a frame where the screen played one of `spoken_for`.
-- The lobby SHALL sound `seat_in` as a player joins it and `seat_out` as one leaves, and every peer SHALL hear `begin_trip` as its run begins.
+- Of what is asked for in one frame only the sound that says most SHALL play, and none in a frame where the screen played one of `spoken_for`. The map SHALL be heard to fold in the frame that hides it, so that the button or the key that folds it is not heard as well, and a run that ends with the map open folds nothing.
+- The lobby SHALL sound `seat_in` as a player sits down in it ("Whoever sits down in a rematch is heard then") and `seat_out` as one who sat there leaves, and every peer SHALL hear `begin_trip` as its run begins.
 - These sounds SHALL play on voices that the solo pause does not freeze.
 
 #### Scenario: Solo, one press
@@ -1230,13 +1235,18 @@ The sounds of this change SHALL write nothing to the session, its bodies or its 
 - **WHEN** a screen opens with its first button lit and nobody pressed a direction
 - **THEN** `ui_move` is not heard
 
+#### Scenario: Solo, the map is folded
+- **GIVEN** one offline player with the map open
+- **WHEN** they close it with "Volver", with the map's key or with Esc
+- **THEN** `map_close` is heard once, and `ui_back` is not
+
 ### Requirement: Trouble is heard before it is read
 - This peer SHALL hear its own player's hunger, health and energy fall to `low_at`, once each until that meter has been over `rearm_above`; the start of a sunstroke; the breath running out in the water; the start of the statuses listed in `alarm_sounds.tres` and the end of those it can cure; and a theft from their bag.
 - Two of these warnings SHALL be at least `gap_s` apart, the worst first.
 - Every peer SHALL hear a player fall, die and get up: its own at full level, a teammate's from their side and at no loss for distance. While its own player is on their last stand the loop `last_stand` SHALL be held, and stop as they are up or dead.
 - Every peer SHALL hear `night_near` once as dusk begins.
 - What was so when the run was joined or gone on with SHALL make no sound, a death or an arrest of the last sitting among it.
-- The death that ends a run SHALL be heard too, solo and on the host. The tune of a lost run's summary SHALL wait until its bells have rung (`LOST_TUNE_AFTER_S`), never over them.
+- The death that ends a run SHALL be heard too, solo and on the host, and nothing of the summary SHALL be heard over its bells ("A run's end is told in order").
 
 #### Scenario: Solo, hungry
 - **GIVEN** one offline player
@@ -1249,7 +1259,7 @@ The sounds of this change SHALL write nothing to the session, its bodies or its 
 - **THEN** `self_down` is heard, the loop beats while it lasts, and `back_up` is heard at its end
 
 ### Requirement: What goes right is heard
-- This peer SHALL hear, once each as it happens: a skill level and a recipe of its own player, an animal new to its album, a way off learned, what the guards kept, a favour done, a companion who joins and one who dies, a feat of the party, and `boss_won` in place of `feat_done` for the feats listed in `boss_feats`. A page of the libreta SHALL sound only when no other news did in the last 0.8 s.
+- This peer SHALL hear, once each as it happens: a skill level and a recipe of its own player, a way off learned, what the guards kept, a favour done, a companion who joins and one who dies, a feat of the party, and `boss_won` in place of `feat_done` for the feats listed in `boss_feats`. An animal new to its album SHALL be heard as "The album waits for the remark" says. A page of the libreta SHALL sound only when no other news did in the last 0.8 s.
 - A promise made and one kept SHALL have sounds of their own, and one kept SHALL be heard in place of `back_up`.
 
 #### Scenario: Solo, El Tigre driven off
@@ -1266,12 +1276,26 @@ The night raid's warning SHALL play `raid_near` as the wave gathers and as it le
 - **THEN** `raid_over` is heard once
 
 ### Requirement: Prizes are counted out loud
-As each prize comes out on a run's summary it SHALL be heard once with its row: `prize`, each a little higher than the last, or `prize_big` for an ending read for the first time and for a new oficio. Prizes that come out together SHALL be heard `prize_gap_s` apart. After the last, `prize_big` SHALL be heard for a higher Experiencia level. A run that won nothing SHALL add no sound.
+- As each prize comes out on a run's summary it SHALL be heard once with its row: `prize`, each the next note of `prize_steps` (semitones over the first), or `prize_big` for an ending read for the first time, for a new oficio and for the last of a kind. Past the last step it SHALL stay there.
+- Prizes that come out in one look, by a press or with "Reducir destellos", SHALL be strummed, `strum_gap_s` apart and in one go with those still to be heard: one sound for each, and one `prize_big` last when any of them is a big one.
+- A `prize_big` that would come within `prize_big_s` of another SHALL be heard as the next `prize`.
+- After the last, a higher Experiencia level SHALL be heard as one more `prize`, the next note, and never as `prize_big`: only a lost run raises it. A run that won nothing SHALL add no prize.
+- The tuning SHALL say what is wrong with steps that do not start at 0 or do not go up.
 
-#### Scenario: Solo, three prizes and a level
-- **GIVEN** the summary of a solo run that won a keepsake, two looks and a level
-- **WHEN** it is on the screen
-- **THEN** `prize` is heard three times and `prize_big` once
+#### Scenario: Solo, a level and nothing else
+- **GIVEN** the summary of a solo run that won no prize and raised the level
+- **WHEN** it has been on the screen for some seconds
+- **THEN** `prize` is heard once and `prize_big` is not
+
+#### Scenario: Solo, six at once
+- **GIVEN** one offline player whose run won six small prizes
+- **WHEN** they press to see them all before the first is out
+- **THEN** `prize` is heard six times within a second, 0, 2, 4, 7, 9 and 12 semitones over the first
+
+#### Scenario: Solo, two big ones at once
+- **GIVEN** one offline player whose run won four prizes, two of them the last of their kind
+- **WHEN** they press to see them all
+- **THEN** `prize` is heard three times and then `prize_big` once
 
 ### Requirement: A warning is not cut by a conversation
 The audio service SHALL hold 16 one-shots at once and take a voice that has finished before one still being heard.
@@ -1433,8 +1457,8 @@ While health keeps draining, `hurt_drain` SHALL be heard as it starts and then n
 - **THEN** none of these sounds is heard
 
 ### Requirement: A screen answers
-- A screen SHALL be able to say one of nine things (`MenuSoundTuning.Said`: refused, no answer, kept, dropped, called, left, done, taken, back) and the one listener SHALL play its sound from `game/resources/menu_sounds.tres`, once, in place of the press that led to it. With no listener nothing SHALL happen.
-- Refused SHALL be said for an address that is none, nothing to paste, a key the game keeps, an oficio still locked, a keepsake or a rank that cannot be had or given back, a run that cannot be kept, a router that does not open the port and a host that could not start. A join that fails SHALL be `no_answer`, or `line_dropped` when the host was reached and lost, or refused when what was typed is nobody's name or no address; a port that opens `keepsake_pick`, a key taken `ui_toggle` and one left as it was `ui_back`.
+- A screen SHALL be able to say one of ten things (`MenuSoundTuning.Said`: refused, no answer, kept, dropped, called, left, done, taken, back, aboard) and the one listener SHALL play its sound from `game/resources/menu_sounds.tres`, once, in place of the press that led to it. With no listener nothing SHALL happen.
+- Refused SHALL be said for an address that is none, nothing to paste, a key the game keeps, an oficio still locked, a keepsake or a rank that cannot be had or given back, a raft's name that cannot be paid for, a run that cannot be kept, a router that does not open the port and a host that could not start. A join that fails SHALL be `no_answer`, or `line_dropped` when the host was reached and lost, or refused when what was typed is nobody's name or no address; a port that opens `keepsake_pick`, a key taken `ui_toggle` and one left as it was `ui_back`. Aboard SHALL be said by a guest who goes to the boat from their summary, and is `seat_in`.
 - While a direction is held the highlight SHALL tick no more often than `move_gap_s`, in a list that drops down too. A direction held since before a menu came up, with the player walking, SHALL not tick. Enter in a text field, a letter written with the gamepad and a thing sent to be made SHALL be heard as presses, a look tried on as `ui_toggle`, and the list of things to make as a window that opens and shuts.
 
 #### Scenario: Solo, a key the game keeps
@@ -1458,7 +1482,8 @@ While health keeps draining, `hurt_drain` SHALL be heard as it starts and then n
 
 ### Requirement: Papers are heard as they are seen
 - A sign or a found page SHALL be `page_turn` as it opens or is turned, and `note_shut` as it is put down.
-- Each line written on the landing card after its first SHALL be `pencil_line`, and the scene that gives way to the libreta `page_turn`.
+- Each line written on the landing card after its first SHALL be `pencil_line`. A line that turns the leaf, and the scene that gives way to the libreta, SHALL be `page_turn` in its place. What is said over the picture of a scene is not written, and SHALL make no sound.
+- The libreta SHALL be `note_shut` as it is done or left. A scene alone, or one left before the libreta opened, SHALL shut nothing.
 - The storyteller's card SHALL be `card_in`, `card_wait_s` after it comes up, unless a sound that has a caption or is listed in `card_spoken_for` was heard, or a loop that has one came up, since `card_news_s` before it. While another window lies over the card it SHALL wait, and a card that has gone SHALL say nothing.
 
 #### Scenario: Solo, the generator coughs
@@ -1466,8 +1491,13 @@ While health keeps draining, `hurt_drain` SHALL be heard as it starts and then n
 - **WHEN** the storyteller's card tells of it
 - **THEN** `card_in` is not heard
 
+#### Scenario: Solo, a landing read to its end
+- **GIVEN** one offline player whose landing has a scene and then a libreta of more lines than two pages hold
+- **WHEN** they read all of it
+- **THEN** nothing is heard over the scene, `page_turn` as the libreta opens and as its leaf turns, `pencil_line` for the other lines, and `note_shut` at the end
+
 ### Requirement: The lobby says who sits down
-- A guest SHALL hear `seat_in` once as their lobby first lists who is aboard. The host's call to another trip SHALL be `guamo` in its place.
+- A guest SHALL hear `seat_in` once as their lobby first lists who is aboard. In a rematch the host's call SHALL be `guamo`, heard by whoever is called and not by the host, and the guest's own `seat_in` SHALL come later, as they go to the boat ("Whoever sits down in a rematch is heard then"); the list that is filled in then SHALL make no sound.
 - When somebody else aboard changes their look and leaves it so for `look_after_s`, one syllable of that seat's instrument SHALL be heard, for each who does.
 
 #### Scenario: Forty shirts
@@ -1993,12 +2023,17 @@ As a raft sails with a heavy find beside it, each peer within hearing SHALL hear
 - **THEN** `heavy_lift` is not heard
 
 ### Requirement: A prize that completes something is the big one
-A prize of the summary that is the last of its kind (every cay, every way off, a landing with every oficio) SHALL be heard with `prize_big_id`, except a landing that this peer's player did not live to see. Pressing an ending that nobody has read, or a cay or a way that nobody has seen, SHALL be heard as refused, but not where the press is how a row is read on a touch screen.
+A prize of the summary that is the last of its kind (every cay, every way off, a landing with every oficio) SHALL be heard with `prize_big_id`, except a landing that this peer's player did not live to see, and except when another big one is still sounding or comes out in the same look ("Prizes are counted out loud"). Pressing an ending that nobody has read, or a cay or a way that nobody has seen, SHALL be heard as refused, but not where the press is how a row is read on a touch screen.
 
 #### Scenario: Solo, the last cay
 - **GIVEN** one offline player who has seen every cay but one
 - **WHEN** the summary of a run shows them the last
 - **THEN** `prize_big` is heard, and `prize` is not
+
+#### Scenario: Solo, the last cay and the last way off
+- **GIVEN** one offline player whose run showed them the last cay and the last way off
+- **WHEN** the two rows come out one after the other
+- **THEN** `prize_big` is heard with the first, and `prize` with the second
 
 #### Scenario: Solo, an ending nobody has read
 - **GIVEN** one player on the page of the endings
@@ -2212,3 +2247,355 @@ The voice under a player's lines, their snore, the syllable tried in "Sonido" an
 - **GIVEN** exactly one offline player, a woman
 - **WHEN** her character says a line
 - **THEN** it has the first slot's instrument, higher than the man of that slot
+
+### Requirement: A run's end is told in order
+- What a run's summary has to say SHALL be heard one thing after another: the bells of the last death while they still ring, the cheer of a record, each prize with its row, a higher level, and the tune of a lost run (`lost_tune`) last.
+- Nothing of it SHALL come out while the fade of the run's end, a scene, a page or a window is over the summary, nor in the first half second after a page or a window is closed (`PRIZE_FIRST_S`), when its button is heard.
+- The first of it SHALL come no sooner than `BELLS_S` after the last death of the run, however the run ended, also with "Reducir destellos", which only makes the prizes come together. A run that ended longer after its last death SHALL NOT wait for bells. The tune of a landing or of a party that stayed SHALL wait for those bells too, and come at once when none ring.
+- The tune of a lost run SHALL be heard once, `lost_after_s` after the last thing told (the cheer is one of them), `lost_after_big_s` after a big prize, or as the bells end when there was nothing to tell. A run with a scene before its summary SHALL have it over the scene in its place, `BELLS_S` after it began, and should the scene be over before the tune is, what is still to be told SHALL wait for it. A scene that is left before the tune SHALL leave it for the end of the telling.
+- It SHALL NOT be heard by whoever lived to see a landing, by a party that stayed, by whoever was alive when a dropped line cut their run short or when they left it or gave it up, nor by whoever opened a page or a window over the summary before it came. A player who had died before their party landed SHALL hear it.
+- A press that brings out at once all that was still to come, a phone's back too, SHALL be heard as one strum ("Prizes are counted out loud") and nothing else. It, the level and the tune SHALL still wait for the bells and the cheer. Only a press while the tune of a scene still sounds SHALL be heard at once, before that tune is over and before the cheer of a record; the cheer and the level SHALL wait for the tune.
+- Each peer SHALL hear the end of its own run, from its own summary. These sounds write nothing to the session, add no synced property or RPC, draw none of the game's random numbers, and are the same solo and offline.
+
+#### Scenario: Solo, two prizes and a level
+- **GIVEN** one offline player whose death ends a run that won two small prizes and a level
+- **WHEN** the summary comes up
+- **THEN** `died` rings with nothing of the summary over it, only what is going out of the run, and `prize` is first heard once the bells have ended (2.4 s) and the picture is clear, never sooner, and then with each row, once more and higher for the level, and then `lost_tune`, and nothing of it twice
+
+#### Scenario: Solo, nothing won
+- **GIVEN** one offline player whose death ends a run that won nothing
+- **WHEN** the summary comes up
+- **THEN** `lost_tune` is heard once the bells have ended (2.4 s) and the picture is clear, and nothing else is
+
+#### Scenario: A friend had landed
+- **GIVEN** two players on the last island of the journey, one of whom has crossed and waits on the far shore
+- **WHEN** the other dies, which ends the run
+- **THEN** whoever died hears nothing over the bells, and then what they won and `lost_tune`, and the one who landed hears `landing_tune` as the bells end
+
+#### Scenario: Solo, a scene left early
+- **GIVEN** one offline player sent back by a cutter, who has read that scene before
+- **WHEN** they leave it with Esc before its tune came
+- **THEN** the prizes and the level are heard, and `lost_tune` once, after them
+
+#### Scenario: Solo, a scene left at once
+- **GIVEN** one offline player who is sent back with two things won, and leaves the scene they know after half a second
+- **WHEN** the summary tells how it went
+- **THEN** `prize` is first heard half a second later, and `lost_tune` once, after all of it
+
+#### Scenario: Solo, a scene over before its tune
+- **GIVEN** one offline player who is sent back with two things won, and is through the scene at 4 s
+- **WHEN** the summary comes up with `lost_tune` still sounding
+- **THEN** `prize` is not heard before the tune is over, unless they press to see it all
+
+#### Scenario: The host is gone
+- **GIVEN** a guest whose player is alive
+- **WHEN** the host's line drops for good and the summary comes up
+- **THEN** `lost_tune` is not heard
+
+#### Scenario: Solo, a page over the summary
+- **GIVEN** one offline player who opens "Recuerdos", "Tu oficio" or "Tu pinta" over the summary before all of it is told
+- **WHEN** they stay there for a while and close it
+- **THEN** the ending's theme began with the page, nothing of the run is heard meanwhile, the prizes still to come and the level are heard from half a second after they close it, and `lost_tune` is not
+
+#### Scenario: Solo, a run given up
+- **GIVEN** one offline player on their feet who gives the run up from its menu, once it counts
+- **WHEN** its summary has told what it was worth
+- **THEN** `lost_tune` is not heard
+
+#### Scenario: Solo, a press for all of it
+- **GIVEN** one offline player whose lost run won four small prizes, one of them out
+- **WHEN** they press to see the rest
+- **THEN** `prize` is heard three times, `strum_gap_s` apart and each higher than the last, then once for the level, and then `lost_tune`
+
+### Requirement: A record is cheered when it is seen
+The raft on the summary's strip SHALL set out once the picture is clear. While the bells of a death ring it SHALL get to its mile no sooner than they end; a run too far for that SHALL sail on past them at its usual speed. With "Reducir destellos" the raft is there at once, and its cheer waits all the same. A run that got further than the best one before it, or landed sooner than any before it, SHALL be cheered once (`morale_up`), as the raft is there and never over the bells, and its first prize SHALL come `AFTER_CHEER_S` later. The raft's way there makes no sound, and neither does a run that is no record.
+
+#### Scenario: Solo, further than ever
+- **GIVEN** one offline player who dies further out than any run before
+- **WHEN** the summary comes up
+- **THEN** `morale_up` is heard as the raft gets there, no sooner than the bells end (2.4 s), and the first `prize` `AFTER_CHEER_S` after it
+
+### Requirement: Whoever sits down in a rematch is heard then
+- When the host calls everybody to another trip, the host SHALL hear `seat_in` for a friend who still reads their summary as they come to stand in the lobby, and not as their name comes. For whoever reads nothing it SHALL be `seat_after_s` after their name came. Whoever goes from the lobby to read SHALL make no sound while their name is there. `seat_out` SHALL be heard only for whoever had sat down, and not for a friend who goes home from their summary.
+- A guest who goes to the boat from their summary SHALL hear `seat_in` in place of the button's press. On a guest's screen everybody listed stands there, and is heard as in any lobby.
+- A syllable SHALL be heard only for a change from one look to another, and not for whoever comes, goes or moves up a place.
+
+#### Scenario: A friend still reads
+- **GIVEN** a host and a guest over a network whose run has ended
+- **WHEN** the host calls another trip and the guest presses "Al bote" three seconds later
+- **THEN** the guest alone hears `guamo` at the call, both hear `seat_in` at the press, and nobody hears a syllable
+
+#### Scenario: A friend goes home from their summary
+- **GIVEN** a host in the lobby of another trip whose friend still reads how it went
+- **WHEN** the friend goes back to the title
+- **THEN** the host hears neither `seat_in` nor `seat_out`
+
+#### Scenario: Solo, nobody sits down
+- **GIVEN** one offline player in the lobby of another trip
+- **WHEN** they wait there
+- **THEN** neither `seat_in` nor a syllable is heard
+
+### Requirement: A raft's name that cannot be paid is refused
+A press on a name for the raft that the player cannot pay for SHALL be heard as `refuse` and not as a button, except on a phone, where a tap is how the row is read.
+
+#### Scenario: Solo, too few recuerdos
+- **GIVEN** one offline player with fewer recuerdos than a name costs
+- **WHEN** they press its row
+- **THEN** `refuse` is heard, `ui_press` is not, and nothing is taken from them
+
+### Requirement: A call waits for the picture
+While the shell's fade covers the picture, the voice of whoever calls out SHALL wait, as the window with their words does, and SHALL start as the fade ends, or `call_cover_wait_s` after the call if it does not. That number SHALL be the window's own. A call over a clear picture and a line over somebody's head SHALL be heard at once. This and all the sounds below SHALL write nothing to the session, add no synced property or RPC, and draw none of the game's random numbers.
+
+#### Scenario: Solo, a neighbour calls as one lands
+- **GIVEN** one offline player whose screen is still black
+- **WHEN** a neighbour calls out to them
+- **THEN** nothing is heard until the picture comes, and then their voice, with their words
+
+#### Scenario: Solo, a fade that stays
+- **GIVEN** one offline player under a fade that does not end
+- **WHEN** somebody calls out
+- **THEN** they are heard `call_cover_wait_s` later
+
+### Requirement: A boss comes in once
+- `boss_sting` SHALL be heard as a boss's bar shows for this peer's player, and again for that boss only after its bar has been away for more than `boss_again_s`.
+- `boss_rage` SHALL be heard only from a boss whose bar has a line for its fury, once, as it turns furious while its bar is up, and not before the blow that did it is seen to land. A boss met furious already SHALL NOT be heard to turn.
+
+#### Scenario: Solo, along the edge of its ground
+- **GIVEN** one offline player who has met the tiger
+- **WHEN** they walk out of its reach and back in, four times in half a minute
+- **THEN** `boss_sting` was heard once
+
+#### Scenario: Solo, the old crocodile
+- **GIVEN** one offline player beside El Viejo
+- **WHEN** his health falls under half
+- **THEN** `boss_rage` is not heard
+
+#### Scenario: A host and a guest
+- **GIVEN** a guest near the tiger and a host far from it
+- **WHEN** it comes in and later turns furious
+- **THEN** the guest hears each once and the host neither
+
+### Requirement: A weapon breaks on what it struck
+`tool_break` SHALL wait until the blow this peer's player is striking is seen to land. With no blow on its way (a tool worn out at work, a guest told of it after the stroke) it SHALL be heard at once.
+
+#### Scenario: Solo, the last use of a machete
+- **GIVEN** one offline player with a machete on its last use
+- **WHEN** they hit an animal with it
+- **THEN** `tool_break` is heard once, as the blow lands, and not at the press
+
+### Requirement: An animal studied, fed and asleep is heard
+- While this peer's own player watches an animal for the libreta, or the hurricane from shelter, `pencil_line` SHALL be heard softly `note_after_s` into the note and then every `note_every_s`, not in its last `note_end_s`, and no more once the watching ends. It SHALL NOT be heard while their hands are at work, at the button or at a bench, nor while they rest or play dominoes, though the note goes on.
+- When what this peer's player hands to an animal has left their bag, that animal's `fed_sound_id` SHALL be heard from it at its `fed_pitch`, by that player only. An animal that takes nothing SHALL NOT be heard to eat, nor SHALL food that leaves the bag another way.
+- A feral dog that took meat, out of a hand or off the ground, SHALL be heard with one `munch` as it stops to eat, by each peer near it, and so SHALL each dog that comes to lie at that meal.
+- A creature asleep whose data names an `asleep_sound_id` SHALL be heard `asleep_after_s` after it falls asleep and every `asleep_every_s` while it sleeps, at its `asleep_pitch`, by each peer near it. One already asleep when first seen SHALL first be heard `asleep_every_s` later.
+
+#### Scenario: Solo, a crab under study
+- **GIVEN** one offline player who stands still near a crab
+- **WHEN** they watch it until its note is written
+- **THEN** the pencil is heard three times and then `fresh_page`, once
+
+#### Scenario: Solo, at a bench beside a crab
+- **GIVEN** one offline player whose rope is being made at a bench, near a crab
+- **WHEN** the note on the crab gets on meanwhile
+- **THEN** no pencil is heard until the rope is done
+
+#### Scenario: Solo, the hurricane from under a roof
+- **GIVEN** one offline player who stands still in shelter while the hurricane blows
+- **WHEN** its note gets on
+- **THEN** the pencil is heard, with no animal in sight
+
+#### Scenario: One sleeps and a friend is up
+- **GIVEN** a player asleep near a crab while a friend is still up
+- **WHEN** the night goes on at its own pace
+- **THEN** no pencil is heard from the one who sleeps
+
+#### Scenario: Solo, five crabs for the old crocodile
+- **GIVEN** one offline player beside El Viejo
+- **WHEN** they hand him five cooked crabs, one by one
+- **THEN** a low `munch` is heard for each, then he snores every nine seconds, and no more once he wakes
+
+#### Scenario: Solo, one that wants nothing
+- **GIVEN** one offline player who has just driven El Viejo off
+- **WHEN** they offer him a crab, and then set it down at once
+- **THEN** no munch is heard
+
+#### Scenario: Solo, the pack takes the fish
+- **GIVEN** one offline player at night with a raw fish in hand
+- **WHEN** a feral dog darts in and takes it
+- **THEN** `munch` is heard from that dog as it stops to eat
+
+#### Scenario: A guest feeds him
+- **GIVEN** a host and a guest, both near El Viejo
+- **WHEN** the guest hands him a crab, and later he falls asleep
+- **THEN** the guest alone hears the munch, and both hear him snore
+
+### Requirement: The album waits for the remark
+When a kind of animal is seen for the first time and the player says something of it, `album_new` SHALL be heard `animal_after_s` later, and that SHALL be longer than the longest of those remarks takes to its last note. With nothing said it SHALL be heard at once. Another kind first seen meanwhile SHALL be the same one chime, `animal_after_s` after the last of the remarks, the libreta's page SHALL stay quiet as before, and whoever is down, dying or dead by then SHALL hear none.
+
+#### Scenario: Solo, a first crab
+- **GIVEN** one offline player who sees a crab for the first time
+- **WHEN** they say so
+- **THEN** their remark is heard at once and `album_new` after it, once
+
+#### Scenario: Solo, a warning cuts in
+- **GIVEN** one offline player who is speaking of their first hutía
+- **WHEN** they see their first feral dog a second later and warn of it
+- **THEN** `album_new` is heard once, after the warning
+
+### Requirement: Florida is seen, and each shore has its side
+- When the true lights come up on the last crossing, each peer aboard SHALL hear `look_out` once on that crossing, also if the host's word sets their clock back. A peer who joins with the lights already up SHALL NOT.
+- `florida_lejos` and `neon_buzz` SHALL be heard from the side of the lane each shore is drawn over, seen from where the vessel is.
+
+#### Scenario: Solo, after the false lights
+- **GIVEN** one offline player on the last crossing who believes the false lights
+- **WHEN** they paddle towards them
+- **THEN** Florida, which was dead ahead, is heard from the other side
+
+#### Scenario: Solo, any other crossing
+- **GIVEN** one offline player on a crossing that is not the last
+- **WHEN** they ride it to its end
+- **THEN** neither `look_out` nor `florida_lejos` is heard from these lights
+
+### Requirement: What has no room at sea is heard falling in
+When something that did not fit in a rider's bag goes over the side, `drop_plop` SHALL be heard once from that rider, `plop_after_s` later, a teammate's softer. Things that go over within `plop_after_s` of each other SHALL be one plop. What a rider held as they fell in, and what they threw over, SHALL still be one plop each. What floats already when a peer first sees the crossing SHALL NOT be heard. While a fish just landed on the stern line floats astern for lack of room, its line SHALL say so (`landed_over`) and not that it is aboard.
+
+#### Scenario: Solo, a gift with a full bag
+- **GIVEN** one offline player on the raft with no room in their bag
+- **WHEN** they are given something
+- **THEN** `drop_plop` is heard once, a moment later
+
+#### Scenario: Solo, a fish with a full bag
+- **GIVEN** one offline rider with a full bag who lands a fish on the stern line
+- **WHEN** it goes over the side
+- **THEN** the crossing's line says that it did not fit and floats astern, until it is taken out of the sea
+
+#### Scenario: Two aboard
+- **GIVEN** a host and a guest on one raft
+- **WHEN** something of the guest's goes over the side
+- **THEN** both hear one `drop_plop`, the host a softer one
+
+### Requirement: A vessel nearly gone is heard
+When what is left of the vessel this peer's player rides falls to `weak_share` of its whole, where its bar turns red, `hull_weary` SHALL be heard once, `weak_after_s` later, and again only after it was mended to more than `weak_rearm_share`. It SHALL NOT be heard for the blow that breaks the vessel, for one afloat again after a break, for one already so low when first seen, nor on a route with no hull. On a route with a board for each rider it SHALL be one's own board's. What carries the riders and is alive does not come apart: when its strength runs out it dives, and `big_splash` SHALL be heard in place of `raft_break` ("A living carrier dives").
+
+#### Scenario: Solo, the last quarter
+- **GIVEN** one offline player on a raft at 40 % of its planks
+- **WHEN** a wave leaves it at 20 %
+- **THEN** the blow is heard first and `hull_weary` after it, once, and not again at the next blow
+
+#### Scenario: Solo, straight to pieces
+- **GIVEN** one offline player on a raft at half of its planks
+- **WHEN** one blow breaks it
+- **THEN** `raft_break` is heard and `hull_weary` is not
+
+#### Scenario: Solo, on La Vieja
+- **GIVEN** one offline player on the turtle's back
+- **WHEN** blow after blow leaves her with nothing
+- **THEN** `hull_weary` is heard at her last quarter, and `big_splash` as she dives
+
+### Requirement: One's own cut line is heard as its row says it
+A guest SHALL hear `signal_gone` once when their own line is cut, one way or both, as the row on the screen shows it, and while the host's phone is away, when a window says it in place of the row. They SHALL hear `signal_back` once when the line has been good for `signal_good_s`. A line that comes and goes faster than that SHALL be one loss.
+
+#### Scenario: Solo, no line at all
+- **GIVEN** one offline player
+- **WHEN** time passes
+- **THEN** neither sound is heard
+
+#### Scenario: Only the way to the host is cut
+- **GIVEN** a guest who still hears from the host
+- **WHEN** nothing they do gets there
+- **THEN** `signal_gone` is heard once, and `signal_back` once when it does again
+
+#### Scenario: The host takes a call
+- **GIVEN** a guest in a run
+- **WHEN** the host's phone goes to another app and comes back
+- **THEN** `signal_gone` and then `signal_back` are heard, once each, with the window up and no row
+
+### Requirement: A friend who swims is heard
+While a teammate swims near this peer's player, the water's stroke SHALL be heard from them every `swim_stride_tiles` of their way, as they are drawn, `swim_db` under `friend_db`: about as loud as their steps. One who floats, dives, is dragged, down, dead or away SHALL NOT be heard to swim.
+
+#### Scenario: Solo, nobody else in the water
+- **GIVEN** one offline player who swims
+- **WHEN** they cross a bay
+- **THEN** only their own strokes are heard, as before
+
+#### Scenario: A friend crosses beside
+- **GIVEN** two players in the water
+- **WHEN** one swims past the other
+- **THEN** the other hears a stroke about every 1.2 tiles, and none while they float
+
+### Requirement: Short tunes are in the key of what plays
+- A one-shot that the bank marks as written in C (`in_c`) SHALL be played as many semitones off its own pitch as the `key_step` of the score heard most says. A score counts from `key_level` of its own level on. With no such score, or with the music's volume at nothing, the tune SHALL be played as it is. Any other one-shot SHALL keep its notes over any music.
+- The marked ones SHALL be `album_new`, `use_done`, `feat_done`, `recipe_new`, `skill_up`, `favour_done`, `party_join`, `party_gone`, `promise_made`, `promise_kept`, `look_out`, `all_better`, `roast_ready`, `prize`, `prize_big`, `morale_down`, `back_up` and `lost_them`. No horn, bell or alarm SHALL be one.
+- `key_step` SHALL be from -3 to 3. A check that needs no engine SHALL work it out of each score's text and SHALL fail, naming the number, when the bank says another. The bank SHALL say what is wrong with a loop marked as written in C and with a sound that is no score and has a step.
+- What the service reports of a sound SHALL be the pitch it was asked for.
+- Each peer goes by the music it hears. This writes nothing to the session, adds no synced property or RPC, draws none of the game's random numbers, and is the same solo and offline.
+
+#### Scenario: Solo, a new animal while something is after them
+- **GIVEN** one offline player with `music_danger` playing, whose step is 3
+- **WHEN** an animal goes into the album for the first time
+- **THEN** `album_new` is heard three semitones higher than its file, and no note of it rubs with the music
+
+#### Scenario: Solo, no music
+- **GIVEN** one offline player with the music's volume at nothing
+- **WHEN** a skill goes up while something is after them
+- **THEN** `skill_up` is heard at its own pitch
+
+#### Scenario: Two friends, two musics
+- **GIVEN** a host with the danger music on and a guest who hears the reef's tune
+- **WHEN** a feat of the whole party is told
+- **THEN** the host hears `feat_done` three semitones up, and the guest two down
+
+#### Scenario: A new score with no number
+- **GIVEN** a new score in D that goes round, with no `key_step` in the bank
+- **WHEN** the tool's tests run
+- **THEN** they fail, and say that it should be 2
+
+### Requirement: What is heard all over a run fits its music as it is
+The pick-up, `sea_open`, `sea_shut` and `night_near` SHALL be made of notes that the scale of the march (`music_patrol`) and that of the danger (`music_danger`) share, and SHALL NOT follow the key. The pick-up SHALL NOT have the same two notes as `use_done`. A run of pick-ups SHALL be tuned no further off than a fifth of a semitone.
+
+#### Scenario: Solo, a stick picked up with the patrol near
+- **GIVEN** one offline player with the danger music on
+- **WHEN** they pick up a stick
+- **THEN** `pickup` is heard at its own pitch, within a fifth of a semitone, and it is D and G
+
+### Requirement: The losing tune comes first and then its theme
+- A summary that is to play `lost_tune`, over its scene or at the end of the telling, SHALL ask for its ending's theme when the tune's file is over, and not before. Every other summary SHALL ask for its theme as it comes up. With the effects' volume at nothing no summary SHALL play the tune or wait for it.
+- The tune at the end of the telling SHALL NOT begin while a score that nobody asks for any more is still heard on its way out (the title's music behind the window that told of a dropped line, the music of a run just left).
+- When a page or a window is opened over the summary before the tune has begun, the theme SHALL be asked for at that moment, and the tune SHALL NOT be heard any more.
+- A summary that has gone, before the tune or during it, SHALL ask for no theme, and the tune of a run that still sounds, falling or bright, SHALL go out with it over `run_out_s`.
+- Each peer has its own summary, and the same holds solo and offline.
+
+#### Scenario: Solo, a lost run
+- **GIVEN** one offline player whose death ends the run
+- **WHEN** the summary has told what was won and `lost_tune` begins
+- **THEN** no other music is playing, and `ending_lost` is asked for once, seven seconds later
+
+#### Scenario: Solo, sent back
+- **GIVEN** one offline player whose run ends with the scene of those who are sent back
+- **WHEN** `lost_tune` falls over the scene at 2.4 s
+- **THEN** `ending_devuelto` is asked for when it is over
+
+#### Scenario: Solo, sent back once more
+- **GIVEN** the same player, who knows the scene, leaves it after half a second and opens a page a second later
+- **WHEN** the page opens
+- **THEN** `ending_devuelto` is asked for at that moment, and `lost_tune` is not heard
+
+#### Scenario: Solo, the effects turned off
+- **GIVEN** one offline player with the effects' volume at nothing and the music's up
+- **WHEN** their death ends the run and the summary comes up
+- **THEN** `ending_lost` is asked for at once, and `lost_tune` never
+
+#### Scenario: The line drops for a dead guest
+- **GIVEN** a guest whose player is dead, and the title's music behind the window that tells them that the line dropped
+- **WHEN** they go back and the summary of their run comes up
+- **THEN** what they won is heard at once, and `lost_tune` when the title's music is gone
+
+#### Scenario: Solo, out before it is over
+- **GIVEN** one offline player whose summary is playing `lost_tune`
+- **WHEN** they go back to the title
+- **THEN** `ending_lost` is never asked for, and the tune is gone within a second and a half, under the title's music
+
+#### Scenario: Solo, a landing
+- **GIVEN** one offline player who lands
+- **WHEN** the summary comes up
+- **THEN** `landing_tune` and the ending's theme are asked for at once, as before

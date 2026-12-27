@@ -1,8 +1,8 @@
 class_name SoundBank
 extends Resource
 ## The sound bank (sound-pass design D3), res://resources/sound_bank.tres: every sound the game
-## plays by id, and the numbers its cues read (the patrol motor's swell, the low-thirst step, the
-## thunder, the ambience levels). Adding, replacing or retuning a sound edits only this file.
+## plays by id, and the numbers its cues read (the patrol motor's swell, the thunder, the ambience
+## levels). Adding, replacing or retuning a sound edits only this file.
 ## Callers load STANDARD_PATH themselves (no static loader beside the typed entries array: art-pass
 ## K26 saw that leak scripts at exit).
 
@@ -47,12 +47,6 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## is 0: with a new one for each blip the scale would be out of tune. a-tono: a sixth of a semitone, for more is out
 ## of tune with the music.
 @export_range(0.0, 0.5, 0.01) var pickup_spread: float = 0.01
-
-@export_group("Low thirst")
-## thirst_low plays when thirst falls to this or less: the Sed bar's pulse step (MeterBar.CRITICAL_LOW).
-@export var thirst_low_at: float = 25.0
-## It plays again only after thirst has been above this.
-@export var thirst_rearm_above: float = 30.0
 
 @export_group("Thunder")
 ## Seconds between rolls while a squall blows, picked at random by the audio, never the game.

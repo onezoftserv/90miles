@@ -54,7 +54,7 @@ const NO_SHADE_SUFFIX: String = "_no_shade"
 ## a-nado: the same for a line set said by a player who is in the water.
 const IN_WATER_SUFFIX: String = "_in_water"
 ## sombra-en-el-mar (ui-shell "Heat at sea"): the same for a line set said by a rider on a crossing, where there is
-## neither a roof nor a tree to send them to.
+## neither a roof nor a tree to send them to, and (por-que-se-mueve) where nothing comes back.
 const AT_SEA_SUFFIX: String = "_at_sea"
 ## bajo-techo (ui-shell "A palm is no roof"): the set said once a run in place of a heat step's by a player who
 ## stands by a palm, waiting for a shade it does not give.

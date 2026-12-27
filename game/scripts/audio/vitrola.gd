@@ -15,7 +15,8 @@ extends Node
 ## - otra-conga: a place with more than one tune of its own begins with another one each run, by turns.
 ##   con-otra-melodia: the lists that are a whole run's (the sea's, the nights') go on round from one crossing to the
 ##   next and from one night to the next.
-## - A player who is dead or gone hears none.
+## - Whoever watches a teammate hears that teammate's (EarSpot); a player who is dead with nobody to watch, or gone,
+##   hears none. con-otra-melodia: a crab has the beach's.
 ## It reads state this peer already holds, writes nothing to the session, adds no synced property or RPC, and its
 ## dice are its own, so it never changes the simulation. Solo and offline it works the same.
 

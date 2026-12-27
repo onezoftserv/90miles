@@ -61,6 +61,8 @@ var _router: RouterPort = null
 var _calls: HostCalls = null
 # The house this window called last.
 var _house: HostCalls.House = null
+# un-no-tambien-se-oye: the house of which it was said that nobody answers.
+var _unanswered: HostCalls.House = null
 # The router was asked and has not answered yet.
 var _asking: bool = false
 # What the field said before the last change, and when the router was asked.
@@ -271,6 +273,10 @@ func _show_call() -> void:
 	var same: bool = not _house.note.four.is_empty() and _house.note.four == NetPeers.read_address(field.text)["address"]
 	if not same or _house.state == HostCalls.State.INSIDE:
 		_say(CALL_LINES[_house.state], _calm_style)
+		# un-no-tambien-se-oye: three minutes after the press, when nobody may be looking. Only with the words to read.
+		if _house.state == HostCalls.State.UNANSWERED and _unanswered != _house:
+			_unanswered = _house
+			MenuSounds.say(MenuSoundTuning.Said.NO_ANSWER)
 	else:
 		_say(SAME_ADDRESS if _home_address.is_empty() else Habla.t(SAME_ADDRESS_HERE) % NetPeers.spoken_address(_home_address, port), _calm_style)
 

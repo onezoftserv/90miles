@@ -10,6 +10,7 @@ const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const K := CrossingBeat.Kind
 const HOST: int = CoopSession.HOST_ID
 const MATE: int = 2
+const TITA: int = 3
 const STEP_S: float = CrossingRig.STEP_S
 const MOTOR: StringName = &"patrol_motor"
 const JET: StringName = &"jetski_motor"
@@ -321,6 +322,30 @@ func test_whoever_waits_on_the_next_shore_hears_none_and_whoever_the_squad_took_
 	_sail(session, [HOST] as Array[int])
 	run.step(STEP_S)
 	assert_eq(ear.level(MOTOR), 0.0, "taken by the cutter, out at sea")
+
+
+# Whoever is taken watches a friend at once, and that friend may be out at sea.
+func test_whoever_is_rowed_off_hears_it_though_the_friend_they_watch_is_at_sea() -> void:
+	var session := CrossingRig.make_session(self, 3)
+	var boat := _boat(session)
+	_hear_the_run(session)
+	_run(3.0)
+	_sail(session, [MATE] as Array[int])
+	for taken: int in [HOST, TITA]:
+		ear.shots.clear()
+		boat.squad_state = PatrolRoute.Squad.ASHORE
+		_run(0.2)
+		session.body(taken).taken = true
+		session.body(taken).left_island = true
+		session.watched = session.body(MATE)
+		_run(0.2)
+		assert_eq(ear.level(MOTOR), 0.0, "the friend's sea has no motor of the island's")
+		boat.squad_state = PatrolRoute.Squad.NONE
+		_calls(boat, PatrolRoute.State.LAP)
+		_run(2.0)
+		assert_eq(ear.count(&"rowed_off"), 1 if taken == HOST else 0, "their own boat goes, and not somebody else's, peer %d" % taken)
+		assert_eq(_news(), 1 if taken == HOST else 0, "and nothing else of the island")
+	session.watched = null
 
 
 # --- the sticks and the rock ahead ----------------------------------------------------------------

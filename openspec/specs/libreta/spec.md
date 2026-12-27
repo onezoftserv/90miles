@@ -93,7 +93,7 @@ Each time the party arrives on an island of index 2 or more, each living player'
 - THEN the libreta holds the line it had, on its day, and no night one
 
 ### Requirement: Lines that answer the run
-An arrival line SHALL answer what the peer already holds, in this order: a teammate who died since the last line (the `mourning` pool; written for each new death, fond and with a laugh in it, as at a Cuban wake, never at the death itself, never a name or a count); else, on a cay none of whose lines this player has read in this run or an earlier one, a line about that cay; else a beached raft under 50 integrity (the `worn` pool, at most once a run); else an arrival at night (the `night` pool, at most once a run); else the line of "A line per island". The `worn` and `night` pools SHALL hold at least 8 lines each.
+An arrival line SHALL answer what the peer already holds, in this order: a teammate who died since the last line (the `mourning` pool; written for each new death, fond and with a laugh in it, as at a Cuban wake, never at the death itself, never a name or a count); else, on a cay none of whose lines this player has read in this run or an earlier one, a line about that cay; else a beached raft under 50 integrity (the `worn` pool, at most once a run); else an arrival at night (the `night` pool, at most once a run); else the line of "A line per island". The `worn` and the `night` line SHALL be written only while the one in turn was read no later than the line "A line per island" would write, a line never read counting as the oldest, so that neither pool comes round sooner than the rest. The `worn` and `night` pools SHALL hold at least 8 lines each.
 
 #### Scenario: Solo never mourns
 - GIVEN a 1-player offline run
@@ -109,6 +109,11 @@ An arrival line SHALL answer what the peer already holds, in this order: a teamm
 - GIVEN a 1-player offline run whose player has never written about the blue hole
 - WHEN they arrive there at night on a raft under 50 integrity
 - THEN the line is about the blue hole, and the next run that gets there the same way writes a worn raft's line
+
+#### Scenario: Solo, the night lines all read
+- GIVEN a 1-player offline run whose player has read every line of the `night` pool and of the cay, and not every one of the stop's
+- WHEN they arrive there at night on a sound raft
+- THEN the line is one of the stop's they have not read, and the night one waits for a run in which it was read longer ago
 
 ### Requirement: The libreta's words
 Every libreta text SHALL be handwritten, Spanish first with an English line beside it that keeps key slang, in the Cuban spoken voice (CLAUDE.md "Writing and dialogue"): the promise in the second person, the lines in the balsero's first person. No text names or quotes a real person, laughs at a death, shows a count of the dead, retells a specific incident or names a brand or a song (docs/LORE.md). A line written on reaching an island or land SHALL be true whatever the player came in (a raft, a boat, a board, a turtle, or swimming): only the lines for a worn raft, picked with that raft on the beach, name it. Every promise SHALL be at most 180 characters and wrap to at most 7 lines of the card; every other line at most 125 characters and 5 lines. A data test holds all of them to it.
@@ -245,7 +250,7 @@ In a co-op run every peer's album SHALL keep the run's kills when the run ends, 
 - **THEN** the album keeps it as before (the solo player is the host)
 
 ### Requirement: How to play on the first runs
-On a profile's first two runs, the libreta card SHALL show a "Cómo se juega" page ("How to play") right after the promise, naming the keys bound for walking, running, crouching to hide, picking up / opening / working, using the held item and hitting, and saying that swimming tires. Keys come from the input map, by the names the controls page gives them ("Mayús", "Espacio") and as the gamepad names them when a gamepad is plugged in. Each is drawn as a key, as on every sign of a run, and no key is broken in two by the end of a row. The page waits behind the promise, leaves only once its whole reading time has passed on show, whatever is pressed (its time stands still while a sign's note, a window, the run menu, its map or a danger covers it), never pauses, and shows on that peer only. From a profile's third run it no longer shows. With exactly 1 player, offline, it shows the same. The page sits at the foot of the screen, where it covers no speech bubble over the player.
+On a profile's first two runs, the libreta card SHALL show a "Cómo se juega" page ("How to play") right after the promise, naming the keys bound for walking, running, crouching to hide, picking up / opening / working, using the held item, hitting and sleeping, and saying that swimming tires. On a phone's glass it names no button for running and says that one runs past the ring (phone-play "Words for a phone"). Keys come from the input map, by the names the controls page gives them ("Mayús", "Espacio") and as the gamepad names them when a gamepad is plugged in. Each is drawn as a key, as on every sign of a run, and no key is broken in two by the end of a row. The page waits behind the promise, leaves only once its whole reading time has passed on show, whatever is pressed (its time stands still while a sign's note, a window, the run menu, its map or a danger covers it), never pauses, and shows on that peer only. From a profile's third run it no longer shows. With exactly 1 player, offline, it shows the same. The page sits at the foot of the screen, where it covers no speech bubble over the player.
 
 #### Scenario: Solo first run
 - **GIVEN** a solo run, offline, with exactly 1 player, on a profile with no runs
@@ -402,17 +407,22 @@ The libreta's page SHALL show no part of a row that its scrolled list cuts, neit
 - **THEN** the bench is drawn beside the hut, and what no other mark covers stands on its own place
 
 ### Requirement: What was left promised
-When a run ends with this peer's player dead, the libreta on the summary SHALL open with a page headed "Pendiente" ("Still owed"), before every page written on the trip: how things stand on the shore with the promise that run opened on. The lines are the `promise_owed` pool of `libreta_lines.tres`, one for each promise in the promises' order, in Spanish and English, of at most 125 characters. Each SHALL laugh at the thing promised, never at the wait or the death. A player who landed, was taken home or stayed with the family has no such page, and a run cut short has none; whoever died has it, whatever became of the others. It is not kept as the libreta's last line, so the next run's sandbar never shows it. Each peer reads its own.
+When a run ends with this peer's player dead, or is given up (by them, or by their host and they were told), the libreta on the summary SHALL open with a page headed "Pendiente" ("Still owed"), before every page written on the trip: how things stand on the shore with the promise that run opened on. The lines are the `promise_owed` pool of `libreta_lines.tres`, one for each promise in the promises' order, in Spanish and English, of at most 125 characters. Each SHALL laugh at the thing promised, never at the wait or the death. A player who landed, was taken home or stayed with the family has no such page, and neither has a run cut short that may go on; whoever died has it, whatever became of the others. It is not kept as the libreta's last line, so the next run's sandbar never shows it. Each peer reads its own.
 
 #### Scenario: Solo, lost on the second island
 - **GIVEN** a 1-player offline run that opened on the brother's roof and reached the coast cay
 - **WHEN** its player dies
 - **THEN** the summary's libreta opens with "Pendiente" and the line about the roof, and the cay's page comes after
 
+#### Scenario: Solo, given up
+- **GIVEN** a 1-player offline run on the second island
+- **WHEN** its player gives it up
+- **THEN** the summary's libreta opens with "Pendiente"
+
 #### Scenario: Solo, a landing
 - **GIVEN** a 1-player offline run
 - **WHEN** its player lands
-- **THEN** no page is headed "Pendiente", and the last page answers the promise as before
+- **THEN** no page is headed "Pendiente", and the last page, headed "Lo prometido" ("The promise"), answers it, with whoever it is about by name or by what they are to the player
 
 #### Scenario: One friend lands, the other died
 - **GIVEN** a 2-player run in which the client's player died and the host's landed
@@ -462,3 +472,16 @@ While the carrier that brought the party floats off this landing, "Pa' salir de 
 - **GIVEN** one offline player who landed on a raft
 - **WHEN** they open the libreta
 - **THEN** it says nothing of a car
+
+### Requirement: A sight line for whoever bleeds
+A creature kind that goes for blood MAY hold a second sight line, in Spanish and English and shorter than 70 letters. A player who is bleeding when they first see that kind SHALL say it in place of the kind's usual line, and of its night line. It is still said once ever, and the album's row keeps the usual line. The reef shark holds one. With exactly 1 player, offline, it is the same.
+
+#### Scenario: Solo, bleeding
+- **GIVEN** 1 player, offline, bleeding, who never saw a reef shark
+- **WHEN** one comes within 7 tiles
+- **THEN** they say that they are bleeding and to keep out of the water
+
+#### Scenario: Solo, whole
+- **GIVEN** 1 player, offline, not bleeding, who never saw a reef shark
+- **WHEN** one comes within 7 tiles
+- **THEN** they say the shark's usual line

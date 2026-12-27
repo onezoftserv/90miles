@@ -2,7 +2,8 @@ class_name ToldGains
 extends RefCounted
 ## a-la-pelota: what this peer's player gains that another sound tells already, so that neither the bag's blip
 ## (RunSounds) nor the meters' cue (MetersHud) is heard over it: what a friend threw and they caught (entre-socios), a
-## pitch they let by, an out, the hit that cheers them up, a deal, and what the station's cook gave them. Word of it
+## pitch they let by, an out, the hit that cheers them up, a deal, what the station's cook gave them, and
+## (un-no-tambien-se-oye) what they drank from a friend's hand. Word of it
 ## and the gain itself reach a guest by two ways, one a moment after the other. It reads what every peer is told and
 ## writes nothing.
 
@@ -27,6 +28,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	if _session.item_tossed.is_connected(_on_tossed):
 		return
 	_session.item_tossed.connect(_on_tossed)
+	_session.item_sipped.connect(_on_sipped)
 	var bate := AlBate.of(_session)
 	bate.pitched.connect(_on_pitched)
 	bate.missed.connect(_on_missed)
@@ -74,6 +76,11 @@ func _tell_all() -> void:
 func _on_tossed(_from_peer: int, to_peer: int, _item_id: StringName, caught: bool) -> void:
 	if caught and to_peer == _peer:
 		_tell_bag()
+
+
+func _on_sipped(_from_peer: int, to_peer: int, _item_id: StringName) -> void:
+	if _shows([to_peer]):
+		_tell_meters()
 
 
 func _on_pitched(pitcher: int, batter: int, item_id: StringName) -> void:

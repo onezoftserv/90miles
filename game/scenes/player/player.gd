@@ -430,11 +430,11 @@ func meter_context() -> MeterContext:
 
 
 ## lo-que-cuesta: whether crouching now would do nothing because this body, in an island's water, is too tired to
-## go under.
+## go under, or ran dry and is still getting its breath back (`winded`).
 func dive_refused() -> bool:
 	if downed or terrain == null or _departed() or movement_state == MovementStep.Move.DIVE:
 		return false
-	return MovementModel.too_tired_to_dive(terrain.terrain_at(cell()), meters.energy)
+	return winded or MovementModel.too_tired_to_dive(terrain.terrain_at(cell()), meters.energy)
 
 
 ## What the meters need to know about this body right now.
@@ -556,9 +556,13 @@ func _has_living_teammate(within_px: float) -> bool:
 	return false
 
 
-## a-solas: nobody else is in the run. A dead friend, and one who has sailed ahead, still count, so
-## nothing changes for a party while it thins out.
+## a-solas: nobody else is in the run, nor was (el-que-quedo). A friend who is dead, has sailed ahead, has left the
+## game or has not come back yet to a run kept for another day still counts, so nothing changes for a party while it
+## thins out.
 func _is_lone() -> bool:
+	var session := CoopSession.of(self)
+	if session != null and session.had_company:
+		return false
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		if node != self and node is PlayerBody and not node.is_queued_for_deletion():
 			return false

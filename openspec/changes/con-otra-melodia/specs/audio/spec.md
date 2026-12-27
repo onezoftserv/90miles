@@ -145,6 +145,81 @@ While the shell is in a group's lobby its loop SHALL be `music_lobby_domino`: fo
 
 ## MODIFIED Requirements
 
+### Requirement: Whoever watches hears
+- While a peer's own player watches a teammate (dead, or waiting on the shore), every sound that peer places around its player SHALL be placed around the watched teammate's body instead, and the beds, the tunes, the danger music and the sounds of a crossing SHALL be those of the place that teammate is in. As the player changes whom they watch, or comes back, the ears SHALL go along at once.
+- A peer whose dead player walks as a crab SHALL hear placed sounds from where the crab is, and has the beds, the tunes, the danger music and the motors of the beach it walks on, though the teammate they had watched is at sea ("A crab has the music of the beach"). What that teammate's vessel says of itself SHALL stay with the teammate.
+- What a peer tells of its own player alone (their meters, bag, hands, hat, prizes, and the eye over their head) SHALL stay with their own body.
+- Whom a peer watches SHALL be this peer's own business: it adds no synced property or RPC and no rule reads it. With one offline player the ears are always their own, in death too.
+
+#### Scenario: Solo, a death
+- **GIVEN** one offline player
+- **WHEN** they die
+- **THEN** sounds are placed around their own body as before
+
+#### Scenario: A friend goes on
+- **GIVEN** a party of two, 60 tiles apart, one of them dead and watching the other
+- **WHEN** a dog barks beside the living, and another beside the dead
+- **THEN** the dead player hears the first from its side, and not the second
+
+#### Scenario: Back on their feet
+- **GIVEN** a dead player who watches a teammate
+- **WHEN** they are brought back
+- **THEN** they hear from their own body again
+
+### Requirement: The patrol left behind is not heard at sea
+- While the player this peer hears with has left the island by a route, or waits on the next shore, no patrol boat of that island SHALL be heard: neither its motor, whatever loop it has, nor its horizon warning, nor what it calls out, nor the sea that opens or shuts.
+- What the boats call meanwhile SHALL be read and dropped, so that nothing of it is heard at the landing.
+- Whoever the squad rowed out is aboard one of those boats and SHALL hear it go ("A friend rowed off is no all-clear"), also while they watch a friend who is at sea. Of the rest of what the boats do they SHALL hear what the friend they watch hears ("Whoever watches hears"), and with nobody to watch the motor and the calls, and no landing's steps. Whoever the cutter took at sea is aboard none.
+- Each peer SHALL decide for its own ears: a dead player hears what the teammate they watch would, and one who walks as a crab hears the boats of the island, what they call and their landings from where the crab is, though the teammate they watched has left. Of a cutter that meets that teammate they hear nothing ("A crab has the music of the beach"). The steps of a landing (`PatrolCues`) SHALL go by the same rule. It writes nothing to the session, adds no synced property or RPC, and is the same solo and offline.
+
+#### Scenario: Solo, out to sea
+- **GIVEN** one offline player who launches the raft while a boat is in its horizon warning
+- **WHEN** the crossing runs with no cutter
+- **THEN** `patrol_motor` and `jetski_motor` stay at 0 all the way
+
+#### Scenario: Solo, the cutter
+- **GIVEN** the same player on the crossing that meets the cutter
+- **WHEN** the cutter is called
+- **THEN** `patrol_motor` rises from silence as the cutter's and from its side
+
+#### Scenario: Solo, ashore again
+- **GIVEN** a boat that called out three times while the player was off the island
+- **WHEN** they are on the island again
+- **THEN** none of the three is heard, and the next one is
+
+#### Scenario: One rides and one stays
+- **GIVEN** a host ashore and a guest who left on the raft, or the other way about
+- **WHEN** a boat is in its horizon warning
+- **THEN** the one ashore hears it swell, and the one at sea nothing
+
+#### Scenario: Solo, an all-clear called at the last
+- **GIVEN** one offline player at sea, and a boat of the island that calls out that all is clear
+- **WHEN** they land before `one_moment_s` is over
+- **THEN** `patrol_calm` does not play
+
+#### Scenario: Rowed off, with a friend at sea
+- **GIVEN** three players, one at sea on the raft, one rowed out by the squad, who watches the one at sea
+- **WHEN** the boat goes on its way
+- **THEN** the one aboard hears `rowed_off` once, no motor of the island's, and nothing when the third is rowed off later
+
+#### Scenario: A crab whose friend sailed
+- **GIVEN** three players: one dead who watched a second, and a third who stays ashore
+- **WHEN** the second leaves on the raft, and the dead one walks as a crab beside the third
+- **THEN** the crab's player hears the boats of the island, what they call and their landings, from where the crab is
+
+### Requirement: The cutter's engine follows its pass
+While this peer's player rides a crossing with a coast guard cutter, the patrol motor loop SHALL be the cutter's alone: the boats of the island left behind have no part in it. The cutter SHALL be silent before its call and in port. Through its call it SHALL rise steadily in dB from the bank's `motor_low_db` to `motor_high_db`, stay there through the sweep, the chase and the ram, and after a pass or a loss fade linearly to silence over the bank's `cutter_fade_s`.
+
+#### Scenario: The call
+- **GIVEN** a solo player on the raft out of the coast cay, the cutter called 2 s of its 8 s ago
+- **WHEN** the sound is read
+- **THEN** the motor is at the dB a quarter of the way from `motor_low_db` to `motor_high_db`
+
+#### Scenario: The light passes
+- **GIVEN** the same player tied down as the sweep ends with nobody seen
+- **WHEN** 2 s pass
+- **THEN** the motor is at half its high level, and 2 s later silent
+
 ### Requirement: A real threat starts the danger stem
 Each peer SHALL work out, from state the host already syncs, whether a real threat is engaged on its own player, and SHALL ask the audio service for the danger stem at its level while its danger state is on, eased as "A danger that is far eases" says, and at 0 while it is off. The danger stem is whichever of the danger's tunes has the turn ("The danger has two tunes"), or the hunt while all there is to fear is people who look ("People who look are heard on tiptoe"). A threat is: a creature in a state the tuning lists as near, within the tuning's reach of the player; a creature in a state the tuning lists as island-wide, anywhere, while the player is not riding a crossing; on the crossing the player rides, a warned shark fin that was not shooed, until the tuning's linger after its strike time; or, there too, a creature within that reach that has bitten and waits to bite again (the tuning's `water_states`), while any rider is in the water. A warning (a raid gathered at its nest, a patrol boat on its lap or on the horizon, a dinghy rowing in) SHALL NOT be a threat. A player who is dead or has no body hears no danger. This SHALL work the same with exactly one player, offline.
 

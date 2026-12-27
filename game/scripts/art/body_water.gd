@@ -51,6 +51,12 @@ var _on_cliff: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
+## How the drawing of `body` stands with the water, or null for one with no look (a test's, or one not in the tree yet).
+static func of(body: PlayerBody) -> BodyWater:
+	var look := body.get_node_or_null(^"Look") as PlayerLook if is_instance_valid(body) else null
+	return look.water if look != null else null
+
+
 func _init(look: PlayerLook) -> void:
 	_look = look
 	tuning = WaterTuning.standard()
@@ -248,6 +254,9 @@ func _read_ground(body: PlayerBody) -> void:
 	var was: WaterPassage.In = _now.is_in
 	if body.stealth_state == MovementStep.Stealth.SUBMERGED or body.movement_state == MovementStep.Move.DIVE:
 		_now.is_in = WaterPassage.In.UNDER
+		if was == WaterPassage.In.DRY and _on_cliff:
+			# cuando-toca-el-agua: whoever goes over with crouch held is under from the first instant, and falls all the same.
+			_now.by = WaterPassage.By.CLIFF
 	elif body.movement_state == MovementStep.Move.SWIM or body.movement_state == MovementStep.Move.FLOAT:
 		if was == WaterPassage.In.DRY and WadeDepth.by_water(body) and not TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
 			# Its body stepped back onto the sand before its state did: no way into the water.

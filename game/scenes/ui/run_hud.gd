@@ -30,6 +30,9 @@ extends CanvasLayer
 ## (`raft_chip`: the built raft ashore, the viewer's vessel at sea). Each teammate block also shows
 ## thirst. All of it reads what this peer already holds.
 
+## un-no-tambien-se-oye: the notice row has just answered a press of the local player's with a no. For a sound.
+signal said_no
+
 const WHEEL_SCENE: PackedScene = preload("res://scenes/ui/quick_chat_wheel.tscn")
 const PAUSE_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
 const NAME_TAG_SCENE: PackedScene = preload("res://scenes/ui/name_tag.tscn")
@@ -312,6 +315,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var held := TakenWait.new()
 		held.hud = self
 		add_child(held)
+		var moon := LunaCall.new()
+		moon.hud = self
+		add_child(moon)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -519,6 +525,7 @@ func _ready() -> void:
 	meters.window_resized.connect(_stack_under_meters)
 	# por-que-se-mueve: the words beside the meters are part of their window for whatever is drawn near it.
 	meters.why_tags().add_to_group(AVOID_GROUP)
+	meters.why_tags().under = func(rect: Rect2) -> bool: return _under_the_top(meters.get_global_transform() * rect)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
 	strip.danger_called = danger_called
@@ -841,6 +848,9 @@ func pointer_avoid_rects() -> Array[Rect2]:
 		rects.append(site_arrow.arrow_rect())
 	# dicho-a-tiempo: nor over what the player is saying, nor anybody else.
 	rects.append_array(said_rects())
+	# como-lo-traes: nor under the prompt, which over a raft stands as high as the signs along the top.
+	if prompt.is_visible_in_tree() and not staged:
+		rects.append(prompt.prompt_rect())
 	return rects
 
 
@@ -865,8 +875,6 @@ func shout_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = mate_avoid_rects() + _read_windows()
 	if staged:
 		return rects
-	if prompt.is_visible_in_tree():
-		rects.append(prompt.prompt_rect())
 	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
 		rects.append(mark.rect)
 		if mark.name_rect.has_area():
@@ -899,12 +907,14 @@ func shout_spare_rects() -> Array[Rect2]:
 	return rects
 
 
-# lo-que-cuesta: crouching in the water with too little energy to go under did nothing and said nothing.
+# lo-que-cuesta: crouching in the water with too little energy to go under did nothing and said nothing. Whoever
+# ran dry has to float until they get their breath, however much is back by now.
 func _say_no_dive() -> void:
 	var body: PlayerBody = session.body(local_peer) if is_instance_valid(session) else null
 	var crouches: bool = body != null and body.intent != null and body.intent.crouch
 	if crouches and not _crouched and not screen_shown and body.dive_refused():
-		notice.show_line(_text.line(&"no_dive", CoopSession.locale_of(session)))
+		notice.show_line(_text.line(&"dive_tired" if body.winded else &"no_dive", CoopSession.locale_of(session)))
+		said_no.emit()
 	_crouched = crouches
 
 
@@ -934,6 +944,7 @@ func _say_ground() -> void:
 		named = body.crafter.ground_wish().get_display_name(locale)
 	var line: String = prompt.text.refusal(why, locale)
 	notice.show_line(line % named if line.contains("%s") else line, HudNotice.AUTO_S, HudNotice.Priority.REFUSAL)
+	said_no.emit()
 
 
 # sin-soga-pero-zarpa: with a fish on the stern line it says when to let go too, or the line parts.
@@ -1291,9 +1302,17 @@ func under_paper(rect: Rect2) -> bool:
 	for child: Node in get_children():
 		if child == sign_note or not child.has_method(&"card_rect") or not child.has_method(&"is_showing") or not child.call(&"is_showing"):
 			continue
+		# como-lo-traes: a page of the libreta that waits for a list to close is not drawn, so it lies on nothing.
+		if not (child as CanvasItem).visible:
+			continue
 		if (child.call(&"card_rect") as Rect2).intersects(rect):
 			return true
 	return false
+
+
+# como-lo-traes: whether the note at the top, or a paper, lies on `rect`, in HUD pixels.
+func _under_the_top(rect: Rect2) -> bool:
+	return (note_label.visible and not note_label.is_covered() and note_label.get_global_rect().intersects(rect)) or under_paper(rect)
 
 
 ## The index (1-based) of the island the party is on: the island keeper's history, the same on every

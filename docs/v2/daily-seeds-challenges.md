@@ -198,7 +198,7 @@ Four things were worth doing in v1 because they were cheap, and all four are in 
 | 6 | The other seven, a change each: `la-venganza-del-cangrejo`, `temporada-ciclonica`, `equipaje-de-mano`, `ni-un-fosforo`, `balsa-de-segunda-mano`, `ya-tienes-expediente`, `el-encargo` | S or M each |
 | 7 | Saturday's medida in the daily: `el-sabado-con-medida` | S |
 
-All of it is written: 1 to 4 about 8,700 lines with tests and documents, 5 to 7 about 9,100. If it must be shorter, stop after 5. 1 to 3 are the heart of it and need neither Steam nor a server.
+All of it is written: 1 to 4 about 9,200 lines with tests and documents, 5 to 7 about 9,100. (The first one, built once as a draft, came to 1.8 times what had been counted, nearly all the rest in tests; the others are still guesses made the same way.) If it must be shorter, stop after 5. 1 to 3 are the heart of it and need neither Steam nor a server.
 
 **Not in v2:** a server of ours, Google Play's table, a weekly trip, a short daily, points for challenges, replays or ghosts.
 

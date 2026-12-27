@@ -48,6 +48,8 @@ func before_each() -> void:
 	body = session.body(1)
 	body.player_input.enabled = false
 	body.set_physics_process(false)
+	# The body's own first physics frame says so, and on a fast machine none has passed yet.
+	body.meters.solo = true
 	body.global_position = session.to_global(IslandLayout.cell_center(SHADE))
 	keeper = RestKeeper.new()
 	keeper.name = RestKeeper.NODE_NAME

@@ -190,7 +190,7 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.MATE_FADING: &"rest_mate_fading",
 	Note.MATE_GONE: &"rest_mate_gone",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"let_go_promise", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_done", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea", &"woke_dark", &"rest_sleep_bugs", &"rest_sleep_mending", &"rest_sleep_no_mend", &"rest_sleep_starving", &"rest_meanwhile_still", &"rest_meanwhile_eat", &"rest_hint_roof", &"rest_wait_pays"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"let_go_promise", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_done", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea", &"woke_dark", &"woke_hungry", &"rest_sleep_bugs", &"rest_sleep_mending", &"rest_sleep_no_mend", &"rest_sleep_starving", &"rest_meanwhile_still", &"rest_meanwhile_eat", &"rest_hint_roof", &"rest_wait_pays"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -1257,8 +1257,11 @@ func show_note(note: int) -> void:
 	if not NOTE_KEYS.has(note):
 		return
 	last_note = note
+	var line: String = note_text(note)
+	# Nothing to say (a "not now" where no hour would help) is not said by a sound either.
+	if line.is_empty():
+		return
 	if overlay != null:
-		var line: String = note_text(note)
 		overlay.note(line, maxf(tuning.note_s, line.length() * tuning.note_glyph_s))
 	noted.emit(note)
 
@@ -1408,70 +1411,110 @@ func hint_text() -> String:
 		return ""
 	var locale: String = CoopSession.locale_of(_session)
 	var line: String = _texts().line(key, locale) % InputLabels.label_for(ACTION, _device, _texts(), locale)
-	if key == &"rest_hint_wait" and body.meters.energy < body.meters.energy_cap():
-		# lo-que-cuesta: nobody knows how long the wait is, so it says that it gives energy and not how much.
+	if key == &"rest_hint_wait" and _forecast(body, true, 0.0).after(maxf(DayClock.NIGHT_START_S - body.climate.time_of_day_s, 1.0)).energy > 0.0:
+		# lo-que-cuesta: nobody knows how long the wait is, so it says that it gives energy and not how much; and
+		# not to a stomach that would be empty by nightfall, which gets up with less.
 		return "%s %s" % [line, _texts().line(&"rest_wait_pays", locale)]
 	return line + _offer_here(body, locale)
 
 
 # el-sueno-cunde: what lying down here would still give this peer's player: what is missing, or what the
 # hours left of the night or the siesta, or the only fire's wood, or the Sed, have time for. The wait ends when nobody can
-# say, so it promises nothing. al-despertar: the Salud too, and the Ánimo that a night with no light takes.
+# say, so it promises nothing. al-despertar: the Salud too, given or eaten by hunger, and the Ánimo that a night
+# with no light takes.
 func _offer_here(body: PlayerBody, locale: String) -> String:
-	var now_s: float = body.climate.time_of_day_s
-	var left_s: float = 0.0
-	var energy_per_s: float = tuning.sleep_energy_per_s
-	var lost: float = 0.0
-	# An empty Sed gets a sleeper up.
-	match kind_for(body) if refusal_for(body) == Note.NONE else State.AWAKE:
-		State.SLEEP:
-			left_s = minf(minf(SleepLines.night_left_s(now_s), _bed_left_s(body)), SleepLines.sed_lasts_s(body.meters, body.meter_context(), 0.0))
-			# The family's photo eases it, and a client knows that from its own bag.
-			var takes_per_s: float = body.meters.tuning.morale_alone_night_per_s * Recuerdos.holder_factor(body, ModifierData.Stat.MORALE_DRAIN)
-			lost = minf(_dark_s(body, left_s) * takes_per_s, body.meters.morale)
-		State.SIESTA:
-			left_s = minf(tuning.siesta_end_s - now_s, SleepLines.sed_lasts_s(body.meters, body.meter_context(), tuning.siesta_thirst_per_s))
-			energy_per_s = tuning.siesta_energy_per_s
-		_:
-			return ""
-	var health: float = SleepLines.mending(body.meters, left_s, tuning.heal_health_per_s, tuning.heal_hunger_min)
-	return SleepLines.offer(SleepLines.gain(body.meters, left_s, energy_per_s), _texts(), locale, health, lost)
+	var out: RestForecast.Outcome = _what_comes(body)
+	return SleepLines.offer(out.energy, _texts(), locale, out.said_health(), minf(out.dark, body.meters.morale), out.by_hunger()) if out != null else ""
+
+
+# al-despertar: what lying down here now would leave `body` with; null where they cannot, for the wait, and on a client
+# for whoever goes down by what is already on them, since only the host knows when.
+func _what_comes(body: PlayerBody) -> RestForecast.Outcome:
+	var kind: State = kind_for(body) if refusal_for(body) == Note.NONE else State.AWAKE
+	if kind != State.SLEEP and kind != State.SIESTA:
+		return null
+	var plan: RestForecast = _forecast(body, kind == State.SIESTA)
+	if plan.goes_down:
+		return null
+	var hours_s: float = minf(_hours_left_s(kind), _ground_left_s(body))
+	var out: RestForecast.Outcome = plan.after(hours_s if kind == State.SIESTA else minf(hours_s, _bed_left_s(body)))
+	if kind == State.SLEEP and not _is_host():
+		# A client knows a fire's wood to the ten seconds below, and a stomach may empty in them.
+		out = out.or_worse(plan.after(minf(hours_s, _bed_left_s(body, true))))
+	return out
+
+
+# al-despertar: how long the clock and the sky let a siesta, or the night's sleep, go on: the storm that a siesta
+# waits out gets everybody up when it passes.
+func _hours_left_s(kind: State) -> float:
+	var now_s: float = _session.climate.time_of_day_s
+	if kind != State.SIESTA:
+		return SleepLines.night_left_s(now_s)
+	var left_s: float = tuning.siesta_end_s - now_s
+	var storm := HurricaneKeeper.of(_session)
+	return minf(left_s, storm.left_s()) if storm != null and storm.is_blowing() else left_s
+
+
+# al-despertar: how long the ground under `body` stays dry: the tide comes in over whoever sleeps on its sand.
+func _ground_left_s(body: PlayerBody) -> float:
+	var tide := TideKeeper.of(_session)
+	return tide.dry_left_s(body.cell()) if tide != null else INF
+
+
+# al-despertar: a siesta, or the wait for the dark (`by_day`), or the night's sleep of `body` where it stands.
+func _forecast(body: PlayerBody, by_day: bool, thirst_per_s: float = tuning.siesta_thirst_per_s) -> RestForecast:
+	var plan := RestForecast.of(body, _is_host(), Recuerdos.holder_factor(body, ModifierData.Stat.MORALE_DRAIN))
+	plan.energy_per_s = tuning.siesta_energy_per_s if by_day else tuning.sleep_energy_per_s
+	plan.thirst_per_s = thirst_per_s if by_day else 0.0
+	plan.heal_per_s = tuning.heal_health_per_s
+	plan.heal_hunger_min = tuning.heal_hunger_min
+	# Under a roof nobody is woken when the fire dies: they go on without it.
+	if plan.dark_now:
+		plan.dark_from_s = 0.0
+	elif _has_roof(body):
+		plan.dark_from_s = _fires_last_s(body)
+	return plan
 
 
 # el-sueno-cunde: how long `body` could sleep where it stands before the last fire in reach dies: no end under
-# a roof.
-func _bed_left_s(body: PlayerBody) -> float:
-	return INF if _has_roof(body) else _fires_last_s(body)
+# a roof. `at_most`: the longest it can be, on a client. al-despertar: whoever carries wood for it is woken once as it
+# burns low, to feed it, and what that sleep gave until then is what is said.
+func _bed_left_s(body: PlayerBody, at_most: bool = false) -> float:
+	if _has_roof(body):
+		return INF
+	var crafting: CraftingTuning = body.inventory.tuning
+	var feeds: bool = not _fires_low(body) and body.inventory.count_id(crafting.fire_feed_item_id) > 0
+	return _fires_last_s(body, at_most, crafting.fire_low_s if feeds else 0.0)
 
 
 # How long the last of the fires in reach of `body` burns yet. Only the host counts a fire's seconds; a client
-# knows them to the ten below (`Fire.tens_left`).
-func _fires_last_s(body: PlayerBody) -> float:
+# knows them to the ten below (`Fire.tens_left`), or with `at_most` to the ten above. `kept_s`: the last of the wood,
+# which is not slept through; the rain, and on the last sandbar the flood, put a fire out whatever wood it has.
+func _fires_last_s(body: PlayerBody, at_most: bool = false, kept_s: float = 0.0) -> float:
 	var left_s: float = 0.0
+	var tide := TideKeeper.of(_session)
 	for node: Node2D in _fires_near(body):
 		var fire := node as Fire
 		if fire == null:
 			return INF
-		if _is_host():
-			left_s = maxf(left_s, fire.burn_left_s)
-		else:
-			left_s = maxf(left_s, fire.tens_left * 10.0)
+		var wood_s: float = fire.burn_left_s if _is_host() else (fire.tens_left + int(at_most)) * 10.0
+		var flood_s: float = tide.dry_left_s(CreatureNav.cell_of(fire.global_position)) if tide != null and tide.bar_floods else INF
+		left_s = maxf(left_s, minf(maxf(wood_s - kept_s, 0.0), minf(_rained_out_in_s(fire), flood_s)))
 	return left_s
 
 
-# al-despertar: how many of the next `left_s` seconds of the night `body` would sleep alone in the dark: all of
-# them with nothing near, and under a roof, where nobody is woken when the fire dies, those it does not last for.
-func _dark_s(body: PlayerBody, left_s: float) -> float:
-	var look := MeterWhy.of(body.meters, body)
-	if look.alone_in_the_dark():
-		return left_s
-	if look.context == null or look.context.teammate_nearby or not _has_roof(body):
-		return 0.0
-	var auras: AnimoAuraTable = AnimoAuraTable.standard()
-	for id: StringName in look.auras.ids:
-		if id != auras.fire_id and auras.aura(id).keeps_company:
-			return 0.0
-	return maxf(left_s - _fires_last_s(body), 0.0)
+# al-despertar: seconds until the rain that falls, or that is called, puts `fire` out; INF with none, or with one that
+# stops sooner.
+func _rained_out_in_s(fire: Fire) -> float:
+	var sky: WeatherCycle = _session.sky.weather if _session.sky != null else null
+	if sky == null:
+		return INF
+	if sky.current != null and sky.current.fire_extinguish_s >= 0.0:
+		var left_s: float = fire.rain_left_s(sky.current.fire_extinguish_s)
+		return INF if sky.current_left_s > 0.0 and sky.current_left_s < left_s else left_s
+	if sky.pending != null and sky.pending.fire_extinguish_s >= 0.0:
+		return maxf(sky.pending_in_s, 0.0) + sky.pending.fire_extinguish_s
+	return INF
 
 
 # el-sueno-cunde: the energy of this peer's own player, over their closed eyes; al-despertar: beside it their

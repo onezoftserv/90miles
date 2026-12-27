@@ -9,6 +9,8 @@ extends Node
 ## - con-el-oido-puesto: the vessel nearly gone, as its bar turns red, for everybody aboard.
 ## - A leak opening, running and plugged; each from where it is.
 ## - A rider going into the water, climbing back, tied down and let loose; louder for this peer's own.
+##   cuando-toca-el-agua: the splash of one who falls in is heard as they are seen to reach the water (PlungeWatch), and
+##   not while they are still in the air.
 ## - a-su-tiempo: the weed that lets go of a hull and the water that closes over a wreck, as each is drawn.
 ## - Each stroke of a paddle, as the hands that hold it pull (PlayerLook.gesture_beat), from its side.
 ## - The raft's ropes (entre-socios): each pull of the hands on one, higher as it tightens (la-mar-con-lo-suyo), the
@@ -50,6 +52,8 @@ var _weak_in_s: float = -1.0
 # Its open leaks (id -> where), its riders' states, and the swells that had landed.
 var _leaks: Dictionary[int, Vector2] = {}
 var _states: Dictionary[int, int] = {}
+# cuando-toca-el-agua: the riders who are falling in.
+var _plunges := PlungeWatch.new()
 var _swells: Dictionary[int, bool] = {}
 var _voice_in_s: float = 0.0
 # By rope: seconds to its next pull, and whether it was heard made fast. The blows the ropes had taken.
@@ -106,7 +110,7 @@ func step(delta: float) -> void:
 	var broke: bool = _step_hull(crossing)
 	_step_weak(crossing, delta)
 	_step_leaks(crossing)
-	_step_riders(crossing, broke)
+	_step_riders(crossing, broke, delta)
 	_step_ropes(crossing, delta)
 	_step_tow(crossing, delta)
 	_step_voice(crossing, delta)
@@ -132,6 +136,7 @@ func _seed(crossing: Crossing) -> void:
 	_states.clear()
 	for peer: int in crossing.peers():
 		_states[peer] = int(crossing.rider_state(peer))
+	_plunges.clear()
 	_swells.clear()
 	for index: int in crossing.swell.landed:
 		_swells[index] = true
@@ -266,13 +271,17 @@ func _step_leaks(crossing: Crossing) -> void:
 # --- the riders -----------------------------------------------------------------------------------
 
 # `broke`: the vessel came apart now, and that is the splash everybody makes.
-func _step_riders(crossing: Crossing, broke: bool) -> void:
+func _step_riders(crossing: Crossing, broke: bool, delta: float) -> void:
 	var swept: Array[int] = []
 	for index: int in crossing.swell.landed:
 		if not _swells.has(index):
 			_swells[index] = true
 			swept.append_array(crossing.swell.landed[index])
+	if broke:
+		_plunges.clear()
 	for peer: int in crossing.peers():
+		var body: PlayerBody = crossing.body_of(peer)
+		_plunges.follow(body)
 		var now: int = int(crossing.rider_state(peer))
 		var was: int = _states.get(peer, now)
 		_states[peer] = now
@@ -282,11 +291,15 @@ func _step_riders(crossing: Crossing, broke: bool) -> void:
 			Crossing.Rider.IN_WATER:
 				# A swell that sweeps this peer's own player off has its own splash (WorldSounds).
 				if not broke and not (peer == _ear_peer() and swept.has(peer)):
-					_place_rider(tuning.fall_id, crossing, peer)
+					_plunges.expect(body)
 			Crossing.Rider.TIED:
+				_plunges.forget(body)
 				_place_rider(tuning.tie_id, crossing, peer)
 			Crossing.Rider.ABOARD:
+				_plunges.forget(body)
 				_place_rider(tuning.untie_id if was == Crossing.Rider.TIED else tuning.climb_id, crossing, peer)
+	for body: PlayerBody in _plunges.landed(delta, tuning.splash_late_s):
+		_place_rider(tuning.fall_id, crossing, crossing.peer_of(body))
 
 
 func _place_rider(id: StringName, crossing: Crossing, peer: int, side: float = 0.0) -> void:

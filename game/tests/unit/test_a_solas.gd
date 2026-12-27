@@ -1,5 +1,5 @@
 extends GutTest
-## a-solas (survival-meters "Thirst alone"): with nobody else in the run thirst drains a fifth faster at
+## a-solas (survival-meters "Thirst"): with nobody else in the run thirst drains a fifth faster at
 ## every hour and the night takes nothing off it; for a party the night takes a tenth off, where it took
 ## half. One player, offline, but for the cases on a friend.
 
@@ -83,3 +83,28 @@ func test_with_a_friend_nobody_is_alone_not_even_once_the_friend_is_dead() -> vo
 	assert_false(friend._meter_context().lone)
 	friend.meters.dead = true
 	assert_false(body._meter_context().lone, "the last one left goes on as the party did")
+
+
+func test_a_friend_who_died_and_left_the_game_leaves_nobody_alone() -> void:
+	# el-que-quedo: their body is gone from the run 90 s later, and the thirst goes on as the party's did.
+	var body: PlayerBody = _start()
+	session.call(&"_add_player", FRIEND)
+	session.body(FRIEND).set_physics_process(false)
+	session.body(FRIEND).meters.dead = true
+	session.call(&"_remove_player", FRIEND)
+	await wait_process_frames(2)
+	assert_eq(session.peer_ids(), [CoopSession.HOST_ID] as Array[int], "only the host stands")
+	assert_false(body._meter_context().lone)
+	body.meters.thirst = 80.0
+	WeatherManager.sky.start_at(DayClock.NIGHT_START_S + 30.0)
+	for step: int in 20:
+		body._tick_meters(0.5)
+	assert_almost_eq(body.meters.thirst, 79.1, 0.01, "ten seconds of night at a party's pace")
+
+
+func test_a_kept_run_whose_friends_are_only_names_is_still_a_partys() -> void:
+	var body: PlayerBody = _start()
+	session.restore_removed([], [])
+	assert_true(body._meter_context().lone, "one who hosted and played alone")
+	session.restore_removed(["Papo"], [&"thirst"])
+	assert_false(body._meter_context().lone)

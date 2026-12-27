@@ -59,6 +59,7 @@ func choose(index: int) -> bool:
 		return false
 	var picked: ChoiceData = shown[index]
 	if is_dimmed(index):
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 		var refusal: String = SetPieceRows.refusal_of(picked, locale)
 		if hud != null and is_instance_valid(hud) and hud.notice != null and not refusal.is_empty():
 			hud.notice.show_line(refusal)

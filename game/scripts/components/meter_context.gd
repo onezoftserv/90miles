@@ -22,7 +22,7 @@ var swimming: bool = false
 var crafting: bool = false
 ## A living teammate within company_radius_tiles.
 var teammate_nearby: bool = false
-## a-solas: nobody else is in this run, alive or dead. The last one left of a party is not `lone`.
+## a-solas: nobody else is in this run, alive or dead, nor was: the last one left of a party is not `lone`.
 var lone: bool = false
 ## A lit fire within company_radius_tiles: keeps a lone player company at night.
 var near_fire: bool = false
@@ -71,3 +71,8 @@ var cared_for: bool = false
 ## Day phase, on land, not in shade, under a sky that lets the sun through.
 func in_direct_sun() -> bool:
 	return phase == DataEnums.DayPhase.DAY and sun_out and not shaded and not in_water
+
+
+## Night, and nothing here keeps the player company: the hours that take Ánimo by themselves.
+func alone_in_the_dark() -> bool:
+	return phase == DataEnums.DayPhase.NIGHT and not teammate_nearby and not near_fire and not aura_keeps_company

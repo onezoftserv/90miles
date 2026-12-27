@@ -3,7 +3,7 @@ extends GutTest
 ## exactly 1 player, offline. A solo sandbar at night, its patrol boat 6 s before the end of its
 ## horizon warning, runs 600 physics frames of fixed intents twice, stepped by hand in the engine's
 ## order as test_art_sim_invariance does:
-## - once with RunSounds bound to the run and stepped after the simulation every frame;
+## - once with RunSounds and AlarmSounds bound to the run and stepped after the simulation every frame;
 ## - once without it.
 ## Both runs go through the same pick-up, crab pinch, fall in thirst, the boat's lap and an alert.
 ## Every frame's player, meters, inventory, synced state, creatures, pick-ups and sky are equal. The
@@ -39,6 +39,7 @@ var session: CoopSession
 var body: PlayerBody
 var spawner: CreatureSpawner
 var sounds: RunSounds
+var alarms: AlarmSounds
 var recorder: Node
 var dt: float = 1.0 / 60.0
 var played: Array[StringName] = []
@@ -99,14 +100,20 @@ func _build(with_sound: bool) -> void:
 		sounds.audio = recorder
 		add_child(sounds)
 		sounds.bind(session, CoopSession.HOST_ID)
+		# 2026-12-27, change un-no-tambien-se-oye: the dry mouth is AlarmSounds' to say.
+		alarms = AlarmSounds.new()
+		alarms.out.audio = recorder
+		add_child(alarms)
+		alarms.bind(session, CoopSession.HOST_ID)
 
 
 func _free_run() -> void:
-	for node: Node in [sounds, recorder, session, island]:
+	for node: Node in [sounds, alarms, recorder, session, island]:
 		if is_instance_valid(node):
 			remove_child(node)
 			node.free()
 	sounds = null
+	alarms = null
 	recorder = null
 	session = null
 	island = null
@@ -146,6 +153,7 @@ func _frame(frame: int) -> void:
 			fire._physics_process(dt)
 	if sounds != null:
 		sounds.step(dt)
+		alarms.step(dt)
 		recorder.step_loops(dt)
 		loudest_motor = maxf(loudest_motor, recorder.loop_target(&"patrol_motor"))
 		loudest_night = maxf(loudest_night, recorder.loop_target(&"night"))

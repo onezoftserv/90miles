@@ -23,7 +23,8 @@ const UNWRITTEN: Array[StringName] = [
 	# con-otra-melodia: scores too, of the sea, of a calm night and of the lobby: they tell nothing.
 	&"sea_day_punto", &"sea_night_nengon", &"music_night_trova", &"music_lobby_domino",
 	# The player's own body: the meters, the hit marks and the ripple at their feet.
-	&"hurt_hit", &"hurt_big", &"hurt_drain", &"thirst_low", &"morale_up", &"morale_down", &"footstep", &"swim_stroke",
+	# 2026-12-27, change un-no-tambien-se-oye: a dry mouth is written like an empty belly and a tired body: "Boca seca".
+	&"hurt_hit", &"hurt_big", &"hurt_drain", &"morale_up", &"morale_down", &"footstep", &"swim_stroke",
 	&"step_rock", &"step_brush", &"step_mud", &"step_wet", &"step_wood", &"step_steel", &"jelly_sting",
 	# Work, fights and trades in front of them.
 	&"pickup", &"use_done", &"work_wood", &"work_sand", &"work_leaf", &"swing", &"hit_flesh", &"hit_shell", &"hit_fish",
@@ -181,7 +182,9 @@ func test_the_rows_that_fit_hold_the_newest_and_warnings_leave_one() -> void:
 	# con-el-telefono-callao: a list opens on a phone, and under it two fit.
 	WrittenSounds.room_px = 2.0 * Letra.row_px()
 	written.step(0.1)
-	assert_eq(written.texts().size(), 1, "one of the warnings makes way")
+	assert_eq(written.texts().size(), 2, "both are used")
+	assert_true(written.texts().has("Trueno"), "one of the warnings makes way, and not what was just heard: %s" % [written.texts()])
+	written.step(WrittenSounds.SHOW_S)
 	_now_s += 10.0
 	AudioManager.play_sfx(&"thunder")
 	written.step(0.1)

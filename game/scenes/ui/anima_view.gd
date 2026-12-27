@@ -10,6 +10,8 @@ extends Node2D
 
 const NODE_NAME: StringName = &"AnimaView"
 const PALE: Color = Color("#cbdbfc")
+## desde-la-otra-orilla: the edge under every line, so that a pale mark shows on pale sand.
+const EDGE: Color = Color("#222034")
 const COLD: Color = Color("#5fcde4")
 const RING_PX: float = 6.0
 const GUST_PX: float = 18.0
@@ -87,19 +89,24 @@ func alpha_at(age_s: float) -> float:
 
 func _draw() -> void:
 	if cursor_shown:
-		draw_arc(cursor_at, RING_PX - 2.0, 0.0, TAU, 12, Color(PALE, tuning.mark_alpha * 0.6), 1.0)
+		_ring(cursor_at, RING_PX - 2.0, tuning.mark_alpha * 0.6)
 	for mark: Dictionary in marks:
 		var alpha: float = alpha_at(mark["age_s"])
 		var at: Vector2 = mark["at"]
 		var to: Vector2 = mark["to"]
 		match int(mark["act"]):
 			Anima.Act.POINT:
-				draw_arc(at, RING_PX, 0.0, TAU, 16, Color(PALE, alpha), 1.0)
+				_ring(at, RING_PX, alpha)
 				draw_rect(Rect2(at - Vector2.ONE, Vector2(2.0, 2.0)), Color(PALE, alpha))
 			Anima.Act.WARN:
 				_draw_gust(at, to, float(mark["age_s"]), alpha)
 			Anima.Act.NUDGE:
-				draw_arc(to, 3.0 + float(mark["age_s"]) * 3.0, 0.0, TAU, 10, Color(PALE, alpha), 1.0)
+				_ring(to, 3.0 + float(mark["age_s"]) * 3.0, alpha)
+
+
+func _ring(at: Vector2, radius: float, alpha: float) -> void:
+	draw_arc(at, radius, 0.0, TAU, 20, Color(EDGE, alpha), 3.0)
+	draw_arc(at, radius, 0.0, TAU, 20, Color(PALE, alpha), 1.0)
 
 
 # Pale streaks blowing from the threat's side across the spot, sliding as the mark ages.
@@ -109,4 +116,5 @@ func _draw_gust(at: Vector2, from: Vector2, age_s: float, alpha: float) -> void:
 	var slide: float = age_s / maxf(tuning.mark_s, 0.001) * GUST_PX
 	for nth: int in STREAKS:
 		var start: Vector2 = at + across * (float(nth) - 1.0) * 5.0 + along * (slide - GUST_PX * 0.5 - float(nth) * 3.0)
+		draw_line(start, start + along * (GUST_PX * 0.5), Color(EDGE, alpha), 3.0)
 		draw_line(start, start + along * (GUST_PX * 0.5), Color(COLD if nth == 1 else PALE, alpha), 1.0)

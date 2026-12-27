@@ -7,7 +7,7 @@
 
 ## 2. The run that has them
 
-- [ ] 2.1 The world state's key, `receive_trip(kind, date, number, went, seat, medidas)` wherever `lo-que-toca-al-grupo` sends it and in the lobby of a kept trip after `receive_kept_run` (the reader takes the first 8 names and then cuts down), `RunSave.about` and `FORMAT` 3 with the `forget()` of D6, `RunSummary`, the log's text, `RunTrail.standing()`, the twelve numbers' challenge.
+- [ ] 2.1 The world state's key, `receive_trip(kind, date, number, went, place, medidas)` wherever `lo-que-toca-al-grupo` sends it and in the lobby of a kept trip after `receive_kept_run` (the reader takes the first 8 names and then cuts down), `RunSave.about` and `FORMAT` 3 with the `forget()` of D6, `RunSummary`, the log's text, `RunTrail.standing()`, the twelve numbers' challenge.
 - [ ] 2.2 The notice rows, given out by `_enter_run` on every peer; the libreta's page behind the promise, and `last_entry()` that passes over it; the run menu's button.
 - [ ] 2.3 `ShareText` and `Clave.read` with the names and the brackets (design D13); `ClaveScreen` says what the message brings («Trae %s.») and its `chosen` hands on the names beside the number; `test_la_clave.gd`: the words before the four have none of the list, as today, and the whole message with every pair that goes together, in both languages, reads back as the same four words and the same two.
 - [ ] 2.4 `run_bot` and its table take `--medidas=`; `--set` reads its value back.

@@ -61,6 +61,22 @@ func test_who_cannot_do_anything_is_not_on_the_moon() -> void:
 	assert_false(session._idle.is_idle(PAPO), "asleep")
 
 
+func test_who_stands_still_on_purpose_is_not_on_the_moon() -> void:
+	var session := _session([PAPO])
+	session._idle.step(PAPO, session.body(PAPO), 0.1)
+	session._idle.step(PAPO, session.body(PAPO), 500.0, true)
+	assert_false(session._idle.is_idle(PAPO))
+	var routes := IslandRoutes.new()
+	routes.name = "Routes"
+	session.add_child(routes)
+	routes.departed[PAPO] = &"raft"
+	session._step_line(500.0)
+	assert_false(session.body(PAPO).net.net_idle, "the lookout at sea")
+	routes.departed.erase(PAPO)
+	session._step_line(500.0)
+	assert_true(session.body(PAPO).net.net_idle, "ashore it counts")
+
+
 func test_alone_nobody_reads_it() -> void:
 	var session := _session()
 	session._idle.step(ME, session.body(ME), 0.1)

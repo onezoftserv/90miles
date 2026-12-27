@@ -4,9 +4,10 @@ extends RunSave
 ## party shares is kept once and each player's own part in a row under their player id
 ## (coop-reconnect), so whoever comes back takes theirs and nobody else can.
 ##   arrival: a solo run's (`state` holding no player's part), and
-##     players: {id: {name, hash, key, pinta, look, dead, cause, state, bag}}, host: the host's id
+##     players: {id: {name, proof, key, pinta, look, dead, cause, state, bag}}, host: the host's id
 ##   now: a solo run's shared part, and
-##     players: {id: {what it cost them, own, captive, dead, cause}} of those aboard, removed, causes
+##     players: {id: {what it cost them, own, captive, dead, cause}} of those aboard, removed, causes, and
+##     company: whether anybody but the host was ever in it (el-que-quedo; missing in an older file)
 
 const GROUP_FILE_NAME: String = "viaje-grupo.cfg"
 
@@ -47,6 +48,7 @@ func worst(kept: Dictionary) -> Dictionary:
 			row["dead"] = true
 			row["cause"] = later["cause"]
 	_shared_worst(run, now, left)
+	run["company"] = now.get("company", false)
 	run["removed"] = now["removed"]
 	run["causes"] = now["causes"]
 	var host: Dictionary = run["players"][run["host"]]

@@ -61,6 +61,14 @@ func test_one_player_hosts_leaves_and_goes_on() -> void:
 	shell._begin_party_run()
 	assert_eq(shell.travel.history.current_index(), 2)
 	assert_almost_eq(shell.session.body(1).meters.hunger, 44.0, 0.5)
+	assert_true(shell.session.body(1)._meter_context().lone, "el-que-quedo: a group of one is alone")
+	await wait_process_frames(4)
+	# el-que-quedo: a friend whose copy could not be told apart leaves no name in the file, and was there all the same.
+	shell.session.had_company = true
+	shell._leave_for_later()
+	assert_true(shell.go_on_group())
+	shell._begin_party_run()
+	assert_false(shell.session.body(1)._meter_context().lone)
 	await wait_process_frames(4)
 	# Leaving the lobby or giving up: the one keeps the run, the other ends it.
 	shell._leave_for_later()

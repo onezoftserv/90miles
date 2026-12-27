@@ -9,7 +9,10 @@ extends RefCounted
 ##              a teammate standing "En el suelo: pide agua · 72 s"; with nobody to help and a cup of their
 ##              own "En el suelo: tómate algo · 9 s", without one "En el suelo y sin na' que tomar · 9 s"; at
 ##              sea, where nobody drinks, "Sin fuerzas: aguanta hasta tierra · 60 s".
+##   CAPTIVE    uno-se-apura: the guard has this player: "¡Que te venga a soltar Papo!", or where nobody can (hauled
+##              aboard the boat, no friend free) "Te agarró la guardia: aguanta".
 ##   AT_SEA     the local player left: "Aguanta hasta tierra".
+##   AHEAD      they are across and the rest is not: "En la orilla. Esperando a: chela".
 ##   STORM_*    lo-que-hace-el-jefe: the storm key's hurricane is warned or blowing. A built raft not tied:
 ##              "Amarra la balsa ya". Out in the open with the storm near or in: "Busca techo al norte".
 ##              Sheltered then: "Aguanta aquí a que pase". Before that the goals below go on, and a
@@ -18,8 +21,6 @@ extends RefCounted
 ##              or "Búscale agua a Papo · 80 s" with none in the bag. la-cama-de-verdad: it comes before STORM_*
 ##              while the hurricane is only announced, and while it blows when the friend lies under cover and the
 ##              drink is in the bag.
-##   CAPTIVE    uno-se-apura: the guard has this player: "Te agarraron: ¡que Papo te suelte!", or once hauled aboard
-##              the boat, where nobody can, "Te agarró la guardia: aguanta".
 ##   FREE       a friend is held ashore, by the dinghy or on the way to it: "Suelta a Yuni sin guardia al lao". After
 ##              RAISE, whose friend has a clock.
 ##   MEND       the raft is built and too worn to set out on (its launch is refused or warned):
@@ -45,7 +46,7 @@ extends RefCounted
 ##   WORK       everything is in: "Dale a la balsa: 40%".
 ##   NONE       no raft site on this level: the row hides.
 
-enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN, RAISE, WAY_FIX, WAY_LEAVE, CAPTIVE, FREE }
+enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN, RAISE, WAY_FIX, WAY_LEAVE, CAPTIVE, FREE, AHEAD }
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
@@ -189,6 +190,11 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	var held: Goal = caught(session, peer, text, locale)
 	if held != null:
 		return held
+	# desde-la-otra-orilla: across already, or rowed away, nothing of the island or of the sea is theirs to do.
+	var own := session.body(peer)
+	if own != null and own.left_island and not own.meters.dead:
+		var ahead: String = RouteStay.waiting_line(session, peer)
+		return Goal.new() if ahead.is_empty() else Goal.new(Step.AHEAD, ahead)
 	if session.has_left(peer):
 		return Goal.new(Step.AT_SEA, text.objective_line(&"at_sea", locale))
 	var site := session.get_node_or_null(RAFT_SITE_NAME) as BuildSite

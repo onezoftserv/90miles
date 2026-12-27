@@ -462,6 +462,23 @@ texture_margin_bottom = 2.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
+[sub_resource type="StyleBoxTexture" id="focus_tick"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("k_focus_ring")
+texture_margin_left = 2.0
+texture_margin_top = 2.0
+texture_margin_right = 2.0
+texture_margin_bottom = 2.0
+expand_margin_left = 4.0
+expand_margin_top = 1.0
+expand_margin_right = 4.0
+expand_margin_bottom = 1.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+
 [sub_resource type="StyleBoxEmpty" id="empty"]
 
 [sub_resource type="StyleBoxFlat" id="popup_hover"]
@@ -541,7 +558,7 @@ CheckBox/icons/unchecked_disabled = ExtResource("k_check_off")
 CheckBox/icons/radio_checked = ExtResource("k_radio_on")
 CheckBox/icons/radio_unchecked = ExtResource("k_radio_off")
 CheckBox/styles/disabled = SubResource("empty")
-CheckBox/styles/focus = SubResource("focus")
+CheckBox/styles/focus = SubResource("focus_tick")
 CheckBox/styles/hover = SubResource("empty")
 CheckBox/styles/hover_pressed = SubResource("empty")
 CheckBox/styles/normal = SubResource("empty")

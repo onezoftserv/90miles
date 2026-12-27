@@ -15,6 +15,9 @@ mate_db = -3.0
 signal_gone_id = &"signal_gone"
 signal_back_id = &"signal_back"
 signal_good_s = 0.8
+thirst_id = &"thirst_low"
+thirst_low_at = 25.0
+thirst_rearm_above = 30.0
 hunger_id = &"hunger_low"
 health_id = &"health_low"
 tired_id = &"tired_low"
@@ -22,6 +25,7 @@ low_at = 25.0
 rearm_above = 35.0
 sunstroke_id = &"sun_dizzy"
 winded_id = &"out_of_breath"
+splash_s = 0.8
 gap_s = 1.4
 status_ids = Dictionary[int, StringName]({
 1: &"bleed_start",

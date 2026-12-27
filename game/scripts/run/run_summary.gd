@@ -4,7 +4,8 @@ extends RefCounted
 ## the run summary"): the totals and one entry per player. Entry keys: `name`, `dead`, `cause`
 ## (a DeathCause id, empty for a survivor), `cause_label`, `line` (the one-liner), `line_id`,
 ## `peer` (0 for a removed player), `tip` for a death (what to do next time), with `again` when the run before
-## ended the same way for this peer's player (la-misma-piedra), and `route` (its name) and `route_id` only for a survivor who
+## ended the same way for this peer's player (la-misma-piedra) and `told` when they had read that very tip, `raised`
+## when the medal had got them up (cuarenta-viajes), and `route` (its name) and `route_id` only for a survivor who
 ## left by a route, whose one-liner is that route's (endings-progression "Survivor one-liners"), and
 ## `swam` only for one of them who came in swimming because what they left on broke (con-los-brazos).
 ## `nickname` (los-nombretes) is what the run leaves them called, and why.
@@ -19,6 +20,8 @@ enum CutBy { LINE, LEAVING, SAVED, GIVING_UP, CALLED_OFF }
 const OFF_LAND_ENDINGS: Array[int] = [DataEnums.Ending.DEVUELTO, DataEnums.Ending.SE_QUEDARON]
 ## con-los-brazos: the arrival lines of whoever swam in from what broke under them, whatever it was.
 const WRECKED: StringName = &"wrecked"
+## cuarenta-viajes: what the profile keeps as read of a creature with no tip of its own: the text of its card.
+const OWN_TEXT: String = "hint_%s"
 
 var islands_reached: int = 1
 ## hasta-donde-llegaste: the furthest mile from Cuba the party got to (-1: not told, as in a summary made by
@@ -362,8 +365,10 @@ func speak_anew(peer_id: int, read: PackedStringArray, ended_before: String, cat
 			tips[cause] = DeathLines.least_read(DeathLines.tips_of(cause, catalog), 0, read)
 			if tips[cause] != null:
 				said.append(String(tips[cause].id))
-		# cuarenta-viajes: they have read this very advice before (a creature's own text is always the same).
-		entry["told"] = tips[cause] == null or read.has(String(tips[cause].id))
+			elif not String(entry.get("tip", "")).is_empty():
+				said.append(OWN_TEXT % cause)
+		# cuarenta-viajes: they have read this very advice before. A creature's own text is kept as read like a tip.
+		entry["told"] = read.has(String(tips[cause].id) if tips[cause] != null else OWN_TEXT % cause)
 		if tips[cause] != null:
 			entry["tip"] = DeathLines.text(tips[cause], locale)
 	return said

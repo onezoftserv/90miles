@@ -43,6 +43,8 @@ const UNTRIED_WAY_HINT: String = "Pa' la próxima: en %s hay otra manera de sali
 const UNSURE_WAY_HINT: String = "Pa' la próxima: en %s hay veces que aparece otra manera de salir. %s"
 ## Their two places among the goals that take turns.
 const WAY_GOALS: Array[StringName] = [&"way_off", &"way_off_sometimes"]
+## cuarenta-viajes: the profile's count of how many times each of the two has been in turn.
+const WAY_TURNS: String = "turns_%s"
 ## algo-que-querer: meeting somebody who has to land is this much of it, for the runs in which it is still fresh.
 const MET_SHARE: float = 0.5
 const MET_RUNS: int = 3
@@ -185,7 +187,10 @@ static func turn_goal(perfil: Perfil, catalog: ContentCatalog = null) -> void:
 	var turned: bool = perfil.run_key != 0 and perfil.goal_run == perfil.run_key
 	perfil.goal_run = perfil.run_key
 	var order: Array[StringName] = _order(catalog)
-	perfil.goal = String(_in_turn(open, order, maxi(order.find(StringName(perfil.goal)) + (0 if turned else 1), 0)).id)
+	var next: StringName = _in_turn(open, order, maxi(order.find(StringName(perfil.goal)) + (0 if turned else 1), 0)).id
+	if WAY_GOALS.has(next) and not (turned and perfil.goal == String(next)):
+		perfil.add_count(WAY_TURNS % next)
+	perfil.goal = String(next)
 
 
 ## la-medalla-avisa: what this player can win in the run they are on, for the libreta: a line for every closed
@@ -338,12 +343,14 @@ static func _in_turn(open: Array[Goal], order: Array[StringName], start: int) ->
 	return open[0]
 
 
-# lo-visto: a way off this player has never used from a cay they have stood on, another one each run; null for none.
+# lo-visto: a way off this player has never used from a cay they have stood on, another one each turn while what is left stays the
+# same; null for none.
 # algo-que-querer: the first turn names one where it always stands, while there is any; the second, one that stands
 # only in some runs, and says so. a-las-claras: and what to look for there, in that way off's own words.
-# cuarenta-viajes: any way off, not only the first of its cay, which left eight of fourteen never named. `roll` is
-# not the run's number: the goals come round in step with it, and the same few would be named for ever. A way off
-# used in this run (`now`) gives its place to the next one, and nobody else's turn moves.
+# cuarenta-viajes: any way off, not only the first of its cay, which left eight of fourteen never named. Each of the
+# two goals counts its own turns (`turn_goal`): the goals come round in step with the run's number, and by it the
+# same few would be named for ever. A way off used in this run (`now`) gives its place to the next one, and nobody
+# else's turn moves.
 static func _untried_goal(perfil: Perfil, now: Dictionary, catalog: ContentCatalog, aboard: bool, turn: int) -> Goal:
 	var open: Array[Sight] = []
 	var stands: Array[Array] = []
@@ -360,19 +367,16 @@ static func _untried_goal(perfil: Perfil, now: Dictionary, catalog: ContentCatal
 			stands.append(at)
 	if open.is_empty():
 		return null
-	var roll: int = hash(perfil.runs)
-	var pick: int = roll % open.size()
-	if pick == hash(perfil.runs - 1) % open.size():
-		pick += 1
+	var turns: int = perfil.count_of(WAY_TURNS % WAY_GOALS[turn])
 	for step: int in open.size():
-		var here: int = (pick + step) % open.size()
+		var here: int = (turns + step) % open.size()
 		var way: Sight = open[here]
 		if Array(way.keys).any(func(key: String) -> bool: return now.has(key)):
 			continue
-		# With what the first pick leaves of the roll, or each way off would always be named on the same cay.
+		# Each time round the list, on another of its cays.
 		var at: Array = stands[here]
 		@warning_ignore("integer_division")
-		var named: String = LoVisto.mid_sentence((at[(roll / open.size()) % at.size()] as Sight).name)
+		var named: String = LoVisto.mid_sentence((at[(turns / open.size()) % at.size()] as Sight).name)
 		var words: String = (GOAL_UNTRIED_WAY if aboard else UNTRIED_WAY) if turn == 0 else (GOAL_UNSURE_WAY if aboard else UNSURE_WAY)
 		var hinted: String = UNTRIED_WAY_HINT if turn == 0 else UNSURE_WAY_HINT
 		return _goal(WAY_GOALS[turn], 0.0, Habla.t(words) % named, Habla.t(hinted) % [named, way.hint])

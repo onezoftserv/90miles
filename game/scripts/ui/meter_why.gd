@@ -29,23 +29,36 @@ const BUGS: StringName = &"why_bugs"
 const ALONE: StringName = &"why_alone"
 const FALLEN: StringName = &"why_fallen"
 const FIRE: StringName = &"why_fire"
+const MUSIC: StringName = &"why_music"
+const SALT: StringName = &"why_salt"
+const POISON: StringName = &"why_poison"
 ## Not what moves a meter but what would: these name what to do.
 const EAT: StringName = &"why_eat"
 const DRINK: StringName = &"why_drink"
 const EAT_OR_SLEEP: StringName = &"why_eat_or_sleep"
 const EMPTY: StringName = &"why_empty"
 const ASHORE: StringName = &"why_ashore"
-const WORDS: Array[StringName] = [SUN, SEA, WORK, STING, HOT_DAY, SIESTA, HEAL, DROWN, STORM, DRY, STARVED, RUN, SWIM, BREATH, SAD, BUGS, ALONE, FALLEN, FIRE, EAT, DRINK, EAT_OR_SLEEP, EMPTY, ASHORE]
+const WORDS: Array[StringName] = [SUN, SEA, WORK, STING, HOT_DAY, SIESTA, HEAL, DROWN, STORM, DRY, STARVED, RUN, SWIM, BREATH, SAD, BUGS, ALONE, FALLEN, FIRE, MUSIC, SALT, POISON, EAT, DRINK, EAT_OR_SLEEP, EMPTY, ASHORE]
 const ADVICE: Array[StringName] = [EAT, DRINK, EAT_OR_SLEEP, EMPTY, ASHORE]
 ## In front of an aura's id: its word is the aura's own.
 const AURA: String = "aura:"
 ## Health this far under its most, or more, before the row says what keeps it there.
 const HURT_POINTS: float = 10.0
-## A job's thirst is the reason when Sed falls this many times as fast as the place alone would have it.
+## Something more than the place, the hour and a sting is why when Sed falls this many times as fast as they
+## alone would have it: a job that costs thirst, a poison, or sea water drunk.
 const WORK_SHOWS: float = 1.4
+## The most that a poison takes off Sed, as a share of the rest: what falls faster yet is the sea water's.
+const POISON_MOST: float = 2.1
+## What the place takes is said before a poison when it is more than this many times what the poison takes: where they are
+## even, as in plain sun, the poison is the news.
+const PLACE_OVER_POISON: float = 1.2
+## Thirst, hunger and the hurricane are why Salud falls while it falls no more than this many times as fast as they do.
+const HEALTH_SHARE: float = 2.0
 ## And its energy when Energía falls this much faster, points a second, than what else wears it: half of what
 ## the lightest paid job takes. Most crafts cost none, and are not why.
 const WORK_ENERGY_SHOWS: float = 0.15
+## How near, pixels, the site a body works at stands to where the work is said to be.
+const AT_SITE_PX: float = 2.0
 ## Slack for float sums at a cap.
 const AT_CAP: float = 0.5
 
@@ -55,6 +68,11 @@ var context: MeterContext = null
 var auras: AnimoAuras.Sum = null
 var move: MovementStep.Move = MovementStep.Move.WALK
 var working: bool = false
+## Whether that job costs Sed (the raft's site), and whether it costs energy.
+var thirsty_work: bool = false
+var tiring_work: bool = false
+## Whether the poison on the body can be what dries it: the host knows which do, any other peer takes it that it is.
+var poison_dries: bool = true
 ## What the insects on the body take, points a second (above 0) by DataEnums.Meter: the mosquitoes' energy and
 ## Ánimo, the sand flies' Ánimo alone.
 var bites: Dictionary[int, float] = {}
@@ -63,7 +81,16 @@ var by_the_fire: bool = false
 var floats: bool = false
 ## Whether the body lies in a siesta, which takes its own Sed.
 var in_a_siesta: bool = false
-## Whether the hour lets the body lie down at all: at night, at siesta time, or while a built raft waits.
+## Whether it lies down to rest, and whether that heals it now out of the stomach (RestKeeper._heal).
+var lies_down: bool = false
+var heals_lying: bool = false
+## Whether this peer knows how fast its time goes: while everybody rests the host alone runs the world faster, and
+## what the body is losing by the second looks like many times what it is on any other screen.
+var pace_known: bool = true
+## The song that body hears that lifts Ánimo the most, or null.
+var song: SaborSong = null
+## Whether the hour lets the body lie down at all: at night, at siesta time, while the hurricane blows, or while a
+## built raft waits.
 var may_sleep: bool = true
 
 
@@ -78,9 +105,17 @@ static func of(of_meters: SurvivalMeters, body: PlayerBody) -> MeterWhy:
 	look.move = body.movement_state
 	var task := BodyTask.of(body)
 	look.working = task != null and (task.prompt_id == &"" or task.prompt_id == BodyTask.BENCH or task.prompt_id == BodyTask.SITE)
+	var job: RecipeData = _job_of(body, task) if look.working else null
+	look.thirsty_work = job != null and job.work_thirst_per_s > 0.0
+	look.tiring_work = job != null and job.work_energy_per_s > 0.0
+	look.poison_dries = not body.multiplayer.is_server() or of_meters.drain_boost(DataEnums.Meter.THIRST) > 1.0
 	look.bites = bites_on(body)
 	look.by_the_fire = _by_a_hot_fire(body)
 	look.in_a_siesta = body.rest_state == PlayerBody.REST_SIESTA
+	look.lies_down = body.rest_state != 0 and body.rest_state != PlayerBody.REST_TABLE
+	look.pace_known = body.rest_state == 0 or body.multiplayer.is_server()
+	look.heals_lying = (look.in_a_siesta or body.rest_state == PlayerBody.REST_SLEEP) and of_meters.health < of_meters.health_max and of_meters.hunger > RestTuning.standard().heal_hunger_min
+	look.song = Sabor.heard_by(body)
 	look.floats = Equipo.has_capability(body, DataEnums.Capability.FLOAT_AT_ZERO_ENERGY)
 	# Asked only of a tired body: nobody else is told to sleep.
 	look.may_sleep = of_meters.energy > MeterBar.WARN_LOW or _may_lie_down(body)
@@ -95,7 +130,7 @@ func reason(meter: DataEnums.Meter, mark: MeterTrend.Mark, rate: float = 0.0, st
 	var falls: bool = mark == MeterTrend.Mark.DOWN or mark == MeterTrend.Mark.DOWN_FAST
 	match meter:
 		DataEnums.Meter.HEALTH:
-			return _health(mark, falls)
+			return _health(mark, -rate if falls else 0.0)
 		DataEnums.Meter.THIRST:
 			return _thirst(-rate) if mark == MeterTrend.Mark.DOWN_FAST else &""
 		DataEnums.Meter.HUNGER:
@@ -149,40 +184,63 @@ func mends() -> bool:
 
 ## Whether Ánimo falls because it is night and nothing here keeps the player company.
 func alone_in_the_dark() -> bool:
-	return context != null and context.phase == DataEnums.DayPhase.NIGHT and not context.teammate_nearby and not context.near_fire and not context.aura_keeps_company
+	return context != null and context.alone_in_the_dark()
 
 
-func _health(mark: MeterTrend.Mark, falls: bool) -> StringName:
-	if falls:
+# `falls_by`: points a second. Thirst, hunger and the hurricane each take a known share: where Salud goes much faster
+# than that, something bigger does it (a wound or a poison, whose own row says so, or jellyfish) and theirs is not the word.
+func _health(mark: MeterTrend.Mark, falls_by: float) -> StringName:
+	if mark == MeterTrend.Mark.DOWN or mark == MeterTrend.Mark.DOWN_FAST:
 		if context != null and context.at_sea and context.in_water and not floats and meters.energy <= SurvivalMeters.EMPTY_EPSILON:
 			return DROWN
-		if context != null and context.storm_harm_per_s > 0.0:
-			return STORM
 		if meters.thirst <= 0.0:
-			return DRY
-		return STARVED if meters.hunger <= 0.0 else &""
+			return _if_most(DRY, meters.tuning.dry_health_per_s, falls_by)
+		if context != null and context.storm_harm_per_s > 0.0:
+			return _if_most(STORM, context.storm_harm_per_s, falls_by)
+		return _if_most(STARVED, meters.tuning.starving_health_per_s, falls_by) if meters.hunger <= 0.0 else &""
 	if mark == MeterTrend.Mark.UP:
 		return HEAL
 	return mend_wants()
 
 
-# `falls_by`: points a second. A job that costs thirst takes more than the place and the hour do.
+# `key` where what it `takes` is at least half of all that goes.
+func _if_most(key: StringName, takes: float, falls_by: float) -> StringName:
+	return &"" if pace_known and falls_by > takes * HEALTH_SHARE else key
+
+
+# `falls_by`: points a second. What the place, the hour and a sting take is known on every peer; what a poison
+# or a glass of sea water take on top is the host's, so it is told by how much faster Sed falls. (The HUD waits
+# for the rate to settle before it says either: a rate remembers where the body has just been.)
 func _thirst(falls_by: float) -> StringName:
 	if context == null:
 		return &""
+	var stung: bool = meters.has_status(DataEnums.Status.STUNG)
+	var ordinary: float = SurvivalRules.thirst_drain(context, meters.tuning) * (meters.tuning.stung_thirst_factor if stung else 1.0) * meters.world_drain_factor * meters.thirst_boost_factor
+	if in_a_siesta:
+		ordinary += RestTuning.standard().siesta_thirst_per_s
+	if pace_known and falls_by > ordinary * WORK_SHOWS:
+		if thirsty_work:
+			return WORK
+		if not poison_dries or not meters.has_status(DataEnums.Status.POISON) or falls_by > ordinary * POISON_MOST:
+			return SALT
+		# Swimming, or the sun of a scorching day, may still take clearly more than the poison does.
+		var at_rest := MeterContext.new()
+		at_rest.phase = context.phase
+		at_rest.lone = context.lone
+		at_rest.shaded = true
+		var place: float = SurvivalRules.thirst_drain(context, meters.tuning) / maxf(SurvivalRules.thirst_drain(at_rest, meters.tuning), 0.001)
+		if (falls_by - ordinary) * PLACE_OVER_POISON >= ordinary * (1.0 - 1.0 / maxf(place, 1.0)):
+			return POISON
 	if context.swimming:
 		return SEA
 	if in_a_siesta:
 		return SIESTA
-	var stung: bool = meters.has_status(DataEnums.Status.STUNG)
-	var ordinary: float = SurvivalRules.thirst_drain(context, meters.tuning) * (meters.tuning.stung_thirst_factor if stung else 1.0) * meters.drain_boost(DataEnums.Meter.THIRST)
-	if working and falls_by > ordinary * WORK_SHOWS:
-		return WORK
-	if stung:
-		return STING
 	if context.in_direct_sun():
 		return SUN
-	return HOT_DAY if context.thirst_factor > 1.0 else &""
+	var hot: float = context.thirst_factor if context.phase != DataEnums.DayPhase.NIGHT else 1.0
+	if hot > 1.0 and not (stung and hot <= meters.tuning.stung_thirst_factor):
+		return HOT_DAY
+	return STING if stung else &""
 
 
 func _hunger() -> StringName:
@@ -190,31 +248,37 @@ func _hunger() -> StringName:
 		return SEA
 	if working:
 		return WORK
-	return HEAL if mends() else &""
+	return HEAL if heals_lying or mends() else &""
 
 
-# `falls_by`: points a second, 0 while it does not fall. A job is why only when it takes something itself: more
-# than the insects and a low Ánimo take meanwhile.
+# `falls_by`: points a second, 0 while it does not fall. A job is why only when it takes something itself, and no
+# less than the insects or a low Ánimo take meanwhile.
 func _energy(mark: MeterTrend.Mark, falls_by: float, still_s: float) -> StringName:
 	if mark == MeterTrend.Mark.DOWN or mark == MeterTrend.Mark.DOWN_FAST:
-		if move == MovementStep.Move.SWIM or move == MovementStep.Move.DIVE:
+		# In an island's water only moving costs; on a crossing, being in it does.
+		if (move == MovementStep.Move.SWIM or move == MovementStep.Move.DIVE) and (context == null or context.at_sea or not context.still):
 			return SWIM
 		if move == MovementStep.Move.RUN:
 			return RUN
 		var tier: AnimoTier = meters.animo_tier_data()
 		var sad: float = tier.energy_per_s if tier != null and meters.energy > tier.energy_floor else 0.0
 		var bugs: float = bites.get(DataEnums.Meter.ENERGY, 0.0)
-		if working and falls_by > bugs + sad + WORK_ENERGY_SHOWS:
+		var rest: float = falls_by - bugs - sad
+		if tiring_work and rest > WORK_ENERGY_SHOWS and rest >= bugs * MeterTrend.SLACK:
 			return WORK
+		# Blows, a spear or a spade spend it a point at a time: nobody need be told, but it is not the insects.
+		if pace_known and rest > maxf(bugs, sad):
+			return &""
 		if bugs > 0.0:
 			return BUGS
 		return SAD if sad > 0.0 else &""
+	var tune: StringName = MUSIC if mark == MeterTrend.Mark.UP and song != null and song.energy_per_s > 0.0 and not lies_down else &""
 	if context == null or context.at_sea or meters.energy >= SurvivalMeters.MAX_ENERGY - AT_CAP:
-		return &""
+		return tune
 	var stopped: bool = context.still and still_s >= meters.tuning.breather_delay_s
 	var breath_cap: float = minf(meters.tuning.breather_energy_cap, meters.energy_cap())
 	if mark == MeterTrend.Mark.UP:
-		return BREATH if stopped and meters.energy <= breath_cap + AT_CAP else &""
+		return BREATH if stopped and meters.energy <= breath_cap + AT_CAP else tune
 	if meters.hunger <= 0.0 and meters.energy >= meters.energy_cap() - AT_CAP:
 		return EMPTY
 	if not stopped or meters.energy > MeterBar.WARN_LOW or meters.energy < breath_cap - AT_CAP:
@@ -224,15 +288,30 @@ func _energy(mark: MeterTrend.Mark, falls_by: float, still_s: float) -> StringNa
 
 func _morale(mark: MeterTrend.Mark, falls: bool) -> StringName:
 	if falls:
-		if context != null and context.downed_morale_drain_per_s > 0.0:
-			return FALLEN
-		if bites.get(DataEnums.Meter.MORALE, 0.0) > 0.0:
-			return BUGS
-		var sinks: StringName = _strongest_aura(-1.0)
-		if sinks != &"":
-			return sinks
-		return ALONE if alone_in_the_dark() else &""
-	return _strongest_aura(1.0) if mark == MeterTrend.Mark.UP else &""
+		return _what_sinks_most()
+	if mark != MeterTrend.Mark.UP:
+		return &""
+	var lifts: AnimoAura = _strongest_aura(1.0)
+	if song != null and song.morale_per_s > (lifts.morale_per_s if lifts != null else 0.0):
+		return MUSIC
+	return _aura_key(lifts)
+
+
+# Of all that takes Ánimo now, what takes the most of it.
+func _what_sinks_most() -> StringName:
+	var aura: AnimoAura = _strongest_aura(-1.0)
+	var takes: Dictionary[StringName, float] = {
+		FALLEN: context.downed_morale_drain_per_s if context != null else 0.0,
+		BUGS: bites.get(DataEnums.Meter.MORALE, 0.0),
+		ALONE: meters.tuning.morale_alone_night_per_s if alone_in_the_dark() else 0.0,
+	}
+	if aura != null:
+		takes[_aura_key(aura)] = -aura.morale_per_s
+	var worst: StringName = &""
+	for key: StringName in takes:
+		if takes[key] > float(takes.get(worst, 0.0)):
+			worst = key
+	return worst
 
 
 func _heat() -> StringName:
@@ -243,16 +322,21 @@ func _heat() -> StringName:
 	return FIRE if by_the_fire else &""
 
 
-# The aura in range that moves Ánimo the most the way of `sign` (1 up, -1 down), as a word's key.
-func _strongest_aura(sign_of: float) -> StringName:
+# The aura in range that moves Ánimo the most the way of `sign_of` (1 up, -1 down), or null.
+func _strongest_aura(sign_of: float) -> AnimoAura:
 	if auras == null:
-		return &""
+		return null
 	var best: AnimoAura = null
 	for aura_id: StringName in auras.ids:
 		var aura := AnimoAuraTable.standard().aura(aura_id)
 		if aura != null and aura.morale_per_s * sign_of > 0.0 and (best == null or absf(aura.morale_per_s) > absf(best.morale_per_s)):
 			best = aura
-	return StringName(AURA + best.id) if best != null else &""
+	return best
+
+
+# The word's key of `aura`, "" for none.
+static func _aura_key(aura: AnimoAura) -> StringName:
+	return StringName(AURA + aura.id) if aura != null else &""
 
 
 ## What the clouds of insects on `body` take by the second, by meter: each with the body inside it, out of the
@@ -284,13 +368,29 @@ static func _in_a_fires_light(body: PlayerBody) -> bool:
 	return false
 
 
-# Whether the hour lets `body` lie down (RestKeeper.kind_for), wherever it stands.
+# What the hands of `body` make in `task`: the recipe at the bench, or that of the build that stands where they work.
+# Null for anything else.
+static func _job_of(body: PlayerBody, task: BodyTask) -> RecipeData:
+	if task.prompt_id == BodyTask.BENCH:
+		return body.crafter.recipe_for(task.recipe_id, false) if body.crafter != null else null
+	for node: Node in body.get_tree().get_nodes_in_group(BuildSite.GROUP):
+		var site := node as BuildSite
+		if site != null and site.recipe != null and site.global_position.distance_to(task.at) <= AT_SITE_PX:
+			return site.recipe
+	return null
+
+
+# Whether the hour and the sky let `body` lie down (RestKeeper.kind_for and what it refuses), wherever it stands.
 static func _may_lie_down(body: PlayerBody) -> bool:
 	if body.climate.phase == DataEnums.DayPhase.NIGHT:
 		return true
 	if body.climate.phase == DataEnums.DayPhase.DAY and RestTuning.standard().is_siesta_time(body.climate.time_of_day_s):
 		return true
-	return Objective.raft_waits(CoopSession.of(body))
+	var session := CoopSession.of(body)
+	var storm := HurricaneKeeper.of(session)
+	if storm != null and storm.is_blowing():
+		return true
+	return Objective.leaving_waits(session) and not (storm != null and storm.sea_closed())
 
 
 # Whether a lit fire is near enough to be hot by at midday (FireHeat's own test).

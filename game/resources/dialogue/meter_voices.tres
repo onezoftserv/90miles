@@ -668,7 +668,7 @@ script = ExtResource("3_dl")
 id = &"meter_energy_25_3"
 speaker_id = &"player"
 text_es = "«¡El que no descansa, no llega!», diría la vieja. Y hay que llegar."
-text_en = "\"If you don't rest, you don't get there!\" the old lady would say. And we have to get there."
+text_en = "\"If you don't rest, you don't get there!\" the old lady would say. And I have to get there."
 
 [sub_resource type="Resource" id="Line_meter_energy_25_4"]
 script = ExtResource("3_dl")
@@ -1039,7 +1039,7 @@ script = ExtResource("3_dl")
 id = &"swim_first_1"
 speaker_id = &"player"
 text_es = "Nadar cansa y da sed. Si me falta el aire, floto y lo cojo."
-text_en = "Swimming tires you and dries you out. Short of breath, I'll float and get it back."
+text_en = "Swimming's tiring, and it dries you out. If I'm out of breath, I float till I get it back."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_swim_first_2"]

@@ -96,7 +96,7 @@ The loose colours are the edges with no dark line on purpose: the terrace runs o
 
 ## What of the spec it answers
 
-`art-pass`, "The places' pictures": a terrace of tiles, a clean pool full to its edge, sunbeds with their towels rolled, a trolley of towels with its man, two rows of ladies in flowered caps in the water with their teacher on the edge; the light before sunrise; the sand they walked up from, with the sea they left; no vessel, no empty chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole, and not one px of theirs over or under the hosts, the props or the caption.
+`art-pass`, "The places' pictures": a terrace of tiles, a clean pool full to its edge, sunbeds with their towels rolled, a trolley of towels with its man, two rows of ladies in flowered caps in the water with their teacher on the edge; the light of daybreak with the lamps still lit; the sand they walked up from, with the sea they left; no vessel, no empty chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole, and not one px of theirs over or under the hosts, the props or the caption.
 
 `crossing`, "Three lights on the coast": four lamps, evenly spaced, like no other place by day or by night.
 
