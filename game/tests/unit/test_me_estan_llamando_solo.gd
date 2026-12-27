@@ -195,7 +195,7 @@ func test_after_a_call_a_friend_from_another_house_goes_back_the_way_they_came()
 	var call := _call()
 	_shell.start_solo()
 	var way_in := NetJoinTarget.at_address("198.51.100.7", 7780)
-	way_in.from_port = 21345
+	way_in.from_port = NetHarness.port_of_a_friend()
 	_shell._request = NetRequest.new(NetRequest.Kind.JOIN, 0, way_in)
 	_shell._way_in = way_in
 	call.leave(_shell)
