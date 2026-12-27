@@ -544,10 +544,13 @@ func is_final_crossing() -> bool:
 	return on_last_island() and next_id().is_empty()
 
 
-## cuento-completo: whether the island a crossing that leaves now reaches has sand to land on: every one but the final
-## approach's buoy. True with no island ahead.
+## cuento-completo: whether the island a crossing that leaves now reaches has sand where the pole of a bottle's note
+## stands: every one but the final approach's buoy, and the secret cay, where nobody planted any
+## (lo-que-dice-la-regla). True with no island ahead.
 func sand_ahead() -> bool:
 	var next: StringName = next_id()
+	if next == SecretTuning.standard().cay_layout_id:
+		return false
 	if next.is_empty() or not GameState.content.has_entry(&"chains", next):
 		return true
 	var chain := GameState.content.get_entry(&"chains", next) as ChainData
@@ -705,6 +708,10 @@ func arrival_integrity() -> float:
 	# vale-la-pena: a companion who knows rafts beaches it with less harm (Papo).
 	var riders: Array[int] = []
 	riders.assign(best.riders.keys())
+	# lo-que-dice-la-regla: a raft that came in tow has none of its own: they sat in the boat that brought it.
+	if riders.is_empty():
+		for result: CrossingResult in _results.filter(RaftTow.brings):
+			riders.append_array(result.riders.keys())
 	var wear: float = Experiencia.raft_wear_factor(Experiencia.run_level()) * CompanionSkill.landing_wear(CompanionSkill.blocks_aboard(self, riders))
 	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum, wear)
 
@@ -750,7 +757,7 @@ func previous() -> StringName:
 func restart() -> void:
 	if not session.multiplayer.is_server():
 		return
-	_relocate(previous(), history.previous_index())
+	_relocate(previous(), history.previous_index(), false)
 
 
 ## Host (guardacostas-capture "Release at the next island"): the party lands on the next island this
@@ -763,7 +770,7 @@ func release() -> void:
 	if to_id.is_empty() or resolve(to_id, _next_index(to_id)).is_empty():
 		session.end_off_the_chain.rpc()
 		return
-	_relocate(to_id, _next_index(to_id))
+	_relocate(to_id, _next_index(to_id), true)
 
 
 ## Host (el-estrecho): whether the whole-party capture now came at sea on the final crossing: the
@@ -843,11 +850,12 @@ func _on_party_travel(onward: bool) -> void:
 
 # Host: every player in the session lands on `island_id` at its landing cells in peer order (no
 # scatter), with their health and energy, as island number `index`, with no vessel beached. A chain
-# is regenerated from the run seed, so the same reference gives the same island.
-func _relocate(island_id: StringName, index: int) -> void:
+# is regenerated from the run seed, so the same reference gives the same island. `onward`: a release.
+func _relocate(island_id: StringName, index: int, onward: bool = false) -> void:
 	# el-que-vuelve: a release lands the party on the next island like a crossing; a restart does not.
+	# lo-que-dice-la-regla: the secret cay too, which keeps the number of the island before it.
 	var back: Array[int] = []
-	if index > history.current_index():
+	if onward:
 		back = ComeBack.bring(session)
 	var arrivals: Dictionary = {}
 	for peer_id: int in session.peer_ids():

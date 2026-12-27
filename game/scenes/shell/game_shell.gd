@@ -246,6 +246,7 @@ func _ready() -> void:
 	rematch.called.connect(_on_rematch_called)
 	trail = RunTrail.attach(self)
 	_look_at_the_fit()
+	_hear_the_window_key()
 	# los-avisos: every menu's sounds, for as long as the game runs.
 	menu_sounds = MenuSounds.new()
 	menu_sounds.own_look = _own_look
@@ -268,11 +269,7 @@ func _ready() -> void:
 	show_title()
 
 
-# el-mando-a-la-mano: which device is in use, for every key a screen or a HUD names. The mouse's pointer
-# goes while the gamepad plays and comes back as the mouse moves.
 func _input(event: InputEvent) -> void:
-	InputLabels.note(event)
-	pointer.heard(event)
 	# de-una-pantalla-a-otra: a press in the dark picks nothing on a menu nobody can see yet; the fade, which
 	# hears it first, took it as its skip. (In a run it goes on to the game; the summary holds its own
 	# buttons, and the host-lost screen stands over the fade, in plain sight.)
@@ -285,13 +282,11 @@ static func _picks(event: InputEvent) -> bool:
 	return event is InputEventMouseButton or MENU_ACTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"toggle_fullscreen"):
-		settings.fullscreen = not settings.fullscreen
-		settings.save()
-		apply_display()
-		settings.fullscreen_switched.emit()
-		get_viewport().set_input_as_handled()
+func _switch_fullscreen() -> void:
+	settings.fullscreen = not settings.fullscreen
+	settings.save()
+	apply_display()
+	settings.fullscreen_switched.emit()
 
 
 ## Fits the window to the settings: fullscreen, or the largest (or the fixed) whole-number
@@ -370,6 +365,14 @@ func _look_at_the_fit() -> void:
 	look.autostart = true
 	look.timeout.connect(_fit_the_picture)
 	add_child(look)
+
+
+# la-otra-mitad: the key for the whole screen, heard in a pause too.
+func _hear_the_window_key() -> void:
+	var keys := WindowKeys.new()
+	keys.name = "WindowKeys"
+	keys.fullscreen_pressed.connect(_switch_fullscreen)
+	add_child(keys)
 
 
 func _fit_the_picture() -> void:
@@ -2234,7 +2237,8 @@ func _on_libreta_line(entry: Dictionary) -> void:
 
 
 func _process(_delta: float) -> void:
-	pointer.in_run = flow == Flow.RUN
+	# In a party's run menu, which stops nothing, the pointer stays as it does in every other menu.
+	pointer.in_run = flow == Flow.RUN and not (is_instance_valid(hud) and hud.pause_menu.visible)
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
 	if tint != null and fade != null and fade.is_opaque():
 		tint.snap()

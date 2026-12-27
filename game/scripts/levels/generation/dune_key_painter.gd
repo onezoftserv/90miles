@@ -22,7 +22,7 @@ const MIN_DUNE_WATER: int = 4
 
 ## Paints one attempt: what ReefRingPainter.paint returns ({terrain, grid, land_target, land_count,
 ## shore_width, spine_tiles, rolled_tiles, to_water, lee_coast, failures}), plus `windward` (1 on the
-## windward coast cells), `windward_width`, `dune_width` and `shallows_width` for the tests. With a
+## windward coast cells), `windward_beach` (1 on the beach behind them), `windward_width`, `dune_width` and `shallows_width` for the tests. With a
 ## failure (a spine cut too short) nothing is painted.
 static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: RandomNumberGenerator) -> Dictionary:
 	var grid := IslandGrid.new(chain.grid_size.x, chain.grid_size.y)
@@ -58,7 +58,7 @@ static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: 
 	return {
 		"terrain": terrain, "grid": grid, "land_target": shaped["target"], "land_count": shaped["land_count"],
 		"shore_width": shore_width, "spine_tiles": shaped["spine_tiles"], "rolled_tiles": shaped["rolled_tiles"],
-		"to_water": to_water, "lee_coast": lee_coast, "windward": windward, "windward_width": windward_width,
+		"to_water": to_water, "lee_coast": lee_coast, "windward": windward, "windward_beach": windward_beach, "windward_width": windward_width,
 		"dune_width": dune_width, "shallows_width": shallows_width, "failures": PackedStringArray(),
 	}
 

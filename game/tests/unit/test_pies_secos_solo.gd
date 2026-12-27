@@ -17,7 +17,7 @@ const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const EXCHANGE_S: float = 20.0
 const STEP_S: float = 0.25
 const RAMONS: Array[String] = ["Antes, con un pie ahí arriba ya eras americano.", "¿Y ahora?", "Ahora eres un tipo parado en un pilote."]
-const TOMASES: Array[String] = ["En el noventa y cinco era tocar tierra y ya. Pies secos.", "Abuelo, eso se acabó en el dos mil diecisiete.", "¿Y entonces pa' qué me apuran? Yo me quedo en mi pilote."]
+const TOMASES: Array[String] = ["En el noventa y cinco era tocar tierra y ya. Pies secos.", "Abuelo, eso se acabó en el dos mil diecisiete.", "¿Y entonces pa' qué me apuran? En ese pilote me cabe el sillón."]
 
 var settings_path: String = UserTmp.path("test_pies_secos_solo_settings.cfg")
 var shell: GameShell

@@ -31,7 +31,7 @@ func test_he_is_content() -> void:
 	assert_almost_eq(rule.chance, 0.4, 0.0001)
 	assert_eq([rule.min_island, rule.max_island], [2, 5], "any island after the first, before the last")
 	assert_eq(rule.stand_terrains, [DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB] as Array[DataEnums.Terrain], "alone, hiding")
-	assert_true(rule.chain_ids.is_empty() and rule.route_id.is_empty(), "on any island")
+	assert_true(rule.route_id.is_empty(), "whatever the ways off")
 	assert_eq(block.follow_mode, CompanionData.FollowMode.FIRST_FEEDER)
 	assert_eq(block.max_health, 60.0)
 	assert_eq(block.consumption_mult, 0.5, "half rations")
@@ -57,6 +57,21 @@ func test_he_is_content() -> void:
 	assert_eq(state.health, 60.0)
 	for line: String in ContentValidator.validate(GameState.content):
 		assert_false(line.contains("yunior"), line)
+
+
+# falta-en-la-lista: his rule names the cays with ground for him, so "Lo visto" sends nobody to look for him on another.
+func test_his_rule_names_every_cay_with_dunes_or_scrub() -> void:
+	var rule: NpcSpawnRuleData = npc.spawn_rules[0]
+	var asked: Dictionary[StringName, bool] = {}
+	for index: int in range(rule.min_island, rule.max_island + 1):
+		for id: StringName in Journey.pool(index):
+			if asked.has(id):
+				continue
+			asked[id] = true
+			var cells: Dictionary[Vector2i, DataEnums.Terrain] = IslandLayout.build(IslandSource.resolve(id, index, 7)["layout"] as IslandLayoutData).terrain.cells
+			var his: bool = cells.values().any(func(ground: DataEnums.Terrain) -> bool: return rule.stand_terrains.has(ground))
+			assert_eq(rule.chain_ids.has(id) or rule.layout_ids.has(id), his, "%s: dunes or scrub" % id)
+	assert_gt(asked.size(), 5, "every cay of the forks")
 
 
 func test_his_own_roll_is_his_alone() -> void:

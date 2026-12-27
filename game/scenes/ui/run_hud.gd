@@ -1029,6 +1029,13 @@ func shout_spare_rects() -> Array[Rect2]:
 			rects.append(Rect2(corner, world_to_hud(drawn.end) - corner))
 		else:
 			rects.append(prompt.body_rect(figure as PlayerBody))
+	rects.append_array(name_rects())
+	return rects
+
+
+## Where the names over the friends' heads are read now, in HUD pixels.
+func name_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
 	for node: Node in get_tree().get_nodes_in_group(NameTag.GROUP):
 		var tag := node as NameTag
 		if tag == null or not tag.is_visible_in_tree() or CoopSession.of(tag) != session:

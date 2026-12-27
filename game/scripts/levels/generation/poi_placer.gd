@@ -27,6 +27,8 @@ var lee_coast: PackedInt32Array
 var shore_width: int = 0
 ## los-yates: the cells the painter marked for its own POIs (the yacht flat's berths); none on any other.
 var sites: Array[Vector2i] = []
+## la-otra-mitad: 1 on the cells of the beach that the hurricane's wind blows onto; empty on an island without one.
+var windward_beach := PackedInt32Array()
 var walkable: PackedInt32Array
 ## el-manglar: Chebyshev tiles to deep water, made the first time a CHANNEL placement asks.
 var _to_deep := PackedInt32Array()
@@ -87,6 +89,7 @@ func _init(template: ChainData, content: ContentCatalog, painted: Dictionary) ->
 	shore_width = painted["shore_width"]
 	if painted.has("sites"):
 		sites.assign(painted["sites"])
+	windward_beach = painted.get("windward_beach", PackedInt32Array())
 	# el-manglar: a cost mask, so a walk through the roots counts their half speed.
 	walkable = grid.walk_costs(terrain)
 	anchors.assign(painted.get("anchors", {}))
@@ -463,7 +466,14 @@ func _placement_fits(placement: DataEnums.Placement, cell: Vector2i, offshore_ti
 		# los-yates: on one of the painter's own cells (the yachts on their flat).
 		DataEnums.Placement.BERTH:
 			return sites.has(cell)
+		DataEnums.Placement.WINDWARD_BEACH:
+			return _windward(i)
 	return false
+
+
+# la-otra-mitad: whether cell index `i` lies on the beach that the hurricane's wind blows onto.
+func _windward(i: int) -> bool:
+	return i < windward_beach.size() and windward_beach[i] != 0
 
 
 # las-noventa-millas: the Chebyshev distance in tiles from cell index `i` to the nearest land cell.
@@ -649,6 +659,8 @@ func _lay_entry(entry: SpawnEntryData, poi_id: StringName, anchor: Vector2i, amb
 		elif not entry.on_terrain.has(kind):
 			return false
 		if not entry.beside_terrain.is_empty() and not _beside(cell, entry.beside_terrain):
+			return false
+		if entry.windward and not _windward(grid.index_of(cell)):
 			return false
 		if ambient:
 			return entry.far_share <= 0.0 or walk[grid.index_of(cell)] >= far_from

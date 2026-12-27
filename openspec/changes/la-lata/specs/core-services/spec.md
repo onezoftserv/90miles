@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Going on undoes nothing
-A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger and Ánimo SHALL be the lower of the arrival's and the last ones, but for what "The lost work is given back" gives. Energy SHALL be, with the same exception, the lower of the last one and the arrival's plus what lying down has given since: a rest is paid in hours, thirst and hunger, and the hours stay spent, and the thirst and hunger too but for that same exception, while what a meal gave goes as the meal comes back. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. Nothing else gained on the island SHALL be kept, but for what the tin gave that had been left in it on another trip (`endings-progression`, "The tin"). A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
+A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger and Ánimo SHALL be the lower of the arrival's and the last ones, but for what "The lost work is given back" gives. Energy SHALL be, with the same exception, the lower of the last one and the arrival's plus what lying down has given since: a rest is paid in hours, thirst and hunger, and the hours stay spent, and the thirst and hunger too but for that same exception, while what a meal gave goes as the meal comes back. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. A companion that asked to stay and was talked round SHALL stay talked round, for the Ánimo that it cost stays spent; one that nobody insisted with asks again. Nothing else gained on the island SHALL be kept, but for what the tin gave that had been left in it on another trip (`endings-progression`, "The tin"). A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
 
 #### Scenario: A bad stay
 - **GIVEN** a solo player who landed with 80 health, 2 coconuts and 3 ropes
@@ -42,3 +42,8 @@ A run gone on with SHALL begin its island again from the shore. Of what the play
 - **GIVEN** a solo player who used up the motor they brought
 - **WHEN** they close the game and go on
 - **THEN** no motor comes back
+
+#### Scenario: Solo, a yes paid for
+- **GIVEN** a solo player on the last island who has insisted with Tomás and lost 20 Ánimo for it
+- **WHEN** they close the game and go on
+- **THEN** the Ánimo stays lost, he does not ask to stay again, and the raft's launch prompt names nobody

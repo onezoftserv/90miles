@@ -52,6 +52,19 @@ func test_solo_a_rock_ahead_says_which_way_to_swim() -> void:
 	assert_eq(_danger(crossing), text.rock_swim_west[0])
 
 
+# si-tienes-balsa: the raft's lamp or a lookout had it called aboard before its usual time, and then they fell in.
+func test_solo_a_rock_called_early_aboard_is_called_as_early_to_the_swimmer() -> void:
+	var crossing := _swum([CrossingBeat.create(20.0, K.ROCK, 0), CrossingBeat.create(60.0, K.ROCK, 0)])
+	var usual_s: float = 20.0 - crossing.tuning.hazard_lead_s
+	CrossingRig.run(crossing, usual_s - 1.0)
+	_put(crossing, 0.5)
+	assert_eq(_danger(crossing), "", "nobody has called it")
+	crossing.early[0] = true
+	assert_eq(_danger(crossing), text.rock_swim_east[0], "called already")
+	_put(crossing, 3.0)
+	assert_eq(_danger(crossing), "", "and out of its lane, nothing")
+
+
 func test_solo_following_the_call_saves_the_swimmer() -> void:
 	var crossing := _swum([CrossingBeat.create(20.0, K.ROCK, 0)])
 	CrossingRig.run(crossing, 15.5)

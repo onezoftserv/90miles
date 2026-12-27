@@ -230,7 +230,7 @@ func test_left_behind_she_weighs_on_the_lone_player() -> void:
 	body.meters.morale = 80.0
 	marisol.global_position = body.global_position + Vector2(PlayerBody.TILE_SIZE, 0.0)
 	keeper.board(_route(&"dolphins"), body.global_position, [body] as Array[PlayerBody])
-	assert_eq(keeper.last_call, &"marisol_refuse_vessel_1", "she will not ride the dolphins, and says so")
+	assert_eq(keeper.last_call, &"marisol_refuse_binoculars_swim_1", "she will not swim behind the dolphins, and says so")
 	assert_eq(keeper.members[MARISOL].where, CompanionKeeper.Where.GONE, "left on the sandbar")
 	assert_true(shell.session.run_record.has_flag(&"companion_marisol_left_behind"))
 	assert_almost_eq(body.meters.morale, 65.0, 0.01, "morale -15")

@@ -1852,7 +1852,7 @@ The sounds that answer to something seen to strike, shut or land, those the audi
 - **THEN** the clap comes within 60 ms
 
 ### Requirement: A friend's blow and meal are heard
-- When another player's health falls at once by what the bars count as a hit (`HurtCueTuning.change_margin` past the steady loss), each peer near SHALL hear `mate_hurt` once from that player, `blow_wait_s` (under a tenth of a second) after it is read and without waiting for a stroke to be drawn. From `big_hit` on it SHALL be louder and lower.
+- When another player's health falls at once by what the bars count as a hit (survival-meters "Hits and drains are told apart"), each peer near SHALL hear `mate_hurt` once from that player, `blow_wait_s` (under a tenth of a second) after it is read and without waiting for a stroke to be drawn. From `big_hit` on it SHALL be louder and lower.
 - It SHALL NOT be heard for the body the HUD shows (one's own, or the watched friend's for a dead player), for one who is down, dead, taken or gone, for the blow that puts them down, nor when a blow to the body the HUD shows was read no more than `one_blow_s` before it or is read before it is told.
 - When another player is better at once and, within `meal_within_s`, their own bag or that of a player in reach has lost something eaten, drunk or applied, each peer near SHALL hear that use's own sound (`HandSoundTuning.use_ids`) once from them, `mate_db` softer than one's own. Food that also hurts SHALL be heard as the meal alone.
 - Whoever feeds or bandages a friend SHALL NOT hear it a second time from the friend. A thing moved between pockets, handed over, thrown or set down SHALL NOT be heard as a meal by itself, and one handed or thrown to a friend SHALL NOT be heard as what that friend has just had, whichever comes first, the word of it or the bags.
@@ -2255,7 +2255,7 @@ When a patrol boat goes on its way with a player aboard, rowed out by its squad 
 - **THEN** neither `rowed_off` nor `patrol_calm` is heard
 
 ### Requirement: The last seconds of a whole party are heard
-While this peer's own player is on the ground and nobody is left who could come (`UsePlan.may_stand_self`), the loop `last_stand_id` SHALL be held at `last_stand_far`, and at full level in the last `last_stand_loud_s`. A lone player's last stand SHALL be at full level from the first. It SHALL stop when the player is up, dead, off the island or in the guard's hands, or when somebody else stands.
+While this peer's own player is on the ground and nobody is left who could come (`UsePlan.may_stand_self`), the loop `last_stand_id` SHALL be held at `last_stand_far`, and at full level in the last `last_stand_loud_s`. A lone player's last stand SHALL be at full level from the first. It SHALL stop when the player is up, dead or in the guard's hands, when somebody else stands, and, but for a lone player's last stand, off the island.
 
 #### Scenario: Solo, a last stand
 - **GIVEN** one offline player

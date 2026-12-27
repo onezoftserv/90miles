@@ -158,7 +158,8 @@ func leak_start() -> Vector2:
 
 ## Where the chevron over each downed teammate in view points now (its tip, in HUD pixels), by
 ## peer id order. Empty alone, under a screen and for teammates out of view (their pointer says it).
-## la-mano-al-que-cayo: over what is written there (a speech bubble, the interact prompt), never on it.
+## la-mano-al-que-cayo: over what is written there (a speech bubble, the interact prompt, a name), never on it. It goes
+## with the figure of one who is dragged, which lies a little behind the body's place.
 func cue_points() -> Array[Vector2]:
 	var points: Array[Vector2] = []
 	if solo or not is_instance_valid(hud) or not is_instance_valid(session) or hud.screen_shown:
@@ -175,7 +176,7 @@ func cue_points() -> Array[Vector2]:
 			continue
 		var look := body.get_node_or_null(^"BodyLook") as BodyLook
 		var head_y: float = look.head_y() if look != null else 0.0
-		var point: Vector2 = hud.world_to_hud(body.get_global_transform_with_canvas() * Vector2(0.0, head_y - CUE_RISE_PX))
+		var point: Vector2 = hud.world_to_hud(body.get_global_transform_with_canvas() * (Vector2(0.0, head_y - CUE_RISE_PX) + DragLook.off_of(body)))
 		if SiteArrow.VIEW.has_point(point):
 			points.append(_over_written(point.round()) + Vector2(0.0, bob))
 	return points
@@ -183,7 +184,9 @@ func cue_points() -> Array[Vector2]:
 
 # `tip` moved up over the plates the chevron would be drawn on; where it was when there is no room over them.
 func _over_written(tip: Vector2) -> Vector2:
-	var plates: Array[Rect2] = hud.floats.written() if is_instance_valid(hud.floats) else [] as Array[Rect2]
+	var plates: Array[Rect2] = hud.name_rects()
+	if is_instance_valid(hud.floats):
+		plates.append_array(hud.floats.written())
 	var at: Vector2 = tip
 	# Over one of them the next may be in the way.
 	for _pass: int in plates.size():

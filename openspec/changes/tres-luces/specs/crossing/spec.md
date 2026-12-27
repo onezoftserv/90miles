@@ -109,7 +109,7 @@ Solo: with exactly 1 player the rule is the same. A lone rider who holds the lin
 - **THEN** they saw both sets of lights, and the crossing ended at its plan's length
 
 #### Scenario: The false lights go out before the landing
-- **GIVEN** a last crossing of 160 s, at 130 s
+- **GIVEN** a last crossing of 160 s, at 140 s
 - **WHEN** any rider looks at the horizon
 - **THEN** only the steady lights show, and being off the line costs nothing
 

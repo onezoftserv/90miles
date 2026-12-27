@@ -46,6 +46,16 @@ static func spot_for(built: IslandLayout, item_id: StringName, tuning: SecretTun
 	return spots[dice.randi_range(0, spots.size() - 1)]
 
 
+## lo-que-dice-la-regla: the run flag set once somebody takes `item_id`: an island built again after a capture lays no
+## second one, and one that nobody had found lies there still.
+static func taken_flag(item_id: StringName) -> StringName:
+	return StringName("secreto_%s" % item_id)
+
+
+static func was_taken(session: CoopSession, item_id: StringName) -> bool:
+	return session != null and session.run_record != null and session.run_record.has_flag(taken_flag(item_id))
+
+
 ## Whether the party in `session` carries both pieces between them.
 static func party_carries_both(session: CoopSession, tuning: SecretTuning) -> bool:
 	if session == null:

@@ -75,14 +75,14 @@ He is no creature: no `CreatureData` and no entry in `creature_art.tres`.
 - **Where the riders start with him aboard**, in their order, from the deck's centre: (−14, −4), (14, 1), (29, −7) and (−29, −7). Each is 7 to 13 px from a paddle and nearer to it than to the pig, the stove, the mast or Felo's thing. Nobody's face is behind another rider, and those of the two end seats are seen. With four riders and two companions or more, his owner, in the raft's north-west corner, is behind the fourth until that one takes a step.
 - **What covers him:** the riders. The one who starts at (14, 1) hides 3 columns of his snout, and the one at (−14, −4), while he is nervous, his tail and the back of his rump. The eye, the ear and the air under him stay in sight.
 - **What he covers:** 10 to 16 px of the stove's right edge, never its flame; while he is nervous, the elbow of whoever has the third seat, (−18, −5); and of a leak at (±8, 8) the jet, but not the drop that marks it, except for a third of it at the top of his jump.
-- **The prompt goes under the rider**, its top 14 px under their feet, and what his owner says goes under the vessel, out from it. `puerco_pantalla_dia.png` has the row, the prompt and the words up at once: they cover the tank and the pontoons, and neither the pig nor a face.
+- **The prompt stands in its place under the hull**, as every prompt aboard, and what his owner says goes under the vessel, out from it. `puerco_pantalla_dia.png` has the row, the prompt and the words up at once: they cover the tank and the pontoons, and neither the pig nor a face.
 - **Whoever scratches** plays the game's `work_side`, facing him.
 
 ## What the code has to give
 
 - `CrossingPasajeroLook`: the pig's sprite, its animation from what the host says (calm, nervous, held, squealed, broken), and the flip while he is scratched.
 - Its node after `Companions` in the crossing, at the same z, −18.
-- `InteractPrompt.vessel_key` knows `RescuePoint` alone: teach it `PuercoPoint`, as `felo-y-el-tareco` asks for `TarecoPoint`. Without it the prompt lies over the pig and the player's face.
+- The prompt needs nothing: aboard, every job's stands in its place under the hull (`InteractPrompt._under_hull`), clear of the pig and of the player's face.
 - Ashore, the pig drawn by his owner's look: behind him while he sits, before him while he stands.
 
 ## Easy to undo by mistake

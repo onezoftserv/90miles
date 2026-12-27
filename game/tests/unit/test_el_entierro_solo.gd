@@ -103,14 +103,14 @@ func _broken_raft() -> CrossingResult:
 
 # Marisol joins on the sandbar, boards the raft with the lone player, and the raft breaks under her on
 # the way to the coast cay: she is lost, and the lone player lands there.
-func _lose_her_at_sea(body: PlayerBody) -> bool:
+func _lose_her_at_sea(body: PlayerBody, landing: StringName = COAST) -> bool:
 	var marisol := await _join(body)
 	if marisol == null:
 		return false
 	marisol.global_position = body.global_position + Vector2(PlayerBody.TILE_SIZE, 0.0)
 	_keeper().board(_route(&"raft"), body.global_position, [body] as Array[PlayerBody])
 	shell.travel._results.append(_broken_raft())
-	shell.session.travel_to(String(COAST), 2, "", {1: ARRIVAL}, 0.0)
+	shell.session.travel_to(String(landing), 2, "", {1: ARRIVAL}, 0.0)
 	await wait_process_frames(2)
 	await wait_physics_frames(2)
 	return true
@@ -140,6 +140,19 @@ func _hand(body: PlayerBody, id: StringName) -> void:
 	for index: int in body.inventory.slots.size():
 		if body.inventory.slots[index].item_id == id:
 			body.held_slot = index
+
+
+# lo-que-dice-la-regla: nobody ever died on the secret cay, and nobody is brought there.
+func test_solo_the_sea_brings_nobody_to_the_secret_cay() -> void:
+	var body := await _run()
+	assert_true(await _lose_her_at_sea(body, &"cayo_sin_norte"), "she joined on the sandbar")
+	assert_true(shell.island.layout.off_graph)
+	assert_eq((_keeper().members[MARISOL] as CompanionKeeper.Member).where, CompanionKeeper.Where.GONE)
+	assert_null(_funeral().grave_of(MARISOL), "no grave on the one untouched beach")
+	shell.session.travel_to(String(COAST), 2, "", {1: ARRIVAL}, 0.0)
+	await wait_process_frames(2)
+	await wait_physics_frames(2)
+	assert_not_null(_funeral().grave_of(MARISOL), "she comes ashore on the next")
 
 
 func test_solo_the_sea_brings_her_back_and_the_lone_player_buries_her() -> void:

@@ -35,11 +35,17 @@ const SIP_MAX_S: float = 1.0
 
 
 ## Whether `other` can be handed something: in play and on their feet (not dead, downed, in a last
-## stand, captive or waiting on the next shore).
+## stand, captive or waiting on the next shore). lo-que-dice-la-regla: nor somebody whose game was cut off: they lie
+## there, down, with no hands to take it, and what they had would go into a bag that nobody opens.
 static func can_receive(other: PlayerBody) -> bool:
-	if other == null or other.left_island or other.captive or other.taken:
+	if other == null or other.left_island or other.captive or other.taken or _cut_off(other):
 		return false
 	return not (other.meters.dead or other.meters.downed or other.meters.last_stand)
+
+
+# Whether `other`'s game was cut off and their body waits for it (every peer is told).
+static func _cut_off(other: PlayerBody) -> bool:
+	return other.net != null and other.net.net_dropped
 
 
 ## The nearest teammate of `session` within 1 tile of `body` who can receive, or null (always
@@ -145,7 +151,7 @@ static func needier(body: PlayerBody, action: ItemUseData, session: CoopSession,
 			continue
 		for peer_id: int in session.peer_ids():
 			var other := session.body(peer_id)
-			if other == null or other == body or other.meters.dead or other.left_island or other.taken:
+			if other == null or other == body or other.meters.dead or other.left_island or other.taken or _cut_off(other):
 				continue
 			if body.global_position.distance_to(other.global_position) > tuning.nudge_radius_tiles * PlayerBody.TILE_SIZE:
 				continue

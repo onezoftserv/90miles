@@ -16,7 +16,7 @@
 ## 3. The window, the stamp and the end
 
 - [ ] 3.1 `MedidasScreen`: list, words, foot, and the way of opening to read only (run menu, lobby rows); `FingerMenus.knows` and `lay_out`; the button and the line in `OficioScreen` (only the one of "Jugar a solas") and in `LobbyScreen` (only the host's); the guests' rows; the title's line of a kept trip.
-- [ ] 3.2 The stamp's count, `RunPrize.Kind.STAMP` and `RunPrize.Kind.MEDIDAS_OPEN` (last in `Kind` and last in the list of `title()`, which gives a line without `%s` back as it is), `medidas_told`, the summary's totals, what the next run sets out with, the third list of `LoVistoPage`.
+- [ ] 3.2 The stamp's count, `RunPrize.Kind.STAMP` and `RunPrize.Kind.MEDIDAS_OPEN` (last in `Kind` and last in the list of `title()`, which gives a line without `%s` back as it is), `medidas_told`, the summary's totals, what the next run sets out with, the last list of `LoVistoPage`, under the people.
 - [ ] 3.3 Every text in `en_menus.json`, `build_po.py`, the consts in `test_el_ingles.gd`'s list.
 - [ ] 3.4 The drawings (`docs/v2/art/las-medidas.md`, tried in the running game): the four sheets with their rows of `ui_kit.json`, `test_ui.py` and the two `License.txt`; `MedidasArt`; the picture and the mark on a row, the stamp or its empty place beside the words and in `SightPicture`, the small one in `PrizeRow`; no ink in the look of the run's papers.
 - [ ] 3.5 Import, smoke and GUT pass.

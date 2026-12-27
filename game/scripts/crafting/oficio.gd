@@ -316,7 +316,7 @@ func tick(delta: float) -> void:
 		return
 	for meter: DataEnums.Meter in data.meter_drain_per_min:
 		var per_min: float = data.meter_drain_per_min[meter]
-		if per_min > 0.0:
+		if per_min > 0.0 and not _looked_after(meter):
 			body.meters.wear(meter, per_min * delta / SECONDS_PER_MINUTE)
 
 
@@ -328,8 +328,13 @@ func wear_per_s() -> Dictionary[DataEnums.Meter, float]:
 	if data == null or (data.drain_away_from_water_tiles > 0 and water_within(body, data.drain_away_from_water_tiles)):
 		return wears
 	for meter: DataEnums.Meter in data.meter_drain_per_min:
-		wears[meter] = maxf(data.meter_drain_per_min[meter], 0.0) / SECONDS_PER_MINUTE
+		wears[meter] = 0.0 if _looked_after(meter) else maxf(data.meter_drain_per_min[meter], 0.0) / SECONDS_PER_MINUTE
 	return wears
+
+
+# lo-que-dice-la-regla: in the family's bed the house sees to thirst and hunger (la-cama), the manía's too.
+func _looked_after(meter: DataEnums.Meter) -> bool:
+	return body.rest_state == PlayerBody.REST_BED and (meter == DataEnums.Meter.THIRST or meter == DataEnums.Meter.HUNGER)
 
 
 # oficio-cierto: whether a water cell lies within `tiles` of the player's cell (their own included),

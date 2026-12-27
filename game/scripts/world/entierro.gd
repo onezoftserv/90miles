@@ -29,6 +29,8 @@ var tuning: EntierroTuning = EntierroTuning.standard()
 var words: HudText = HudText.load_default()
 ## The island's number in the run.
 var journey_index: int = 1
+## Whether whoever was lost at sea comes ashore here.
+var washes_ashore: bool = true
 ## Every peer: the lines shown on this peer's screen, each [Line, companion id] (the tests read it).
 var said: Array[Array] = []
 ## Host: the messages it sent (the solo tests read it).
@@ -46,7 +48,8 @@ var _seen: Dictionary[StringName, bool] = {}
 
 ## Every peer: the funeral's keeper of the island `built`, island `index` of the run, in `session`, made
 ## once; returns it.
-static func furnish(session: CoopSession, built: IslandLayout, index: int) -> Entierro:
+## lo-que-dice-la-regla: on an island `off_graph` (the secret cay) the sea leaves nobody: they come ashore on the next.
+static func furnish(session: CoopSession, built: IslandLayout, index: int, off_graph: bool = false) -> Entierro:
 	if session == null:
 		return null
 	var found := session.get_node_or_null(NodePath(NODE_NAME)) as Entierro
@@ -54,6 +57,7 @@ static func furnish(session: CoopSession, built: IslandLayout, index: int) -> En
 		return found
 	var keeper := Entierro.new()
 	keeper.name = NODE_NAME
+	keeper.washes_ashore = not off_graph
 	session.add_child(keeper)
 	keeper.setup(session, built, index)
 	return keeper
@@ -288,6 +292,8 @@ func _place_bodies() -> void:
 		if _session.run_record.has_flag(flag):
 			continue
 		if member.where == CompanionKeeper.Where.GONE:
+			if not washes_ashore:
+				continue
 			var shore: Vector2i = shore_cell(_built, _run_seed(), journey_index, id, tuning)
 			if shore == NO_CELL:
 				continue

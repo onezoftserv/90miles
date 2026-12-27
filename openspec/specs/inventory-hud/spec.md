@@ -6,7 +6,7 @@ What the local player sees and presses to manage what they carry during a run: t
 ## Requirements
 
 ### Requirement: Inventory strip
-During a run the HUD SHALL show the local player's inventory as one row of 26×26 px slots, one per inventory slot (12, or 13 with the Experiencia slot), 2 px apart, centred in the bottom band of the 640×360 view with a 4 px bottom margin, on one thin dark window, each slot that holds something a lit, recessed well and each free slot a dark hollow with a thin frame. Slots are numbered from 1 on screen: screen slot n is inventory slot n − 1. The selected item's line and the refusal line sit above the row and the weight to its right, all on thin HUD windows as wide as their words, clear of the meters, the day phase, the teammate list and the centre.
+During a run the HUD SHALL show the local player's inventory as one row of 26×26 px slots, one per inventory slot (12, and those that worn gear adds: 14 with the military belt, crafting-inventory "Gear that adds slots"), 2 px apart, centred in the bottom band of the 640×360 view with a 4 px bottom margin, on one thin dark window, each slot that holds something a lit, recessed well and each free slot a dark hollow with a thin frame. Slots are numbered from 1 on screen: screen slot n is inventory slot n − 1. The selected item's line and the refusal line sit above the row and the weight to its right, all on thin HUD windows as wide as their words, clear of the meters, the day phase, the teammate list and the centre.
 
 #### Scenario: Solo strip at 640×360
 - **GIVEN** a solo run on the sandbar
@@ -215,14 +215,14 @@ The use button SHALL send the item's first use, on the player themself, with thr
 Before sending, the HUD SHALL check the use against the state this peer sees, by the rules the host applies, and on failure show a reason for 2 s, and 0.05 s more for each glyph past 30, above the selected item's line and send nothing. Reasons: an empty slot, no use, down with somebody standing who could help, on a crossing, a target out of reach or not usable, a failed condition (naming the missing tool), and a light that would go nowhere (a flare that would fall in the water or be one too many, a lamp set down in the water). A slot dimmed because its light would go nowhere brightens as soon as the player stands or faces where it would. The host still decides and, where its state differs, refuses and changes nothing. Solo the same.
 
 #### Scenario: No blade for the coconut
-- **GIVEN** a solo player holding a coconut and no item that opens coconuts, the coconut selected
+- **GIVEN** a solo player at thirst 100 holding a coconut and no item that opens coconuts, the coconut selected
 - **WHEN** they press F
 - **THEN** "Te falta con qué abrir el coco." shows, nothing is sent and the coconut stays
 
 #### Scenario: Empty slot
 - **GIVEN** a solo player with an empty slot selected
 - **WHEN** they press F
-- **THEN** "No tienes nada ahí." shows and nothing is sent
+- **THEN** "No tienes na' ahí." shows and nothing is sent
 
 #### Scenario: On the crossing
 - **GIVEN** a solo player on the raft crossing holding a rain cup, selected
@@ -389,7 +389,7 @@ A prompt's verb, and its target where no content name applies, SHALL come from t
 #### Scenario: The sandbar's prompts
 - **GIVEN** a solo player on the sandbar
 - **WHEN** they stand within reach of each kind of interactable in turn
-- **THEN** the prompts read "Recoger <item name>", "Trepar la mata de coco", "Fabricar en el banco", "Construir Balsa", "Apagar la fogata", "Tomar Vaso de agua de lluvia", "Zarpar en la balsa" and "Espantar Gaviota"
+- **THEN** the prompts read "Recoger <item name>", "Trepar la mata de coco (Energía -5)", "Fabricar en el banco", "Construir Balsa", "Apagar la fogata", "Tomar Vaso de agua de lluvia", "Zarpar en la balsa" and "Espantar Gaviota"
 
 #### Scenario: A bare palm
 - **GIVEN** a solo player within 1 tile of a palm with no coconuts left
@@ -425,7 +425,7 @@ For a candidate with a hold time above 0, a 10 px ring left of the prompt's key 
 - **THEN** the prompt stays on the palm, the ring keeps filling and the coconut arrives at 2 s
 
 ### Requirement: Build site prompt
-A build site's prompt SHALL add lines from the site's state as this peer has it: while inputs are missing, one line per missing input or tag as "<Spanish name> x<count>", the first headed "Falta:", and ending "(traes N)" ("(you have N)") when the local player carries N of it, so they know a press puts it in, that end of the line whole on the next row when the prompt has no room for it; once every input is in, the shared build progress as a bar with a percentage. A staged build first adds the stage line, "Etapa 2/4: Armar el piso"; its "Falta:" lines name what that stage still needs and its bar shows that stage's own progress. While the local player has no energy for a build that costs energy (the work then goes on slowly), a line reads "Sin fuerzas: come algo." Deposited items, deposited tags and progress reach every peer, later joiners included, so every peer reads the same state. Solo the same.
+A build site's prompt SHALL add lines from the site's state as this peer has it: while inputs are missing, one line per missing input or tag as "<Spanish name> x<count>", the first headed "Falta:", and ending "(traes N)" ("(you have N)") when the local player carries N of it, so they know a press puts it in, that end of the line whole on the next row when the prompt has no room for it; once every input is in, the shared build progress as a bar with a percentage. A staged build first adds the stage line, "Etapa 2/4: Armar el piso"; its "Falta:" lines name what that stage still needs and its bar shows that stage's own progress. While the local player has no energy for a build that costs energy (the work then goes on slowly), a line reads "Sin fuerzas: come o descansa." Deposited items, deposited tags and progress reach every peer, later joiners included, so every peer reads the same state. Solo the same.
 
 #### Scenario: The raft site
 - **GIVEN** a solo player next to the raft site holding 2 driftwood, with nothing deposited
@@ -460,7 +460,7 @@ A build site's prompt SHALL add lines from the site's state as this peer has it:
 #### Scenario: Solo out of strength
 - **GIVEN** a solo player at energy 0 next to a raft site with every input in
 - **WHEN** the HUD is drawn
-- **THEN** the lines under the prompt include "Sin fuerzas: come algo."
+- **THEN** the lines under the prompt include "Sin fuerzas: come o descansa."
 
 ### Requirement: Crouch cue
 While a player's movement state is crouch, their body SHALL be drawn in the crouch pose of art-pass's "Crouch pose" requirement, its full 32×32 frames with the feet line where it was and the head lower, and otherwise in the pose art-pass's "Player poses" requirement gives its state (crawling also uses the crouch pose); while they are also hidden, the hidden mark shows over the crouch pose's head anchor. Every peer draws it from the state the host replicates, so teammates see it too. A solo player sees their own body lowered.
@@ -595,7 +595,7 @@ Every key the HUD shows SHALL be read from the input map for the device the loca
 Every player-facing word the HUD adds (use verbs per use action, prompt verbs and labels, tag and tool names, refusal lines, the weight label) SHALL come from one HUD text file, Spanish first with English beside it, shown in the session's language; item, recipe and creature names come from their content files. No HUD script holds player-facing text. Solo the same.
 
 #### Scenario: Rewording a refusal
-- **WHEN** a writer changes "No tienes nada ahí." in the HUD text file
+- **WHEN** a writer changes "No tienes na' ahí." in the HUD text file
 - **THEN** the HUD shows the new line with no script change
 
 #### Scenario: English
@@ -701,7 +701,7 @@ Gains of one meter at once (not a meal) are said together ("Ánimo +10"), and a 
 - **THEN** the row is empty
 
 #### Scenario: A refusal takes the row
-- **GIVEN** a solo player with a coconut selected and no blade
+- **GIVEN** a solo player at thirst 100 with a coconut selected and no blade
 - **WHEN** they press F
 - **THEN** "Te falta con qué abrir el coco." shows in the row for 2 s, then the effect line returns
 
@@ -907,7 +907,7 @@ A crossing prompt that names the vessel (tie down, untie, climb aboard) SHALL na
 - **THEN** it reads "[E] Subir a tu tabla"
 
 ### Requirement: Give button
-The HUD SHALL offer the hand-over (coop-networking "Hand-over") through its own input action, `give_item`: G on the keyboard and Y on a gamepad, bound to no other project action. While a standing teammate is within 1 tile, holding the button for 0.4 s (`handover_hold_s` in `party_tuning.tres`) sends the request for the selected slot and the nearest such teammate; the selected slot's ring fills during the hold. One press sends at most one request, however long it is held. Letting go, changing the selection, the slot's item changing, the teammate leaving reach, or a screen, the pause menu or the crafting list taking the input cancels the hold. The button does nothing while the use button's hold is under way. Before it starts the hold, the HUD checks the hand-over as the host will, on the state its peer sees; a hand-over that would be refused shows its line and sends nothing, and a refusal the host sends back shows the same line. With no standing teammate within reach the same hold sets the whole selected stack down (crafting-inventory "Setting a stack down"); a stack that may not be set down shows why, and a teammate who steps into reach during that hold cancels it. On a crossing nothing is given, whoever stands in reach, so the hold always throws the stack over the side.
+The HUD SHALL offer the hand-over (coop-networking "Hand-over") through its own input action, `give_item`: G on the keyboard and Y on a gamepad, bound to no other project action. While a standing teammate is within 1 tile, holding the button for 0.4 s (`handover_hold_s` in `party_tuning.tres`) sends the request for the selected slot and the nearest such teammate; the selected slot's ring fills during the hold. One press sends at most one request, however long it is held. Letting go, changing the selection, the slot's item changing, the teammate leaving reach, or a screen, the pause menu or the crafting list taking the input cancels the hold. The button does nothing while the use button's hold is under way. Before it starts the hold, the HUD checks the hand-over as the host will, on the state its peer sees; a hand-over that would be refused shows its line and sends nothing, and a refusal the host sends back shows the same line. With no standing teammate within reach, nor one to throw to ("Throw key on the item line"), the same hold sets the whole selected stack down (crafting-inventory "Setting a stack down"); a stack that may not be set down shows why, and a teammate who steps into reach during that hold cancels it. On a crossing nothing is given, whoever stands in reach, so the hold always throws the stack over the side.
 
 With exactly 1 player the button never gives: it always sets down.
 
@@ -917,7 +917,7 @@ With exactly 1 player the button never gives: it always sets down.
 - **THEN** one request is sent, the host's player gains exactly 1 coconut and the client's strip shows 2 once the host's state arrives
 
 #### Scenario: Nobody in reach
-- **GIVEN** a co-op player whose teammates are all more than 1 tile away
+- **GIVEN** a co-op player whose teammates are all more than 1 tile away, and none the way they look
 - **WHEN** they hold the give button
 - **THEN** no hand-over is sent and the selected stack lies at their feet
 
@@ -934,7 +934,7 @@ With exactly 1 player the button never gives: it always sets down.
 ### Requirement: Give key on the item line
 While a standing teammate is within 1 tile and the player is not on a crossing, the selected item's line SHALL end with the give key, the give verb and that teammate's name: "Coco · [F] Beber · [G] Dar: Papo". When that does not fit the line's width the name is left out ("· [G] Dar"), and when that does not fit either the give part is left out; the button works all the same. The verb comes from `hud_text.tres` (`give`) and the key follows the device.
 
-With no teammate in reach the line ends with "· [G] Soltar" instead, when it fits and the stack may be set down. On a crossing it ends with "· [G] Al agua" (`drop_sea`), whoever stands in reach, while the stack may be thrown over. With exactly 1 player it is always one of those two.
+With no teammate in reach, nor one to throw to, the line ends with "· [G] Soltar" instead, when it fits and the stack may be set down. On a crossing it ends with "· [G] Al agua" (`drop_sea`), whoever stands in reach, while the stack may be thrown over. With exactly 1 player it is always one of those two.
 
 #### Scenario: Beside a teammate
 - **GIVEN** a player with a coconut selected and a teammate named Papo half a tile away
@@ -943,7 +943,7 @@ With no teammate in reach the line ends with "· [G] Soltar" instead, when it fi
 
 #### Scenario: The teammate walks off
 - **GIVEN** that line showing
-- **WHEN** Papo moves 2.5 tiles away
+- **WHEN** Papo moves 2.5 tiles away, behind the player's back
 - **THEN** the line reads "Coco · [F] Beber · [G] Soltar"
 
 #### Scenario: Solo
@@ -1017,7 +1017,7 @@ The interact prompt SHALL show a ground craft like any other interactable: "[E] 
 #### Scenario: A recipe's own verb
 - **GIVEN** one offline player on open sand with the shovel-oar in hand
 - **WHEN** nothing else is within 1 tile
-- **THEN** the prompt reads "[E] Cavar Hueco" and its hold is 8 s
+- **THEN** the prompt reads "[E] Cavar Hueco (8 s, Energía -5)" and its hold is 8 s
 
 ### Requirement: The effect line names the cooling
 The selected item's effect line SHALL name a use's lowering of Calor with the meter's word and the signed amount, after the use's other effects ("Calor -20", English "Heat -20"), cut at the row's width like any line. Solo the same.
@@ -1033,7 +1033,7 @@ The interact prompt SHALL show the verb the item in the local player's hand give
 #### Scenario: Solo, the shovel-oar at a buried cache
 - **GIVEN** one offline player beside a buried cache
 - **WHEN** nothing that digs is selected, and then a shovel-oar is
-- **THEN** the prompt reads "[E] Escarbar la arena removida" and then "[E] Cavar la arena removida" (English: "[E] Scrabble at the disturbed sand", "[E] Dig up the disturbed sand")
+- **THEN** the prompt reads "[E] Escarbar la arena removida (6 s, Energía -5)" and then "[E] Cavar la arena removida" (English: "[E] Scrabble at the disturbed sand (6 s, Energy -5)", "[E] Dig up the disturbed sand")
 
 #### Scenario: Solo, the machete at a palm
 - **GIVEN** one offline player beside a palm with a machete selected
@@ -1211,7 +1211,7 @@ A refusal line in the notice row SHALL rise into the row from a couple of pixels
 
 #### Scenario: Solo, nothing to use
 - **WHEN** one player offline presses use with nothing in hand
-- **THEN** "No tienes nada ahí." rises into its row, holds, and fades out by the end of its 2 s
+- **THEN** "No tienes na' ahí." rises into its row, holds, and fades out by the end of its 2 s
 
 ### Requirement: A slot that gains hops
 A strip slot that gains an item, or more of the item it holds, SHALL hop its icon (or its letters) 3 px up and back down over 0.2 s in whole pixels. A slot that loses, or that is shown for the first time after the strip is bound to a body, SHALL NOT hop.
@@ -1267,7 +1267,7 @@ A line on the notice row wider than the row SHALL show whole, broken at its spac
 - **THEN** it shows whole above the selected item's line
 
 ### Requirement: Poison and burn rows
-The meters panel SHALL show a row "Envenenao" while its player is poisoned and a row "Quemao" while they are burnt, under the other status rows, each with a full bar, and drop it when the status ends. Every peer shows them from the synced status flags. A lone player's panel the same.
+The meters panel SHALL show a row "Envenenao" while its player is poisoned and a row "Quemao" while they are burnt, under the other status rows, each with a bar that empties as its time runs out (ui-shell "Status rows count down"), and drop it when the status ends. Every peer shows them from the synced status flags. A lone player's panel the same.
 
 #### Scenario: Solo poisoned
 - **GIVEN** a solo player's meters panel
@@ -1421,7 +1421,7 @@ Every gamepad button the game names SHALL read as the gamepad used last prints i
 - **THEN** every button is named so at once, and still is after the game starts again
 
 ### Requirement: B closes the windows of a run
-A gamepad's B SHALL close the crafting list, a sign note or found text, a talk, a choice, a trade and every other window of a run that the pause button closes, and a window that names its closing key SHALL name B on a gamepad. That press SHALL NOT crouch or dive. If the player gave B to interact, B chooses and Start closes. Solo the same.
+A gamepad's B SHALL close the crafting list, a sign note or found text, a talk, a choice, a trade and every other window of a run that the pause button closes, and a window that names its closing key SHALL name B on a gamepad (a sign note or a found text names interact, which closes it too). That press SHALL NOT crouch or dive. If the player gave B to interact, B chooses and Start closes. Solo the same.
 
 #### Scenario: The crafting list
 - **GIVEN** a solo player on a gamepad with the crafting list open
@@ -1506,7 +1506,7 @@ When the local player lets go of interact within 0.5 s of pressing it on somethi
 When a creature takes an item out of a player's bag, the HUD of that player alone SHALL show on the notice row, as an alert, which creature took it and what it took ("Gaviota te llevó: Coco."). The first theft of each kind of thief in a run adds how to keep the next one, from the creature's data (`theft_tip`), when it has one. The host tells the robbed player's peer; a theft from the ground shows nothing. Solo the same.
 
 #### Scenario: Solo, a gull and the coconut
-- **GIVEN** one offline player working with a coconut in the bag
+- **GIVEN** one offline player whom no gull has robbed before, in this run or an earlier one, working with a coconut in the bag
 - **WHEN** a seagull swoops and takes it
 - **THEN** the notice reads "Gaviota te llevó: Coco. Espántala primero, o lleva la comida en una jaba amarrá."
 - **AND** the next coconut a gull takes reads "Gaviota te llevó: Coco." alone
@@ -1770,7 +1770,7 @@ The hold ring SHALL fill for every hold whose time is above 0 for this player, w
 - **THEN** the ring by the prompt's key is half full
 
 ### Requirement: A tap that sets nothing down says so
-When the give button is let go in under 0.5 s with something selected, the notice row SHALL say to hold it, and nothing is put down. With "one press" on, a press does it as before. Exactly 1 player, offline, the same.
+When the give button is let go before its hold is over (0.4 s, "Give button") with something selected, the notice row SHALL say to hold it, and nothing is put down. With "one press" on, a press does it as before. Exactly 1 player, offline, the same.
 
 #### Scenario: Solo
 - **GIVEN** one offline player with a coconut selected
@@ -1805,7 +1805,7 @@ A fire a player stands on SHALL be drawn over that player's body, on every peer.
 The item line SHALL add the seconds of the use it offers when the use takes 4 seconds or more: "Coco · [F] Beber (6 s)". A shorter use says none.
 
 #### Scenario: Solo, a coconut in hand
-- **GIVEN** one offline player with a coconut and something to open it
+- **GIVEN** one thirsty offline player with a coconut and nothing to open it
 - **WHEN** they hold it
 - **THEN** the line says it takes 6 seconds
 
@@ -2041,7 +2041,7 @@ A prompt whose hold takes energy SHALL say how much before it is pressed, the wa
 #### Scenario: Solo, worn out
 - **GIVEN** the same player with 0 energy
 - **WHEN** the prompt is drawn
-- **THEN** it reads "Sin fuerzas: come o descansa." and "Esta etapa: Sed -27", with no energy in it
+- **THEN** it reads "Sin fuerzas: come o descansa." and "Esta etapa: Sed -30", with no energy in it
 
 #### Scenario: Solo, strength for half of it
 - **GIVEN** one offline player with 5 energy at a job of 20 s that takes 10

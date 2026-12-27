@@ -27,6 +27,7 @@ const NINTENDO_WORDS: Array[String] = ["nintendo", "switch", "joy-con"]
 ## The menus' "back": B, which every gamepad menu and every window of a run closes with.
 const CANCEL_ACTION: StringName = &"ui_cancel"
 const PAUSE_ACTION: StringName = &"pause"
+const INTERACT_ACTION: StringName = &"interact"
 
 ## A stick or trigger pushed this far is in a hand, not drifting.
 const PUSHED: float = 0.5
@@ -110,9 +111,17 @@ static func pad_labels(action: StringName, text: HudText, locale: String = Habla
 	return buttons
 
 
-## The key that closes a window of a run: Esc, or a gamepad's B.
+## The key that closes a window of a run: Esc, or a gamepad's B; Start for whoever gave B to interact, where B chooses.
 static func close_label(device: Device, text: HudText = null, locale: String = Habla.locale) -> String:
-	return label_for(PAUSE_ACTION if device == Device.KEYBOARD else CANCEL_ACTION, device, text, locale)
+	return label_for(PAUSE_ACTION if device == Device.KEYBOARD or _b_interacts() else CANCEL_ACTION, device, text, locale)
+
+
+# la-otra-mitad: whether the gamepad button that closes a window is the one the player works things with.
+static func _b_interacts() -> bool:
+	for event: InputEvent in InputMap.action_get_events(CANCEL_ACTION):
+		if event is InputEventJoypadButton and InputMap.event_is_action(event, INTERACT_ACTION):
+			return true
+	return false
 
 
 ## Whether `event` closes a window of a run: the pause button, or a gamepad's B. B is also crouch, so

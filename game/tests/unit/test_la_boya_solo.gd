@@ -222,6 +222,32 @@ func test_the_lone_player_walks_the_deck_and_lights_a_fire_on_it() -> void:
 	assert_true(dry_fire.lit, "the middle's burns on")
 
 
+# la-boya "The steel deck": a fire may be lit on it, by the player's own hands (la-otra-mitad).
+func test_solo_lights_a_fogatica_on_the_deck() -> void:
+	var shell: GameShell = await _on_the_buoy()
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var body := shell.session.body(1)
+	for slot: InventorySlot in body.inventory.slots:
+		slot.clear()
+	body.inventory.add(&"driftwood", 2)
+	body.inventory.add(&"dry_grass", 1)
+	var recipe := GameState.content.get_entry(&"recipes", &"small_fire") as RecipeData
+	var keeper := TideKeeper.of(shell.session)
+	var offered: bool = false
+	for cell: Vector2i in keeper.rings:
+		body.global_position = IslandLayout.cell_center(cell)
+		if body.crafter.ground_recipe(body.position) == recipe:
+			offered = true
+			break
+	assert_true(offered, "the hold is offered on the steel")
+	var before: int = shell.session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP).size()
+	assert_not_null(body.crafter.make_on_ground(body.position))
+	assert_eq(shell.session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP).size(), before + 1)
+	assert_eq(body.inventory.count_id(&"driftwood"), 0)
+
+
 func test_the_deck_floods_in_three_steps_said_in_the_buoys_words() -> void:
 	var shell: GameShell = await _on_the_buoy()
 	assert_not_null(shell)

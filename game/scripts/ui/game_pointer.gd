@@ -4,7 +4,8 @@ extends Node
 ## hand over what a click presses, and a bar over a text field, as large as the window draws everything else.
 ## It goes while a gamepad plays (el-mando-a-la-mano), and in a run also once it has rested over nothing that a
 ## click presses, and it comes back as the mouse moves or clicks. It changes what is seen and nothing else:
-## hover and clicks stay the engine's.
+## hover and clicks stay the engine's. la-otra-mitad: it goes on in the pause of a run alone, whose menu is
+## worked with it.
 
 ## How long the mouse rests in a run before its pointer goes.
 const REST_S: float = 3.0
@@ -33,6 +34,7 @@ var _put_away: bool = false
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	if not DisplayServer.has_feature(DisplayServer.FEATURE_CUSTOM_CURSOR_SHAPE):
 		return
 	get_window().size_changed.connect(fit)
@@ -69,6 +71,12 @@ func picture(shape: Input.CursorShape) -> Texture2D:
 	return arrow
 
 
+# el-mando-a-la-mano: which device is in use, for every key a screen or a HUD names.
+func _input(event: InputEvent) -> void:
+	InputLabels.note(event)
+	heard(event)
+
+
 ## `event` came in: a mouse brings its pointer back, a gamepad puts it away.
 func heard(event: InputEvent) -> void:
 	_put_away = InputLabels.current == InputLabels.Device.GAMEPAD and not event is InputEventMouse
@@ -80,7 +88,7 @@ func heard(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var over: Control = get_viewport().gui_get_hovered_control()
 	point_at(over)
-	_rested_s = _rested_s + delta if in_run and not is_pressed_by_clicks(over) else 0.0
+	_rested_s = _rested_s + delta if in_run and not get_tree().paused and not is_pressed_by_clicks(over) else 0.0
 	_settle()
 
 

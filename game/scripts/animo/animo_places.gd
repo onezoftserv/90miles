@@ -80,6 +80,8 @@ var _built: IslandLayout = null
 var _cross_log: Array[Dictionary] = []
 var _rite_log: Array[Vector2i] = []
 var _remembered_placed: bool = false
+# la-otra-mitad: the cross that stands here out of this peer's own profile, null for none: a guest reads the host's.
+var _own_cross: AnimoPlace = null
 
 
 func _init() -> void:
@@ -287,7 +289,8 @@ func place_remembered(perfil: Perfil) -> AnimoPlace:
 		at = IslandLayout.cell_center(_built.landing_cells()[0])
 	else:
 		return null
-	return raise_cross(at, perfil.cruz_line, CrossKind.REMEMBERED)
+	_own_cross = raise_cross(at, perfil.cruz_line, CrossKind.REMEMBERED)
+	return _own_cross
 
 
 ## This peer: the libreta line of pool `pool` for this island, written once (LibretaKeeper.note),
@@ -321,7 +324,7 @@ static func visited(libreta: LibretaKeeper, sign_node: Node) -> Dictionary:
 		ids.append(each.id)
 	var from: int = book.run_seed + book.slot + keeper.index + maxi(keeper.crosses.find(cross), 0)
 	var entry: Dictionary = libreta.note_fresh(cross.visit_key, ids, func(at: int) -> DialogueLineData: return found[at], from)
-	if cross.remembered and libreta.perfil != null and libreta.perfil.has_cruz():
+	if cross == keeper._own_cross and libreta.perfil != null and libreta.perfil.has_cruz():
 		libreta.perfil.clear_cruz()
 	return entry
 

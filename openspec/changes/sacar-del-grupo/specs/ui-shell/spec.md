@@ -68,7 +68,7 @@ The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Ma
 
 #### Scenario: Settings from a run
 - **GIVEN** a solo run with the run menu open
-- **WHEN** the player picks "Ajustes" and ticks "Reducir destellos"
+- **WHEN** the player picks "Ajustes" and ticks "Sin malas palabras"
 - **THEN** the setting is saved and applies at once, the view is a dark window with no name field, and Esc returns to the menu with "Ajustes" focused
 
 #### Scenario: Esc closes one layer

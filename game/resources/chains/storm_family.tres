@@ -93,6 +93,7 @@ ref_id = &"driftwood"
 count = Vector2i(6, 6)
 per_cell = 1
 on_terrain = Array[int]([3])
+windward = true
 apart_tiles = 5
 group = &"beach"
 respawn = 1

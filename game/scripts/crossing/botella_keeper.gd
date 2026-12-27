@@ -115,6 +115,9 @@ func is_reading() -> bool:
 func lay() -> Vector2i:
 	if not _is_host() or travel.island == null:
 		return NO_CELL
+	# lo-que-dice-la-regla: nobody was ever lost on the secret cay: the wreck waits for the next island.
+	if travel.island.layout != null and travel.island.layout.off_graph:
+		return NO_CELL
 	var index: int = travel.history.current_index()
 	if not owed and not on_wreck_island():
 		return NO_CELL

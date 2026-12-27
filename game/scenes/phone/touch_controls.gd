@@ -372,7 +372,9 @@ func set_mode(to: Mode) -> void:
 			lay_out(fit)
 		_put_back()
 	var party: bool = is_instance_valid(shell) and is_instance_valid(shell.hud) and shell.hud.wheel != null
-	var away: bool = is_instance_valid(shell) and shell.flow != GameShell.Flow.TITLE and not _ending_shown()
+	# la-otra-mitad: a window over the title is a way in, and has the title to go back to.
+	var over_the_title: bool = is_instance_valid(shell) and shell.screen is TitleScreen and (shell.screen as TitleScreen).is_covered()
+	var away: bool = is_instance_valid(shell) and (shell.flow != GameShell.Flow.TITLE or over_the_title) and not _ending_shown()
 	var watching: bool = mode == Mode.PLAY and is_instance_valid(shell) and is_instance_valid(shell.hud) and shell.hud.spectate.active()
 	if watching != _watching:
 		_watching = watching

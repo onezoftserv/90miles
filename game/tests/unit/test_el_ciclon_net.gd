@@ -197,9 +197,11 @@ func test_the_clients_ground_takes_the_surge_and_loses_what_lay_there() -> void:
 	var own := TideKeeper.of(papo.session)
 	var one: Vector2i = SOLO._ring_cell(tide, 1)
 	assert_gte(one.x, 0)
+	# The wreck field has ropes of its own on this shore.
+	var drawn: int = SOLO._lying(papo, [&"rope"] as Array[StringName])[&"rope"]
 	var rope := host.session.spawn_pickup(&"rope", 1, IslandLayout.cell_center(one))
 	assert_not_null(rope)
-	var lying := func() -> bool: return SOLO._lying(papo, [&"rope"] as Array[StringName])[&"rope"] >= 1
+	var lying := func() -> bool: return SOLO._lying(papo, [&"rope"] as Array[StringName])[&"rope"] > drawn
 	assert_true(await shells.wait(lying, SYNC_S), "Papo sees the rope on the shore")
 	var ropes: int = SOLO._lying(papo, [&"rope"] as Array[StringName])[&"rope"]
 	_turn(host, papo, SOLO.WARNING_S + 45.0)

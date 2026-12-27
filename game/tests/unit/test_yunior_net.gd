@@ -24,6 +24,9 @@ func before_each() -> void:
 	copy.id = COPY_ID
 	GameState.content._cache["islands/%s" % COPY_ID] = copy
 	var npc := (GameState.content.get_entry(&"npcs", YUNIOR) as NpcData).duplicate(true) as NpcData
+	# falta-en-la-lista: his rule names his cays, and the copy of the sandbar is none of them.
+	npc.spawn_rules[0].chain_ids = [] as Array[StringName]
+	npc.spawn_rules[0].layout_ids = [] as Array[StringName]
 	npc.spawn_rules[0].stand_terrains = [] as Array[DataEnums.Terrain]
 	npc.spawn_rules[0].chance = 1.0
 	npc.spawn_rules[0].min_island = 2

@@ -194,7 +194,7 @@ func offer_run(index: int, day: int, at: float = 0.0) -> void:
 	var untouched: bool = buttons()[0].has_focus()
 	go_on.visible = true
 	# Behind a window it waits for the focus with the others.
-	go_on.focus_mode = Control.FOCUS_NONE if _is_covered() else Control.FOCUS_ALL
+	go_on.focus_mode = Control.FOCUS_NONE if is_covered() else Control.FOCUS_ALL
 	if untouched:
 		go_on.grab_focus()
 
@@ -255,10 +255,10 @@ func ask_host() -> void:
 	if _group_line.is_empty():
 		if _guest_line.is_empty() or group_at != NO_RUN:
 			_ask_new_run(true, host_requested.emit)
-		elif not _is_covered():
+		elif not is_covered():
 			_ask_guest()
 		return
-	if _is_covered():
+	if is_covered():
 		return
 	_open_question(&"Host").ask(GROUP_QUESTION, _group_line, GROUP_ACTION, true)
 	_question.offer_other(GROUP_NEW)
@@ -293,7 +293,7 @@ func _ask_new_run(party: bool, then: Callable) -> void:
 	if at == NO_RUN or at == _let_go_at:
 		then.call()
 		return
-	if _is_covered():
+	if is_covered():
 		return
 	var button: StringName = &"Host" if party else &"Solo"
 	_open_question(button).ask(NEW_QUESTION, NEW_LINE, NEW_ACTION, true)
@@ -309,8 +309,8 @@ func _look_again() -> void:
 		look_again.call()
 
 
-# Whether a window is open over the menu.
-func _is_covered() -> bool:
+## Whether a window is open over the menu.
+func is_covered() -> bool:
 	return _question != null or oficio_screen != null or name_prompt != null
 
 

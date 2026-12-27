@@ -193,7 +193,7 @@ func test_solo_meets_him_he_names_the_routes_insisted_he_comes_ashore() -> void:
 	assert_eq(talk.last_heard[0], &"tomas_insisted_1", "'tá bien, cojones")
 	assert_almost_eq(body.meters.morale, morale - 20.0, 0.5, "insisting weighs on everyone")
 	assert_false(member.state.statuses.has(&"quedarse"))
-	# hasta-en-balsa: nothing but rafts leaves the last island, and he said "voy, y hasta en balsa".
+	# hasta-en-balsa: the last island offers only rafts, and he said "voy, y hasta en balsa".
 	assert_eq(keeper.staying_names(_route(&"raft"), body.global_position, 1, "es"), PackedStringArray(), "the raft's prompt names nobody")
 	keeper.board(_route(&"raft"), landed.global_position, [body] as Array[PlayerBody])
 	assert_eq(member.where, CompanionKeeper.Where.ABOARD, "he boards the final crossing, on a raft")

@@ -296,6 +296,9 @@ static func _companions(members: Dictionary, now: Dictionary, flags: Dictionary)
 				if key in COMPANION_WORK:
 					member[&"state"][key] = _work_back(landed, member[&"state"][key])
 		member[&"state"]["statuses"] = later[&"state"].get("statuses", member[&"state"].get("statuses", []))
+		# un-si-es-un-si: whoever asked to stay asks once a run. The morale that a "yes" cost stays spent, so the
+		# "yes" stays given.
+		member[&"stay_asked"] = later.get(&"stay_asked", member.get(&"stay_asked", false))
 
 
 static func _reads(config: ConfigFile) -> bool:

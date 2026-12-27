@@ -109,7 +109,7 @@ func test_its_owners_are_a_second_smugglers_crew() -> void:
 	assert_eq(rule.max_island, 0)
 	assert_true(rule.chain_families.is_empty() and rule.chain_ids.is_empty() and rule.layout_ids.is_empty(), "any island with a beach")
 	var talk := NpcTalk.create(npc, GameState.content)
-	for state: StringName in [SmugglersKeeper.OFFER, SmugglersKeeper.OFFER_EMPTY, SmugglersKeeper.DEAL_DONE, SmugglersKeeper.ROB_TALK, SmugglersKeeper.CALL_DEAL, SmugglersKeeper.CALL_ROB, SmugglersKeeper.CALL_ROBBED, SmugglersKeeper.CALL_GOT_AWAY]:
+	for state: StringName in [SmugglersKeeper.OFFER, SmugglersKeeper.OFFER_EMPTY, SmugglersKeeper.DEAL_DONE, SmugglersKeeper.ROB_TALK, SmugglersKeeper.CALL_DEAL, SmugglersKeeper.CALL_ROB, SmugglersKeeper.CALL_ROBBED, SmugglersKeeper.CALL_ROBBED_EMPTY, SmugglersKeeper.CALL_GOT_AWAY]:
 		assert_false(talk.state_lines(state, 0).is_empty(), "they have lines for %s" % state)
 	assert_eq(talk.form_text(SmugglersKeeper.PAY_PROMPT, "es"), "Dar el fardo")
 	assert_eq(talk.form_text(SmugglersKeeper.PAY_PROMPT, "en"), "Hand over the bale")

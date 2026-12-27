@@ -163,6 +163,27 @@ func test_a_bolts_warning_is_gone_as_it_falls() -> void:
 	assert_eq(written.texts(), ["Trueno"] as Array[String], "every other sound stays as long as it did")
 
 
+# lo-que-ya-no-es-suyo: with large letters two rows fit: a motor has one and the bolt's warning the other. The power
+# plant that begins to be heard meanwhile is written as the bolt falls.
+func test_a_place_heard_under_a_bolts_warning_is_written_after_it() -> void:
+	var sounds := load(IslandSoundTuning.STANDARD_PATH) as IslandSoundTuning
+	var warning: SoundData = AudioManager.bank.entry(sounds.mark_id)
+	WrittenSounds.room_px = 2.0 * Letra.row_px()
+	AudioManager.set_loop_level(&"patrol_motor", 1.0)
+	written.step(0.1)
+	AudioManager.play_sfx(sounds.mark_id)
+	written.step(0.1)
+	AudioManager.set_loop_level(&"generator_hum", 1.0)
+	written.step(0.1)
+	assert_eq(written.texts(), ["Motor: patrulla", "Viene un rayo"] as Array[String])
+	for _i: int in 3:
+		written.step(warning.caption_s / 2.0)
+	assert_eq(written.texts(), ["Motor: patrulla", "Planta"] as Array[String], "its turn has come")
+	WrittenSounds.room_px = WrittenSounds.ROOM_PX
+	AudioManager.set_loop_level(&"generator_hum", 0.0)
+	AudioManager.set_loop_level(&"patrol_motor", 0.0)
+
+
 func test_a_sound_all_around_has_no_side_and_a_hand_at_work_no_words() -> void:
 	AudioManager.play_sfx(&"thunder")
 	AudioManager.play_sfx(&"pickup")
