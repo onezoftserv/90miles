@@ -2,12 +2,18 @@
 
 ### Requirement: The sea takes what it reaches
 What lies on the ground that a rising sea takes for good (the hurricane's surge, the king tide, the high tide that takes a pool's catch back) SHALL be drawn where it lies, whole, for as long as the ground under it is drawn dry, and SHALL go under as the drawn edge of the water gets to it: three steps of 0.15 s, lower at each, with what is under the water line cut off, its foot on that line, in whole pixels, with no shadow and no sparkle. It SHALL NOT be gone in one frame, neither from dry sand nor from the open sea. A pool is water already: its catch goes down as the tide turns.
+A lamp or a torch that burns there SHALL go out with its first step down: its flame is gone in that frame, and its pool and the clear place it opens in the night close in steps as those of any light that goes out. None of them SHALL be drawn on the open sea, nor come on again when the host takes the thing. Every rule reads the light as before, until the host takes it.
 Each peer SHALL draw this by its own edge, with nothing sent, for the things that the rules' turn found there: those that do not float. A thing SHALL be offered to a player until it has gone under on their own screen, and not after; whoever picks it up before has it. What goes under and is not taken after all SHALL be seen again, whole. The everyday tide, which takes nothing from its band, and the final bar's flood leave things lying as before. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a rope on the second ring
 - **GIVEN** one offline player on the storm key in the hurricane, with a rope and a tied bundle lying on the second ring
 - **WHEN** the surge takes that ring
 - **THEN** the rope lies there whole, and can be picked up, until the edge of the sea is over it; then it goes down in three steps and is gone, and the bundle stays
+
+#### Scenario: Solo, a lamp on the second ring at night
+- **GIVEN** one offline player on the storm key in the hurricane at night, with a lit chismosa set down on the second ring
+- **WHEN** the surge takes that ring
+- **THEN** it burns until the edge of the sea is over it, its flame is out with its first step down, its light closes round it, and the open sea is dark there from then on
 
 #### Scenario: Solo, the king tide's edge comes first
 - **GIVEN** one offline player on a king-tide run's sandbar, with a rope by the water and a cloth well up the sand
@@ -22,7 +28,7 @@ Each peer SHALL draw this by its own edge, with nothing sent, for the things tha
 #### Scenario: Two screens
 - **GIVEN** a host and a guest on the storm key, whose edges are not at the same place in the same frame
 - **WHEN** the surge takes a ring with a rope and a cloth on it, and the guest's player picks up the cloth before the water gets there
-- **THEN** each screen shows the rope going under as its own edge gets to it, the cloth is the guest's, and the rope is gone on both when the host takes it
+- **THEN** each screen shows the rope going under, and a lamp beside it going out, as its own edge gets to them, the cloth is the guest's, and the rope is gone on both when the host takes it
 
 ## MODIFIED Requirements
 

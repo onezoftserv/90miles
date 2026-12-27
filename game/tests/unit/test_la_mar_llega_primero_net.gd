@@ -2,9 +2,9 @@ extends GutTest
 ## la-mar-llega-primero over the network (art-pass "The sea takes what it reaches", "Lightning on screen"): real shells
 ## for a host and a client over ENet on localhost (ShellHarness), on the storm key. What lies on a ring that the surge
 ## takes goes under on each screen as the edge of the sea gets to it there, whichever is first; until then the client
-## can still have it, and the host's word takes the rest off both. A burnt spot is washed off in the same way. With
-## bare sessions (NetHarness): a client knows what the high tide takes back from a pool, and shows again what the host
-## has not taken after all. The 1-player cases are in test_la_mar_llega_primero_solo.gd.
+## can still have it, and the host's word takes the rest off both. A lamp goes out and a burnt spot is washed off in the
+## same way. With bare sessions (NetHarness): a client knows what the high tide takes back from a pool, and shows again
+## what the host has not taken after all. The 1-player cases are in test_la_mar_llega_primero_solo.gd.
 
 const SYNC_S: float = 6.0
 const LAND_S: float = 30.0
@@ -96,6 +96,12 @@ static func _same(shell: GameShell, item_name: StringName) -> WorldItem:
 	return item if item != null and not item.is_queued_for_deletion() else null
 
 
+# Whether the light of the pick-up `item_name` is drawn on `shell`'s peer.
+static func _shines(shell: GameShell, item_name: StringName) -> bool:
+	var item: WorldItem = _same(shell, item_name)
+	return item != null and LightSpot.all(shell.session).any(func(spot: LightSpot) -> bool: return spot.stands_on == item and spot.shining())
+
+
 func test_each_screen_sees_it_go_under_with_its_own_edge() -> void:
 	var pair := await _pair_on_the_key()
 	if pair.is_empty():
@@ -110,9 +116,14 @@ func test_each_screen_sees_it_go_under_with_its_own_edge() -> void:
 	assert_gt(dry.size(), 20)
 	var rope := host.session.spawn_pickup(&"rope", 1, IslandLayout.cell_center(dry[4]))
 	var cloth := host.session.spawn_pickup(&"cloth", 1, IslandLayout.cell_center(dry[8]))
+	var lamp := host.session.spawn_pickup(&"chismosa", 1, IslandLayout.cell_center(dry[16]))
 	var rope_name: StringName = rope.name
 	var cloth_name: StringName = cloth.name
+	var lamp_name: StringName = lamp.name
+	for shell: GameShell in pair:
+		LightKeeper.of(shell.session).phase_override = DataEnums.DayPhase.NIGHT
 	assert_true(await shells.wait(func() -> bool: return _same(papo, rope_name) != null and _same(papo, cloth_name) != null, SYNC_S), "Papo has both")
+	assert_true(await shells.wait(func() -> bool: return pair.all(func(shell: GameShell) -> bool: return _shines(shell, lamp_name)), SYNC_S), "and the lamp burns for both")
 	var spot: Vector2 = IslandLayout.cell_center(dry[12])
 	for shell: GameShell in pair:
 		# Whoever has only just landed is shown the sea where it stands.
@@ -132,6 +143,7 @@ func test_each_screen_sees_it_go_under_with_its_own_edge() -> void:
 		_draw_on(host)
 	assert_false(rope.look.visible, "under on Yuni's screen")
 	assert_eq(LightningKeeper.of(host.session).view.scorches.spots.size(), 0)
+	assert_false(_shines(host, lamp_name), "and the lamp is out there")
 	await wait_process_frames(5)
 	var his: WorldItem = _same(papo, rope_name)
 	assert_not_null(his, "and still there for Papo, whose sea has not got to it")
@@ -141,6 +153,7 @@ func test_each_screen_sees_it_go_under_with_its_own_edge() -> void:
 	assert_true(his.look.visible and his.look.get(&"sunk") == 0)
 	assert_true(his.interactable.usable_by(body), "and his to take")
 	assert_eq(LightningKeeper.of(papo.session).view.scorches.spots.size(), 1, "his burnt spot too")
+	assert_true(_shines(papo, lamp_name), "and his lamp burns on")
 	# He takes the cloth: the host has it as it lies.
 	var on_host := host.session.body(shells.peer_id(papo))
 	cloth.interactable.interacted.emit(on_host)
@@ -159,6 +172,7 @@ func test_each_screen_sees_it_go_under_with_its_own_edge() -> void:
 	assert_false(his.look.visible)
 	assert_false(his.interactable.usable_by(body))
 	assert_eq(LightningKeeper.of(papo.session).view.scorches.spots.size(), 0)
+	assert_false(_shines(papo, lamp_name), "the lamp goes out with it")
 	assert_not_null(_same(host, rope_name), "the host has not taken it yet")
 	_turn(host, papo, 4.0)
 	assert_null(_same(host, rope_name))

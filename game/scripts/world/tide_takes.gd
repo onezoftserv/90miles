@@ -8,6 +8,7 @@ extends Node
 ##   good a moment later. Each peer draws it by its own edge (TerrainView.is_sea_over), so nothing is sent.
 ## - Until it has gone under it is seen, and offered to this peer's own player (WorldItem.is_seen); then neither.
 ##   What the host does not take after all (a turn that never comes) is seen again.
+## - A lamp or a torch that burns there goes out with its first step down (WorldItem.in_sea, LightSpot.drowned).
 ## Drawing only. A session child under one name on every peer, gone with the island. Offline the same, with one player.
 
 const NAME: StringName = &"TideTakes"

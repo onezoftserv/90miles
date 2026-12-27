@@ -3,7 +3,8 @@ extends GutTest
 ## boss", "The king tide", "Tide pools follow the tide") with exactly 1 player, offline: what lies on a strip that the
 ## rising sea takes stays there, and theirs to pick up, until the drawn edge of the water gets to it, and goes under in
 ## a few steps; the sea has it for good a moment later. The same with the king tide, whose edge comes before its turn,
-## and with what the high tide takes back from a pool. A burnt spot is washed off as the water runs over it.
+## and with what the high tide takes back from a pool. A lamp that burns there goes out with it, and a burnt spot is
+## washed off as the water runs over it.
 
 const STORM := preload("res://tests/unit/test_el_ciclon_solo.gd")
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
@@ -219,6 +220,76 @@ func test_solo_what_is_picked_up_in_time_is_kept() -> void:
 	STORM._turn(shell, 10.0)
 	assert_eq(body.inventory.count_id(&"rope"), had + 1)
 	assert_false(_gone(laid))
+
+
+## A lamp and a torch that burn on the ring go out with their first step down: the flame, the pool and the place it opens
+## in the night. The rules read them until the host takes them, and nothing of them comes on again on the open sea.
+func test_solo_a_lamp_goes_out_as_the_water_gets_to_it() -> void:
+	if not await _on_the_key():
+		return
+	var tide := TideKeeper.of(session)
+	STORM._turn(shell, STORM.WARNING_S + RING_2_S - 1.0)
+	await wait_process_frames(2)
+	await _draw_ground(_view(), 60)
+	var takes := _hold()
+	if takes == null:
+		return
+	var lights := LightKeeper.of(session)
+	lights.set_physics_process(false)
+	lights.phase_override = DataEnums.DayPhase.NIGHT
+	var cells: Array[Vector2i] = _ring(tide, 2)
+	var lamps: Array[WorldItem] = [_lay(&"chismosa", cells[0]), _lay(&"torch", cells[4])]
+	lights.refresh()
+	var spots: Array[LightSpot] = []
+	for lamp: WorldItem in lamps:
+		for spot: LightSpot in LightSpot.all(session):
+			if spot.stands_on == lamp:
+				spots.append(spot)
+	assert_eq(spots.size(), 2, "both burn where they lie")
+	var night: NightDarkness = NightDarkness.of(session)
+	assert_not_null(night)
+	if spots.size() != 2 or night == null:
+		return
+	assert_eq(_burning(lamps[0], spots[0], night), [true, true, true], "its flame, its pool and the clear place round it")
+	STORM._turn(shell, 1.5)
+	assert_eq(tide.surge_level, 2)
+	assert_true(await _edge_sets_out())
+	var wrong: Array[String] = []
+	var out: Array[bool] = [false, false]
+	for tenth: int in 45:
+		await _draw_on(takes, STEP_S)
+		for index: int in lamps.size():
+			var whole: bool = lamps[index].look.visible and lamps[index].look.get(&"sunk") == 0
+			out[index] = not whole
+			if _burning(lamps[index], spots[index], night) != [whole, whole, whole]:
+				wrong.append("%s, tenth %d, whole %s: %s" % [lamps[index].item_id, tenth, whole, _burning(lamps[index], spots[index], night)])
+	assert_eq(wrong, [] as Array[String], "all of it burns while the thing lies whole, and none of it from its first step down")
+	assert_eq(out, [true, true], "the water got to both")
+	assert_true(LightSpot.all(session).has(spots[0]), "the rules read it until the host takes it")
+	# The torch is not taken after all.
+	tide._going.erase(lamps[1].get_instance_id())
+	takes.step(STEP_S)
+	assert_eq(_burning(lamps[1], spots[1], night), [true, true, true], "seen again, it burns")
+	STORM._turn(shell, 4.0)
+	await wait_process_frames(2)
+	assert_true(_gone(lamps[0]))
+	assert_true(is_instance_valid(spots[0]) and not spots[0].dying, "the frame before the lights are looked at again")
+	assert_false(spots[0].shining(), "it does not come on once more")
+	assert_false(_opens(spots[0], night))
+	lights.refresh()
+	assert_false(spots[0].shining())
+	assert_true(spots[1].shining())
+
+
+# Whether the flame on `lamp`, the pool of its light `spot` and the clear place that it opens in the night are drawn.
+func _burning(lamp: WorldItem, spot: LightSpot, night: NightDarkness) -> Array[bool]:
+	var flame := lamp.get_node(^"LaidLight") as LaidLight
+	flame._process(0.0)
+	return [flame._flame.is_visible_in_tree(), spot.shining(), _opens(spot, night)]
+
+
+func _opens(spot: LightSpot, night: NightDarkness) -> bool:
+	return night.world_lights(null).has(Vector3(spot.global_position.x, spot.global_position.y, spot.light_radius_tiles * LightSpot.TILE))
 
 
 ## A clock that runs on in one go leaves nothing half taken: the storm that is over has taken what it reached.
