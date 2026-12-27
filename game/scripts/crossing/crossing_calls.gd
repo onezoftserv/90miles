@@ -108,6 +108,12 @@ static func cutter_warning(crossing: Crossing, peer: int, tuning: CutterTuning) 
 	return words if not words.is_empty() else tuning.warn_start
 
 
+## segunda-lectura: whether the cutter's warning now says how to hide: not in fog, nor one that has a single page for
+## everybody.
+static func cutter_warning_asks(tuning: CutterTuning) -> bool:
+	return not (CrossingCutter.fogged() and not tuning.warn_fog.is_empty()) and not tuning.warn_start_board.is_empty()
+
+
 ## The riders' shout as the cutter shows from the `east` or the west.
 static func cutter_called(crossing: Crossing, peer: int, tuning: CutterTuning, east: bool) -> PackedStringArray:
 	if CrossingCutter.fogged() and not tuning.called_fog_east.is_empty():

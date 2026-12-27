@@ -35,8 +35,8 @@ var times_held: int = 0
 ## un-texto-a-la-vez: whether the course was last taken up again by a navigator who had been off the vessel (not
 ## by the wrong wind letting go).
 var back_aboard: bool = false
-## a-bordo-con-nombre, this peer: who has been in the water since the course was last held, and who had been when it
-## was taken up again.
+## a-bordo-con-nombre, this peer: who has been in the water since the course was lost, and who had been when it was
+## taken up again.
 var _overboard: Dictionary[int, bool] = {}
 var _fell_in: Dictionary[int, bool] = {}
 ## Host, las-rarezas: the party left knowing its position (the GPS's reading), so whoever is aboard
@@ -113,7 +113,10 @@ func extrapolate(crossing: Crossing, delta: float) -> void:
 
 
 # Who is in the water now, on every peer: they are not cheered for a course that somebody else takes up again.
+# segunda-lectura: a fall while the course is held costs nobody the course, so it is not one to come back from.
 func _note_overboard(crossing: Crossing) -> void:
+	if mode == Mode.HELD:
+		return
 	for peer: int in crossing.peers():
 		if CrossingCalls.in_water(crossing, peer):
 			_overboard[peer] = true

@@ -101,14 +101,25 @@ func _reads_clear(picture: GlassPicture, what: String) -> void:
 
 
 func test_every_button_of_play_is_explained_where_it_is() -> void:
+	await _explains_every_button(false)
+
+
+# segunda-lectura: and with the glass turned round for the left hand.
+func test_solo_every_button_is_explained_for_the_left_hand() -> void:
+	await _explains_every_button(true)
+
+
+func _explains_every_button(left_handed: bool) -> void:
 	for screen: Vector2i in [WIDE_PHONE, PHONE_WITH_NO_BARS, TABLET] + SQUARE:
 		for language: String in ["es", "en"]:
 			var frame := _frame(screen)
+			frame.shell.settings.left_handed = left_handed
 			Habla.set_locale(language)
 			frame.shell.show_controls()
 			var card := frame.shell.screen as ControlsCard
 			await _is_for_a_finger(card, "%s, %s" % [str(screen), language])
 			var picture := _picture(card)
+			assert_eq(picture.glass.left_handed, left_handed)
 			assert_false(card.grid.visible)
 			for made: TouchButton in frame.controls.buttons:
 				if made.id in TouchControls.NOT_IN_PLAY:

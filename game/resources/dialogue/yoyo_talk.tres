@@ -168,6 +168,54 @@ script = ExtResource("2_state")
 state = &"left_fixed_notice"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_left_fixed_notice_1")])
 
+[sub_resource type="Resource" id="Line_yoyo_left_spent_notice_1"]
+script = ExtResource("3_line")
+id = &"yoyo_left_spent_notice_1"
+speaker_id = &"yoyo"
+text_es = "Yoyo salió con el motor tosiendo. El motor se despidió por los dos."
+text_en = "Yoyo left with the motor coughing. The motor said goodbye for both of them."
+
+[sub_resource type="Resource" id="State_left_spent_notice"]
+script = ExtResource("2_state")
+state = &"left_spent_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_left_spent_notice_1")])
+
+[sub_resource type="Resource" id="Line_yoyo_left_notice_stranger_1"]
+script = ExtResource("3_line")
+id = &"yoyo_left_notice_stranger_1"
+speaker_id = &"yoyo"
+text_es = "Un lanchero se fue a remo. El motor va con él, de pasajero."
+text_en = "A boatman rowed off. The motor went along as a passenger."
+
+[sub_resource type="Resource" id="State_left_notice_stranger"]
+script = ExtResource("2_state")
+state = &"left_notice_stranger"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_left_notice_stranger_1")])
+
+[sub_resource type="Resource" id="Line_yoyo_left_fixed_notice_stranger_1"]
+script = ExtResource("3_line")
+id = &"yoyo_left_fixed_notice_stranger_1"
+speaker_id = &"yoyo"
+text_es = "Un lanchero salió con el motor tosiendo. Te espera mar afuera pa'l remolque."
+text_en = "A boatman left with his motor coughing. He's waiting offshore to tow you."
+
+[sub_resource type="Resource" id="State_left_fixed_notice_stranger"]
+script = ExtResource("2_state")
+state = &"left_fixed_notice_stranger"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_left_fixed_notice_stranger_1")])
+
+[sub_resource type="Resource" id="Line_yoyo_left_spent_notice_stranger_1"]
+script = ExtResource("3_line")
+id = &"yoyo_left_spent_notice_stranger_1"
+speaker_id = &"yoyo"
+text_es = "Un lanchero salió con el motor tosiendo. El motor se despidió por los dos."
+text_en = "A boatman left with his motor coughing. The motor said goodbye for both of them."
+
+[sub_resource type="Resource" id="State_left_spent_notice_stranger"]
+script = ExtResource("2_state")
+state = &"left_spent_notice_stranger"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_left_spent_notice_stranger_1")])
+
 [sub_resource type="Resource" id="Line_yoyo_prompt_1"]
 script = ExtResource("3_line")
 id = &"yoyo_prompt_1"
@@ -449,5 +497,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_sin_remolque_1")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yoyo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_prompt"), SubResource("State_parts_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_hurry_b"), SubResource("State_call_hurry_c"), SubResource("State_greet_remolque"), SubResource("State_sin_remolque")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_waiting"), SubResource("State_part"), SubResource("State_fixed"), SubResource("State_after"), SubResource("State_call_hurry"), SubResource("State_left_notice"), SubResource("State_left_fixed_notice"), SubResource("State_left_spent_notice"), SubResource("State_left_notice_stranger"), SubResource("State_left_fixed_notice_stranger"), SubResource("State_left_spent_notice_stranger"), SubResource("State_prompt"), SubResource("State_parts_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_hurry_b"), SubResource("State_call_hurry_c"), SubResource("State_greet_remolque"), SubResource("State_sin_remolque")])
 id = &"yoyo_talk"
