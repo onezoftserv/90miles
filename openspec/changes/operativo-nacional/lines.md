@@ -49,7 +49,7 @@ What goes in `%s` of the goal row is what the clock's strip already writes ("en 
 | Row, the first press with a friend out of reach | Falta %s. Otra vez, y se queda en tierra. | %s isn't here. Press again and they stay behind. |
 | The same, two or more | Faltan %s. Otra vez, y se quedan en tierra. | %s aren't here. Press again and they stay behind. |
 | Row, to a swimmer they were chasing | Se quedaron sin combustible a mitad de carrera. Diles adiós. | They ran out of fuel halfway through the chase. Wave goodbye. |
-| Sound in writing, as the fuel comes | Aplausos | Clapping |
+| Sound in writing, 3 s before the fuel comes | Aplausos | Clapping |
 | Row, as the fuel comes | Les llegó el combustible. Aplaudieron, como cuando viene la luz. | Their fuel came. They clapped, like when the power comes back on. |
 | Libreta, the first time in the run | A la lancha se le acabó el combustible frente a mí. Nos miramos un rato. Me dio pena y todo. | The patrol boat ran out of fuel right in front of me. We looked at each other for a while. I almost felt bad. |
 

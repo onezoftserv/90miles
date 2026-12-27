@@ -166,21 +166,27 @@ border_width_bottom = 1
 border_color = Color(0.4, 0.22352941, 0.19215687, 0.5)
 
 [sub_resource type="StyleBoxEmpty" id="note_line"]
-content_margin_left = 0.0
+content_margin_left = 4.0
 content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
 
-[sub_resource type="StyleBoxFlat" id="note_line_focus"]
-content_margin_left = 0.0
+[sub_resource type="StyleBoxTexture" id="note_line_focus"]
+content_margin_left = 4.0
 content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.96470588, 0.8627451, 0.70588235, 1)
-expand_margin_left = 3.0
-expand_margin_top = 1.0
-expand_margin_right = 3.0
-expand_margin_bottom = 1.0
+content_margin_right = 4.0
+content_margin_bottom = 2.0
+texture = ExtResource("k_focus_ring")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+expand_margin_left = 0.0
+expand_margin_top = 2.0
+expand_margin_right = 0.0
+expand_margin_bottom = 0.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
 
 [sub_resource type="StyleBoxTexture" id="hud_note"]
 content_margin_left = 4.0
@@ -372,14 +378,14 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 texture = ExtResource("k_focus_ring")
-texture_margin_left = 2.0
-texture_margin_top = 2.0
-texture_margin_right = 2.0
-texture_margin_bottom = 2.0
-expand_margin_left = 1.0
-expand_margin_top = 1.0
-expand_margin_right = 1.0
-expand_margin_bottom = 1.0
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+expand_margin_left = 2.0
+expand_margin_top = 2.0
+expand_margin_right = 2.0
+expand_margin_bottom = 2.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
@@ -468,14 +474,14 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 texture = ExtResource("k_focus_ring")
-texture_margin_left = 2.0
-texture_margin_top = 2.0
-texture_margin_right = 2.0
-texture_margin_bottom = 2.0
-expand_margin_left = 4.0
-expand_margin_top = 1.0
-expand_margin_right = 4.0
-expand_margin_bottom = 1.0
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+expand_margin_left = 5.0
+expand_margin_top = 2.0
+expand_margin_right = 5.0
+expand_margin_bottom = 2.0
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 

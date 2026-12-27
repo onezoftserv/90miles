@@ -40,6 +40,8 @@ const TRAVEL_PATH: NodePath = ^"Travel"
 const FORK_INDENT_X: float = 4.0
 const APUNTE_IN_USE: String = "✓ %s"
 const APUNTE_KEPT: String = "· %s"
+## The name alone of a way of a fork, on its label.
+const FORK_NAME: StringName = &"fork_name"
 const APUNTE_WITH_PERK: String = "%s: %s"
 ## la-libreta-contesta: the ways off are read again this often while the page is open.
 const WAYS_EVERY_MS: int = 500
@@ -425,7 +427,7 @@ func fork_labels_at(stop: int) -> Array[Label]:
 	return labels
 
 
-## la-ruta-marcada: the names under stop `stop`'s fork, top to bottom, and their tones (`inked`:
+## la-ruta-marcada: the names under stop `stop`'s fork, top to bottom, with their marks and their tones (`inked`:
 ## true for ink); empty when the route marks no fork there.
 func fork_names(stop: int) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
@@ -433,7 +435,7 @@ func fork_names(stop: int) -> Array[Dictionary]:
 	if row_at < 0:
 		return found
 	for label: Label in _fork_rows[row_at]:
-		found.append({"name": label.text, "inked": label.modulate.a >= 1.0})
+		found.append({"name": label.get_meta(FORK_NAME), "mark": label.text.left(1), "inked": label.modulate.a >= 1.0})
 	return found
 
 
@@ -769,7 +771,9 @@ func _build_labels() -> void:
 	for fork: Dictionary in fork_marks():
 		var row: Array[Label] = []
 		for option: Dictionary in fork["options"]:
-			var name_label := _label(option["name"])
+			# The marks of the notes: a tick on the one sailed to, a dot on what else was offered.
+			var name_label := _label((APUNTE_IN_USE if option["inked"] else APUNTE_KEPT) % option["name"])
+			name_label.set_meta(FORK_NAME, option["name"])
 			name_label.add_theme_color_override(&"font_color", INK)
 			name_label.modulate.a = 1.0 if option["inked"] else NOTE_ALPHA
 			_track.add_child(name_label)

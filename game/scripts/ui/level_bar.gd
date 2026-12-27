@@ -55,7 +55,10 @@ func _draw() -> void:
 		var at := Rect2(Vector2(GAP + (cell.x + GAP) * i, GAP), cell)
 		var lit: bool = i < level
 		draw_rect(at, get_theme_color(&"lit" if lit else &"unlit"))
-		if lit:
+		if not lit:
+			# sin-fiarse-del-color: hollow, so it is not the lit one in another colour.
+			draw_rect(at.grow(-1.0), get_theme_color(&"edge"))
+		else:
 			draw_rect(Rect2(at.position, Vector2(cell.x, 1.0)), get_theme_color(&"glint"))
 			draw_rect(Rect2(at.position + Vector2(0.0, cell.y - 2.0), Vector2(cell.x, 2.0)), get_theme_color(&"shade"))
 

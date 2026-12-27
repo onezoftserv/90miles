@@ -20,11 +20,16 @@ const PATH: String = "res://resources/map_tuning.tres"
 @export var cell_px_min: int = 1
 ## The ink of each terrain on the page; a terrain left out is drawn as the paper.
 @export var terrain_inks: Dictionary[DataEnums.Terrain, Color] = {}
+## sin-fiarse-del-color: the pattern over a terrain that matters and whose ink not every eye tells from its neighbour's
+## (tools/art/libreta.py): a small picture that repeats. The brush hides, a cliff's edge is a fall, trees give shade.
+@export var ground_art: Dictionary[DataEnums.Terrain, Texture2D] = {}
 ## A cell the charts showed but the player has not seen is drawn at this share of its ink.
 @export_range(0.0, 1.0) var charted_alpha: float = 0.45
 ## The marks, drawn by tools/art/libreta.py: the local player, a teammate, the raft's site, the bench, a
 ## shelter or hut, fresh water to drink, a tide pool, a palm, a sign.
 @export var mark_art: Dictionary[StringName, Texture2D] = {}
+## A friend's mark by their place in the party, a shape each: white, which the page fills with the colour of their clothes.
+@export var mate_art: Array[Texture2D] = []
 ## la-gente-del-cayo: chain id -> the run flag that says someone showed the party that whole island.
 @export var guide_flags: Dictionary[StringName, StringName] = {}
 ## The page's words, [es, en] by key.

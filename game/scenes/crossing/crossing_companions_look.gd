@@ -17,8 +17,9 @@ signal fell_in(id: StringName)
 
 ## Over the deck and its fittings (z -20 and -19), under the riders.
 const LOOK_Z: int = -18
-## The seats on the deck, from its centre (px), in order: the two ends first, then beside them a row up.
-const SEATS: Array[Vector2] = [Vector2(-24.0, 6.0), Vector2(24.0, 6.0), Vector2(-22.0, -9.0), Vector2(22.0, -9.0)]
+## The seats on the deck, from its centre (px), in order: the two ends first, then behind them a row up. cual-es-cual:
+## out where the outer two of a party of four, who start 17 px from the middle, hide nobody's face.
+const SEATS: Array[Vector2] = [Vector2(-28.0, 7.0), Vector2(28.0, 7.0), Vector2(-29.0, -10.0), Vector2(29.0, -10.0)]
 ## Swimmers beside the riders: the first this far east of the hull as drawn (or of the sea's centre), the rest
 ## this far apart.
 const SWIM_FROM_PX: float = 18.0

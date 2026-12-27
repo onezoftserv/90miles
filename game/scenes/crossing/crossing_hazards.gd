@@ -99,12 +99,21 @@ func leak_marks() -> Array[Vector2]:
 	return marks
 
 
+## The bow's mark, its ring and its middle: whole and lit while somebody is `watching`, hollow while nobody is.
+static func bow_inks(watching: bool) -> Array[Color]:
+	var inks: Array[Color] = [HudStyle.CREAM, HudStyle.OUTLINE]
+	if watching:
+		inks = [HudStyle.SUN, HudStyle.SUN]
+	return inks
+
+
 # A leak: a jet of water rising from a crack, its frame from the plan clock (CrossingArt.spurt_look).
 func _draw_spurts() -> void:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.finished:
 		return
-	# coop-hands "Vigía": the bow spot on each deck, a 3 px mark that lights while a rider is on watch.
+	# coop-hands "Vigía": the bow spot on each deck, a 3 px mark that lights while a rider is on watch, and is a ring
+	# round nothing while nobody is (sin-fiarse-del-color).
 	# las-manos-libres: a ring opens round it while the viewer is told of the watch.
 	# (Asked by name: a type here would tie the sea's drawing to the whole HUD.)
 	var hud: Node = crossing.get_node_or_null(^"Hud")
@@ -112,7 +121,9 @@ func _draw_spurts() -> void:
 	for spot: Vector2 in crossing.bow_spots():
 		var at: Vector2 = (spot - _spurts.global_position).round() + CrossingRide.at(crossing, spot)
 		_spurts.draw_rect(Rect2(at - Vector2(2.0, 2.0), Vector2(5.0, 5.0)), HudStyle.OUTLINE)
-		_spurts.draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(3.0, 3.0)), HudStyle.SUN if crossing.lookout != 0 else HudStyle.CREAM)
+		var inks: Array[Color] = bow_inks(crossing.lookout != 0)
+		_spurts.draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(3.0, 3.0)), inks[0])
+		_spurts.draw_rect(Rect2(at, Vector2.ONE), inks[1])
 		if named:
 			var reach: float = 4.0 + 2.0 * float(CrossingArt.hazard_frame(0, 3, crossing.elapsed_s))
 			_spurts.draw_rect(Rect2(at - Vector2(reach, reach) + Vector2(0.5, 0.5), Vector2(reach, reach) * 2.0), HudStyle.SUN, false, 1.0)

@@ -87,7 +87,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	var body: PlayerBody = _local_body()
-	var crossing: Crossing = ridden(body)
+	# cual-es-cual: whoever has landed and watches a friend still at sea sees the sea's night, as that friend does.
+	var watching: bool = body != null and body.left_island and is_instance_valid(session) and is_instance_valid(session.watched)
+	var crossing: Crossing = ridden(session.watched if watching else body)
 	var target: float = target_darkness(crossing != null)
 	if body == null:
 		target = 0.0

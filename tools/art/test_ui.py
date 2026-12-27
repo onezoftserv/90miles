@@ -47,7 +47,7 @@ class RealKit(UiBase):
             "window_dark": (10, 10), "window_warned": (10, 10), "window_thin": (6, 6), "tab_dark": (10, 10), "window_paper": (10, 10),
             "panel_paper": (10, 10), "slot_well": (8, 8), "slot_selected": (8, 8),
             "slot_empty": (8, 8), "slot_selected_empty": (8, 8), "button": (10, 10),
-            "button_hover": (10, 10), "button_pressed": (10, 10), "focus_ring": (6, 6), "line_edit": (8, 8),
+            "button_hover": (10, 10), "button_pressed": (10, 10), "focus_ring": (8, 8), "line_edit": (8, 8),
             "scroll_track": (6, 6), "scroll_grabber": (6, 8), "check_off": (9, 9), "check_on": (9, 9),
             "check_off_dark": (9, 9), "check_on_dark": (9, 9),
             "arrow_down": (7, 4), "radio_off": (7, 7), "radio_on": (7, 7),
@@ -193,14 +193,11 @@ class RealKit(UiBase):
 
     def test_focus_ring(self):
         image = self.images["focus_ring"]
-        yellow = rgba("#fbf236")
-        for y in range(6):
-            for x in range(6):
-                on = (x, y) in {(1, 1), (4, 1), (1, 4), (4, 4)} or (
-                    (x in (0, 5) or y in (0, 5)) and (x, y) not in {(0, 0), (5, 0), (0, 5), (5, 5)})
-                self.assertEqual(image.get(x, y), yellow if on else T, (x, y))
-        self.assertEqual(image.get(2, 2), T)
-        self.assertEqual(image.get(3, 3), T)
+        colours = {".": T, "o": rgba("#222034"), "y": rgba("#fbf236")}
+        rows = (".oooooo.", "ooyyyyoo", "oyy..yyo", "oy....yo", "oy....yo", "oyy..yyo", "ooyyyyoo", ".oooooo.")
+        for y, row in enumerate(rows):
+            for x, key in enumerate(row):
+                self.assertEqual(image.get(x, y), colours[key], (x, y))
 
     def test_checks(self):
         off, on = self.images["check_off"], self.images["check_on"]

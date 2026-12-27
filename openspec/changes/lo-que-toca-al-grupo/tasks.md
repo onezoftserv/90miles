@@ -25,7 +25,8 @@
 - [ ] 4.2 `ShareText.result` with the size.
 - [ ] 4.3 The run menu's questions for a host and for a guest.
 - [ ] 4.4 Every text in `en_menus.json`, `build_po.py`, the consts in `test_el_ingles.gd`'s list.
-- [ ] 4.5 Import, smoke and GUT pass.
+- [ ] 4.5 The drawings (`docs/v2/art/lo-que-toca-hoy.md`): the party's card and its slip, the lobby's line and «Quitar lo de hoy».
+- [ ] 4.6 Import, smoke and GUT pass.
 
 ## 5. Tests
 
