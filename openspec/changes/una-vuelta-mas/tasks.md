@@ -1,7 +1,7 @@
 ## 1. Fixes
 
 - [x] 1.1 A friend's words with no room are not drawn, nor is half a name, and a phrase said from there stands at the view's edge
-- [x] 1.2 The sleeper's mark waits for the sleeper's words
+- [x] 1.2 The sleeper's mark goes while the sleeper says something
 - [x] 1.3 The raft's window under the meters' window of this frame
 - [x] 1.4 A mark's words keep their side
 - [x] 1.5 A player's own words before the friends' that were up, when there is no room for both

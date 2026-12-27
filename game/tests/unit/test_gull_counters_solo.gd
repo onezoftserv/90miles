@@ -92,10 +92,15 @@ func test_shooing_it_saves_the_fish_for_30_s() -> void:
 	var body := rig.player(Vector2i(4, 6))
 	body.inventory.add(FISH, 3)
 	var gull := _gull()
+	assert_true(gull.has_own_interaction(), "it can be sent off")
 	assert_true(gull.shoo(body), "shoo within reach works")
 	rig.run(25.0)
 	assert_eq(_fish_count(body), 3, "nothing taken while it flees")
 	assert_eq(gull.state_name(), &"FLEE")
+	assert_false(gull.has_own_interaction(), "la-gaviota-ya-se-fue: gone already, it covers nothing with its prompt")
+	while gull.state_name() == &"FLEE":
+		rig.run(0.1)
+	assert_true(gull.has_own_interaction(), "on its way back it can be sent off again")
 
 
 func test_hitting_it_also_sends_it_off() -> void:
