@@ -54,8 +54,10 @@ rewards = Array[ExtResource("6_effect")]([SubResource("Effect_guide"), SubResour
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Vino de acompañante en la excursión de la lancha que se hundió. Once días después se sabe el manglar de memoria."
-description_en = "She came as company on the tour boat that sank. Eleven days on, she knows the mangrove by heart."
+description_es = "Vino a acompañar en la excursión de la lancha que se hundió. Once días después se sabe el manglar de memoria."
+description_en = "She tagged along on the tour boat that sank. Eleven days later, she knows the mangrove by heart."
+unmet_hint_es = "Lleva los espejuelos oscuros en el pelo hasta de noche, por si el sol sale sin avisar."
+unmet_hint_en = "Sunglasses up in her hair even at night, in case the sun comes up without warning."
 category = 2
 age = 28
 dialogue_mode = 1

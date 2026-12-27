@@ -123,7 +123,7 @@ func test_solo_the_page_turns_to_what_was_seen_and_back() -> void:
 	assert_eq(page.heading.text, "Lo visto")
 	assert_eq(page.seen_button.text, "Recuerdos")
 	var rows: Array[Button] = page.seen_page.buttons()
-	assert_eq(rows.size(), LoVisto.isles().size() + LoVisto.ways().size())
+	assert_eq(rows.size(), LoVisto.isles().size() + LoVisto.ways().size() + LoVisto.people(page.perfil).size())
 	assert_eq(rows[0].text, "El banco de arena")
 	assert_eq(String(rows[0].theme_type_variation), "")
 	assert_eq(rows[1].text, "¿? · milla 0")
@@ -133,7 +133,7 @@ func test_solo_the_page_turns_to_what_was_seen_and_back() -> void:
 	rows[0].grab_focus()
 	assert_eq(page.seen_page.title.text, "El banco de arena")
 	assert_string_contains(page.seen_page.about.text, "media luna de arena")
-	assert_eq(page.note.text, "Cayos: 1 de %d · Maneras de salir, más abajo: 1 de %d · Gente conocida: 0 de 25" % [LoVisto.isles().size(), LoVisto.ways().size()])
+	assert_eq(page.note.text, "Cayos: 1 de %d · Más abajo, maneras de salir: 1 de %d y gente: 0 de 25" % [LoVisto.isles().size(), LoVisto.ways().size()])
 	page.turn_button.pressed.emit()
 	assert_true(page.showing_endings, "from here to the endings")
 	assert_false(page.seen_page.visible)
@@ -160,9 +160,9 @@ func test_the_page_opens_on_its_heading() -> void:
 
 
 func test_the_page_opens_on_what_is_missing_however_far_down() -> void:
-	for missing: String in [LoVisto.isles()[-1].name, LoVisto.ways()[-1].name]:
+	for missing: String in [LoVisto.isles()[-1].name, LoVisto.ways()[-1].name, LoVisto.people(_perfil())[-1].name]:
 		var perfil := _perfil()
-		for sight: Sight in LoVisto.isles() + LoVisto.ways():
+		for sight: Sight in LoVisto.isles() + LoVisto.ways() + LoVisto.people(perfil):
 			if sight.name != missing:
 				perfil.add_count(sight.keys[0])
 		var page := PAGE_SCENE.instantiate() as RecuerdosScreen

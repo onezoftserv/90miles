@@ -218,8 +218,10 @@ dialogue_state = &"ending_letter_found_devuelto"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Una vieja de setenta y ocho años que vive en la casa del farero desde el 91. Fue maestra de navegación en la Academia del Mariel hasta que la botaron por no denunciar a su hermano. Prende el faro a mano las noches que ve balsas."
-description_en = "A woman of seventy-eight who has lived in the keeper's house since '91. She taught navigation at the naval academy in Mariel until they threw her out for not denouncing her brother. She lights the lighthouse by hand on nights she sees rafts."
+description_es = "Una vieja de setenta y ocho años que vive en la casa del farero desde el 91. Fue maestra de navegación en la Academia del Mariel hasta que la botaron, y ahora le da clase al que llegue. Prende el faro a mano las noches que ve balsas."
+description_en = "A woman of seventy-eight, in the keeper's house since '91. She taught navigation at the naval academy in Mariel until they threw her out, and now she teaches whoever lands. She lights the lighthouse by hand on nights she sees rafts."
+unmet_hint_es = "Sacúdete la arena y repasa los nudos: ahí te tratan de usted, te mandan a sentar y te sientas."
+unmet_hint_en = "Shake off the sand and check your knots: when you're told to sit in there, you sit."
 age = 78
 category = 0
 dialogue_mode = 1

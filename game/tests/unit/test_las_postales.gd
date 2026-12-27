@@ -43,9 +43,12 @@ func _seen_page(everything: bool, on: Node = self) -> LoVistoPage:
 	perfil.add_count(Perfil.ISLE_COUNT % "sandbar")
 	perfil.add_count(Perfil.ROUTE_COUNT % "raft")
 	if everything:
-		for sight: Sight in LoVisto.isles() + LoVisto.ways():
+		for sight: Sight in LoVisto.isles() + LoVisto.ways() + LoVisto.people(perfil):
 			perfil.add_count(sight.keys[0])
 			perfil.add_count(sight.keys[0])
+			# quien-es-quien: with whoever has landed at this player's side, the longest words of all.
+			if not sight.npc.is_empty():
+				perfil.add_count(Perfil.NPC_LANDED_COUNT % sight.npc, 2)
 	var page := PAGE_SCENE.instantiate() as RecuerdosScreen
 	on.add_child(page)
 	autofree(page)

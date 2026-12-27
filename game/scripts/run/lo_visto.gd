@@ -3,7 +3,8 @@ extends RefCounted
 ## lo-visto (endings-progression "What has been seen"): what this install's player has seen of the journey
 ## and what is left: every cay a run can stop at, each variant apart, and every way off one. It reads the
 ## journey, the chains, the islands and the routes, so a new cay or a new way off is on the page with no
-## script change. The secret cay is on none of them and is never named nor counted.
+## script change. The secret cay is on none of them and is never named nor counted. quien-es-quien: and everybody
+## a run may meet, who they are once met and where to look for them before.
 ## The page (LoVistoPage), the run summary's prizes and the closest goal read it. The same with exactly one
 ## player offline; in co-op each peer reads its own profile.
 
@@ -25,6 +26,13 @@ const ISLE_TIMES: String = "Pasaste por ahí %d veces."
 const ISLE_ONCE: String = "Pasaste por ahí una vez."
 const WAY_TIMES: String = "Saliste así %d veces."
 const WAY_ONCE: String = "Saliste así una vez."
+## quien-es-quien: where somebody not met yet may be, and the runs they were met in and landed in with this player.
+const PERSON_AT: String = "En %s, por la milla %d, puede haber alguien que no conoces."
+const PERSON_UNSEEN: String = "Alguien que no conoces puede estar en un cayo que todavía no has visto, por la milla %d."
+const MET_TIMES: String = "Se han visto en %d travesías."
+const MET_ONCE: String = "Se han visto en una travesía."
+const LANDED_TIMES: String = "Y contigo ha llegado %d veces."
+const LANDED_ONCE: String = "Y contigo llegó una vez."
 
 
 ## Every cay of the journey, in the order a run meets them, each variant after its standard.
@@ -95,21 +103,38 @@ static func count(sights: Array[Sight], perfil: Perfil) -> Vector2i:
 
 ## lo-que-te-falta: everybody a run may meet who remembers this player, by the count Conocidos keeps. Whoever waits
 ## on no cay (the captain, met by being caught) or only on the secret one is on it once met and not before, so no
-## total sends a player after them.
+## total sends a player after them. quien-es-quien: in the order the journey may bring them, those last.
 static func people(perfil: Perfil, catalog: ContentCatalog = null) -> Array[Sight]:
 	var source: ContentCatalog = catalog if catalog != null else GameState.content
 	var found: Array[Sight] = []
 	if source == null:
 		return found
-	for id: StringName in source.list_ids(Conocidos.CONTENT_TYPE):
+	var all: Array[Sight] = isles(source)
+	var routes: Array[Array] = []
+	for isle: Sight in all:
+		routes.append(_offered(isle, source).keys())
+	var in_order: Array[StringName] = source.list_ids(Conocidos.CONTENT_TYPE)
+	for id: StringName in in_order:
 		var npc := source.get_entry(Conocidos.CONTENT_TYPE, id) as NpcData
 		if npc == null or not npc.remembers_across_runs:
 			continue
 		var somebody := Sight.new()
+		somebody.npc = id
 		somebody.name = Habla.field(npc, "name")
+		somebody.about = Habla.field(npc, "description")
+		somebody.hint = Habla.field(npc, "unmet_hint")
 		somebody.keys = PackedStringArray([Conocidos.COUNT_KEY % id])
+		for i: int in all.size():
+			var stop: int = _first_stop(npc, all[i], routes[i], source)
+			if stop > 0:
+				somebody.from.append(all[i])
+				somebody.from_stops.append(stop)
 		if seen(somebody, perfil) or npc.spawn_rules.any(func(rule: NpcSpawnRuleData) -> bool: return _on_the_way(rule, source)):
 			found.append(somebody)
+	found.sort_custom(func(a: Sight, b: Sight) -> bool:
+		var stop_a: int = _earliest(a)
+		var stop_b: int = _earliest(b)
+		return stop_a < stop_b if stop_a != stop_b else in_order.find(a.npc) < in_order.find(b.npc))
 	return found
 
 
@@ -126,6 +151,8 @@ static func words(sight: Sight, perfil: Perfil, known: Array[Sight]) -> String:
 	var often: int = times(sight, perfil)
 	if often <= 0:
 		return _where(sight, perfil, known)
+	if not sight.npc.is_empty():
+		return _met(often, perfil.count_of(Perfil.NPC_LANDED_COUNT % sight.npc))
 	var is_way: bool = sight.family < 0
 	if often == 1:
 		return Habla.t(WAY_ONCE if is_way else ISLE_ONCE)
@@ -150,6 +177,8 @@ static func mid_sentence(text: String) -> String:
 
 
 static func _where(sight: Sight, perfil: Perfil, known: Array[Sight]) -> String:
+	if not sight.npc.is_empty():
+		return " ".join(PackedStringArray([_person_at(sight, perfil), sight.hint])).strip_edges()
 	if sight.family < 0:
 		return " ".join(PackedStringArray([_way_from(sight, perfil), sight.hint])).strip_edges()
 	for other: Sight in known:
@@ -171,6 +200,42 @@ static func _way_from(way: Sight, perfil: Perfil) -> String:
 			if seen(isle, perfil):
 				return Habla.t(WAY_FROM if sure else WAY_FROM_SOMETIMES) % mid_sentence(isle.name)
 	return Habla.t(WAY_FROM_UNSEEN) % Journey.mile_at(way.from[0].stops[0]) if not way.from.is_empty() else ""
+
+
+# quien-es-quien: the runs somebody was met in, and those that landed with them aboard.
+static func _met(often: int, landed: int) -> String:
+	var said: String = Habla.t(MET_ONCE) if often == 1 else Habla.t(MET_TIMES) % often
+	if landed <= 0:
+		return said
+	return said + " " + (Habla.t(LANDED_ONCE) if landed == 1 else Habla.t(LANDED_TIMES) % landed)
+
+
+# Where somebody not met yet may be: the first of their cays that the player knows, else the mile of the first of
+# all; "" for one who waits on no cay.
+static func _person_at(sight: Sight, perfil: Perfil) -> String:
+	for i: int in sight.from.size():
+		if seen(sight.from[i], perfil):
+			return Habla.t(PERSON_AT) % [mid_sentence(sight.from[i].name), Journey.mile_at(sight.from_stops[i])]
+	return Habla.t(PERSON_UNSEEN) % Journey.mile_at(_earliest(sight)) if not sight.from.is_empty() else ""
+
+
+# The first island number somebody may be met at; after every other for one who waits on no cay.
+static func _earliest(sight: Sight) -> int:
+	return Array(sight.from_stops).min() if not sight.from_stops.is_empty() else Journey.island_count() + 1
+
+
+# The first island number at which `npc` may stand on the cay `isle`, which offers `offered`, 0 for none: the rules
+# NpcKeeper goes by.
+static func _first_stop(npc: NpcData, isle: Sight, offered: Array, source: ContentCatalog) -> int:
+	var variant: ChainVariantData = _variant_of(isle, source)
+	if variant != null and variant.absent_npc_ids.has(npc.id):
+		return 0
+	var routes: Array[StringName] = []
+	routes.assign(offered)
+	for index: int in isle.stops:
+		if NpcPlacement.rule_for(npc, isle.isle, index, routes) != null:
+			return index
+	return 0
 
 
 # Whether `rule` may stand somebody on a cay that is not the secret one.
@@ -218,14 +283,19 @@ static func _isle_visits(sight: Sight, perfil: Perfil) -> int:
 	return total
 
 
+# The variant that `isle` is, or null for the standard cay.
+static func _variant_of(isle: Sight, source: ContentCatalog) -> ChainVariantData:
+	for listed: ChainVariantData in _isle_entry(isle.isle, source).get(&"variants"):
+		if listed != null and listed.id == isle.variant and not isle.variant.is_empty():
+			return listed
+	return null
+
+
 # The route ids `isle` offers, its variant's own among them, and whether each stands there in every run.
 static func _offered(isle: Sight, source: ContentCatalog) -> Dictionary[StringName, bool]:
 	var ids: Dictionary[StringName, bool] = {}
 	var entry: ContentData = _isle_entry(isle.isle, source)
-	var variant: ChainVariantData = null
-	for listed: ChainVariantData in entry.get(&"variants"):
-		if listed != null and listed.id == isle.variant and not isle.variant.is_empty():
-			variant = listed
+	var variant: ChainVariantData = _variant_of(isle, source)
 	var rows: Array[ChainRouteEntryData] = []
 	if entry is ChainData:
 		rows.append_array((entry as ChainData).routes)

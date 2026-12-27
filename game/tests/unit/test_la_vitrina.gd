@@ -226,7 +226,7 @@ func test_solo_the_level_the_points_and_the_lists_have_their_cells() -> void:
 	page.show_side(RecuerdosScreen.PageSide.SEEN)
 	await wait_process_frames(3)
 	var bars: Array[Node] = page.seen_page.find_children("*", "LevelBar", true, false)
-	assert_eq(bars.size(), 2)
+	assert_eq(bars.size(), 3)
 	assert_eq([(bars[0] as LevelBar).level, (bars[0] as LevelBar).most], [1, LoVisto.isles().size()])
 
 

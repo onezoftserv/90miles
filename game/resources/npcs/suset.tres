@@ -11,8 +11,10 @@ stand_terrains = Array[int]([0, 5, 9])
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Maestra de Física. Vino en la misma excursión que Yamilé y lleva la cuenta de to'."
-description_en = "A physics teacher. She came on the same excursion as Yamilé and keeps count of everything."
+description_es = "Maestra de Física. Vino en una excursión que se hundió y lleva la cuenta de to'."
+description_en = "A physics teacher. She came on a tour that sank, and she keeps count of everything."
+unmet_hint_es = "Espejuelos, cuentas y una clase pa' cada cosa: lo único que falta es el timbre."
+unmet_hint_en = "Glasses, math and a lesson for everything: all that's missing is the bell."
 category = 2
 age = 31
 dialogue_mode = 1

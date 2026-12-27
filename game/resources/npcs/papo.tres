@@ -110,8 +110,10 @@ dialogue_state = &"ending_deck"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Un mecánico de cincuenta y dos años, de las guaguas del Estado, que le hizo tres balsas a otros antes de hacerse la suya. Lo encontraron solo en un cayo, arreglando la lancha varada. Carga un pomo de metal en el bolsillo de atrás."
-description_en = "A fifty-two-year-old mechanic from the state buses who built three rafts for others before building his own. Found alone on a cay, fixing the stranded launch. Keeps a metal flask in his back pocket."
+description_es = "Un mecánico de cincuenta y dos años, de las guaguas del Estado. Hizo tres balsas, y en las tres se fueron otros. Lo encontraron en un cayo, arreglando una lancha varada. Carga un pomo de metal en el bolsillo de atrás."
+description_en = "A fifty-two-year-old mechanic from the state buses. He built three rafts, and other people left on all three. Found on a cay, fixing a stranded launch. Keeps a metal flask in his back pocket."
+unmet_hint_es = "Con las manos llenas de grasa te manda a sentar, y al minuto ya te puso a cargar."
+unmet_hint_en = "A greasy hand waves you to a seat, and a minute later you're hauling things."
 category = 1
 age = 52
 dialogue_mode = 1

@@ -106,8 +106,10 @@ dialogue_state = &"ending_wedding"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Otra gente que se fue en otra balsa: dos o tres, según el cayo. Quieren los mismos cocos que tú y los mismos palos. Se les puede cambiar, ayudar o robar, y se acuerdan."
-description_en = "Other people who left on another raft: two or three of them, depending on the cay. They want the same coconuts you do and the same driftwood. You can trade with them, help them or rob them, and they remember."
+description_es = "Otra gente que se fue en otra balsa: dos o tres, según el viaje. Quieren los mismos cocos que tú y los mismos palos. Se les puede cambiar, ayudar o robar, y se acuerdan."
+description_en = "Other people who left on another raft: two or three of them, depending on the trip. They want the same coconuts you do and the same driftwood. You can trade with them, help them or rob them, and they remember."
+unmet_hint_es = "Si el coco que velabas ya no 'tá, antes de culpar al cangrejo mira quién te saluda."
+unmet_hint_en = "If the coconut you were eyeing is gone, see who's saying hello before you blame the crab."
 category = 2
 dialogue_mode = 1
 dialogue_id = &"otros_balseros_talk"

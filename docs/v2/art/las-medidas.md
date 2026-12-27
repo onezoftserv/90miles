@@ -113,7 +113,7 @@ Tried in the running game on 2026-12-27: the window in both languages, on a comp
 ## What of the change it answers
 
 - `ui-shell`, "Las medidas": the row's picture, the mark, a clashing row that looks closed, the stamp with its line, and the dark window without it.
-- `ui-shell`, "Medidas at the end": the stamp's drawing among what was won, and the third list of "Lo visto".
+- `ui-shell`, "Medidas at the end": the stamp's drawing among what was won, and one more list on "Lo visto".
 - The stamp's word in each medida's `lines.md`, in both languages, letter by letter.
 
 ## Decided here

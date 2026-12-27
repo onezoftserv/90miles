@@ -117,8 +117,10 @@ dialogue_state = &"ending_deck"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Ochenta años, pescador de Cojímar. Se tiró en el noventa y cuatro y desde la base de Guantánamo viró por su madre; en el dos mil cinco lo devolvieron. Esta es la tercera. Lo encontraron sentado al lado de unos restos, contándole a nadie un cuento que empieza con un año."
-description_en = "Eighty, a fisherman from Cojímar. He went out in '94 and turned back from the Guantánamo base for his mother; in 2005 they sent him back. This is his third try. Found sitting beside a wreck, telling nobody a story that starts with a year."
+description_es = "Ochenta años, pescador de Cojímar. Se tiró en el 94 y viró de la base de Guantánamo por su madre; en el 2005 lo devolvieron. Esta es la tercera. Lo encontraron junto a un naufragio, contándole a nadie un cuento que empieza con un año."
+description_en = "Eighty, a fisherman from Cojímar. He went out in '94 and turned back from the Guantánamo base for his mother; in 2005 they sent him back. This is his third try. Found beside a wreck, telling nobody a story that starts with a year."
+unmet_hint_es = "Pregúntale la hora y te contesta con un año, y se toma su tiempo."
+unmet_hint_en = "Ask what time it is and they'll give you a year, and take their time about it."
 category = 1
 age = 80
 dialogue_mode = 1

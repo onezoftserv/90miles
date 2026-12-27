@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_cays.png" id="cays"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_ways.png" id="ways"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_endings.png" id="endings"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_people.png" id="people"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/vitrina_boosts.png" id="boosts"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_recuerdos.png" id="keepsakes"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/journey_marks.png" id="marks"]
@@ -27,9 +28,11 @@ script = ExtResource("1_art")
 cays = ExtResource("cays")
 ways = ExtResource("ways")
 endings = ExtResource("endings")
+people = ExtResource("people")
 cay_ids = Array[StringName]([&"sandbar", &"sandbar.gemelos", &"coast_cay", &"coast_cay.caserio", &"reef_traps", &"reef_traps.hoyo", &"mangrove_maze", &"mangrove_maze.rio", &"rock_colony", &"rock_colony.cantera", &"lighthouse_caridad", &"lighthouse_caridad.apagado", &"storm_family", &"storm_family.hotel", &"wreck_freighter", &"wreck_freighter.yates", &"final_sandbar", &"final_sandbar.boya"])
 way_ids = Array[StringName]([&"route_raft", &"route_binoculars_swim", &"route_fishing_boat", &"route_esperanza_ii", &"route_almendron", &"route_dolphins", &"route_turtle", &"route_tarp_sail", &"route_wreck_repair", &"route_gulf_stream", &"route_tabla", &"route_esquife", &"route_bote_remos", &"route_bote_familia", &"route_chalupa"])
 ending_ids = Array[StringName]([&"ending_todos", &"ending_los_que_llegamos", &"ending_solo", &"ending_devuelto", &"ending_el_nino", &"ending_se_quedaron"])
+person_ids = Array[StringName]([&"alfredo", &"caridad", &"dayana", &"el_chino", &"el_loco", &"eusebio", &"fefa", &"garrido", &"los_del_motor", &"marisol", &"mirta", &"otros_balseros", &"papo", &"ramon", &"rodriguez", &"rosita", &"senora_del_cayo", &"suset", &"tania", &"tito", &"tomas", &"turista", &"yamile", &"yoyo", &"yunior", &"yusnavy"])
 boosts = Dictionary[StringName, Texture2D]({
 &"aguante": SubResource("boost_aguante"),
 &"cuero": SubResource("boost_cuero")

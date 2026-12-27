@@ -40,10 +40,15 @@ enum AmbientBehavior {
 }
 
 @export_group("Profile")
-## Short examine text in Spanish. AI backstory and voice live in the backend profile.
+## Who they are, on the "Lo visto" page (quien-es-quien) of a player who has met them. AI backstory and voice live
+## in the backend profile.
 @export_multiline var description_es: String = ""
-## English examine text.
+## The same in English.
 @export_multiline var description_en: String = ""
+## quien-es-quien: what to look or listen for, on the same page for a player who has never met them, after the cay they
+## may be on. It never gives the name.
+@export_multiline var unmet_hint_es: String = ""
+@export_multiline var unmet_hint_en: String = ""
 ## Manifest subgroup. COMPANION counts toward the 1-3 per run budget.
 @export var category: Category = Category.MINOR
 ## Age in years; 0 means not given. Sent in the AI context.
