@@ -47,6 +47,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"meter_morale_25_3": "the old lady's scolding",
 	&"meter_morale_25_8": "crying costs water, and water is dear: a fire is cheaper",
 	&"morale_25_at_sea_3": "nobody can tell, it is one more drop of salt water: singing is better",
+	&"morale_25_lloviendo_1": "the sky does the crying for free, so theirs can be saved",
 	&"arrival_esperanza_ii_2": "nobody mentions the first one",
 	&"arrival_wreck_repair_1": "what died was the boat, and it rose again",
 	&"se_nos_fue_1": "they still tell you off for not eating, from up there",
