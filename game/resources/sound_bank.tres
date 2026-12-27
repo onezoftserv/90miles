@@ -5614,6 +5614,7 @@ motor_high_db = 0.0
 motor_near_tiles = 8.0
 motor_far_tiles = 28.0
 motor_far_db = -18.0
+motor_settles_s = 6.0
 cutter_fade_s = 4.0
 cutter_pan = 0.6
 pickup_run_s = 1.6

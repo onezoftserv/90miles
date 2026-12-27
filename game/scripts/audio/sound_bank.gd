@@ -24,6 +24,9 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## Tiles at which a boat in sight has faded to motor_far_db; beyond twice this it is silent.
 @export var motor_far_tiles: float = 28.0
 @export var motor_far_db: float = -18.0
+## doblando-la-punta: seconds over which the loudest of the warning goes down to what the boat's distance gives, as its
+## lap begins.
+@export var motor_settles_s: float = 6.0
 ## el-megafono: seconds over which the crossing cutter's motor fades out after a pass or a loss.
 @export var cutter_fade_s: float = 4.0
 ## el-megafono: how far to its side (0 centre to 1) the crossing cutter is heard: its motor while it
