@@ -36,7 +36,7 @@ thirst takes them, several minutes later. A friend whose game closed already has
 - **Recommended:** when everybody else waits on the next shore and the one ashore reads "En la luna", give those who wait
   one button, "Seguir sin Papo": 30 s later (any key of Papo's stops it) he is brought to the next shore with what he
   carries, alive, as if the guard had set him down there. Nobody dies for answering the door. Medium: it is the landing the
-  taken captives already have, started by hand.
+  taken captives already have, started by hand. **Built on 2026-12-27** (`seguir-sin`).
 - Rejected: counting them as dead, or a vote to throw somebody out. Among friends both are worse than waiting.
 
 ### 3. A launch that waits for everybody

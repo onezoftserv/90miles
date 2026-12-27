@@ -104,3 +104,13 @@ func test_a_screen_hides_the_row() -> void:
 	shell.hud.set_screen_shown(false)
 	await wait_process_frames(2)
 	assert_true(_row(shell).is_visible_in_tree())
+
+
+# desde-la-otra-orilla: "En la orilla. Esperando a: ..." with three long names is wider than the band.
+func test_a_row_wider_than_its_band_stays_in_the_middle() -> void:
+	var shell := _shell()
+	await wait_process_frames(2)
+	var row := _row(shell)
+	row.show_line("En la orilla. Esperando a: Maricusa, Papo (desconectado), chela")
+	assert_gt(row.size.x, BAND.size.x)
+	assert_almost_eq(row.get_rect().get_center().x, BAND.get_center().x, 1.0)
