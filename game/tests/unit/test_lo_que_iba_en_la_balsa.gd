@@ -269,3 +269,22 @@ func test_the_bundles_of_a_raft_lost_since_the_landing_are_there_on_going_on() -
 		for id: StringName in TIED_UP:
 			assert_gt(landed[id], 0, "%s was there" % id)
 			assert_eq(_about(id), landed[id], "%s, time %d" % [id, again])
+
+
+## se-la-lleva-el-viento: one player, offline, who holds the launch as the hurricane comes in: she breaks in their hands.
+func test_solo_the_hurricane_takes_her_while_the_launch_is_held() -> void:
+	Journey.use(Ciclon.storm_journey())
+	ChainVariants.pin(Ciclon.CHAIN, &"")
+	_shell.seed_source = func() -> int: return Ciclon.RUN_SEED
+	_shell.start_solo()
+	_shell.island.with_creatures = false
+	await _sail(_result(100.0, 100.0))
+	var raft := _shell.session.get_node(^"Raft") as Raft
+	var body := _body()
+	body.interaction_hold.update(true, Raft.LAUNCH_HOLD_S - 0.01, body, raft.interactable)
+	assert_eq(body.interaction_hold.target, raft.interactable)
+	WeatherManager.sky.weather.start_weather(HurricaneKeeper.of(_shell.session).weather.id)
+	assert_false(raft.is_inside_tree(), "the staging is right: she was not tied up")
+	assert_false(body.interaction_hold.update(true, 0.02, body, null))
+	assert_null(_shell.session.get_node_or_null(^"Crossing"), "nobody sails on what is no longer there")
+	await wait_process_frames(2)

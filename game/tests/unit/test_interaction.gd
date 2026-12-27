@@ -231,6 +231,26 @@ func test_freed_target_cancels_without_error() -> void:
 	assert_eq(hold.progress_s, 0.0)
 
 
+## se-la-lleva-el-viento: what is taken out of the world is freed only as the tick ends, and nothing is used in between.
+func test_a_target_taken_out_of_the_world_is_gone() -> void:
+	var raft := Node2D.new()
+	add_child(raft)
+	var launch := Interactable.new()
+	launch.hold_time_s = 2.0
+	raft.add_child(launch)
+	watch_signals(launch)
+	var user := Node2D.new()
+	add_child_autofree(user)
+	var hold := InteractionHold.new()
+	hold.update(true, 1.9, user, launch)
+	remove_child(raft)
+	raft.queue_free()
+	assert_false(hold.update(true, 0.2, user, null), "its hold would have ended now")
+	assert_signal_not_emitted(launch, "interacted")
+	assert_null(hold.target)
+	assert_eq(hold.progress_s, 0.0)
+
+
 func test_interacted_reports_who_used_it() -> void:
 	var item := _interactable(Vector2.ZERO)
 	var user := Node.new()
