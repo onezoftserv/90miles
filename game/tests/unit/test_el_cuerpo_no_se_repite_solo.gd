@@ -178,6 +178,9 @@ func test_each_player_has_a_count_of_their_own() -> void:
 	VoiceTurns.forget(state, 0, CONTENT, GameState.content)
 	assert_eq([turn.call(0, &"burnt"), turn.call(3, &"burnt")], [0, 2], "whoever takes the place of one who left starts anew")
 	assert_eq([turn.call(9, &"burnt"), turn.call(-1, &"burnt"), turn.call(0, &"no_such_set")], [0, 0, 0])
+	var unspoken: Dictionary = {}
+	VoiceTurns.forget(unspoken, 0, CONTENT, GameState.content)
+	assert_eq(unspoken, {}, "with nothing said there is nothing to forget, nor to tell a joiner")
 	for wrong: Variant in [null, "2", 3]:
 		state[VoiceTurns.COUNTS_KEY] = wrong
 		assert_eq(turn.call(1, &"burnt"), 0, str(wrong))

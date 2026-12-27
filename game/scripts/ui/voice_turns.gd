@@ -102,10 +102,13 @@ static func times(state: Dictionary, slot: int, common: StringName, id: StringNa
 	return counts[at] if at < counts.size() else 0
 
 
-## The player of look slot `slot` is gone from the run: whoever takes the slot starts to count anew.
+## The player of look slot `slot` is gone from the run: whoever takes the slot starts to count anew. A state in which
+## they never spoke stays as it is.
 static func forget(state: Dictionary, slot: int, common: StringName, catalog: ContentCatalog) -> void:
 	var row: int = _sets(common, catalog) if catalog != null else 0
 	var counts: PackedByteArray = _counts(state)
+	if counts.size() <= slot * row:
+		return
 	for at: int in range(slot * row, mini((slot + 1) * row, counts.size())):
 		counts[at] = 0
 	state[COUNTS_KEY] = counts

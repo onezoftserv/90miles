@@ -13,12 +13,17 @@ When the smugglers shove off after emptying somebody's bag, every other player o
 - **THEN** they read that the crew left
 
 ### Requirement: A talk outlives an invitation
-When somebody who is talking to a player joins the party, because another player invited them, the talk SHALL go on to its last line on that player's screen. It closes for the reasons it had before (a blow, the ground, a screen, walking off), and when its speaker leaves the island. With exactly 1 player, offline, the case does not come up: whoever invites has heard it all.
+When somebody who is talking to a player joins the party, because another player invited them or because this one has just won them over with a meal or a favour, the talk SHALL go on to its last line on that player's screen. It closes for the reasons it had before (a blow, the ground, a screen, walking off), and when its speaker leaves the island. With exactly 1 player, offline, the same: whoever invites has heard it all by then, and Yunior's and Ramón's answers, which come as they join, are read whole.
 
 #### Scenario: Invited while he talks
 - **GIVEN** Papo reading the second of three lines of Old Tomás
 - **WHEN** Yuni says "Vente conmigo"
 - **THEN** Papo can read the third
+
+#### Scenario: Won over by a meal
+- **GIVEN** exactly one player, offline, who gives Yunior a cooked fish
+- **WHEN** he joins, saying that he goes along
+- **THEN** the player reads his answer to its last line
 
 #### Scenario: Whoever leaves
 - **WHEN** the one who talks shoves off

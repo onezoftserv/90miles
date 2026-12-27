@@ -7,6 +7,7 @@ extends GutTest
 const EUSEBIO: StringName = &"eusebio"
 const RAMON: StringName = &"ramon"
 const CHINO: StringName = &"el_chino"
+const YUNIOR: StringName = &"yunior"
 const ACTA: StringName = &"ya_hay_acta"
 const LANCHEROS: StringName = &"lancheros"
 const EUSEBIO_ISLAND: int = 5
@@ -20,6 +21,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	GameState.content._cache.erase("npcs/%s" % YUNIOR)
 	rig.after()
 
 
@@ -103,6 +105,39 @@ func test_solo_a_talk_goes_on_when_its_speaker_joins_and_ends_when_they_leave() 
 			keeper.withdraw(RAMON)
 			await wait_process_frames(2)
 			assert_false(keeper.panel.is_open(), "whoever leaves the cay takes theirs along")
+
+
+# Nobody invites Yunior: a meal does, and his answer comes as he joins. A lone player reads it whole.
+func test_solo_yunior_is_heard_out_when_a_meal_wins_him_over() -> void:
+	var npc := (GameState.content.get_entry(&"npcs", YUNIOR) as NpcData).duplicate(true) as NpcData
+	npc.spawn_rules[0].stand_terrains = [] as Array[DataEnums.Terrain]
+	npc.spawn_rules[0].chance = 1.0
+	npc.spawn_rules[0].min_island = RAMON_ISLAND
+	npc.spawn_rules[0].max_island = RAMON_ISLAND
+	GameState.content._cache["npcs/%s" % YUNIOR] = npc
+	var shell := rig.shell()
+	await rig.go_to(shell, RAMON_ISLAND)
+	var keeper := NpcKeeper.of(shell.session)
+	var standing := keeper.body_of(YUNIOR)
+	assert_not_null(standing, "he stands on the cay")
+	if standing == null:
+		return
+	var body := shell.session.body(1)
+	PeopleRig.hold(body, &"fish_cooked")
+	body.global_position = standing.global_position + Vector2(8.0, 0.0)
+	standing.interactable.use(body)
+	var answer: StringName = keeper.last_heard[keeper.last_heard.size() - 1]
+	assert_true(String(answer).begins_with("yunior_join"), "%s" % [keeper.last_heard])
+	await wait_process_frames(3)
+	assert_true(keeper.companions.has_joined(YUNIOR), "he goes along")
+	assert_true(keeper.panel.is_open(), "and is still being heard")
+	for i: int in 2 * keeper.last_heard.size():
+		if keeper.panel.shown_id() != answer:
+			keeper.panel.press()
+	assert_eq(keeper.panel.shown_id(), answer, "to his last line")
+	keeper.panel.press()
+	keeper.panel.press()
+	assert_false(keeper.panel.is_open(), "and then the talk is over")
 
 
 func test_solo_eusebio_says_what_he_has_already_done() -> void:
