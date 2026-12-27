@@ -70,7 +70,7 @@ Players, creatures, items and NPCs SHALL be spawned through `MultiplayerSpawner`
 - THEN the client receives all of them through `MultiplayerSpawner`
 
 ### Requirement: Disconnect handling
-If a client disconnects, its player SHALL stay in the world as downed for 90 s, then be removed from every peer; the host announces the removal with the player's last position so its inventory can be dropped there. Every peer, a client joining later included, SHALL know that the player is disconnected until it is removed or taken back. If the same player joins again before its 90 s are up (see "Player identity"), it takes back that same body, standing again unless its meters had it downed. When a dropped player's body still on the island is all that keeps the party from landing on the next island (escape-routes "Split parties"), its time left is cut to at most 30 s. A removed player who was alive counts as dead while they are away. In a run its host keeps ("A friend who leaves first") one who was on their feet and free comes back as themselves; anybody else joins as somebody new. One whose meters had died comes in as that same dead player, so leaving is no way back to life. The run summary counts a removed player as dead: it lists them as dead, they are not a survivor for the ending, and they earn no further Experiencia. A dropped player does not hold a place in the player cap. If the host disconnects, the session ends and clients see a "host lost" screen; migration is out of scope for v1. Solo has no client to drop and no host to lose, so none of this applies with one player.
+If a client disconnects, its player SHALL stay in the world as downed for 90 s, then be removed from every peer; the host announces the removal with the player's last position so its inventory can be dropped there. Every peer, a client joining later included, SHALL know that the player is disconnected until it is removed or taken back. If the same player joins again before its 90 s are up (see "Player identity"), it takes back that same body, standing again unless its meters had it downed. When a dropped player's body still on the island is all that keeps the party from landing on the next island (escape-routes "Split parties"), its time left is cut to at most 30 s. A removed player who was alive counts as dead while they are away. In a run its host keeps ("A friend who leaves first") one who was on their feet and free comes back as themselves; anybody else joins as somebody new. One whose meters had died comes in as that same dead player, so leaving is no way back to life. The run summary counts a removed player as dead (they are not a survivor for the ending, and they earn no further Experiencia), and their row says that they went home ("Cause of death on the run summary"). A dropped player does not hold a place in the player cap. If the host disconnects, the session ends and clients see a "host lost" screen; migration is out of scope for v1. Solo has no client to drop and no host to lose, so none of this applies with one player.
 
 #### Scenario: Client drops
 - **GIVEN** a client's player on the island
@@ -100,12 +100,12 @@ If a client disconnects, its player SHALL stay in the world as downed for 90 s, 
 #### Scenario: Rejoin after removal
 - **GIVEN** a run nobody keeps, or one where the guard had Papo, whose client dropped and whose player was removed after 90 s
 - **WHEN** Papo's client joins again
-- **THEN** Papo joins as a new player at a spawn point, and the run summary still lists the removed player as dead
+- **THEN** Papo joins as a new player at a spawn point, and the run summary still counts the removed player as dead
 
 #### Scenario: Removed player in the summary
 - **GIVEN** a co-op run in which Papo was removed after a disconnect
 - **WHEN** every remaining player dies
-- **THEN** the run summary lists Papo as dead along with the others
+- **THEN** the run summary lists Papo with the others, his row reads "Se desconectó", and nobody has survived
 
 #### Scenario: Host drops
 - **GIVEN** a session with a host and a client
@@ -123,7 +123,7 @@ If a client disconnects, its player SHALL stay in the world as downed for 90 s, 
 - **THEN** he watches, dead of the same cause and listed once, and lands alive with the others on the next island if he had not come back before
 
 ### Requirement: Difficulty scaling
-Difficulty SHALL be counted from the living, connected players when each island is set up (`CoopSession.island_difficulty`); dropped and dead players do not count. What an island holds and what the raft asks scale per head (island-generation "Per-head island contents" and "The raft's cost per head"): consumables (coconuts and food pick-ups) are the layout's units × (1 + 0.6 per player past the first), rounded half up (×1, ×1.6, ×2.2, ×2.8); a water pick-up gives 1 more cup per player past the first; the raft asks 2 more driftwood and 1 more rope per player past the first, and an island with a raft site holds that many more. The numbers are in `party_tuning.tres`. This replaces "resource spawn rates multiply by 0.8 per player beyond the first", which nothing read. The patrol count still adds 1 per 2 such players, rounded down, from the patrol boat's creature data (`party_extra_count_every_n_players`). A player who joins later brings their share at once, and nothing is taken back on that island when a player dies or drops. One player (solo, or the last survivor of a party) gets the layout's own units, the raft's base cost and +0 patrols. Solo uses the same base numbers as co-op; there is no separate solo tuning. The secret cay (secret-cay) is never scaled: its handmade contents are the same for 1–4 players and it has no patrols.
+Difficulty SHALL be counted from the living, connected players when each island is set up (`CoopSession.island_difficulty`); dropped and dead players do not count. What an island holds and what the raft asks scale per head (island-generation "Per-head island contents" and "The raft's cost per head"): consumables (coconuts and food pick-ups) are the layout's units × (1 + 0.6 per player past the first), rounded half up (×1, ×1.6, ×2.2, ×2.8); a water pick-up gives 1 more cup per player past the first; the raft asks 2 more driftwood and 1 more rope per player past the first, and an island with a raft site holds that many more. The numbers are in `party_tuning.tres`. This replaces "resource spawn rates multiply by 0.8 per player beyond the first", which nothing read. The patrol count still adds 1 per 2 such players, rounded down, from the patrol boat's creature data (`party_extra_count_every_n_players`). A player who joins later brings their share at once, and nothing is taken back on that island when a player dies or drops. One player (solo, or the last survivor of a party) gets the layout's own units, the raft's base cost and +0 patrols. Solo uses the same base numbers as co-op but for thirst, which drains a fifth faster for a player alone in the run, with nothing off at night (survival-meters "Thirst"); there is no other separate solo tuning. The secret cay (secret-cay) is never scaled: its handmade contents are the same for 1–4 players and it has no patrols.
 
 #### Scenario: Three players
 - **GIVEN** a session with 3 players
@@ -151,12 +151,12 @@ Difficulty SHALL be counted from the living, connected players when each island 
 - **THEN** it holds the same pick-ups, palms and coconuts as for one player, and no patrol
 
 ### Requirement: Quick chat
-Players SHALL have a radial quick-chat, opened by holding the quick-chat button, with 8 phrases (¡Dale!, ¡Agua!, ¡Pa'llá no!, ¡Tiburón!, ¡Patrulla!, ¡Ayuda!, ¡Comida aquí!, ¡Vámonos!). With a gamepad the right stick alone points at a phrase, never the mouse beside it, and with the stick at its centre nothing is picked; with "Un toque en vez de mantener la tecla" the phrase it pointed at stays picked for 1.5 s after the stick springs back. The phrases are content data. A picked phrase goes through the host, which shows it to every player as a speech bubble over the speaker. Each phrase also plays its short voice clip once that clip exists; recorded voice lines arrive with Milestone G. The wheel is a dial round the player's place on the HUD: a disc whose arrow points at the phrase that would be picked, and each phrase in a small window of its own as wide as its words, none touching another, with the world showing between them; the picked phrase has the selected slot's look, and a mouse over a phrase picks it. While it is open the interact prompt is hidden and a hold under way goes on. In solo the wheel is hidden: the button does nothing and no bubble shows (decided 2026-11-05).
+Players SHALL have a radial quick-chat, opened by holding the quick-chat button, with 8 phrases that say yes, give me water, watch out, come here, wait, help, thanks and let's go (¡Dale!, ¡Dame agua!, ¡Cuidao!, ¡Ven pa'cá!, ¡Espérate!, ¡Ayuda!, ¡Gracias, asere!, ¡Vámonos!). With a gamepad the right stick alone points at a phrase, never the mouse beside it, and with the stick at its centre nothing is picked; with "Un toque en vez de mantener la tecla" the phrase it pointed at stays picked for 1.5 s after the stick springs back. The phrases are content data. A picked phrase goes through the host, which shows it to every player as a speech bubble over the speaker, or over their crab while they walk as one; a player who is somewhere else (at sea, on the island left behind, waiting on the next shore) reads it with the speaker's name in the notice row. Each phrase also plays its short voice clip once that clip exists; recorded voice lines arrive with Milestone G. The wheel is a dial round the player's place on the HUD: a disc whose arrow points at the phrase that would be picked, and each phrase in a small window of its own as wide as its words, none touching another, with the world showing between them; the picked phrase has the selected slot's look, and a mouse over a phrase picks it. While it is open the interact prompt is hidden and a hold under way goes on. In solo the wheel is hidden: the button does nothing and no bubble shows (decided 2026-11-05).
 
-#### Scenario: Shark warning
+#### Scenario: A warning
 - GIVEN a player with the radial quick-chat open
-- WHEN they pick ¡Tiburón!
-- THEN every player sees a ¡Tiburón! speech bubble over that player, and its short voice clip plays if one exists for that phrase
+- WHEN they pick ¡Cuidao!
+- THEN every player sees a ¡Cuidao! speech bubble over that player, and its short voice clip plays if one exists for that phrase
 
 #### Scenario: Rewording a phrase
 - **WHEN** a writer changes a phrase in the quick-chat content file
@@ -168,7 +168,7 @@ Players SHALL have a radial quick-chat, opened by holding the quick-chat button,
 - **THEN** no wheel opens and no bubble shows
 
 #### Scenario: The mouse beside the gamepad
-- **GIVEN** a player on a gamepad whose mouse rests over ¡Agua!
+- **GIVEN** a player on a gamepad whose mouse rests over ¡Dame agua!
 - **WHEN** they hold the quick-chat button and let it go without touching the stick
 - **THEN** nothing is said
 
@@ -181,6 +181,21 @@ Players SHALL have a radial quick-chat, opened by holding the quick-chat button,
 - **GIVEN** a player on a gamepad with one press instead of a hold
 - **WHEN** they press the quick-chat button, point at ¡Ayuda!, let the stick go and press again within a second
 - **THEN** every player sees ¡Ayuda! over them
+
+#### Scenario: No voice call, one of them down
+- **GIVEN** two friends with no call, on land or at sea, one of them on the ground
+- **WHEN** that one picks ¡Dame agua! and, once up, ¡Gracias, asere!
+- **THEN** the other reads each over them, or at the edge of the view when they are out of it on land
+
+#### Scenario: From the crab
+- **GIVEN** a client whose player died and walks as a crab
+- **WHEN** they pick ¡Ven pa'cá!
+- **THEN** the bubble, or the arrow at the edge of the view, is at the crab and not where they fell
+
+#### Scenario: From the shore to the sea
+- **GIVEN** two friends, one of them ashore and the other on a crossing
+- **WHEN** the one ashore picks ¡Espérate!
+- **THEN** the one at sea reads "Papo: ¡Espérate!" in the notice row
 
 ### Requirement: Intents reach only the host and act only for their sender
 A client SHALL send intents only to the host. The host SHALL ignore intents that arrive anywhere but on the host and SHALL apply each intent only to the sending peer's own player, whatever the intent contains. Messages from the host to clients SHALL be accepted only from the host, and clients SHALL NOT relay messages to each other. The host's own (and the solo) player's intents take the same path. A client's join request, which carries its player name, is accepted once per peer; later ones are ignored, and the name is cleaned (unprintable, direction and invisible characters removed, at most 16 characters; when empty, "Balsero N" with the first N from the lobby's size up that no one in the lobby has).
@@ -531,7 +546,7 @@ In a rematch, the host's old run SHALL be gone on every client before anything o
 - **THEN** the host ignores them: no body spawns and no state changes
 
 ### Requirement: Hand-over
-A player SHALL be able to hand one unit of an item they carry to a teammate. The client sends the host a request that names only one of its own inventory slots and the teammate's peer, through an RPC marked `@rpc("any_peer", "call_local")`; the host decides everything else. The host moves the unit only when the giver is alive, standing, not a captive and not on a crossing; the slot holds an item that is not a keepsake; the receiver is another player of the run who is alive, standing, not a captive and in play; the two are within 1 tile (16 px, with the same 2 px leeway as a held press); and the receiver has the weight and a slot for one more unit. The unit keeps the uses it has left. Exactly one unit moves per request, both inventories change on the host and reach every peer through the inventory sync, and the host tells every peer who gave what to whom. A request that fails any check changes nothing, and the host answers the asking client with the reason. The request counts against the sender's action rate limit.
+A player SHALL be able to hand one unit of an item they carry to a teammate. The client sends the host a request that names only one of its own inventory slots and the teammate's peer, through an RPC marked `@rpc("any_peer", "call_local")`; the host decides everything else. The host moves the unit only when the giver is alive, standing, not a captive and not on a crossing; the slot holds an item that is not a keepsake; the receiver is another player of the run who is alive, standing, not a captive and in play; the two are within 1 tile (16 px, with the same 2 px leeway as a held press); and the receiver has the weight and a slot for one more unit. A receiver with no room, and thirsty enough for all of it, SHALL drink a drink of a second at most that only does good (clean water, a milordo, a serum; never the pool's water, the sea's or rum) from the giver's hand instead, handed, or thrown when their hands are free to catch it: the giver has one less, and every peer sees it. The unit keeps the uses it has left. Exactly one unit moves per request, both inventories change on the host and reach every peer through the inventory sync, and the host tells every peer who gave what to whom. A request that fails any check changes nothing, and the host answers the asking client with the reason. The request counts against the sender's action rate limit.
 
 With exactly 1 player there is no teammate: a request can only name the player themself or a peer that is not in the run, and the host refuses both.
 
@@ -574,6 +589,11 @@ With exactly 1 player there is no teammate: a request can only name the player t
 - **GIVEN** a 1-player run, offline, the player carrying 2 coconuts
 - **WHEN** a hand-over is asked for, to the player themself or to any other peer id
 - **THEN** the host refuses, the player still has 2 coconuts and no hand-over is announced
+
+#### Scenario: A full bag and a cup of water
+- **GIVEN** a receiver at 20 thirst with no free slot, and a teammate beside them with two cups of rain water
+- **WHEN** the teammate hands one over
+- **THEN** the receiver is at 45, the giver has one cup left, and the receiver's bag is as it was; with 1 player there is nobody to hand it to
 
 ### Requirement: Rest on every peer
 Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); a completed hold on a bed is the host's interaction, and the host lies that player down in the bed or tells them why not. The host decides and tells every peer in the run who rests and how (siesta, sleep, a bed or a wait for the dark), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it, and a player who slept a whole day in a bed reads its waking line. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo"; a player in a bed counts as asleep, and one in a siesta or a wait reads "X de N descansando". While the party sleeps and the host's world runs faster, the host SHALL still count in real seconds what waits on a person or a line: how long since a client was last heard, how long someone at the door has to come in, how long a dropped or away player has to come back, how long a speech bubble stays up, and the steps of a dead friend's crab. While a friend is out on a crossing, whoever lies down reads "Hay gente en la mar: el tiempo va a su paso" in place of the count, and whoever is up is not called to lie down. Solo has no client: nothing is sent, and no count is shown for a party of one.
@@ -676,7 +696,7 @@ When the host sets a background that has a `voice_dialogue_id`, it SHALL tell ev
 #### Scenario: The client reads the host's slogans
 - **GIVEN** a host playing El Recomendado and a client playing a Médico
 - **WHEN** the run starts and the host's player says quick-chat slot 5
-- **THEN** on the client the bubble over the host's player reads "¡Atención: presencia de la autoridad competente!", and the client still does not know the host's background
+- **THEN** on the client the bubble over the host's player reads "¡Espere su turno! ¡La cola se respeta!", and the client still does not know the host's background
 
 #### Scenario: A forged voice is dropped
 - **GIVEN** a client that holds the host's player's voice
@@ -1394,7 +1414,7 @@ A living player ashore, downed or not, SHALL be able to point at a spot. The hos
 - **THEN** no mark is shown and nothing is sent
 
 ### Requirement: Names aboard are told apart
-When a joining player's cleaned name is one somebody aboard already has, the host SHALL give them that name with the first number from 2 up that nobody aboard has, within the 16 characters (the name's end is cut to fit). The player who already had the name keeps it. A player who takes their own body back keeps the name they had. The name in the player's settings does not change. Solo has one player, whose name is never numbered.
+When a joining player's cleaned name is one somebody aboard already has, capitals and accents aside (the ñ is a letter of its own), the host SHALL give them that name with the first number from 2 up that nobody aboard has, within the 16 characters (the name's end is cut to fit). The player who already had the name keeps it. A player who takes their own body back keeps the name they had. The name in the player's settings does not change. Solo has one player, whose name is never numbered.
 
 #### Scenario: Two who kept the name offered
 - **GIVEN** a host named Balsero
@@ -1409,6 +1429,16 @@ When a joining player's cleaned name is one somebody aboard already has, the hos
 - **GIVEN** a run in which Papo dropped and was removed
 - **WHEN** Papo joins it again
 - **THEN** every peer lists them as Papo, with no number
+
+#### Scenario: With and without accents
+- **GIVEN** a host named José Ángel
+- **WHEN** a client named jose angel joins
+- **THEN** both peers list José Ángel and jose angel 2
+
+#### Scenario: Ñico and Nico
+- **GIVEN** a host named Ñico
+- **WHEN** a client named Nico joins
+- **THEN** both keep their names
 
 ### Requirement: A silent host is given up
 A client that has heard nothing from the host for 30 seconds SHALL close the connection itself, and what follows is what follows when the host leaves: the lost-connection screen, with the way back in. The time does not depend on how the line behaved before. Solo has no host to wait for.
@@ -1568,7 +1598,7 @@ It SHALL change nothing else, and nothing in the world reacts to it. It ends, la
 - **THEN** there is no crab
 
 ### Requirement: Looks in the lobby
-While the lobby is open the host SHALL send everybody aboard how each one looks, a look slot and a pinta per peer, inside the roster and under a key that is no peer, and send it again when somebody picks another look, at most once every 0.25 s. The slots SHALL be the ones the run's spawns will give: the slot kept from the run that ended, or had in the kept run, unless somebody before them has it, otherwise the lowest free one, the host first and then in join order. A client SHALL check every look it receives (a slot from 0 to 3, a valid pinta, a peer in the roster) and drop the rest. A copy of the game that knows nothing of looks still reads the names. Solo sends nothing.
+While the lobby is open the host SHALL send everybody aboard how each one looks, a look slot and a pinta per peer, inside the roster and under a key that is no peer, and send it again when somebody picks another look, at most once every 0.25 s. The slots SHALL be the ones the run's spawns will give ("Each friend keeps their place"), and so SHALL the looks: the one each picked, or where they picked none the one the host dealt ("Nobody is dealt a friend's hair"). A client SHALL check every look it receives (a slot from 0 to 3, a valid pinta, a peer in the roster) and drop the rest. A copy of the game that knows nothing of looks still reads the names. Solo sends nothing.
 
 #### Scenario: Three aboard
 - **GIVEN** a host with a look of their own and two clients in the lobby
@@ -1610,7 +1640,7 @@ A player on their feet ashore MAY dare another within 3 tiles; a dare stands for
 ### Requirement: Throwing to a teammate
 A player ashore SHALL be able to throw one unit of an item to a teammate farther than arm's reach and up to 6 tiles away. The client names only its own slot and the teammate's peer; the host applies the hand-over's checks over that range, with 1 tile more for the steps taken since, and refuses when a wall stands between or the thing is being worn. The teammate catches it unless they are at a timed job or resting; somebody in deep water always does. One not caught lies at their feet with its uses and freshness.
 
-Every peer SHALL be told who threw what to whom and whether it was caught. The thrower calls out a line, at most once in 20 s, and a teammate who did not catch it says one. It never hurts. The numbers and the lines are data (`toss_tuning.tres`), in Spanish and English. Solo there is nobody to throw to, and the host refuses it.
+Every peer SHALL be told who threw what to whom and whether it was caught; of a cup drunk as it lands ("Hand-over") they are told that instead, and nobody calls out. The thrower calls out a line, at most once in 20 s, and a teammate who did not catch it says one. It never hurts. The numbers and the lines are data (`toss_tuning.tres`), in Spanish and English. Solo there is nobody to throw to, and the host refuses it.
 
 #### Scenario: Caught
 - **GIVEN** a client's player with 2 coconuts and the host's player 4 tiles away with free hands
@@ -1923,3 +1953,82 @@ A player who comes back to a run they were in SHALL be drawn with the look slot 
 - **GIVEN** a host who kept a run in which Papo came in before Yeny
 - **WHEN** it is opened again and Yeny comes in before Papo
 - **THEN** on the lobby's raft and in the run each one has the look they had
+
+### Requirement: The host calls a run off
+Before a host who gives a run up ("Abandonar viaje") goes, each client SHALL be told that the run is over, and the host SHALL wait at most 3 s for them to answer, as when it is left for later ("The host leaves a run for later"). The client's host-lost screen SHALL then read "Se acabó el viaje" and "Quien hospeda lo dio por terminado.", with no "Volver a entrar", and no sound of a fallen line. The client's part of that run SHALL NOT be kept, so their title does not speak of it. A client who never hears it loses the host as in a crash. When the host picks another way out while the word is on its way, the last one is what happens, on every screen, and each way out is told; when they close the window meanwhile, the run is given up all the same, for they have already told somebody so. A run that ends by itself meanwhile ends as any other. A host alone and a lone player have nobody to tell, and nothing waits.
+
+#### Scenario: The friend's screen
+- **GIVEN** a host and a client on the second island
+- **WHEN** the host confirms "Abandonar"
+- **THEN** the client reads "Se acabó el viaje" with "Volver" alone, and their title offers no run to go back to
+
+#### Scenario: Hardly begun
+- **GIVEN** a host and a client, both alive on the first island
+- **WHEN** the host confirms "Abandonar"
+- **THEN** the client reads the same, "Volver" goes to the title, and nothing is counted
+
+#### Scenario: A friend who does not answer
+- **GIVEN** a host and a client whose line is dead and has not fallen yet
+- **WHEN** the host confirms "Abandonar"
+- **THEN** the host's summary shows 3 s later at most
+
+#### Scenario: Saved after all
+- **GIVEN** a host who confirmed "Abandonar" and whose word is still on its way
+- **WHEN** they confirm "Guardar y salir"
+- **THEN** the run is kept, the host is at the title and the client reads "Viaje guardado"
+
+#### Scenario: Given up after all
+- **GIVEN** a host on the first island who confirmed "Guardar y salir" and whose word is still on its way
+- **WHEN** they confirm "Abandonar"
+- **THEN** the client reads "Se acabó el viaje" and the host's title offers no run to go on with
+
+#### Scenario: The window closed while it is told
+- **GIVEN** a host on the second island who confirmed "Abandonar" and whose word one client has heard and another has not
+- **WHEN** the host closes the window
+- **THEN** the run counts as given up for the host, and their next title offers it to nobody
+
+#### Scenario: Nobody to tell
+- **GIVEN** exactly 1 player, offline or hosting, on the second island
+- **WHEN** they confirm "Abandonar"
+- **THEN** their summary shows at once
+
+### Requirement: Each friend keeps their place
+In the lobby the host SHALL have look slot 0, or the one it had in the run that ended or in the kept one. Whoever comes in SHALL get the slot they had the last time they were with this host, unless somebody aboard has it; otherwise the lowest that nobody aboard has and that nobody who is away had; failing that, the lowest nobody aboard has. They SHALL keep it while they stay, whoever else leaves, and it SHALL be theirs again when they come back. The host tells them by the number of their game (`PlayerIdentity`), never by their name. The host's settings SHALL keep the slots of the twelve friends who played last with it, so that each has the same colour another evening, in any order they come in. A kept run deals the slots its own players had, and nobody else's before theirs. Nothing of this is sent. With exactly 1 player, offline, the slot is 0 and nothing is written.
+
+#### Scenario: One goes out for a moment
+- **GIVEN** a host with Papo, Yeny and Dayana in the lobby, in slots 1, 2 and 3
+- **WHEN** Papo leaves
+- **THEN** Yeny and Dayana keep slots 2 and 3, and Papo has slot 1 when he comes back
+
+#### Scenario: Somebody new meanwhile
+- **GIVEN** the same lobby with Papo and Yeny only, after Papo left
+- **WHEN** a friend who never played here joins, and then Papo comes back
+- **THEN** the new friend has slot 3 and Papo has slot 1
+
+#### Scenario: Another evening
+- **GIVEN** a host who closed the game after a trip with Papo in slot 1 and Yeny in slot 2
+- **WHEN** they host again and Yeny comes in before Papo
+- **THEN** Yeny has slot 2 and Papo slot 1
+
+#### Scenario: Exactly 1 player
+- **GIVEN** exactly 1 player, offline or hosting with nobody joined
+- **WHEN** they play a run
+- **THEN** they have slot 0 and the settings gain no friend
+
+### Requirement: Nobody is dealt a friend's hair
+When a player who picked no look would have the hair somebody else aboard has, the host SHALL deal them their slot's usual look with another hair: the first that nobody aboard has, among those that body usually has and then among the rest that need no winning. Their body, skin, clothes and what they fly stay. A look somebody picked SHALL never be changed, also when two pick the same. The run spawns each player in the look the lobby showed, and whoever joins a run is told apart from those in it in the same way. It changes only drawing. With exactly 1 player the usual look is the slot's own.
+
+#### Scenario: The hair of the seat beside
+- **GIVEN** a host who picked the hair that the second slot's usual look has, and a client who picked no look
+- **WHEN** the client comes into the lobby
+- **THEN** every peer shows the client with the same body and another hair, and the run spawns them so
+
+#### Scenario: Twins who want to be
+- **GIVEN** two friends who picked the same hair
+- **WHEN** the run starts
+- **THEN** both have it
+
+#### Scenario: Exactly 1 player
+- **GIVEN** exactly 1 player, offline, who picked no look
+- **WHEN** the run starts
+- **THEN** they have the first slot's usual look

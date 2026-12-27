@@ -220,6 +220,36 @@ func test_it_goes_dark_with_the_picture() -> void:
 	assert_true(frame.bag.modulate.a < 0.05, "asleep, the bag is as dark as the island")
 
 
+# la-jaba-dice-que-no: the picture of what came before (the title, the lobby) is still on show while a run begins.
+func test_it_comes_up_with_a_runs_first_picture_and_not_before() -> void:
+	await _run(WIDE_PHONE)
+	var fade: ScreenFade = frame.shell.fade
+	assert_true(await wait_until(func() -> bool: return not fade.is_busy(), 6.0))
+	fade.cover(Color.BLACK)
+	for opening: bool in [true, false]:
+		fade.opening = opening
+		fade.phase = ScreenFade.Phase.OUT
+		fade.alpha = 0.5
+		assert_eq(frame.bag._seen(), 0.0 if opening else 0.5, "a run begins: %s" % opening)
+		fade.phase = ScreenFade.Phase.IN
+		assert_eq(frame.bag._seen(), 0.5, "and with the picture it comes up")
+	fade._finish()
+
+
+# la-jaba-dice-que-no: what the strip's own picture does (la-pantalla-responde) is done by the one on the glass.
+func test_a_slot_shakes_when_it_says_no_and_dips_when_one_is_used() -> void:
+	await _run(WIDE_PHONE)
+	var index: int = _filled()
+	var icon: Control = strip.slot_view(index).icon
+	for steps: PackedFloat32Array in [HudPop.REFUSE, HudPop.DIP]:
+		HudPop.play(icon, steps, Vector2.RIGHT)
+		var moved: Vector2 = HudPop.offset_of(icon)
+		assert_ne(moved, Vector2.ZERO)
+		assert_true(frame.bag._to_draw(strip).has(moved), "drawn again though nothing in the slot changed")
+		assert_true(await wait_until(func() -> bool: return HudPop.offset_of(icon) == Vector2.ZERO, 2.0))
+		assert_false(frame.bag._to_draw(strip).has(moved), "and it comes to rest")
+
+
 # --- a 16:9 screen ----------------------------------------------------------------------------------
 
 func test_with_no_bars_no_button_covers_the_windows_or_another_button() -> void:
@@ -250,6 +280,20 @@ func test_with_no_bars_no_button_covers_the_windows_or_another_button() -> void:
 				var one: TouchButton = controls.button(set_of[i])
 				var other: TouchButton = controls.button(set_of[j])
 				assert_true(one.center.distance_to(other.center) >= one.radius + other.radius, "%s and %s apart" % [one.id, other.id])
+
+
+# The answer to the button that was just touched, whose thumb is still over it.
+func test_why_nobody_sleeps_now_is_clear_of_the_rest_button() -> void:
+	await _run(SHORT_PHONE)
+	assert_true(Letra.is_large())
+	var rest: TouchButton = frame.controls.button(&"rest")
+	var left: float = frame.fit.to_picture((rest.center - Vector2(rest.radius, 0.0)) * frame.fit.scale).x
+	var words: HudText = HudText.load_default()
+	for locale: String in Habla.LOCALES:
+		for hour: StringName in [&"rest_before_siesta", &"rest_after_siesta"]:
+			for helps: StringName in [&"rest_meanwhile_eat", &"rest_meanwhile_still"]:
+				var line: String = words.line(hour, locale) % ("en 45m" if locale == "es" else "in 45m") + " " + words.line(helps, locale)
+				assert_lt(320.0 + Letra.width_px(line) / 2.0 + HudStyle.WORDS_PAD, left, line)
 
 
 func test_the_arrows_at_the_edge_keep_clear_of_the_buttons() -> void:

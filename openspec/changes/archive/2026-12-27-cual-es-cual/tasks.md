@@ -1,0 +1,13 @@
+# Tasks: cual-es-cual
+
+- [x] 1. No friend's hair on whoever picked none (`crew_looks.gd`, `coop_session.gd`)
+- [x] 2. A place kept in the lobby, in the run and from one evening to the next (`coop_session.gd`, `game_shell.gd`, `game_settings.gd`)
+- [x] 3. "Tu pinta" with the friends aboard and the note on the hair (`pinta_screen.gd`)
+- [x] 4. The lobby's order, its arrow and where Down goes (`lobby_screen.gd`, `lobby_crew.gd`)
+- [x] 5. The name over whoever is hard to see, in their colour (`hard_to_see.gd`, `name_tag.gd`, `night_darkness.gd`, `fog_overlay.gd`, `cangrejo_look.gd`)
+- [x] 6. The friends on the map, on the computer and on the phone (`map_page.gd`, `finger_map.gd`)
+- [x] 7. One order for the crew list (`run_hud.gd`)
+- [x] 8. The party apart on the raft (`crossing.gd`)
+- [x] 9. Names: the same but for an accent, cut short, in pieces, a menu's word (`game_settings.gd`, `short_names.gd`, `teammate_pointers.gd`)
+- [x] 10. Tests, with exactly 1 player too (`test_cual_es_cual.gd`, `test_cual_es_cual_net.gd`, `test_cual_es_cual_solo.gd`)
+- [x] 11. The four windows again, by key and with a controller, into a second trip

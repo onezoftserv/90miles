@@ -78,6 +78,8 @@ A copy signed with the threads' throwaway key has to be deleted from a phone bef
 
 Before the first "Run workflow", the upload key goes into the repository's secrets (Settings, "Secrets and variables", "Actions"): `ANDROID_UPLOAD_KEYSTORE` is the file as text (`base64 -w0 90-millas-upload.keystore`), `ANDROID_UPLOAD_USER` is `upload`, and `ANDROID_UPLOAD_PASSWORD` its password. Without them the bundle is made with a throwaway key, and Google refuses it.
 
+Google asks two things of a new file, both read on December 23, 2026: that it is [made for Android 16, level 36](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en), and that its libraries [work with memory pages of 16 KB](https://developer.android.com/guide/practices/page-sizes?hl=en). Godot 4.7.2 gives both: a copy to try says 36, and its two libraries are laid out for 16 KB. The level goes up about once a year, so look again before the first upload.
+
 After an upload to a test track, Google plays the game on real phones by itself and writes what it found (the "pre-launch report"): read it before asking for people.
 
 ## The listing's pictures

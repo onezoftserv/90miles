@@ -207,6 +207,64 @@ func _is_clear(controls: TouchControls, here: Rect2, called: String) -> void:
 		assert_false(on_picture.intersects(here), "%s: %s over %s" % [called, on_picture, here])
 
 
+# la-jaba-dice-que-no: the words stand where the arrow to the raft may be, and it steps aside.
+func test_the_arrow_to_the_raft_is_on_show_whatever_is_written() -> void:
+	var frame := _frame()
+	frame.shell.start_solo()
+	await FingerChecks.loaded(frame)
+	frame.set_process(false)
+	WrittenSounds.on = true
+	Letra.size = Letra.Size.LARGE
+	var written := _written()
+	var arrow := SiteArrow.new()
+	arrow.session = frame.shell.session
+	add_child_autofree(arrow)
+	arrow.sheltering = true
+	arrow.shelter = Vector2.ZERO
+	var here: Array[Rect2] = [Rect2()]
+	arrow.avoid = func() -> Array[Rect2]: return here
+	var frame_was: Rect2 = SiteArrow.frame
+	var hidden: int = 0
+	for fit: PhoneFit in _fits():
+		for left_handed: bool in [false, true]:
+			var controls := TouchControls.new()
+			add_child_autofree(controls)
+			controls.set_process(false)
+			controls.left_handed = left_handed
+			controls.lay_out(fit)
+			controls.set_mode(TouchControls.Mode.PLAY)
+			controls.place_written(true)
+			for word: String in ["Mosquitos cerca", "Motor de lancha"]:
+				written.say(word, 60.0, 0.0, word.begins_with("Motor"))
+			written.step(0.0)
+			here[0] = Rect2(written.position, written.size)
+			SiteArrow.frame = controls.arrow_frame()
+			for degrees: int in range(0, 360, 2):
+				var point: Vector2 = SiteArrow.CENTRE + Vector2.from_angle(deg_to_rad(degrees)) * 900.0
+				arrow.to_hud = func(_from: Vector2) -> Vector2: return point
+				TouchNames.on = true
+				arrow.tick()
+				if not arrow.shown() or arrow.arrow_rect().intersects(here[0]) or not SiteArrow.frame.encloses(arrow.arrow_rect()):
+					fail_test("%s, hole %s, left-handed %s, %d degrees: %s" % [fit.screen, fit.inset_left, left_handed, degrees, arrow.arrow_rect()])
+				TouchNames.on = false
+				arrow.tick()
+				hidden += 0 if arrow.shown() else 1
+	# techo-que-tape: over a roof it means that one, so there it never steps aside.
+	arrow.marks = true
+	arrow.to_hud = func(_from: Vector2) -> Vector2: return SiteArrow.CENTRE
+	here[0] = Rect2()
+	TouchNames.on = true
+	arrow.tick()
+	var over: Rect2 = arrow.arrow_rect()
+	here[0] = over
+	arrow.tick()
+	TouchNames.on = false
+	SiteArrow.frame = frame_was
+	assert_true(over.has_area(), "the arrow stands over the roof")
+	assert_false(arrow.shown(), "a window over the roof hides it")
+	assert_gt(hidden, 0, "with no glass it stays away from under a window, as ever")
+
+
 func test_with_a_gamepad_it_goes_back_to_its_corner() -> void:
 	var frame := _frame(Vector2i(1920, 1080))
 	await wait_process_frames(2)

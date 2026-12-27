@@ -30,8 +30,8 @@ class Sum extends RefCounted:
 		return ids.has(aura_id)
 
 
-## The auras `body` stands in now.
-static func around(body: PlayerBody, table: AnimoAuraTable = null) -> Sum:
+## The auras `body` stands in now. `with_fires` false: those it would stand in once no fire burned.
+static func around(body: PlayerBody, table: AnimoAuraTable = null, with_fires: bool = true) -> Sum:
 	var sum := Sum.new()
 	if body == null or not body.is_inside_tree():
 		return sum
@@ -46,7 +46,7 @@ static func around(body: PlayerBody, table: AnimoAuraTable = null) -> Sum:
 		if other == null or other == body or other.meters.dead or other.left_island:
 			continue
 		_take(sum, rows.aura(rows.company_id), at, other.global_position)
-	for node: Node in tree.get_nodes_in_group(PlayerBody.FIRE_GROUP):
+	for node: Node in tree.get_nodes_in_group(PlayerBody.FIRE_GROUP) if with_fires else ([] as Array[Node]):
 		var fire := node as Node2D
 		if fire == null:
 			continue

@@ -107,3 +107,113 @@ func test_a_phone_that_hosts_stays_lit() -> void:
 	assert_eq(frame.shell.flow, GameShell.Flow.LOBBY)
 	await _left_alone(frame)
 	assert_eq(told, [] as Array[bool], "friends are on their way")
+
+
+# The window of "Toc, toc" of a friend alone, after a public address that did not answer.
+func _knock(frame: PhoneFrame) -> TocTocScreen:
+	frame.shell.show_join()
+	(frame.shell.screen as JoinScreen).address_field.text = "203.0.113.5:7780"
+	(frame.shell.screen as JoinScreen).ask_knock()
+	var knock: TocTocScreen = (frame.shell.screen as JoinScreen).knock_screen
+	knock.copy = func(_text: String) -> void: pass
+	return knock
+
+
+# toc-toc: a message to the host is good for ten minutes, and a phone that goes dark answers nobody.
+func test_a_phone_that_waits_to_be_let_in_stays_lit() -> void:
+	var frame := _frame()
+	var knock := _knock(frame)
+	await _left_alone(frame)
+	assert_eq(told, [false] as Array[bool], "nothing was sent yet")
+	frame.nap.touched()
+	knock.field.text = "198.51.100.7"
+	assert_true(knock.give())
+	assert_false(NetManager.is_online())
+	await _left_alone(frame)
+	assert_eq(told, [false, true] as Array[bool], "the host may paste it at any moment")
+	knock.back_requested.emit()
+	await _left_alone(frame)
+	assert_eq(told, [false, true, false] as Array[bool], "nobody is waited for any more")
+
+
+# toc-toc-en-el-telefono: back from the chat, one back too many would throw away the message the host has.
+func test_the_first_back_at_the_door_says_what_it_would_cost_and_the_second_goes() -> void:
+	var frame := _frame()
+	var knock := _knock(frame)
+	var join := frame.shell.screen as JoinScreen
+	await wait_process_frames(2)
+	knock.field.text = "198.51.100.7"
+	assert_true(knock.give())
+	frame.go_back()
+	await wait_process_frames(4)
+	assert_eq(join.knock_screen, knock, "still at the door")
+	assert_eq(knock.status.text, PhoneNet.STILL_WAITING)
+	assert_true(frame.shell.is_joining())
+	# To the chat once more, and once more a back too many.
+	knock.notification(NOTIFICATION_APPLICATION_PAUSED)
+	assert_eq(knock.status.text, TocTocScreen.WAITING)
+	frame.go_back()
+	await wait_process_frames(4)
+	assert_eq(join.knock_screen, knock, "every trip has its own warning")
+	assert_eq(knock.status.text, PhoneNet.STILL_WAITING)
+	frame.go_back()
+	await wait_process_frames(4)
+	assert_null(join.knock_screen)
+	assert_false(frame.shell.is_joining())
+
+
+func test_with_nothing_sent_one_back_is_enough() -> void:
+	var frame := _frame()
+	_knock(frame)
+	var join := frame.shell.screen as JoinScreen
+	await wait_process_frames(2)
+	frame.go_back()
+	await wait_process_frames(4)
+	assert_null(join.knock_screen)
+
+
+func test_on_the_phones_own_data_the_door_says_to_find_a_wifi() -> void:
+	var frame := _frame()
+	var knock := _knock(frame)
+	var networks: Array[PackedStringArray] = [PackedStringArray()]
+	knock._router.networks = func() -> PackedStringArray: return networks[0]
+	knock.router_button.grab_focus()
+	frame._watch_network()
+	assert_false(knock.router_button.visible, "no router to ask")
+	assert_eq(knock.router_line.text, PhoneNet.BY_DATA)
+	assert_eq(knock.get_viewport().gui_get_focus_owner(), knock.copy_button)
+	assert_false(knock.copy_button.disabled, "it gets a few of them in all the same")
+	networks[0] = PackedStringArray(["192.168.1.20"])
+	frame._watch_network()
+	assert_true(knock.router_button.visible, "the phone found a Wi-Fi")
+	assert_eq(knock.router_line.text, TocTocScreen.ROUTER_LINES[RouterPort.State.CLOSED])
+	for line: String in [PhoneNet.BY_DATA, PhoneNet.STILL_WAITING]:
+		Habla.set_locale("en")
+		assert_ne(tr(line), line, "said in English too")
+		Habla.set_locale("es")
+
+
+func test_a_computer_asks_nobody_twice_and_knows_no_phone_data() -> void:
+	var frame := _frame()
+	var knock := _knock(frame)
+	knock._router.networks = func() -> PackedStringArray: return PackedStringArray()
+	TouchNames.on = false
+	knock.look_again()
+	assert_true(knock.router_button.visible)
+	assert_eq(knock.router_line.text, TocTocScreen.ROUTER_LINES[RouterPort.State.CLOSED])
+	knock.field.text = "198.51.100.7"
+	assert_true(knock.give())
+	var back := InputEventAction.new()
+	back.action = &"ui_cancel"
+	back.pressed = true
+	knock._unhandled_input(back)
+	assert_null((frame.shell.screen as JoinScreen).knock_screen, "Esc closes, as ever")
+
+
+func test_after_ten_minutes_a_phone_reads_to_send_another() -> void:
+	_frame()
+	for locale: String in Habla.LOCALES:
+		var line: String = NetManager.failure_text(NetFailure.Reason.NOBODY_CALLED, [], locale)
+		assert_true(line.contains("manda otro") or line.contains("send another"), line)
+		assert_true(line.contains("Wi-Fi"), "the router's button is there only on one: %s" % line)
+		assert_false(line.contains("copia") or line.contains("copy"), line)

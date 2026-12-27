@@ -232,12 +232,22 @@ A rider aboard an intact raft SHALL tie down by holding interact for 1 s on the 
 - THEN the player is aboard and tied, and the raft is at 70
 
 ### Requirement: Falling in
-A rider who falls in (thrown by a squall, by the raft breaking or by going on walking off the edge of the deck, "The deck's edge") SHALL lose 10 energy and swim alongside the vessel. Every second in the water costs 3 energy times the route's swim drain factor, moving or not. A swimmer at 0 energy floats and loses 10 health a second until pulled or climbed aboard, or dead. Solo rules (last stand) apply to a lone swimmer.
+A rider who falls in (thrown by a squall, by the raft breaking or by going on walking off the edge of the deck, "The deck's edge") SHALL lose 10 energy and swim alongside the vessel, and while the vessel is afloat SHALL read that they are in the water and that swimming takes their strength ("¡Al agua! Súbete, que nadando se te va la fuerza."), also when they had nothing in their hands to lose; when the sea took something, once the line that names it has gone; a break has a line of its own ("A broken raft floats once more"). Every second in the water costs 3 energy times the route's swim drain factor, moving or not. A swimmer at 0 energy floats and loses 10 health a second until pulled or climbed aboard, or dead. Solo rules (last stand) apply to a lone swimmer.
 
 #### Scenario: Thrown in costs energy
 - GIVEN a raft rider at energy 80 who is not tied down
 - WHEN a squall throws them in and they stay in the water 5 s
 - THEN their energy is 80 - 10 - 15 = 55
+
+#### Scenario: Solo, falling with empty hands
+- GIVEN a lone rider aboard with nothing in the hand
+- WHEN they are thrown in
+- THEN the crossing's line says "¡Al agua! Súbete, que nadando se te va la fuerza." for a line's time
+
+#### Scenario: Solo, falling with something in the hand
+- GIVEN a lone rider aboard with pliers in the hand
+- WHEN they are thrown in
+- THEN the line says that what they held floats, by its name, and after it "¡Al agua! Súbete, que nadando se te va la fuerza."
 
 #### Scenario: A swimmers' route pays no fall-in cost
 - GIVEN a swimmers' route
@@ -858,12 +868,12 @@ A raft with a toldo SHALL count its deck as shade for every rider aboard: their 
 #### Scenario: Solo midday crossing under the toldo
 - **GIVEN** a 1-player run whose raft has a toldo, launched at 11:00 in calm weather with the player at thirst 80 and heat 0, aboard the whole 75 s crossing
 - **WHEN** the crossing ends
-- **THEN** the player's heat is 0 and their thirst is 72.5
+- **THEN** the player's heat is 0 and their thirst is 71
 
 #### Scenario: The same crossing without the toldo
 - **GIVEN** the same run and crossing with a raft that has no toldo
 - **WHEN** the crossing ends
-- **THEN** the player's thirst is 65 and their heat reached 100, bringing sunstroke, before the end
+- **THEN** the player's thirst is 62 and their heat reached 100, bringing sunstroke, before the end
 
 ### Requirement: Fittings ride with the raft
 The crossing result SHALL record a raft's maximum and fittings with its integrity, and a raft beached on the next island (crossing "Arrival") SHALL keep them. A raft that breaks loses its fittings, and a raft built later starts at 100 of 100 with none. Every client, and a peer that joins during the crossing or after the arrival, shows the same maximum and fittings. With exactly 1 player, offline, the result holds them and nothing is sent.
@@ -1160,7 +1170,7 @@ A vessel's crossing plan MAY hold one bottle: a flotsam beat whose piece is the 
 - **THEN** its plan holds no bottle, and every other beat is where the dice put it
 
 ### Requirement: False lights
-On the run's last crossing, and on no other, lights SHALL show on the horizon from 55 % of the crossing's length (data). The true shore's lights stand on the line the vessel sails, burn steady, are shown to every rider and stay until the crossing ends. From 55 % to 85 % of the length, false lights stand 5 tiles off the line on one side, dealt from the run's seed and the crossing's number (about as many runs east as west) and the same on every peer, and flicker; each peer SHALL draw them only while its own player is alive and has Ánimo of 80 or more or is seeing things. A course mark sits under the lights that peer's player trusts: under the false ones while they are drawn, else under the true ones. All of it SHALL stand where no window of the HUD is, wherever the vessel sits on its way, with a low line of land behind the true lights and none behind the false ones. The lights are drawing only and nothing about them is sent.
+On the run's last crossing, and on no other, lights SHALL show on the horizon from 55 % of the crossing's length (data). That length, here and below, SHALL be counted without the time of the three lights, so these begin and go out when they always did. The true shore's lights stand on the line the vessel sails, burn steady, are shown to every rider and stay until the coast comes up with its three lights ("Three lights on the coast"), or until the crossing ends where there are none. From 55 % to 85 % of the length, false lights stand 5 tiles off the line on one side, dealt from the run's seed and the crossing's number (about as many runs east as west) and the same on every peer, and flicker; each peer SHALL draw them only while its own player is alive and has Ánimo of 80 or more or is seeing things. A course mark sits under the lights that peer's player trusts: under the false ones while they are drawn, else under the true ones. With "Reducir destellos" on the false lights do not flicker: one of them is out and another one each second, so they are still told from the true ones. All of it SHALL stand where no window of the HUD is, wherever the vessel sits on its way, with a low line of land behind the true lights and none behind the false ones. The lights are drawing only and nothing about them is sent.
 
 The false lights SHALL NOT move the vessel. While they are out there and a shared vessel sits 2 tiles or more off the line on their side, the host SHALL run the crossing's clock at 60 % of its pace, and at its usual pace again as soon as the vessel is nearer the line than that. The other side, the time outside the window, swimmers and boards cost nothing. After 6 s off course in a row every rider reads one line, on the crossing's own line row, saying the lights are not getting closer; it goes when the vessel steers back.
 
@@ -1187,9 +1197,14 @@ Solo: with exactly 1 player the rule is the same. A lone rider who holds the lin
 - **THEN** they saw both sets of lights, and the crossing ended at its plan's length
 
 #### Scenario: The false lights go out before the landing
-- **GIVEN** the last crossing at 90 %
+- **GIVEN** a last crossing of 160 s, at 130 s
 - **WHEN** any rider looks at the horizon
 - **THEN** only the steady lights show, and being off the line costs nothing
+
+#### Scenario: Solo with reduced flashes
+- **GIVEN** one offline player with Ánimo 100 and "Reducir destellos" on, on the last crossing at 60 %
+- **WHEN** they watch the horizon for six seconds
+- **THEN** exactly one of the false lights is out at any moment, a different one each second, and the true ones are all lit
 
 #### Scenario: Solo, nothing covers them
 - **GIVEN** one offline player with Ánimo 100 on the last crossing at 57 %, with the run's HUD up
@@ -1799,7 +1814,7 @@ A rider in the water at sea with no energy left SHALL take no drowning harm whil
 - **THEN** their health is unchanged, and without the vest it would fall
 
 ### Requirement: A broken raft floats once more
-While a raft's shared deck lies broken (not a boat, a board or a swimmers' route), a rider in the water who is alive and carries `refloat_count` (2) of `refloat_item` (driftwood) SHALL be offered "Reflotar la balsa" at the sunk deck. Holding interact for `refloat_hold_s` (4 s) makes the host take the 2 pieces and float the raft again at `refloat_integrity` (20, never above its maximum): its deck is back under the riders with its toldo's shade and no leaks, nobody clings to its tubes any more, and riders climb aboard as usual. A raft floats again once a crossing; a second break is final. Driftwood a swimmer takes from the flotsam counts. When the raft breaks and can float again, the crossing's line says how ("¡Se desbarató la balsa! Con 2 maderas se reflota, una vez na' más.") for twice a warning line's time; when it floats, the line says so ("¡Flota otra vez! Súbete, que no aguanta mucho."). Clients float the raft when the host's vessel value comes back above 0, and a joiner's snapshot carries whether the raft was floated already. Values live in `crossing_tuning.tres`. Solo: the lone rider floats the raft with their own wood and climbs back alone.
+While a raft's shared deck lies broken (not a boat, a board or a swimmers' route), a rider in the water who is alive and carries `refloat_count` (2) of `refloat_item` (driftwood) SHALL be offered "Reflotar la balsa" at the sunk deck. Holding interact for `refloat_hold_s` (4 s) makes the host take the 2 pieces and float the raft again at `refloat_integrity` (20, never above its maximum): its deck is back under the riders with its toldo's shade and no leaks, nobody clings to its tubes any more, and riders climb aboard as usual. A raft floats again once a crossing; a second break is final. Driftwood a swimmer takes from the flotsam counts. When the raft breaks and can float again, the crossing's line says how ("¡Se desbarató la balsa! Con 2 maderas se reflota, una vez na' más.") for twice a warning line's time, or for one to whoever is about to drown and has not the wood ("Drowning is named in time"); a rider alone who has not the wood reads instead how much they lack and to swim ("¡Se desbarató la balsa! Te falta madera pa' reflotarla (2). ¡A nadar!"); when it floats, the line says so ("¡Flota otra vez! Súbete, que no aguanta mucho."). Clients float the raft when the host's vessel value comes back above 0, and a joiner's snapshot carries whether the raft was floated already. Values live in `crossing_tuning.tres`. Solo: the lone rider floats the raft with their own wood and climbs back alone.
 
 #### Scenario: Solo rider floats the raft
 - GIVEN a 1-player run whose raft broke at sea, its rider in the water carrying 3 driftwood
@@ -1809,7 +1824,7 @@ While a raft's shared deck lies broken (not a boat, a board or a swimmers' route
 #### Scenario: Not enough wood
 - GIVEN a broken raft whose only rider in the water carries 1 driftwood
 - WHEN the rider holds interact at the sunk deck
-- THEN no re-float is offered, the raft stays broken and the rider keeps the piece
+- THEN no re-float is offered, the raft stays broken and the rider keeps the piece, and the line at the break said "Te falta madera pa' reflotarla (1)"
 
 #### Scenario: Wood from the sea
 - GIVEN a broken raft whose rider in the water carries 1 driftwood
@@ -2185,7 +2200,7 @@ The crossing's flotsam table SHALL include the fuel drum (`bidon`), the dry blac
 - **THEN** pieces 0 to 11 are the coconut, driftwood, rope, plastic jug, cloth, inner tube, plank, bottle, hardwood, castaway, tangled turtle and shoal, and pieces 12 to 14 are the drum, the dry lamp and the flare
 
 ### Requirement: A danger's call comes first
-On the crossing HUD's line row a danger that was called and has not landed SHALL come before every other line but the break of the raft and its floating again: before the crossing's opening pages, the cutter's loudhailer and how its pass ended, the held or swept word of a swell, a sargassum mat, a lookout's early call and the news. The dangers are a squall's near call, a fin or the boss's, a swell, a waterspout, a leak as it opens, and the cutter's light and its sighting. The newest call has the row for the line's time (3 s, data); past it, the called danger that lands soonest has it. The squall's near call SHALL stay until the reader is tied down or it hits, a swell's until it lands (a reader who holds on or is tied reads the wording for that, "Golpe de mar"), a fin's until it is shooed or strikes; a reader in the water, or on a vessel no squall throws riders from, reads the squall's once, and one in the water is called no swell ("A call its reader can obey"). A squall's far call (30 s ahead) asks nothing yet: it comes after the dangers and before the rest. A squall that hits sooner than its near call's lead is called as the crossing starts. The opening pages SHALL wait while a danger has the row and then show for their whole time. Each peer reads its own row from what it already has; nothing is sent. With exactly 1 player, offline, the same.
+On the crossing HUD's line row a danger that was called and has not landed SHALL come before every other line but the break of the raft and its floating again, and but the reader's own strength when it is the more pressing ("Drowning is named in time"): that they are drowning, and, with a deck to climb, that they are about to, come before all of them, but for whoever carries the wood that floats the raft again. The dangers come before the crossing's opening pages, the cutter's loudhailer and how its pass ended, the held or swept word of a swell, a sargassum mat, a lookout's early call and the news. They are a squall's near call, a fin or the boss's, a swell, a waterspout, a leak as it opens, the strength that runs out of a swimmer with no deck left, and the cutter's light and its sighting. The newest call has the row for the line's time (3 s, data); past it, the called danger that lands soonest has it. The squall's near call SHALL stay until the reader is tied down or it hits, a swell's until it lands (a reader who holds on or is tied reads the wording for that, "Golpe de mar"), a fin's until it is shooed or strikes; a reader in the water, or on a vessel no squall throws riders from, reads the squall's once, and one in the water is called no swell ("A call its reader can obey"). A squall's far call (30 s ahead) asks nothing yet: it comes after the dangers and before the rest. A squall that hits sooner than its near call's lead is called as the crossing starts. The opening pages SHALL wait while a danger has the row and then show for their whole time. Each peer reads its own row from what it already has; nothing is sent. With exactly 1 player, offline, the same.
 
 #### Scenario: Solo, still loose
 - **GIVEN** a 1-player raft crossing whose squall hits at 20 s
@@ -2201,6 +2216,11 @@ On the crossing HUD's line row a danger that was called and has not landed SHALL
 - **GIVEN** a 1-player raft crossing with a sargassum mat at 20 s and a shark pass at 22 s
 - **WHEN** the crossing reaches 17 s
 - **THEN** the fin's line has the row and keeps it until the fin is shooed or strikes
+
+#### Scenario: Solo, a fin and no strength
+- **GIVEN** a lone rider in the water beside their raft with a shark's pass called and 7 s of strength left
+- **WHEN** the row is drawn
+- **THEN** it says "¡Súbete ya, que sin fuerza te ahogas!", which answers the fin too
 
 #### Scenario: Four riders, one tied
 - **GIVEN** four riders on a raft, 5 s before a squall, one of them tied down
@@ -2427,7 +2447,7 @@ While a boat that tows is whole, a finished raft stands on the island left and n
 #### Scenario: Solo, drawn astern
 - **GIVEN** exactly one player, offline, who left in the mended launch with a finished raft on the beach
 - **WHEN** the crossing is under way
-- **THEN** the raft is drawn behind the launch, and not once the launch has broken
+- **THEN** the raft is drawn behind the launch, and once the launch has broken it goes down with it (art-pass "A raft in tow goes down with its boat")
 
 ### Requirement: Every rider reads the rescue prompts
 On a crossing every peer SHALL turn on, on its own screen, the climb point and the pull handle of each swimmer by the rule the host applies ("Rescue timing on the crossing"), from the state the host sent and the bodies it draws: so the local player's prompt says how to climb aboard while they swim within reach of an intact vessel, and to pull a swimmer in, by name and before any other job, while they are aboard within reach of one. Nothing is sent for it and the host still decides. With exactly 1 player, offline, the prompt of the way back aboard is the same.
@@ -2462,7 +2482,7 @@ The raft a boat tows SHALL be drawn at the size it has on the beach, the sea com
 A call on the crossing HUD's line row, and what the cutter's pass says, SHALL ask only what its reader can do where they are and what helps them there. Where the reader is comes from the crossing itself, never from the route's name: on a shared deck, on a board of their own, in the water with their vessel still afloat, or in the water with nothing to climb on.
 - A squall's near call SHALL tell a loose rider to tie down only on a shared vessel whose route a squall throws riders from; on a board, which has no rope, it says that it will knock them off and to climb right back on; on a vessel no squall throws riders from, that nobody goes in; in the water, what it says today. One that asks nothing of its reader SHALL be said once, for the line's time.
 - The cutter's warning and its call SHALL name the rope only on a shared deck, where a rider tied down is not seen; on a board they say to paddle for the dark; in the water, to keep the head low, and once it has seen the vessel, to climb aboard and paddle for the dark; a rider whose own board is gone is told that it saw the others. No line of either cutter SHALL tell anybody to get down on the deck, which hides nobody.
-- A fin, the boss's included, SHALL be called to a rider in the water without the order to shoo it: to climb aboard with a vessel beside them, and with none that it leaves alone who does not bleed and is not worn out.
+- A fin, the boss's included, SHALL be called to a rider in the water without the order to shoo it: to climb aboard with a vessel beside them, with none that it leaves alone who does not bleed and is not worn out, or, to one who bleeds or is worn out, that it smells them (it takes one such swimmer a pass, so it promises nobody that it is them).
 - A swell SHALL NOT be called to a rider in the water, whom it does not sweep.
 - A rider who goes in as their vessel breaks for good SHALL be told to swim, not to climb back up, with what they dropped if they dropped anything. A living carrier (the turtle) dives, and is not said to break.
 Each peer reads its own row from what it already has; nothing more is sent. With exactly 1 player, offline, the same.
@@ -2501,6 +2521,11 @@ Each peer reads its own row from what it already has; nothing more is sent. With
 - **GIVEN** two riders of one raft, one aboard and one in the water, as the cutter shows from the west
 - **WHEN** each reads their own row
 - **THEN** the one aboard is told to tie down or paddle for the dark, and the other to keep their head low
+
+#### Scenario: Solo, bleeding in the water
+- **GIVEN** one offline player swimming with nothing to climb on, bleeding, and a fin to the west
+- **WHEN** it is called
+- **THEN** the row reads "¡Aleta por la izquierda! Huele sangre o cansancio, y tú hueles a eso."
 
 ### Requirement: The raft's lamp at sea
 In a phase every light is lit in (the night), a raft fitted with the *Farol* SHALL carry its light onto the crossing: every peer stands the raft lamp's own light on the deck while the raft floats, and the dark leaves its pool clear as any lit light's. While it burns the host SHALL call each rock and debris the tuning's `lamp_lead_s` (1.5 s) before its usual warning, with the same mark at the sea's north edge, and send it with the calls of a lookout. The lamp and a lookout SHALL NOT add up: the longer lead holds. A fin, a swell and a squall are called no sooner for it, by day it changes nothing, and a raft that broke has no lamp. With exactly 1 player, offline, the same.
@@ -2606,3 +2631,70 @@ On a route whose riders each ride a board, a fin's call SHALL be read in full on
 - **GIVEN** two riders on a board each and a fin that circles the first one's
 - **WHEN** it is called
 - **THEN** the first reads its side, and the second "¡Aleta en otra tabla! Desde la tuya no la alcanzas.", for 3 s
+
+### Requirement: The waterspout's call says where to go
+A waterspout's call SHALL send the riders to the side to paddle at in the words of the rock's call: "¡Vete pa' la derecha y rema!" ("Go to the right side and paddle!"). Solo the same.
+
+#### Scenario: Solo, a waterspout on the right
+- **GIVEN** one offline rider and a waterspout that comes from the right
+- **WHEN** it is called
+- **THEN** the row says it comes from the right and to go to the left side and paddle
+
+### Requirement: A called danger is marked
+While a danger that asks something has the crossing's row, the row's window SHALL have the alert red for its edge. When the danger is a rock, debris or a waterspout, a red flag at the end of the window on the side to row SHALL hold three chevrons that point that way, one of them lit at a time and the light walking outward, faster in the last 1.5 s before it lands. The chevrons and the words of the line SHALL always name the same side. A danger called since the last one told SHALL slide into the row within about a tenth of a second; other lines only pop in, and a line that ends thins out. News, a rock that has already hit included, has no red edge. The flag SHALL cover no word of the line. With "Reducir destellos" on, the edge and the three lit chevrons hold still. What the row says, when and for how long SHALL not change. Drawing only; each peer draws it from what it holds, and a solo player offline sees the same.
+
+#### Scenario: Solo, a rock ahead
+- **GIVEN** a solo player, offline, on a raft with a rock on its course that is rounded by the east
+- **WHEN** the rock is called
+- **THEN** "¡Piedra al frente! ¡Rema pa' la derecha!" slides into the row under a red edge, with the chevrons walking east at its right end
+
+#### Scenario: Solo, the way round is west
+- **GIVEN** the same player with a rock that is rounded by the west
+- **WHEN** it is called
+- **THEN** the flag stands at the left end of the window and its chevrons point west
+
+#### Scenario: Solo, a fin
+- **GIVEN** a solo player, offline, on a raft
+- **WHEN** a fin is called on the west side
+- **THEN** its line has the red edge and no chevrons, because it asks to shoo the shark and not to row
+
+#### Scenario: Solo, it hit
+- **GIVEN** a solo player, offline, whose raft was just hit by a rock
+- **WHEN** the row says so
+- **THEN** the line has no red edge
+
+#### Scenario: Reduced flashes
+- **GIVEN** a solo player, offline, with "Reducir destellos" on and a rock called
+- **WHEN** the row is drawn for 2 s
+- **THEN** the three chevrons are lit all the time and the edge does not change
+
+### Requirement: A party starts a crossing apart
+Two or more riders of one raft SHALL start a crossing in a row round the middle of its deck, 14 px from one to the next and 11 px when they are four, so that nobody hides another's face and everybody stands on boards also on a breaking raft; swimmers with no raft start as far apart, one over another. A rider alone SHALL start where a crossing has always begun, 12 px from the middle.
+
+#### Scenario: Four aboard
+- **GIVEN** four riders on one raft
+- **WHEN** the crossing starts
+- **THEN** each stands on its boards 11 px from the next, two on each side of its middle, whether the raft is whole, worn or breaking
+
+#### Scenario: Exactly 1 rider
+- **GIVEN** exactly 1 player, offline
+- **WHEN** their crossing starts
+- **THEN** they stand where they always stood
+
+### Requirement: Drowning is named in time
+A rider in the water whose strength lasts 8 s or less (`drown_lead_s`, at the rate the water takes it from them there, with what they float on) SHALL read so on the crossing's danger line: "¡Súbete ya, que sin fuerza te ahogas!", before any other line, while there is a deck or a board to climb; and "Casi sin fuerza. En cero, te ahogas." when there is none, as one call among the others, the newest first. At 0 strength, while the water takes their health, the line SHALL say before anything else that they are drowning ("¡Te ahogas! ¡Súbete!", or "¡Te ahogas! ¡Agárrate de lo que sea!" with nothing to climb); only a rider who carries the wood to float the broken raft again reads how to do that first. A worn life vest drowns nobody and says nothing, and nobody who is down reads any of it. Each rider reads their own, on their own peer. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, running out
+- **GIVEN** a lone rider in the water beside their raft whose strength lasts 7 s
+- **WHEN** the crossing's line is drawn
+- **THEN** it says "¡Súbete ya, que sin fuerza te ahogas!", with time to climb twice over
+
+#### Scenario: Solo, no deck left
+- **GIVEN** the same rider with no wood, thrown in with 10 energy as the raft breaks
+- **WHEN** the line is drawn
+- **THEN** it says "¡Te ahogas! ¡Agárrate de lo que sea!" and not that the raft broke
+
+#### Scenario: A client's own strength
+- **GIVEN** a host aboard and a client in the water with 0 energy
+- **WHEN** both read their line
+- **THEN** the client reads that they are drowning, and the host does not
