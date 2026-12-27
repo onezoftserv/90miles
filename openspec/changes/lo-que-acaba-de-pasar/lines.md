@@ -229,7 +229,7 @@
 
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
-| `ending_los_que_llegamos_title` | Los que llegamos. | Los que llegamos (those of us who made it). | the English: Los que llegamos. |
+| `ending_los_que_llegamos_title` | Los que llegamos. | Los que llegamos (we made it). | the English: Los que llegamos. |
 | `ending_los_que_llegamos_pier_3` | En el muelle preguntan cuántos son, y cada uno da un número distinto. Por si acaso, traen café pa'l número más grande. | On the pier they ask how many of you there are, and everybody gives a different number. Just in case, they bring coffee for the highest count. | the English: On the pier they ask how many of you there are, and everybody gives a different number. Just in case, they bring coffee for the highest one. |
 | `ending_los_que_llegamos_epilogue_pilote_2` | Pisamos arena: con los dos pies, y con un pelícano de testigo. Que firme él. | We're standing on sand: both feet, and a pelican for a witness. Let him sign. | Pisamos arena: con los dos pies, y con testigos. Los pilotes, pa' los pelícanos. |
 

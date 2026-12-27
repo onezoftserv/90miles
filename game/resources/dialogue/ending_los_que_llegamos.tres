@@ -10,7 +10,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_title"
 speaker_id = &"narrator"
 text_es = "Los que llegamos."
-text_en = "Los que llegamos (those of us who made it)."
+text_en = "Los que llegamos (we made it)."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_vessel"]

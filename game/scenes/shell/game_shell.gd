@@ -1471,6 +1471,8 @@ func _build_run(as_client: bool = false) -> void:
 		session.world_state[CoopSession.LANDED_KEY] = Finales.landings(host_perfil)
 		if _going_on.is_empty() and saves_runs():
 			_read_before(run_save() if solo else group_save(), host_perfil)
+			if solo:
+				_count_met(run_save(), host_perfil)
 		session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, VoiceTurns.place_in(host_perfil), GameState.content)
 		# aunque-se-vaya-la-luz: how far the run had sailed before it was left for later.
 		sea_mile = _going_on.get("mile", 0)
@@ -1701,7 +1703,14 @@ func _on_world_state(state: Dictionary) -> void:
 func _read_before(save: RunSave, perfil: Perfil) -> void:
 	var kept: Dictionary = _kept_in(save)
 	var heard: PackedStringArray = kept.get("now", {}).get("heard", PackedStringArray())
-	# en-la-cosa: whoever was met in it was met, however it was left.
+	if not heard.is_empty() and kept["open"]:
+		perfil.keep_heard(heard)
+		perfil.save()
+
+
+# en-la-cosa: whoever was met in the run kept in `save`, which a new one replaces, was met, however it was left.
+func _count_met(save: RunSave, perfil: Perfil) -> void:
+	var kept: Dictionary = _kept_in(save)
 	var people: PackedStringArray = kept.get("now", {}).get("people", PackedStringArray())
 	# Another window may be playing it still: that one counts them as its run ends, and a count is not to be kept twice.
 	if save.in_use(kept):
@@ -1709,10 +1718,7 @@ func _read_before(save: RunSave, perfil: Perfil) -> void:
 	for id: String in people:
 		if Conocidos.remembers(StringName(id)):
 			perfil.add_count(Conocidos.COUNT_KEY % id)
-	var unread: bool = not heard.is_empty() and kept["open"]
-	if unread:
-		perfil.keep_heard(heard)
-	if unread or not people.is_empty():
+	if not people.is_empty():
 		perfil.save()
 
 
@@ -1775,6 +1781,10 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 	if _peer_id == multiplayer.get_unique_id():
 		apply_own_look()
 		_choose_oficio(body)
+		# en-la-cosa: a lobby opened over a kept run and left again took nobody's place. A run that begins does, and its
+		# player comes into it knowing who they met in the one before.
+		if not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer) and multiplayer.is_server() and _going_on.is_empty() and saves_runs():
+			_count_met(group_save(), Perfil.load_from(Perfil.path_beside(settings_path)))
 		# los-recuerdos: this peer's player brings the keepsakes its profile chose.
 		var recuerdos := RecuerdosKeeper.of(session)
 		if recuerdos != null:

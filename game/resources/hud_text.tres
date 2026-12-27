@@ -904,7 +904,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"job_food": PackedStringArray("Con hambre no hay quien reme. Busca algo de comer pa'l viaje: %d/%d.", "Nobody rows on an empty stomach. Find food for the trip: %d/%d."),
 &"job_spares": PackedStringArray("La balsa es de palos: algo se le cae. Carga un palo y una soga pa'l remiendo.", "The raft is made of sticks: something will fall off. Carry one piece of driftwood and one rope to mend it."),
 &"job_lookout": PackedStringArray("Alguien tiene que mirar pa'l mar. Vigila la lancha, y si viene, avisa: [%s].", "Somebody has to watch the sea. Keep an eye on the patrol boat, and if it comes, say so: [%s]."),
-&"job_decoy": PackedStringArray("¿Esperar la noche? Prende candela en la orilla, lejos de la balsa, y vira corriendo: la guardia va pa'llá y nadie te ve zarpar.", "Wait for dark? Light a fire on the shore, far from the raft, and run back: the guards go over there and nobody sees you shove off."),
+&"job_decoy": PackedStringArray("¿Esperar la noche? Prende candela lejos de la balsa, y vira: la guardia va pa'llá y nadie te ve zarpar.", "Wait for dark? Light a fire far from the raft and run back: the guards go there and nobody sees you shove off."),
 &"job_fish": PackedStringArray("Tira el cordel un rato, a ver si pica algo más que los mosquitos.", "Drop your line for a while and see if anything bites besides the mosquitoes."),
 &"job_play": PackedStringArray("Pa' matar el tiempo: tírale el coco a %s con [%s], y que batee con un palo.", "To kill time: throw the coconut to %s with [%s], and let them bat it with a stick."),
 &"lure_spotted": PackedStringArray("Ya vieron gente: la lancha vuelve a mirar el mar.", "They've spotted somebody: the patrol boat is watching the sea again."),
