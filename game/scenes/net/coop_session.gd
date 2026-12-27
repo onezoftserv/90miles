@@ -1963,7 +1963,7 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 		_toss_call_at[from_peer] = now + tuning.call_every_s
 		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self), giver.is_woman()))
 	if caught:
-		_fly_to(StringName(item_id), giver.global_position + giver.drawn_off + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
+		_fly_to(StringName(item_id), TakeFly.thrown_from(giver, to.global_position - giver.global_position), to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
 	else:
 		# Nobody complains before it has landed on them.
 		create_tween().tween_callback(_say_missed.bind(to, nth)).set_delay(WorldItem.FLY_S)

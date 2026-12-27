@@ -334,6 +334,10 @@ func _draw_pose(heavy: bool = false) -> void:
 	if water.flails():
 		_hold_frame(BodyGesture.animation(BodyGesture.CHEER, Facing.row_name(facing.dir)), water.flail_frame())
 		return
+	if holds_out() and PlayerPose.shows_water_line(pose):
+		# de-mano-a-mano: treading water, one arm goes out over it and back.
+		_hold_frame(PlayerPose.animation(PlayerPose.Pose.FLOAT, facing.dir), 0 if hands.offered.reaches() else 1)
+		return
 	if holds_out() and hands.offered.kneels() and drawn == PlayerPose.Pose.STANDING:
 		_hold_frame(PlayerPose.animation(PlayerPose.Pose.CROUCH, facing.dir), 0)
 		return
@@ -638,10 +642,13 @@ func holds_swing() -> bool:
 
 
 ## se-te-ve-en-el-cuerpo: whether it holds something out to somebody now (OfferLook): on its feet or crouched, and still.
+## de-mano-a-mano: or in the water with its head out; and while it takes what comes the other way.
 func holds_out() -> bool:
 	if hands.offered.gift == null or facing.moving():
 		return false
-	return pose == PlayerPose.Pose.CROUCH or (pose == PlayerPose.Pose.STANDING and gesture.now == BodyGesture.WORK)
+	if PlayerPose.shows_water_line(pose):
+		return water.passage.figure == WaterPassage.Figure.POSE
+	return pose == PlayerPose.Pose.CROUCH or (pose == PlayerPose.Pose.STANDING and gesture.now in [BodyGesture.WORK, BodyGesture.TAKE])
 
 
 ## las-manos-en-la-obra: how much lower than on a standing body the hands are drawn, in px: a crouched one's,
