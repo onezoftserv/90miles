@@ -328,7 +328,10 @@ func _settle(followed: _Followed) -> void:
 				side = _free_side(block, feet, roundf(head.y), windows)
 			crowded = side == 0
 			if crowded:
+				# la-carta-entera: over whatever is there, but not on the lines of a moment ago.
 				block.bottom = over
+				block.words = []
+				_clear_block(block, true)
 	# All of it off the picture it is in nobody's way, and it gives way like any other if its body comes in with it.
 	var off: bool = crowded and not VIEW.has_point(feet)
 	if (off and VIEW.intersects(block.path())) or (crowded and not off and _is_a_friends(followed.player)):

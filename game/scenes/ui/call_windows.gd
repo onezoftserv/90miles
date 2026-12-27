@@ -209,9 +209,11 @@ static func place_under(anchor: Vector2, size: Vector2, others: Array[Rect2], we
 
 ## las-letras-en-su-sitio: the window's rect for a speaker on the screen whose top is at `anchor`: `usual`, or the
 ## nearest place over, beside or under `others` (the bodies it keeps off) that covers least of them. It is always clear
-## of `kept_clear`, what a window may never cover; with no such place it is `usual`.
+## of `kept_clear`, what a window may never cover; with no such place it is `usual`. la-carta-entera: with no height free
+## over or under them (a letter above and words below), beside whatever is in the way.
 static func place_off(anchor: Vector2, size: Vector2, usual: Rect2, kept_clear: Array[Rect2], others: Array[Rect2]) -> Rect2:
-	if covered_px(usual, others) <= 0.0:
+	var clear: bool = _is_clear(usual.position, size, kept_clear)
+	if clear and covered_px(usual, others) <= 0.0:
 		return usual
 	var xs: PackedFloat32Array = [usual.position.x, roundf(anchor.x) + BESIDE_PX - size.x, roundf(anchor.x) - BESIDE_PX]
 	var ys: PackedFloat32Array = [usual.position.y]
@@ -220,12 +222,12 @@ static func place_off(anchor: Vector2, size: Vector2, usual: Rect2, kept_clear: 
 		if other.intersects(room):
 			ys.append(roundf(other.position.y) - TAIL_PX - size.y)
 			ys.append(roundf(other.end.y) + TAIL_PX)
-	for other: Rect2 in others:
+	for other: Rect2 in others if clear else others + kept_clear:
 		if other.intersects(room):
 			xs.append(roundf(other.position.x) - TAIL_PX - size.x)
 			xs.append(roundf(other.end.x) + TAIL_PX)
 	var best: Rect2 = usual
-	var best_cost: float = covered_px(usual, others)
+	var best_cost: float = covered_px(usual, others) if clear else INF
 	for y: float in ys:
 		for x: float in xs:
 			var tried := Rect2(_inside(Vector2(x, y), size), size)
