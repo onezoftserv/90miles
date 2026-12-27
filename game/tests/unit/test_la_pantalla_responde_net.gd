@@ -56,7 +56,8 @@ func test_a_client_sees_the_blow_and_the_last_of_a_bosss_bar() -> void:
 	assert_true(await wait_until(func() -> bool: return _last_bar(client) != null, TIMEOUT_S), "the client's bar has its last moment too")
 	var last := _last_bar(client)
 	assert_eq([last.share, last.plate.mood, last.plate.line], [0.0, BossPlate.Mood.OUT, ""], "empty, its eyes shut")
-	assert_eq(client.entities.get_child_count(), 0, "and is no creature of the island")
+	# 2026-12-27, change cuando-toca-el-agua: one that dies in a session without a world leaves its body too, as in a run.
+	assert_eq(client.entities.get_children().filter(func(node: Node) -> bool: return node is Creature), [], "and is no creature of the island")
 	assert_true(await wait_until(func() -> bool: return _last_bar(client) == null, TIMEOUT_S), "and leaves nothing")
 
 
