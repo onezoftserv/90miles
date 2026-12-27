@@ -447,6 +447,7 @@ func _ready() -> void:
 	AlBate.of(self)
 	Llegadas.of(self)
 	SinGasolina.of(self)
+	SeguirSin.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -1166,18 +1167,6 @@ func _give_host_up(line: MultiplayerPeer) -> void:
 		multiplayer.poll()
 
 
-## uno-se-apura, host: `delta` more seconds of `body`, `peer_id`'s player, and whether everybody now reads that
-## they have let go of the keyboard. cada-uno-en-su-puesto: not whoever stands still because that is their job.
-func count_idle(peer_id: int, body: PlayerBody, delta: float) -> void:
-	_idle.step(peer_id, body, delta, IdleWatch.at_a_post(self, body))
-	body.net.net_idle = _idle.is_idle(peer_id)
-
-
-## cada-uno-en-su-puesto, host: `peer_id` stands watch at a bow, which is done by standing still.
-func keeps_watch(peer_id: int) -> void:
-	_idle.stir(peer_id)
-
-
 # amigo-sin-senal. Host: counts every client's silence and writes it into their bodies' synced state.
 # Client: says it is here, whatever its player is doing (a downed or captive one sends no intents),
 # unless it waits for the host itself: then it is as good as gone to the others. `delta` is in real seconds:
@@ -1193,7 +1182,9 @@ func _step_line(delta: float) -> void:
 		for peer_id: int in _bodies:
 			if is_instance_valid(_bodies[peer_id]):
 				_bodies[peer_id].net.net_silent = _line.is_silent(peer_id)
-				count_idle(peer_id, _bodies[peer_id], delta)
+				var hides: bool = _bodies[peer_id].stealth_state != MovementStep.Stealth.VISIBLE and RestKeeper.island_threat(self)
+				_idle.step(peer_id, _bodies[peer_id], delta, hides or has_left(peer_id) or IdleWatch.waits_out_the_storm(self, _bodies[peer_id]))
+				_bodies[peer_id].net.net_idle = _idle.is_idle(peer_id)
 		return
 	_beat_left_s -= delta
 	var mine := body(multiplayer.get_unique_id())
@@ -1389,6 +1380,14 @@ func _receive_intent(sender: int, pending: PendingIntent) -> void:
 	if target == null or pending.seq <= target.net.last_queued_seq() or not accept_intent(sender, pending.delta):
 		return
 	target.net.enqueue(pending.seq, pending.intent, pending.delta, pending.presses)
+
+
+## Host, seguir-sin: `peer_id`'s player is at the keys, whatever they are doing there.
+func stir(peer_id: int) -> void:
+	_idle.stir(peer_id)
+	var player := body(peer_id)
+	if player != null:
+		player.net.net_idle = false
 
 
 ## This peer's player says the quick-chat phrase in `slot` (the wheel calls it).

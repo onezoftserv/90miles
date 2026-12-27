@@ -1,9 +1,8 @@
 ## 1. The count
 
-- [x] 1.1 `IdleWatch.at_a_post`: under a roof while the hurricane blows, crouched out of sight
-- [x] 1.2 The lookout at the bow, told by the crossing
+- [x] 1.1 `IdleWatch.waits_out_the_storm`: under a roof or in a dry pit while the hurricane blows
 
 ## 2. Tests
 
-- [x] 2.1 `test_cada_uno_en_su_puesto.gd`: the three, and the one who just stands there
+- [x] 2.1 `test_cada_uno_en_su_puesto.gd`: under the roof, before the storm and out in it
 - [x] 2.2 The older tests of the word, and alone with no rows (`test_en_la_luna.gd`)
