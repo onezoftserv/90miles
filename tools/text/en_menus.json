@@ -501,6 +501,8 @@
  "Mandar": "Send",
  "este teléfono": "this phone",
  "Tu teléfono no está en ninguna Wi-Fi. Entra en una, o comparte la tuya y que los demás se conecten a ella.": "Your phone isn't on any Wi-Fi. Join one, or share your own and have the others connect to it.",
+ "Estás con los datos del teléfono, y así pocas veces se entra. Conéctate a una Wi-Fi antes de mandar el «Toc, toc».": "You are on mobile data, and that way you seldom get in. Connect to Wi-Fi before you send the \"Knock, knock.\"",
+ "Si sales, el «Toc, toc» que mandaste ya no sirve. Espera aquí, o dale atrás otra vez.": "If you leave, the \"Knock, knock\" you sent is no good any more. Wait here, or go back once more.",
  "Eso vale en la misma Wi-Fi. Si te vas a otra aplicación, el viaje se para pa' todo el mundo.": "That works on the same Wi-Fi. If you switch to another app, the run stops for everybody.",
 "Desde otra casa": "From another house",
 "1. Busca en internet «cuál es mi IP» y escríbela aquí. Cambia a veces.\n2. Copia la invitación y mándala.\n3. ¿Alguien no entra? Que te mande el «Toc, toc» que le da su juego. Cópialo y dale a «Pegar toc, toc».": "1. Search the web for \"what is my IP\" and type it here. It can change.\n2. Copy the invitation and send it.\n3. Somebody can't get in? Have them send you the \"Knock, knock\" their game gives them. Copy it and press \"Paste knock, knock.\"",

@@ -43,7 +43,7 @@ Tarp-sail SHALL require trade wind; binoculars-swim SHALL require clear weather 
 - THEN the route does not start and the board is not used up; when the weather turns to trade wind, activating it starts the route
 
 ### Requirement: Split parties
-When a route takes a subset of the party, the island SHALL remain active for the others; the next island waits until all living players arrive or die. Because a session runs one live level (coop-networking, decided 2026-11-05), riders whose crossing has ended wait on the next island's shore instead of playing it: they are out of play (hidden, not hurt by anything, their meters frozen), they do not count as company or as a teammate who could revive someone, and they see who is still playing, a disconnected one marked as such. When no living player is left on the island (each has died, been removed or left by a route) and no crossing is still running (a crossing whose every rider has died runs no longer: it goes with the island it left, and no peer's game keeps it), the host SHALL load the next island for every peer: the waiting and arriving players land on its landing cells, within 5 tiles of each other, with the health and energy they had, and can survive there. A dropped player who is still on the island keeps it open until removed, but once such dropped players are all that keep waiting riders from landing, each is removed within 30 s (coop-networking "Disconnect handling"); with no rider waiting, the full 90 s hold. A dropped rider still in a crossing holds the load until that crossing ends. A removed player counts as dead; a waiting rider who drops and rejoins stays a waiting rider. A client never loads an island on its own. With exactly 1 player there is no wait: the next island loads as soon as the player's crossing ends, and if they die in the crossing the run ends as a death.
+When a route takes a subset of the party, the island SHALL remain active for the others; the next island waits until all living players arrive or die. Because a session runs one live level (coop-networking, decided 2026-11-05), riders whose crossing has ended wait on the next island's shore instead of playing it: they are out of play (hidden, not hurt by anything, their meters frozen), they do not count as company or as a teammate who could revive someone, and they see who is still playing, a disconnected one marked as such. A rider whom the patrol's cutter rammed on the way reached no shore: their line says that the patrol has them. When no living player is left on the island (each has died, been removed or left by a route) and no crossing is still running (a crossing whose every rider has died runs no longer: it goes with the island it left, and no peer's game keeps it), the host SHALL load the next island for every peer: the waiting and arriving players land on its landing cells, within 5 tiles of each other, with the health and energy they had, and can survive there. A dropped player who is still on the island keeps it open until removed, but once such dropped players are all that keep waiting riders from landing, each is removed within 30 s (coop-networking "Disconnect handling"); with no rider waiting, the full 90 s hold. A dropped rider still in a crossing holds the load until that crossing ends. A removed player counts as dead; a waiting rider who drops and rejoins stays a waiting rider. A client never loads an island on its own. With exactly 1 player there is no wait: the next island loads as soon as the player's crossing ends, and if they die in the crossing the run ends as a death.
 
 #### Scenario: Half the party leaves
 - GIVEN two of four players leave by a route
@@ -68,7 +68,7 @@ When a route takes a subset of the party, the island SHALL remain active for the
 #### Scenario: A removed player counts as dead
 - GIVEN a 2-player run where the first player's crossing has ended and the second drops on the sandbar
 - WHEN the second player's time runs out, 30 s after the drop, and they are removed
-- THEN the coast cay loads for the first player alone, and the removed player is listed as dead
+- THEN the coast cay loads for the first player alone, and the removed player counts as dead
 
 #### Scenario: A dropped player back within the short hold plays on
 - GIVEN a 2-player run where the first player's crossing has ended and the second drops on the sandbar
@@ -109,6 +109,11 @@ When a route takes a subset of the party, the island SHALL remain active for the
 - **GIVEN** exactly one offline player, in a crossing
 - **WHEN** they die at sea
 - **THEN** the run ends, and the next one starts ashore with no crossing under way
+
+#### Scenario: Rammed on the way
+- **GIVEN** a 2-player run where the cutter rammed the first player's raft while the second, Papo, is free on the island
+- **WHEN** the first player looks at their waiting line
+- **THEN** it reads "Te tiene la patrulla. Esperando a: Papo"
 
 ### Requirement: Route discovery
 Routes SHALL be hidden until discovered (seen, told by an NPC, or revealed by charts/keepsake). Discovered routes show on the island map with their requirements.
@@ -1001,7 +1006,7 @@ A route MAY say it is not offered on the journey's last island (`RouteData.offer
 - **THEN** nothing starts, no binoculars were laid on that island, and the notice row reads "Aquí eso no sirve de na'."
 
 ### Requirement: The binoculars swim is found with the binoculars
-The binoculars swim SHALL be discovered when a player on the island holds binoculars on a clear day, and SHALL then show its hint (rutas-claras). The binoculars' use SHALL read "Otear" ("Scan").
+The binoculars swim SHALL be discovered when a player on the island holds binoculars on a clear day, and SHALL then show its hint (rutas-claras). The binoculars' use SHALL read "Irse a nado" ("Swim away") and SHALL be a hold of 1.5 s.
 
 #### Scenario: Found on a clear day
 - **GIVEN** exactly one offline player on the sandbar who picked up its binoculars
@@ -1564,3 +1569,20 @@ A route MAY name the run flag that says its vessel is at the bottom (`RouteData.
 - **GIVEN** exactly one offline player whose crossing in the car ends caught
 - **WHEN** the capture plays and persuasion fails
 - **THEN** the guard says that they sank it, as before
+
+### Requirement: A launch that leaves a friend ashore
+When a launch would leave on the island a friend who could still come (living, free, connected and not among its riders; one on the ground counts), the launch prompt SHALL name them before the companions who would stay ("Papo se queda", "Papo y chela se quedan"). The first press SHALL be only a warning: the host starts nothing, spends nothing and hails no carrier, whoever pressed reads who stays ("¿Y Papo? Se queda en tierra. Si es de verdad, dale otra vez.", or how many), and each friend who would stay reads who is about to go, for 6 s ("Yuni se va ya. ¡Corre o pega un grito, que te deja!"). A second press of the same player within 6 s SHALL start it. The patrol's own warning comes first. The last tide, which takes everybody, asks nothing. Solo: there is no friend to leave, and the first press goes.
+
+#### Scenario: One of three is still ashore
+- **GIVEN** Yuni and chela beside a built raft and Papo 20 tiles away, with no patrol to see them
+- **WHEN** Yuni holds the launch
+- **THEN** the raft stays, Yuni reads that Papo stays, Papo reads that Yuni is about to go, and chela reads nothing
+
+#### Scenario: They mean it
+- **WHEN** Yuni holds the launch again within 6 s
+- **THEN** the raft leaves with Yuni and chela
+
+#### Scenario: Solo goes at once
+- **GIVEN** exactly one player, offline, beside a built raft that nobody watches
+- **WHEN** they hold the launch
+- **THEN** the raft leaves at the first press

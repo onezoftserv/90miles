@@ -2,7 +2,7 @@ extends "res://tests/manual/phone_tour.gd"
 ## a-la-medida-del-dedo: every menu of the phone's version, opened one after another, measured
 ## (FingerChecks) and with a picture of each:
 ##   xvfb-run -a -s "-screen 0 2400x1080x24" godot --path game --rendering-driver opengl3 \
-##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=recuerdos|summary|report|settings|front|map|libreta]
+##     --resolution 2400x1080 res://tests/manual/phone_menus.tscn -- --out=<folder> [--lang=en] [--only=recuerdos|summary|report|settings|front|houses|map|libreta]
 
 
 # A picture of what is on, and what a finger cannot use in it.
@@ -29,7 +29,7 @@ func tour() -> void:
 		(shell.screen as TitleScreen).name_prompt.skip()
 		await _summary(shell)
 		return
-	for page: Array in [["--only=recuerdos", _recuerdos], ["--only=report", _report], ["--only=settings", _settings], ["--only=front", _front]]:
+	for page: Array in [["--only=recuerdos", _recuerdos], ["--only=report", _report], ["--only=settings", _settings], ["--only=front", _front], ["--only=houses", _houses]]:
 		if page[0] in OS.get_cmdline_user_args():
 			(shell.screen as TitleScreen).name_prompt.skip()
 			await (page[1] as Callable).call(shell)
@@ -144,6 +144,53 @@ func _front(shell: GameShell) -> void:
 	await wait(3.0)
 	frame.go_back()
 	await look("pause", shell.hud.pause_menu.get_node(^"Frame") as Control)
+
+
+# Two houses (toc-toc): the invitation of the host's lobby, and the window of a friend whom it did not let in.
+func _houses(shell: GameShell) -> void:
+	var hand_over: Callable = PhoneNet.hand_over
+	PhoneNet.hand_over = func(_text: String) -> bool: return true
+	shell.start_host()
+	await wait(0.5)
+	var lobby := shell.screen as LobbyScreen
+	lobby.ask_invite()
+	var invite: InviteScreen = lobby.invite_screen
+	invite.field.text = ""
+	await look("invite", invite)
+	invite._router.state = RouterPort.State.REFUSED
+	invite._show_router()
+	await look("invite_refused", invite)
+	invite.field.text = "203.0.113.5"
+	await tap_button(invite.copy_button)
+	await look("invite_sent", invite)
+	var note: HouseNote = HouseNote.of(HouseNote.Kind.KNOCKS, "203.0.113.77", PackedStringArray(), 23456)
+	invite.clipboard = func() -> String: return NetPeers.knock(note.word())
+	await tap_button(invite.knock_button)
+	await look("invite_calling", invite)
+	invite._router.state = RouterPort.State.CLOSED
+	shell.back_to_title()
+	shell.show_join()
+	var join := shell.screen as JoinScreen
+	join.address_field.text = "203.0.113.5"
+	join.show_failed(NetManager.failure_text(NetFailure.Reason.NO_ANSWER_OUTSIDE, [7777]), NetFailure.Reason.NO_ANSWER_OUTSIDE)
+	await look("join_outside", join)
+	await tap_button(join.knock_button)
+	var knock: TocTocScreen = join.knock_screen
+	await look("knock", knock)
+	var networks: Callable = knock._router.networks
+	knock._router.networks = func() -> PackedStringArray: return PackedStringArray()
+	knock.look_again()
+	await look("knock_data", knock)
+	knock._router.networks = networks
+	knock.look_again()
+	knock.field.text = "198.51.100.7"
+	await tap_button(knock.copy_button)
+	await look("knock_sent", knock)
+	frame.go_back()
+	await look("knock_leaving", knock)
+	knock.show_failed(NetManager.failure_text(NetFailure.Reason.NOBODY_CALLED))
+	await look("knock_nobody", knock)
+	PhoneNet.hand_over = hand_over
 
 
 # "Contar un fallo" from the title, and in a run.

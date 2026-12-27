@@ -86,7 +86,7 @@ What that means for one player of a party starting full at dawn: thirst lasts 1 
 
 **Reading the HUD** (`hud-window-kit`, owner 2026-11-14 and 2026-11-15). The HUD sits on dark rounded windows, cream paper for notes, all in the game palette (`ui-shell` "Shared theme").
 - **The meters** read Salud, Sed, Hambre, Energía, then Ánimo and Calor only while they matter (`la-travesia`, 2026-12-08): Calor hides at 0 and comes back the moment heat rises; Ánimo hides at 80 or more unless it is falling. Each row is a label, a thin bar in the meter's colour and the value. A label turns orange at 50 (heat at 50) and red at 25 (heat at 75), where the bar's frame and the value pulse. Calor is a thermometer: its empty track is tinted by zone, with small notches at 50 and 75.
-- **Trend marks** (`la-travesia`) sit left of each value: one small down arrow while the meter falls at about its resting rate, two in orange while it falls fast (Sed in the sun or swimming), a green up arrow while it rises; Calor is the other way round, orange while it rises. Nothing shows while a meter is steady, slower than resting (Sed at night) or reads 100. The marks never blink.
+- **Trend marks** (`la-travesia`) sit left of each value: one small down arrow while the meter falls at about its resting rate, two in orange while it falls fast (Sed in the sun or swimming), a green up arrow while it rises; Calor is the other way round, orange while it rises. Nothing shows while a meter is steady, slower than resting or reads 100; Sed keeps its one arrow at night, which takes little or nothing off (`a-solas`). The marks never blink.
 - **Status rows** show under the meters only while they apply: "Insolación" (a sun icon and a bar that empties as the player cools from 100 to 60, beside the sunstroke blur) and "Sangrando" (a drop icon and a bar of the bleeding time left, the same on every screen).
 - **The clock row** sits top-centre: the day count ("Día 2", never reset by travel), a strip of the day from dawn to dawn with a marker, the time left before dark beside a moon mark (orange from dusk; at night, the time to dawn beside a sun mark), and the phase word: Amanecer, Mañana, Mediodía, Tarde, Atardecer, Noche.
 - **The journey row** under it (`la-travesia`) is the run's one progress figure: "Milla 20 de 90" and a track of the 90 miles to scale, a pip per stop (cream behind, yellow where the party stands, dark ahead) and a green land mark. At sea the miles advance with the crossing and a marker sails the track. Arriving in a new act shows its name for 4 seconds ("El arrecife").
@@ -211,7 +211,7 @@ Swimmers in the water lose energy every second, moving or not (3 a second, times
   - It sails at the integrity and maximum it had on the beach, and planks stop at that maximum.
   - It is drawn whole, worn or breaking by the share of that maximum it has left.
   - The defensas take three quarters of every rock and debris that hits (the reef line's rocks included), never of a squall or a shark.
-  - The toldo makes the deck shade: a rider aboard at midday takes thirst at 6/min instead of 12 and their heat falls instead of rising, where a bare raft brings sunstroke at about 67 s in calm weather.
+  - The toldo makes the deck shade: a rider aboard at midday takes thirst at 6/min instead of 12 (alone in the run 7.2 instead of 14.4) and their heat falls instead of rising, where a bare raft brings sunstroke at about 67 s in calm weather.
   - By night the farol lights the deck, and a rock or debris is called 1.5 s sooner, a lookout's 2 s if somebody is on watch (`lo-que-dice-la-mar`).
   - Only a raft takes fittings.
 - **The sea of a run** (`la-misma-mar`). The host deals a crossing's length, squall, sharks, beats and extras each from dice of its own, all from the run's seed: a squall already in the sky changes the squall and nothing else. A run put down and gone on with meets the sea it would have met, so closing the game does not buy a better one.
@@ -259,7 +259,7 @@ Each player picks a background at the start (`oficio-cierto`, 2026-12-12: "Jugar
 
 The kit is handed once, as the run sets the background (a rejoin hands nothing). The Pescador's knife of the first design stays the sandbar's first find; the Maestro's notebook and the Músico's guitar were never built, so they carry the charts and the maracas. El Recomendado, opened by a landed run, starts with nothing.
 
-Any player can do anything; backgrounds do it better. Solo uses the same base numbers as co-op, and any background can finish a run: every island set up for one living player has at least one escape route that needs no background skill and no starting item.
+Any player can do anything; backgrounds do it better. Solo uses the same base numbers as co-op but for thirst (§4, "alone in the run"), and any background can finish a run: every island set up for one living player has at least one escape route that needs no background skill and no starting item.
 
 ### Co-op rules
 

@@ -1970,8 +1970,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_greet_llegamos_1")
 script = ExtResource("3_line")
 id = &"tomas_guardia_en_tierra_1"
 speaker_id = &"tomas"
-text_es = "Calladito, mijo. En el sesenta y dos me escondí mejor: cabía en un tinajón."
-text_en = "Hush, mijo. In sixty-two I hid better: I fit inside a clay jar."
+text_es = "Shh, mijo. En el sesenta y dos me escondí mejor: cabía en un tinajón."
+text_en = "Shh, mijo. In sixty-two I hid better: I fit inside a clay jar."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_tomas_guardia_en_tierra_2"]
