@@ -24,7 +24,7 @@ text_en = "The red crabs don't come one by one: first they gather, like a bread 
 perk = 1
 perk_es = "Marca a los coloraos mientras se juntan."
 perk_en = "Marks the red crabs while they gather."
-aware_states = Array[StringName]([&"PINCH", &"STEAL", &"HOLD"])
+aware_states = Array[StringName]([&"PINCH", &"STEAL", &"HOLD", &"RETREAT"])
 mark_states = Array[StringName]([&"GATHER"])
 
 [sub_resource type="Resource" id="Apunte_crab_nest"]
@@ -406,12 +406,14 @@ script = ExtResource("2_row")
 creature_id = &"pajarito"
 text_es = "El pajarito llega de madrugada, lejos de la costa, y se duerme en el remo. Con cualquier ruido se va: si lo quieres ahí, la boca cerrada."
 text_en = "The little bird comes at dawn, far from the coast, and falls asleep on the oar. Any noise sends it off: if you want it there, keep your mouth shut."
+aware_states = Array[StringName]([&"LEAVE"])
 
 [sub_resource type="Resource" id="Apunte_pajaro_bobo"]
 script = ExtResource("2_row")
 creature_id = &"pajaro_bobo"
 text_es = "El pájaro bobo se sube sin pedir permiso y no le tiene miedo a nadie. Lo único que lo bota de la balsa es la turbonada."
 text_en = "The booby climbs aboard without asking and fears nobody. The only thing that gets it off the raft is the squall."
+aware_states = Array[StringName]([&"LEAVE"])
 
 [sub_resource type="Resource" id="Apunte_rata"]
 script = ExtResource("2_row")

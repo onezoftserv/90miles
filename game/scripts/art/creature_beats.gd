@@ -127,15 +127,25 @@ func wants_prey(creature: Creature, entry: CreatureArtEntry, state: StringName) 
 	return creature.windup > 0.0 or _windup > 0.0 or creature.hit_serial != _hits or state != _state or (entry.lean_px > 0.0 and entry.lean_states.has(String(state)))
 
 
+## Whether its synced facing points at the one it warns or bites: the brain turns the creature to the one it chose, who
+## need not be the nearest. A shark that circles looks along its circle: it has no bite of this kind.
+func points(creature: Creature, entry: CreatureArtEntry) -> bool:
+	return entry.bite_px > 0.0 and creature.facing != Vector2.ZERO and (creature.windup > 0.0 or _windup > 0.0)
+
+
+## How far from its place its open jaws reach.
+func reach_px(entry: CreatureArtEntry) -> float:
+	return entry.mouth_px + entry.bite_px + _tuning.bite_gap_px
+
+
 ## Whether it is on its way down to sleep: still its standing body, lower and lower.
 func lying_down() -> bool:
 	return _asleep and _low_s < INF
 
 
-# The way a warning points: the brain that bites turns the creature to the one it chose, who need not be the nearest.
-# A night thief never turns to whom it pinches and a circling shark looks along its circle: those have the nearest.
+# The way a warning points.
 func _aimed(creature: Creature, entry: CreatureArtEntry, prey: Vector2) -> Vector2:
-	if entry.bite_px > 0.0 and creature.facing != Vector2.ZERO and creature.data.behavior != CreatureData.Behavior.NIGHT_THIEF:
+	if points(creature, entry):
 		return creature.facing.normalized()
 	return _way(creature, prey)
 
@@ -189,7 +199,7 @@ func _reach_for(entry: CreatureArtEntry, prey: Vector2) -> void:
 func _bite_waits(creature: Creature, entry: CreatureArtEntry, prey: Vector2) -> bool:
 	if _bite_s >= _tuning.bite_hold_s or creature.windup < 1.0 or _waited_s >= _tuning.bite_waits_s or prey == Vector2.INF:
 		return false
-	return prey.length() <= entry.mouth_px + entry.bite_px + _tuning.bite_gap_px
+	return prey.length() <= reach_px(entry)
 
 
 func _place(creature: Creature, entry: CreatureArtEntry, prey: Vector2, at: Vector2, travel_px: float, delta: float) -> void:

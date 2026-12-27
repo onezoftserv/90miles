@@ -108,14 +108,17 @@ func _arc() -> SwingArc:
 
 func test_solo_notes_are_of_an_animal_in_peace() -> void:
 	var keeper := _notes()
-	var peace: Dictionary[StringName, StringName] = {&"boa": &"HIDDEN", &"morena": &"HIDDEN", &"cocodrilo": &"HIDDEN", &"land_crab": &"WANDER", &"rata": &"WANDER", &"perro_jibaro": &"DEN"}
+	var peace: Dictionary[StringName, StringName] = {&"boa": &"HIDDEN", &"morena": &"HIDDEN", &"cocodrilo": &"HIDDEN", &"land_crab": &"WANDER", &"rata": &"WANDER", &"perro_jibaro": &"DEN", &"raid_crab": &"GATHER"}
 	var upset: Dictionary[StringName, Array] = {
 		&"boa": [&"RISE", &"HOLD", &"SINK"], &"morena": [&"RISE", &"SINK"], &"cocodrilo": [&"RISE", &"HOLD", &"SINK"],
 		&"land_crab": [&"CHASE", &"FLEE"], &"rata": [&"FLEE"], &"perro_jibaro": [&"LIGHT_FLEE"],
+		&"raid_crab": [&"PINCH", &"RETREAT"], &"pajarito": [&"LEAVE"], &"pajaro_bobo": [&"LEAVE"],
 	}
 	for id: StringName in upset:
 		var beast := _beside(id, Vector2(32.0, 0.0))
-		if beast.brain.names().has(peace[id]):
+		for state: StringName in upset[id]:
+			assert_true(beast.brain.names().has(state), "%s knows %s" % [id, state])
+		if peace.has(id) and beast.brain.names().has(peace[id]):
 			_state(beast, peace[id])
 			keeper.step(0.1)
 			assert_eq(keeper.watching, [beast] as Array[Creature], "%s %s: in peace" % [id, peace[id]])
@@ -632,6 +635,15 @@ func test_solo_a_bite_whose_harm_is_held_keeps_its_claws_on_the_one_bitten() -> 
 		assert_eq(look.position, Vector2.ZERO, "%s: and let go with the harm" % id)
 		beast.free()
 		body.free()
+
+
+func test_solo_a_crab_turns_to_the_one_it_pinches() -> void:
+	var body := rig.player(Vector2i(4, 15))
+	var crab := rig.creature(&"land_crab", Vector2i(4, 14))
+	crab.facing = Vector2.UP
+	rig.run(0.2)
+	assert_eq(crab.state_name(), &"PINCH")
+	assert_almost_eq(crab.facing.dot((body.global_position - crab.global_position).normalized()), 1.0, 0.001, "so every screen knows whose bite it is")
 
 
 func test_solo_whoever_stepped_out_of_it_sees_a_miss() -> void:

@@ -207,3 +207,28 @@ func test_the_claws_stay_on_a_bitten_client_until_their_harm_comes() -> void:
 	assert_gte(probe.most_px, CreatureMotionTuning.standard().bite_least_px - 0.5, "its claws came to them")
 	assert_lte(probe.let_go_s, 0.12, "and were there, or had only just let go, as it hurt")
 	assert_true(await wait_until(func() -> bool: return probe.look.position == Vector2.ZERO, TIMEOUT_S), "then it draws them back")
+
+
+# The host's own player stands nearer to the crab, on its other side: the claws are not for them on any screen.
+func test_a_friend_who_stands_nearer_draws_no_claw_of_a_bite_that_is_not_theirs() -> void:
+	if not await _pair():
+		return
+	var crab := await _beast(&"land_crab", theirs, Vector2(0.0, -16.0))
+	host.body(1).global_position = crab[0].global_position + Vector2(8.0, -8.0)
+	crab[0].state_id = crab[0].brain.names().find(&"PINCH")
+	crab[0].facing = Vector2.DOWN
+	var friend: PlayerBody = client.body(1)
+	assert_true(await wait_until(func() -> bool: return friend.global_position.distance_to(crab[1].global_position) < 12.0, TIMEOUT_S))
+	var looks: Array[CreatureLook] = [_look(crab[0]), _look(crab[1])]
+	for step: int in 12:
+		crab[0].windup = float(step + 1) / 12.0
+		await wait_seconds(0.05)
+	var least: float = CreatureMotionTuning.standard().bite_least_px - 0.5
+	assert_true(await wait_until(func() -> bool: return looks[1].position.y >= least and looks[0].position.y >= least, 0.3), "its claws are on the client's player")
+	# They step out of it while the harm still waits: it has missed, and does not turn to the friend.
+	mine.global_position += Vector2(0.0, 48.0)
+	var most_up: float = 0.0
+	for frame: int in 12:
+		await wait_process_frames(1)
+		most_up = minf(most_up, looks[1].position.y)
+	assert_eq(most_up, 0.0, "nor does it go for the friend")

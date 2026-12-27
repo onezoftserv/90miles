@@ -39,7 +39,7 @@ While a hidden ambusher that keeps to its hole holds a player (the boa), it SHAL
 - **THEN** it slides back to its hole and goes under there
 
 ### Requirement: Animals on one spot are told apart
-Animals of one session that walk, swim or fly and stand on the same spot (within 6 px of each other) SHALL be drawn a few whole pixels apart, side by side, the same on every peer: each on the side of the other it stands on, or, where neither is to one side, by their names. They step apart and together a pixel at a time, stay apart until there is a clear gap between them, and never change sides back and forth. What stands over a body and what a blow throws up follow the drawing. Nests, hazards, swarms, one that hides, one on a perch or a head and one that holds somebody stay where they are. Drawing only. The same with exactly 1 player, offline.
+The crabs, the rat, the dogs, the hutía, the iguana, the reef and the bull shark, the gulls, the pelican and the frigatebird of one session that stand on the same spot (within 6 px of each other) SHALL be drawn a few whole pixels apart, side by side, the same on every peer: each on the side of the other it stands on, or, where neither is to one side, by their names. They step apart and together a pixel at a time, stay apart until there is a clear gap between them, and never change sides back and forth. What stands over a body and what a blow throws up follow the drawing. Every other animal stays where it is, and so does one of these on a perch or a head and one that holds somebody. Drawing only. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, two raiders of one nest
 - **GIVEN** one offline player and a stirred nest that sends out two raid crabs on one path
@@ -82,7 +82,7 @@ An animal whose frames are 24 px wide or more SHALL turn and not flip: to face t
 - **THEN** it is not seen to turn; and when it goes on to the left it is, once
 
 ### Requirement: A bite reaches the one bitten
-When a windup of 0.6 or more is let go, or a creature enters a state its entry names as a bite, the drawing SHALL go toward the nearest player until its mouth is on them, at most the entry's `bite_px`, on the frame the peer sees it, with its jaws open, and SHALL be back on its place within 0.3 s. While the host holds the harm of that bite for the line of a guest (creatures-ai "A dodge counts on every line": `windup` stays at 1), the claws or the jaws SHALL stay on the one bitten, for as long as they are still in its reach and for 0.4 s at the most, and go back when the windup is let go of, which comes with the harm: a bite and its hurt are one thing. One who has stepped out of its reach sees it miss and go back at once. A creature that hides after its bite SHALL then go down behind its water line, or into the ground, and be drawn as its hiding place, slower and paler while it cannot strike again.
+When a windup of 0.6 or more is let go, or a creature enters a state its entry names as a bite, the drawing SHALL go toward the one it bites until its mouth is on them, at most the entry's `bite_px`, on the frame the peer sees it, with its jaws open, and SHALL be back on its place within 0.3 s. While the host holds the harm of that bite for the line of a guest (creatures-ai "A dodge counts on every line": `windup` stays at 1), the claws or the jaws SHALL stay on the one bitten, for as long as they are still in its reach and for 0.4 s at the most, and go back when the windup is let go of, which comes with the harm: a bite and its hurt are one thing. One who has stepped out of its reach sees it miss and go back at once. The one it bites is the one it is turned to: of the players in its reach the nearest to the way it faces, and a friend who stands nearer elsewhere draws neither its warning nor its bite; an animal that runs in to bite goes for the nearest player. A creature that hides after its bite SHALL then go down behind its water line, or into the ground, and be drawn as its hiding place, slower and paler while it cannot strike again.
 
 #### Scenario: Solo, a moray
 - **GIVEN** one offline player beside a moray's hole
@@ -104,13 +104,18 @@ When a windup of 0.6 or more is let go, or a creature enters a state its entry n
 - **WHEN** the claws come out
 - **THEN** they close on nobody and go back within 0.3 s, and nothing hangs in the air
 
+#### Scenario: A friend stands nearer
+- **GIVEN** a crab between the host's player and a client's, the host's the nearer, that pinches the client's
+- **WHEN** it warns, and its harm waits for the client's line
+- **THEN** on both screens its claws go to the client's player and stay there; and when that player steps out of reach they go back, though the host's is still in it
+
 #### Scenario: Solo, nothing waits
 - **GIVEN** one offline player beside a land crab
 - **WHEN** it pinches them
 - **THEN** its claws are on them as the harm lands and it is back on its place within 0.3 s
 
 ### Requirement: A swing, then its blow
-A player's swing SHALL be drawn on every peer in three steps, in time with the body's own swing gesture: what they hold goes back, the stroke crosses at once with the tool at its far end, and a thin trail hangs while the arm comes down. A blade cuts, a spear thrusts and a bare hand jabs, the way the swinger faces or towards what is struck; the tool SHALL be its own icon drawn in quarter turns, with no blurred pixel. The hit itself SHALL be dealt on the host at the press, or, for a swing that found nobody then, as its stroke crosses (player-movement "The attack button"); such a stroke SHALL be turned toward what it struck on every peer. What is seen of it on the creature (its flash, its spark, its squash, the loot flying out, the puff of its death) SHALL wait until the stroke is seen to land, about a tenth of a second; a creature killed by a swing keeps its last frame there until then. A harm that comes from no swing SHALL show at once. A weapon thrown to land SHALL leave the hand once and be drawn flying to where it lies. The same with exactly 1 player, offline.
+A player's swing SHALL be drawn on every peer in three steps, in time with the body's own swing gesture: what they hold goes back, the stroke crosses at once with the tool at its far end, and a thin trail hangs while the arm comes down. A blade cuts, a spear thrusts and a bare hand jabs, the way the swinger faces or towards what is struck; the tool SHALL be its own icon drawn in quarter turns, with no blurred pixel. The hit itself SHALL be dealt on the host at the press, or, for a swing that found nobody then, as its stroke crosses (player-movement "The attack button"); such a stroke SHALL be turned toward what it struck on every peer whose drawing of that swing is still in its stroke; an arm already on its way down stays as it is. What is seen of it on the creature (its flash, its spark, its squash, the loot flying out, the puff of its death) SHALL wait until the stroke is seen to land, about a tenth of a second; a creature killed by a swing keeps its last frame there until then. A harm that comes from no swing SHALL show at once. A weapon thrown to land SHALL leave the hand once and be drawn flying to where it lies. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a knife on a shark
 - **GIVEN** a 1-player run, offline, with a reef shark in reach
