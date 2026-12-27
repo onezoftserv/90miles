@@ -36,7 +36,9 @@ class Grain extends RefCounted:
 ## How far it has been carried so far.
 var carried: Vector2 = Vector2.ZERO
 var _last: Vector2 = Vector2.INF
+# How much of the push it has not given way by yet; under 0, how far it was drawn ahead of it.
 var _owed_px: float = 0.0
+var _ahead_px: float = 0.0
 var _since_s: float = INF
 var _blew_s: float = INF
 var _gone_px: float = 0.0
@@ -66,9 +68,12 @@ func of_its_own(at: Vector2, body: PlayerBody, facing: Facing, delta: float) -> 
 		facing.still_tiles_s = DOUBT_TILES_S
 	if push != Vector2.ZERO:
 		_way = push.normalized()
+		# despues-del-ciclon: in a long frame a figure is drawn on past the last word of it, and waits there until the wind
+		# has come as far.
+		_ahead_px = 0.0 if presses else push.length() * SnapshotInterpolator.CARRY_ON_S
 		_owed_px = minf(_owed_px + push.length() * delta, push.length() * (KNOWN_S + delta if presses else SLACK_S))
 	# Only what it gave way by: one that a wall holds, or that walks against it, was not carried back.
-	var taken: float = clampf(gone.dot(_way), 0.0, _owed_px)
+	var taken: float = clampf(gone.dot(_way), 0.0, maxf(_owed_px + _ahead_px, 0.0))
 	if taken > 0.0 and gone.length() <= Facing.TELEPORT_TILES * PlayerBody.TILE_SIZE:
 		_owed_px -= taken
 		carried += _way * taken

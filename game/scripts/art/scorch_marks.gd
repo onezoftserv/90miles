@@ -4,6 +4,8 @@ extends Node2D
 ## moment, two puffs of smoke that rise off it, and the spot itself, that wears away in steps. On the
 ## ground, under everyone's feet and in the light of the world. Drawing only: nothing stands on it, nothing
 ## catches fire from it and nobody is told.
+## la-mar-llega-primero: a sea that comes in over it puts its embers out and washes it off, in the same steps, only
+## faster.
 
 ## A bolt burnt the ground at `point` (session space).
 signal ground_scorched(point: Vector2)
@@ -19,14 +21,17 @@ const PUFF_RISE_PX: float = 14.0
 const PUFF_ALPHA: float = 0.75
 const PUFF_LAG_S: float = 1.2
 const STEP_S: float = 1.0 / 8.0
+const SMOKE_S: float = PUFF_LAG_S * (PUFFS - 1) + PUFF_S + STEP_S
 ## The spot's last seconds, and its alpha through them.
 const WEAR_S: float = 4.0
 const WEAR: PackedFloat32Array = [0.75, 0.5, 0.25]
+## Seconds the sea takes to wash one off.
+const WASH_S: float = 0.6
 
 var sheet: Texture2D = null
 ## Seconds a spot stays.
 var stays_s: float = 0.0
-## The spots on show: {"point" (session space), "strike", "age_s"}.
+## The spots on show: {"point" (session space), "strike", "age_s", "washed_s" (how long the sea has been over it, or -1)}.
 var spots: Array[Dictionary] = []
 
 
@@ -37,20 +42,27 @@ func _init() -> void:
 
 ## A bolt fell on land at `point`, drawn at `at` in this node's own space.
 func add(point: Vector2, at: Vector2, strike: int) -> void:
-	spots.append({"point": point, "at": at.round(), "strike": strike, "age_s": 0.0})
+	spots.append({"point": point, "at": at.round(), "strike": strike, "age_s": 0.0, "washed_s": -1.0})
 	ground_scorched.emit(point)
 	queue_redraw()
 
 
-func step(delta: float) -> void:
+## `delta` seconds on; `under` (a point, whether the sea is drawn over it) says where the water has got to.
+func step(delta: float, under: Callable = Callable()) -> void:
 	if spots.is_empty():
 		return
 	var redraw: bool = false
 	for spot: Dictionary in spots:
 		var was: float = spot["age_s"]
 		spot["age_s"] = was + delta
-		redraw = redraw or look(was) != look(was + delta)
-	var kept: Array[Dictionary] = spots.filter(func(spot: Dictionary) -> bool: return float(spot["age_s"]) < stays_s)
+		var whole: float = share(spot)
+		if float(spot["washed_s"]) >= 0.0:
+			spot["washed_s"] = float(spot["washed_s"]) + delta
+		elif under.is_valid() and under.call(spot["point"]):
+			spot["washed_s"] = 0.0
+		redraw = redraw or look(was) != look(was + delta) or share(spot) != whole
+	# The smoke of one that is washed off goes on up.
+	var kept: Array[Dictionary] = spots.filter(func(spot: Dictionary) -> bool: return float(spot["age_s"]) < (stays_s if share(spot) > 0.0 else SMOKE_S))
 	if redraw or kept.size() != spots.size():
 		queue_redraw()
 	spots = kept
@@ -59,7 +71,7 @@ func step(delta: float) -> void:
 ## What a spot `age_s` old looks like: the smoke's step while it smokes, then the wear's (it is drawn anew
 ## only when this changes).
 func look(age_s: float) -> int:
-	if age_s < PUFF_LAG_S * (PUFFS - 1) + PUFF_S + STEP_S:
+	if age_s < SMOKE_S:
 		return floori(age_s / STEP_S)
 	return 1000 + roundi(100.0 * alpha(age_s))
 
@@ -70,14 +82,23 @@ func alpha(age_s: float) -> float:
 	return 1.0 if worn < 0.0 else WEAR[mini(floori(worn * WEAR.size()), WEAR.size() - 1)]
 
 
+## What is left to see of `spot`, 1 to 0: its wear, or less of it where the sea is over it.
+func share(spot: Dictionary) -> float:
+	var worn: float = alpha(spot["age_s"])
+	var washed: float = float(spot["washed_s"]) / WASH_S
+	if washed < 0.0:
+		return worn
+	return minf(worn, WEAR[floori(washed * WEAR.size())]) if washed < 1.0 else 0.0
+
+
 func _draw() -> void:
 	if sheet == null:
 		return
 	for spot: Dictionary in spots:
 		var age_s: float = spot["age_s"]
 		var at: Vector2 = spot["at"]
-		_draw_cell(posmod(int(spot["strike"]), SPOTS), 0, at, alpha(age_s))
-		if age_s < EMBERS_S:
+		_draw_cell(posmod(int(spot["strike"]), SPOTS), 0, at, share(spot))
+		if age_s < EMBERS_S and float(spot["washed_s"]) < 0.0:
 			_draw_cell(SPOTS, 0, at, 1.0 if age_s < EMBERS_S * 0.5 else 0.5)
 	for spot: Dictionary in spots:
 		for puff: int in PUFFS:

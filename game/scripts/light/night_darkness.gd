@@ -249,6 +249,8 @@ func world_lights(body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]
 			found.append(Vector3(at.x, at.y, fire_tiles * TILE))
 			_breaths.append(2)
 		for spot: LightSpot in LightSpot.all(session):
+			if spot.drowned():
+				continue
 			_breaths.append(0 if spot.source == LightSpot.Source.FIXED else 1)
 			var lit: Vector2 = spot.global_position + spot.drawn_off()
 			found.append(Vector3(lit.x, lit.y, spot.light_radius_tiles * TILE))

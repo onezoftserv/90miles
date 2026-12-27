@@ -8,6 +8,9 @@ const TIMEOUT_S: float = 8.0
 const TILE: float = 16.0
 const HOST: int = CoopSession.HOST_ID
 const SUERO: StringName = &"suero_casero"
+## despues-del-ciclon: a machine with too much to do stops for so long, as the wind begins and once it blows (the ticks).
+const STOP_MS: int = 400
+const STOPS_AT: Array[int] = [3, 60]
 
 var net: NetHarness
 var ground: DataEnums.Terrain = DataEnums.Terrain.BEACH
@@ -472,6 +475,8 @@ func test_the_wind_walks_nobody_on_any_screen() -> void:
 	var frames: Array[int] = [0]
 	var watch := func() -> bool:
 		frames[0] += 1
+		if STOPS_AT.has(frames[0]):
+			OS.delay_msec(STOP_MS)
 		for nth: int in all.size():
 			for peer: int in all[0].peer_ids():
 				var look := _look(all[nth], peer)

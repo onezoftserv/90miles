@@ -802,6 +802,28 @@ func test_the_last_of_the_wind_is_no_step_either() -> void:
 		assert_eq([look.pose, look.facing.dir], [PlayerPose.Pose.STANDING, Facing.Dir.UP], "frame %d" % i)
 
 
+func test_a_figure_drawn_ahead_of_the_wind_waits_and_takes_no_step() -> void:
+	# despues-del-ciclon: drawn a moment behind the host's, in a long frame it is drawn on past the last word of it, and
+	# waits there for the next.
+	var behind: int = 9
+	var ahead: int = roundi(SnapshotInterpolator.CARRY_ON_S / STEP_S)
+	for before: int in [1, 60]:
+		_storm()
+		look.facing.turn(Vector2.UP)
+		_watch(behind * STEP_S)
+		_blow(before * STEP_S)
+		for i: int in 60:
+			if i == 0:
+				me.position.x -= 16.0 * STEP_S * (behind + ahead)
+			if i == 0 or i > ahead:
+				me.position.x -= 16.0 * STEP_S
+			look.step(STEP_S)
+			assert_eq([look.pose, look.facing.dir], [PlayerPose.Pose.STANDING, Facing.Dir.UP], "%d in the wind, frame %d" % [before, i])
+	# Nobody told this peer that they press a way: a friend who does walk with the wind is seen to all the same.
+	_blow(0.3, Vector2(-4.0, 0.0))
+	assert_eq([look.pose, look.facing.dir], [PlayerPose.Pose.WALK, Facing.Dir.LEFT])
+
+
 func test_one_long_frame_is_no_letting_go_of_the_rope() -> void:
 	_start()
 	look.step(STEP_S)

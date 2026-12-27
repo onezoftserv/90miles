@@ -262,8 +262,7 @@ func test_solo_a_sign_hides_nobody_and_nothing() -> void:
 			for clear: float in [2.0, -tall - 1.0]:
 				body.global_position = session.to_global(board.position + Vector2(4.0, clear))
 				fire.global_position = body.global_position
-				if tall < SeeThrough.TALL_PX or clear > 0.0:
-					assert_eq(through.points_behind().size(), 0, "'%s': whole for who stands clear of it" % look)
+				assert_eq(through.points_behind().size(), 0, "'%s': whole for who stands clear of it" % look)
 			board.free()
 
 
@@ -406,6 +405,7 @@ func test_solo_the_hurricane_is_seen_to_take_the_raft_and_the_catchers() -> void
 		assert_true(TerrainQuery.is_water(terrain.terrain_at(CreatureNav.cell_of(piece.to))), "into the sea: %s to %s" % [piece.from / TILE, piece.to / TILE])
 	var steps: int = 0
 	while steps < 40 and _taken(shell).any(func(one: StormTaken) -> bool: return one.is_in_group(StormTaken.GROUP)):
+		assert_false(_site_look(shell).visible and wreck.is_in_group(StormTaken.GROUP), "no site under what is left of the raft, step %d" % steps)
 		for one: StormTaken in _taken(shell):
 			one.step(STEP_S)
 		steps += 1
@@ -538,6 +538,7 @@ func test_solo_the_tarp_goes_on_in_a_puff() -> void:
 	look.step(STEP_S)
 	assert_ne(look.animation, open, "covered and roped")
 	assert_eq(_puffs(look), RouteSightingLook.PUFFS_AT.size(), "in a puff, in that same frame")
+	assert_true(look.get_children().all(func(node: Node) -> bool: return not node is BuildPuff or (node as BuildPuff).half), "its dust, and not the knocks of something built")
 	look.step(STEP_S)
 	assert_eq(_puffs(look), RouteSightingLook.PUFFS_AT.size(), "one")
 	var late := RouteSightingLook.create()

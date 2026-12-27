@@ -54,6 +54,7 @@ static func _seen(node: Node) -> Node2D:
 		var drawn: bool = creature.is_visible_in_tree() and not creature.is_queued_for_deletion()
 		return creature if drawn and not (creature.brain is HiddenAmbush and creature.brain.state == HiddenAmbush.State.HIDDEN) else null
 	var item := node.get_parent() as WorldItem
-	if item == null or item.is_queued_for_deletion() or not item.is_visible_in_tree():
+	# despues-del-ciclon: nor one that the sea is still drawn over (WorldItem.under_sea).
+	if item == null or item.is_queued_for_deletion() or not item.is_visible_in_tree() or not item.is_seen():
 		return null
 	return item if item.drawn_state() == WorldItem.DRAWN_NORMAL else null

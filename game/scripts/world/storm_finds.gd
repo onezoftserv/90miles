@@ -106,16 +106,16 @@ func is_inland(cell: Vector2i) -> bool:
 
 
 ## Whether any player may have `cell` in their picture, as the host knows them: their camera follows them inside the
-## island's edges.
+## island's edges, or the crab they walk as (despues-del-ciclon).
 func in_view(cell: Vector2i) -> bool:
 	var at: Vector2 = IslandLayout.cell_center(cell)
-	for node: Node in _session.players.get_children():
-		var body := node as PlayerBody
+	for peer_id: int in _session.peer_ids():
+		var body := _session.body(peer_id)
 		if body == null:
 			continue
 		var low := Vector2(body.camera.limit_left, body.camera.limit_top) + HALF_VIEW_PX
 		var high := Vector2(body.camera.limit_right, body.camera.limit_bottom) - HALF_VIEW_PX
-		var middle: Vector2 = body.position.clamp(low, high.max(low))
+		var middle: Vector2 = Cangrejos.figure_of(_session, peer_id).position.clamp(low, high.max(low))
 		if Rect2(middle, Vector2.ZERO).grow_individual(HALF_VIEW_PX.x, HALF_VIEW_PX.y, HALF_VIEW_PX.x, HALF_VIEW_PX.y).grow(ROUND_IT_PX).has_point(at):
 			return true
 	return false

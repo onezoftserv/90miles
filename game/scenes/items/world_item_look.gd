@@ -10,6 +10,8 @@ extends Node2D
 ## Interactable.hides_contents, which only words the prompt.
 ## la-tierra-viva: in the open it catches the light now and then (ItemSparkle), a small star drawn over the
 ## icon; none while concealed, nor with "Reducir destellos".
+## la-mar-llega-primero: what the sea takes goes down into it in a few steps (`sunk`, set by TideTakes): lower each time,
+## with what is under the water cut off.
 
 ## SPD's perspective raise, scaled to 16 px icons.
 const RAISE_PX: float = 3.0
@@ -22,6 +24,8 @@ const GLINT_FOOT_PX: float = 2.0
 ## Raise of a flat icon, one under SHORT_ICON_PX tall.
 const SHORT_RAISE_PX: float = 5.0
 const SHORT_ICON_PX: int = 8
+## How much of what is seen of it is under the water at each step down (`sunk`).
+const SUNK_SHARES: PackedFloat32Array = [0.25, 0.5, 0.75]
 
 ## Hides icon and shadow (a pick-up another capability conceals).
 @export var concealed: bool = false:
@@ -38,6 +42,13 @@ var shimmer: bool = false:
 			shimmer = value
 			_glint_s = 0.0
 			queue_redraw()
+
+## The step it has gone down into the sea, one of SUNK_SHARES from 1 on; 0: it lies on the ground.
+var sunk: int = 0:
+	set(value):
+		if sunk != value:
+			sunk = value
+			_sink()
 
 var _item_id: StringName = &""
 var _item: ItemData = null
@@ -99,7 +110,7 @@ func sparkle_frame() -> int:
 
 func _catch_light(delta: float) -> void:
 	_clock_s += delta
-	var now: int = ItemSparkle.frame(_clock_s, _phase_s) if icon.visible and not HurtCues.reduce_flashes else -1
+	var now: int = ItemSparkle.frame(_clock_s, _phase_s) if icon.visible and sunk == 0 and not HurtCues.reduce_flashes else -1
 	if now != _sparkle:
 		_sparkle = now
 		icon.queue_redraw()
@@ -127,8 +138,26 @@ func _show() -> void:
 		_texture = texture
 		_raise = raise_for(texture)
 		icon.texture = _texture
-		icon.position = Vector2(0.0, -_raise)
+		_sink()
 	var shown: bool = _texture != null and not concealed
-	if shown != icon.visible or shown != shadow.visible:
+	if shown != icon.visible or (shown and sunk == 0) != shadow.visible:
 		icon.visible = shown
-		shadow.visible = shown
+		shadow.visible = shown and sunk == 0
+
+
+# The icon where it lies, or down in the water by its step: its foot stays on the water line, whole pixels down.
+func _sink() -> void:
+	if not is_node_ready():
+		return
+	icon.region_enabled = sunk > 0 and _texture != null
+	shadow.visible = icon.visible and sunk == 0
+	icon.position = Vector2(0.0, -_raise)
+	if not icon.region_enabled:
+		return
+	var size: Vector2 = _texture.get_size()
+	var seen := Rect2(_texture.get_image().get_used_rect())
+	var down: float = roundf(seen.size.y * SUNK_SHARES[mini(sunk, SUNK_SHARES.size()) - 1])
+	var left: float = seen.end.y - down
+	icon.region_rect = Rect2(0.0, 0.0, size.x, left)
+	# A picture of odd height is drawn from half a pixel lower than its middle says (the project's pixel snap).
+	icon.position.y += down + floorf(left / 2.0) - size.y / 2.0

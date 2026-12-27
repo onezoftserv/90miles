@@ -51,6 +51,8 @@ var landing_s: float = 0.0
 var beats: PackedFloat32Array = []
 ## It is out, and only its drawing lasts.
 var dying: bool = false
+# la-mar-llega-primero: whether the sea had got to what it burns on when that was last there to be asked.
+var _drowned: bool = false
 var _age_s: float = 0.0
 var _hand: HeldLight = null
 
@@ -111,11 +113,20 @@ func leave(with_beats: PackedFloat32Array = []) -> void:
 		_hand.queue_free()
 
 
-## Whether its pool is drawn: lit and landed, or going out by its stutter.
+## Whether its pool is drawn: lit and landed and not under the sea, or going out by its stutter.
 func shining() -> bool:
 	if dying:
 		return _age_s < BEAT_S * beats.size() and not HurtCues.reduce_flashes
-	return _age_s >= landing_s
+	return _age_s >= landing_s and not drowned()
+
+
+## la-mar-llega-primero: whether the sea has got to the thing it burns on, on this peer's screen: none of it is drawn
+## from then on, neither its flame nor its pool nor the clear place it opens in the night. Every rule reads it until
+## the host takes the thing; the frame in which that is gone before its light says what the last one did.
+func drowned() -> bool:
+	if is_instance_valid(stands_on) and stands_on.has_method(&"in_sea"):
+		_drowned = stands_on.call(&"in_sea")
+	return _drowned
 
 
 ## The share of its pool this beat of its stutter shows; 1 with none. "Reducir destellos" leaves it out.

@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A site goes before its bench
-With a workbench's press due by "Interaction", a site ordered at a bench that lies within reach and that the player can put something in or build SHALL get the press instead, the nearest of several, so that the press after an order is the site's wherever it was laid. With nothing the player can do there, and once it is built, the bench answers. The host and every client pick alike. The same with exactly 1 player, offline.
+With a workbench's press due by "Interaction", a site ordered at a bench that lies within reach and that the player can put something in or build SHALL get the press instead, the nearest of several, so that the press after an order is the site's wherever within reach it was laid. One laid two cells off (ordered from right behind a bench under a roof) has to be walked to first, and until then the bench answers. With nothing the player can do there, and once it is built, the bench answers. The host and every client pick alike. The same with exactly 1 player, offline.
 
 #### Scenario: Solo right against the first bench
 - **GIVEN** one offline player with the fire's wood, right against the south side of the first cay's bench, who has just ordered a fire that was laid beside them
