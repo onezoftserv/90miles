@@ -41,6 +41,10 @@ extends Node2D
 ##   the level is above 0 the band and the surged sand stay under water whatever the day's tide or the
 ##   king tide does (`is_surged`). On the host each rise puts out a fire, takes every pick-up lying
 ##   there that does not float (the spawner removes it on every client) and moves a creature off a cell it cannot use.
+## - la-mar-llega-primero: what a rise takes (the surge, the king tide, the high tide in a pool) lay there as the
+##   ground turned, and every peer knows it (`is_taking`), so each draws it going under as the edge of the sea gets
+##   to it on that screen (TideTakes). The host takes it TAKES_AFTER_S after the turn, when no screen shows it any
+##   more; until then whoever sees it can pick it up.
 ## The same with exactly one player offline: the peer is the host and nothing is sent.
 
 ## The tide turned on this peer (also the first reading after the island loads).
@@ -88,6 +92,11 @@ const MARK_TICK: Vector2 = Vector2(17.0, 22.0)
 ## flood shows over the dry floor when the turn is due.
 const CHAMBER_STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
 const COMING_WATER: float = 0.75
+## la-mar-llega-primero: seconds after a turn that the host takes what the sea reached: by then the edge has run its
+## way (TideCreep.LATE_S) and what lay there has gone under on every screen. And how much longer a client waits for
+## the host's word, before it shows again what the host has not taken.
+const TAKES_AFTER_S: float = TideCreep.LATE_S + 1.0
+const WORD_S: float = 4.0
 
 var tuning: TideTuning = null
 ## The ground the players read: the island's terrain with the tide on it.
@@ -168,6 +177,10 @@ var _rim_set: Dictionary[Vector2i, bool] = {}
 var _pool_catch: Dictionary[Vector2i, Node] = {}
 var _flood_marked: bool = false
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
+## la-mar-llega-primero: what the sea is taking, by its instance id, with the count of the host's that it goes to; and
+## the time of day at which the host takes it.
+var _going: Dictionary[int, StringName] = {}
+var _takes_at_s: float = 0.0
 ## los-charcos: the pools' own dice, so the cache's rolls stay as they were.
 var _pool_dice: RandomNumberGenerator = RandomNumberGenerator.new()
 ## la-marca: the tide's own art (StructureArtData.tide_mark and tide_chamber), read on the first draw.
@@ -330,8 +343,7 @@ func step() -> void:
 		king = now_king
 		_apply(now_low, first, turned_now)
 		if came_in or (first and now_king):
-			if is_host():
-				_wash()
+			_wash(fposmod(now - viva.from_s, DayClock.DAY_S))
 		if came_in or (not now_king and not first and _was_king):
 			flooded.emit(now_king)
 		_was_king = now_king
@@ -340,6 +352,8 @@ func step() -> void:
 		var level: int = surge_level_now()
 		if level != surge_level:
 			_surge_to(level)
+	if not _going.is_empty() and fposmod(now - _takes_at_s - (0.0 if is_host() else WORD_S), DayClock.DAY_S) < DayClock.DAY_S / 2.0:
+		_take()
 	if is_host():
 		_bind_nav()
 	# la-tierra-viva: the wet specks show once the water's edge has run off the band (TideCreep), and as long
@@ -441,28 +455,71 @@ func is_flooded(cell: Vector2i) -> bool:
 	return king and flood.has(cell)
 
 
-# Host: as the king tide comes in it takes what lies on the flooded ground: the pick-ups go out with
-# the water and a pit's stash is lost. (Pits are asked by method: naming their class here would load
-# the crafting scenes with the HUD.)
-func _wash() -> void:
-	if _session == null or not is_instance_valid(_session):
+# Every peer: the king tide came in `since_s` ago and takes what lies on the flooded ground: the pick-ups go out
+# with the water (la-mar-llega-primero: `_sea_takes`) and, on the host, a pit's stash is lost. (Pits are asked by
+# method: naming their class here would load the crafting scenes with the HUD.)
+func _wash(since_s: float) -> void:
+	_sea_takes(_loose_on(flood), &"washed_count", since_s)
+	if not is_host() or _session == null or not is_instance_valid(_session):
 		return
-	var under: Dictionary[Vector2i, bool] = {}
-	for cell: Vector2i in flood:
-		under[cell] = true
-	for node: Node in _session.pickups.get_children():
-		var item := node as Node2D
-		if item == null or item.is_queued_for_deletion() or not ("item_id" in item):
-			continue
-		if under.has(SitePlacer.cell_at(item.position)) and not _floats(item):
-			washed_count += 1
-			item.queue_free()
 	for node: Node in _session.entities.get_children():
 		var pit := node as Node2D
 		if pit == null or not pit.has_method("wash_away"):
 			continue
-		if under.has(SitePlacer.cell_at(_session.to_local(pit.global_position))):
+		if _flood_set.has(SitePlacer.cell_at(_session.to_local(pit.global_position))):
 			washed_count += int(pit.call("wash_away"))
+
+
+## la-mar-llega-primero: whether the sea that comes in takes the pick-up `item`: it lay on what the last rise covered,
+## or lies on what the king tide, whose edge is on its way over the sand, is about to cover.
+func is_taking(item: Node2D) -> bool:
+	return _going.has(item.get_instance_id()) or (_king_near() and _flood_set.has(SitePlacer.cell_at(item.position)) and not _floats(item))
+
+
+## la-mar-llega-primero: whether there may be anything that `is_taking` says yes to.
+func is_taking_any() -> bool:
+	return not _going.is_empty() or _king_near()
+
+
+func _king_near() -> bool:
+	return king_flag() and not king and fposmod(viva.from_s - time_s(), DayClock.DAY_S) <= TideCreep.TURN_S
+
+
+# la-mar-llega-primero, every peer: the pick-ups lying on `cells` that do not float.
+func _loose_on(cells: Array[Vector2i]) -> Array[Node]:
+	var lying: Array[Node] = []
+	if cells.is_empty() or _session == null or not is_instance_valid(_session) or _session.pickups == null:
+		return lying
+	var reached: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in cells:
+		reached[cell] = true
+	for node: Node in _session.pickups.get_children():
+		var item := node as Node2D
+		if item == null or item.is_queued_for_deletion() or not ("item_id" in item):
+			continue
+		if reached.has(CreatureNav.cell_of(_session.to_local(item.global_position))) and not _floats(item):
+			lying.append(item)
+	return lying
+
+
+# la-mar-llega-primero, every peer: the sea rose over `lying` `since_s` ago. The host counts what it takes in
+# `counted`. A client that hears of the rise late has nothing to wait for: the host has taken it by then.
+func _sea_takes(lying: Array[Node], counted: StringName, since_s: float) -> void:
+	if lying.is_empty() or (since_s >= TAKES_AFTER_S and not is_host()):
+		return
+	for item: Node in lying:
+		_going[item.get_instance_id()] = counted
+	_takes_at_s = time_s() + TAKES_AFTER_S - since_s
+
+
+# la-mar-llega-primero: its time is up. The spawner removes on every client what the host takes here.
+func _take() -> void:
+	for id: int in _going:
+		var item := instance_from_id(id) as Node
+		if is_host() and item != null and not item.is_queued_for_deletion():
+			item.queue_free()
+			set(_going[id], int(get(_going[id])) + 1)
+	_going.clear()
 
 
 # lo-armado-cumple: whether the pick-up `item` floats (a tied bundle, a cooler): the water that takes the
@@ -678,9 +735,12 @@ func surge_level_now() -> int:
 
 # Every peer: the surge stands at `level` rings from now on. Land at or under it reads as shallows,
 # land above it its built ground; the band is under water while it stands. On the host a rise puts
-# out the fires, takes the pick-ups and moves the creatures on the cells it reached.
+# out the fires, takes the pick-ups (la-mar-llega-primero: once the edge has got to them) and moves the creatures
+# on the cells it reached.
 func _surge_to(level: int) -> void:
 	var rose: bool = level > surge_level
+	if not rose:
+		_take()
 	surge_level = level
 	if level <= 0 and low:
 		# The band comes out now, whenever the tide went out.
@@ -710,26 +770,10 @@ func _surge_to(level: int) -> void:
 			_unstick()
 		if rose:
 			_douse(reached)
-			_sweep_pickups(reached)
+	if rose:
+		_sea_takes(_loose_on(reached), &"swept_count", surge.elapsed_s() - surge.tuning.rises_at_s(surge.weather, level))
 	queue_redraw()
 	surged.emit(level)
-
-
-# Host (el-ciclon): the surge takes every pick-up lying on `cells` that does not float; the spawner
-# removes it on every client.
-func _sweep_pickups(cells: Array[Vector2i]) -> void:
-	if cells.is_empty() or _session == null or not is_instance_valid(_session) or _session.pickups == null:
-		return
-	var reached: Dictionary[Vector2i, bool] = {}
-	for cell: Vector2i in cells:
-		reached[cell] = true
-	for node: Node in _session.pickups.get_children():
-		var item := node as Node2D
-		if item == null or item.is_queued_for_deletion():
-			continue
-		if reached.has(CreatureNav.cell_of(_session.to_local(item.global_position))) and not _floats(item):
-			item.queue_free()
-			swept_count += 1
 
 
 # Every peer: the flood stands at `step` from now on. The rings it reaches turn to shallows on the
@@ -806,6 +850,8 @@ func _apply(now_low: bool, first: bool, turned_now: bool = true) -> void:
 	live.revision += 1
 	if cache != null:
 		cache.dry = low
+	if turned_now and not first and not low:
+		_sea_takes(_catch_left(), &"pool_taken_back_count", Tide.since_turn_s(tuning, time_s()))
 	if is_host():
 		if _nav != null:
 			_push_nav()
@@ -819,17 +865,21 @@ func _apply(now_low: bool, first: bool, turned_now: bool = true) -> void:
 		turned.emit(low)
 
 
+# los-charcos, every peer: the catches in the pools that nobody has picked up, which the high tide takes back. The
+# host knows its own; a client tells them by what lies in the middle of a pool and was not set down there.
+func _catch_left() -> Array[Node]:
+	return _loose_on(pools).filter(func(item: Node2D) -> bool:
+		if is_host():
+			return _pool_catch.values().has(item)
+		return item.get(&"item_id") == tuning.pool_catch_id and not item.get(&"set_down") and item.position == IslandLayout.cell_center(SitePlacer.cell_at(item.position)))
+
+
 # los-charcos, host: a low tide (that the king tide does not hold back) may leave a catch in each
-# empty tide pool; the high tide takes back every catch nobody picked up.
+# empty tide pool; what the high tide takes back (`_catch_left`) is no longer its own.
 func _turn_pools() -> void:
 	if pools.is_empty() or _session == null or not is_instance_valid(_session) or not _session.has_method(&"spawn_pickup"):
 		return
 	if not low:
-		for cell: Vector2i in _pool_catch.keys():
-			var left: Node = _pool_catch[cell]
-			if is_instance_valid(left) and not left.is_queued_for_deletion():
-				left.queue_free()
-				pool_taken_back_count += 1
 		_pool_catch.clear()
 		return
 	if king or tuning.pool_catch_chance <= 0.0 or tuning.pool_catch_id.is_empty():

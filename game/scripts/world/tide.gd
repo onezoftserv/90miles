@@ -36,15 +36,22 @@ static func warn_step(tuning: TideTuning, time_s: float) -> int:
 	return clampi(tuning.warn_steps - floori(left / tuning.warn_s * float(tuning.warn_steps)), 1, tuning.warn_steps)
 
 
-## How much of the current stretch (turn to turn) has run, 0 to 1.
-static func stretch_fraction(tuning: TideTuning, time_s: float) -> float:
+## Seconds since the last turn before `time_s`; INF with no turns.
+static func since_turn_s(tuning: TideTuning, time_s: float) -> float:
 	if tuning.turns_s.is_empty():
-		return 0.0
+		return INF
 	var at: float = fposmod(time_s, DayClock.DAY_S)
-	var left: float = next_turn_in_s(tuning, at)
 	var before: float = tuning.turns_s[tuning.turns_s.size() - 1] - DayClock.DAY_S
 	for turn: float in tuning.turns_s:
 		if turn <= at:
 			before = turn
-	var whole: float = (at - before) + left
-	return clampf((at - before) / whole, 0.0, 1.0) if whole > 0.0 else 0.0
+	return at - before
+
+
+## How much of the current stretch (turn to turn) has run, 0 to 1.
+static func stretch_fraction(tuning: TideTuning, time_s: float) -> float:
+	if tuning.turns_s.is_empty():
+		return 0.0
+	var gone: float = since_turn_s(tuning, time_s)
+	var whole: float = gone + next_turn_in_s(tuning, time_s)
+	return clampf(gone / whole, 0.0, 1.0) if whole > 0.0 else 0.0

@@ -215,7 +215,7 @@ func fly_offset() -> Vector2:
 
 
 ## bicho-que-se-ve-venir: whether this peer draws it by now: what a swing knocked loose comes with the blow, and what
-## the storm leaves once the sea has run off it (StormFinds).
+## the storm leaves once the sea has run off it (StormFinds), and what the sea takes until it has gone under (TideTakes).
 func is_seen() -> bool:
 	return not under_sea and (fly_left_s <= 0.0 or low_hand.is_finite() or (_wait_s if _wait_s >= 0.0 else _asked_wait_s()) <= 0.0)
 

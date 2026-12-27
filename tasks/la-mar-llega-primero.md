@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `la-mar-llega-primero`: the rising sea takes what lies on the sand as it gets there (2026-12-27): with the surge things were gone from dry sand before the water came, and with the king tide they lay on the open sea and were gone at once; now each goes under in steps as the edge gets to it, and can be picked up until then, a pool's catch goes down in its pool, and a burnt spot is washed off
