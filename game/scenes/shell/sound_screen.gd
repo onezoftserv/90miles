@@ -37,15 +37,23 @@ func _ready() -> void:
 		_add_row(part)
 	written_box.toggled.connect(func(on: bool) -> void:
 		settings.written_sounds = on
+		settings.written_chosen = true
+		WrittenSounds.unasked = false
 		settings.save()
 		changed.emit())
 	back_button.pressed.connect(closed.emit)
 
 
+# con-el-telefono-callao: this is where somebody tries the phone's own volume keys, and the box says what is so.
+func _process(_delta: float) -> void:
+	if not settings.written_chosen:
+		written_box.set_pressed_no_signal(settings.written_sounds or WrittenSounds.unasked)
+
+
 ## Shows `source` and saves into it from now on.
 func ask(source: GameSettings) -> void:
 	settings = source
-	written_box.set_pressed_no_signal(settings.written_sounds)
+	written_box.set_pressed_no_signal(settings.written_sounds or WrittenSounds.unasked)
 	_show()
 	var first: Button = downs[&"volume"]
 	(first if not first.disabled else ups[&"volume"]).grab_focus()

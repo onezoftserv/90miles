@@ -75,7 +75,7 @@ func _kill(body: PlayerBody) -> void:
 func test_the_shell_has_one_fade_clear_at_the_start_of_a_run() -> void:
 	var shell := _shell()
 	assert_not_null(shell.fade)
-	assert_false(shell.fade.is_busy(), "a run does not open on a fade")
+	assert_false(shell.fade.is_busy(), "a shell a test holds opens its run on no page")
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 	assert_false(multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
 

@@ -2,8 +2,9 @@
 the paper nailed on the arrow's post.
 
 Writes docs/v2/art/sheets/rumbo_papel.png and farol.png, his three parts in docs/v2/art/sheets/people/ (from the
-recipe people_amarillo.json) with their LookPart files, his look file docs/v2/art/data/el_amarillo.tres and the
-boards docs/v2/art/boards/amarillo_*.png.
+recipe people_amarillo.json) with their LookPart files, his look file docs/v2/art/data/el_amarillo.tres, what names
+the two sheets in the game (data/rumbo_papel_frames.tres and farol_frames.tres) and the boards
+docs/v2/art/boards/amarillo_*.png.
 His gesture is not a sheet: it is gestures_amarillo.txt, written as tools/art/gestures.txt is, and the boards show
 it put together as the game's GesturePainter does.
 
@@ -17,6 +18,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 import kit  # noqa: E402  (puts tools/art on the path)
 
+import balsa  # noqa: E402
 import gestures  # noqa: E402
 import png  # noqa: E402
 from paint import KEYS, RGBA, canvas, mirrored, outline, over, stamp  # noqa: E402
@@ -438,12 +440,22 @@ def screens():
     kit.write(kit.scaled(finish(fog, "fog"), 2), "amarillo_pantalla_niebla", kit.BOARDS)
 
 
+## What names the two sheets in the game, each beside its own: a look a cell.
+FRAMES = {
+    "rumbo_papel": (("still", "rumbo_papel", ((0, 0, *POST_CELL),), 1.0),
+                    ("lifted", "rumbo_papel", ((POST_CELL[0], 0, *POST_CELL),), 1.0)),
+    "farol": (("off", "farol", ((0, 0, 8, 12),), 1.0), ("lit", "farol", ((8, 0, 8, 12),), 1.0)),
+}
+
+
 def main():
     kit.recipe_parts(RECIPE, PEOPLE)
     kit.write(kit.side_by_side([paper(0), paper(1)]), "rumbo_papel")
     kit.write(kit.side_by_side([lantern("off"), lantern("lit")]), "farol")
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / "el_amarillo.tres").write_text(look_file(), encoding="utf-8", newline="\n")
+    for name, looks in FRAMES.items():
+        (DATA / f"{name}_frames.tres").write_text(balsa.frames_file(looks), encoding="utf-8", newline="\n")
     for entry in PARTS:
         (PEOPLE / f"{entry[0]}.tres").write_text(part_file(*entry), encoding="utf-8", newline="\n")
     board_who()

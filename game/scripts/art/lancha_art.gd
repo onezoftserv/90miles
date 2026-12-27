@@ -19,6 +19,11 @@ const BEACHED: StringName = &"beached"
 ## (bow toward +x).
 @export var shadow_half: Vector2 = Vector2(40.0, 5.0)
 @export var shadow_px: Vector2 = Vector2(48.0, 46.0)
+## la-gente-tambien: while it is on the water (LanchaTrip): the row of its water line, its near rail from the
+## stern to the bow (what is under it hides the legs of who stands in it), and where they stand.
+@export var water_row: int = 40
+@export var rail: PackedVector2Array = PackedVector2Array()
+@export var stand_px: Vector2 = Vector2(63.0, 30.0)
 ## The water is looked for this many tiles east and west of the crew.
 @export var reach_tiles: int = 6
 
@@ -50,3 +55,9 @@ func offset_for(side: int) -> Vector2:
 func shadow_at(side: int) -> Vector2:
 	var x: float = frame_width() - shadow_px.x if side > 0 else shadow_px.x
 	return offset_for(side) + Vector2(x, shadow_px.y)
+
+
+## la-gente-tambien: where who rides in it stands, from the crew's feet ashore, on their `side`.
+func aboard_at(side: int) -> Vector2:
+	var x: float = frame_width() - stand_px.x if side > 0 else stand_px.x
+	return offset_for(side) + Vector2(x, stand_px.y)

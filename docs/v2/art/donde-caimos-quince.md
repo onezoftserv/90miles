@@ -14,7 +14,7 @@ Painter: `python3 -I docs/v2/art/painters/caimos_quince.py` (with `caimos.py`, w
 
 ## The drawings
 
-One sheet, `sheets/landfall_quince.png` (336×218), which becomes `game/assets/art/endings/landfall_quince.png`. The data, `data/landfall_quince.tres`, goes beside it as it is. It also takes the lawn of the golf course from `landfall_golf.png` (`donde-caimos`) and the game's `structures/boda_radio.png`. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
+One sheet, `sheets/landfall_quince.png` (336×218), which becomes `game/assets/art/endings/landfall_quince.png`. The data, `data/landfall_quince.tres`, goes beside it as it is, and names it. Its credit, as our own work, goes in the `License.txt` of `tools/art/fixes/structures/` and of `game/assets/art/endings/`. It also takes the lawn of the golf course from `landfall_golf.png` (`donde-caimos`) and the game's `structures/boda_radio.png`. "Stands on" is the bottom centre of the cell, in picture px. Everything has one frame.
 
 | What | Cell (x, y, w, h) | Stands on | Over and under | Faces, flip |
 | --- | --- | --- | --- | --- |
@@ -26,7 +26,7 @@ One sheet, `sheets/landfall_quince.png` (336×218), which becomes `game/assets/a
 | The table: the cake of four floors with a girl on top, the plates, and the foil of whoever takes some home | 84, 40, 62, 52 | 160, 52 | y-sort: behind the party | front; never flip |
 | The arch of roses, its cloth tied back | 0, 40, 84, 68 | 44, 87 | y-sort: behind the girl and her father | front |
 | The girl in her dress, one hand out to each side | 274, 40, 62, 48 | 44, 102 | y-sort: in front of the arch and of her father | front; never flip |
-| Her father in a guayabera, a tear and all his teeth, who takes her hand from as near as the dress lets him | 274, 90, 36, 31 | 75, 90 | y-sort: in front of the arch, behind the dress | left; never flip |
+| Her father in a guayabera, with a tear and a smile at once, who takes her hand from as near as the dress lets him | 274, 90, 36, 31 | 75, 90 | y-sort: in front of the arch, behind the dress | left; never flip |
 | The couple at the distance the aunt allows | 86, 92, 43, 29 | 240, 66 | y-sort | either |
 | The couple that knows how: he turns her under his arm | 0, 108, 44, 30 | 290, 70 | y-sort | either |
 | The one with no partner, who dances it whole with his eyes shut | 80, 122, 28, 30 | 252, 102 | y-sort | left; never flip |
@@ -78,7 +78,7 @@ The loose colours are the edges with no dark line on purpose: the canal and the 
 
 - **The dress is as wide as two people are tall.** 60 px at the hem, and she is laughing. Nobody can stand nearer than her father does, and his arm is as long as it takes. If either moves, their hands part: they meet at (59, 74).
 - **She comes out of the arch, she does not fit through it.** It opens 46 px at its foot.
-- **The father's tear goes with his teeth.** With his mouth shut he is only sad.
+- **The father's tear goes with his smile**, two teeth under his moustache. With his mouth shut he is only sad; with a white row of teeth he is a mask.
 - **Two couples and one alone are the count.** Two and a half here, thirteen and a half in the line: the rest are out of the view. A third couple, or a partner for him, and the aunt is wrong.
 - **He dances with his eyes shut and his arms round nobody.** With his eyes open he is somebody asking for help.
 - **The couple at arm's length looks at each other's nose and no closer.** That is the aunt's work.

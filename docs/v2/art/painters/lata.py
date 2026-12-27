@@ -2,8 +2,9 @@
 from the arrow's board, and the sign that says there is nothing there.
 
 Writes docs/v2/art/sheets/lata.png (four cells of 16x16: open and empty, closed, hung, hung and swung) and
-sign_lata.png (two cells of 24x34: the tin at its right, the tin at its left), and the boards
-docs/v2/art/boards/lata_*.png. The arrow's post, its paper, the man in yellow and the night come from amarillo.py.
+sign_lata.png (two cells of 24x34: the tin at its right, the tin at its left), what names them in the game
+(docs/v2/art/data/lata_frames.tres and sign_lata.txt) and the boards docs/v2/art/boards/lata_*.png. The arrow's
+post, its paper, the man in yellow and the night come from amarillo.py.
 
 Usage: python3 -I docs/v2/art/painters/lata.py
 """
@@ -15,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import kit  # noqa: E402  (puts tools/art on the path)
 
 import amarillo  # noqa: E402
+import balsa  # noqa: E402
 import png  # noqa: E402
 from paint import canvas, dot, key_at, outline, over, rect, stamp  # noqa: E402
 
@@ -284,6 +286,13 @@ def screens():
 def main():
     kit.write(kit.side_by_side(tins()), "lata")
     kit.write(kit.side_by_side([sign(True), sign(False)]), "sign_lata")
+    amarillo.DATA.mkdir(parents=True, exist_ok=True)
+    (amarillo.DATA / "lata_frames.tres").write_text(balsa.frames_file(
+        [(look, "lata", ((index * CELL, 0, CELL, CELL),), 1.0) for index, look in enumerate(
+            ("open", "closed", "hung", "swung"))]), encoding="utf-8", newline="\n")
+    (amarillo.DATA / "sign_lata.txt").write_text(balsa.signs_text(
+        "sign_lata", (24, 34), ("lata", "lata_izquierda"), "The sign of la-lata, the tin at its right and at its left."),
+        encoding="utf-8", newline="\n")
     kit.recipe_parts(amarillo.RECIPE, amarillo.PEOPLE)
     board_tin()
     board_arrow()

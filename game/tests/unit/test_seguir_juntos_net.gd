@@ -318,6 +318,10 @@ func test_nobody_leaves_with_a_friend_down() -> void:
 	_on_host(friends[0]).meters.last_stand = false
 	_on_host(friends[0]).set_captive(true)
 	assert_eq(_keeper().why_not(), PartySaveKeeper.SOMEONE_CAUGHT)
+	# con-la-patrulla-encima: nobody holds the dead, though the mark stays on them till the next landing.
+	_on_host(friends[0]).meters.dead = true
+	assert_eq(_keeper().why_not(), "", "the host may keep the run")
+	_on_host(friends[0]).meters.dead = false
 	assert_null(RunSaveKeeper.of(friends[0].session), "a friend keeps nothing")
 
 

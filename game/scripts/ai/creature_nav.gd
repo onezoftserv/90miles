@@ -59,6 +59,19 @@ static func is_open(grid: AStarGrid2D, cell: Vector2i) -> bool:
 	return grid.region.has_point(cell) and not grid.is_point_solid(cell)
 
 
+## The cell of `grid` one can walk on nearest to `from`, at most `reach` tiles off, or NO_CELL.
+static func nearest_open(grid: AStarGrid2D, from: Vector2i, reach: int) -> Vector2i:
+	var best: Vector2i = TerrainQuery.NO_CELL
+	var best_sq: int = 0
+	for y: int in range(-reach, reach + 1):
+		for x: int in range(-reach, reach + 1):
+			var off := Vector2i(x, y)
+			if (best == TerrainQuery.NO_CELL or off.length_squared() < best_sq) and is_open(grid, from + off):
+				best = from + off
+				best_sq = off.length_squared()
+	return best
+
+
 ## Chebyshev distance in tiles from `cell` to the nearest land cell (0 on land, FAR when none).
 func land_distance(cell: Vector2i) -> int:
 	return _distance.get(cell, FAR)

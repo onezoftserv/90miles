@@ -1,0 +1,4 @@
+- [x] 1.1 `RunSaveKeeper.why_not` and `PartySaveKeeper.why_not` ask for the patrol before the sea.
+- [x] 1.2 The dead are nobody's prisoners; a rammed rider reads who has them.
+- [x] 1.3 Two-player tests of both (`test_seguir_juntos_net.gd`, `test_coast_cay_net.gd`).
+- [x] 1.4 Test, 1 player offline: rowed away from the beach, the reason is the patrol's.

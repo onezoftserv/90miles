@@ -566,9 +566,9 @@ def crew():
     """Four players nobody mistakes for one another."""
     colours = kit.PLAYERS
     return [kit.person(hair="hair_1", skin=1, cloth=colours["blue"]),
-            kit.person("body_woman", 1, hair="hair_4", cloth=colours["red"]),
+            kit.person("body_woman", 1, "outfit_tee_saya", hair="hair_4", cloth=colours["red"]),
             kit.person(hair="hair_2", skin=0, cloth=colours["yellow"]),
-            kit.person("body_woman", 2, hair="hair_6", cloth=colours["green"])]
+            kit.person("body_woman", 2, "outfit_tee_saya", hair="hair_6", cloth=colours["green"])]
 
 
 # ---- people who do something ---------------------------------------------------------------------------
@@ -694,6 +694,9 @@ PLAYS = {
     "boba": (BOBA, 7, {"idle": (1.0, True, [0]), "sleep": (1.0, True, [1]), "honk": (4.3, False, [2, 0, 2]),
                        "move": (8.0, True, [3, 4, 5, 6])}),
 }
+## What names the nest's sheet, for balsa.frames_file: a look for each number of things put in it, and the near rim.
+NEST_LOOKS = tuple((name, "nido_boba", ((at * 36, 0, 36, 24),), 1.0)
+                   for at, name in enumerate(("step_0", "step_1", "step_2", "step_3", "rim")))
 ## Edges with no dark line on purpose: the sea and its foam round a swimmer, and where the near rim is cut.
 FOAMY, CUT = tuple("wCxMJ"), tuple("htO56BbEFDwCs")
 
@@ -711,7 +714,26 @@ def files():
     for name, play in PLAYS.items():
         beasts.FRAMES[name] = play
         (DATA / f"{name}_frames.tres").write_text(beasts.frames_text(name), encoding="utf-8", newline="\n")
+    (DATA / "nido_boba_frames.tres").write_text(balsa.frames_file(NEST_LOOKS), encoding="utf-8", newline="\n")
+    (DATA / "seagull_frames.tres").write_text(gull_file(), encoding="utf-8", newline="\n")
     return wrong
+
+
+def gull_file():
+    """The game's seagull_frames.tres, whole, with one animation more at its end: `laugh`, over the new sheet."""
+    text = (kit.ART / "creatures" / "seagull_frames.tres").read_text(encoding="utf-8")
+    if '&"laugh"' in text:
+        return text
+    sheet = '[ext_resource type="Texture2D" path="res://assets/art/creatures/seagull_laugh.png" id="3_laugh"]\n'
+    after = text.rindex("[ext_resource")
+    at = text.index("\n", after) + 1
+    text = text[:at] + sheet + text[at:]
+    cells = "".join(f'[sub_resource type="AtlasTexture" id="Laugh_{x}"]\natlas = ExtResource("3_laugh")\n'
+                    f"region = Rect2({16 * x}, 0, 16, 16)\n\n" for x in (0, 1))
+    text = text.replace("[resource]\n", cells + "[resource]\n")
+    frames = ", ".join(f'{{\n"duration": 1.0,\n"texture": SubResource("Laugh_{x}")\n}}' for x in (0, 1))
+    end = text.rindex("}]")
+    return text[:end] + f'}}, {{\n"frames": [{frames}],\n"loop": true,\n"name": &"laugh",\n"speed": 6.0\n' + text[end:]
 
 
 ## Ashore, his cell's top left corner from his owner's point while the owner sits at the right of the post: he lies with

@@ -10,10 +10,12 @@
   (each of the four goes on with the cells of the fridge and the cake, which merengue.py paints)
 - docs/v2/art/sheets/people/: his head and his clothes, from people_felo.json, each with its .tres;
 - docs/v2/art/data/felo.tres: his look file;
+- docs/v2/art/data/tareco_frames.tres and cartel_felo.txt: what names the four sheets in the game with the six; and
+  tareco_frames_ocho.tres and cartel_felo_dos.txt: the first with the fridge and the cake too, and their two signs;
 - docs/v2/art/boards/felo_*.png: what they look like where they will stand.
 
 Every thing stands on one point, the bottom middle of its cell: its line closes on row 38, as a person's does on
-row 30 of theirs. What is dragged and used wears the black line of what acts. Letters are paint.KEYS.
+row 30 of theirs. The line is #222034, a structure's, never black. Letters are paint.KEYS.
 """
 import math
 import pathlib
@@ -33,6 +35,8 @@ LEFT, TOP = 9, 8
 ## The sheet's cells, in order.
 THINGS = ("sillon", "bicicleta", "colchon", "taza", "telon", "busto", "telon_enrollado", "sillon_delante",
           "bicicleta_delante_1", "bicicleta_delante_2", "colchon_manta_1", "colchon_manta_2", "colchon_mojado")
+## How long the front of the bike shows each half of a turn, and how fast whoever sleeps breathes (PlayerPose.NAP_FPS).
+PEDAL_S, NAP_FPS = 0.3, 0.7
 
 
 def cell():
@@ -376,7 +380,7 @@ def telon():
             if (x >= 22 and y >= 19) or (x == 23 and y >= 17):
                 continue
             dot(cloth, 8 + x, 10 + y, key)
-    # One torn strip and one loose thread: more of them, each in its black line, read as teeth.
+    # One torn strip and one loose thread: more of them, each in its dark line, read as teeth.
     stamp(cloth, ("WWW4", ".W45", ".W4.", "..5."), 12, 31)
     stamp(cloth, ("WW", "4."), 23, 31)
     over(image, closed(cloth))
@@ -762,9 +766,9 @@ def crew():
     """Four players nobody mistakes for one another."""
     colours = kit.PLAYERS
     return [kit.person(hair="hair_1", skin=1, cloth=colours["blue"]),
-            kit.person("body_woman", 1, hair="hair_4", cloth=colours["red"]),
+            kit.person("body_woman", 1, "outfit_tee_saya", hair="hair_4", cloth=colours["red"]),
             kit.person(hair="hair_2", skin=0, cloth=colours["yellow"]),
-            kit.person("body_woman", 2, hair="hair_6", cloth=colours["green"])]
+            kit.person("body_woman", 2, "outfit_tee_saya", hair="hair_6", cloth=colours["green"])]
 
 
 def _drop(image, x, y, lower=0):
@@ -1083,8 +1087,37 @@ def screen_with_cutter(sheet, name, line):
     return view
 
 
+def looks(things, businesses, afloat):
+    """What tareco_frames.tres names, for balsa.frames_file: each thing by its cell's name, the two cells of a pair as
+    one look of two frames, then its rope (<business>_soga) and it in the sea (<thing>_mar)."""
+    beats = {"bicicleta_delante": 1 / PEDAL_S, "colchon_manta": NAP_FPS}
+    cells = {}
+    for index, name in enumerate(things):
+        look = name[:-2] if name[-2:] in ("_1", "_2") else name
+        cells.setdefault(look, []).append((index * CELL, 0, CELL, CELL))
+    found = [(look, "tareco", at, beats.get(look, 1.0)) for look, at in cells.items()]
+    found += [(f"{name}_soga", "tareco_soga", [(index * CELL, 0, CELL, CELL)], 1.0)
+              for index, name in enumerate(businesses)]
+    return found + [(f"{name}_mar", "tareco_flota", [((index * 2 + beat) * CELL, 0, CELL, CELL) for beat in (0, 1)],
+                     1 / FLOAT_S) for index, name in enumerate(afloat)]
+
+
 def data_files():
-    """What goes beside the parts and in scenes/npc/looks, ready to copy."""
+    """What goes beside the parts and in scenes/npc/looks, and what names the sheets, ready to copy."""
+    import balsa
+    import merengue
+    folder = kit.OUT / "data"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name, text in (
+            ("tareco_frames.tres", balsa.frames_file(looks(THINGS, BUSINESSES, BUSINESSES))),
+            ("tareco_frames_ocho.tres", balsa.frames_file(looks(
+                THINGS + merengue.THINGS, BUSINESSES + merengue.BUSINESSES, BUSINESSES + merengue.AFLOAT))),
+            ("cartel_felo.txt", balsa.signs_text("cartel_felo", SIGN, [f"cartel_{name}" for name in BUSINESSES],
+                                                 "Felo's six signs, with felo-y-el-tareco.")),
+            ("cartel_felo_dos.txt", balsa.signs_text(
+                "cartel_felo", SIGN, [f"cartel_{name}" for name in merengue.BUSINESSES],
+                "The two signs more of el-frio-y-el-merengue.", len(BUSINESSES)))):
+        (folder / name).write_text(text, encoding="utf-8", newline="\n")
     for part, layer, spanish, english in (("hair_felo", 2, "Raya al medio y bigote de manubrio",
                                            "Middle parting and handlebar moustache"),
                                           ("outfit_felo", 1, "Delantal, tirantes y lacito",
@@ -1107,8 +1140,6 @@ def data_files():
         'body_id = &"body_man"', "skin_row = 0", 'outfit_id = &"outfit_felo"', 'hair_id = &"hair_felo"', "",
         "[resource]", 'script = ExtResource("1_look")', 'look = SubResource("Look_felo")',
         f"clothing = PackedColorArray({', '.join(ramp)})", ""])
-    folder = kit.OUT / "data"
-    folder.mkdir(parents=True, exist_ok=True)
     (folder / "felo.tres").write_text(look, encoding="utf-8", newline="\n")
 
 

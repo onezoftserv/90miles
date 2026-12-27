@@ -23,6 +23,7 @@ class Probe:
 	var off_px: float = 0.0
 	var _was: float = NAN
 	var _still_s: float = 0.0
+	var _last_delta: float = 0.0
 
 	func _init() -> void:
 		process_priority = 1000
@@ -33,11 +34,13 @@ class Probe:
 		clock_s += delta
 		if clock_s > 0.4:
 			off_px = maxf(off_px, absf(now - raw))
-			leap_px = maxf(leap_px, now - _was - SPEED_PX_S * 2.0 * delta)
+			# What a late frame held back is drawn in the short one after it.
+			leap_px = maxf(leap_px, now - _was - SPEED_PX_S * 2.0 * maxf(delta, _last_delta))
 			_still_s = _still_s + delta if now == _was else 0.0
 			still_s = maxf(still_s, _still_s)
 			behind_px = maxf(behind_px, absf(real.global_position.x - now))
 		_was = now
+		_last_delta = delta
 		real.position.x += SPEED_PX_S * delta
 
 

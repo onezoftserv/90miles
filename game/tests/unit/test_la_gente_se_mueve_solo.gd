@@ -247,13 +247,13 @@ func test_no_need_shows_over_the_bed_they_sleep_in() -> void:
 	var me: PlayerBody = session.body(CoopSession.HOST_ID)
 	me.meters.thirst = 1.0
 	_step(me, 0.5)
-	assert_true(_look(me).need_mark.visible, "parched on their feet")
+	assert_eq(_look(me).need, NeedTell.Need.PARCHED, "parched on their feet")
 	me.rest_state = PlayerBody.REST_BED
 	_step(me, 0.5)
-	assert_false(_look(me).need_mark.visible, "asleep under the net, nobody is there to show it")
+	assert_eq(_look(me).need, NeedTell.Need.NONE, "asleep under the net, nobody is there to show it")
 	me.rest_state = 0
 	_step(me, 0.5)
-	assert_true(_look(me).need_mark.visible, "up again, still parched")
+	assert_eq(_look(me).need, NeedTell.Need.PARCHED, "up again, still parched")
 
 
 func test_a_swing_at_nothing_goes_the_way_they_face() -> void:

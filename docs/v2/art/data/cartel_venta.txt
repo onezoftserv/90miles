@@ -1,0 +1,13 @@
+; The seller's sign as it stands, for se-vende-balsa.
+; For game/assets/art/structures/structure_art.tres. The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Texture2D" path="res://assets/art/structures/cartel_venta.png" id="cartel_venta"]
+
+; 2. After the last [sub_resource], before [resource]:
+[sub_resource type="AtlasTexture" id="AtlasTexture_cartel_venta"]
+atlas = ExtResource("cartel_venta")
+region = Rect2(0, 0, 26, 39)
+
+; 3. Inside sign_looks, among those there in alphabetical order:
+&"cartel_venta": SubResource("AtlasTexture_cartel_venta"),

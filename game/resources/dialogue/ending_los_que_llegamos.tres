@@ -214,7 +214,7 @@ script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_hint"
 speaker_id = &"narrator"
 text_es = "Llega con tus socios y nadie de los cayos. Con gente de los cayos también vale, si falta alguien."
-text_en = "Land with friends and nobody from the cays. With people from the cays it counts too, if somebody's missing."
+text_en = "Land with friends and nobody from the cays. Or with people from the cays, if somebody didn't make it."
 
 [sub_resource type="Resource" id="State_hint"]
 script = ExtResource("2_ds")

@@ -114,6 +114,30 @@ func test_solo_one_that_leaves_gives_its_turn() -> void:
 	assert_eq(_pinching(crabs), 3, "and takes the one that is left")
 
 
+func test_solo_one_that_dies_gives_no_pinches_back() -> void:
+	# The count was kept on the crabs alive: killing one that had pinched gave its pinches to the others, and with
+	# 10 health left two of those are death.
+	var body := rig.player(Vector2i(3, 15))
+	var crabs := _crabs_round(Vector2i(3, 15), 12)
+	rig.run(60.0)
+	assert_eq(body.meters.health, FULL - A_BEACH, "they have had their fill")
+	for crab: Creature in crabs.duplicate():
+		if (crab.brain as NightThief).bites > 0:
+			rig.creatures.erase(crab)
+			crab.free()
+	rig.run(60.0)
+	assert_eq(body.meters.health, FULL - A_BEACH, "whoever is left has had it too")
+
+
+func test_solo_at_dawn_the_count_starts_again() -> void:
+	var body := rig.player(Vector2i(3, 15))
+	rig.world.count_pinch(&"land_crab", body)
+	rig.world.count_pinch(&"rat", body)
+	assert_eq(rig.world.pinches_of(&"land_crab", body), 1)
+	var crab := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
+	assert_true(crab.despawn_phases.has(DataEnums.DayPhase.DAWN), "land crabs leave at dawn, and their count with them")
+
+
 func test_solo_one_caught_in_a_net_holds_no_place() -> void:
 	rig.player(Vector2i(3, 15))
 	var crabs := _crabs_round(Vector2i(3, 15), 3)

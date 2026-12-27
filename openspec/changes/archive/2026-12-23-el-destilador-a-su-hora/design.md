@@ -13,7 +13,7 @@
 1. **The tip and the still ask the same question,** `SolarStill.sun_out`, so they cannot come apart. Shade is not asked: the line itself says "in the sun, not the shade".
 2. **It waits and is not lost.** It is marked as said only when it is said.
 3. **Ashore is `CoopSession.off_island`,** which already keeps the island's warnings from whoever is at sea.
-4. **The pot's tip stays as it is:** it wants a lit fire within three tiles, and the raft's stove is one.
+4. **The pot's tip stays as it is:** it wants a lit fire within three tiles. The raft's stove is not one of the lit fires (`RaftStove`), so beside it the tip is not said, though a jug distils there too.
 
 ## Solo
 

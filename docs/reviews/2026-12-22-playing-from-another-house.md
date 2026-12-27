@@ -1,5 +1,7 @@
 # Playing from another house: the options
 
+**Later:** [Friends from other houses](2026-12-23-friends-from-other-houses.md) (2026-12-23) says what was built after this (`toc-toc`), what stops a pair and how often.
+
 Written 2026-12-22 with `la-invitacion`, before `abrir-por-internet` built the first option. Then the host opened UDP port 7777 on their router by hand, and the game explained how. That works for a patient host whose internet company gives them an address of their own. It cannot work where the company shares one address among clients. These are the ways to do without it. Prices and limits are as their pages said in December 2026 and were not tried.
 
 | Option | What the players do | What it asks of you | Works with a shared address |

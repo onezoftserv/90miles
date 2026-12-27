@@ -23,9 +23,13 @@ extends CreatureBrain
 ## takes a fire, out of the light's own crab radius (RaidLights, as the raid's crabs do). The rats mind
 ## only a fire.
 ## los-cangrejos-hacen-cola: they take turns. No more of a kind pinch one player at a time than a pinch
-## calls (the one that pinched and `pack_call_max` more); one that finds no place goes on with its food.
+## calls (the one that pinched and `pack_call_max` more); one that finds no place goes on with its food,
+## unless a pinch called it: then it keeps after that player until a place is free or it gives up.
 ## And all of a kind together pinch one player at most ThreatTuning.thief_bites_per_player times, so an
-## island with six beaches of crabs takes from whoever stands still what one beach would.
+## island with six beaches of crabs takes from whoever stands still what one beach would. The world counts
+## (CreatureWorld.thief_pinches), so one that dies or leaves gives nothing back.
+## al-agua-no-se-meten: the land crab's shunned ground is the water too. Nobody standing on ground it shuns
+## is pinched, and one the tide has caught there does nothing but walk out.
 
 enum State {
 	WANDER,
@@ -44,6 +48,8 @@ const ADJACENT_TILES: float = 1.5
 const FLEE_S: float = 10.0
 const WANDER_RANGE_TILES: int = 4
 const WANDER_S: float = 3.0
+## al-agua-no-se-meten: how far a wet one looks for ground of its own: the tide's band is a few cells wide.
+const WADE_TILES: int = 8
 
 var _since_steal_s: float = 0.0
 var _flee_left_s: float = 0.0
@@ -57,8 +63,8 @@ var bites: int = 0
 var caught: bool = false
 ## Host (los-cangrejos-hacen-cola): the player it holds a place at while it pinches, null otherwise.
 var place_at: PlayerBody = null
-## Host: its pinches of each player, by their instance id. Gone with it, as `bites` is.
-var pinched: Dictionary[int, int] = {}
+# al-agua-no-se-meten: the cell of its own ground it wades to, out of the tide.
+var _dry_cell: Vector2i = TerrainQuery.NO_CELL
 
 
 func names() -> Array[StringName]:
@@ -67,8 +73,11 @@ func names() -> Array[StringName]:
 
 # Never into the light; inside it, only outward.
 func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> bool:
-	if not CreatureNav.is_open(_ground(creature, world), CreatureNav.cell_of(position)):
-		return false
+	var ground := _ground(creature, world)
+	if not CreatureNav.is_open(ground, CreatureNav.cell_of(position)):
+		# One the tide has caught may wade: that is how it gets out.
+		if CreatureNav.is_open(ground, CreatureNav.cell_of(creature.position)) or not CreatureNav.is_open(world.nav.land, CreatureNav.cell_of(position)):
+			return false
 	for fire: Node2D in world.lit_fires():
 		var next: float = fire.global_position.distance_to(position)
 		if next < world.light_radius_px() and next <= fire.global_position.distance_to(creature.position):
@@ -95,6 +104,8 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		end_chase()
 		give_up_phase = GiveUp.NONE
 		_run(creature, world, creature.position - light.global_position, delta)
+		return
+	if _wade_out(creature, world, delta):
 		return
 	if state == State.FLEE:
 		_flee_left_s -= delta
@@ -130,6 +141,8 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 	for body: PlayerBody in world.prey():
 		if creature.position.distance_to(body.global_position) > ADJACENT_TILES * CreatureNav.TILE:
 			continue
+		if _shuns(creature, world, body.global_position):
+			continue
 		if not _has_turn(creature, world, body):
 			continue
 		place_at = body
@@ -142,7 +155,7 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 			creature.windup = 0.0
 			world.pinch(body, creature.data)
 			bites += 1
-			pinched[body.get_instance_id()] = pinched.get(body.get_instance_id(), 0) + 1
+			world.count_pinch(creature.data.id, body)
 			# creature-tells: the fight is on; this crab and its pack go after that player.
 			if creature.data.leash_tiles > 0.0:
 				begin_chase(creature, world, body, true)
@@ -174,13 +187,7 @@ func _has_turn(creature: Creature, world: CreatureWorld, body: PlayerBody) -> bo
 
 # los-cangrejos-hacen-cola: whether its kind on this island has pinched `body` as often as it may.
 func _had_enough_of(creature: Creature, world: CreatureWorld, body: PlayerBody) -> bool:
-	var id: int = body.get_instance_id()
-	var times: int = pinched.get(id, 0)
-	for mate: Creature in world.kin_of(creature):
-		var thief := mate.brain as NightThief
-		if thief != null:
-			times += thief.pinched.get(id, 0)
-	return times >= world.threat.thief_bites_per_player
+	return world.pinches_of(creature.data.id, body) >= world.threat.thief_bites_per_player
 
 
 ## los-cangrejos-hacen-cola: one that is gone, tangled or asleep holds nobody's place.
@@ -229,6 +236,26 @@ func _ground(creature: Creature, world: CreatureWorld) -> AStarGrid2D:
 # cada-cual-en-su-cubierta: whether `at` is ground its data has it shun.
 func _shuns(creature: Creature, world: CreatureWorld, at: Vector2) -> bool:
 	return creature.data.shunned_terrain.has(world.nav.kind_at(CreatureNav.cell_of(at)))
+
+
+# al-agua-no-se-meten: one standing on ground it shuns (the tide came in under it) walks to the nearest of its
+# own. True while it does; one with none in reach goes on as it is.
+func _wade_out(creature: Creature, world: CreatureWorld, delta: float) -> bool:
+	var ground := _ground(creature, world)
+	var here: Vector2i = CreatureNav.cell_of(creature.position)
+	if CreatureNav.is_open(ground, here):
+		_dry_cell = TerrainQuery.NO_CELL
+		return false
+	if not CreatureNav.is_open(ground, _dry_cell):
+		_dry_cell = CreatureNav.nearest_open(ground, here, WADE_TILES)
+		if _dry_cell == TerrainQuery.NO_CELL:
+			return false
+		forget_path()
+	enter(State.WANDER)
+	end_chase()
+	give_up_phase = GiveUp.NONE
+	follow_path(creature, world, world.nav.land, CreatureNav.center_of(_dry_cell), creature.data.speed_tiles_s, delta)
+	return true
 
 
 # cada-cual-en-su-cubierta: a wary thief with a player this near backs off, straight away from them or to

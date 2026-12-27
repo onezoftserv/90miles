@@ -39,15 +39,16 @@ func test_every_landing_after_the_first_has_its_own_line() -> void:
 	var from := _lines()
 	assert_null(Libreta.landed_again(from, 1), "the first landing has the scene to itself")
 	var told := PackedStringArray()
-	for nth: int in range(2, 11):
+	for nth: int in range(2, 16):
 		var line := Libreta.landed_again(from, nth)
 		assert_false(line.text_es.is_empty() or line.text_en.is_empty(), "%d: in both languages" % nth)
 		assert_does_not_have(told, String(line.id), "landing %d says something new" % nth)
 		told.append(String(line.id))
-	for nth: int in range(11, 40):
+	for nth: int in range(16, 40):
 		assert_not_null(Libreta.landed_again(from, nth), "and there is always one")
-	for at: int in ["Segunda", "Tercera", "Cuarta", "Quinta", "Sexta"].size():
-		assert_string_starts_with(Libreta.landed_again(from, at + 2).text_es, ["Segunda", "Tercera", "Cuarta", "Quinta", "Sexta"][at])
+	var ordinals: Array[String] = ["Segunda", "Tercera", "Cuarta", "Quinta", "Sexta", "Séptima", "Octava", "Novena", "Décima"]
+	for at: int in ordinals.size():
+		assert_string_starts_with(Libreta.landed_again(from, at + 2).text_es, ordinals[at])
 
 
 # --- through the shell -------------------------------------------------------------------------------
@@ -152,6 +153,18 @@ func test_solo_a_new_scene_is_read_to_its_end() -> void:
 	assert_true(card.is_playing(), "Esc does nothing")
 	_press(card, &"ui_accept")
 	assert_eq(card.texts().size(), 2, "a press writes the next, as ever")
+
+
+func test_on_a_phones_glass_the_hint_names_the_phones_own_back() -> void:
+	InputLabels.current = InputLabels.Device.GAMEPAD
+	TouchNames.on = true
+	var said: String = _card(true).hint.text
+	TouchNames.away = true
+	var with_a_gamepad: String = _card(true).hint.text
+	TouchNames.away = false
+	TouchNames.on = false
+	assert_eq(said, "Pulsa para seguir · «Atrás» del teléfono: al resumen", "no button of the glass is there to be named")
+	assert_eq(with_a_gamepad, LibretaEnding.HINT_KNOWN % InputLabels.close_label(InputLabels.Device.GAMEPAD))
 
 
 func test_the_hint_names_the_gamepads_button() -> void:

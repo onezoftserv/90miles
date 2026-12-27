@@ -30,6 +30,8 @@ const REFUSAL_KEYS: Dictionary[Reason, StringName] = {
 	Reason.TOO_HEAVY: &"give_heavy",
 }
 const NOT_NOW_KEY: StringName = &"not_now"
+## The longest a drink may take and still be drunk from the giver's hand: a cup, never a coconut to crack.
+const SIP_MAX_S: float = 1.0
 
 
 ## Whether `other` can be handed something: in play and on their feet (not dead, downed, in a last
@@ -75,12 +77,42 @@ static func check(giver: PlayerBody, slot: int, to: PlayerBody, departed: bool, 
 		return Reason.OUT_OF_REACH
 	if item.tags.has(DataEnums.ItemTag.KEEPSAKE):
 		return Reason.KEEPSAKE
+	if drinks_now(giver, slot, to):
+		return Reason.OK
 	match to.inventory.room_for(giver.inventory.slots[slot].item_id):
 		Inventory.Room.ROOM_OK:
 			return Reason.OK
 		Inventory.Room.TOO_HEAVY:
 			return Reason.TOO_HEAVY
 	return Reason.FULL
+
+
+## la-cama-de-verdad: whether `to`, thirsty and with no room for the cup in slot `slot`, drinks it from `giver`'s hand
+## instead of being refused it, as somebody with a full bag does at a well (BagRoom.sip). sin-llamada: thirsty enough
+## for all of it: a friend at 98 swallowed the last cup you wanted them to carry.
+static func drinks_now(giver: PlayerBody, slot: int, to: PlayerBody) -> bool:
+	var item := ItemUser.item_at(giver, slot)
+	if item == null or to == null or not giver.inventory.slots[slot].bundle.is_empty() or to.inventory.room_for(item.id) == Inventory.Room.ROOM_OK:
+		return false
+	var drink: ItemUseData = BagRoom.sip_of(item.id, to)
+	if drink == null or drink.time_s > SIP_MAX_S:
+		return false
+	var quenches: float = 0.0
+	for effect: EffectData in drink.effects:
+		if effect.kind == EffectData.Kind.METER_ADD and effect.meter == DataEnums.Meter.THIRST:
+			quenches += effect.amount
+	return quenches > 0.0 and to.meters.thirst + quenches <= SurvivalMeters.MAX_VALUE
+
+
+## Host: `to` drinks what `drinks_now` says. The item's id, or &"" when nothing was drunk.
+static func sip(giver: PlayerBody, slot: int, to: PlayerBody) -> StringName:
+	if not drinks_now(giver, slot, to):
+		return &""
+	var id: StringName = giver.inventory.slots[slot].item_id
+	if not BagRoom.sip(id, to):
+		return &""
+	giver.inventory.spend_use(slot)
+	return id
 
 
 ## Host: moves one unit of `giver`'s slot `slot` to `to`. Returns the item's id, or &"" when

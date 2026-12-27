@@ -486,6 +486,18 @@ PARTS = (
 )
 
 
+## What names the sheet in the game: the neighbours' node of the crossing, which has theirs already (vecinos.py).
+IN_THE_CROSSING = """; The second sheet of the neighbours, for game/scenes/crossing/crossing.tscn, over what vecinos-de-mar put in it
+; (crossing_vecino.txt). The lines with a ; stay out.
+
+; 1. After the last [ext_resource]:
+[ext_resource type="Texture2D" path="res://assets/art/sea/vecinos_dos.png" id="45_vecinos_dos"]
+
+; 2. The last line of the node "Vecino", under its script:
+second_sheet = ExtResource("45_vecinos_dos")
+"""
+
+
 def data_files():
     for entry in PARTS:
         (PEOPLE / f"{entry[0]}.tres").write_text(balsa.part_file(*entry), encoding="utf-8", newline="\n")
@@ -496,6 +508,7 @@ def data_files():
         text = text.replace('body_id = &"body_man"', f'body_id = &"{body}"')
         text += f'waits_in = &"{does}_side"\n'
         (DATA / f"{name}.tres").write_text(text, encoding="utf-8", newline="\n")
+    (DATA / "crossing_vecinos_dos.txt").write_text(IN_THE_CROSSING, encoding="utf-8", newline="\n")
 
 
 # ---- the boards

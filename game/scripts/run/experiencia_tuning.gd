@@ -44,6 +44,10 @@ extends Resource
 ## una-meta-a-tu-alcance: the line of level 0 for a player who has landed, whom the sea does know.
 @export var landed_line_es: String = ""
 @export var landed_line_en: String = ""
+## cuarenta-viajes: what a landing that lowered the level says, one after another, Spanish and English. True of any
+## level and of a guest, whose next run may be on somebody else's: they promise nothing.
+@export var win_lines_es: PackedStringArray = []
+@export var win_lines_en: PackedStringArray = []
 
 
 ## The line for `level` in `locale`; "" with no lines. `landed`: some run of this player's has landed.
@@ -51,3 +55,9 @@ func level_line(level: int, locale: String = Habla.locale, landed: bool = false)
 	if landed and level <= 0 and not landed_line_es.is_empty():
 		return Habla.both(landed_line_es, landed_line_en, locale)
 	return Habla.of_lists(level_lines_es, level_lines_en, clampi(level, 0, level_lines_es.size() - 1), locale)
+
+
+## cuarenta-viajes: what this player's landing number `nth` says of the level it lowered, in `locale`; "" with no lines.
+## By the landing and not by the level, which comes back to the same number time and again.
+func win_line(nth: int, locale: String = Habla.locale) -> String:
+	return Habla.of_lists(win_lines_es, win_lines_en, maxi(nth - 1, 0) % maxi(win_lines_es.size(), 1), locale)

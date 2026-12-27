@@ -251,7 +251,7 @@ script = ExtResource("3_dl")
 id = &"ending_todos_words_3"
 speaker_id = &"player"
 text_es = "Llegamos los mismos que nos montamos. Eso no lo ha logrado una guagua en la vida."
-text_en = "The same people who got on got here. No guagua has ever pulled that off."
+text_en = "Everybody who got on made it here. No guagua has ever pulled that off."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_down_2"]

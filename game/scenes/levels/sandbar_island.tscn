@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scenes/art/growth_view.gd" id="5_growth"]
 [ext_resource type="Shader" path="res://scenes/art/growth.gdshader" id="6_growth"]
 [ext_resource type="TileSet" path="res://assets/art/terrain/growth_tiles.tres" id="7_growth"]
+[ext_resource type="Script" path="res://scenes/art/wind/land_wind_driver.gd" id="8_wind"]
+[ext_resource type="PackedScene" path="res://scenes/art/life/small_life.tscn" id="9_life"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_growth"]
 resource_local_to_scene = true
@@ -29,3 +31,8 @@ y_sort_enabled = true
 material = SubResource("ShaderMaterial_growth")
 tile_set = ExtResource("7_growth")
 script = ExtResource("5_growth")
+
+[node name="LandWind" type="Node" parent="."]
+script = ExtResource("8_wind")
+
+[node name="SmallLife" parent="." instance=ExtResource("9_life")]

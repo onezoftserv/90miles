@@ -73,7 +73,7 @@ func tick(delta: float) -> void:
 	if _frame_t < 1.0:
 		_frame_t = minf(1.0, _frame_t + delta / FRAME_S)
 	if _sea != null:
-		_sea.show_share(bars_in)
+		_sea.show_share(roundf(bars_in * ScreenFade.SHADE_STEPS) / ScreenFade.SHADE_STEPS)
 	# The camera is written only while it eases or the scene is staged; otherwise it is left alone.
 	var camera: Camera2D = _local_camera()
 	if camera != null and (staged or _easing):
@@ -83,9 +83,10 @@ func tick(delta: float) -> void:
 		queue_redraw()
 
 
-## The bars' rects in HUD pixels as they are drawn now.
+## The bars' rects in HUD pixels as they are drawn now. de-una-pantalla-a-otra: they come in fast and
+## settle, whole pixels, in the same SLIDE_S.
 func bar_rects() -> Array[Rect2]:
-	var height: float = roundf(BAR_PX * bars_in)
+	var height: float = roundf(BAR_PX * (1.0 - (1.0 - bars_in) * (1.0 - bars_in)))
 	return [Rect2(0.0, 0.0, VIEW.x, height), Rect2(0.0, VIEW.y - height, VIEW.x, height)] as Array[Rect2]
 
 

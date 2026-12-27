@@ -1,0 +1,25 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/life/gull_peck.png" id="1_peck"]
+
+[sub_resource type="AtlasTexture" id="Frame_0"]
+atlas = ExtResource("1_peck")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="Frame_1"]
+atlas = ExtResource("1_peck")
+region = Rect2(16, 0, 16, 16)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Frame_1")
+}],
+"loop": true,
+"name": &"peck",
+"speed": 6.0
+}]

@@ -101,10 +101,12 @@ static func may_stand_self(body: PlayerBody, session: CoopSession) -> bool:
 	return true
 
 
-## hasta-aqui: whether `body` is down with nothing left to wait for: nobody of `session` could come and none of
-## their own things would stand them up. They may end the wait (PlayerBody).
+## hasta-aqui: whether `body` is down ashore with nothing left to wait for: nobody of `session` could come and
+## none of their own things would stand them up. They may end the wait (PlayerBody). Never on a crossing, which
+## ends by itself.
 static func may_let_go(body: PlayerBody, session: CoopSession) -> bool:
-	return body != null and body.meters.downed and not body.captive and may_stand_self(body, session) and cup_slot(body) < 0
+	return body != null and body.meters.downed and not body.captive and may_stand_self(body, session) \
+			and not session.off_island(session.peer_of(body)) and cup_slot(body) < 0
 
 
 ## en-el-suelo: the first of `body`'s slots whose reviving use would go through on themself now, or -1.

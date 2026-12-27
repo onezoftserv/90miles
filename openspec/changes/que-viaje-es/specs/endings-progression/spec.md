@@ -4,7 +4,7 @@
 Every run SHALL be of one kind, decided by the host before its first island is made and never changed: **normal**; the **daily**, with its date; **repeated**, a daily played again; or a **clave**, a number somebody gave. A run SHALL also have a name of its own, new for each run and not worked out from its number, and the profile SHALL tell runs apart by it: two runs of one number are two runs. The log SHALL keep the run's number beside it. The kind given for one run SHALL not carry over to the next: a run started with nothing said is normal. A kind this copy does not know SHALL take nothing in and count for nothing. The same with exactly 1 player, offline, who is the host.
 
 #### Scenario: Solo, nothing said
-- **GIVEN** one offline player who presses "Jugar solo"
+- **GIVEN** one offline player who presses "Jugar a solas"
 - **WHEN** the run starts
 - **THEN** it is a normal run with a number of its own and a name of its own
 
@@ -15,7 +15,7 @@ Every run SHALL be of one kind, decided by the host before its first island is m
 
 #### Scenario: Solo, the run after a clave
 - **GIVEN** one offline player who has ended a clave
-- **WHEN** they go to the title and press "Jugar solo"
+- **WHEN** they go to the title and press "Jugar a solas"
 - **THEN** the run is normal and brings what the profile holds
 
 ### Requirement: What a run takes in

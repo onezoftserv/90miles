@@ -1,0 +1,3 @@
+## v2 (after 1.5; decided by the owner on 2026-11-08)
+closes: How the hotel of v2 looks
+- [x] How the hotel of v2 looks, drawn before anybody builds it (2026-12-23): the whole island of `veintiseis-palmas` with its buildings, its beach, its ground, its pool and its people, `se-te-nota` and `doblando-turno`, in seven pages of `docs/v2/art/` that begin with `hotel.md`. The pages of the fifteen pieces before it gain what the engine asked for as they were tried in a copy of the game (closed lists, credits, animation files to copy), about twenty faces are drawn again, and `docs/ART_RULES.md` has the rule for faces. Nothing is in the game

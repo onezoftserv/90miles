@@ -110,7 +110,7 @@ func _shark_pass(crossing: Crossing, event: CrossingBeat) -> void:
 	_spots.erase(event)
 	var waiting := _shark_of(event)
 	_sharks.erase(event)
-	if is_instance_valid(waiting) and data != null:
+	if waiting != null and data != null:
 		waiting.position = strikes_at
 		waiting.windup = 0.0
 		waiting.lifetime_s = data.circle_time_s.x
@@ -126,5 +126,5 @@ func _show_shark(crossing: Crossing, data: CreatureData, at: Vector2) -> void:
 	if session == null:
 		return
 	var shark := session.spawn_creature(data, at)
-	if shark != null:
+	if is_instance_valid(shark):
 		shark.lifetime_s = data.circle_time_s.x

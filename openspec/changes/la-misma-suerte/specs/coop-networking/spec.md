@@ -22,6 +22,6 @@ With a lobby open, the first island's creatures SHALL not be placed nor move unt
 - **THEN** every sea grape is there
 
 #### Scenario: Solo
-- **GIVEN** one offline player who picks "Jugar solo"
+- **GIVEN** one offline player who picks "Jugar a solas"
 - **WHEN** the run starts
 - **THEN** the sandbar's creatures are placed on the first frame, as before

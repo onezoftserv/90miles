@@ -54,6 +54,10 @@ region = Rect2(352, 0, 32, 24)
 atlas = ExtResource("1_sheet")
 region = Rect2(384, 0, 32, 24)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_13_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(416, 0, 32, 24)
+
 [resource]
 animations = [{
 "frames": [{
@@ -111,6 +115,14 @@ animations = [{
 "loop": true,
 "name": &"sleep",
 "speed": 1.5
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_13_0")
+}],
+"loop": false,
+"name": &"turn",
+"speed": 12.0
 }, {
 "frames": [{
 "duration": 1.0,
