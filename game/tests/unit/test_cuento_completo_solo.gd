@@ -85,6 +85,22 @@ func test_solo_met_by_his_traps_it_writes_what_it_wrote() -> void:
 	assert_eq(last["note"], &"npc_ramon")
 
 
+# 2026-12-27, la-orilla-del-cangrejo: his traps first, and then the coast cay again, where a capture takes the party back.
+func test_solo_back_at_his_boat_he_is_not_written_down_as_new() -> void:
+	var run_seed: int = 0
+	for candidate: int in range(1, SEEDS + 1):
+		if run_seed == 0 and IslandRoutes.offered_ids(IslandSource.resolve(COAST, 2, candidate)["layout"]).has(&"esperanza_ii"):
+			run_seed = candidate
+	_open(run_seed)
+	await rig.go_to(shell, 2)
+	var libreta := LibretaKeeper.of(shell.session)
+	assert_false(libreta.note(&"npc_ramon", DeathLines.from_catalog(GameState.content, &"ramon_libreta").pool(NpcKeeper.LIBRETA_STATE)[0]).is_empty(), "met by his traps")
+	keeper.talk_of(RAMON).mark_met(body.get_instance_id())
+	var before: int = libreta.book().entries.size()
+	assert_eq(PeopleRig.talk(shell, RAMON)[0], &"ramon_esperanza_ii_greet_b_1", "he knows them")
+	assert_eq(libreta.book().entries.size(), before, "and the libreta too")
+
+
 func test_the_note_by_the_boat_is_in_both_languages_and_fits_the_card() -> void:
 	for line: DialogueLineData in DeathLines.from_catalog(GameState.content, &"ramon_libreta").pool(BY_THE_BOAT):
 		assert_between(line.text_es.length(), 1, 125)

@@ -22,8 +22,8 @@ text_en = "Ramón, fisherman. His boy left three years ago. Says the sea keeps t
 script = ExtResource("3_line")
 id = &"ramon_libreta_3"
 speaker_id = &"player"
-text_es = "Aquí hay un pescador que le vendió la soga a medio barrio. La última balsa la pintó él mismo, de azul."
-text_en = "There's a fisherman here who sold half a barrio its rope. The last raft he painted himself, blue."
+text_es = "Aquí hay un pescador que busca una balsa azul. El muchacho que iba en ella, dice, salió a él: buenos brazos y mala cabeza."
+text_en = "There's a fisherman here looking for a blue raft. The boy on it takes after his father, he says: good arms, bad ideas."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

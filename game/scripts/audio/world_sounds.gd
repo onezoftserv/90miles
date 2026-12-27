@@ -726,7 +726,7 @@ static func tidal_cells(keeper: TideKeeper) -> Array[Vector2i]:
 
 func _in_chamber(keeper: TideKeeper) -> bool:
 	var body: PlayerBody = EarSpot.body(session, local_peer)
-	return is_instance_valid(body) and not body.meters.dead and keeper.chamber.has(body.cell())
+	return is_instance_valid(body) and (not body.meters.dead or EarSpot.as_crab(session, local_peer)) and keeper.chamber.has(EarSpot.cell(session, local_peer))
 
 
 # `id` from whichever of `cells` is nearest this peer's player (nothing with no cells or no player).

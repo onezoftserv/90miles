@@ -637,6 +637,32 @@ func test_solo_a_bite_whose_harm_is_held_keeps_its_claws_on_the_one_bitten() -> 
 		body.free()
 
 
+# 2026-12-27, change la-orilla-del-cangrejo: the last bite of a raid, and the one that robs food, turn it for home in the
+# next step, and a peer may see both in one frame.
+func test_solo_a_bite_reaches_though_the_crab_has_turned_for_home() -> void:
+	var body := rig.player(Vector2i(4, 15))
+	var reached: Array[float] = []
+	for home: Vector2 in [Vector2.DOWN, Vector2.UP]:
+		var crab := rig.creature(&"land_crab", Vector2i(4, 14))
+		var look := _look(crab)
+		_state(crab, &"PINCH")
+		crab.facing = Vector2.DOWN
+		for windup: float in [0.0, 0.4, 0.8, 0.95]:
+			crab.windup = windup
+			look.step(FRAME)
+		crab.windup = 0.0
+		crab.facing = home
+		var most: float = 0.0
+		for frame: int in roundi(0.3 / FRAME):
+			look.step(FRAME)
+			most = maxf(most, look.position.y)
+		reached.append(most)
+		crab.free()
+	assert_gt(reached[0], CreatureMotionTuning.standard().bite_least_px, "more than the least there is")
+	assert_eq(reached[1], reached[0], "and no less for having turned")
+	body.free()
+
+
 func test_solo_a_crab_turns_to_the_one_it_pinches() -> void:
 	var body := rig.player(Vector2i(4, 15))
 	var crab := rig.creature(&"land_crab", Vector2i(4, 14))

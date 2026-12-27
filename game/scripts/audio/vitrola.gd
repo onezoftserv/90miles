@@ -11,7 +11,7 @@ extends Node
 ##   rests: it stops for them, and comes back a while after they have gone, never in the middle of a tune.
 ##   con-otra-melodia: but at sea the tune waits where it was cut, and goes on from there as soon as they have gone.
 ## - que-la-musica-respire: on an island it does not begin a tune that the patrol's march is about to stop, and a tune
-##   that was stopped before anybody could hear it is still the next one.
+##   that was stopped before anybody could hear it does not count as heard.
 ## - otra-conga: a place with more than one tune of its own begins with another one each run, by turns.
 ##   con-otra-melodia: the lists that are a whole run's (the sea's, the nights') go on round from one crossing to the
 ##   next and from one night to the next.

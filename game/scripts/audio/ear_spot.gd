@@ -10,6 +10,7 @@ extends RefCounted
 
 ## Where the crabs of a session are (Cangrejos.NODE_NAME).
 const CRABS: NodePath = ^"Cangrejos"
+const TILE_PX: float = 16.0
 
 
 ## The body listened with: the watched teammate's, or `peer_id`'s own; null with neither.
@@ -39,6 +40,15 @@ static func at(session: CoopSession, peer_id: int) -> Variant:
 ## watched may have sailed (Cangrejos keeps it there, and nobody chooses whom to watch as a crab).
 static func as_crab(session: CoopSession, peer_id: int) -> bool:
 	return is_instance_valid(session) and _crab(session, peer_id) != null
+
+
+## la-orilla-del-cangrejo: the tile of the island the ears are on: the crab's, or that of the body listened with.
+static func cell(session: CoopSession, peer_id: int) -> Vector2i:
+	var crab: Node2D = _crab(session, peer_id) if is_instance_valid(session) else null
+	if crab != null:
+		return Vector2i((session.to_local(crab.global_position) / TILE_PX).floor())
+	var heard_with: PlayerBody = body(session, peer_id)
+	return heard_with.cell() if is_instance_valid(heard_with) else Vector2i.ZERO
 
 
 ## Whether this peer hears with a teammate's ears.

@@ -484,11 +484,15 @@ func test_solo_the_cutter_is_called_again_as_the_fog_lifts_over_it() -> void:
 	var cutter: CutterTuning = CutterTuning.standard()
 	WeatherManager.sky.weather.start_weather(FOG)
 	var crossing := _sail([CrossingBeat.create(30.0, K.CUTTER, 0, CrossingBeat.Side.EAST)])
+	watch_signals(_hud(crossing))
 	_read_to(crossing, 30.0 - cutter.lead_s + cutter.line_s + 1.0)
 	assert_ne(_hud(crossing).shown_line, cutter.called_east[0])
+	# 2026-12-27, la-orilla-del-cangrejo: a cutter that sees nothing asks nothing, so its call is news.
+	assert_signal_not_emitted(_hud(crossing), "danger_told", "no red edge in the fog")
 	WeatherManager.sky.weather.start_weather(CALM)
 	var told := _read_to(crossing, crossing.elapsed_s + 1.0)
 	assert_true(told.has(cutter.called_east[0]), "its light shines again: %s" % [told])
+	assert_signal_emitted_with_parameters(_hud(crossing), "danger_told", [cutter.called_east[0]])
 
 
 func test_solo_with_no_fog_the_cutter_is_called_once() -> void:

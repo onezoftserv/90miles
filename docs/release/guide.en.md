@@ -60,7 +60,7 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 ## What is saved
 
 - **The run saves itself.** To leave it for another day: Esc and "Save and quit," always on land. With friends, only the host has that button, and it saves for everybody.
-- **When you come back, that cay starts over:** you're on the shore, and what you did or picked up there is gone. The health and the things you lost don't come back; your thirst, hunger and energy are almost what you landed with. So the best time to quit is right after you land.
+- **When you come back, that cay starts over:** you're on the shore, and what you did or picked up there is gone. The health and the things you lost don't come back; your thirst, hunger and energy are almost what you last started there with, and the sleep you got still counts. So the best time to quit is right after you land.
 - **Two runs are kept, yours and the party's,** and they don't mix. Yours goes on with "Continue the run," on the first screen. The party's, on the computer of whoever hosted: "Host a game," "Resume," and a new invitation. Everybody gets their own things back when they join from the same computer, also whoever left before the others.
 - **From one run to the next you keep** what you learned (half of it if you didn't make it, and never past level 2), your points, the keepsakes you have opened and the animals you have seen. A recipe from somebody else's trade is good for that run only. Before you start another, stop by "Recuerdos" (your keepsakes), on the first screen: that's where you spend your points and pick up to two keepsakes for the run.
 

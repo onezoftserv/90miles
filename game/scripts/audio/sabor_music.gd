@@ -33,6 +33,8 @@ func heard_loop() -> StringName:
 	var listener := EarSpot.body(session, local_peer)
 	if listener == null:
 		return &""
+	# la-orilla-del-cangrejo: a crab hears the song of the beach it walks on, whomever its player watched.
+	var crab: bool = EarSpot.as_crab(session, local_peer)
 	var ids: Array[int] = session.peer_ids()
 	ids.sort()
 	for peer_id: int in ids:
@@ -40,7 +42,7 @@ func heard_loop() -> StringName:
 		if sabor == null:
 			continue
 		var song := sabor.song()
-		if song != null and not song.loop_id.is_empty() and sabor.hears(listener, song.radius_tiles):
+		if song != null and not song.loop_id.is_empty() and (sabor.reaches(EarSpot.at(session, local_peer), song.radius_tiles) if crab else sabor.hears(listener, song.radius_tiles)):
 			return song.loop_id
 	return &""
 

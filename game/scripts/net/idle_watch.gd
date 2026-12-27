@@ -26,7 +26,7 @@ static func waits_out_the_storm(session: CoopSession, body: PlayerBody) -> bool:
 
 ## `delta` more seconds of `body`, `peer_id`'s player. Asleep, on the ground or held by the guard there is nothing
 ## to do, so it does not count; nor does `still_on_purpose`: at sea, where the lookout's job is to stand still,
-## hidden while the guard or a raid is about, or under a roof while the hurricane blows.
+## hidden while a squad or a raid is about, or under a roof while the hurricane blows.
 func step(peer_id: int, body: PlayerBody, delta: float, still_on_purpose: bool = false) -> void:
 	var has: Array = [body.held_slot, body.intent.crouch, body.intent.run]
 	var busy: bool = body.intent.direction != Vector2.ZERO or body.intent.interact_held or has != _had.get(peer_id, [])
