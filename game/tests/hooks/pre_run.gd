@@ -43,6 +43,10 @@ extends GutHookScript
 ## count that island's people and use its palms. So nobody whose rule is `rolled` stands unless a test
 ## pins them in its before_each (NpcPlacement.pin(&"senora_del_cayo", true)); a test of the natural roll
 ## calls NpcPlacement.unpin_all().
+##
+## otra-conga (2026-12-27): the sounds belong to an autoload, so the music of a shell that one script closed goes out over
+## seconds of the next one, whose tests may count seconds of their own much faster than that: the losing tune, which waits
+## for a band on its way out, never came. So every script starts in silence.
 
 const DICE_SEED: int = 90
 const CRESCENT_OWNER: StringName = &"sandbar"
@@ -57,6 +61,7 @@ func run() -> void:
 	gut.end_test.connect(_fix_dice)
 	gut.start_script.connect(_hold_crescent)
 	gut.end_test.connect(_hold_crescent)
+	gut.start_script.connect(_hush)
 
 
 func _forget_profile(_test_name: Variant = null) -> void:
@@ -75,3 +80,7 @@ func _hold_crescent(_what: Variant = null) -> void:
 	ChainVariants.pin(WRECK, &"")
 	SetPieceSites.hold_off()
 	NpcPlacement.hold_off()
+
+
+func _hush(_script: Variant = null) -> void:
+	AudioManager.stop_loops()
