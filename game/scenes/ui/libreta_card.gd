@@ -50,6 +50,7 @@ const WALK_MAX_PX: float = 32.0
 ## aside with the time it has left, and comes back after.
 ## lo-justo: nor while a window the player opened lies where the page would be.
 ## la-primera-pagina: nor under a sign's note, wherever it lies: one paper at a time.
+## primero-lo-que-pasa: nor over closed eyes, nor while they close or open.
 var held: bool = false
 
 # Pages waiting: {header, body, hold_s, low, stays, worded, headed}.
@@ -157,7 +158,8 @@ func _process(delta: float) -> void:
 		return
 	held = _is_held()
 	var turned: bool = visible == held
-	if turned:
+	# primero-lo-que-pasa: before the dark it is gone at once: the picture that darkens would keep its copy half way.
+	if turned and not (held and _is_dark()):
 		_come_or_go(not held)
 	visible = not held
 	if held:
@@ -200,7 +202,8 @@ func _go_to_place(unseen: bool) -> void:
 func _input(event: InputEvent) -> void:
 	if not _showing or held or _stays or _shown_s < DISMISS_AFTER_S or event.is_echo() or not event.is_action_pressed(DISMISS_ACTION):
 		return
-	if not _press_is_taken():
+	# primero-lo-que-pasa: nor is the press that got the player up, whoever heard it first.
+	if not PlayerInput.woke_by(event) and not _press_is_taken():
 		dismiss()
 
 
@@ -275,10 +278,19 @@ func _is_held() -> bool:
 		return false
 	if hud.has_method(&"danger_called") and hud.call(&"danger_called") == true:
 		return true
+	if _is_dark():
+		return true
 	# lo-que-falta-por-decir: nor while the viewer lies on the ground or swims out at sea.
 	if hud.has_method(&"viewer_in_trouble") and hud.call(&"viewer_in_trouble") == true:
 		return true
 	return hud.has_method(&"opened_over") and hud.call(&"opened_over", card_rect()) == true
+
+
+# primero-lo-que-pasa: whether the viewer's eyes are closed or moving: a page is not drawn through who sleeps, and its
+# time does not run with the night's.
+func _is_dark() -> bool:
+	var hud: Node = get_parent()
+	return hud != null and hud.has_method(&"eyes_shut") and hud.call(&"eyes_shut") == true
 
 
 ## Where the card's top-left corner goes now: under the rows (and under the HUD's note label while

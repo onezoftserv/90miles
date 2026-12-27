@@ -5,6 +5,7 @@ extends GutTest
 ## guest was saying on the guest's own screen, as that screen hears of it.
 
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
+const BENCH_SCENE: PackedScene = preload("res://scenes/structures/workbench.tscn")
 const FADE_SCENE: PackedScene = preload("res://scenes/shell/screen_fade.tscn")
 const SPAWNS: Array[Vector2] = [Vector2(328.0, 184.0), Vector2(376.0, 184.0), Vector2(424.0, 184.0), Vector2(472.0, 184.0)]
 const TIMEOUT_S: float = 6.0
@@ -135,6 +136,38 @@ func test_a_press_already_on_its_way_is_spent_by_the_host() -> void:
 	assert_true(await wait_until(func() -> bool: return not copy.intent.interact_held, TIMEOUT_S))
 	mine.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
 	assert_true(await wait_until(func() -> bool: return _woods() == 1, TIMEOUT_S))
+
+
+## The bench's list is the guest's own window and what it begins is the host's work: it closes as the host's word that they
+## lie down comes, and the key that gets them up twists no rope.
+func test_a_guest_who_lies_down_with_the_list_open_begins_nothing_with_the_press_that_wakes() -> void:
+	if not await _pair():
+		return
+	mine.player_input.enabled = true
+	var benches: Array[Workbench] = []
+	for session: CoopSession in [host, client] as Array[CoopSession]:
+		var bench := BENCH_SCENE.instantiate() as Workbench
+		bench.name = "Mesa"
+		session.add_child(bench)
+		bench.position = copy.position
+		benches.append(bench)
+	var rope := GameState.content.get_entry(&"recipes", &"rope_twist") as RecipeData
+	for id: StringName in rope.inputs:
+		copy.inventory.add(id, rope.inputs[id])
+	assert_true(await wait_until(func() -> bool: return mine.crafter.can_craft(rope), TIMEOUT_S))
+	var list: CraftList = hud.craft_list
+	list.open(benches[1])
+	list.highlight(list._recipes.find(rope))
+	await wait_process_frames(3)
+	assert_true(list.is_open() and list._recipes[list.highlighted] == rope)
+	_rest(client).ask_rest()
+	assert_true(await wait_until(func() -> bool: return _both(S.SIESTA), TIMEOUT_S), "the guest lies down")
+	await wait_process_frames(2)
+	assert_false(list.is_open())
+	_key(KEY_E, true)
+	assert_true(await wait_until(func() -> bool: return _both(S.AWAKE), TIMEOUT_S), "their key gets them up")
+	await wait_physics_frames(20)
+	assert_false(copy.crafter.is_crafting(), "and the host twists nothing for them")
 
 
 func _bubble(over: PlayerBody) -> SpeechBubble:

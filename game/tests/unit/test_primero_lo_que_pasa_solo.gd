@@ -8,6 +8,7 @@ const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const FADE_SCENE: PackedScene = preload("res://scenes/shell/screen_fade.tscn")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const PALM_SCENE: PackedScene = preload("res://scenes/levels/palm.tscn")
+const CARD_SCENE: PackedScene = preload("res://scenes/ui/libreta_card.tscn")
 const BENCH_SCENE: PackedScene = preload("res://scenes/structures/workbench.tscn")
 ## The storm key's own walk and clock.
 const STORM := preload("res://tests/unit/test_el_ciclon_solo.gd")
@@ -18,6 +19,9 @@ const WOOD: StringName = &"driftwood"
 const FOOD: StringName = &"fish_cooked"
 const LINE: String = "El caldero vacío en la candela no llena a nadie."
 const ORDER: String = "¡Que viene el mar!"
+const THOUGHT: String = "Va a llover, y yo sin sombrilla."
+const WOUND: String = "Me 'toy desangrando."
+const ROPE: StringName = &"rope_twist"
 const LAND_S: float = 20.0
 ## The keys and the trigger the project's map has.
 const HANDS: Array[Key] = [KEY_E, KEY_F, KEY_G, KEY_SPACE, KEY_3]
@@ -281,6 +285,51 @@ func test_in_the_shell_the_key_that_wakes_picks_no_slot() -> void:
 	assert_eq(strip.selected, 2, "the next press does, in that same frame too")
 
 
+# The bench of the hut's own floor, its list open on a rope with everything for it in the bag, and then the rest button:
+# in the shell the list hears a key before the island does.
+func test_in_the_shell_a_list_left_open_does_not_keep_the_press_that_wakes() -> void:
+	var shell: GameShell = _shell(2)
+	await wait_process_frames(2)
+	WeatherManager.stop()
+	session = shell.session
+	me = session.body(1)
+	keeper = session.get_node(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	keeper.rate_sink = func(_rate: float) -> void: pass
+	keeper.threat_source = func() -> bool: return false
+	session.climate.phase = DataEnums.DayPhase.NIGHT
+	session.climate.time_of_day_s = DayClock.NIGHT_START_S
+	var hut: Vector2 = session.to_global(IslandLayout.cell_center(shell.island.built.shelter_cells[0]))
+	me.global_position = hut
+	var bench := BENCH_SCENE.instantiate() as Workbench
+	session.add_child(bench)
+	bench.global_position = hut + Vector2(0.0, -TILE)
+	var list: CraftList = shell.hud.craft_list
+	assert_true(await wait_until(func() -> bool: return shell.hud.input_open() and not shell.fade.is_busy(), LAND_S))
+	var rope := GameState.content.get_entry(&"recipes", ROPE) as RecipeData
+	for id: StringName in rope.inputs:
+		me.inventory.add(id, rope.inputs[id])
+	for wakes_at_once: bool in [false, true] as Array[bool]:
+		list.open(bench)
+		list.highlight(list._recipes.find(rope))
+		assert_true(list.is_open() and list.row_label(list.highlighted) != null and me.crafter.can_craft(rope), "E would twist it")
+		_act(RestKeeper.ACTION, true)
+		_act(RestKeeper.ACTION, false)
+		assert_ne(me.rest_state, 0, "they lie down with it open")
+		if not wakes_at_once:
+			await wait_process_frames(3)
+			assert_false(list.is_open(), "and it closes")
+		_key(KEY_E, true)
+		assert_eq(me.rest_state, 0, "E gets them up, also in the very frame they lay down")
+		await wait_physics_frames(6)
+		assert_false(me.crafter.is_crafting(), "and begins nothing")
+		_key(KEY_E, false)
+		await wait_process_frames(3)
+	list.open(bench)
+	list.highlight(list._recipes.find(rope))
+	_key(KEY_E, true)
+	assert_true(me.crafter.is_crafting(), "awake it is the list's again")
+
+
 func _shell(run_seed: int) -> GameShell:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
@@ -290,6 +339,140 @@ func _shell(run_seed: int) -> GameShell:
 	shell.island.with_creatures = false
 	shell.session.body(1).player_input.enabled = false
 	return shell
+
+
+# A sign's note, a talk and a window of rows (a locker, a trade, a choice), which are three pieces of code: whoever lies
+# down reads none of them, and the press that gets them up is not theirs, whichever hears it first.
+func test_no_window_keeps_the_press_that_wakes() -> void:
+	_start()
+	var board := IslandSign.new()
+	board.line_es = "No pasar."
+	add_child_autofree(board)
+	board.global_position = me.global_position
+	var talk := NpcTalkPanel.new()
+	var rows := HudHoldPanel.new()
+	for window: Control in [talk, rows] as Array[Control]:
+		add_child_autofree(window)
+		window.call(&"bind", session, hud)
+	var line := DialogueLineData.new()
+	line.text_es = LINE
+	var opens: Dictionary[String, Callable] = {
+		"note": func() -> void: hud.sign_note.open(board),
+		"talk": func() -> void: talk.play(GameState.content.get_entry(&"npcs", &"ramon") as NpcData, [line] as Array[DialogueLineData]),
+		"rows": func() -> void: rows._start(board, 48.0),
+	}
+	var is_open: Dictionary[String, Callable] = {"note": hud.sign_note.is_open, "talk": talk.is_open, "rows": rows.is_open}
+	var windows: Dictionary[String, Control] = {"note": hud.sign_note, "talk": talk, "rows": rows}
+	watch_signals(rows)
+	for name_of: String in opens:
+		opens[name_of].call()
+		await wait_seconds(NpcTalkPanel.SKIP_AFTER_S + 0.1)
+		assert_true(is_open[name_of].call(), name_of)
+		_lie_down()
+		var said: int = talk.revealed_chars()
+		_key(KEY_E, true)
+		assert_eq(me.rest_state, 0, "%s: E in that very frame gets them up" % name_of)
+		assert_true(is_open[name_of].call(), "%s: and is no answer to it" % name_of)
+		assert_eq(talk.revealed_chars(), said)
+		_key(KEY_E, false)
+		await wait_process_frames(2)
+		_lie_down()
+		await wait_process_frames(2)
+		assert_false(is_open[name_of].call(), "%s: it closes as they lie down" % name_of)
+		assert_eq(_copies_beside(windows[name_of]), 0, "%s: with no copy of it in the picture that darkens" % name_of)
+		_key(KEY_E, true)
+		assert_eq(me.rest_state, 0)
+		_key(KEY_E, false)
+		await wait_process_frames(2)
+	assert_signal_not_emitted(rows, "chosen")
+	assert_signal_not_emitted(rows, "dismissed")
+
+
+# What goes on by itself needs no hands: the offer to lie down counts it, so it is there when they get up.
+func test_a_rope_begun_before_they_lay_down_goes_on_beside_them() -> void:
+	_start()
+	var bench := BENCH_SCENE.instantiate() as Workbench
+	session.add_child(bench)
+	bench.position = me.position + Vector2(0.0, 6.0)
+	var rope := GameState.content.get_entry(&"recipes", ROPE) as RecipeData
+	for id: StringName in rope.inputs:
+		me.inventory.add(id, rope.inputs[id])
+	assert_true(me.crafter.start(rope, bench))
+	_lie_down()
+	for _step: int in ceili(me.crafter.bench_time_s() / 0.2) + 1:
+		me.crafter.advance(0.2)
+	assert_eq(me.inventory.count_id(rope.output_item_id), rope.output_count)
+	assert_ne(me.rest_state, 0, "and it wakes nobody")
+
+
+# The page of the libreta that they had not finished: at the dominoes they see it, and it goes with the next press, not
+# with the one that gets them up, whichever hears that one first, the island or the page.
+func test_the_press_that_wakes_leaves_the_page_on_show() -> void:
+	_start()
+	var card: LibretaCard = _page()
+	assert_true(card.visible and not hud.press_is_taken(), "a press would put it away")
+	for island_first: bool in [true, false] as Array[bool]:
+		assert_eq(keeper.sit_at_table([CoopSession.HOST_ID] as Array[int]).size(), 1)
+		card._process(FRAME)
+		assert_true(card.visible)
+		var press := InputEventAction.new()
+		press.action = LibretaCard.DISMISS_ACTION
+		press.pressed = true
+		if island_first:
+			keeper._input(press)
+			card._input(press)
+		else:
+			card._input(press)
+			keeper._input(press)
+		assert_eq(me.rest_state, 0)
+		assert_true(card.is_showing(), "it is still there to be read (the island first: %s)" % island_first)
+	_act(LibretaCard.DISMISS_ACTION, true)
+	assert_false(card.is_showing(), "the next one puts it away")
+	_act(LibretaCard.DISMISS_ACTION, false)
+
+
+# Over closed eyes a page waits as a bubble does, with its time: a night goes by faster than anybody reads.
+func test_a_page_is_neither_drawn_nor_read_over_closed_eyes() -> void:
+	_start()
+	keeper.set_physics_process(false)
+	var card: LibretaCard = _page()
+	var left_s: float = card.time_left()
+	_lie_down()
+	_blink()
+	card._process(FRAME)
+	assert_false(card.visible, "it goes with the prompt")
+	assert_false(keeper._fade().is_busy(), "one frame before the dark")
+	assert_eq(_copies_beside(card), 0, "and leaves no copy in the picture that darkens")
+	for _frame: int in 60:
+		_blink(0.2)
+		card._process(4.0)
+		assert_false(card.visible)
+	_act(&"interact", true)
+	assert_eq(me.rest_state, 0)
+	var frames: int = 0
+	while frames < 60 and RestKeeper.eyes_shut(session):
+		card._process(FRAME)
+		assert_false(card.visible, "not through a sleeper who is still seen")
+		_blink()
+		frames += 1
+	assert_between(frames, 5, 40)
+	card._process(0.0)
+	assert_true(card.visible, "with the light")
+	assert_eq(card.time_left(), left_s, "and all of its time")
+
+
+# The copies of what has just left the screen (HudGhost) where `window` is.
+func _copies_beside(window: Control) -> int:
+	return window.get_parent().get_children(true).filter(func(node: Node) -> bool: return node.get_children().any(func(inner: Node) -> bool: return inner is HudGhost)).size()
+
+
+func _page() -> LibretaCard:
+	var card := CARD_SCENE.instantiate() as LibretaCard
+	hud.add_child(card)
+	card.set_process(false)
+	card.show_page("Día 1", "El Malecón de noche.", 60.0)
+	card._process(LibretaCard.DISMISS_AFTER_S + 0.1)
+	return card
 
 
 func _swing_left() -> float:
@@ -579,6 +762,47 @@ func test_the_storm_does_not_cut_a_line_that_warns() -> void:
 	me.meters.set_status(DataEnums.Status.BLEEDING, true)
 	hud.meter_voices.tick(FRAME)
 	assert_true(_bubble() != null and _bubble().warns)
+
+
+# A wound cuts a thought short, so the thought waits behind it as the storm comes in: with nothing to be seen going, and
+# with the raft going as the wound's line ends.
+func test_a_thought_behind_a_warning_comes_after_the_storms_line() -> void:
+	_start()
+	var watch: HurricaneWatch = _storm()
+	for sees_it_go: bool in [false, true] as Array[bool]:
+		CoopSession.fall_silent(me)
+		watch._moment = HurricaneWatch.WARNED
+		HurricaneKeeper.of(session).came = false
+		session.say_in_turn(me, THOUGHT)
+		session.show_bubble(me, ORDER, null, 3.0).warns = true
+		session.say_in_turn(me, WOUND, 3.0, true)
+		assert_eq(_bubble().after.map(func(line: SpeechBubble.Waiting) -> String: return line.text), [THOUGHT, WOUND])
+		HurricaneKeeper.of(session).came = true
+		var wreck: StormTaken = null
+		if sees_it_go:
+			wreck = StormTaken.new()
+			wreck.over = Rect2(me.position - Vector2(TILE, TILE), Vector2(TILE, TILE) * 2.0)
+			session.add_child(wreck)
+			wreck.set_process(false)
+			assert_true(StormTaken.covered(me, me.get_viewport_rect()))
+		var said: Array[String] = []
+		var over_the_wreck: Array[String] = []
+		for frame: int in 300:
+			watch.step()
+			if HeldThoughts.of(me) != null:
+				HeldThoughts.of(me).step(0.1)
+			if _bubble() != null:
+				_bubble()._process(0.1)
+			if not _seen().is_empty() and (said.is_empty() or said.back() != _seen()):
+				said.append(_seen())
+			if wreck != null and frame < 90:
+				over_the_wreck.assign(said)
+			elif wreck != null:
+				wreck.free()
+				wreck = null
+		assert_eq(said, [ORDER, WOUND, watch.last_line, THOUGHT] as Array[String], "what warns, the storm, and then the thought")
+		if sees_it_go:
+			assert_eq(over_the_wreck, [ORDER, WOUND] as Array[String], "no thought opens over the raft that goes")
 
 
 # solo-3: thirst goes under 25 as the storm comes in, the player three tiles south of the raft it takes.

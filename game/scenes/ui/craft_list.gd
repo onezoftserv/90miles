@@ -17,7 +17,7 @@ extends Control
 ## down, the wheel (routed from RunHud) and the pointer move the highlight; interact (E, A) or a
 ## click chooses. A choice this peer can see is refused (a dimmed row) shows its line and keeps the list open; otherwise the craft request goes to
 ## the host (`CoopSession.craft`, which starts the craft or places the site) and the list closes.
-## It also closes when the player leaves the bench's reach, goes down or leaves, a screen shows,
+## It also closes when the player leaves the bench's reach, goes down, lies down to rest or leaves, a screen shows,
 ## or pause is pressed, which it takes before the pause menu can. While it is open, and until
 ## interact is let go after it closes, the player's intent carries no interact press
 ## (`PlayerBody.hud_holds_interact`), so the host never sees a press meant for the list.
@@ -431,7 +431,7 @@ func detail_dimmed(index: int) -> bool:
 
 # Pause first, before the pause menu's _unhandled_input; then the list's own keys and buttons.
 func _input(event: InputEvent) -> void:
-	if not _open or event.is_echo():
+	if not _open or event.is_echo() or PlayerInput.is_to_get_up(event, body):
 		return
 	# Interact first: a player who gave it the gamepad's B chooses with it, and Start closes.
 	if not event.is_action_pressed(INTERACT_ACTION) and InputLabels.closes(event):
@@ -465,7 +465,8 @@ func _may_stay_open() -> bool:
 	var anchor := _anchor()
 	if not is_instance_valid(body) or anchor == null or screen_shown or not input_open.call():
 		return false
-	if body.downed or body.left_island:
+	# primero-lo-que-pasa: it closes as they lie down, or the press that gets them up would choose in the dark.
+	if body.downed or body.left_island or body.rest_state != 0:
 		return false
 	# From where its press was answered: a raft's jobs answer all along it, not only at their own point.
 	return anchor.distance_from(body.global_position) <= PlayerBody.HOLD_REACH_PX

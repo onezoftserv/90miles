@@ -160,13 +160,19 @@ func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
 
 
 # primero-lo-que-pasa: what this peer's player was saying as the storm comes in gives way to it; what was still to be
-# said waits until the storm's line is (HeldThoughts).
+# said waits until the storm's line is (HeldThoughts). A line that warns stays its time, and so does what warns behind
+# it; a thought that waits there comes after the storm's line like any other.
 func _clear_their_head() -> void:
 	var player: PlayerBody = session.body(local_peer)
 	var up := (player.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) if player != null else null) as SpeechBubble
-	if up == null or up.is_queued_for_deletion() or up.warns:
+	if up == null or up.is_queued_for_deletion():
 		return
-	var later: Array[SpeechBubble.Waiting] = up.give_way()
+	var later: Array[SpeechBubble.Waiting] = []
+	if up.warns:
+		later = up.after.filter(func(line: SpeechBubble.Waiting) -> bool: return not line.warns)
+		up.after = up.after.filter(func(line: SpeechBubble.Waiting) -> bool: return line.warns)
+	else:
+		later = up.give_way()
 	if not later.is_empty():
 		HeldThoughts.of(player, true).lines.append_array(later)
 

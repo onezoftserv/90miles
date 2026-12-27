@@ -81,6 +81,12 @@ static func woke_by(event: InputEvent) -> bool:
 	return event.get_instance_id() == _woke
 
 
+## primero-lo-que-pasa: whether `event` comes to get `body`, this peer's player, up: they still rest, or it has just done
+## it (the island may hear it before or after the window that asks). A window that is open takes no such press.
+static func is_to_get_up(event: InputEvent, body: PlayerBody) -> bool:
+	return woke_by(event) or (is_instance_valid(body) and body.rest_state != 0)
+
+
 ## la-b-no-agacha: the same for whatever was pressed this very frame, for a window that closes without the
 ## press in its hands (a page of the menu says "back", not which button said it). What was already down
 ## stays the player's: a crouch held since before the menu goes on after it.

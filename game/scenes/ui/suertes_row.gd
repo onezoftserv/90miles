@@ -96,7 +96,8 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_echo() or not choosing():
+	# primero-lo-que-pasa: the press that gets this player up shows no hand.
+	if event.is_echo() or not choosing() or PlayerInput.is_to_get_up(event, hud.session.body(hud.local_peer)):
 		return
 	for hand: int in ACTIONS.size():
 		if event.is_action_pressed(ACTIONS[hand]):

@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: No prompt for who rests
-The HUD SHALL show no interact prompt while the local player rests (a siesta, the night, a bed, the wait in the shade) or sits at the dominoes table: any key gets them up, and the press that does SHALL do nothing else, E among them. What its button begins with the hands or the voice (interact, use, give, attack, the item's card, the quick chat, a slot, a crouch, a run) waits until it is let go and pressed again; a second press while they still lie there gets them up too, and no more. A direction gets them up and walks, because it is held to go somewhere, and the keys of the menu, the map and the window keep their work. The host SHALL keep to it for every player, a guest too: who rests works at nothing and swings at nothing, and an interact that is down as they get up is spent until it is let go. The prompt and its button are back as soon as they are on their feet; it is drawn once the picture is clear (ui-shell "No words over closed eyes"). Each peer decides what it draws for its own player, and solo is the same.
+The HUD SHALL show no interact prompt while the local player rests (a siesta, the night, a bed, the wait in the shade) or sits at the dominoes table: any key gets them up, and the press that does SHALL do nothing else, E among them. What its button begins with the hands or the voice (interact, use, give, attack, the item's card, the quick chat, a slot, a crouch, a run) waits until it is let go and pressed again; a second press while they still lie there gets them up too, and no more. A direction gets them up and walks, because it is held to go somewhere, and the keys of the menu, the map and the window keep their work. A window of the run that was left open (the list of a bench or a raft, a locker, a trade, a choice, a talk, a sign's note) SHALL close as its player lies down, so none of them answers that press in the dark, and a page of the libreta is not put away by it. The host SHALL keep to it for every player, a guest too: who rests takes, holds and strikes nothing, and an interact that is down as they get up is spent until it is let go. Work that went on by itself before they lay down (a craft at a bench, a build that asks for no holding) goes on beside them, as the offer to lie down counts it (survival-meters "What goes on beside a sleeper is in the offer"). The prompt and its button are back as soon as they are on their feet; it is drawn once the picture is clear (ui-shell "No words over closed eyes"). Each peer decides what it draws for its own player, and solo is the same.
 
 #### Scenario: Solo, at the dominoes table
 - **GIVEN** a solo player at the dominoes table with a companion, within 1 tile of the box
@@ -23,6 +23,26 @@ The HUD SHALL show no interact prompt while the local player rests (a siesta, th
 - **GIVEN** one offline player asleep under the hut's roof, beside its workbench
 - **WHEN** interact gets them up
 - **THEN** its list does not open, and opens at the next press
+
+#### Scenario: Solo, the bench's list left open
+- **GIVEN** one offline player under the hut's roof at night, the bench's list open on a rope that they have everything for
+- **WHEN** they lie down with the rest button, and then press interact
+- **THEN** the list closes as they lie down, the press gets them up, and no rope is begun
+
+#### Scenario: Solo, a page half read
+- **GIVEN** one offline player at the dominoes table with a companion, a page of the libreta on show
+- **WHEN** interact gets them up
+- **THEN** the page is still there for the time it has left, and the next press with nothing else to do puts it away
+
+#### Scenario: Solo, a rope already begun
+- **GIVEN** one offline player who has just begun a rope at the bench
+- **WHEN** they lie down beside it for as long as it takes
+- **THEN** the rope is in their bag, and they still lie there
+
+#### Scenario: A guest with the list open
+- **GIVEN** a guest by a bench with its list open on a rope that they have everything for
+- **WHEN** the host lets them lie down, and interact gets them up
+- **THEN** the host begins no rope for them
 
 #### Scenario: A guest's press that was on its way
 - **GIVEN** a guest asleep beside a thing that can be picked up, whose interact reaches the host while they still lie there

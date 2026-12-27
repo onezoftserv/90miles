@@ -178,6 +178,14 @@ func test_the_line_and_the_keys() -> void:
 	assert_lte(hud.notice.top_y() + Letra.row_px(), row.position.y, "a notice stands over it")
 	hud.strip._show_line()
 	assert_false(hud.strip.item_line_panel.visible, "the line under it says nothing of the same keys")
+	# primero-lo-que-pasa: the press that gets a player up shows no hand.
+	var press := InputEventAction.new()
+	press.action = SuertesRow.ACTIONS[0]
+	press.pressed = true
+	session.body(HOST).rest_state = PlayerBody.REST_SIESTA
+	row._input(press)
+	assert_eq(hands.chosen, Suertes.NONE)
+	session.body(HOST).rest_state = 0
 	hands.choose(H.ROCK)
 	assert_string_contains(row.line(text, "en"), "No peeking")
 	row._process(0.0)

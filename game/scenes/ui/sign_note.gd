@@ -7,7 +7,8 @@ extends Control
 ## the sign's line in the game's language word-wrapped to at most 8 lines, a 4 px gap and the close
 ## line "[E] Cerrar" with the device's key; its height is fitted to the text as laid out. It never
 ## pauses. It closes when the player presses interact or pause (it takes both before anything else,
-## pause before the pause menu), leaves the sign's reach, goes down or leaves, or a screen shows.
+## pause before the pause menu), leaves the sign's reach, goes down, lies down to rest or leaves,
+## or a screen shows.
 ## While it is open, and until interact is let go after it closes, the player's intent carries no
 ## interact press (`PlayerBody.hud_holds_interact`), so the host never sees a press meant for the note.
 ## el-fallo: opening it tells its sign (`IslandSign.note_opened`), and a POI's sign whose reading lands
@@ -130,7 +131,9 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
-	HudGhost.leave(self, Vector2.UP)
+	# primero-lo-que-pasa: not as they lie down: the picture that darkens would keep the copy half way.
+	if not is_instance_valid(body) or body.rest_state == 0:
+		HudGhost.leave(self, Vector2.UP)
 	visible = false
 	sign_node = null
 	closed.emit()
@@ -158,7 +161,7 @@ func card_rect() -> Rect2:
 
 # Pause and interact first, before the pause menu and before anything else takes the press.
 func _input(event: InputEvent) -> void:
-	if not _open or event.is_echo():
+	if not _open or event.is_echo() or PlayerInput.is_to_get_up(event, body):
 		return
 	if event.is_action_pressed(INTERACT_ACTION) or InputLabels.closes(event):
 		close()
@@ -177,7 +180,8 @@ func _process(_delta: float) -> void:
 func _may_stay_open() -> bool:
 	if not is_instance_valid(body) or not is_instance_valid(sign_node) or screen_shown or not input_open.call():
 		return false
-	if body.downed or body.left_island:
+	# primero-lo-que-pasa: nor over closed eyes, where it would take the press that gets them up.
+	if body.downed or body.left_island or body.rest_state != 0:
 		return false
 	return body.global_position.distance_to(sign_node.global_position) <= PlayerBody.HOLD_REACH_PX
 
