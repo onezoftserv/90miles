@@ -30,8 +30,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_turista_greet_1"), SubRe
 script = ExtResource("3_line")
 id = &"turista_chat_1"
 speaker_id = &"turista"
-text_es = "Yo busqué señal para el teléfono. Dos rayitas: en la palma. Yo subí. Yo bajé muy rápido."
-text_en = "I looked for signal for the phone. Two bars: up the palm. I climbed. I came down very fast."
+text_es = "Yo busqué señal de teléfono. Dos rayitas: en la palma. Yo subí. Yo bajé muy rápido."
+text_en = "I looked for a phone signal. Two bars: up the palm. I climbed. I came down very fast."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_turista_chat_2"]

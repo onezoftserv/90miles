@@ -4613,7 +4613,7 @@ pitch_spread = 0.05
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
-caption_es = "Una tabla suelta"
+caption_es = "Tabla suelta"
 caption_en = "A loose board"
 
 [sub_resource type="Resource" id="Resource_rocking_chair"]
