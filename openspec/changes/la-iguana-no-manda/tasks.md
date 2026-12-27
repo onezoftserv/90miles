@@ -7,4 +7,5 @@
 ## 2. Tests
 
 - [x] 2.1 `test_la_iguana_no_manda.gd`: one player, offline: at 2.1 tiles, at 0.8, and while there is no leaving; a boa on the way and one beside the find
-- [ ] 2.2 The same seeds with the old rule and the new one, and what it changes in the wins
+- [x] 2.2 Seeds 1 to 40 with the bot as it was and as it is: 26 and 29 land (design.md)
+- [x] 2.3 `test_run_bot.gd` pinned again, from seed 3 to seed 7

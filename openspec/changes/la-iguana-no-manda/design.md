@@ -23,4 +23,5 @@ Reference games:
 
 ## Risks / Trade-offs
 
-- Tables made before this read too low for whoever steps away from animals (all but the idle bot). The same seeds are played with the old rule and the new one, and the result is written down with the change.
+- Tables made before this read a little low. Measured on 2026-12-27, careful bot, one player, seeds 1 to 40, the same tree (main 27c6a8b6 with `nadie-va-solo`): 26 of 40 land with the bot as it was, 29 with both mends. Nine runs change: seeds 12, 18 and 40 go from lost to won, and none from won to lost. The iguana's mend acted in one of the forty (seed 14, which lands sooner), the boa's in eight. The run that showed it (seed 8812) had both.
+- `test_run_bot.gd` plays one fixed seed, and the bot now loses it: it is pinned again, as that file's notes say how.
