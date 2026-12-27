@@ -91,7 +91,7 @@ func _light(burns_s: float) -> void:
 	fire.tens_left = floori(burns_s / 10.0)
 
 
-# As the game runs it: the clock, the fire, the background's wear, the meters and the keeper.
+# As the game runs it: the clock, the fire, the background's wear and the work in hand, the meters and the keeper.
 func _lie(seconds: float) -> float:
 	var slept_s: float = 0.0
 	for i: int in roundi(seconds / STEP_S):
@@ -100,7 +100,7 @@ func _lie(seconds: float) -> float:
 		session.climate.time_of_day_s += STEP_S
 		if fire != null:
 			fire.advance(STEP_S)
-		body.crafter.oficio.tick(STEP_S)
+		body.crafter.advance(STEP_S)
 		body.meters.tick(STEP_S, body._meter_context())
 		keeper.step(STEP_S)
 		slept_s += STEP_S
@@ -209,6 +209,30 @@ func test_solo_the_tide_comes_in_where_they_lie() -> void:
 	assert_eq(_said(), " (Energía +100)", "dry ground")
 	tide.band = [body.cell()] as Array[Vector2i]
 	assert_eq(_said(), " (Energía +49)", "the sea is back in seventy seconds")
+	# The low-tide chamber of a cave fills at the same turn, and takes its own from whoever it catches there.
+	tide.band = [] as Array[Vector2i]
+	assert_eq(_said(), " (Energía +100)")
+	tide.chamber = [body.cell()] as Array[Vector2i]
+	assert_eq(tide.catch_takes(body.cell()), tide.tuning.caught_meters)
+	assert_eq(_said(), " (Energía +%d)" % roundi(49.0 + tide.tuning.caught_meters[M.ENERGY]), "and the chamber's rock with it")
+	# And that is what they get up with.
+	var ours: RestForecast.Outcome = keeper._what_comes(body)
+	assert_eq(keeper.rest_for(1), N.NONE)
+	_lie(69.95)
+	body.terrain = tide.live
+	tide._catch_players()
+	assert_almost_eq(body.meters.energy, ours.energy, 0.5)
+	keeper.wake_for(1, N.NONE)
+	_clock(P.NIGHT, 560.0)
+	body.meters.set_value(M.ENERGY, 95.0)
+	assert_eq(_said(), " (Energía %d)" % roundi(5.0 + tide.tuning.caught_meters[M.ENERGY]), "a full body only loses by it")
+	body.meters.set_value(M.ENERGY, 0.0)
+	# At any second, not only at round ones.
+	for left_s: float in [63.93333333, 72.08333333, 97.31666667]:
+		_clock(P.NIGHT, 630.0 - left_s)
+		assert_almost_eq(keeper._what_comes(body).energy, left_s * keeper.tuning.sleep_energy_per_s + tide.tuning.caught_meters[M.ENERGY], 0.01, "%s s" % left_s)
+	_clock(P.NIGHT, 560.0)
+	tide.chamber = [] as Array[Vector2i]
 	# The last sandbar goes ring by ring, for good, and the fires on it with it.
 	tide.band = [] as Array[Vector2i]
 	tide.low = false
@@ -275,6 +299,79 @@ func test_solo_a_job_left_at_the_bench_and_a_song() -> void:
 			sabor.song_left_s = 10.0
 			assert_eq(_said(), " (Energía +%d)" % floori(70.0 + 10.0 * song.energy_per_s + 0.001))
 	assert_gt(sabor.song_left_s, 0.0, "there is one that gives energy")
+
+
+# A Fogata asks for no holding: it goes on being built beside whoever lies down, and working makes one hungrier.
+func test_solo_a_build_that_goes_on_beside_them() -> void:
+	_tired_by_a_fire()
+	_clock(P.NIGHT, DayClock.DAY_S - 100.0)
+	body.meters.set_value(M.ENERGY, 20.0)
+	var site := (load("res://scenes/structures/build_site.tscn") as PackedScene).instantiate() as BuildSite
+	site.recipe = GameState.content.get_entry(&"recipes", &"fire") as RecipeData
+	session.add_child(site)
+	site.global_position = body.global_position + Vector2(0.0, 16.0)
+	for id: StringName in site.recipe.inputs:
+		site.deposited[id] = site.recipe.inputs[id]
+	for tag: DataEnums.ItemTag in site.recipe.input_tags:
+		site.tags_deposited[tag] = site.recipe.input_tags[tag]
+	assert_almost_eq(site.work_room(), 1.0, 0.001)
+	var drains: float = SurvivalRules.hunger_drain(body.meter_context(), body.meters.tuning)
+	var takes_s: float = body.crafter.recipe_time(site.recipe)
+	assert_gt(takes_s, 10.0)
+	# Enough for the night, and not for the job too.
+	body.meters.set_value(M.HUNGER, drains * (100.0 + takes_s * 0.5))
+	assert_eq(_said(), " (Energía +70)")
+	assert_true(body.crafter.start_work(site))
+	var ours: RestForecast.Outcome = keeper._what_comes(body)
+	assert_lt(ours.energy, 69.0, "the stomach is empty before dawn")
+	assert_lt(ours.said_health(), 0.0)
+	# On a friend's own screen the crafter is idle: the host's row says only where they work.
+	body.crafter.cancel()
+	body.work_shown.clock = func() -> float: return 0.0
+	body.work_shown.take([BodyTask.SITE, site.global_position, 0.0, WorkShown.SITE_ROW_S])
+	var theirs: RestForecast.Outcome = _guest()._what_comes(body)
+	assert_almost_eq(theirs.energy, ours.energy, 0.5)
+	assert_almost_eq(theirs.said_health(), ours.said_health(), 0.5)
+	body.work_shown.clear()
+	# And that is what the night does.
+	assert_true(body.crafter.start_work(site))
+	body.meters.set_value(M.HEALTH, 90.0)
+	ours = keeper._what_comes(body)
+	assert_eq(keeper.rest_for(1), N.NONE)
+	_lie(99.95)
+	assert_almost_eq(body.meters.energy, 20.0 + ours.energy, 1.0)
+	assert_almost_eq(body.meters.health, 90.0 + ours.health, 1.0)
+
+
+# A build that lacks what it is made of is nobody's work: it wears no stomach, tonight or by day, until somebody puts the
+# next thing in.
+func test_solo_a_build_that_waits_for_wood_makes_nobody_hungrier() -> void:
+	_tired_by_a_fire()
+	_clock(P.NIGHT, DayClock.DAY_S - 100.0)
+	body.meters.set_value(M.ENERGY, 20.0)
+	var site := (load("res://scenes/structures/build_site.tscn") as PackedScene).instantiate() as BuildSite
+	site.recipe = GameState.content.get_entry(&"recipes", &"fire") as RecipeData
+	session.add_child(site)
+	site.global_position = body.global_position + Vector2(0.0, 16.0)
+	assert_eq(site.work_room(), 0.0)
+	var drains: float = SurvivalRules.hunger_drain(body.meter_context(), body.meters.tuning)
+	assert_true(body.crafter.start_work(site))
+	assert_false(body.crafter.is_crafting())
+	body.meters.set_value(M.HUNGER, drains * 150.0)
+	assert_eq(_said(), " (Energía +70)")
+	assert_eq(keeper.rest_for(1), N.NONE)
+	_lie(99.95)
+	assert_almost_eq(body.meters.hunger, drains * 50.0, 0.2)
+	assert_almost_eq(body.meters.energy, 90.0, 1.0)
+	# The last of it goes in, and the hands with it.
+	keeper.wake_for(1, N.NONE)
+	for id: StringName in site.recipe.inputs:
+		site.deposited[id] = site.recipe.inputs[id]
+	for tag: DataEnums.ItemTag in site.recipe.input_tags:
+		site.tags_deposited[tag] = site.recipe.input_tags[tag]
+	assert_true(body.crafter.is_crafting(), "whoever puts it there")
+	body.crafter.advance(STEP_S)
+	assert_lt(site.work_room(), 1.0)
 
 
 # With a roof a dead fire wakes nobody: with company the Ánimo it gave stops, and nobody reads that it was dark.

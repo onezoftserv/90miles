@@ -97,7 +97,14 @@ func forget_ground() -> void:
 
 
 func is_crafting() -> bool:
-	return _recipe != null or _site != null
+	return _recipe != null or (_site != null and not _waits_for_things())
+
+
+# ni-una-palabra-a-medias: whether the build they are at asks for no holding and lacks something it is made of. Waiting
+# for a stick is not working: it makes nobody hungrier and shows no hands at it. They are still the ones at it: with
+# the last of it in, whoever puts it there, they go on by themselves.
+func _waits_for_things() -> bool:
+	return is_instance_valid(_site) and _site.recipe != null and not _site.recipe.is_staged() and not _site.built and _site.work_room() <= 0.0
 
 
 ## la-gente-se-mueve: where the bench or the site worked at stands, or `body`'s own place with neither.

@@ -376,10 +376,18 @@ func dry_left_s(cell: Vector2i) -> float:
 			if rings.has(cell) and rings[cell] <= ring_cut(step, bar_steps(), deepest_ring):
 				return maxf(0.0, tuning.flood_at[step - 1] * bar_limit_s - bar_clock_s)
 		return INF
-	var left_s: float = next_turn_in_s() if low and (band.has(cell) or _rim_set.has(cell)) else INF
+	var left_s: float = next_turn_in_s() if low and (band.has(cell) or _rim_set.has(cell) or chamber.has(cell)) else INF
 	if _flood_set.has(cell) and king_flag() and not king:
 		left_s = minf(left_s, fposmod(viva.from_s - time_s(), DayClock.DAY_S))
 	return left_s
+
+
+## What the flood takes from whoever it catches at `cell`, by meter: nothing outside the chamber.
+func catch_takes(cell: Vector2i) -> Dictionary[DataEnums.Meter, float]:
+	var takes: Dictionary[DataEnums.Meter, float] = {}
+	if chamber.has(cell):
+		takes.assign(tuning.caught_meters)
+	return takes
 
 
 ## la-tierra-viva, for drawing only: the dry cells the next turn or flood step puts under water, when it

@@ -21,8 +21,8 @@ var _dark: bool = false
 
 
 ## One frame of `body`, the one on show, with `delta` seconds of the viewer's own time. `alone_in_the_dark`:
-## what MeterWhy found on it.
-func step(body: PlayerBody, meters: SurvivalMeters, delta: float, alone_in_the_dark: bool) -> void:
+## what MeterWhy found on it. `unread`: something lies over what it says, and its seconds wait.
+func step(body: PlayerBody, meters: SurvivalMeters, delta: float, alone_in_the_dark: bool, unread: bool = false) -> void:
 	if body == null or meters == null or meters.dead or meters.downed or meters.last_stand:
 		reset()
 		return
@@ -34,7 +34,8 @@ func step(body: PlayerBody, meters: SurvivalMeters, delta: float, alone_in_the_d
 		_dark = _dark or alone_in_the_dark
 		_wait_s = SETTLE_S
 		return
-	_left_s = maxf(_left_s - delta, 0.0)
+	if not unread:
+		_left_s = maxf(_left_s - delta, 0.0)
 	if _before.is_empty():
 		return
 	_wait_s -= delta
