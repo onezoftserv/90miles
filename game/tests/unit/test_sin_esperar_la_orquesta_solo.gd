@@ -72,21 +72,24 @@ func test_opening_the_bank_reads_no_sound() -> void:
 	assert_false(bank.entry(&"footstep").is_read(0))
 
 
+# 2026-12-27, change con-otra-melodia: the lobby has a loop of its own, one press from the title: it is read right after the
+# title's, and it was among the endings here only because it is the shell's.
 func test_the_title_comes_first_then_the_menus_and_the_endings_last() -> void:
 	var bank: SoundBank = _fresh()
 	var order: PackedStringArray = SoundWarmer.new(bank).paths()
 	assert_eq(order.size(), _files(bank), "every file has its turn")
 	assert_eq(order[0], bank.entry(bank.title_music).file)
+	assert_eq(order[1], bank.entry(bank.lobby_music).file)
 	var menus: PackedStringArray = []
 	var endings: PackedStringArray = []
 	for sound: SoundData in bank.entries:
 		if String(sound.id).begins_with(SoundWarmer.MENUS):
 			menus.append(sound.file)
 			menus.append_array(sound.take_files)
-		elif sound.id != bank.title_music and bank.shell_music().has(sound.id):
+		elif sound.id != bank.title_music and sound.id != bank.lobby_music and bank.shell_music().has(sound.id):
 			endings.append(sound.file)
 	assert_gt(menus.size(), 3)
-	assert_eq(order.slice(1, menus.size() + 1), menus)
+	assert_eq(order.slice(2, menus.size() + 2), menus)
 	assert_gt(endings.size(), 3)
 	assert_eq(order.slice(-endings.size()), endings)
 

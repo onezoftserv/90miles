@@ -112,6 +112,7 @@ func test_solo_the_bale_is_taken_at_sea_and_traded_for_the_tow() -> void:
 	LibretaKeeper.of(shell.session).card.clear()
 	var keeper := NpcKeeper.of(shell.session)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	var crew := keeper.body_of(OWNERS)
 	assert_not_null(crew, "the bale's owners stand on the next island")
 	if crew == null:
@@ -179,6 +180,7 @@ func test_solo_hidden_all_night_they_come_looking_on_the_next_island() -> void:
 	_carry(body)
 	await rig.go_to(shell, 2)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	assert_not_null(keeper.body_of(OWNERS), "on the coast cay")
 	if keeper.body_of(OWNERS) == null:
 		return
@@ -201,6 +203,7 @@ func test_solo_hidden_all_night_they_come_looking_on_the_next_island() -> void:
 		return
 	# Seen on a robbery night: the bale goes with everything but the keepsake.
 	body.stealth_state = MovementStep.Stealth.VISIBLE
+	smugglers.landed_for_s = 60.0
 	_set_time(shell, NIGHT_S)
 	body.global_position = crew.global_position + Vector2(3.0 * IslandLayout.TILE, 0.0)
 	smugglers.step(0.1)
@@ -228,6 +231,7 @@ func test_solo_without_the_bale_there_is_no_deal() -> void:
 	await rig.go_to(shell, 2)
 	var keeper := NpcKeeper.of(shell.session)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	var crew := keeper.body_of(OWNERS)
 	assert_not_null(crew)
 	if crew == null:

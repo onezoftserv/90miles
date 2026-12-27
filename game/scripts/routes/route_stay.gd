@@ -50,6 +50,9 @@ static func names(route: RouteData, sender: PlayerBody, run_session: CoopSession
 			candidates.append(other)
 	var anchor: Vector2 = sender.global_position
 	var riders: Array[PlayerBody] = RouteLauncher.riders(route, sender, candidates, anchor)
+	# lo-prometido: whoever holds it could not leave now (tired, bleeding), so this use leaves nobody.
+	if riders.is_empty():
+		return found
 	for other: PlayerBody in friends(run_session, candidates, riders):
 		if other != sender:
 			found.append(run_session.player_name(run_session.peer_of(other)))

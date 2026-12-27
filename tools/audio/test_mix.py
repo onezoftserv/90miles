@@ -279,7 +279,11 @@ class TrackedMixTest(unittest.TestCase):
         files = [1 + len(entry["takes"]) for sid, entry in entries.items() if sid.startswith("habla_")]
         self.assertGreaterEqual(min(files), rule["all_the_time"]["takes"], "and what people talk with is asked, by its takes")
         steps = re.search(r"^pickup_steps = PackedFloat32Array\((.*)\)$", text, re.M).group(1).split(", ")
-        self.assertEqual(rule["all_the_time"]["raised"], {"pickup": float(steps[-1])}, "the top of the bank's scale")
+        # 2026-12-23, change la-mar-con-lo-suyo: re-pinned on purpose, a pull at a rope is played higher as it tightens too.
+        sea = (mix.BANK.parent / "sea_sounds.tres").read_text(encoding="utf-8")
+        tight = float(re.search(r"^haul_tight_pitch = (.*)$", sea, re.M).group(1))
+        raised = {"pickup": float(steps[-1]), "rope_haul": round(12.0 * math.log2(tight), 0)}
+        self.assertEqual(rule["all_the_time"]["raised"], raised, "the top of the bank's scale, and of a rope's")
 
 
 if __name__ == "__main__":

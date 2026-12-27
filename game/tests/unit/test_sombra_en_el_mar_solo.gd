@@ -1,15 +1,18 @@
 extends GutTest
 ## sombra-en-el-mar with exactly 1 player, offline (ui-shell "Heat at sea"). At noon in the middle of a crossing the
 ## lone sailor said that a palm covers nothing and that they were off to the shade (run seed 5402): there is no roof
-## and no tree out there. At sea they name what there is: land ahead, and the awning a raft can carry. Nothing in
-## the bag can be used on a crossing, so they don't ask for it.
+## and no tree out there. At sea they name what there is, the awning a raft can carry and land, and what cures ashore
+## they leave for the shore: nothing in the bag can be eaten, drunk or put on in the middle of a crossing.
 
 const HEAT_SETS: Array[StringName] = [&"heat_50", &"heat_25", &"burnt", &"sunstroke"]
 ## What the lines of land send to, and nobody finds at sea.
-const NOT_AT_SEA_ES: Array[String] = ["techo", " a la sombra", "pa' la sombra", "al agua", "chapuzón", " mata", "coco"]
-const NOT_AT_SEA_EN: Array[String] = ["roof", "into the shade", "into the water", "a dip", "palm", "coconut"]
-const REMEDIES_ES: Array[String] = ["tierra", "orilla", "toldo"]
-const REMEDIES_EN: Array[String] = ["land", "shore", "awning"]
+const NOT_AT_SEA_ES: Array[String] = ["techo", " a la sombra", "pa' la sombra", "al agua", "chapuzón", " mata"]
+const NOT_AT_SEA_EN: Array[String] = ["roof", "into the shade", "into the water", "a dip", "palm"]
+## What only serves ashore, and the words that have to go with it.
+const ASHORE_ES: Array[String] = ["coco", "sábila"]
+const ASHORE_EN: Array[String] = ["coconut", "aloe"]
+const SHORE_ES: String = "en tierra"
+const SHORE_EN: String = "ashore"
 const LONGEST: int = 85
 
 var settings_path: String = UserTmp.path("test_sombra_en_el_mar_solo_settings.cfg")
@@ -85,28 +88,27 @@ func test_solo_ashore_the_usual_ones() -> void:
 	assert_true([&"burnt", &"burnt_no_shade"].has(_said()), "the words of land, by whether the island gives shade")
 
 
-func test_every_line_said_at_sea_names_what_there_is() -> void:
+func test_no_line_said_at_sea_sends_to_what_is_not_there() -> void:
 	var lines := DeathLines.from_catalog(GameState.content, MeterVoices.CONTENT_ID)
 	for key: StringName in HEAT_SETS:
 		var afloat := StringName(key + MeterVoices.AT_SEA_SUFFIX)
 		assert_gte(lines.count(afloat), 3, "%s has its own words" % afloat)
 		for nth: int in lines.count(afloat):
 			var line := lines.line_for(afloat, 0, nth)
-			_check(line.text_es, REMEDIES_ES, NOT_AT_SEA_ES)
-			_check(line.text_en, REMEDIES_EN, NOT_AT_SEA_EN)
+			_check(line.text_es, ASHORE_ES, SHORE_ES, NOT_AT_SEA_ES)
+			_check(line.text_en, ASHORE_EN, SHORE_EN, NOT_AT_SEA_EN)
 			assert_lte(line.text_es.length(), LONGEST, line.text_es)
 
 
-func _check(text: String, remedies: Array[String], absent: Array[String]) -> void:
+func _check(text: String, ashore: Array[String], shore: String, absent: Array[String]) -> void:
 	var low: String = text.to_lower()
-	assert_true(remedies.any(func(word: String) -> bool: return low.contains(word)), "a remedy: %s" % text)
+	if ashore.any(func(word: String) -> bool: return low.contains(word)):
+		assert_string_contains(low, shore, "it serves ashore, and the line says so: %s" % text)
 	for word: String in absent:
 		assert_false(low.contains(word), "%s: %s" % [word, text])
 
 
-func test_solo_a_coconut_waits_for_land() -> void:
+func test_solo_a_coconut_waits_for_the_shore() -> void:
 	await _land()
-	reef.body.inventory.add(&"coco", 1)
-	var slot: int = reef.body.inventory.slots.find_custom(func(held: InventorySlot) -> bool: return held.item_id == &"coco")
-	assert_eq(UsePlan.actor_reason(reef.body, true, slot, 0), ItemUser.Reason.AT_SEA, "nothing is drunk on a crossing")
-	assert_eq(UsePlan.actor_reason(reef.body, false, slot, 0), ItemUser.Reason.OK, "ashore it is")
+	assert_eq(UsePlan.actor_reason(reef.body, true, 0, 0), ItemUser.Reason.AT_SEA, "so no line sends anybody to one")
+	assert_eq(UsePlan.actor_reason(reef.body, false, 0, 0), ItemUser.Reason.OK, "ashore it cools as ever")

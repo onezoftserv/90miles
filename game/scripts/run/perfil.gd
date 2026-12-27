@@ -655,6 +655,15 @@ func log_run(islands_reached: int, days: int, landed: bool, cause: String, detai
 		run_log.resize(MAX_LOG)
 
 
+## otra-conga: which of this install's runs the one being played, `key` (its seed), is, from 1: the number it was logged
+## with if it was counted as it stood before and goes on, else the next. One hardly begun and given up counts as none.
+func run_number(key: int) -> int:
+	for entry: Dictionary in run_log:
+		if key != 0 and entry.get("run", 0) == key and entry.get(LOG_CUT, false):
+			return entry["number"]
+	return runs + 1
+
+
 ## aunque-se-caiga: takes the run being closed (`run_key`) out of the log and the count when it was counted as
 ## it stood before, the runs after it moving up one, and returns its entry: its islands and its LOG_PAID are paid
 ## already. Empty when it was not. Does not save.
@@ -667,6 +676,14 @@ func recount_cut_run() -> Dictionary:
 				run_log[newer]["number"] = maxi(run_log[newer]["number"] - 1, 0)
 			runs = maxi(runs - 1, 0)
 			return entry
+	return {}
+
+
+## en-la-cosa: what run `key`, counted as it stood and not closed since, has added to the counts already.
+func counts_paid(key: int) -> Dictionary:
+	for entry: Dictionary in run_log:
+		if key != 0 and entry.get("run", 0) == key and entry.get(LOG_CUT, false):
+			return entry.get(LOG_PAID, {}).get(PAID_COUNTS, {})
 	return {}
 
 

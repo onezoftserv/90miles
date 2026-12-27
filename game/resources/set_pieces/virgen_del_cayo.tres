@@ -6,6 +6,7 @@
 script = ExtResource("1_piece")
 description_es = "Un nicho de piedras con una Virgencita de yeso, el manto azul descascarao. Alguien le dejó un cabo de vela y un centavo. Aquí uno respira mejor."
 description_en = "A niche of stones with a little plaster Virgin, her blue mantle flaking. Someone left her a candle stub and a centavo. You breathe easier here."
+more_descriptions = PackedStringArray("Una Virgencita de yeso en su nicho de piedras, con un botón y dos caramelos. El que pasó antes no tenía ni un centavo. Aquí uno respira mejor.", "A little plaster Virgin in her niche of stones, with a button and two pieces of candy. Whoever came before didn't have so much as a centavo. You breathe easier here.", "En el nicho, la Virgencita. Delante, un papelito doblao: «Virgencita, lo mismo de siempre, pero pa'l norte». Aquí uno respira mejor.", "In the niche, the little Virgin. In front of her, a folded note: \"Little Virgin, the usual, but northbound.\" You breathe easier here.")
 min_island = 2
 chance = 0.5
 once_per_run = false

@@ -26,6 +26,11 @@ const STANDARD_PATH: String = "res://resources/patrol_cue_tuning.tres"
 ## The sound bank ids of a step on land and of a stroke in the water.
 @export var land_cue_id: StringName = &""
 @export var water_cue_id: StringName = &""
+## cuando-toca-el-agua: a step of somebody drawn on their feet in the water: the reef flat's, a slap in a finger of it.
+@export var step_wading_sound_id: StringName = &"step_wet"
+## How much softer that step is than a stroke in the bank, by the mix's own measure (tools/audio/mix.py): given back
+## where the water carries it to a patrol, so that whoever wades there hears as much as whoever swims.
+@export_range(0.0, 12.0, 0.1) var wading_lift_db: float = 4.1
 ## los-pasos: the step's cue on each ground; a ground that is not here plays `land_cue_id`.
 @export var ground_cue_ids: Dictionary[DataEnums.Terrain, StringName] = {}
 ## los-pasos: a step's level on land by the gait, in dB on top of its cue's bank level. No patrol hears
@@ -39,6 +44,9 @@ const STANDARD_PATH: String = "res://resources/patrol_cue_tuning.tres"
 ## Tiles walked, run or crawled per step, and swum per stroke.
 @export var stride_tiles: float = 0.9
 @export var stroke_tiles: float = 1.2
+## cuando-toca-el-agua: seconds without moving before the part of a stride walked so far is forgotten. A screen that
+## draws faster than the simulation runs sees a walker stand still on every other frame.
+@export var stopped_s: float = 0.1
 ## Seconds between ripples while the player keeps still and still gives themselves away (floating).
 @export var still_ripple_s: float = 1.6
 ## A stroke's level, in dB on top of its bank level, for a movement no patrol picks up and for one
@@ -91,6 +99,12 @@ func ground_level_db(movement: MovementStep.Move, other_foot: bool) -> float:
 	return level + (other_foot_db if other_foot else 0.0)
 
 
+## cuando-toca-el-agua: the least a wader's step has, with either foot, where a stroke at `stroke_db` (StepNoise) would
+## be heard by a patrol: as loud as that stroke, for on their feet they are found no less.
+func wading_level_db(stroke_db: float) -> float:
+	return stroke_db + wading_lift_db
+
+
 ## What is wrong with the numbers, one line each (none when they are sound).
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
@@ -105,6 +119,10 @@ func problems() -> PackedStringArray:
 			found.append("step %d is not louder than step %d" % [i, i - 1])
 	if stride_tiles <= 0.0 or stroke_tiles <= 0.0 or still_ripple_s <= 0.0 or ring_s <= 0.0:
 		found.append("a stride, a stroke, the still ripple and the ring's time must be above 0")
+	if stopped_s <= 0.0 or stopped_s > still_ripple_s:
+		found.append("whoever stands still has stopped before their first ripple, and not in one frame")
+	if step_wading_sound_id.is_empty() or wading_lift_db < 0.0:
+		found.append("whoever wades makes no sound, or less of it near a patrol")
 	if quiet_db >= loud_db:
 		found.append("quiet_db is not under loud_db")
 	if run_db > loud_db or walk_db >= run_db or crouch_db >= walk_db or other_foot_db > 0.0 or other_foot_pitch <= 0.0:

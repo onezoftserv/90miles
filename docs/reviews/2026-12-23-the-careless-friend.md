@@ -10,7 +10,7 @@ they still recover?
 | Burns the wood of the raft | The others' goal counts the wood again; each squall brings more | The same: it is funny, and it costs a while |
 | Lights a fire and wakes the guard | Everybody hears the guard and sees the fire. With a friend caught, the goal still said to look for tubes | The goal says whom to set free, and the captive reads who can do it |
 | Is caught, or quits, with the raft's tubes | On some islands the others had no raft any more | The tide brings back what they are short of |
-| Pushes off with a friend still ashore | One second of a button, no warning | The first press only warns; the friend ashore reads it and has 6 s to shout; whoever is left reads who took it |
+| Pushes off with a friend still ashore | One second of a button, no warning | The first press only warns; the friend ashore reads it and has until the second press, 6 s at most, to shout; whoever is left reads who took it |
 | Walks away from the keyboard | They looked like anybody else | "En la luna" beside their name after 90 s |
 
 ## What would need a real change in how co-op works

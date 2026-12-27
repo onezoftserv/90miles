@@ -134,7 +134,8 @@ func test_reaching_an_island_writes_one_line_and_shows_it() -> void:
 	assert_false(get_tree().paused)
 
 
-func test_an_island_restarted_after_a_capture_writes_nothing_more() -> void:
+# letra-fresca: landing there again is a note beside the island's own line, which stays one.
+func test_an_island_restarted_after_a_capture_has_one_line_of_its_own() -> void:
 	var shell := _shell(3)
 	var keeper := LibretaKeeper.of(shell.session)
 	await _go(shell, COAST)
@@ -144,8 +145,9 @@ func test_an_island_restarted_after_a_capture_writes_nothing_more() -> void:
 	assert_eq(shell.travel.history.current_index(), 1, "back on the sandbar")
 	assert_eq(keeper.book().entries.size(), 1, "island 1 writes nothing")
 	await _go(shell, COAST)
-	assert_eq(keeper.book().entries.size(), 1, "island 2 already has its line")
+	assert_eq(keeper.book().entries.size(), 2, "island 2 already has its line: the second landing is a note")
 	assert_eq(keeper.book().entries[0]["id"], first_id)
+	assert_eq(keeper.book().entries[1].get("note"), &"de_vuelta_2_2")
 	assert_true(keeper.arrive().is_empty(), "asked again directly: still nothing")
 
 
@@ -191,7 +193,7 @@ func test_the_next_run_finds_the_last_runs_line_on_the_sandbar() -> void:
 	(shell.screen as SummaryScreen).restart_requested.emit()
 	var note := LibretaKeeper.of(shell.session).left_note()
 	assert_not_null(note)
-	assert_string_contains(note.line(), "pa' quien venga detrás")
+	assert_string_contains(note.line(), "todavía mojá")
 	assert_string_contains(note.line(), line["es"])
 	assert_string_contains(note.line("en"), line["en"])
 	assert_lte(SignNote.wrap_count(note.line()), SignNote.MAX_LINES)

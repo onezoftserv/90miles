@@ -158,9 +158,20 @@ func test_solo_meets_heals_identifies_takes_his_pills_and_speaks_at_the_pier() -
 	assert_eq(member.state.doses, 2, "one pill a day")
 	assert_eq(keeper.last_call, &"alfredo_pill_1", "he says so")
 	assert_eq(alfredo.doses, 2)
+	# lo-que-acaba-de-pasar: with something else still over his head the pill waits, and the roof comes first.
+	member.state.doses = 3
+	assert_lt(member.quiet_s, CompanionKeeper.DOSE_AFTER_S, "he has just said so")
+	keeper.last_call = &""
+	await _night_and_dawn()
+	assert_eq([member.state.doses, keeper.last_call], [2, &""], "he takes it, and lets his words be read")
+	member.quiet_s = CompanionKeeper.DOSE_AFTER_S
+	keeper._physics_process(FRAME_S)
+	assert_eq(keeper.last_call, &"alfredo_pill_2", "and then he says so")
 	# Out of pills: the dawn costs him 20 health and his badge asks for them.
 	member.state.doses = 0
 	member.state.health = 100.0
+	# lo-que-acaba-de-pasar: a day has gone by since he said his good morning.
+	member.quiet_s = CompanionKeeper.DOSE_AFTER_S
 	await _night_and_dawn()
 	assert_almost_eq(member.state.health, 80.0, 0.5, "health -20 with no pill")
 	assert_true(String(keeper.last_call).begins_with("alfredo_no_pill_"), "he says so")

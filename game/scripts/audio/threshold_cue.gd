@@ -30,6 +30,11 @@ func observe(value: float) -> bool:
 	return false
 
 
+## un-no-tambien-se-oye: what it fired was never heard, so it may fire for the same fall again.
+func arm() -> void:
+	_armed = true
+
+
 ## The next value seeds again (a new body).
 func reset() -> void:
 	_seen = false

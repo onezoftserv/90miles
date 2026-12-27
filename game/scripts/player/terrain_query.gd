@@ -31,8 +31,8 @@ func has_shade() -> bool:
 	return false
 
 
-## True under a roof, a tarp or a canopy, which keep the rain off as well as the sun; the shade of a
-## pit open to the sky is not a roof (la-pala).
+## True under a roof, a tarp or a canopy; the shade of a pit open to the sky is not a roof (la-pala). Whether it
+## keeps the rain and the wind off is `is_indoors` and `is_sheltered` (a car's bare chassis does not).
 func is_roofed(_cell: Vector2i) -> bool:
 	return false
 

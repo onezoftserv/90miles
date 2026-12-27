@@ -11,6 +11,7 @@ add_squall = true
 squall_share = 0.55
 line_s = 8.0
 opening = PackedStringArray("El Estrecho. La corriente tira pa'l este. Hay tiburones, y turbonada pa'l que se demore.", "The Straits. The current drags you east. There are sharks, and a squall for whoever dawdles.", "Antes del arrecife pasa la última lancha. Del otro lado está la Florida.", "Before the reef the last patrol passes. Florida is on the other side.")
+held_opening = PackedStringArray("El Estrecho. La corriente hala, y el rumbo 'tá agarrao. Quedan tiburones, y turbonada pa'l lento.", "The Straits. The current pulls, the course holds. That leaves sharks, and a squall if you dawdle.", "El Estrecho, caballero: tiburones, y turbonada pa'l lento. La corriente trajo certificado médico.", "The Straits, caballero: sharks, and a squall if you dawdle. The current called in sick.", "Último tramo, el Estrecho: tiburones, turbonada pa'l lento, y se fue la corriente, como en el barrio.", "The Straits: sharks, a squall if you dawdle, and the current's been cut, like the power back home.")
 beam_flag = &"caridad_lamp"
 beam_flag_unkept = &"faro_prendido"
 beam_current_factor = 0.5

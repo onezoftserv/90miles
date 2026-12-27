@@ -40,6 +40,7 @@ const EPSILON: float = 0.001
 const SHAKE_STEP_S: float = 1.0 / 30.0
 ## The bar's fill area, inside the box's 1 px outline.
 const FILL_SIZE: Vector2 = Vector2(48.0, 5.0)
+const OWED_INSET_PX: float = 1.0
 
 ## A row's height.
 const ROW_PX: float = 10.0
@@ -460,6 +461,10 @@ func _place_cues() -> void:
 	_owed_part.visible = _owed > EPSILON
 	if _owed_part.visible:
 		_place(_owed_part, maxf(bar.value - _owed, bar.min_value), bar.value, width, span)
+		# sin-fiarse-del-color: a row of the fill runs on over it and under it, so the end that is going reads as
+		# hollow; dark brown on the bar's dark hole, it looked gone already to whoever sees no red.
+		_owed_part.position.y = OWED_INSET_PX
+		_owed_part.size.y = FILL_SIZE.y - OWED_INSET_PX * 2.0
 	_lost.visible = _losing()
 	if _lost.visible:
 		_place(_lost, bar.value, _lost_top, width, span)

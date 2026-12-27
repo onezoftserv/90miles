@@ -509,13 +509,17 @@ static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession
 
 ## pa-remendar (inventory-hud "The launch says where the mending is"): the line the launch prompt of `raft` adds while
 ## the goal on the island `island` is to mend her. The launch answers round her own cell and the mending all over the
-## rest of her, so whoever came to mend and stopped there set off on a raft that falls apart.
+## rest of her, so whoever came to mend and stopped there set off on a raft that falls apart. While another job
+## (a fitting begun: primero-lo-empezado) lies on her, her work asks for that one's things: the line names it.
 static func mend_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, island: IslandLayoutData, words: HudText, locale: String) -> PackedStringArray:
 	if player == null or run_session == null or raft.work_point == null:
 		return PackedStringArray()
-	var goal := Objective.from(run_session, run_session.peer_of(player), island, words, locale)
+	if Objective.from(run_session, run_session.peer_of(player), island, words, locale).step != Objective.Step.MEND:
+		return PackedStringArray()
+	if raft.job != null and raft.job.recipe != null and raft.job.recipe.output_kind != RecipeData.OutputKind.VESSEL_REPAIR:
+		return PackedStringArray([words.line(&"raft_mend_after", locale) % raft.job.recipe.get_display_name(locale)])
 	var way: Vector2i = CreatureNav.cell_of(raft.work_point.global_position) - CreatureNav.cell_of(player.global_position)
-	if goal.step != Objective.Step.MEND or way == Vector2i.ZERO:
+	if way == Vector2i.ZERO:
 		return PackedStringArray()
 	return PackedStringArray([words.line(&"raft_mend", locale) % words.line(VariantWatch.heading_key(way), locale)])
 
@@ -524,7 +528,7 @@ static func mend_lines(raft: Raft, player: PlayerBody, run_session: CoopSession,
 ## leave a companion who joined the party on the island ("Papo se queda"): the ones standing beyond
 ## the boarding radius or with no room after the players who would ride (RouteLauncher.riders). Two
 ## are named ("Papo y Dayana se quedan"); more, or two whose line would not fit STAY_LINE_PX, are
-## counted ("Se quedan 3 compañeros"). uno-se-apura: the friends who play and would stay are named before
+## counted ("Se quedan 3 en tierra"). uno-se-apura: the friends who play and would stay are named before
 ## them, wherever they are on the island. None when everyone boards. The keeper is found by its group.
 ## It never refuses the launch.
 static func companion_lines(route: RouteData, anchor: Vector2, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
@@ -556,7 +560,7 @@ static func companion_lines(route: RouteData, anchor: Vector2, player: PlayerBod
 
 
 ## a-bordo: "Papo se queda", "Papo y Dayana se quedan" or, for more or a line too long, "Se quedan 3
-## compañeros"; "" for nobody.
+## en tierra"; "" for nobody.
 static func stay_line(names: PackedStringArray, words: HudText, locale: String) -> String:
 	if names.is_empty():
 		return ""
@@ -1267,6 +1271,11 @@ func _show_waiting(point: Interactable) -> void:
 	visible = true
 	_shown_on = point
 	queue_redraw()
+
+
+## un-no-tambien-se-oye: whether all it shows is what the thing beside the player waits for, so that a press does nothing.
+func only_waits() -> bool:
+	return visible and not is_instance_valid(target) and is_instance_valid(_shown_on) and _shown_on is FoodPoint
 
 
 ## letra-clara: where the target mark is drawn (HUD pixels, its bottom tip), or NO_MARK when the prompt

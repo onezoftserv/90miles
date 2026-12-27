@@ -265,6 +265,7 @@ func test_the_bundles_of_a_raft_lost_since_the_landing_are_there_on_going_on() -
 	var landed: Dictionary = _counts(TIED_UP)
 	for again: int in 2:
 		await _close_and_go_on()
+		assert_false(_shell.travel.came_in_pieces, "lo-que-acaba-de-pasar: she landed whole, and nobody says otherwise")
 		for id: StringName in TIED_UP:
 			assert_gt(landed[id], 0, "%s was there" % id)
 			assert_eq(_about(id), landed[id], "%s, time %d" % [id, again])

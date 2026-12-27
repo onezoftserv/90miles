@@ -3,7 +3,8 @@ extends RefCounted
 ## sin-esperar-la-orquesta (audio "The first screen does not wait for the sounds"): reads the bank's files one after another
 ## while the title shows, on a thread of its own, so that the game never waits for them all and none is read as it is
 ## needed. Its own thread, because the engine has one or two for slow work on most machines, and the next islands are
-## made there for seconds. What the first screens can ask for comes first and the endings last. A sound asked for
+## made there for seconds. What the first screens can ask for comes first (the title's tune, the lobby's, which is one press
+## away, and the buttons) and the endings last. A sound asked for
 ## before its turn is read then and there by SoundData. It holds nothing itself: what is read goes to its SoundData.
 ## Whoever starts it calls `step` each frame, and `finish` before letting go of it.
 
@@ -66,6 +67,7 @@ func _init(bank: SoundBank) -> void:
 	if bank == null:
 		return
 	var endings: Array[StringName] = bank.shell_music()
+	var lobby: Array[Turn] = []
 	var menus: Array[Turn] = []
 	var rest: Array[Turn] = []
 	var last: Array[Turn] = []
@@ -75,6 +77,8 @@ func _init(bank: SoundBank) -> void:
 		var into: Array[Turn] = rest
 		if sound.id == bank.title_music:
 			into = _turns
+		elif sound.id == bank.lobby_music:
+			into = lobby
 		elif String(sound.id).begins_with(MENUS):
 			into = menus
 		elif endings.has(sound.id):
@@ -86,6 +90,7 @@ func _init(bank: SoundBank) -> void:
 			turn.sound = sound
 			turn.number = number
 			into.append(turn)
+	_turns.append_array(lobby)
 	_turns.append_array(menus)
 	_turns.append_array(rest)
 	_turns.append_array(last)

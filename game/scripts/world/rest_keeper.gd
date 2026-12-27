@@ -391,6 +391,10 @@ func refusal_for(body: PlayerBody) -> Note:
 	if kind == State.AWAKE:
 		return Note.NOT_TIME
 	var cell: Vector2i = body.cell()
+	# aunque-entre-el-mar: no lying down in the wind, by a fire or by the beached car either, and in a flooded pit
+	# it is the wind that is said.
+	if _blowing() and not body.terrain.is_sheltered(cell):
+		return Note.WAIT_STORM
 	if TerrainQuery.is_water(body.terrain.terrain_at(cell)):
 		return Note.WET
 	if body.meters.thirst <= 0.0:
@@ -400,9 +404,7 @@ func refusal_for(body: PlayerBody) -> Note:
 	if kind == State.WAIT:
 		if body.meters.thirst <= tuning.wait_thirst_min:
 			return Note.THIRST
-		if _blowing():
-			return Note.NONE if body.terrain.is_sheltered(cell) else Note.WAIT_STORM
-		return Note.NONE if body.terrain.is_shaded(cell) else Note.WAIT_SUN
+		return Note.NONE if _blowing() or body.terrain.is_shaded(cell) else Note.WAIT_SUN
 	return Note.NONE if _has_bed(body) else Note.NO_FIRE
 
 
@@ -774,9 +776,14 @@ func _step_peer(peer: int, delta: float) -> void:
 	if body.meters.thirst <= 0.0:
 		wake_for(peer, Note.THIRST)
 		return
-	# bajo-techo: the sea came in where they lay (the tide, or the surge, that leaves them out in the wind).
+	# bajo-techo: the sea came in where they lay. aunque-entre-el-mar: the surge leaves whoever was in a pit or back room
+	# out in the wind, and whoever is under a roof only wet; and nobody goes on lying in the wind.
+	var in_the_wind: bool = _blowing() and not body.terrain.is_sheltered(body.cell())
 	if TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
-		wake_for(peer, Note.WAIT_STORM if _blowing() else Note.WET)
+		wake_for(peer, Note.WAIT_STORM if in_the_wind else Note.WET)
+		return
+	if in_the_wind:
+		wake_for(peer, Note.WAIT_STORM)
 		return
 	if _states[peer] == State.SIESTA:
 		var next: State = kind_for(body)
@@ -827,9 +834,7 @@ func _storm_passes() -> void:
 # el-sueno-cunde: lying there rests the body as a siesta does, without its thirst.
 func _step_wait(peer: int, body: PlayerBody, delta: float) -> void:
 	if _blowing():
-		if not body.terrain.is_sheltered(body.cell()):
-			wake_for(peer, Note.WAIT_STORM)
-		elif body.meters.thirst <= tuning.wait_thirst_min:
+		if body.meters.thirst <= tuning.wait_thirst_min:
 			wake_for(peer, Note.THIRST)
 		elif kind_for(body) == State.SLEEP:
 			_states[peer] = State.SLEEP
@@ -952,7 +957,7 @@ func _has_bed(body: PlayerBody) -> bool:
 
 
 # lo-armado-cumple: whether a roof is overhead: the island's own (the hut, the house), or a ship's deck
-# over her rooms, as the terrain says (`is_roofed`: what keeps the rain off).
+# over her rooms, as the terrain says (`is_roofed`; by the beached car too).
 func _has_roof(body: PlayerBody) -> bool:
 	return _roof.has(body.cell()) or (body.terrain != null and body.terrain.is_roofed(body.cell()))
 
@@ -1387,6 +1392,9 @@ func hint_text() -> String:
 	if body == null or not InputMap.has_action(ACTION) or not _can_act(_local_id(), body):
 		return ""
 	var why: Note = refusal_for(body)
+	if why == Note.NONE and _blowing() and Objective.cover_goes(_session, body.cell()):
+		# aunque-entre-el-mar: the goal is sending them on to a cover that lasts.
+		return ""
 	var key: StringName = &""
 	if party_waits(why == Note.NONE):
 		# te-esperan: friends lie down already, and time only runs faster once everyone does.
@@ -1473,6 +1481,12 @@ func _forecast(body: PlayerBody, by_day: bool, thirst_per_s: float = tuning.sies
 		plan.dark_from_s = 0.0
 	elif _has_roof(body):
 		plan.dark_from_s = _fires_last_s(body)
+	# The flood that gets them up in a cave's low chamber takes its own.
+	var tide := TideKeeper.of(_session)
+	if tide != null:
+		var takes: Dictionary[DataEnums.Meter, float] = tide.catch_takes(body.cell())
+		for meter: DataEnums.Meter in takes:
+			plan.add_due(tide.dry_left_s(body.cell()), meter, takes[meter])
 	return plan
 
 

@@ -122,7 +122,10 @@ func test_solo_the_player_smells_it_once() -> void:
 	watch.last_line = ""
 	watch.step()
 	assert_eq(watch.last_line, "", "said once")
-	# palabra-de-balsero: the words speak of this cay, and the next reef has it too.
+	# palabra-de-balsero: the words speak of this cay, and the next reef has it too. un-texto-a-la-vez: read by then.
+	var bubble := (parts[1] as PlayerBody).get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	assert_not_null(bubble, "over their head")
+	bubble.free()
 	session.terrain = GridTerrain.new()
 	watch.step()
 	assert_string_contains(watch.last_line, "marea roja", "and once more on the next red reef")

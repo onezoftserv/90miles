@@ -376,15 +376,24 @@ func dry_left_s(cell: Vector2i) -> float:
 			if rings.has(cell) and rings[cell] <= ring_cut(step, bar_steps(), deepest_ring):
 				return maxf(0.0, tuning.flood_at[step - 1] * bar_limit_s - bar_clock_s)
 		return INF
-	var left_s: float = next_turn_in_s() if low and (band.has(cell) or _rim_set.has(cell)) else INF
+	var left_s: float = next_turn_in_s() if low and (band.has(cell) or _rim_set.has(cell) or chamber.has(cell)) else INF
 	if _flood_set.has(cell) and king_flag() and not king:
 		left_s = minf(left_s, fposmod(viva.from_s - time_s(), DayClock.DAY_S))
 	return left_s
 
 
+## What the flood takes from whoever it catches at `cell`, by meter: nothing outside the chamber.
+func catch_takes(cell: Vector2i) -> Dictionary[DataEnums.Meter, float]:
+	var takes: Dictionary[DataEnums.Meter, float] = {}
+	if chamber.has(cell):
+		takes.assign(tuning.caught_meters)
+	return takes
+
+
 ## la-tierra-viva, for drawing only: the dry cells the next turn or flood step puts under water, when it
-## comes within `within_s` seconds on this peer's clock: {cells, in_s}; empty otherwise. The king tide
+## comes within `within_s` seconds on this peer's clock: {cells, in_s, king}; empty otherwise. The king tide
 ## comes with the day's own turn, so its ground is told with it; the hurricane's surge is not foreseen.
+## cuando-toca-el-agua: and for the ear, which has to know whether it is the king tide that comes (`king`).
 func coming_flood(within_s: float) -> Dictionary:
 	var found: Array[Vector2i] = []
 	if live == null or tuning == null:
@@ -408,7 +417,7 @@ func coming_flood(within_s: float) -> Dictionary:
 				if not told.has(cell) and not TerrainQuery.is_water(live.terrain_at(cell)):
 					told[cell] = true
 					found.append(cell)
-	return {"cells": found, "in_s": in_s} if not found.is_empty() else {}
+	return {"cells": found, "in_s": in_s, "king": not bar_floods and king_s <= in_s} if not found.is_empty() else {}
 
 
 ## Whether `cell` is uncovered sand of the band now.
@@ -584,6 +593,20 @@ func flood_key(step: int) -> StringName:
 	if variant != null and not variant.flood_text(step, "es").is_empty():
 		return StringName("marea_%s_%d" % [variant.id, step])
 	return StringName("marea_%d" % step)
+
+
+## un-texto-a-la-vez: what whoever the raft floats off with says of the last step, in `locale`: the variant's own
+## line first, as `flood_line`; and the name it goes by.
+func off_line(locale: String = Habla.locale) -> String:
+	if variant != null and not variant.flood_off_es.is_empty():
+		return Habla.both(variant.flood_off_es, variant.flood_off_en, locale)
+	return Habla.both(tuning.flood_off_es, tuning.flood_off_en, locale) if tuning != null else ""
+
+
+func off_key() -> StringName:
+	if variant != null and not variant.flood_off_es.is_empty():
+		return StringName("marea_%s_a_bordo" % variant.id)
+	return &"marea_a_bordo"
 
 
 ## la-boya: the weather window's text once flood step `step` has come, the variant's first.

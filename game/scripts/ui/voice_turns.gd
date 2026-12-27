@@ -92,6 +92,16 @@ static func turn(state: Dictionary, slot: int, common: StringName, id: StringNam
 	return nth
 
 
+## la-ultima-lectura: how many times the player of look slot `slot` has spoken from that set this run.
+static func times(state: Dictionary, slot: int, common: StringName, id: StringName, key: StringName, catalog: ContentCatalog) -> int:
+	var at: int = _index_of(common, id, key, catalog) if catalog != null else -1
+	if at < 0 or slot < 0 or slot >= NetPeers.MAX_PLAYERS:
+		return 0
+	at += slot * _sets(common, catalog)
+	var counts: PackedByteArray = _counts(state)
+	return counts[at] if at < counts.size() else 0
+
+
 ## The player of look slot `slot` is gone from the run: whoever takes the slot starts to count anew.
 static func forget(state: Dictionary, slot: int, common: StringName, catalog: ContentCatalog) -> void:
 	var row: int = _sets(common, catalog) if catalog != null else 0

@@ -22,20 +22,20 @@ hint_en = "A launch lies aground at the haul-out, beside the log rollers on the 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")
 route_id = &"fishing_boat"
-hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, y le saca el cuerpo al arrecife. Candela en la orilla. Y al mediodía, un espejo."
-hint_en = "The fishing boat passes at night, early and before dawn, and gives the reef a wide berth. A fire on the shore. And at noon, a mirror."
+hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, y le saca el cuerpo al arrecife. Prende candela en la orilla pa' que te vea. Y al mediodía vuelve a pasar: hazle señas con un espejo."
+hint_en = "The fishing boat passes twice a night, just after dark and just before dawn, and gives the reef a wide berth. Light a fire on the shore so it sees you. It's back at noon: flash it with a mirror."
 
 [sub_resource type="Resource" id="Resource_dolphins"]
 script = ExtResource("2_route")
 route_id = &"dolphins"
-hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
-hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft."
+hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa. Con fuerza pa' nadar te vas con ellos, que con esa gente no se mete ni el tiburón."
+hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft. If you've got the strength to swim, go with them: not even the sharks mess with that crew."
 
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")
 route_id = &"tarp_sail"
 hint_es = "Con la vela puesta en la balsa, espera la brisa: aquí sopla después de la turbonada. Recoge la vela si avisan otra."
-hint_en = "With the sail on the raft, wait for the trade wind that follows the squall. Furl the sail if another squall is called."
+hint_en = "With the sail on the raft, wait for the trade wind that follows the squall. Furl the sail if another squall is coming."
 
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")
@@ -114,8 +114,8 @@ name_es = "El arrecife del naufragio"
 name_en = "The shipwreck reef"
 short_name_es = "Naufragio"
 short_name_en = "Wreck"
-landing_line_es = "Allá pa'l este se ve un carguero trepao en el arrecife. Ahí adentro algo bueno tiene que quedar."
-landing_line_en = "Way over east there's a freighter up on the reef. There's got to be something good left in there."
+landing_line_es = "El carguero 'tá pa'l este, trepao en el arrecife. Ahí adentro algo bueno tiene que quedar."
+landing_line_en = "The freighter's over to the east, up on the reef. There's got to be something good left in there."
 description_es = "Un carguero de los sesenta partío en el arrecife, la mitad fuera del agua. Treinta años de balseros han acampao en su casco. Alrededor, la laja del arrecife y una playita de na'. Por aquí ronda el tiburón tigre."
 description_en = "A sixties freighter broken on the reef, half out of the water. Thirty years of balseros have camped in its hull. Around it, the reef flats and a scrap of beach. The tiger shark hunts these waters."
 family = 7

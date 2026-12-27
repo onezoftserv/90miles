@@ -108,9 +108,10 @@ func test_a_known_face_is_greeted_so_and_an_old_one_differently() -> void:
 	assert_eq(_greeting(RAMON, body), strangers, "Mirta's memory is not his")
 	body.known_by = {RAMON: 1}
 	assert_eq(_greeting(RAMON, body)[0], &"ramon_greet_otra_vez_1")
-	body.known_by = {RAMON: 3}
+	body.known_by = {RAMON: 2}
 	assert_eq(_greeting(RAMON, body)[0], &"ramon_greet_otra_vez_1")
-	body.known_by = {RAMON: 4}
+	# gente-con-memoria: the fourth meeting, not the fifth.
+	body.known_by = {RAMON: 3}
 	assert_eq(_greeting(RAMON, body)[0], &"ramon_greet_de_siempre_1")
 
 

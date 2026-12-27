@@ -55,7 +55,7 @@ func step(crossing: Crossing, peer: int, row_free: bool, delta: float) -> void:
 	if _quiet_s < text.job_quiet_s or crossing.plan.length_s - crossing.elapsed_s < text.job_show_s:
 		return
 	for job: Job in _order(crossing.peers().find(peer)):
-		if not told.has(job) and not learned.has(job) and _is_open(crossing, peer, job):
+		if not told.has(job) and not learned.has(job) and _is_open(crossing, peer, job) and _is_worth(crossing, job):
 			told[job] = true
 			showing = job
 			_left_s = text.job_show_s
@@ -95,6 +95,41 @@ func _is_idle(crossing: Crossing, peer: int) -> bool:
 	var body := crossing.body_of(peer)
 	return body != null and crossing.rider_state(peer) == Crossing.Rider.ABOARD and not body.downed \
 		and not body.intent.interact_held and crossing.lookout != peer
+
+
+# la-ultima-lectura: whether `job` can still be of any use on what is left of the crossing: the bow while it has something
+# to call, the line while a fish may bite once this has been read and it is out.
+func _is_worth(crossing: Crossing, job: Job) -> bool:
+	match job:
+		Job.BOW:
+			return _is_watch_worth(crossing)
+		Job.STERN:
+			var troll: TrollTuning = crossing.troll.tuning
+			return crossing.plan.length_s - crossing.elapsed_s > text.job_show_s + troll.cast_hold_s + troll.bite_margin_s
+	return true
+
+
+# la-ultima-lectura: whether something is still to come that a watch at the bow calls sooner: once this line has been
+# read and the watch has stood its seconds, its usual call is still ahead. What floats by, a mat, a waterspout and a
+# cutter are told at the same moment with a lookout or without one.
+func _is_watch_worth(crossing: Crossing) -> bool:
+	var stands_s: float = crossing.elapsed_s + text.job_show_s + crossing.tuning.vigia_stand_s
+	for item: RefCounted in crossing.plan.events:
+		var beat := item as CrossingBeat
+		var usual_s: float = -1.0
+		match beat.kind:
+			CrossingBeat.Kind.SHARK_PASS:
+				usual_s = beat.time_s - crossing.tuning.shark_lead_s
+			CrossingBeat.Kind.SQUALL:
+				usual_s = beat.time_s - text.squall_near_s
+			CrossingBeat.Kind.SWELL:
+				usual_s = beat.time_s - crossing.swell.tuning.lead_s
+			_:
+				if CrossingCourse.is_obstacle(beat):
+					usual_s = beat.time_s - crossing.tuning.hazard_lead_s
+		if usual_s > stands_s:
+			return true
+	return false
 
 
 # Whether nobody is at `job` and `peer` could take it.

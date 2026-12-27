@@ -98,6 +98,7 @@ func progress(index: int) -> int:
 func open(hud: RunHud) -> void:
 	_hud = hud
 	if hud.sign_note != null:
+		hud.sign_note.opening.connect(_on_note_opening)
 		hud.sign_note.opened.connect(_on_note_opened)
 		hud.sign_note.closed.connect(_flush)
 
@@ -304,6 +305,18 @@ func _send(index: int) -> void:
 
 # --- reading ---------------------------------------------------------------------------------------
 
+# letra-fresca, this peer: its player opens the note of `at`. The first slogan they read this run tells who paints
+# under them, now and whenever it is read; the others say it short.
+func _on_note_opening(at: IslandSign) -> void:
+	var slot: int = slot_of(at)
+	var rows: PackedInt32Array = placement(keeper.travel.history.current_index()).get("rows", PackedInt32Array())
+	if slot < 0 or slot >= rows.size():
+		return
+	var again: bool = not kept_rows.is_empty() and kept_rows[0] != rows[slot]
+	at.line_es = table.sign_text(rows[slot], "es", again)
+	at.line_en = table.sign_text(rows[slot], "en", again)
+
+
 # This peer: its player opened a sign note; a slogan's reading is told to the host.
 func _on_note_opened() -> void:
 	if _hud == null or not is_instance_valid(_hud) or _hud.sign_note == null:
@@ -380,7 +393,9 @@ func _on_kept(index: int, slot: int) -> void:
 	var row: int = (spot["rows"] as PackedInt32Array)[slot]
 	if not kept_rows.has(row):
 		kept_rows.append(row)
-	_waiting.append([StringName(NOTE_KEY % table.slogans[row].id), table.libreta_line(row)])
+	# lo-que-acaba-de-pasar: the run's first wall has its page; the others are kept in fewer words, out of the book.
+	var again: bool = kept_rows[0] != row
+	_waiting.append([StringName(NOTE_KEY % table.slogans[row].id), table.libreta_line(row, again), again])
 	slogan_kept.emit(index, slot)
 	if _hud == null or not is_instance_valid(_hud) or _hud.sign_note == null or not _hud.sign_note.is_open():
 		_flush()
@@ -393,7 +408,7 @@ func reveal(index: int) -> void:
 		return
 	_placements[index]["revealed"] = true
 	_show_placed()
-	_waiting.append([StringName(SOLVED_KEY % index), table.solved_line()])
+	_waiting.append([StringName(SOLVED_KEY % index), table.solved_line(), false])
 	revealed.emit(index)
 	if _hud == null or not is_instance_valid(_hud) or _hud.sign_note == null or not _hud.sign_note.is_open():
 		_flush()
@@ -407,7 +422,7 @@ func _flush() -> void:
 	if libreta == null:
 		return
 	for pair: Array in waiting:
-		libreta.note(pair[0], pair[1])
+		libreta.note(pair[0], pair[1], pair[2])
 
 
 # --- the cache (host) ------------------------------------------------------------------------------

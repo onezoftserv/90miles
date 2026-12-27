@@ -244,16 +244,17 @@ func line_for(crossing: Crossing, locale: String, peer: int = 0) -> String:
 		return _way(crossing, "in_port", tuning.in_port, locale) if now >= at.time_s - Crossing.EPSILON_S and now < at.time_s + hold * 2.0 else ""
 	match phase(crossing):
 		Phase.AWAY:
-			return opening_line(crossing, now, locale, peer)
+			# un-texto-a-la-vez: the warning as they put to sea is the HUD's, with its own clock (CrossingHud._opening_line).
+			return ""
 		Phase.CALLED, Phase.SWEEP:
 			var called_at: float = at.time_s - tuning.lead_s
 			if now < called_at + hold:
 				return CrossingText.pick(CrossingCalls.cutter_called(crossing, peer, tuning, at.cutter_side() == CrossingBeat.Side.EAST), locale)
-			return _way(crossing, "loudhailer", tuning.loudhailer, locale, floori((now - called_at - hold) / maxf(hold, 0.1)))
+			return _hail(crossing, locale, floori((now - called_at - hold) / maxf(hold, 0.1)))
 		Phase.CHASE:
 			if now < spotted_at_s + hold:
 				return CrossingText.pick(CrossingCalls.cutter_spotted(crossing, peer, tuning), locale)
-			return _way(crossing, "chase_hail", tuning.chase_hail, locale)
+			return aloud(_way(crossing, "chase_hail", tuning.chase_hail, locale), locale)
 		Phase.PASSED, Phase.LOST, Phase.CAUGHT:
 			var since: float = outcome_at_s if outcome_at_s >= 0.0 else at.time_s + tuning.sweep_s
 			if now >= since + hold * 2.0:
@@ -261,9 +262,23 @@ func line_for(crossing: Crossing, locale: String, peer: int = 0) -> String:
 			if outcome == Outcome.LOST:
 				return _way(crossing, "lost", tuning.lost, locale)
 			if outcome == Outcome.CAUGHT:
-				return _way(crossing, "caught", tuning.caught, locale)
+				return aloud(_way(crossing, "caught", tuning.caught, locale), locale)
 			return _way(crossing, "passed", tuning.passed, locale)
 	return ""
+
+
+## la-ultima-lectura: `words` as the row shows what comes out of a cutter's loudhailer, in `locale`'s quotation marks:
+## the riders' own words share that row, so whose they are has to show. "" stays "".
+static func aloud(words: String, locale: String) -> String:
+	return "" if words.is_empty() else Habla.both("«%s»", "\"%s\"", locale) % words
+
+
+# habla-claro: the loudhailer's hail number `turn` of a pass. The first is always the plain one, which says who
+# they are; after it this peer's player reads the others by turns.
+func _hail(crossing: Crossing, locale: String, turn: int) -> String:
+	if turn <= 0 or tuning.loudhailer.size() <= 2:
+		return aloud(LineWays.way(tuning.loudhailer, 0, locale), locale)
+	return aloud(_way(crossing, "hail", tuning.loudhailer.slice(2), locale, turn - 1), locale)
 
 
 # atencion-atencion: the way of `pairs` this peer shows for `line` (its number `from`, for the loudhailer's

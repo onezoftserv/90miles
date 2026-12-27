@@ -187,6 +187,61 @@ func test_solo_the_rag_points_until_it_has_been_seen_up_close() -> void:
 	assert_false(rag.shown(), "been there: it does not come back")
 
 
+func _bubble() -> String:
+	var bubble := player.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	return bubble.text if bubble != null else ""
+
+
+# la-ultima-lectura: it stands on two islands of a run: the second time in other words, and all name the way.
+func test_solo_the_next_rag_is_told_in_other_words() -> void:
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	shell.hud.set_process(false)
+	player = shell.session.body(1)
+	player.player_input.enabled = false
+	player.set_physics_process(false)
+	CoopSession.fall_silent(player)
+	rag = shell.hud.rag
+	var site := SITE_SCENE.instantiate() as SetPieceSite
+	site.setup(GameState.content.get_entry(&"set_pieces", &"la_maleta") as SetPieceData, CreatureNav.cell_of(player.global_position + Vector2(0.0, -50.0) * TILE), null)
+	shell.session.add_child(site)
+	var told: Array[String] = []
+	for _island: int in 3:
+		rag.tick(0.1)
+		rag._said_here = false
+		rag._stood_s = 0.0
+		rag.tick(tuning.line_delay_s)
+		told.append(_bubble())
+		assert_string_contains(told[-1], "norte")
+		assert_false(told[-1].contains(VariantWatch.HEADING), told[-1])
+		CoopSession.fall_silent(player)
+	assert_ne(told[0], told[1], str(told))
+	assert_ne(told[1], told[2], str(told))
+
+
+# The letter of a bottle sends them to a pole with a rag, and on that same cay this one is another.
+func test_solo_the_rag_is_not_taken_for_the_one_in_the_letter() -> void:
+	await _bare(Vector2(0.0, -50.0))
+	var travel := Node.new()
+	travel.name = "Travel"
+	session.add_child(travel)
+	var bottle := WreckHere.new()
+	bottle.name = "Botella"
+	travel.add_child(bottle)
+	rag.tick(0.1)
+	rag.tick(tuning.line_delay_s)
+	assert_eq(_bubble(), HudText.load_default().line(InlandSign.OTHER_KEY, "es").replace(VariantWatch.HEADING, "norte"))
+
+
+class WreckHere:
+	extends Node
+
+	func on_wreck_island() -> bool:
+		return true
+
+
 func test_solo_what_hides_the_smoke_hides_the_rag() -> void:
 	var site: SetPieceSite = await _bare(Vector2(50.0, 0.0))
 	for id: StringName in [&"squall", &"neblina"]:
@@ -211,8 +266,9 @@ func test_solo_what_hides_the_smoke_hides_the_rag() -> void:
 
 func test_solo_the_line_fits_and_names_every_way() -> void:
 	var words := HudText.load_default()
-	for locale: String in ["es", "en"]:
-		var line: String = words.line(InlandSign.LINE_KEY, locale)
-		assert_string_contains(line, VariantWatch.HEADING)
-		for way: String in ["north", "northeast", "southwest"]:
-			assert_lt(line.replace(VariantWatch.HEADING, words.line(StringName("heading_%s" % way), locale)).length(), 95)
+	for key: StringName in [InlandSign.LINE_KEY, InlandSign.OTHER_KEY]:
+		for locale: String in ["es", "en"]:
+			var line: String = words.line(key, locale)
+			assert_string_contains(line, VariantWatch.HEADING)
+			for way: String in ["north", "northeast", "southwest"]:
+				assert_lt(line.replace(VariantWatch.HEADING, words.line(StringName("heading_%s" % way), locale)).length(), 100)

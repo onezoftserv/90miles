@@ -43,6 +43,8 @@ func before_each() -> void:
 	boat.set_physics_process(false)
 	_calm_island()
 	music.state.reset()
+	# 2026-12-23, change otra-conga: the danger and the patrol have two tunes each, by turns, and the dice say which begins.
+	music.begin_with(0)
 	music.step(0.0)
 
 
@@ -101,6 +103,7 @@ func test_a_solo_run_has_one_danger_music_and_starts_calm() -> void:
 
 # --- threats ----------------------------------------------------------------------------------------
 
+# 2026-12-23, change otra-conga: a boat that looks for somebody is heard on tiptoe, not with the conga; the hold is the same.
 func test_a_patrol_alert_starts_the_danger_stem_and_it_holds_after_the_boat_gives_up() -> void:
 	boat.state_id = PatrolRoute.State.ALERT_SEARCH
 	assert_true(music.threat_now(), "a boat on alert is a threat anywhere on the island")
@@ -108,15 +111,15 @@ func test_a_patrol_alert_starts_the_danger_stem_and_it_holds_after_the_boat_give
 	assert_false(music.in_danger(), "not on the first frame")
 	_run(tuning.enter_after_s + 0.2)
 	assert_true(music.in_danger())
-	assert_eq(AudioManager.music_target(tuning.danger_id), tuning.danger_level)
-	assert_true(AudioManager.loop_playing(tuning.danger_id), "the stem plays")
+	assert_eq(AudioManager.music_target(tuning.hunt_id), tuning.hunt_level)
+	assert_true(AudioManager.loop_playing(tuning.hunt_id), "the stem plays")
 	boat.state_id = PatrolRoute.State.AWAY
 	_run(tuning.calm_after_s - 1.0)
 	assert_true(music.in_danger(), "it holds through the quiet wait")
-	assert_eq(AudioManager.music_target(tuning.danger_id), tuning.danger_level)
+	assert_eq(AudioManager.music_target(tuning.hunt_id), tuning.hunt_level)
 	_run(1.5)
 	assert_false(music.in_danger())
-	assert_eq(AudioManager.music_target(tuning.danger_id), 0.0, "and then fades")
+	assert_eq(AudioManager.music_target(tuning.hunt_id), 0.0, "and then fades")
 
 
 func test_a_chase_counts_only_near_the_player_and_lets_go_farther_out_than_it_starts() -> void:
@@ -226,6 +229,8 @@ func test_the_music_writes_nothing_to_the_boat_the_creatures_or_the_body() -> vo
 
 func test_the_stems_stop_with_the_hud() -> void:
 	boat.state_id = PatrolRoute.State.CHASE
+	# 2026-12-23, change otra-conga: beside the player. Far off it is after a friend, and only the hunt is heard.
+	boat.position = body.global_position + Vector2(6.0 * TILE, 0.0)
 	_run(1.0)
 	assert_true(AudioManager.loop_playing(tuning.danger_id))
 	music.free()

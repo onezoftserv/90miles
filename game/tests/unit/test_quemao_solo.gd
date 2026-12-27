@@ -88,13 +88,17 @@ func test_solo_a_noon_burns_the_bar_empties_and_sabila_cures() -> void:
 	await wait_process_frames(3)
 	assert_signal_emit_count(voices, "line_spoken", 1, "one line")
 	if get_signal_emit_count(voices, "line_spoken") > 0:
-		assert_eq(get_signal_parameters(voices, "line_spoken")[1], MeterVoices.BURNT_KEY, "about the burn")
-	var bubble := body.get_node_or_null(^"SpeechBubble")
-	if bubble != null:
-		bubble.free()
-	# Out of the sun: the bar empties with the day; no second line for the same burn.
+		assert_eq(get_signal_parameters(voices, "line_spoken")[1], MeterVoices.SUNSTROKE_KEY, "about the stroke, which is the worse of the two")
+	_hush(body)
+	# Out of the sun: the stroke passes and then the burn that came with it is told (la-ultima-lectura).
 	body.position = IslandLayout.cell_center(shade)
-	_tick(body, 360.0)
+	_tick(body, 100.0)
+	assert_false(body.meters.sunstroke, "the stroke has passed")
+	await wait_process_frames(3)
+	assert_eq(_burnt_lines(voices), 1, "and now the burn")
+	_hush(body)
+	# The bar empties with the day; no second line for the same burn.
+	_tick(body, 260.0)
 	shell.hud.meters.step(0.1)
 	assert_almost_eq(row.fill_ratio(), 0.5, 0.01, "half a day later, half a bar")
 	await wait_process_frames(3)
@@ -116,6 +120,12 @@ func test_solo_a_noon_burns_the_bar_empties_and_sabila_cures() -> void:
 	assert_false(body.meters.has_status(SUNBURN), "and the burn is gone")
 	shell.hud.meters.step(0.1)
 	assert_false(row.visible, "and so is the row")
+
+
+func _hush(body: PlayerBody) -> void:
+	var bubble := body.get_node_or_null(^"SpeechBubble")
+	if bubble != null:
+		bubble.free()
 
 
 func _burnt_lines(voices: MeterVoices) -> int:

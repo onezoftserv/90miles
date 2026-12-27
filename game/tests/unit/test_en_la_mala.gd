@@ -121,8 +121,10 @@ func test_solo_a_refusal_shows_over_an_alert_and_the_alert_comes_back() -> void:
 	assert_eq(notice.waiting_text(), "Las nubes se 'tán poniendo pesa'ás pa'llá…", "the alert waits")
 	notice._process(HudNotice.SHOW_S + FRAME)
 	assert_eq(notice.shown_text(), "Las nubes se 'tán poniendo pesa'ás pa'llá…", "and comes back")
-	notice._process(3.0 + FRAME)
-	assert_eq(notice.shown_text(), "", "with the time it had left")
+	notice._process(4.0 - FRAME)
+	assert_eq(notice.shown_text(), "Las nubes se 'tán poniendo pesa'ás pa'llá…", "with its whole time again")
+	notice._process(2.0 * FRAME)
+	assert_eq(notice.shown_text(), "", "and no more")
 	assert_eq(notice.rest_text(), "Quita 20 de sed.", "then the resting line")
 
 

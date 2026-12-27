@@ -37,11 +37,6 @@ func test_alone_there_is_nobody_to_go_on_without() -> void:
 
 
 func test_what_counts_as_somebody() -> void:
-	var shaken := InputEventMouseMotion.new()
-	shaken.relative = Vector2(1.0, 0.0)
-	assert_false(LunaCall.is_somebody(shaken), "a table that shook")
-	shaken.relative = Vector2(20.0, 0.0)
-	assert_true(LunaCall.is_somebody(shaken))
 	var stick := InputEventJoypadMotion.new()
 	stick.axis_value = 0.1
 	assert_false(LunaCall.is_somebody(stick), "a stick that drifts")
@@ -49,3 +44,16 @@ func test_what_counts_as_somebody() -> void:
 	assert_true(LunaCall.is_somebody(stick))
 	assert_true(LunaCall.is_somebody(InputEventKey.new()))
 	assert_true(LunaCall.is_somebody(InputEventScreenTouch.new()))
+
+
+func test_a_slow_mouse_is_somebody_and_a_shaken_table_is_not() -> void:
+	var moon: LunaCall = autofree(LunaCall.new())
+	var moved := InputEventMouseMotion.new()
+	moved.screen_relative = Vector2(2.0, 0.0)
+	moon._heard(moved)
+	assert_lt(moon._mouse_px, LunaCall.MOUSE_PX)
+	moon._process(LunaCall.MOUSE_S)
+	assert_eq(moon._mouse_px, 0.0, "a nudge now and then never adds up")
+	for step: int in 6:
+		moon._heard(moved)
+	assert_gte(moon._mouse_px, LunaCall.MOUSE_PX, "two pixels a frame do")

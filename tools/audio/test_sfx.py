@@ -129,6 +129,8 @@ GENERATED_IDS = {
     "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call", "out_of_gas",
     # 2026-12-23, change con-el-oido-puesto: the groan of a vessel nearly done for.
     "hull_weary",
+    # 2026-12-23, change la-mar-con-lo-suyo: floating sticks ahead, told before they hit.
+    "palos_cerca",
 }
 LOOPS = {"night", "patrol_motor"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -180,7 +182,12 @@ STRUCK = ("hit_flesh", "hit_shell", "hit_fish", "hit_rock", "hit_big", "hit_meta
           "wings_down", "sand_dig", "skid", "box_lands", "find_box", "machete_cut", "net_over", "moray_bite",
           "mate_hurt", "grip_tug", "anima_nudge",
           # 2026-12-23, change a-la-pelota.
-          "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call")
+          "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call",
+          # 2026-12-27, change cuando-toca-el-agua: a body and a thing as they reach the water, a tile as it is slapped down.
+          "fall_in", "big_splash", "drop_plop", "ficha_domino")
+# la-mar-con-lo-suyo: the warnings that must not be taken for one more wave. The rock (rompe_cerca) and the waterspout
+# (tromba) are not among them: they are loops of water that grow for seconds, and their level sets them apart (D8, D10).
+OVER_THE_SEA = ("swell_call", "leak_run", "palos_cerca")
 
 
 class VoiceTest(unittest.TestCase):
@@ -379,6 +386,26 @@ class RecipeTest(unittest.TestCase):
             levels = [sum(x * x for x in samples[i:i + window]) for i in range(0, len(samples) - window, window)]
             attack_s = next(i for i, level in enumerate(levels) if level >= 0.25 * max(levels)) * window / sfx.RATE
             self.assertLessEqual(attack_s, 0.06, sid)
+
+    def test_what_warns_over_the_sea_is_not_only_a_noise(self):
+        # la-mar-con-lo-suyo: the sea and the wind are noise, and a warning that is only more of it goes under them.
+        # Over 200 Hz, where a small speaker begins, its tones are at least 3 dB over its own hiss and splash.
+        for sid in OVER_THE_SEA:
+            levels = []
+            for noise in (False, True):
+                parts = [p for p in self.sounds[sid]["parts"] if (p["wave"] in ("noise", "brown")) == noise]
+                self.assertTrue(parts, f"{sid} has water in it and a tone")
+                samples = sfx.render_sound({**self.sounds[sid], "parts": parts}, normalise=False)
+                levels.append(rms(sfx._highpass(samples, 200.0, RATE)))
+            self.assertGreaterEqual(20.0 * math.log10(levels[0] / levels[1]), 3.0, sid)
+
+    def test_the_big_wave_is_heard_to_climb(self):
+        # la-mar-con-lo-suyo: the loudest of its tones over 200 Hz goes up an octave at least: one that stood still, or
+        # fell, would be over the noise as well, and would not say that something rises.
+        wave_up = self.sounds["swell_call"]
+        tones = [p for p in wave_up["parts"] if p["wave"] not in ("noise", "brown")]
+        loudest = max(tones, key=lambda p: rms(sfx._highpass(sfx.render_sound({**wave_up, "parts": [p]}, normalise=False), 200.0, RATE)))
+        self.assertGreaterEqual(loudest.get("to", loudest["freq"]), 2.0 * loudest["freq"])
 
     def test_a_sound_heard_all_the_time_has_takes(self):
         """The bot's runs hear these more than ten times each (tests/manual/sound_log.tscn)."""

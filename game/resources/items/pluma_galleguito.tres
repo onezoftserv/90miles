@@ -17,6 +17,7 @@ effect_es = "Las gaviotas no te quitan na' de lo que llevas arriba."
 effect_en = "Gulls never take what you carry."
 acted_es = "La gaviota vio la pluma y siguió de largo. Entre colegas no se roba."
 acted_en = "The gull saw the feather and moved along. Professional courtesy."
+acted_more = PackedStringArray("La gaviota venía por tu comida, vio la pluma y pidió disculpas. A su manera: gritando.", "The gull came for your food, saw the feather and said sorry. In its own way: screaming.", "La gaviota te vio la pluma, te tomó por familia y siguió de largo. Familia lejana.", "The gull saw your feather, took you for family and moved along. Distant family.")
 id = &"pluma_galleguito"
 name_es = "Pluma de galleguito"
 name_en = "Laughing gull feather"

@@ -1,7 +1,7 @@
 extends GutTest
 ## island-stop, inventory-hud "The raft's prompt shows its state", "Raft work list" and "Raft jobs in
 ## the prompt", with exactly 1 player, offline, on the coast cay with a raft beached at 48: the
-## launch prompt adds the state and the warning and still launches on a 1 s hold; E at the work
+## launch prompt adds where the mending is, the state and the warning, and still launches on a 1 s hold; E at the work
 ## point opens the raft's list with its state as the head line and the mend as a row, refused with
 ## its reason on a whole raft; choosing it opens the job, whose prompt names it and lists what is
 ## missing. The body, the prompt and the list are stepped by hand from the real input state.
@@ -91,6 +91,7 @@ func test_solo_at_a_worn_raft() -> void:
 	body.global_position = raft.global_position
 	_frame()
 	assert_same(hud.prompt.target, raft.interactable)
+	# pa-remendar: the goal is to mend her, so the launch says where that is.
 	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Zarpar en la balsa", "Pa' remendar, párate más al norte.", "Balsa 48/100", WARNING]))
 	_key(KEY_E, true)
 	for i: int in 12:

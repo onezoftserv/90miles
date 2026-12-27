@@ -54,9 +54,9 @@ var album_total: int = 0
 ## counted, as in a summary made by hand).
 var experiencia_before: int = -1
 var experiencia_after: int = -1
-## una-meta-a-tu-alcance: some run of this peer's install has landed, this one included; and whether this
+## una-meta-a-tu-alcance: how many runs of this peer's install have landed, this one included; and whether this
 ## peer sailed on someone else's boat, whose level the run plays.
-var has_landed: bool = false
+var landings: int = 0
 ## cuarenta-viajes: how many times this install's player has lived to see land, this run included (0: not counted).
 var nth_landing: int = 0
 var guest: bool = false
@@ -293,7 +293,11 @@ func set_companions(fates: Dictionary[StringName, int]) -> void:
 func _give_nicknames(session: CoopSession, run_seed: int) -> void:
 	var counted: Array[PackedInt32Array] = []
 	for entry: Dictionary in entries:
-		counted.append(Fechorias.of(session.body(entry["peer"])).counts)
+		var counts: PackedInt32Array = Fechorias.of(session.body(entry["peer"])).counts.duplicate()
+		# lo-que-acaba-de-pasar: nobody who starved is named after how much they ate.
+		if entry["cause"] == DeathCause.HUNGER:
+			counts[Fechorias.Deed.ATE] = 0
+		counted.append(counts)
 	var given: Array[NombreteData] = Nombretes.standard().deal(counted, run_seed, _told)
 	for index: int in entries.size():
 		entries[index]["nickname"] = given[index].text(given[index].times_in(counted[index]), session.locale, is_woman(entries[index]["peer"]))

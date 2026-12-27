@@ -7,10 +7,13 @@ extends Resource
 const STANDARD_PATH: String = "res://resources/vitrola_tuning.tres"
 
 @export_group("Tunes")
-## By day on an island: its kind's own tunes. The first one plays first on landing.
+## By day on an island: its kind's own tunes. One of them plays first on landing: the first one in this install's first
+## run, and with more than one the next of them in the next run (otra-conga).
 @export var islands: Array[IslandTunes] = []
 ## By day on any island, between its own.
 @export var anywhere: Array[StringName] = []
+## con-otra-melodia: the lists below are a whole run's and not one island's: its first run opens each with the first tune,
+## the next run with the second, and within a run each goes on from the last one heard of it, in this order and round.
 ## On any island while a squall blows.
 @export var squall: Array[StringName] = []
 ## At night on any island.
@@ -27,21 +30,29 @@ const STANDARD_PATH: String = "res://resources/vitrola_tuning.tres"
 @export var day_rest_s: Vector2 = Vector2(70.0, 130.0)
 @export var night_rest_s: Vector2 = Vector2(40.0, 80.0)
 @export var sea_rest_s: Vector2 = Vector2(10.0, 20.0)
-## Seconds of quiet after another music took the turn (the danger, a song, the radio) and gave it back.
+## Seconds of quiet on an island after another music took the turn (the danger, a song, the radio) and gave it back.
 @export var after_other_s: float = 25.0
-## que-la-musica-respire: a tune stopped by another music before it has been heard this long counts as not heard, and none
+## con-otra-melodia: at sea a tune does not end there: it waits where it was, and so does a rest. One with fewer seconds
+## left than these has as good as ended, and is not brought back to say its last bar.
+@export var sea_least_s: float = 8.0
+## que-la-musica-respire: a tune stopped before it has been heard this long counts as not heard, whatever stopped it, and none
 ## is begun on an island, by day or by night, when a patrol boat's march would stop it before that.
 @export var heard_after_s: float = 20.0
 
 
-## What may play on an island of `family` by day.
-func island_pool(family: int) -> Array[StringName]:
-	var pool: Array[StringName] = []
+## What may play on an island of `family` by day. otra-conga: its own first, and of those the `turn`th (from 0, and round).
+func island_pool(family: int, turn: int = 0) -> Array[StringName]:
+	var own: Array[StringName] = []
 	for row: IslandTunes in islands:
 		if row != null and int(row.family) == family:
-			pool.append_array(row.tunes)
-	pool.append_array(anywhere)
-	return pool
+			own.append_array(row.tunes)
+	return by_turn(own, turn) + anywhere
+
+
+## otra-conga: `tunes` from the `turn`th on, and round.
+static func by_turn(tunes: Array[StringName], turn: int) -> Array[StringName]:
+	var first: int = posmod(turn, maxi(tunes.size(), 1))
+	return tunes.slice(first) + tunes.slice(0, first)
 
 
 ## Every tune named here, once each.
@@ -71,6 +82,11 @@ func problems(bank: SoundBank) -> PackedStringArray:
 	for rest: Vector2 in [day_rest_s, night_rest_s, sea_rest_s]:
 		if rest.x <= 0.0 or rest.y < rest.x:
 			found.append("a rest must be above 0, the least first")
-	if first_rest_s < 0.0 or after_other_s < 0.0 or heard_after_s < 0.0:
-		found.append("first_rest_s, after_other_s and heard_after_s must not be below 0")
+	if minf(minf(first_rest_s, after_other_s), minf(heard_after_s, sea_least_s)) < 0.0:
+		found.append("first_rest_s, after_other_s, heard_after_s and sea_least_s must not be below 0")
+	for list: Array[StringName] in [squall, night, sea_day, sea_night, sea_squall]:
+		for id: StringName in list:
+			if list.count(id) > 1:
+				found.append("%s is in one list twice, so it could play twice running" % id)
+				break
 	return found

@@ -37,6 +37,8 @@ signal party_pointed(peer_id: int, at: Vector2)
 ## art-guardacostas D6: a loudhailer line or a squad call is shown over `speaker` (on this peer); the
 ## HUD's call windows show it.
 signal call_shown(speaker: Node2D, text: String)
+## en-la-cosa: companion `npc_id` of the party died, ashore or at sea (on this peer, as it hears of it); the HUD tells it.
+signal companion_died(npc_id: StringName)
 ## la-habladera: `text` is shown over `speaker` in a bubble that has no recorded voice of its own (on this peer).
 signal bubble_shown(speaker: Node2D, text: String)
 ## The solo pause started or ended.
@@ -178,6 +180,10 @@ const SEA_MILE_KEY: String = "sea_mile"
 const OWN_BODY_KEY: String = "own_body"
 ## ese-ya-me-lo-se: the summary's one-liners the host had read when the run began, the last at the end.
 const TOLD_KEY: String = "told"
+## la-ultima-lectura: how often each companion had landed with the host's player when the run began (Finales.landings),
+## and how many of them there may be.
+const LANDED_KEY: String = "landed_with"
+const MAX_LANDED: int = 64
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
@@ -198,6 +204,7 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	SEA_MILE_KEY: TYPE_INT,
 	OWN_BODY_KEY: TYPE_INT,
 	TOLD_KEY: TYPE_PACKED_STRING_ARRAY,
+	LANDED_KEY: TYPE_PACKED_STRING_ARRAY,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,
 	"day": TYPE_INT,
@@ -1234,6 +1241,22 @@ func shorten_drop(peer_id: int, at_most_s: float) -> void:
 		_dropped[peer_id] = minf(_dropped[peer_id], at_most_s)
 
 
+## lo-prometido: how long the host keeps the place of `own`, whose line just went, as far as their screen can tell:
+## less when everybody else already waits on the next shore (IslandTravel cuts it then).
+func place_kept_s(own: PlayerBody) -> float:
+	var waited_for: bool = false
+	for peer_id: int in _bodies:
+		var other: PlayerBody = body(peer_id)
+		if other == null or other == own or other.meters.dead or other.net.net_dropped:
+			continue
+		if not other.left_island:
+			return DISCONNECT_DOWNED_S
+		waited_for = true
+	# Whoever is at sea has left: the host waits for them the whole time.
+	var ashore: bool = own != null and not own.left_island and not has_left(peer_of(own))
+	return IslandTravel.DROPPED_HOLD_S if waited_for and ashore else DISCONNECT_DOWNED_S
+
+
 ## Host: the difficulty for an island set up now, from the living, connected players (dropped
 ## players do not count). `alive` decides who is alive; by default every connected player is,
 ## until the meters say a player is dead.
@@ -1560,7 +1583,7 @@ func tell_background(peer: int, id: String, learned_list: PackedStringArray) -> 
 ## taught, and (los-puntos) the boost ranks it bought. The host bounds them (Recuerdos.checked, Practica.carry, Oficio.learn) and equips the
 ## keepsakes once; like the background, the message goes through the session. A message after its
 ## run ended finds no body and is dropped.
-func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray = PackedStringArray(), known: Dictionary[StringName, int] = {}, heard: PackedInt32Array = PackedInt32Array()) -> void:
+func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray = PackedStringArray(), known: Dictionary[StringName, int] = {}, heard: PackedInt32Array = PackedInt32Array(), landed: Dictionary[StringName, int] = {}) -> void:
 	var names := PackedStringArray()
 	for id: StringName in ids:
 		names.append(String(id))
@@ -1570,11 +1593,17 @@ func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedS
 	for id: StringName in known:
 		people.append(String(id))
 		times.append(known[id])
-	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts, plants, people, times, heard)
+	# en-la-cosa: and with whom it has landed.
+	var mates := PackedStringArray()
+	var landings := PackedInt32Array()
+	for id: StringName in landed:
+		mates.append(String(id))
+		landings.append(landed[id])
+	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts, plants, people, times, heard, mates, landings)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray, people: PackedStringArray, times: PackedInt32Array, heard: PackedInt32Array) -> void:
+func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray, people: PackedStringArray, times: PackedInt32Array, heard: PackedInt32Array, mates: PackedStringArray, landings: PackedInt32Array) -> void:
 	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT or plants.size() > Perfil.MAX_PLANTS or heard.size() > YaDicho.MAX_LINES:
 		return
 	var holder := body(multiplayer.get_remote_sender_id())
@@ -1587,6 +1616,8 @@ func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: Pac
 	# te-conozco: the people the client's profile has met greet them so.
 	if holder.known_by.is_empty():
 		holder.known_by = Conocidos.checked(people, times)
+	if holder.landed_with.is_empty():
+		holder.landed_with = Conocidos.checked(mates, landings)
 	# nadie-empieza-de-cero: and start with what the client has not heard.
 	if holder.heard_before.is_empty():
 		holder.heard_before = YaDicho.places(heard)
@@ -2503,11 +2534,13 @@ func draw_kill(at: Vector2, id: String = "", who: String = "") -> void:
 	# los-rincones: with no creature's name it is a thing that came apart, and sounds like one.
 	puff.of_thing = id.is_empty()
 	# los-bichos-vivos: an animal that is seen to fall raises its own dust as it lands.
-	puff.quiet = FallenLook.lay(entities, at, StringName(id), who if not _is_unsafe_node_name(who) else "") != null
-	add_child(puff)
-	puff.global_position = at
 	# la-pantalla-responde: the body may go before its last health comes. Its bar knows how it went.
 	var gone := entities.get_node_or_null(NodePath(who)) as Creature if not _is_unsafe_node_name(who) else null
+	# cuando-toca-el-agua: one nobody counts (the shark of a crossing's pass) falls as what it is, and its pass is over.
+	var kind: StringName = gone.data.id if id == String(UNCOUNTED_KILL) and gone != null and gone.data != null else StringName(id)
+	puff.quiet = FallenLook.lay(entities, at, kind, who if not _is_unsafe_node_name(who) else "") != null
+	add_child(puff)
+	puff.global_position = at
 	if gone != null:
 		gone.slain = true
 	# The host counted it where it died. A client counts only a kind it knows.
@@ -2821,7 +2854,7 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 			TYPE_PACKED_STRING_ARRAY:
 				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
 				# lo-que-se-perdio: the history holds more than one island a stop.
-				var most: int = MAX_HISTORY if key == "history" else Perfil.MAX_READ if key == TOLD_KEY else MAX_ISLAND_INDEX
+				var most: int = MAX_HISTORY if key == "history" else Perfil.MAX_READ if key == TOLD_KEY else MAX_LANDED if key == LANDED_KEY else MAX_ISLAND_INDEX
 				if value is PackedStringArray and (value as PackedStringArray).size() <= most:
 					clean[key] = (value as PackedStringArray).duplicate()
 			TYPE_PACKED_BYTE_ARRAY:

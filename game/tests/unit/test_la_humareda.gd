@@ -21,7 +21,7 @@ const RUN_SEED: int = 7
 const TILE: float = 16.0
 ## Two in the afternoon, by day (DayClock: 06:00 at 0 s, 30 s an hour).
 const DAY_S: float = 240.0
-const LINES: Array[StringName] = [&"humareda_lit_n", &"humareda_lit_s", &"humareda_lit_e", &"humareda_lit_w", &"humareda_busy", &"humareda_watching", &"humareda_unseen"]
+const LINES: Array[StringName] = [&"humareda_lit_n", &"humareda_lit_s", &"humareda_lit_e", &"humareda_lit_w", &"humareda_busy", &"humareda_lit_busy", &"humareda_watching", &"humareda_unseen"]
 
 var catalog: ContentCatalog
 var piece: SetPieceData
@@ -386,7 +386,9 @@ func test_solo_a_dock_for_its_smoke_opens_the_window_and_the_squad_back_closes_i
 	# The squad back aboard.
 	brain._squad_gone()
 	keeper.step(0.1)
-	assert_false(keeper.busy, "the window closes with the dinghy aboard")
+	assert_true(keeper.busy, "back aboard, but not yet watching")
+	keeper.step(keeper.tuning.back_after_s)
+	assert_false(keeper.busy, "the window closes once the dinghy has been aboard a while")
 	assert_true(keeper.said.has(Humareda.WATCHING_LINE), "the player reads the guard watches the sea again")
 	assert_same(LaunchSight.seen_in(session, away_px), boat, "seen again")
 

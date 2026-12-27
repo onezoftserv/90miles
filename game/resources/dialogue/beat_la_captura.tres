@@ -476,8 +476,8 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_return_singular"
 speaker_id = &"rodriguez"
-text_es = "Lo siento, de verdad. Las cifras son las cifras. Pa'trás, pa'l cayo de antes. Y da gracias que no es pa' Mariel."
-text_en = "I'm sorry, really. The numbers are the numbers. One cay back you go. And be thankful it's not Mariel."
+text_es = "Lo siento, de verdad. Las cifras son las cifras. Pa'trás, pa'l cayo de antes. Y da gracias que no es pa' un calabozo del Mariel."
+text_en = "I'm sorry, really. The numbers are the numbers. One cay back you go. And be thankful it's not a cell in Mariel."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
 
@@ -490,8 +490,8 @@ amount = 2.0
 script = ExtResource("6_ofart")
 id = &"captura_return_plural"
 speaker_id = &"rodriguez"
-text_es = "Lo siento, de verdad. Las cifras son las cifras. Pa'trás, pa'l cayo de antes. Y den gracias que no es pa' Mariel."
-text_en = "I'm sorry, really. The numbers are the numbers. One cay back you go. And be thankful it's not Mariel."
+text_es = "Lo siento, de verdad. Las cifras son las cifras. Pa'trás, pa'l cayo de antes. Y den gracias que no es pa' un calabozo del Mariel."
+text_en = "I'm sorry, really. The numbers are the numbers. One cay back you go. And be thankful it's not a cell in Mariel."
 emotion = 2
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
 
@@ -499,8 +499,8 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
 script = ExtResource("6_ofart")
 id = &"captura_return_acta"
 speaker_id = &"rodriguez"
-text_es = "Se procede a la devolución al punto de partida. Se decomisan los medios de ignición."
-text_en = "The return to the point of departure is carried out. The means of ignition are confiscated."
+text_es = "Se procede a la devolución al punto de partida. Se decomisan los medios de ignición y la balsa, si la hubiere."
+text_en = "The return to the point of departure is carried out. The means of ignition are confiscated, as is the raft, if any."
 
 [sub_resource type="Resource" id="Resource_f75kx"]
 script = ExtResource("7_ove2u")
@@ -527,13 +527,13 @@ script = ExtResource("2_tfpqk")
 state = &"outcome"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_y36f4"), SubResource("Cond_carro_a_flote")])
 priority = 1
-lines = Array[ExtResource("6_ofart")]([SubResource("Resource_nafec"), SubResource("Resource_t70ey"), SubResource("Resource_0awxu"), SubResource("Resource_kkteq"), SubResource("Resource_ih14s"), SubResource("Resource_puerto"), SubResource("Resource_s2ays")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Resource_nafec"), SubResource("Resource_t70ey"), SubResource("Resource_0awxu"), SubResource("Resource_kkteq"), SubResource("Resource_ih14s"), SubResource("Resource_s2ays"), SubResource("Resource_puerto")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_f75kx"), SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="Resource_req8o"]
 script = ExtResource("2_tfpqk")
 state = &"outcome"
-lines = Array[ExtResource("6_ofart")]([SubResource("Resource_kkteq"), SubResource("Resource_ih14s"), SubResource("Resource_puerto"), SubResource("Resource_s2ays")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Resource_kkteq"), SubResource("Resource_ih14s"), SubResource("Resource_s2ays"), SubResource("Resource_puerto")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="Resource_marisol_aboard"]
@@ -817,7 +817,7 @@ script = ExtResource("2_tfpqk")
 state = &"outcome"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_chalupa"), SubResource("Cond_plea_passes"), SubResource("Cond_chalupa_no_acta"), SubResource("Cond_chalupa_no_almendron")])
 priority = 4
-lines = Array[ExtResource("6_ofart")]([SubResource("Line_chalupa_no_one"), SubResource("Line_chalupa_no_many"), SubResource("Resource_puerto"), SubResource("Resource_s2ays")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_chalupa_no_one"), SubResource("Line_chalupa_no_many"), SubResource("Resource_s2ays"), SubResource("Resource_puerto")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="Line_suelta_no_one"]
@@ -843,7 +843,7 @@ script = ExtResource("2_tfpqk")
 state = &"outcome"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_suelta_spent"), SubResource("Cond_plea_passes"), SubResource("Cond_chalupa_no_acta"), SubResource("Cond_chalupa_no_almendron")])
 priority = 2
-lines = Array[ExtResource("6_ofart")]([SubResource("Line_suelta_no_one"), SubResource("Line_suelta_no_many"), SubResource("Resource_puerto"), SubResource("Resource_s2ays")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_suelta_no_one"), SubResource("Line_suelta_no_many"), SubResource("Resource_s2ays"), SubResource("Resource_puerto")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="Cond_de_siempre"]
@@ -851,7 +851,7 @@ script = ExtResource("4_gvtwb")
 kind = 22
 ref_id = &"rodriguez"
 scope = 2
-amount = 4.0
+amount = 3.0
 
 [sub_resource type="Resource" id="Line_de_siempre_one"]
 script = ExtResource("6_ofart")
@@ -1044,7 +1044,7 @@ script = ExtResource("6_ofart")
 id = &"captura_open_again_plural_c"
 speaker_id = &"rodriguez"
 text_es = "Miren, si van a venir a cada rato les hago un carné de pasajero. Al décimo viaje les toca un café."
-text_en = "Look, if you're all going to keep turning up, I'll make you passenger cards. The tenth ride comes with coffee."
+text_en = "Look, if you're all going to keep turning up, I'll make you punch cards. The tenth ride comes with coffee."
 emotion = 3
 
 [sub_resource type="Resource" id="State_captura_open_again_plural_c"]
@@ -1076,7 +1076,7 @@ script = ExtResource("6_ofart")
 id = &"captura_open_again_c"
 speaker_id = &"rodriguez"
 text_es = "Mira, si vas a venir a cada rato te hago un carné de pasajero. Al décimo viaje te toca un café."
-text_en = "Look, if you're going to keep turning up, I'll make you a passenger card. The tenth ride comes with coffee."
+text_en = "Look, if you're going to keep turning up, I'll make you a punch card. The tenth ride comes with coffee."
 emotion = 3
 
 [sub_resource type="Resource" id="State_captura_open_again_c"]
@@ -1300,16 +1300,16 @@ next_state = &"outcome"
 script = ExtResource("6_ofart")
 id = &"captura_plea_maestro_singular_c"
 speaker_id = &"player"
-text_es = "Capitán, con la corriente en contra, de aquí al cayo de antes son cinco horas. Si me deja en el próximo son dos, y llega a su casa a comer caliente."
-text_en = "Captain, against this current it's five hours back to the last cay. Drop me at the next one and it's two, and you get home to a hot supper."
+text_es = "Capitán, con la corriente en contra, pa'trás son cinco horas. Si me deja en el próximo cayo son dos, y llega a su casa a comer caliente."
+text_en = "Captain, against this current it's five hours back. Drop me at the next cay and it's two, and you get home to a hot supper."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_nrpmk")])
 
 [sub_resource type="Resource" id="Way_captura_plea_maestro_plural_c"]
 script = ExtResource("6_ofart")
 id = &"captura_plea_maestro_plural_c"
 speaker_id = &"player"
-text_es = "Capitán, con la corriente en contra, de aquí al cayo de antes son cinco horas. Si nos deja en el próximo son dos, y llega a su casa a comer caliente."
-text_en = "Captain, against this current it's five hours back to the last cay. Drop us at the next one and it's two, and you get home to a hot supper."
+text_es = "Capitán, con la corriente en contra, pa'trás son cinco horas. Si nos deja en el próximo cayo son dos, y llega a su casa a comer caliente."
+text_en = "Captain, against this current it's five hours back. Drop us at the next cay and it's two, and you get home to a hot supper."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_rs3yb")])
 
 [sub_resource type="Resource" id="State_captura_plea_maestro_singular_c"]
@@ -1370,23 +1370,23 @@ on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_wcjqc"),
 script = ExtResource("6_ofart")
 id = &"captura_release_1_c"
 speaker_id = &"rodriguez"
-text_es = "Mira tú qué casualidad: la lancha tiene un salidero de petróleo y no llego hasta el cayo de antes."
-text_en = "Well, what a coincidence: the boat's got a fuel leak, and I can't make it back to the last cay."
+text_es = "Mira tú qué casualidad: la lancha tiene un salidero de petróleo, y con lo que queda no llego pa'trás."
+text_en = "Well, what a coincidence: the boat's got a fuel leak, and I can't make the trip back."
 
 [sub_resource type="Resource" id="Way_captura_release_singular_c"]
 script = ExtResource("6_ofart")
 id = &"captura_release_singular_c"
 speaker_id = &"rodriguez"
-text_es = "El próximo me queda más cerca. Te bajas ahí, y que yo no te vea bajar. Ese salidero sale una sola vez."
-text_en = "The next one's closer. You get off there, and don't let me see you do it. That leak only happens once."
+text_es = "El próximo cayo me queda más cerca. Te bajas ahí, y que yo no te vea bajar. Ese salidero sale una sola vez."
+text_en = "The next cay's closer. You get off there, and don't let me see you do it. That leak only happens once."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_l3ruo")])
 
 [sub_resource type="Resource" id="Way_captura_release_plural_c"]
 script = ExtResource("6_ofart")
 id = &"captura_release_plural_c"
 speaker_id = &"rodriguez"
-text_es = "El próximo me queda más cerca. Se bajan ahí, y que yo no los vea bajar. Ese salidero sale una sola vez."
-text_en = "The next one's closer. You all get off there, and don't let me see you do it. That leak only happens once."
+text_es = "El próximo cayo me queda más cerca. Se bajan ahí, y que yo no los vea bajar. Ese salidero sale una sola vez."
+text_en = "The next cay's closer. You all get off there, and don't let me see you do it. That leak only happens once."
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_xmxjy")])
 
 [sub_resource type="Resource" id="Way_captura_puerto_c"]
@@ -1481,15 +1481,15 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
 script = ExtResource("6_ofart")
 id = &"captura_return_b_acta"
 speaker_id = &"rodriguez"
-text_es = "Se procede a la devolución al punto de partida. Los medios de ignición quedan bajo custodia del Estado, que carecía de ellos."
-text_en = "The return to the point of departure is carried out. The means of ignition remain in the custody of the State, which had none."
+text_es = "Se procede a la devolución al punto de partida. La balsa, si la hubiere, y los medios de ignición quedan bajo custodia del Estado, que carecía de ambos."
+text_en = "The return to the point of departure is carried out. The raft, if any, and the means of ignition remain in the custody of the State, which had neither."
 
 [sub_resource type="Resource" id="State_captura_car_singular_b"]
 script = ExtResource("2_tfpqk")
 state = &"outcome"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_y36f4"), SubResource("Cond_carro_a_flote")])
 priority = 1
-lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_car_singular_b"), SubResource("Way_captura_car_b_acta"), SubResource("Way_captura_return_singular_b"), SubResource("Way_captura_return_plural_b"), SubResource("Way_captura_puerto_b"), SubResource("Way_captura_return_b_acta")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_car_singular_b"), SubResource("Way_captura_car_b_acta"), SubResource("Way_captura_return_singular_b"), SubResource("Way_captura_return_plural_b"), SubResource("Way_captura_return_b_acta"), SubResource("Way_captura_puerto_b")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_f75kx"), SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="Way_captura_suelta_no_singular_b"]
@@ -1515,13 +1515,13 @@ script = ExtResource("2_tfpqk")
 state = &"outcome"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_suelta_spent"), SubResource("Cond_plea_passes"), SubResource("Cond_chalupa_no_acta"), SubResource("Cond_chalupa_no_almendron")])
 priority = 2
-lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_suelta_no_singular_b"), SubResource("Way_captura_suelta_no_plural_b"), SubResource("Way_captura_puerto_b"), SubResource("Way_captura_return_b_acta")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_suelta_no_singular_b"), SubResource("Way_captura_suelta_no_plural_b"), SubResource("Way_captura_return_b_acta"), SubResource("Way_captura_puerto_b")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="State_captura_return_singular_b"]
 script = ExtResource("2_tfpqk")
 state = &"outcome"
-lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_return_singular_b"), SubResource("Way_captura_return_plural_b"), SubResource("Way_captura_puerto_b"), SubResource("Way_captura_return_b_acta")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_return_singular_b"), SubResource("Way_captura_return_plural_b"), SubResource("Way_captura_return_b_acta"), SubResource("Way_captura_puerto_b")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="Way_captura_return_singular_d"]
@@ -1554,13 +1554,13 @@ emotion = 6
 script = ExtResource("6_ofart")
 id = &"captura_return_d_acta"
 speaker_id = &"rodriguez"
-text_es = "Se procede a la devolución al punto de partida. Se decomisan los medios de ignición. Queda prohibido suspirar en dirección norte."
-text_en = "The return to the point of departure is carried out. The means of ignition are confiscated. Sighing in a northerly direction is prohibited."
+text_es = "Se procede a la devolución al punto de partida. Se decomisan los medios de ignición y la balsa, si la hubiere. Queda prohibido suspirar en dirección norte."
+text_en = "The return to the point of departure is carried out. The means of ignition are confiscated, as is the raft, if any. Sighing in a northerly direction is prohibited."
 
 [sub_resource type="Resource" id="State_captura_return_singular_d"]
 script = ExtResource("2_tfpqk")
 state = &"outcome"
-lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_return_singular_d"), SubResource("Way_captura_return_plural_d"), SubResource("Way_captura_puerto_d"), SubResource("Way_captura_return_d_acta")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_return_singular_d"), SubResource("Way_captura_return_plural_d"), SubResource("Way_captura_return_d_acta"), SubResource("Way_captura_puerto_d")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="Way_captura_found_sight_b"]
@@ -1755,9 +1755,77 @@ script = ExtResource("2_tfpqk")
 state = &"found_crew"
 lines = Array[ExtResource("6_ofart")]([SubResource("Way_captura_found_crew_c")])
 
+[sub_resource type="Resource" id="Cond_en_un_cayo"]
+script = ExtResource("4_gvtwb")
+kind = 31
+amount = 1.0
+
+[sub_resource type="Resource" id="Cond_es_el_primero"]
+script = ExtResource("4_gvtwb")
+kind = 31
+negate = true
+amount = 2.0
+
+[sub_resource type="Resource" id="Cond_no_en_el_mar"]
+script = ExtResource("4_gvtwb")
+ref_id = &"captura_en_el_mar"
+negate = true
+
+[sub_resource type="Resource" id="Line_captura_primer_cayo_singular"]
+script = ExtResource("6_ofart")
+id = &"captura_primer_cayo_singular"
+speaker_id = &"rodriguez"
+text_es = "¿Y en qué casilla va el que cogen sin haber salido? No tengo pa' dónde virarte: te comes un pan en la unidad y te traigo pa' este mismo cayo."
+text_en = "Which box do I check for somebody caught before they even left? I've got nowhere to send you back to: you eat a roll at the station, and I bring you to this same cay."
+emotion = 6
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
+
+[sub_resource type="Resource" id="Line_captura_primer_cayo_plural"]
+script = ExtResource("6_ofart")
+id = &"captura_primer_cayo_plural"
+speaker_id = &"rodriguez"
+text_es = "¿Y en qué casilla van los que cogen sin haber salido? No tengo pa' dónde virarlos: se comen un pan en la unidad y los traigo pa' este mismo cayo."
+text_en = "Which box do I check for people caught before they even left? I've got nowhere to send you all back to: you eat a roll at the station, and I bring you all to this same cay."
+emotion = 6
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
+
+[sub_resource type="Resource" id="State_captura_primer_cayo"]
+script = ExtResource("2_tfpqk")
+state = &"outcome"
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_en_un_cayo"), SubResource("Cond_es_el_primero"), SubResource("Cond_no_en_el_mar")])
+priority = 1
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_captura_primer_cayo_singular"), SubResource("Line_captura_primer_cayo_plural"), SubResource("Resource_s2ays"), SubResource("Resource_puerto")])
+on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
+
+[sub_resource type="Resource" id="Line_captura_primer_cayo_singular_b"]
+script = ExtResource("6_ofart")
+id = &"captura_primer_cayo_singular_b"
+speaker_id = &"rodriguez"
+text_es = "La planilla pregunta de dónde vienes y pa' dónde vas, y las dos veces me sale este cayo. Te doy un paseo hasta la unidad, y aquí mismo te dejo."
+text_en = "The form asks where you came from and where you were headed, and it's this cay both times. I'll give you a ride to the station, and leave you right back here."
+emotion = 6
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
+
+[sub_resource type="Resource" id="Line_captura_primer_cayo_plural_b"]
+script = ExtResource("6_ofart")
+id = &"captura_primer_cayo_plural_b"
+speaker_id = &"rodriguez"
+text_es = "La planilla pregunta de dónde vienen y pa' dónde van, y las dos veces me sale este cayo. Les doy un paseo hasta la unidad, y aquí mismo los dejo."
+text_en = "The form asks where you all came from and where you were headed, and it's this cay both times. I'll give you all a ride to the station, and leave you right back here."
+emotion = 6
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
+
+[sub_resource type="Resource" id="State_captura_primer_cayo_b"]
+script = ExtResource("2_tfpqk")
+state = &"outcome"
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_en_un_cayo"), SubResource("Cond_es_el_primero"), SubResource("Cond_no_en_el_mar")])
+priority = 1
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_captura_primer_cayo_singular_b"), SubResource("Line_captura_primer_cayo_plural_b"), SubResource("Way_captura_return_b_acta"), SubResource("Way_captura_puerto_b")])
+on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
+
 [resource]
 script = ExtResource("1_flm6x")
 kind = 1
 npc_id = &"rodriguez"
-states = Array[ExtResource("2_tfpqk")]([SubResource("State_marisol"), SubResource("State_chalupa_open"), SubResource("State_chalupa_no"), SubResource("State_suelta_no"), SubResource("State_captura_suelta_no_singular_b"), SubResource("Resource_87rpk"), SubResource("State_captura_open_again_plural_b"), SubResource("State_captura_open_again_plural_c"), SubResource("Resource_ff3jm"), SubResource("State_captura_open_again_b"), SubResource("State_captura_open_again_c"), SubResource("State_open_de_siempre"), SubResource("State_captura_open_de_siempre_singular_b"), SubResource("State_captura_open_de_siempre_singular_c"), SubResource("State_open_otra_vez"), SubResource("State_captura_open_otra_vez_singular_b"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("State_captura_act_singular_acta_b"), SubResource("State_captura_act_singular_acta_c"), SubResource("Resource_hiunf"), SubResource("State_captura_plea_medico_singular_b"), SubResource("State_captura_plea_medico_singular_c"), SubResource("Resource_45kvm"), SubResource("State_captura_plea_maestro_singular_b"), SubResource("State_captura_plea_maestro_singular_c"), SubResource("Resource_5oyhc"), SubResource("State_trato"), SubResource("State_trato_paid"), SubResource("Resource_b4yn8"), SubResource("State_captura_release_1_b"), SubResource("State_captura_release_1_c"), SubResource("Resource_aqui"), SubResource("State_captura_aqui_singular_b"), SubResource("Resource_o22tp"), SubResource("State_captura_car_singular_b"), SubResource("Resource_req8o"), SubResource("State_captura_return_singular_b"), SubResource("State_captura_return_singular_d"), SubResource("State_found_sight"), SubResource("State_captura_found_sight_b"), SubResource("State_captura_found_sight_c"), SubResource("State_found_water"), SubResource("State_captura_found_water_b"), SubResource("State_captura_found_water_c"), SubResource("State_found_launch"), SubResource("State_captura_found_launch_b"), SubResource("State_captura_found_launch_c"), SubResource("State_found_smoke"), SubResource("State_captura_found_smoke_b"), SubResource("State_captura_found_smoke_c"), SubResource("State_found_noise"), SubResource("State_captura_found_noise_b"), SubResource("State_captura_found_noise_c"), SubResource("State_found_flare"), SubResource("State_captura_found_flare_b"), SubResource("State_captura_found_flare_c"), SubResource("State_found_sweep"), SubResource("State_captura_found_sweep_b"), SubResource("State_captura_found_sweep_c"), SubResource("State_found_crew"), SubResource("State_captura_found_crew_b"), SubResource("State_captura_found_crew_c")])
+states = Array[ExtResource("2_tfpqk")]([SubResource("State_marisol"), SubResource("State_chalupa_open"), SubResource("State_chalupa_no"), SubResource("State_suelta_no"), SubResource("State_captura_suelta_no_singular_b"), SubResource("Resource_87rpk"), SubResource("State_captura_open_again_plural_b"), SubResource("State_captura_open_again_plural_c"), SubResource("Resource_ff3jm"), SubResource("State_captura_open_again_b"), SubResource("State_captura_open_again_c"), SubResource("State_open_de_siempre"), SubResource("State_captura_open_de_siempre_singular_b"), SubResource("State_captura_open_de_siempre_singular_c"), SubResource("State_open_otra_vez"), SubResource("State_captura_open_otra_vez_singular_b"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("State_captura_act_singular_acta_b"), SubResource("State_captura_act_singular_acta_c"), SubResource("Resource_hiunf"), SubResource("State_captura_plea_medico_singular_b"), SubResource("State_captura_plea_medico_singular_c"), SubResource("Resource_45kvm"), SubResource("State_captura_plea_maestro_singular_b"), SubResource("State_captura_plea_maestro_singular_c"), SubResource("Resource_5oyhc"), SubResource("State_trato"), SubResource("State_trato_paid"), SubResource("Resource_b4yn8"), SubResource("State_captura_release_1_b"), SubResource("State_captura_release_1_c"), SubResource("Resource_aqui"), SubResource("State_captura_aqui_singular_b"), SubResource("Resource_o22tp"), SubResource("State_captura_car_singular_b"), SubResource("Resource_req8o"), SubResource("State_captura_return_singular_b"), SubResource("State_captura_return_singular_d"), SubResource("State_found_sight"), SubResource("State_captura_found_sight_b"), SubResource("State_captura_found_sight_c"), SubResource("State_found_water"), SubResource("State_captura_found_water_b"), SubResource("State_captura_found_water_c"), SubResource("State_found_launch"), SubResource("State_captura_found_launch_b"), SubResource("State_captura_found_launch_c"), SubResource("State_found_smoke"), SubResource("State_captura_found_smoke_b"), SubResource("State_captura_found_smoke_c"), SubResource("State_found_noise"), SubResource("State_captura_found_noise_b"), SubResource("State_captura_found_noise_c"), SubResource("State_found_flare"), SubResource("State_captura_found_flare_b"), SubResource("State_captura_found_flare_c"), SubResource("State_found_sweep"), SubResource("State_captura_found_sweep_b"), SubResource("State_captura_found_sweep_c"), SubResource("State_found_crew"), SubResource("State_captura_found_crew_b"), SubResource("State_captura_found_crew_c"), SubResource("State_captura_primer_cayo"), SubResource("State_captura_primer_cayo_b")])
 id = &"beat_la_captura"

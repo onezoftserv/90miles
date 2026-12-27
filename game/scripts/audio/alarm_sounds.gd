@@ -2,8 +2,10 @@ class_name AlarmSounds
 extends Node
 ## los-avisos: one per peer, under the run's HUD beside HandSounds. Each frame it reads what this peer already holds
 ## and plays what a player should not have to look at a bar to know:
-## - Its own player going down, on their last stand (a loop), dead, up again; hungry, hurt, worn out, dizzy with the
-##   sun, out of breath in the water; a wound that starts and one that is cured; robbed.
+## - Its own player going down, on their last stand (a loop), dead, up again; thirsty, hungry, hurt, worn out, dizzy with
+##   the sun, out of breath in the water; a wound that starts and one that is cured; robbed.
+## - un-no-tambien-se-oye: at sea, out of breath is the last seconds of strength in the water, and who is in it does not
+##   yawn: tired is told once they are out, if they still are.
 ## - A teammate falling, wherever they are: that one is for running.
 ## - al-lado: a friend's signal lost and found again, wherever they are, and for a guest the host's (never solo).
 ##   con-el-oido-puesto: that one as the row on the screen has it, and back only once the line holds.
@@ -46,11 +48,17 @@ var _cut_s: float = -INF
 var _body: PlayerBody = null
 var _practica: Practica = null
 var _oficio: Oficio = null
+var _thirst: ThresholdCue = null
 var _hunger: ThresholdCue = null
 var _health: ThresholdCue = null
 var _energy: ThresholdCue = null
 var _dizzy: bool = false
 var _winded: bool = false
+# un-no-tambien-se-oye: whether its player is in the water of a crossing, since when they are, or are not, and whether they
+# were told that their strength runs out.
+var _in_sea: bool = false
+var _wet_s: float = -INF
+var _gasped: bool = false
 var _flags: int = 0
 var _was_dusk: bool = false
 # lo-callado: by item id, how many the own bag holds loose and how far the worst of them has turned (Spoilage.State),
@@ -111,6 +119,7 @@ func bind(run_session: CoopSession, peer_id: int, hud_miles: JourneyRow = null) 
 	out.bind(run_session, peer_id)
 	_standing.settle_s = tuning.settle_s
 	_signal.settle_s = tuning.settle_s
+	_thirst = ThresholdCue.new(tuning.thirst_low_at, tuning.thirst_rearm_above)
 	_hunger = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_health = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
 	_energy = ThresholdCue.new(tuning.low_at, tuning.rearm_above)
@@ -171,7 +180,7 @@ func _follow_body() -> void:
 	_waiting.clear()
 	_leveled = false
 	_food.clear()
-	for cue: ThresholdCue in [_hunger, _health, _energy]:
+	for cue: ThresholdCue in [_thirst, _hunger, _health, _energy]:
 		cue.reset()
 	if not is_instance_valid(_body):
 		out.ask(tuning.last_stand_id, 0.0)
@@ -196,9 +205,15 @@ func _step_meters() -> void:
 	var well: bool = not meters.dead and not meters.downed and not meters.last_stand
 	out.ask(tuning.last_stand_id, _last_stand())
 	# Each value is read every frame, so one that fell while they were down is not told as they get up.
+	var thirsty: bool = _thirst.observe(meters.thirst)
 	var hungry: bool = _hunger.observe(meters.hunger)
 	var hurt: bool = _health.observe(meters.health)
-	var tired: bool = _energy.observe(meters.energy)
+	var drowning: bool = _step_sea()
+	# In the sea their energy is their breath, and has its own word. Nobody yawns over a landing's tune either. But whoever
+	# joins learns under the dark of the arrival how tired they already were, and that is no news.
+	var arriving: bool = not _settled() or ScreenFade.opens_over(self)
+	var dry: bool = not _in_sea and _now_s - _wet_s >= tuning.splash_s and (meters.energy > tuning.low_at or arriving or not ScreenFade.hides(self))
+	var tired: bool = dry and _energy.observe(meters.energy) and not arriving
 	var dizzy: bool = meters.sunstroke and not _dizzy
 	var winded: bool = _body.winded and not _winded
 	_dizzy = meters.sunstroke
@@ -206,9 +221,38 @@ func _step_meters() -> void:
 	if not well or not _settled():
 		return
 	# The worst first: they are said one at a time.
-	for pair: Array in [[hurt, tuning.health_id], [winded, tuning.winded_id], [dizzy, tuning.sunstroke_id], [hungry, tuning.hunger_id], [tired, tuning.tired_id]]:
+	for pair: Array in [[hurt, tuning.health_id], [winded, tuning.winded_id], [dizzy, tuning.sunstroke_id], [thirsty, tuning.thirst_id], [hungry, tuning.hunger_id], [tired, tuning.tired_id]]:
 		if pair[0]:
 			_warn(pair[1])
+	# Of all of them this one alone has its seconds counted: it goes before whatever is waiting its turn.
+	if drowning:
+		_waiting.push_front(tuning.winded_id)
+
+
+# un-no-tambien-se-oye: whether its player, in the water of a crossing, is to be told now that their strength runs out: when
+# the row on the screen says it (Crossing.strength_left_s, INF for whoever floats without any), once for each time they are in.
+func _step_sea() -> bool:
+	var crossing: Crossing = Crossing.ridden_by(session, local_peer)
+	var in_sea: bool = crossing != null and crossing.rider_state(local_peer) == Crossing.Rider.IN_WATER
+	var runs_out: bool = in_sea and crossing.strength_left_s(local_peer) <= CrossingText.standard().drown_lead_s
+	if in_sea != _in_sea:
+		_in_sea = in_sea
+		_wet_s = _now_s
+		_gasped = false
+		# What still waits its turn belongs to where they were. A yawn is kept for when they are out.
+		_waiting.erase(tuning.winded_id)
+		if _waiting.has(tuning.tired_id):
+			_waiting.erase(tuning.tired_id)
+			_energy.arm()
+	elif _gasped and not runs_out and _waiting.has(tuning.winded_id):
+		# Down, or afloat without strength, before it was said.
+		_waiting.erase(tuning.winded_id)
+		_gasped = false
+	# Whoever comes back to a run in the water is told once they can hear it: they may still climb out.
+	if not runs_out or _gasped or not _settled() or _now_s - _wet_s < tuning.splash_s:
+		return false
+	_gasped = true
+	return true
 
 
 # How loud the seconds this player has left to save themselves are: alone, or recien-llegao on the ground with nobody

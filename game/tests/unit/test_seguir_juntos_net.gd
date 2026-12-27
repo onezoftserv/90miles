@@ -150,6 +150,27 @@ func test_the_group_goes_on_counting_its_trips() -> void:
 	assert_string_contains((host.screen as LobbyScreen).rematch_line.text, "Viaje 4 de este grupo. Lo más lejos: milla 35.")
 
 
+# en-la-cosa: whoever was met in a kept run counts as met when another run takes its place, once, and not each time a
+# lobby is opened over it and left again.
+func test_a_lobby_opened_and_left_counts_nobody_twice() -> void:
+	const RAMON: StringName = &"ramon"
+	var met := func() -> int: return Perfil.load_from(Perfil.path_beside(host.settings_path)).count_of(Conocidos.COUNT_KEY % RAMON)
+	var papo: GameShell = (await _begin(["Papo"]))[0]
+	var before: int = met.call()
+	RecuerdosKeeper.of(host.session).met(RAMON)
+	await _leave([papo] as Array[GameShell])
+	for i: int in 2:
+		shells.host_again()
+		assert_eq(met.call(), before, "the kept run may still go on")
+		shells.go_home(host)
+		await wait_process_frames(2)
+	shells.host_again()
+	assert_true(await _back(papo))
+	assert_true(await shells.begin_run(), "another run takes its place")
+	assert_eq(met.call(), before + 1)
+	assert_eq(host.session.body(1).known_by, {RAMON: before + 1} as Dictionary[StringName, int], "and he knows the face")
+
+
 ## no-ha-pasado: who comes in first is not who came in first the other day.
 func test_everybody_is_drawn_as_the_person_they_were() -> void:
 	var friends := await _begin(["Papo", "Yeny"])

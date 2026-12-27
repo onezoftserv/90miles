@@ -6,23 +6,24 @@ extends Node
 ## random thunder gaps come from its own generator, so sound never changes the simulation.
 ## - Own events (this peer's player only): a bag that gains an item (pickup; lo-callado: not the lamp left
 ##   empty in the hand, which HandSounds tells; a-la-pelota: nor what another sound tells already, ToldGains;
-##   que-no-canse: one after another they climb a scale), thirst
-##   falling to the Sed bar's pulse step (thirst_low) and the broken compass's needle rattling (compass_rattle).
-##   The hurt and use cues come from MetersHud, which follows the body the meters show.
+##   que-no-canse: one after another they climb a scale) and the broken compass's needle rattling (compass_rattle).
+##   The hurt and use cues come from MetersHud, which follows the body the meters show, and low thirst from AlarmSounds.
 ## - World events (every peer, from synced state): the sea, wind and night loops; thunder when a
 ##   squall is warned (far), breaks, and now and then while it blows; the patrol motor (PatrolSwell,
-##   the loudest boat) and what the patrol's news is to the ear (GuardWord); the end of this player's
+##   the loudest boat) and what the patrol's news is to the ear (GuardWord), for whoever is on the island
+##   and not for whoever has left it (la-mar-con-lo-suyo); the end of this player's
 ##   crossing alive (arrival; tired and lower when the current carried them past, la-balsa-suena; none for whoever
 ##   lives to see the landing that ends the run, que-la-musica-respire).
 ##   What the vessel itself does is SeaSounds'.
 ## - el-megafono: the coast guard cutter of the crossing this player rides (CutterSwell): its engine
-##   on the patrol_motor loop (the louder of it and the island's boats, heard from the cutter's side
-##   while it is the louder), the loudhailer on each of its lines, the siren once when it spots the
-##   vessel, and the arrest line in place of the arrival when the ram ends the crossing. The American
-##   cutter has an engine and a siren of its own (CutterTuning "Sounds", lo-que-trae-la-mar).
+##   on the patrol_motor loop, which is its alone at sea (la-mar-con-lo-suyo), heard from its side, the
+##   loudhailer on each of its lines, the siren once when it spots the vessel, the sigh of whoever was not
+##   caught as it loses her (con-otra-melodia), and the arrest line in
+##   place of the arrival when the ram ends the crossing. The American cutter has an engine and a siren
+##   of its own (CutterTuning "Sounds", lo-que-trae-la-mar).
 ## - lo-que-trae-la-mar: a lost ship's horn now and then in fog, on an island and at sea.
 ## - con-el-corazon-en-la-boca: under a roof the rain and the wind are further away.
-## The first state seen of a bag, thirst or boat only seeds, so a joiner hears nothing old;
+## The first state seen of a bag or boat only seeds, so a joiner hears nothing old;
 ## on a client, whose body or boat may show a default for a moment before the host's state
 ## lands, everything new only seeds for CLIENT_SETTLE_S.
 ## Freed with the HUD when the run ends, it lets the run's loops go out (AudioManager.stop_run_loops).
@@ -45,7 +46,7 @@ var local_peer: int = CoopSession.HOST_ID
 var bank: SoundBank = null
 ## Where the cues go: the AudioManager service unless a test hands each peer its own.
 var audio: Node = null
-## Seconds from first sight in which a new body's bag and thirst and a boat only seed:
+## Seconds from first sight in which a new body's bag and a boat only seed:
 ## below 0 (the default) picks it at bind, 0 on the host and solo, CLIENT_SETTLE_S on a client.
 var settle_s: float = -1.0
 ## This peer's sky, read each frame; tests replace them.
@@ -63,7 +64,6 @@ var guard := GuardWord.new()
 var gains := ToldGains.new()
 
 var _rng := RandomNumberGenerator.new()
-var _thirst: ThresholdCue = null
 var _bag := InventoryGain.new()
 # The bag gained something since the last step.
 var _gained: bool = false
@@ -73,9 +73,11 @@ var _climbed: int = 0
 var _picked_s: float = -INF
 var _tuned: float = 1.0
 var _serials := ChangeWatch.new()
-# el-megafono: each crossing's loudhailer lines started and whether its cutter has spotted the vessel.
+# el-megafono: each crossing's loudhailer lines started and whether its cutter has spotted the vessel; con-otra-melodia: and
+# whether it has lost her.
 var _hails := ChangeWatch.new()
 var _spots := ChangeWatch.new()
+var _losses := ChangeWatch.new()
 # el-megafono: the side the cutter of the crossing ridden was last heard from (for the arrest line).
 var _cutter_pan: float = 0.0
 # el-bote-del-68: whether the Miami fisherman's motor was asked for on the last step.
@@ -121,12 +123,12 @@ func bind(run_session: CoopSession, peer_id: int, needle: CompassNeedle = null) 
 	if bank == null:
 		var service_bank: SoundBank = _out().get(&"bank") as SoundBank
 		bank = service_bank if service_bank != null else load(SoundBank.STANDARD_PATH) as SoundBank
-	_thirst = ThresholdCue.new(bank.thirst_low_at, bank.thirst_rearm_above)
 	if settle_s < 0.0:
 		settle_s = 0.0 if run_session.multiplayer.is_server() else CLIENT_SETTLE_S
 	_serials.settle_s = settle_s
 	_hails.settle_s = settle_s
 	_spots.settle_s = settle_s
+	_losses.settle_s = settle_s
 	guard.bank = bank
 	guard.settle_s = settle_s
 	guard.bind(session, local_peer, _now_s)
@@ -168,20 +170,13 @@ func _follow_body() -> void:
 		_body = body
 		_body_since_s = _now_s
 		_inventory = body.inventory if body != null else null
-		_thirst.reset()
 		_bag.reset()
 		if _inventory != null:
 			_inventory.changed.connect(_on_bag_changed)
 			_bag.observe(InventoryGain.counts(_inventory))
-	if _body == null:
-		return
-	if _settling():
-		_thirst.reset()
-		_thirst.observe(_body.meters.thirst)
+	if _body != null and _settling():
 		_bag.reset()
 		_bag.observe(InventoryGain.counts(_inventory))
-	elif not _body.meters.dead and _thirst.observe(_body.meters.thirst):
-		_out().play_sfx(&"thirst_low")
 
 
 func _on_bag_changed() -> void:
@@ -309,6 +304,9 @@ func _say(id: StringName) -> void:
 func _step_patrol() -> void:
 	var ear: Variant = EarSpot.at(session, local_peer)
 	var eye: Vector2 = ear as Vector2 if ear != null else Vector2.ZERO
+	# la-mar-con-lo-suyo: a boat's horizon warning swells wherever the ear is, so it was heard far out at sea too, as if
+	# it were the cutter. The boats are still read there: what they called meanwhile is not news at the next landing.
+	var near_the_boats: bool = _hears_the_island()
 	var loudest: float = 0.0
 	# lo-que-no-suena: a patrol whose motor is another loop (the jet-ski) is heard on that loop,
 	# the loudest of its kind; every other loop heard before falls silent when none is near.
@@ -328,7 +326,12 @@ func _step_patrol() -> void:
 		boats.append(boat)
 		if _serials.observe(key, float(boat.alert_serial), _now_s) > 0.0:
 			# la-guardia-y-los-bichos: what it calls out about is told by ear too: it has seen somebody, or it has not.
-			_say(guard.of_call(boat))
+			var word: StringName = guard.of_call(boat)
+			# la-mar-con-lo-suyo: whoever that boat takes away is aboard, though their ears are already a friend's at sea.
+			if near_the_boats or guard.goes_with_me():
+				_say(word)
+		if not near_the_boats:
+			continue
 		var warning_s: float = boat.data.patrol.horizon_warning_s
 		var distance_tiles: float = boat.global_position.distance_to(eye) / TILE_PX
 		var level: float = PatrolSwell.level(boat.state_id, boat.route_t, warning_s, distance_tiles, bank)
@@ -338,7 +341,11 @@ func _step_patrol() -> void:
 		else:
 			others[motor] = maxf(others.get(motor, 0.0), level)
 	_serials.keep_only(seen)
-	_say(guard.due(boats))
+	if not near_the_boats:
+		guard.drop_calm()
+	var due: StringName = guard.due(boats)
+	if near_the_boats:
+		_say(due)
 	# el-megafono: the cutter of the crossing this player rides runs its own motor, the patrol's own on the
 	# Cuban one and another on the American (lo-que-trae-la-mar), and is heard from its side.
 	var ride: Crossing = riding()
@@ -366,6 +373,19 @@ func _step_patrol() -> void:
 	_diesel_heard = diesel > 0.0
 
 
+# Whether the ears are where the island's boats are: not on a route off it, nor waiting on the next shore. Whoever the
+# squad rowed out is aboard one of them, and hears its motor while they have no friend to watch (one who watches a friend
+# at sea hears that sea, and of the boat only that it goes); and a crab is ashore, whomever its player watched.
+func _hears_the_island() -> bool:
+	if EarSpot.as_crab(session, local_peer):
+		return true
+	var peer: int = EarSpot.peer(session, local_peer)
+	if session.has_left(peer):
+		return false
+	var body: PlayerBody = session.body(peer)
+	return not is_instance_valid(body) or not body.left_island or body.taken
+
+
 func _step_crossings() -> void:
 	for node: Node in session.get_children():
 		var crossing := node as Crossing
@@ -374,7 +394,8 @@ func _step_crossings() -> void:
 
 
 # el-megafono: the cutter of the crossing this player rides: the loudhailer on each new line and the
-# siren once when it spots the vessel, both from its side. A crossing first seen (a joiner, a new
+# siren once when it spots the vessel, both from its side; and, once it has lost them in the dark, what is heard ashore
+# when the guards give a chase up. A pass that saw nobody says nothing. A crossing first seen (a joiner, a new
 # launch) only seeds, and on a client so does every change while it settles.
 func _step_cutter() -> void:
 	var seen: Array[int] = []
@@ -387,13 +408,16 @@ func _step_cutter() -> void:
 			_out().play_sfx_at(&"loudhailer", 0.0, _cutter_pan)
 		if _spots.observe(key, 1.0 if CutterSwell.spotted(ride) else 0.0, _now_s) > 0.0:
 			_out().play_sfx_at(ride.cutter.tuning.siren_sound_id, 0.0, _cutter_pan)
+		if _losses.observe(key, 1.0 if ride.cutter.phase(ride) == CrossingCutter.Phase.LOST else 0.0, _now_s) > 0.0:
+			_say(guard.tuning.lost_id)
 	_hails.keep_only(seen)
 	_spots.keep_only(seen)
+	_losses.keep_only(seen)
 
 
 func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
 	var ear_peer: int = _ear_peer if session.run_over else EarSpot.peer(session, local_peer)
-	if result == null or not result.riders.has(ear_peer):
+	if result == null or not result.riders.has(ear_peer) or EarSpot.as_crab(session, local_peer):
 		return
 	var rider: Dictionary = result.riders[ear_peer]
 	if bool(rider.get("dead", false)):
@@ -415,8 +439,11 @@ func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
 	_out().play_sfx(&"arrival")
 
 
-## The live crossing this peer's player rides, or null (on an island).
+## The live crossing this peer's player rides, or null (on an island). con-otra-melodia: a crab is ashore, whomever its
+## player watched, and hears neither the cutter of that friend's crossing nor how it ends.
 func riding() -> Crossing:
+	if EarSpot.as_crab(session, local_peer):
+		return null
 	var ear_peer: int = EarSpot.peer(session, local_peer)
 	for node: Node in session.get_children():
 		var crossing := node as Crossing

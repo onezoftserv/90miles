@@ -39,8 +39,8 @@ script = ExtResource("1_creature")
 id = &"tiburon_toro"
 name_es = "Tiburón toro"
 name_en = "Bull shark"
-sight_line_es = "¡Un toro! Esos suben por el río. Aquí no se nada sin compañía."
-sight_line_en = "A bull shark! Those come up the river. Nobody swims alone here."
+sight_line_es = "¡El toro del río, de inspección! A la orilla antes que levante acta."
+sight_line_en = "Bull shark, inspecting the river! To the bank before it writes me up."
 description_es = "El único tiburón que se mete río arriba, y no le importa que el agua sea carmelita. Da vueltas como el de arrecife, pero al que nada solo lo ataca aunque no sangre; con alguien al lao, da la vuelta y se va. Cualquier ruido que le llegue lo espanta un rato."
 description_en = "The only shark that goes up the rivers, and it doesn't care that the water is brown. It circles like the reef shark, but it strikes whoever swims alone, bleeding or not; with someone beside you, it circles and goes. Any noise that reaches it scares it off for a while."
 hint_es = "No nades en el río sin compañía: con alguien del grupo a cinco pasos, solo le entra al que sangra o ya no puede más, como el de arrecife. Si te da vueltas, sal a la orilla antes que termine. Un guamo, un golpe, cualquier ruido que le llegue, lo espanta veinte segundos."
@@ -78,8 +78,5 @@ scare_radius_tiles = 6.0
 prowl_tiles = 14.0
 hurt_sound_id = &"hit_fish"
 death_sound_id = &"big_splash"
-state_sound_ids = Dictionary[StringName, StringName]({
-&"STRIKE": &"shark_lunge",
-&"CIRCLE>RETREAT": &"shark_lunge"
-})
 windup_sound_id = &"fin_rise"
+bite_sound_id = &"jaws_snap"

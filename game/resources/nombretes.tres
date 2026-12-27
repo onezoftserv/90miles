@@ -185,8 +185,8 @@ script = ExtResource("2_row")
 id = &"nick_perfil_bajo"
 name_es = "Perfil Bajo"
 name_en = "Low Profile"
-why_es = "nadie le vio hacer na'. Ni el CDR, que pa' eso está."
-why_en = "nobody saw them do a thing. Not even the block committee, and that's its whole job."
+why_es = "no hizo na' que apuntar. El CDR lo apuntó igual."
+why_en = "did nothing worth writing down. The block committee wrote it down anyway."
 
 [sub_resource type="Resource" id="nombrete_18"]
 script = ExtResource("2_row")
@@ -322,7 +322,7 @@ least = 3
 name_es = "Pescado por Pescado"
 name_en = "Fish for Fish"
 why_es = "sacó %d veces algo del agua. En la bodega te dan pollo."
-why_en = "pulled something out of the water %d times. At the bodega, the fish is chicken."
+why_en = "pulled something out of the water %d times. At the bodega, the \"fish\" is chicken."
 
 [sub_resource type="Resource" id="nombrete_32"]
 script = ExtResource("2_row")

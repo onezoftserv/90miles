@@ -96,6 +96,7 @@ func test_the_next_fork_lists_its_islands_and_its_heading_is_in_ink() -> void:
 	# A turned heading moves the ink.
 	page.show_state(_book(3), 3, -1.0, "es", _path(3), four[1])
 	assert_eq(_names(page, 4), [[_short(four[0]), false], [_short(four[1]), true]], "the turned heading")
+	assert_eq(page.fork_names(4).map(func(entry: Dictionary) -> String: return entry["mark"]), ["·", "✓"], "a tick on it: how dark each is does not say it alone (sin-fiarse-del-color)")
 	# One name a line under the stop's miles, top to bottom in deal order.
 	var marks: Array[Dictionary] = page.stop_marks()
 	var ys: Array[float] = []

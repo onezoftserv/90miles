@@ -695,20 +695,20 @@ func _help_who_stayed(gone: Array[int] = []) -> void:
 # uno-se-apura, host: a friend rowed away by the guard comes back with an empty bag, so they still count.
 func _on_bag_taken(peer: int, bag: Dictionary[StringName, int]) -> void:
 	if not _session.has_left(peer):
-		_bring_back(_session.player_name(peer), bag, 1)
+		_bring_back(_session.player_name(peer), bag)
 
 
 # uno-se-apura, host: a friend who left the run took their bag with them.
 func _on_player_leaving(peer: int, body: PlayerBody) -> void:
 	if not _session.off_island(peer):
-		_bring_back(_session.player_name(peer), body.inventory.totals(), 0, body)
+		_bring_back(_session.player_name(peer), body.inventory.totals(), body)
 
 
 # uno-se-apura (island-generation "The sea brings what the next raft needs"), host: raft materials left the
 # island in the bag of `who`, one of several. The sea lays them again on the cells they were found on, never
-# more than went, as far as those who stay (and `coming_back` more) fall short of a raft with what the site
-# holds, what they carry and what lies about. Nothing with a raft standing, or with 1 player.
-func _bring_back(who: String, bag: Dictionary[StringName, int], coming_back: int = 0, leaving: PlayerBody = null) -> void:
+# more than went, as far as those who stay fall short of a raft with what the site holds, what they carry and
+# what lies about. Nothing with a raft standing, or with 1 player.
+func _bring_back(who: String, bag: Dictionary[StringName, int], leaving: PlayerBody = null) -> void:
 	if not is_inside_tree() or is_queued_for_deletion() or not is_instance_valid(_session) or not _session.multiplayer.is_server() or built.raft_site.x < 0:
 		return
 	var here: Array[PlayerBody] = _builders(true)
@@ -717,6 +717,13 @@ func _bring_back(who: String, bag: Dictionary[StringName, int], coming_back: int
 	var recipe := GameState.content.get_entry(&"recipes", RAFT_RECIPE_ID) as RecipeData
 	if here.is_empty() or site == null or site.built or not _lays_a_raft(recipe):
 		return
+	# lo-prometido: everybody the guard rowed away is set ashore again with an empty bag, so they all count. Not one the
+	# cutter rammed at sea: they wait for the next island.
+	var coming_back: int = 0
+	for peer: int in _session.peer_ids():
+		var other := _session.body(peer)
+		if other != null and other != leaving and other.taken and CoopSession.is_alive(other) and not here.has(other) and not _session.has_left(peer):
+			coming_back += 1
 	var asked: Dictionary[StringName, int] = DifficultyScaling.for_players(here.size() + coming_back).crewed(recipe).inputs
 	var laid: bool = false
 	for id: StringName in asked:

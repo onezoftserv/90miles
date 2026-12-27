@@ -656,7 +656,7 @@ func test_solo_the_loudhailer_covers_everybody_and_has_no_other_voice() -> void:
 			continue
 		steps += 1
 		assert_eq(_notes(), [] as Array[Array], "%.1f s" % crossing.elapsed_s)
-		assert_false(hud.shown_line.contains("«"), "the strip is the cutter's: %s" % hud.shown_line)
+		assert_eq(hud.shown_line, crossing.cutter.line_for(crossing, Habla.locale, 1), "the strip is the cutter's")
 	assert_gt(steps, 100, "from its call to the end of its pass")
 
 

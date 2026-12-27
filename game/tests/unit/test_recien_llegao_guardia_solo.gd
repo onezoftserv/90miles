@@ -173,8 +173,12 @@ func test_every_sound_it_names_is_in_the_bank() -> void:
 	for key: StringName in GUARDS.open_lines + ([GUARDS.shut_line, GUARDS.spotted_line] as Array[StringName]):
 		assert_false(HudText.load_default().line(key, "es").is_empty(), "%s is a line of the game" % key)
 	# Whoever only reads has the same words from the caption and from the line that stands beside it.
-	for pair: Array in [[GUARDS.sea_open_id, LureWatch.SMOKE_LINE], [GUARDS.sea_shut_id, LureWatch.WATCHING_LINE]]:
-		assert_string_contains(HudText.load_default().line(pair[1], "es").to_lower(), ear.bank.entry(pair[0]).caption_es.to_lower())
+	assert_string_contains(HudText.load_default().line(LureWatch.WATCHING_LINE, "es").to_lower(), ear.bank.entry(GUARDS.sea_shut_id).caption_es.to_lower())
+	# la-ultima-lectura: what the open sea is good for, and never that nobody watches it.
+	var open: SoundData = ear.bank.entry(GUARDS.sea_open_id)
+	assert_eq([open.caption_es, open.caption_en], ["Se puede zarpar", "OK to shove off"])
+	assert_string_contains(HudText.load_default().line(LureWatch.SMOKE_LINE, "es"), "zarpar")
+	assert_string_contains(HudText.load_default().line(LureWatch.SMOKE_LINE, "en"), "shove off")
 	assert_true(GUARDS.open_lines.has(LureWatch.SMOKE_LINE) and GUARDS.open_lines.has(LureWatch.NOISE_LINE))
 	assert_eq([GUARDS.shut_line, GUARDS.spotted_line], [LureWatch.WATCHING_LINE, LureWatch.SPOTTED_LINE])
 	assert_eq(GUARDS.sea_after_s, 1.2)
@@ -282,7 +286,8 @@ func test_solo_once_away_from_the_island_the_sea_is_no_news() -> void:
 	_run(0.2)
 	brain._squad_gone()
 	_run(3.0)
-	assert_eq(_heard(), [&"patrol_calm"] as Array[StringName])
+	# 2026-12-23, change la-mar-con-lo-suyo: on purpose. It was the all-clear; whoever left the island hears no boat of it.
+	assert_eq(_heard(), NONE)
 
 
 func test_solo_whoever_leaves_as_a_soldier_shouts_hears_no_door_at_sea() -> void:
@@ -324,10 +329,12 @@ func test_solo_somebody_elses_fire_has_the_same_two_sounds() -> void:
 	assert_eq(_heard(), [&"patrol_alert", &"sea_open"] as Array[StringName])
 	brain._squad_gone()
 	_run(3.0)
-	assert_eq(_heard(), [&"sea_shut"] as Array[StringName], "one sound for the line and the boat")
+	assert_eq(_heard(), [&"patrol_calm"] as Array[StringName], "the boat's own all-clear: nobody watches the sea yet")
+	_run(keeper.tuning.back_after_s)
+	assert_eq(_heard(), [&"sea_shut"] as Array[StringName], "and the sea shuts with its line")
 
 
-# The guard is busy at that fire until its squad is back aboard, whoever is seen meanwhile.
+# The guard is busy at that fire until its squad has been back aboard for a while, whoever is seen meanwhile.
 func test_solo_at_somebody_elses_fire_the_sea_stays_open_though_somebody_is_seen() -> void:
 	keeper = _others_fire()
 	_dock_for(keeper)
@@ -344,6 +351,9 @@ func test_solo_at_somebody_elses_fire_the_sea_stays_open_though_somebody_is_seen
 	assert_eq(_heard(), [&"patrol_alert"] as Array[StringName], "the boat's alarm is the alarm")
 	brain._squad_gone()
 	_run(3.0)
+	assert_null(LaunchSight.seen_in(session, raft_px), "aboard, and not at sea yet")
+	assert_eq(_heard(), [&"patrol_calm"] as Array[StringName])
+	_run(keeper.tuning.back_after_s)
 	assert_not_null(LaunchSight.seen_in(session, raft_px), "now they do")
 	assert_eq(_heard(), [&"sea_shut"] as Array[StringName], "once, and only at the end")
 
@@ -357,7 +367,7 @@ func test_solo_the_note_of_somebody_elses_fire_waits_under_a_sign_and_is_heard_a
 	assert_eq(_heard(), [&"patrol_alert", &"sea_open"] as Array[StringName], "it is so now")
 	shell.hud.note_label.step(60.0)
 	shell.hud.note_label.cover(false)
-	assert_eq(shell.hud.note_label.shown_text(), HudText.load_default().line(Humareda.BUSY_LINE, "es"), "and its words are still there")
+	assert_string_ends_with(shell.hud.note_label.shown_text(), HudText.load_default().line(Humareda.LIT_BUSY_LINE, "es").trim_prefix("%s"), "and its words are still there")
 
 
 # A guest has the line from the keeper and the boat's state from its own packet, in either order.
@@ -382,8 +392,7 @@ func test_a_line_and_its_boat_by_two_ways_are_one_moment() -> void:
 			else:
 				other.set_busy(false)
 			_run(3.0)
-			var word: StringName = &"rowed_off" if friend else &"sea_shut"
-			assert_eq(_heard(), [word] as Array[StringName], "one word, the line first: %s" % line_first)
+			assert_eq(_heard(), [&"rowed_off" if friend else &"sea_shut"] as Array[StringName], "the line first: %s" % line_first)
 			_set_free(tita)
 
 

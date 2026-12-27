@@ -95,8 +95,8 @@ const INSIDE_A_HOUSE: Array[Rect2i] = [Rect2i(-2, -4, 5, 3), Rect2i(-1, -5, 3, 1
 ## a ship's camp). The placer never reads it, and test_bajo_techo.gd holds it to the drawing.
 @export var inside: Array[Rect2i] = INSIDE_A_HOUSE
 ## techo-que-tape (survival-meters "Shade with no roof"): what shades its cells is no roof (a car's bare chassis):
-## it keeps the sun off and nothing else, so nobody is dry or safe from the hurricane or a bolt there, and
-## the storm's goal never leads to it. The placer never reads it.
+## it keeps the sun and a patrol's eyes off and no weather, so nobody is dry or safe from the hurricane or a
+## bolt there, and the storm's goal never leads to it. The placer never reads it.
 @export var open_to_sky: bool = false
 ## los-rayos (weather-daynight "A strike seeks the tallest point near a player out in the storm"):
 ## the standing structure is the tallest thing round it, so a lightning strike aimed at a player
@@ -128,6 +128,8 @@ const INSIDE_A_HOUSE: Array[Rect2i] = [Rect2i(-2, -4, 5, 3), Rect2i(-1, -5, 3, 1
 ## flavour sign, and reading changes nothing.
 @export_multiline var sign_es: String = ""
 @export_multiline var sign_en: String = ""
+## letra-fresca: what else it says to whoever reads it in another run, as IslandSignData.more_texts.
+@export var more_signs: PackedStringArray = PackedStringArray()
 ## How the sign is drawn: a key of StructureArtData.sign_looks, or empty for the sign board.
 @export var sign_look: StringName = &""
 ## el-fallo (island-generation "A POI's sign rewards its reading"): what the host lands on a player who

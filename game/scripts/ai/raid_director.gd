@@ -10,6 +10,7 @@ extends RefCounted
 ## at the island's ramp stage, plus the nest's growth. A night that ends grows the nest by one; a
 ## kick (Nest) sets it back. The rolls come from a stream seeded with the run seed and the island,
 ## so a run repeats. Nothing here names a creature: the ids are the tuning's.
+## nido-bajo-agua: a nest under water sends nothing out, and a wave whose nest goes under is called off.
 ## ni-los-cangrejos: while one of the tuning's den weathers blows (the hurricane) the wait stands still, a wave
 ## at the nest goes in and one that is out is called home.
 
@@ -114,6 +115,12 @@ func nest_brain() -> Nest:
 	return nest.brain as Nest if is_instance_valid(nest) else null
 
 
+## nido-bajo-agua: the sea lies on the nest and found it no dry ground near (TideKeeper moves it while there
+## is any): the last tide over the final bar.
+func is_drowned() -> bool:
+	return spawner != null and is_instance_valid(nest) and not CreatureNav.is_open(spawner.nav.dry(), CreatureNav.cell_of(nest.position))
+
+
 ## The wave's raiders still out.
 func raiders() -> Array[Creature]:
 	var found: Array[Creature] = []
@@ -164,7 +171,8 @@ func step(delta: float) -> void:
 	age_s += maxf(delta, 0.0)
 	if nest_brain() == null:
 		return
-	var kept_in: bool = _kept_in()
+	# nido-bajo-agua: a nest the sea lies on keeps its crabs in as a hurricane does.
+	var kept_in: bool = _kept_in() or is_drowned()
 	match state:
 		Stage.WAITING:
 			# sueno-acumulado: a sleeping nest sends nothing out; the wait goes on when it wakes.

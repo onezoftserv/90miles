@@ -244,7 +244,7 @@ func test_solo_he_hurries_and_leaves_at_dusk() -> void:
 	assert_signal_emitted_with_parameters(boatmen, "left", [YOYO, false])
 	await wait_process_frames(2)
 	assert_null(keeper.body_of(YOYO), "he is gone")
-	assert_eq(boatmen.last_notice, "Yoyo se fue a remo con la caída del sol.")
+	assert_eq(boatmen.last_notice, "Yoyo se fue a remo. El motor va con él, de pasajero.")
 	assert_eq(shell.hud.notice.shown_text(), boatmen.last_notice, "the notice row says so")
 	assert_false(shell.session.run_record.has_flag(data.tow_flag), "no tow for a motor that never ran")
 	# Some parts but not enough: he leaves something for the trouble.

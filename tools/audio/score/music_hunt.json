@@ -1,0 +1,285 @@
+{
+ "id": "music_hunt",
+ "about": "People are looking for you, with lanterns: a guaracha on tiptoe in D minor. The bass creeps, a wood block counts their steps, a trumpet with its hat on and a low clarinet whisper to each other. Twice the whole band jumps out of the bushes: the first time it was a goat, the second time the clarinet sneezed. Before they go round again, somebody yawns.",
+ "bpm": 116,
+ "clave": "2-3",
+ "seed": 44,
+ "room": "patio",
+ "wet": 0.8,
+ "form": ["I", "A", "B", "twig", "J", "goat", "D", "N", "J2", "A2"],
+ "band": {
+  "mute": {
+   "voice": "trumpet_mute",
+   "db": -1,
+   "gate": 0.72
+  },
+  "clarinet": {
+   "db": 0,
+   "gate": 0.8
+  },
+  "bass": {
+   "play": "bass_tumbao",
+   "db": -3,
+   "gate": 0.62
+  },
+  "left": {
+   "voice": "piano",
+   "db": -7.5,
+   "octave": 1,
+   "gate": 0.45
+  },
+  "steps": {
+   "voice": "wood_block",
+   "play": "wood_tick",
+   "db": 2
+  },
+  "strings": {
+   "voice": "violins",
+   "play": "march_off",
+   "db": -13,
+   "center": 63,
+   "gate": 0.22
+  },
+  "guiro": {
+   "play": "guiro_danzon",
+   "db": -6.5
+  },
+  "fiddles": {
+   "voice": "violins",
+   "db": -4,
+   "gate": 0.8
+  },
+  "wah": {
+   "voice": "trombone_wah",
+   "db": -2
+  },
+  "goat": {
+   "voice": "corneta",
+   "db": -5,
+   "gate": 0.8
+  },
+  "lantern": {
+   "voice": "vibes",
+   "db": -7
+  },
+  "heart": {
+   "voice": "tumba",
+   "play": "conga_marcha",
+   "db": -7
+  },
+  "twig": {
+   "voice": "guayo",
+   "play": "guayo",
+   "db": -6
+  },
+  "paila": {
+   "voice": "timbal_lo",
+   "play": "timbal_danzon",
+   "db": -9
+  },
+  "trumpets": {
+   "voice": "trumpet",
+   "db": -7
+  },
+  "trombone": {
+   "db": -7
+  },
+  "tres": {
+   "play": "tres_guajeo",
+   "db": -6,
+   "center": 66
+  },
+  "conga": {
+   "play": "conga_marcha",
+   "db": -8.5
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_martillo",
+   "db": -5
+  },
+  "scrape": {
+   "voice": "guiro",
+   "play": "guiro_guaracha",
+   "db": -4
+  },
+  "crash": {
+   "voice": "cymbal",
+   "play": "timbal_fanfare",
+   "db": -9
+  }
+ },
+ "sections": {
+  "I": {
+   "chords": "Dm | Dm | Em7b5 | A7",
+   "db": 2.8,
+   "lines": {
+    "steps": "C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5 | C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5",
+    "bass": "D2q F2q re E2e Eb2q | D2q. A2q. A1q | E2q G2q re F#2e F2q | E2q. C#3q. A2q",
+    "left": "D2q F2q re E2e Eb2q | D2q. A2q. A1q | E2q G2q re F#2e F2q | E2q. C#3q. A2q",
+    "mute": "rw | rh re A4e*0.6 A4e*0.7 re | rw | rh rq re A4e*0.6"
+   }
+  },
+  "A": {
+   "chords": [
+    "Dm | Dm | Em7b5 | A7",
+    "Gm6 | Dm/F | Em7b5 A7 | Dm"],
+   "lines": {
+    "steps": [
+     "C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5 | C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5",
+     "C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5 | C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q*0.7 rq rq re C4e*0.6"],
+    "bass": [
+     "D2q F2q re E2e Eb2q | D2q. A2q. A1q | E2q G2q re F#2e F2q | E2q. C#3q. A2q",
+     "G2q Bb2q re G2e F#2q | F2q. A2q. D2q | E2q Bb2q A2q A1q | D2q. D2e rh"],
+    "left": [
+     "D2q F2q re E2e Eb2q | D2q. A2q. A1q | E2q G2q re F#2e F2q | E2q. C#3q. A2q",
+     "G2q Bb2q re G2e F#2q | F2q. A2q. D2q | E2q Bb2q A2q A1q | D2q. D2e rh"],
+    "mute": [
+     "re A4e*0.6 A4e*0.6 Bb4e*0.7 A4q rq | F4q. D4e*0.6 rh | rw | rw",
+     "re Bb4e*0.6 Bb4e*0.6 D5e*0.7 Bb4q rq | A4q. F4e*0.6 rh | re G4e*0.6 G4e*0.6 Bb4e*0.8 A4e*0.7 G4e*0.7 E4e*0.7 C#4e*0.7 | D4e re re D4e*0.6 rh"],
+    "clarinet": [
+     "rw | rw | re E4e*0.6 E4e*0.6 F4e*0.7 E4q rq | C#4q. A3e*0.6 rh",
+     "rw | rw | re Bb3e*0.6 Bb3e*0.6 D4e C#4e*0.7 A3e*0.7 G3e*0.7 E3e*0.7 | D3e re re D3e*0.6 rh"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Dm | A7/C# | Dm/C | Bm7b5",
+    "Bb7 | Dm/A | E7/G#"],
+   "who": ["strings", "guiro"],
+   "levels": {"guiro": 3},
+   "db": -2,
+   "fill": false,
+   "lines": {
+    "bass": [
+     "D3q A2q D3q A2q | C#3q. A2q. E2q | C3q A2q F2q D3q | B2q. F2q. D3q",
+     "Bb2q F2q D3q F2q | A2q. F2q. D2q | G#2q E2q B2q E2q"],
+    "clarinet": [
+     "re A4e F4q D4q. E4e | G4q. E4e C#4q rq | re D4e F4q A4q. C5e | B4q. A4e F4q rq",
+     "Bb4e re Bb4e Ab4e F4q D4q | F4q. E4e D4q rq | re E4e G#4e B4e re D5e B4e C5e"],
+    "mute": [
+     "rw | rh rq E5e*0.55 C#5e*0.55 | rw | rh rq D5et*0.6 B4et*0.5 F4et*0.5",
+     "rw | rh re F5e*0.55 D5e*0.55 A4e*0.5 | rw"]
+   }
+  },
+  "twig": {
+   "chords": "A7",
+   "levels": {"twig": 6, "steps": -3},
+   "lines": {
+    "clarinet": "C#5e re rq rh",
+    "steps": "C4q*0.7 rq rh",
+    "bass": "A2q rq rh",
+    "twig": "rh C4s*0.9 C4s*0.5 re rq"
+   }
+  },
+  "J": {
+   "chords": "Dm | Gm | A7b9 | A7",
+   "who": ["tres", "bass", "conga", "bongo", "scrape"],
+   "db": 4.2,
+   "levels": {"bass": -2},
+   "lines": {
+    "crash": "C4q rq rh | rw | rw | rw",
+    "trumpets": "D5+A4q D5+A4e F5+D5e A5+F5e G5+E5e F5+D5e re | D5+Bb4e re re D5+Bb4e re re G5+D5e re | E5+C#5q G5+E5e G5+E5e Bb5+G5e A5+E5e G5+E5q | E5+C#5e re re G5+E5e re re A5+E5e re",
+    "trombone": "re D4e re A3e F3e A3e D4q | re G3e Bb3e re D4e Bb3e re re | A2q. E3e A3q rq | re A3e C#4e re E4e C#4e re re"
+   }
+  },
+  "goat": {
+   "chords": "Dm | A7 | Em7b5 | A7",
+   "db": 4.6,
+   "levels": {"bass": -3, "left": -3, "steps": -2, "wah": -1.5, "goat": 1.5},
+   "lines": {
+    "goat": "rh A4s A4s A4s A4s A4s*0.7 G4s*0.6 re | rw | rw | rh re G4s*0.5 G4s*0.5 G4s*0.45 E4s*0.35 re",
+    "wah": "rw | rq E3e G3e C#4q A3q | rw | rw",
+    "steps": "rw | rw | C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5",
+    "bass": "rw | rw | E2q G2q re F#2e F2q | E2q. C#3q. A2q",
+    "left": "rw | rw | E2q G2q re F#2e F2q | E2q. C#3q. A2q"
+   }
+  },
+  "D": {
+   "chords": [
+    "F | D7/F# | Gm | C7",
+    "Bb | Bdim7 | F/C | A7/C#"],
+   "who": ["paila", "guiro"],
+   "levels": {"paila": 4.5, "guiro": 3},
+   "fill": false,
+   "lines": {
+    "bass": [
+     "F2q C3q F2q rq | F#2q. D3q. A2q | G2q D3q G2q rq | C3q. G2q. C2q",
+     "Bb2q F2q Bb2q rq | B2q. F2q. B2q | C3q A2q F2q rq | C#3q. A2q. E2q"],
+    "fiddles": [
+     "rq A4+F4q C5+A4q A4+F4q | C5+A4q Bb4+G4e A4+F#4q F#4+D4e D4+A3q | rq Bb4+G4q D5+Bb4q Bb4+G4q | Bb4+G4q A4+F4e G4+E4q E4+C4e C4+Bb3q",
+     "rw | rw | rw | rh re E5+C#5e*0.6 G5+E5q*0.6"],
+    "wah": [
+     "rw | rw | rw | rw",
+     "rq D4q F4q D4q | F4q D4e B3q Ab3e F3q | A3q C4q F4q. E4e | C#4q. A3e rh"]
+   }
+  },
+  "N": {
+   "chords": [
+    "Dm | Dm | Gm6 | Gm6",
+    "Em7b5 | Em7b5 | A7b9 | A7b9"],
+   "db": 7.5,
+   "levels": {"clarinet": -3.5, "bass": -4.5, "steps": -5, "lantern": 3},
+   "lines": {
+    "steps": [
+     "C4q*0.4 C4q*0.3 C4q*0.4 C4q*0.3 | C4q*0.5 C4q*0.35 C4q*0.5 C4q*0.4 | C4q*0.6 C4q*0.4 C4q*0.6 C4q*0.5 | C4q*0.65 C4q*0.5 C4q*0.7 C4q*0.55",
+     "C4q*0.7 C4q*0.6 rh | rw | rw | rw"],
+    "bass": [
+     "D2q. D2e rh | rh rq A1q | G2q. G2e rh | rh rq D2q",
+     "E2q rq rh | rw | A1q rq rh | rw"],
+    "lantern": [
+     "rq A4q*0.5 rq F5q*0.5 | rq A4q*0.5 rq E5q*0.5 | rq Bb4q*0.5 rq G5q*0.5 | rq Bb4q*0.5 rq E5q*0.5",
+     "rq Bb4+D5h*0.5 rq | rw | rw | rw"],
+    "heart": [
+     "rw | rw | rw | rw",
+     "rh C4e*0.5 C4e*0.7 rq | C4e*0.5 C4e*0.7 rq C4e*0.55 C4e*0.75 rq | C4e*0.55 C4e*0.75 rq C4e*0.6 C4e*0.8 rq | C4e*0.6 C4e*0.8 C4e*0.6 C4e*0.8 rh"],
+    "clarinet": [
+     "rw | rw | rw | rw",
+     "rw | rh re G4e*0.5 rq | re Bb4e*0.55 rq re C#5e*0.6 rq | re E5q.*0.7 rh"]
+   }
+  },
+  "J2": {
+   "chords": "Dm | Bb7 | A7 | Dm",
+   "who": ["tres", "bass", "conga", "bongo", "scrape"],
+   "db": 4.0,
+   "levels": {"bass": -2, "mute": -4, "clarinet": -6},
+   "lines": {
+    "crash": "C4q rq rh | rw | rw | rw",
+    "mute": "A5e re rq rh | rw | rw | rw",
+    "clarinet": "A5e re rq rh | rw | rw | rw",
+    "trombone": "D4e re D4e C4e A3e re F3e Bb3e | re re re D4e re F4e D4e re | C#4e re C#4e E4e G4e re E4e D4e | re re re A3e D3q rq",
+    "trumpets": "F5+D5q rq rq re F5+D5e | re F5+D5e re re Ab5+F5e re re re | rq G5+E5e re rq G5+E5e A5+F5e | F5+D5e re re F5+D5e rh"
+   }
+  },
+  "A2": {
+   "chords": [
+    "Dm | Dm | Em7b5 | A7",
+    "Gm6 | Dm/F | Em7b5 A7 | Dm",
+    "Dm Dm/C | G/B Gm/Bb | Dm/A E7/G# | A7"],
+   "who": ["strings"],
+   "db": -1.5,
+   "lines": {
+    "steps": [
+     "C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5 | C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5",
+     "C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5 | C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5",
+     "C4q*0.7 C4q*0.45 rq C4q*0.5 | C4q.*0.7 C4q.*0.45 C4q*0.5 | rw | rq C4q*0.4 rq C4q*0.5"],
+    "bass": [
+     "D2q F2q re E2e Eb2q | D2q. A2q. A1q | E2q G2q re F#2e F2q | E2q. C#3q. A2q",
+     "G2q Bb2q re G2e F#2q | F2q. A2q. D2q | E2q Bb2q A2q A1q | D2q. A2q. D3q",
+     "D3q A2q C3q A2q | B2q G2q Bb2q G2q | A2q F2q G#2q E2q | A2q. E2q. A1q"],
+    "clarinet": [
+     "re A3e A3e Bb3e A3q rq | F3q. D3e rh | re E4e E4e F4e E4q rq | C#4q. A3e rh",
+     "re G4e G4e Bb4e G4q rq | F4q. D4e rh | re Bb3e Bb3e D4e C#4e A3e G3e E3e | D3q. F3e A3q rq",
+     "rh re E4e F4e A4e | rh re D4e G4e Bb4e | A4q. F4e G#4q. B4e | C#5q. A4e E4q rq"],
+    "mute": [
+     "rh re A4e A4e Bb4e | A4q rq F4q. D4e | rh re E5e E5e F5e | E5q rq C#5q. A4e",
+     "rw | rw | rw | rw",
+     "rq A4e*0.4 D5h*0.6 re | B4h*0.55 Bb4h*0.45 | rw | rh rq re A4e*0.6"],
+    "goat": [
+     "rw | rw | rw | rw",
+     "rw | rh F4s*0.8 F4s*0.8 F4s*0.8 F4s*0.7 E4s*0.5 rs re | rw | rw",
+     "rw | rw | rw | rw"]
+   }
+  }
+ }
+}

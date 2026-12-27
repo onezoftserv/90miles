@@ -153,13 +153,17 @@ glyph = "a"
 look = &"muro_avanzada"
 text_es = "«AQUÍ VIVE UN TRABAJADOR DE AVANZADA» — y debajo, en carbón: «Vivía. Avanzó pa'l Norte en una cámara de camión»."
 text_en = "\"A VANGUARD WORKER LIVES HERE,\" and under it, in charcoal: \"Lived. He advanced north on a truck inner tube.\""
+more_texts = PackedStringArray("«AQUÍ VIVE UN TRABAJADOR DE AVANZADA» — y debajo, en carbón: «El diploma lo dejó. Con la puntilla del diploma clavó la balsa».", "\"A VANGUARD WORKER LIVES HERE,\" and under it, in charcoal: \"He left the diploma. The nail it hung on went into the raft.\"")
+text_id = &"casa_avanzada"
 
 [sub_resource type="Resource" id="Resource_sign_c"]
 script = ExtResource("4_sign")
 glyph = "c"
 look = &"muro_plan"
-text_es = "«¡PESCADORES, A CUMPLIR EL PLAN!» — y debajo, rayado con un clavo: «El plan era irse. Cumplido, compay. Si el guardacostas te alumbra, amárrate contra el piso o rema pa'l lado oscuro»."
-text_en = "\"FISHERMEN, FULFILL THE PLAN!\" and under it, scratched with a nail: \"The plan was to leave. Fulfilled, compay. If the cutter's light finds you, tie yourself down flat or paddle for the dark side.\""
+text_es = "«¡PESCADORES, A CUMPLIR EL PLAN!» — y debajo, rayado con un clavo: «El plan era irse. Cumplido, compay. Si el guardacostas te alumbra, amárrate contra el piso o rema pa' fuera de la luz»."
+text_en = "\"FISHERMEN, FULFILL THE PLAN!\" and under it, scratched with a nail: \"The plan was to leave. Fulfilled, compay. If the cutter's light finds you, tie yourself down flat or paddle out of it.\""
+more_texts = PackedStringArray("«¡PESCADORES, A CUMPLIR EL PLAN!» — y debajo, rayado con un clavo: «El plan era de langosta. La langosta se enteró y se fue primero. Si el guardacostas te alumbra, amárrate contra el piso o rema pa' fuera de la luz».", "\"FISHERMEN, FULFILL THE PLAN!\" and under it, scratched with a nail: \"The plan was for lobster. The lobster found out and left first. If the cutter's light finds you, tie yourself down flat or paddle out of it.\"")
+text_id = &"muro_el_plan"
 
 [sub_resource type="Resource" id="Resource_sign_e"]
 script = ExtResource("4_sign")
@@ -167,13 +171,15 @@ glyph = "e"
 look = &"slogan"
 text_es = "«PESCADOR: TU CAPTURA ES DE LA PATRIA» — y debajo, en carbón: «Y la patria nunca vino a buscarla. Se la comió el inspector»."
 text_en = "\"FISHERMAN: YOUR CATCH BELONGS TO THE HOMELAND,\" and under it, in charcoal: \"And the homeland never came for it. The inspector ate it.\""
+more_texts = PackedStringArray("«PESCADOR: TU CAPTURA ES DE LA PATRIA» — y debajo, en carbón: «¿Y las espinas?». Y más abajo, con otra letra: «Esas, tuyas».", "\"FISHERMAN: YOUR CATCH BELONGS TO THE HOMELAND,\" and under it, in charcoal: \"And the bones?\" And lower down, in another hand: \"Those are yours.\"")
+text_id = &"muro_la_captura"
 
 [sub_resource type="Resource" id="Resource_sign_x"]
 script = ExtResource("4_sign")
 glyph = "x"
 look = &"sticks"
-text_es = "Dos palos en cruz, clavados en la arena. Alguien quiere que alguien cave aquí."
-text_en = "Two crossed sticks in the sand. Someone wants someone to dig here."
+text_es = "Dos palos en cruz, clavados en la arena. Así se marca dónde cavar. Aquí no hizo falta: lo dejaron to' por fuera."
+text_en = "Two crossed sticks in the sand: the mark for where to dig. No need here: they left it all out in the open."
 
 [sub_resource type="Resource" id="Resource_parajes"]
 script = ExtResource("9_parajes")
@@ -188,8 +194,8 @@ script = ExtResource("10_route")
 route_id = &"esperanza_ii"
 chance = 0.4
 starter_npc_id = &"ramon"
-hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva, pero caben cuatro y él se cuenta."
-hint_en = "Sometimes Ramón moors La Esperanza II in the bay's cove, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
+hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva al próximo cayo."
+hint_en = "Some days Ramón ties up La Esperanza II in the cove on the bay, below the rocks. For three nails he'll take you to the next cay."
 
 [sub_resource type="Resource" id="Resource_not_sunk"]
 script = ExtResource("90_condition")
@@ -202,7 +208,7 @@ route_id = &"almendron"
 extra_requirements = Array[ExtResource("90_condition")]([SubResource("Resource_not_sunk")])
 chance = 0.6
 hint_es = "Los pescadores desarmaron un almendrón y dejaron las piezas detrás de las casas, en la orilla de la punta, y el carro está varao ahí mismo. Con los tanques, la soga, los palos, los clavos, la propela y el bidón del muelle, pa'l Norte."
-hint_en = "The fishermen stripped an almendrón and left its parts behind the houses, on the point's shore, and the car itself lies aground right there. With the dented drums, the rope, the driftwood, the nails, the propeller and the fuel drum from the dock, north you go."
+hint_en = "The fishermen stripped an old American car, an almendrón, and left its parts behind the houses, on the point's shore, and the car itself lies aground right there. With the dented drums, the rope, the driftwood, the nails, the propeller and the fuel drum from the dock, north you go."
 
 [resource]
 script = ExtResource("1_layout")

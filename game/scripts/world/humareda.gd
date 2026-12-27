@@ -15,7 +15,8 @@ extends Node
 ##   patrol is brought sooner (InformerKeeper.hurry); the patrol's own smoke rule does the rest. When it
 ##   goes out before any boat docked for it, every client hears it went out unseen.
 ## - Host: while a boat's squad is out for it (docked for its smoke), the guard is busy; every client
-##   hears when that starts and ends.
+##   hears when that starts and ends. un-texto-a-la-vez: it ends `back_after_s` after the last squad is
+##   back aboard, so with two boats at it the word and the way out do not flip by the second.
 ## - Every peer: `hides_launch` (read by LaunchSight by name) says a launch far from the fire is seen by
 ##   no boat while the guard is busy; this peer's player, on the island, reads each line, the compass
 ##   point from their own place. A joiner hears the state after its join state, with no line.
@@ -51,6 +52,8 @@ const LIT_SOUTH: StringName = &"humareda_lit_s"
 const LIT_EAST: StringName = &"humareda_lit_e"
 const LIT_WEST: StringName = &"humareda_lit_w"
 const BUSY_LINE: StringName = &"humareda_busy"
+## la-ultima-lectura: BUSY_LINE's words while the smoke's own line is still up: they go on from it.
+const LIT_BUSY_LINE: StringName = &"humareda_lit_busy"
 const WATCHING_LINE: StringName = &"humareda_watching"
 const UNSEEN_LINE: StringName = &"humareda_unseen"
 ## No point yet: the fire is not lit.
@@ -81,6 +84,8 @@ var went_unseen: bool = false
 var seen: bool = false
 ## Host: the draw's moment has passed (the patrol brought sooner, or no need).
 var drawn: bool = false
+## Host: seconds since the last squad out for it was back aboard.
+var back_for_s: float = 0.0
 ## Host: nothing more to light (lit, or no cell for it).
 var done: bool = false
 ## Host: the fire it lit (the session's structure).
@@ -92,6 +97,8 @@ var said: Array[StringName] = []
 var sent_count: int = 0
 
 var _session: CoopSession = null
+# la-ultima-lectura: the line this peer read of where the smoke rose, or "".
+var _lit_key: StringName = &""
 # Host: where the fire stands in the tree's space (a boat's smoke alert is raised there).
 var _fire_global: Vector2 = NO_POINT
 
@@ -248,7 +255,9 @@ func step(delta: float) -> void:
 			hurried = InformerKeeper.hurry(_session)
 	if not seen and not burning():
 		mark_unseen()
-	set_busy(docked)
+	back_for_s = 0.0 if docked else back_for_s + delta
+	if docked or back_for_s >= tuning.back_after_s:
+		set_busy(docked)
 
 
 ## Host: the guard is busy with the fire (`on`), or no longer: every client in the run hears it, and
@@ -262,6 +271,25 @@ func set_busy(on: bool) -> void:
 		sent_count += 1
 	_say_busy()
 	busy_changed.emit(on)
+
+
+# The guard is busy with the fire, or done with it. Not that they watch the sea again while another call has them
+# ashore far from the raft (LureWatch says it when they are back from that one), nor in a squall or in fog, when no
+# boat sees anything (palabra-de-balsero): the player's own bubble tells what the rain is good for.
+func _say_busy() -> void:
+	if is_instance_valid(_session) and LaunchSight.blind_in(LaunchSight.weather_of(_session)):
+		return
+	if busy:
+		_say(BUSY_LINE)
+	elif not _is_lured_away():
+		_say(WATCHING_LINE)
+
+
+func _is_lured_away() -> bool:
+	if not is_instance_valid(_session):
+		return false
+	var raft: Vector2 = Objective.launch_point(_session)
+	return raft != Vector2.ZERO and LaunchSight.lure_far_from(_session, raft) != null
 
 
 ## Host: the fire went out before any boat docked for it: every client in the run hears it, and this
@@ -375,7 +403,8 @@ func _lit_at(at: Vector2, live: bool) -> void:
 	if live:
 		var own: PlayerBody = _own_body()
 		var from: Vector2 = own.position if own != null else at
-		_say(lit_line(at - from))
+		_lit_key = lit_line(at - from)
+		_say(_lit_key)
 	lit.emit(at, live)
 
 
@@ -392,23 +421,23 @@ func _docked_for_fire() -> bool:
 	return false
 
 
-# The line of the guard drawn to the fire, or back at sea: with a squall over the island the boat goes to port, and in
-# fog it sees nothing, so then nobody watches the sea again and nothing is said.
-func _say_busy() -> void:
-	if busy:
-		_say(BUSY_LINE)
-	elif _session == null or not is_instance_valid(_session) or not LaunchSight.blind_in(LaunchSight.weather_of(_session)):
-		_say(WATCHING_LINE)
-
-
 # This peer's player reads `key` while on the island: at sea, or gone by a route, it reads nothing.
 func _say(key: StringName) -> void:
 	if not _own_on_the_island():
 		return
 	said.append(key)
 	if _session != null and is_instance_valid(_session) and _session.is_inside_tree():
-		NoteLabel.show_in(_session, words.line(key, "es"), words.line(key, "en"))
+		NoteLabel.show_in(_session, _words_of(key, "es"), _words_of(key, "en"))
 	told.emit(key)
+
+
+# la-ultima-lectura: a boat on its round is at the fire within a second, over the line that says where the smoke is and
+# that it is somebody else's: the word that the guard is busy says that again then.
+func _words_of(key: StringName, locale: String) -> String:
+	if key != BUSY_LINE or _lit_key.is_empty() or not NoteLabel.shows(_session, words.line(_lit_key, CoopSession.locale_of(_session))):
+		return words.line(key, locale)
+	var smoke: String = words.line(_lit_key, locale)
+	return words.line(LIT_BUSY_LINE, locale) % smoke.left(smoke.find("!") + 1)
 
 
 # Host: a joiner or a player back in the run hears the fire's state, after the world state that loads

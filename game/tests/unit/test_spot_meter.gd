@@ -119,3 +119,15 @@ func test_the_fraction_is_the_meter_over_the_spot_time() -> void:
 func test_a_zero_step_changes_nothing() -> void:
 	assert_false(meter.step(true, false, 0.0))
 	assert_eq(meter.value, 0.0)
+
+
+## lo-que-acaba-de-pasar, 1 player offline: El Chino beside them lengthens the time to be spotted. Walking away from
+## him with the meter past the shorter time spots nobody, because nobody is looking.
+func test_solo_leaving_the_friend_who_hides_well_spots_nobody() -> void:
+	const FRIEND_S: float = 1.5
+	for i: int in 30:
+		assert_false(meter.step(true, false, 0.1, FRIEND_S))
+	assert_gt(meter.value, meter.spot_time_s, "past the time of a player on their own")
+	assert_false(meter.step(false, false, 0.1), "in the dark")
+	assert_false(meter.step(true, true, 0.1), "in the grass, with the light on it")
+	assert_true(meter.step(true, false, 0.1), "and seen again, it is at once")

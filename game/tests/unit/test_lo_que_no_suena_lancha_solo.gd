@@ -64,6 +64,7 @@ func test_solo_their_boat_is_heard_coming_going_and_shoving_off() -> void:
 	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
 	var keeper := NpcKeeper.of(shell.session)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	var crew := keeper.body_of(LANCHEROS)
 	var body := shell.session.body(1)
 	var clock: DayClock = WeatherManager.sky.clock

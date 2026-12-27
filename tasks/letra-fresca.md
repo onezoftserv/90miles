@@ -1,0 +1,2 @@
+## 5. Milestone C
+- [x] `letra-fresca` (2026-12-23): signs, papers and the libreta remember that you read them: the diary, the bottle and the notebook go on at the page the runs before did not reach; sixteen signs, walls, shrines and wrecks say something else the next run, with the same lesson; the libreta has a note for landing again on a cay, one for being let go by the coast guard and a page on the run after a landing; the station's kitchen and three keepsakes have three ways each

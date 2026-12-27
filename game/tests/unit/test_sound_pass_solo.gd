@@ -112,18 +112,23 @@ func test_solo_crab_pinch_plays_the_hit_through_the_meters() -> void:
 
 
 func test_solo_low_thirst_warns_once_and_again_after_a_drink() -> void:
+	# 2026-12-27, change un-no-tambien-se-oye: AlarmSounds says it now, in its turn with hunger and the rest, once the run
+	# has settled and never closer than its gap to another warning.
+	var alarms := shell.hud.get_node(^"AlarmSounds") as AlarmSounds
+	alarms.set_process(false)
+	alarms.step(alarms.tuning.settle_s)
 	body.meters.thirst = 26.0
-	sounds.step(0.0)
+	alarms.step(0.1)
 	body.meters.thirst = 25.0
-	sounds.step(0.0)
+	alarms.step(0.1)
 	body.meters.thirst = 10.0
-	sounds.step(0.0)
+	alarms.step(alarms.tuning.gap_s)
 	assert_eq(_count(&"thirst_low"), 1, "once on the fall to 25")
 	body.meters.thirst = 40.0
-	sounds.step(0.0)
+	alarms.step(0.1)
 	AudioManager.reset_guard()
 	body.meters.thirst = 25.0
-	sounds.step(0.0)
+	alarms.step(0.1)
 	assert_eq(_count(&"thirst_low"), 2, "again after a coconut to 40")
 
 

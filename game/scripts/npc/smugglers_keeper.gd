@@ -14,10 +14,13 @@ extends NpcRole
 ## - The robbery: they call it; some seconds later each player they saw who is still within reach
 ##   is robbed of everything but keepsakes and secret things, and they shove off. A player who has
 ##   got far enough away keeps it all. Once nobody is left to rob they go.
-## - Hiding is the way round both: they see nobody hidden or under water, and at dawn they go.
+## - Hiding is the way round both: they see nobody hidden or under water, and at dawn they go; la-ultima-lectura: a
+##   little later when somebody has just heard their offer, for the answer they asked for (SmugglersData.offer_wait_s).
 ## - Every peer: the host tells whether they are ashore (the figure and its talk point show), and
 ##   when they have gone.
 ## Solo is the same: one player can hide, run, or pay, and a Músico always gets the deal.
+## gente-con-memoria: they tell the whole deal once a run to each player and in short after that, and a second
+## robbery comes with other words.
 ## el-fardo (npcs-dialogue "The bale's owners come looking", "The bale's owners: rob or trade"): a
 ## crew whose file names a `comes_for_flag` turns up only once that run flag is set (the bale taken)
 ## and until its `met_flag` is (set as they leave after meeting the party), on every island it may
@@ -35,6 +38,9 @@ const NODE_NAME: StringName = &"Lancheros"
 ## Their dialogue states.
 const OFFER: StringName = &"offer"
 const OFFER_EMPTY: StringName = &"offer_empty"
+## gente-con-memoria: the deal for a player they already told it to in this run (on another night, or before the
+## guard brought them back). A crew with no such lines says the whole of it again.
+const OFFER_AGAIN: StringName = &"offer_again"
 const DEAL_DONE: StringName = &"deal_done"
 const ROB_TALK: StringName = &"rob_talk"
 const CALL_DEAL: StringName = &"call_deal"
@@ -57,6 +63,8 @@ const JUST_STOOD_MS: int = 1000
 ## Host: totals of the run (a test reads them).
 var robbed_units: int = 0
 var paid_units: int = 0
+## Host, lo-que-acaba-de-pasar: how long the party has been on this island.
+var landed_for_s: float = 0.0
 ## This peer: the notice said when they went.
 var last_notice: String = ""
 ## This peer (el-fardo): the notice said when a crew last came ashore.
@@ -67,6 +75,8 @@ var _books: Dictionary[StringName, Book] = {}
 var _gone: Dictionary[StringName, int] = {}
 # Every peer: NPC id -> ashore, as the host said.
 var _ashore: Dictionary[StringName, bool] = {}
+# Host, gente-con-memoria: "NPC id|player key" -> that player heard their deal in this run, on any island.
+var _told: Dictionary[String, bool] = {}
 # This peer (la-vuelta): the crews whose offer its own player has heard, as the host said.
 var _offered: Dictionary[StringName, bool] = {}
 # Every peer: NPC id -> when its crew was stood on this island (engine ms).
@@ -86,6 +96,9 @@ class Book extends RefCounted:
 	var paid: bool = false
 	## el-fardo: their coming ashore was told tonight (told again after they put out to sea).
 	var told: bool = false
+	## la-ultima-lectura: seconds since they last made their offer, and since the dawn they stay past for its answer.
+	var offered_ago_s: float = INF
+	var past_dawn_s: float = 0.0
 
 
 func node_name() -> StringName:
@@ -175,6 +188,7 @@ func is_gone(id: StringName, index: int) -> bool:
 func island_ready() -> void:
 	_books.clear()
 	_offered.clear()
+	landed_for_s = 0.0
 
 
 func npc_placed(id: StringName, _index: int, _cell: Vector2i) -> void:
@@ -203,6 +217,7 @@ func _physics_process(delta: float) -> void:
 ## Host: one step of every crew placed on the island the party is on.
 func step(delta: float) -> void:
 	var phase: DataEnums.DayPhase = sky().clock.phase()
+	landed_for_s += delta
 	for id: StringName in keeper.cells_placed():
 		var data := smugglers_of(id)
 		var body := keeper.body_of(id)
@@ -212,7 +227,12 @@ func step(delta: float) -> void:
 		if book.paid:
 			_leave(id, true)
 			continue
+		book.offered_ago_s += delta
 		var now: bool = data.ashore(phase)
+		# la-ultima-lectura: they asked for an answer, and there has been no time to give it.
+		if book.ashore and not now and book.mood == Mood.DEAL and maxf(book.offered_ago_s, book.past_dawn_s) < data.offer_wait_s:
+			book.past_dawn_s += delta
+			continue
 		if now != book.ashore:
 			if book.ashore and book.mood != Mood.UNSEEN:
 				# Dawn after a night they were seen: they have gone for good.
@@ -227,6 +247,8 @@ func step(delta: float) -> void:
 			book.told = true
 			_arrive(id)
 		if book.mood == Mood.UNSEEN:
+			if landed_for_s < data.landing_s or not data.has_time(sky().clock.time_of_day_s):
+				continue
 			var seen: Array[PlayerBody] = NpcSight.seen(session(), body.global_position, data.sight_tiles)
 			if seen.is_empty():
 				continue
@@ -264,14 +286,24 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 		return {"lines": npc_talk.state_lines(OFFER_EMPTY, key), "first": first, "paid": false}
 	if not book.heard.has(peer_id):
 		book.heard[peer_id] = true
+		book.offered_ago_s = 0.0
 		if peer_id != session().multiplayer.get_unique_id() and session().multiplayer.get_peers().has(peer_id):
 			offered.rpc_id(peer_id, String(id))
-		return {"lines": npc_talk.state_lines(OFFER, key), "first": first, "paid": false}
+		return {"lines": _offer_lines(id, key, player, npc_talk), "first": first, "paid": false}
 	paid_units += _pay(data, player)
 	session().run_record.set_flag(data.tow_flag)
 	session().run_record.set_flag(DEALT_FLAG)
 	book.paid = true
 	return {"lines": npc_talk.state_lines(DEAL_DONE, key), "first": first, "paid": false}
+
+
+# Host, gente-con-memoria: crew `id`'s deal for `player` (`key` their body's instance id): the whole of it the
+# first time in a run, in other words for whoever they told it to before.
+func _offer_lines(id: StringName, key: int, player: PlayerBody, npc_talk: NpcTalk) -> Array[StringName]:
+	var told: String = "%s|%d" % [id, key]
+	var again: bool = _told.has(told) and not npc_talk.ways(OFFER_AGAIN).is_empty()
+	_told[told] = true
+	return npc_talk.state_lines(OFFER_AGAIN if again else OFFER, key, player)
 
 
 func prompt(id: StringName, by: PlayerBody, npc_talk: NpcTalk, locale: String, _met: bool) -> String:

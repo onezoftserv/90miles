@@ -77,7 +77,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_greet_1"
 speaker_id = &"senora_del_cayo"
 text_es = "Buenas. Al mediodía métete bajo techo, que el sol no cobra pero pasa la cuenta."
-text_en = "Good day. At noon get under a roof: the sun's free, but the bill always comes."
+text_en = "Hello there. At noon get under a roof: the sun's free, but the bill always comes."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_greet_2"]
@@ -145,7 +145,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_senora_cuento_barrio_2"
 speaker_id = &"senora_del_cayo"
 text_es = "Ya lo tengo. Cuando alguien me pregunte por tu calle, le digo que ahí se vivía. Toma, tu agua."
-text_en = "I have it now. When someone asks me about your street, I'll say people lived there. Here's your water."
+text_en = "I'll keep this one. When someone asks me about your street, I'll say people lived there. Here's your water."
 emotion = 7
 
 [sub_resource type="Resource" id="State_senora_cuento_barrio"]
@@ -167,7 +167,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_senora_cuento_porque_2"
 speaker_id = &"senora_del_cayo"
 text_es = "No te voy a decir que te quedes. El que lo dice nunca ha visto el fondo del vaso. Toma, tu agua."
-text_en = "I won't tell you to stay. Whoever says that has never seen the bottom of the glass. Here's your water."
+text_en = "I won't tell you to stay. Whoever says that has never seen their glass empty. Here's your water."
 emotion = 7
 
 [sub_resource type="Resource" id="State_senora_cuento_porque"]
@@ -220,7 +220,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_greet_otra_vez_1"
 speaker_id = &"senora_del_cayo"
 text_es = "Buenas otra vez. Siéntate, que esta arena te la guardé."
-text_en = "Good day again. Sit down, I saved you this patch of sand."
+text_en = "Hello again. Sit down, I saved you this patch of sand."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_2"]

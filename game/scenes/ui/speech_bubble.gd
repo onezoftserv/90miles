@@ -35,6 +35,8 @@ const POP_S: float = 0.1
 const FADE_S: float = 0.25
 ## primera-vez: every bubble on screen, so a newer one can keep clear of the older ones.
 const GROUP: StringName = &"speech_bubbles"
+## lo-que-acaba-de-pasar: the meta of a bubble that says what to do about a danger: nothing covers it (AlbumKeeper).
+const ORDER: StringName = &"order"
 ## primera-vez: the gap kept between two bubbles stacked on screen (screen px).
 const CLEAR_GAP_PX: float = 2.0
 ## que-se-lea: the tail's room from the plate's side, when the plate has moved off a window.
