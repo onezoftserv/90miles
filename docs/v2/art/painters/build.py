@@ -26,6 +26,8 @@ ROUNDS = (
     # The challenges. The raft's hole first: what burns puts it on its board.
     ("medidas_hueco", "medidas_caja", "medidas_foto", "medidas_lancha", "medidas_cunos"),
     ("medidas_palo",),
+    # The day's trip, a friend's trip and the raised hands. `ventana_kit` has the windows all three stand in.
+    ("hoy", "clave", "mano"),
 )
 
 
