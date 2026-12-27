@@ -133,14 +133,15 @@ const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tsc
 const ACCEPT_DELAY_S: float = 0.8
 ## The list's inset grows with its rows up to this height, then scrolls.
 const INSET_CAP_PX: float = 200.0
-## con-el-dedo-al-final: a phone's page gives the list all the room there is, and it needs no more than this.
+## con-el-dedo-al-final: the page in large letters (a phone's, or a computer's with "Grande") gives the list
+## all the room there is, and it needs no more than this.
 var inset_cap_px: float = INSET_CAP_PX
-## siempre-a-la-vista: the most a row of the goal takes; a phone's stands beside the foot's buttons and has less.
+## siempre-a-la-vista: the most a row of the goal takes; in large letters it stands beside the foot's buttons and has less.
 const GOAL_PX: float = 520.0
 var goal_px: float = GOAL_PX
-## a-las-claras: how many rows it may have, here and on a phone.
+## a-las-claras: how many rows it may have, and in large letters.
 const GOAL_ROWS: int = 2
-const GOAL_ROWS_PHONE: int = 3
+const GOAL_ROWS_LARGE: int = 3
 ## en-que-paro: what is left between the window and the screen's edge, above and below.
 const EDGE_PX: float = 6.0
 const ART: SummaryArt = preload(SummaryArt.STANDARD_PATH)
@@ -686,10 +687,11 @@ func show_all_prizes() -> void:
 # siempre-a-la-vista: what is closest to win, on its own plate, as wide as its words; no plate with nothing to say.
 # a-las-claras: `full` in its place when that fits too.
 func _show_goal(brief: String, full: String = "") -> void:
-	var fits: bool = not full.is_empty() and HudStyle.rows_in(goal, full, goal_px) <= (GOAL_ROWS if goal_px >= GOAL_PX else GOAL_ROWS_PHONE)
+	var fits: bool = not full.is_empty() and HudStyle.rows_in(goal, full, goal_px) <= (GOAL_ROWS if goal_px >= GOAL_PX else GOAL_ROWS_LARGE)
 	var words: String = full if fits else brief
 	goal.text = words
-	# A Label counts the space after a row's last word too. A phone's letters are the large ones.
+	# A Label counts the space after a row's last word too. A phone's letters are the large ones, and so are a
+	# computer's with "Grande".
 	var font: Font = goal.get_theme_font(&"font")
 	var font_px: int = goal.get_theme_font_size(&"font_size")
 	var space: float = HudStyle.text_px(" ", font, font_px) + 1.0

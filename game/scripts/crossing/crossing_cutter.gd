@@ -218,6 +218,10 @@ func read(data: Variant) -> void:
 func opening_line(crossing: Crossing, clock_s: float, locale: String, peer: int = 0) -> String:
 	if crossing.in_strait or phase(crossing) != Phase.AWAY or clock_s >= tuning.line_s * 2.0:
 		return ""
+	# al-caido-lo-suyo: how to keep out of its light asks for hands, so whoever is down is spared it. segunda-lectura:
+	# and nothing else: that the plane called them in, or that the fog blinds it, is news to them too.
+	if CrossingCalls.cutter_warning_asks(tuning) and CrossingCalls.is_down(crossing, peer):
+		return ""
 	var words: PackedStringArray = CrossingCalls.cutter_warning(crossing, peer, tuning)
 	return _way(crossing, "warn_start", words, locale) if words == tuning.warn_start else CrossingText.pick(words, locale)
 

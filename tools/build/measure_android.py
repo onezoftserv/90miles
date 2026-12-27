@@ -99,7 +99,7 @@ class Measure:
                 if WORD.search(self.phone.log()):
                     return began
                 time.sleep(0.5)
-            tell(f"it says nothing in {FIRST_WORD_S:.0f} s, before the engine's first word: started again")
+            tell(f"it says nothing in {FIRST_WORD_S:.0f} s, before the engine's first word: closed")
             self.phone.shell("am", "force-stop", check.PACKAGE)
             time.sleep(3.0)
         raise check.CheckError("the game never says a word")

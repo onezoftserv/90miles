@@ -1,7 +1,7 @@
 class_name ComfortScreen
 extends Control
-## comodidad "Comodidad": the size of the letters, in a run and in the menus, the camera's shake, the flashes and
-## what a held key does with one press. Each change is saved and applied at once. It opens over
+## comodidad "Comodidad": the size of the letters, in a run and, on a computer, in the menus, the camera's shake,
+## the flashes and what a held key does with one press. Each change is saved and applied at once. It opens over
 ## Ajustes, on paper from the title and dark inside a run.
 
 signal closed
@@ -9,7 +9,7 @@ signal closed
 signal changed
 
 const SHAKE_LABELS: Array[String] = ["Completo", "Leve", "Nada"]
-## Read at the size picked, so the choice is seen before it is left.
+## On a computer it is read at the size picked, so the choice is seen before it is left.
 const SAMPLE: String = "Oye, asere, ¿tú también vas pa'l norte?"
 
 var settings: GameSettings = GameSettings.new()
