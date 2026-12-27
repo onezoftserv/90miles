@@ -141,6 +141,15 @@ func test_the_focus_ring_sits_one_pixel_outside_the_button_with_a_dark_line_roun
 		assert_eq(focus.get_expand_margin(side), MenuLook.RING_PX, "what a list keeps in sight round its row")
 	var ring: Image = focus.texture.get_image()
 	assert_true(ring.get_pixel(4, 0).is_equal_approx(HudStyle.OUTLINE) and ring.get_pixel(4, 1).is_equal_approx(HudStyle.SUN))
+	# Whoever else is drawn with that picture (a tick box, a line of the libreta) keeps both lines whole.
+	var others: int = 0
+	for type: StringName in _theme().get_stylebox_type_list():
+		var other: StyleBoxTexture = _theme().get_stylebox(&"focus", type) as StyleBoxTexture if _theme().has_stylebox(&"focus", type) else null
+		if other != null and other.texture == focus.texture:
+			others += 1
+			for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+				assert_eq(other.get_texture_margin(side), focus.get_texture_margin(side), String(type))
+	assert_gt(others, 2)
 
 
 func test_every_theme_colour_is_a_palette_colour() -> void:
