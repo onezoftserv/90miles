@@ -7,6 +7,9 @@ const ENCOUNTERS: Array[String] = ["naufrago", "otra_balsa", "cardumen", "tortug
 const LISTS: Array[String] = ["sight_line", "taken_line", "lost_line"]
 ## What each way names, by list: Spanish, English (any of the words).
 const NAMES: Dictionary[String, Array] = {
+	"naufrago sight_line": [["Arrímate y súbelo"], ["Get close and pull him up"]],
+	"tortuga_enredada sight_line": [["Arrímate y suéltala"], ["Get close and cut her loose"]],
+	"cardumen sight_line": [["Arrímate"], ["Get close"]],
 	"tortuga_enredada taken_line": [["atarraya"], ["net"]],
 	"tortuga_enredada lost_line": [["enredá", "enredo"], ["tangle"]],
 	"otra_balsa sight_line": [["balsa"], ["raft"]],
@@ -41,7 +44,7 @@ func _rows() -> Dictionary[String, PackedStringArray]:
 
 func test_each_thing_has_three_ways_in_both_languages_and_no_two_are_the_same() -> void:
 	var lists: Dictionary[String, PackedStringArray] = _rows()
-	assert_eq(lists.size(), 18)
+	assert_eq(lists.size(), 19)
 	for sight: SeaSightData in SeaSightTable.standard().sights:
 		lists["sight %s" % sight.id] = sight.line
 	for what: String in lists:

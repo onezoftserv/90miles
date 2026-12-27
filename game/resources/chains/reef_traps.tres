@@ -21,14 +21,14 @@ hint_en = "With the binoculars on a clear day you can see the next cays. Only th
 [sub_resource type="Resource" id="Resource_dolphins"]
 script = ExtResource("2_route")
 route_id = &"dolphins"
-hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
-hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft."
+hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa. Con fuerza pa' nadar te vas con ellos, que con esa gente no se mete ni el tiburón."
+hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft. If you've got the strength to swim, go with them: not even the sharks mess with that crew."
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")
 route_id = &"fishing_boat"
-hint_es = "El barco de pesca pasa de noche, temprano y de madrugada. Candela en la orilla. Y al mediodía, un espejo."
-hint_en = "The fishing boat passes at night, early and before dawn. A fire on the shore. And at noon, a mirror."
+hint_es = "El barco de pesca pasa de noche, temprano y de madrugada. Prende candela en la orilla pa' que te vea. Y al mediodía vuelve a pasar: hazle señas con un espejo."
+hint_en = "The fishing boat passes twice a night: just after dark and just before dawn. Light a fire on the shore so it sees you. It's back at noon: flash it with a mirror."
 
 [sub_resource type="Resource" id="Resource_turtle"]
 script = ExtResource("2_route")
@@ -42,7 +42,7 @@ hint_en = "La Vieja is tangled in a ghost net snagged on the rocks of the shore.
 script = ExtResource("2_route")
 route_id = &"tarp_sail"
 hint_es = "Con la vela puesta en la balsa, espera la brisa: sopla después de la turbonada, y algunas mañanas se levanta sola. Recoge la vela si avisan otra turbonada."
-hint_en = "With the sail on the raft, wait for the trade wind: it follows the squall, and some mornings it rises on its own. Furl the sail if another squall is called."
+hint_en = "With the sail on the raft, wait for the trade wind: it follows the squall, and some mornings it rises on its own. Furl the sail if another squall is coming."
 
 [sub_resource type="Resource" id="Resource_wreck"]
 script = ExtResource("2_route")
@@ -79,7 +79,7 @@ weight = 0.6
 starter_poi_id = &"almendron_varado"
 starter_required = true
 hint_es = "Detrás de la playa hay un almendrón varao. Flotar, no flota... todavía. Las piezas, debajo del chasis y regás por el cayo."
-hint_en = "Behind the beach an almendrón ran aground. It doesn't float... yet. The parts are under the chassis and around the cay."
+hint_en = "Behind the beach an old American car, an almendrón, ran aground. It doesn't float... yet. The parts are under the chassis and around the cay."
 
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")

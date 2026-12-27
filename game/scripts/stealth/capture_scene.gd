@@ -46,6 +46,9 @@ const NODE_NAME: StringName = &"CaptureScene"
 ## began (a restart or a release) and no crossing has ended since: `la_captura` reads it to set the
 ## party down where it was caught instead of sending it back again.
 const ACTA_FLAG: StringName = &"ya_hay_acta"
+## gente-con-memoria: the run flag the host keeps while the last whole-party capture was a cutter's at sea: the
+## party that left the first cay has a cay to go back to, the one caught on it does not.
+const SEA_FLAG: StringName = &"captura_en_el_mar"
 const DEFAULT_SCENE_ID: StringName = &"beat_la_captura"
 const REVEAL_CHARS_PER_S: float = 40.0
 const LINE_HOLD_S: float = 2.0
@@ -213,6 +216,10 @@ func _begin() -> void:
 	var scene := GameState.content.get_entry(&"dialogue", _scene_id) as DialogueData
 	if scene == null or _party.is_empty():
 		return
+	if _next_backdrop == Backdrop.ISLAND:
+		_session.run_record.clear_flag(SEA_FLAG)
+	else:
+		_session.run_record.set_flag(SEA_FLAG)
 	_lines = _resolve(scene)
 	_index = -1
 	begin_scene.rpc(_next_backdrop)

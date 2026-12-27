@@ -2,12 +2,13 @@ class_name Libreta
 extends RefCounted
 ## La libreta, one balsero's notebook for one run (la-travesia "The story: la libreta"). Pure state,
 ## local to a peer: the promise the run opens on, one entry per island reached (never two for the
-## same island index, so an island restarted after a capture writes nothing), and the line written
-## on land. Every line comes from the LINES dialogue (game/resources/dialogue/libreta_lines.tres),
+## same one, so an island restarted after a capture has no second line of its own; letra-fresca: it has
+## a note), and the line written on land. Every line comes from the LINES dialogue (game/resources/dialogue/libreta_lines.tres),
 ## one state per pool, and is picked from the run seed and the player's slot, so the same run reads
 ## the same and two co-op players read different ones. Changing a line is a content edit.
 ## An entry is a Dictionary: `index` (island index; 0 for the landing), `day`, `mile`, `id` (the
-## line's id), `es` and `en`.
+## line's id), `es` and `en`; lo-que-acaba-de-pasar: and `aside` when it is one more of several alike, which the
+## libreta keeps and the book at the end leaves out.
 
 const CONTENT_ID: StringName = &"libreta_lines"
 ## The pools (states of the dialogue).
@@ -31,9 +32,17 @@ const LANDING: StringName = &"landing"
 ## in order, then the others in turn.
 const LANDED_AGAIN: StringName = &"landed_again"
 const LANDED_OFTEN: StringName = &"landed_often"
+## letra-fresca: what the first page adds when the run before ended with this player on land.
+const AFTER_LANDING: StringName = &"after_landing"
+## letra-fresca: the notes of a landing that is not a first visit, and of the one the coast guard makes by
+## letting the party go.
+const BACK_AGAIN: StringName = &"de_vuelta"
+const LET_GO: StringName = &"soltaron"
 ## Arrival lines that answer what the peer already knows; each kind is told apart in `facts`.
 const MOURNING: StringName = &"mourning"
 const WORN: StringName = &"worn"
+## lo-que-acaba-de-pasar: the raft that brought them here is no more.
+const WRECKED: StringName = &"wrecked"
 const NIGHT: StringName = &"night"
 ## The note left on the sandbar: the frame (with one %s) and the line of a first-ever run.
 const LEFT_NOTE: StringName = &"left_note"
@@ -60,6 +69,8 @@ var landing: Dictionary = {}
 ## la-ruta-marcada: the farthest stop the top of a lookout has shown this player this run (0: none);
 ## the route lists the forks up to it.
 var seen_to: int = 0
+## letra-fresca: this player's landings before this run, when the last run was one of them; else 0.
+var landings_before: int = 0
 # How many lines of each reacting kind are written, so the next one of a kind is another line.
 var _used: Dictionary[StringName, int] = {}
 # The deaths already mourned: a later arrival mourns only a new one.
@@ -110,6 +121,13 @@ func promise_entry() -> Dictionary:
 	return _entry(0, 1, 0, promise())
 
 
+## letra-fresca: what the first page adds to the promise, as an entry of day 1 at mile 0 (it is not one of
+## `entries`): a line in turn, landing by landing, or empty when the last run did not end on land.
+func after_landing_entry() -> Dictionary:
+	var ways: Array[DialogueLineData] = _pool_of(AFTER_LANDING)
+	return _entry(0, 1, 0, ways[(landings_before - 1) % ways.size()]) if landings_before > 0 and not ways.is_empty() else {}
+
+
 ## The line that answers this run's promise once on land.
 func promise_kept() -> DialogueLineData:
 	return lines.line_for(PROMISE_KEPT, lines.pool(PROMISE).find(promise()), 0)
@@ -123,10 +141,11 @@ func promise_owed(locale: String = Habla.locale) -> Dictionary:
 	return {"header": OWED_EN if locale.begins_with("en") else OWED_ES, "text": DeathLines.text(line, locale)}
 
 
-## Whether island `index` already has its line.
-func has_entry(index: int) -> bool:
+## Whether island `index` already has its line. letra-fresca: with `isle` (LoVisto.key_of), that cay's: after a
+## capture the party may head for another of the stop's.
+func has_entry(index: int, isle: String = "") -> bool:
 	for entry: Dictionary in entries:
-		if entry["index"] == index and not entry.has("note"):
+		if entry["index"] == index and not entry.has("note") and (isle.is_empty() or entry.get("isle", isle) == isle):
 			return true
 	return false
 
@@ -142,12 +161,14 @@ func has_note(key: StringName) -> bool:
 ## Writes `line` as an extra entry of island `index` on `day` (first-voices: someone met on the
 ## way) and returns it; the entry also carries `note` = `key`, and it is not the island's own line
 ## (`has_entry` does not count it). Once per `key` a run: a second call returns an empty Dictionary.
-func write_note(key: StringName, index: int, day: int, line: DialogueLineData, sea_progress: float = -1.0) -> Dictionary:
+func write_note(key: StringName, index: int, day: int, line: DialogueLineData, sea_progress: float = -1.0, aside: bool = false) -> Dictionary:
 	if line == null or key.is_empty() or has_note(key):
 		return {}
 	var mile: int = Journey.mile_at(index) if sea_progress < 0.0 else Journey.mile_between(index, sea_progress)
 	var entry: Dictionary = _entry(index, day, mile, line)
 	entry["note"] = key
+	if aside:
+		entry["aside"] = true
 	entries.append(entry)
 	return entry
 
@@ -155,13 +176,14 @@ func write_note(key: StringName, index: int, day: int, line: DialogueLineData, s
 ## Writes island `index`'s line on `day` and returns its entry, or an empty Dictionary when the
 ## island writes none: island 1, or an island that already has its line. `facts` is what the peer
 ## holds on arrival: `deaths` (how many teammates have died so far), `isle` (the cay's place in the
-## profile's counts, LoVisto.key_of), `worn` (the raft is badly worn) and `night`. A new death is always
-## written, with respect; then a cay this player has never written about (cada-cayo-su-linea); a worn raft
+## profile's counts, LoVisto.key_of), `wrecked` (the raft they came on is no more), `worn` (the raft is badly
+## worn) and `night`. A new death is always written, with respect; then, once a run, the raft that broke up
+## (lo-que-acaba-de-pasar); then a cay this player has never written about (cada-cayo-su-linea); a worn raft
 ## and a night arrival take the stop's line at most once per kind a run, so most stops still read their own.
 ## cuarenta-viajes: and only with a line read no later than the stop's, or never: those two pools came round
 ## twice as fast as the rest, while the first cay's own lines were never read.
 func write_arrival(index: int, day: int, facts: Dictionary = {}) -> Dictionary:
-	if index < FIRST_STOP or has_entry(index):
+	if index < FIRST_STOP or has_entry(index, String(facts.get("isle", ""))):
 		return {}
 	var line: DialogueLineData = null
 	var deaths: int = facts.get("deaths", 0)
@@ -171,6 +193,8 @@ func write_arrival(index: int, day: int, facts: Dictionary = {}) -> Dictionary:
 	if deaths > _mourned and lines.count(MOURNING) > 0:
 		_mourned = deaths
 		line = _next_of(MOURNING)
+	elif facts.get("wrecked", false) and _used.get(WRECKED, 0) == 0 and lines.count(WRECKED) > 0:
+		line = _next_of(WRECKED)
 	elif not isle.is_empty() and _unread(isle).size() == isle.size():
 		line = isle[slot % isle.size()]
 	else:
@@ -182,6 +206,8 @@ func write_arrival(index: int, day: int, facts: Dictionary = {}) -> Dictionary:
 	if line == null:
 		return {}
 	var entry: Dictionary = _entry(index, day, Journey.mile_at(index), line)
+	if facts.has("isle"):
+		entry["isle"] = String(facts["isle"])
 	entries.append(entry)
 	return entry
 
@@ -218,6 +244,14 @@ func last_entry() -> Dictionary:
 	return entries[-1] if not entries.is_empty() else {}
 
 
+## lo-que-acaba-de-pasar: the last line worth telling whoever comes next: not one set aside, while there is another.
+func last_told() -> Dictionary:
+	if landed():
+		return landing
+	var told: Array[Dictionary] = entries.filter(func(entry: Dictionary) -> bool: return not entry.get("aside", false))
+	return told[-1] if not told.is_empty() else last_entry()
+
+
 ## What the sandbar note reads in `locale`, from `from`'s frame: the line a run before left
 ## (`left_es`, `left_en`), or the default line when there is none. mijo-y-mija: as it is written: the island
 ## makes the note before this peer's player stands on it, and the sign says it when it is read.
@@ -228,7 +262,10 @@ static func left_note(from: DeathLines, locale: String, left_es: String = "", le
 	if left_es.is_empty():
 		left = first.raw_in(locale) if first != null else ""
 	var form: String = frame.raw_in(locale) if frame != null else ""
-	return form % left if form.contains("%s") else left
+	if not form.contains("%s"):
+		return left
+	# lo-que-acaba-de-pasar: what somebody says inside the page keeps the marks that go inside others.
+	return form % (left.replace("\"", "'") if locale.begins_with("en") else left.replace("«", "“").replace("»", "”"))
 
 
 # The stop's own line: what is left unread about the cay (`isle`), then its pool (or the shared one), by a

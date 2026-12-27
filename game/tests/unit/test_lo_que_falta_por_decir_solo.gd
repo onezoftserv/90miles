@@ -106,8 +106,8 @@ func test_solo_what_the_sea_took_is_named() -> void:
 	assert_eq(crossing.overboard.line_for(crossing, CoopSession.HOST_ID, "es"), "¡Al agua! Súbete. Lo tuyo flota (Alicate).")
 	crossing.elapsed_s += STEP_S
 	crossing.overboard._sink(crossing, floats)
-	assert_eq(crossing.overboard.line_for(crossing, CoopSession.HOST_ID, "es"), "Se lo llevó el mar (Alicate).")
-	assert_eq(crossing.overboard.line_for(crossing, CoopSession.HOST_ID, "en"), "The sea took it (Pliers).")
+	assert_eq(crossing.overboard.line_for(crossing, CoopSession.HOST_ID, "es"), "Lo que se cayó ya es del mar (Alicate).")
+	assert_eq(crossing.overboard.line_for(crossing, CoopSession.HOST_ID, "en"), "What fell in belongs to the sea now (Pliers).")
 
 
 func test_solo_two_things_lost_together_each_sink_under_their_own_name() -> void:
@@ -125,7 +125,7 @@ func test_solo_two_things_lost_together_each_sink_under_their_own_name() -> void
 		overboard._sink(crossing, overboard.adrift[0])
 		client.read(overboard.to_array(), crossing)
 		for side: CrossingOverboard in [overboard, client]:
-			assert_eq(side.line_for(crossing, CoopSession.HOST_ID, "en"), "The sea took it (%s)." % name)
+			assert_eq(side.line_for(crossing, CoopSession.HOST_ID, "en"), "What fell in belongs to the sea now (%s)." % name)
 		crossing.elapsed_s += 1.0
 
 

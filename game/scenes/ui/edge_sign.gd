@@ -125,12 +125,13 @@ func _on_new_island() -> void:
 
 # This peer's own player says `line`, or another of their ways to say `key` (OtrosOjos), for `show_s`, once an island and once it has stood `delay_s`, in a
 # bubble only this peer sees; never over something they are saying, and again after a danger that cuts it short (acaba-de-decirlo). Returns whether they said it now.
-func _say_once(key: StringName, line: String, delay_s: float, show_s: float) -> bool:
+# la-ultima-lectura: `way` is the compass point that whichever way was picked names (VariantWatch.HEADING).
+func _say_once(key: StringName, line: String, delay_s: float, show_s: float, way: String = "") -> bool:
 	if _said_here or _stood_s < delay_s:
 		return false
 	var player: PlayerBody = _player()
 	if player == null or not ConditionCheck.can_speak(player) or player.has_node(NodePath(CoopSession.BUBBLE_NAME)):
 		return false
 	_said_here = true
-	session.say_in_turn(player, OtrosOjos.say(session, key, line, CoopSession.locale_of(session)), show_s)
+	session.say_in_turn(player, OtrosOjos.say(session, key, line, CoopSession.locale_of(session)).replace(VariantWatch.HEADING, way), show_s)
 	return true

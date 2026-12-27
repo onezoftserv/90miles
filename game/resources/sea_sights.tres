@@ -47,7 +47,7 @@ script = ExtResource("2_sight")
 id = &"cake"
 texture = ExtResource("t_cake")
 region = Rect2(0, 0, 52, 37)
-line = PackedStringArray("Un cake con mesa y to'. Ni en mis quince vi uno así.", "A cake, table and all. I didn't get one like that when I turned fifteen.", "¿Un cake? Ese es de los de foto, de cartón. Si fuera de verdad, ya yo 'taba en el agua.", "A cake? That's the cardboard kind, for the photos. If it were real, I'd be in the water by now.", "Un cake y dos botellas, flotando. A esa fiesta se le perdieron los invitaos.", "A cake and two bottles, floating. That party lost its guests.")
+line = PackedStringArray("Un cake con mesa y to'. Ni en los quince de mi prima vi uno así.", "A cake, table and all. Not even my cousin's quince had one like that.", "¿Un cake? Ese es de los de foto, de cartón. Si fuera de verdad, ya yo 'taba en el agua.", "A cake? That's the cardboard kind, for the photos. If it were real, I'd be in the water by now.", "Un cake y dos botellas, flotando. A esa fiesta se le perdieron los invitaos.", "A cake and two bottles, floating. That party lost its guests.")
 
 [sub_resource type="Resource" id="s_cama"]
 script = ExtResource("2_sight")
@@ -75,7 +75,7 @@ script = ExtResource("2_sight")
 id = &"domino"
 texture = ExtResource("t_domino")
 region = Rect2(0, 6, 26, 14)
-line = PackedStringArray("Un dominó. Y yo sin pareja.", "A set of dominoes. And me without a partner.", "Un dominó flotando. Alguien perdió y lo tiró to' al agua.", "Dominoes, floating. Somebody lost and threw the whole set in the water.", "Una caja de dominó. Falta el doble nueve, como siempre.", "A box of dominoes. The double nine is missing, as always.")
+line = PackedStringArray("Un dominó completico. Na' más falta la mesa, pa' darle golpes.", "A whole set of dominoes. All it needs is a table to slam them on.", "Un dominó flotando. Alguien perdió y lo tiró to' al agua.", "Dominoes, floating. Somebody lost and threw the whole set in the water.", "Una caja de dominó. Falta el doble nueve, como siempre.", "A box of dominoes. The double nine is missing, as always.")
 
 [sub_resource type="Resource" id="s_tabla"]
 script = ExtResource("2_sight")

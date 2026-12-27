@@ -1481,6 +1481,12 @@ func _forecast(body: PlayerBody, by_day: bool, thirst_per_s: float = tuning.sies
 		plan.dark_from_s = 0.0
 	elif _has_roof(body):
 		plan.dark_from_s = _fires_last_s(body)
+	# The flood that gets them up in a cave's low chamber takes its own.
+	var tide := TideKeeper.of(_session)
+	if tide != null:
+		var takes: Dictionary[DataEnums.Meter, float] = tide.catch_takes(body.cell())
+		for meter: DataEnums.Meter in takes:
+			plan.add_due(tide.dry_left_s(body.cell()), meter, takes[meter])
 	return plan
 
 

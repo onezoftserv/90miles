@@ -170,20 +170,44 @@ func test_the_lone_player_puts_to_sea_while_the_squad_searches_the_point() -> vo
 	assert_true(brain.squad_ashore(), "the squad rows in for the fire")
 	keeper.step(STEP_S)
 	assert_true(keeper.busy, "the guard is busy with the point")
-	assert_eq(shell.hud.note_label.shown_text(), words.line(Humareda.BUSY_LINE, "es"), "they read it")
+	assert_string_ends_with(shell.hud.note_label.shown_text(), words.line(Humareda.LIT_BUSY_LINE, "es").trim_prefix("%s"), "they read it, on from the smoke's own line")
 	assert_null(LaunchSight.seen_in(shell.session, raft.global_position), "nobody watches the sea")
 	# palabra-de-balsero: the squad called back by a squall goes to port, and watches nothing.
 	WeatherManager.sky.weather.start_weather(&"squall")
 	keeper.set_busy(false)
 	assert_does_not_have(keeper.said, Humareda.WATCHING_LINE)
 	WeatherManager.sky.weather.start_weather(&"calm")
+	# lo-que-acaba-de-pasar: back aboard, and called by nothing else.
+	var called: Vector2i = boat.called_to
+	boat.called_to = LaunchSight.NO_CELL
 	keeper.set_busy(true)
 	keeper.set_busy(false)
 	assert_has(keeper.said, Humareda.WATCHING_LINE, "under a clear sky it does")
+	boat.called_to = called
 	keeper.set_busy(true)
 	assert_false(LaunchSight.waits_for_dark(shell.session, raft.global_position), "no waiting for the dark")
 	assert_true(shell.session.start_route_for(CoopSession.HOST_ID, &"raft"), "the raft launches by day")
 	assert_true(shell.session.has_left(CoopSession.HOST_ID), "the lone player is at sea")
+
+
+## lo-que-acaba-de-pasar: the guard is done with the fire, and off after the player's own noise.
+func test_they_do_not_watch_the_sea_again_while_another_call_has_them() -> void:
+	var shell: GameShell = await _on_the_coast_cay()
+	assert_not_null(shell, "the lone player lands on the coast cay")
+	if shell == null:
+		return
+	var keeper := Humareda.of(shell.session)
+	_light_from_the_raft(shell, keeper)
+	var boat: Creature = LaunchSight.boats_of(shell.session)[0]
+	keeper.set_busy(true)
+	boat.called_to = Vector2i(CreatureNav.cell_of(keeper.fire.global_position))
+	assert_true(keeper._is_lured_away(), "they are after something far from the raft")
+	keeper.set_busy(false)
+	assert_ne(shell.hud.note_label.shown_text(), words.line(Humareda.WATCHING_LINE, "es"), "the way out is still open")
+	boat.called_to = LaunchSight.NO_CELL
+	keeper.set_busy(true)
+	keeper.set_busy(false)
+	assert_eq(shell.hud.note_label.shown_text(), words.line(Humareda.WATCHING_LINE, "es"), "and now it is not")
 
 
 func test_its_pin_moves_nothing_of_the_coast_cay() -> void:

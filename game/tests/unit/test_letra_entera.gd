@@ -76,7 +76,7 @@ func test_every_line_the_crossing_row_shows_fits_two_rows() -> void:
 	lists["crossing.sargassum"] = Crossing.SARGASSUM_LINE
 	lists["crossing.waterspout_east"] = Crossing.WATERSPOUT_EAST
 	lists["crossing.waterspout_west"] = Crossing.WATERSPOUT_WEST
-	_lines_of(EstrechoTuning.standard(), ["opening", "beam_opening", "fisherman_opening", "fisherman_pages"], "estrecho", lists)
+	_lines_of(EstrechoTuning.standard(), ["opening", "held_opening", "beam_opening", "fisherman_opening", "fisherman_pages"], "estrecho", lists)
 	for i: int in EstrechoTuning.standard().fisherman_more.size():
 		lists["estrecho.fisherman_more.%d" % i] = EstrechoTuning.standard().fisherman_more[i]
 	for i: int in EstrechoTuning.standard().opening_more.size():

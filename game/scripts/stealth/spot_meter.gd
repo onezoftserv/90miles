@@ -28,11 +28,13 @@ static func from_patrol(patrol: PatrolData) -> SpotMeter:
 
 ## One step of `delta` seconds. `bonus_s` is the player's Stealth bonus (stealth_bonus_s).
 ## Returns true when this step spotted the player; the meter is then 0.
+## lo-que-acaba-de-pasar: only a step that is seen spots anybody. Walking away from a friend who hides well makes
+## the time shorter, and what the meter held may be past it with nobody looking.
 func step(lit: bool, hidden: bool, delta: float, bonus_s: float = 0.0) -> bool:
-	if lit and not hidden:
-		value += fill_per_s * delta
-	else:
+	if not lit or hidden:
 		value = maxf(value - drain_per_s * delta, 0.0)
+		return false
+	value += fill_per_s * delta
 	if delta > 0.0 and value >= spot_time_s + bonus_s - EPSILON:
 		value = 0.0
 		return true

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+
+[sub_resource type="Resource" id="Line_se_nos_fue_1"]
+script = ExtResource("3_dl")
+id = &"se_nos_fue_1"
+speaker_id = &"narrator"
+text_es = "Se nos fue %s. Come y toma algo tú, que si no, te pelea desde allá arriba."
+text_en = "We've lost %s. Eat and drink something, or you'll get a scolding from up there."
+
+[sub_resource type="Resource" id="Line_se_nos_fue_2"]
+script = ExtResource("3_dl")
+id = &"se_nos_fue_2"
+speaker_id = &"narrator"
+text_es = "Hasta aquí llegó %s. Cuenta sus cuentos, y cuéntalos mal, a ver si baja a corregirte."
+text_en = "This is as far as %s goes. Tell their stories, and tell them wrong: maybe they'll come down to set you straight."
+
+[sub_resource type="Resource" id="Line_se_nos_fue_3"]
+script = ExtResource("3_dl")
+id = &"se_nos_fue_3"
+speaker_id = &"narrator"
+text_es = "Ya no 'tá %s. Llévate su nombre en la balsa: no ocupa puesto, y no hay lancha que lo vire."
+text_en = "%s is gone. Take the name along on the raft: it needs no seat, and no patrol boat can send it back."
+
+[sub_resource type="Resource" id="State_se_nos_fue"]
+script = ExtResource("2_ds")
+state = &"se_nos_fue"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_se_nos_fue_1"), SubResource("Line_se_nos_fue_2"), SubResource("Line_se_nos_fue_3")])
+
+[resource]
+script = ExtResource("1_dd")
+name_es = "Se nos fue"
+name_en = "Gone from the party"
+kind = 1
+states = Array[ExtResource("2_ds")]([SubResource("State_se_nos_fue")])
+id = &"se_nos_fue"

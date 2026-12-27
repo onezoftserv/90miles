@@ -26,6 +26,7 @@ effect_es = "Una vez por viaje te enseña una salida escondida."
 effect_en = "Once a run it shows you a hidden way off a cay."
 acted_es = "Esa salida venía en tu pedazo de mapa. El que tenga el resto la 'tá buscando."
 acted_en = "That way out was on your piece of the map. Whoever has the rest is still looking."
+acted_more = PackedStringArray("Tu pedazo de mapa marca otra salida, y con tremenda mancha de café encima.", "Your piece of the map shows another way out, right under a big coffee stain.", "Hay otra salida: 'tá en tu pedazo de mapa. Al que lo rompió le faltó romperlo mejor.", "There's another way out, on your piece of the map. Whoever tore it should've torn it better.")
 id = &"pedazo_mapa"
 name_es = "Pedazo de mapa"
 name_en = "Piece of a map"

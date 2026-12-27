@@ -5,7 +5,7 @@ Read in the code at `5f42786b` (`v2-specs/facts/d4-screens.md` and `d5-score-and
 - The page of the day has one column (`lo-que-toca-hoy`, `lo-que-toca-al-grupo`). The profile keeps the last 100 trips of each list with number and details (`DailyLedger`), and a row knows how to say itself (`RunScore.row_text`).
 - `NetBackendTable` already picks a backend by the copy's feature tags, with ENet when there is no other. A store's copy is another export.
 - `docs/v2/steam.md` keeps the store in a small class that is no autoload and is safe with nothing behind it; its table's row and its clock plug in here.
-- The mock-up in `docs/v2/lo-que-toca-hoy.png` shows a month by weekdays. Its pale digits measure 2.6 to 1 against the paper, where our own rule asks 4.5, and a month by weekdays can need six rows, one more than fits.
+- How it looks is drawn in `docs/v2/art/lo-que-toca-hoy.md`. The older mock-up, `docs/v2/lo-que-toca-hoy.png`, shows a month by weekdays. Its pale digits measure 2.6 to 1 against the paper, where our own rule asks 4.5, and a month by weekdays can need six rows, one more than fits.
 
 ## Goals / Non-Goals
 

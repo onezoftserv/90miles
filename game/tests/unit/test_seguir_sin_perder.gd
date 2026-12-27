@@ -495,3 +495,21 @@ func test_meat_kept_before_it_spoiled_is_not_rotten_on_going_on() -> void:
 	assert_gt(found[&"hutia_raw"], 890.0, "nobody's meat rots because the game was updated")
 	assert_eq(found[&"fish_raw"], 0.0, "what was rotten is rotten")
 	await wait_process_frames(4)
+
+
+# --- what was said ------------------------------------------------------------------------------------------
+
+# la-ultima-lectura: the still is explained twice a run, one left for another day included: what this run read is kept,
+# how many times it was said is not.
+func test_solo_the_still_is_not_explained_again_in_a_run_taken_up_again() -> void:
+	_shell.start_solo()
+	var voices: MeterVoices = _shell.find_children("*", "MeterVoices", true, false)[0]
+	assert_true(voices._has_ways_left(MeterVoices.STILL_HINT_KEY, _body()), "nobody has said it")
+	for line: DialogueLineData in voices.lines.pool(MeterVoices.STILL_HINT_KEY):
+		VoiceTurns.turn(_shell.session.world_state, _body().look_slot, MeterVoices.CONTENT_ID, MeterVoices.CONTENT_ID, MeterVoices.STILL_HINT_KEY, GameState.content)
+		RecuerdosKeeper.of(_shell.session).note_said([line.id] as Array[StringName])
+	assert_false(voices._has_ways_left(MeterVoices.STILL_HINT_KEY, _body()))
+	await _close_and_go_on()
+	voices = _shell.find_children("*", "MeterVoices", true, false)[0]
+	assert_eq(VoiceTurns.times(_shell.session.world_state, _body().look_slot, MeterVoices.CONTENT_ID, MeterVoices.CONTENT_ID, MeterVoices.STILL_HINT_KEY, GameState.content), 0, "the count is not kept")
+	assert_false(voices._has_ways_left(MeterVoices.STILL_HINT_KEY, _body()), "and it was read all the same")

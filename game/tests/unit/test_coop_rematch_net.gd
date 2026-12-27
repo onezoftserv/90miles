@@ -447,6 +447,27 @@ func test_a_dropped_player_joins_later() -> void:
 	assert_eq(host.session.peer_ids().size(), 0, "nobody spawns in the lobby")
 
 
+# cual-es-cual (art-pass "Look slots in a rematch"): who was here tonight goes before the friends of other evenings.
+func test_the_place_of_whoever_left_at_the_summary_waits_for_them() -> void:
+	var host := _start_host()
+	var papo := await shells.join_lobby("Papo")
+	assert_true(await shells.begin_run())
+	assert_eq(host.session.body(shells.peer_id(papo)).look_slot, 1)
+	assert_true(await shells.end_run())
+	shells.go_home(papo)
+	assert_true(await shells.wait(func() -> bool: return host.session.look_slots().size() == 1), "Papo went")
+	# Friends of other evenings, one with the place Papo has had tonight.
+	for friend: Array in [["yeny", 1], ["dayana", 2], ["tito", 3]]:
+		host.settings.remember_seat(friend[0], friend[1])
+	_pick_otra_vez(host)
+	assert_eq(host.session.looks_away.get(papo.settings.identity.id), 1)
+	var omar := await shells.join_lobby("Omar")
+	assert_eq(host.session.looks_aboard()[shells.peer_id(omar)][0], 2, "the lowest that nobody had tonight")
+	shells.rejoin(papo)
+	assert_true(await shells.wait(func() -> bool: return host.session.roster.size() == 3))
+	assert_eq(host.session.looks_aboard()[shells.peer_id(papo)][0], 1, "and Papo is still Papo")
+
+
 func test_the_waiting_note_gives_way_when_the_host_leaves() -> void:
 	var pair := await _pair_in_run()
 	if pair.is_empty():

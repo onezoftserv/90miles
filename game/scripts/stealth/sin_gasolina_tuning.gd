@@ -13,6 +13,8 @@ const PATH: String = "res://resources/sin_gasolina_tuning.tres"
 ## What they are sent off with, the first time on each island: item id to how many.
 @export var jabita: Dictionary[StringName, int] = {}
 ## agua-con-azucar: Spanish then English: what each player of a whole party sent back reads on the beach.
+## letra-fresca: and more pairs, the plain one first: each player reads the one they have not, so the second is
+## never read before a second capture. Add at the end.
 @export var party_line: PackedStringArray = PackedStringArray()
 ## Spanish then English: what the one who waits reads, with the time left for the %s, and once the time is
 ## up but nobody can bring them yet.
@@ -29,7 +31,8 @@ const PATH: String = "res://resources/sin_gasolina_tuning.tres"
 @export var others_es: PackedStringArray = PackedStringArray()
 @export var others_en: PackedStringArray = PackedStringArray()
 
-## Spanish then English: said with the jabita in hand.
+## Spanish then English: said with the jabita in hand. letra-fresca: with more, as `party_line`: the cook knows
+## whoever comes back.
 @export var jabita_line: PackedStringArray = PackedStringArray()
 
 static var _standard: SinGasolinaTuning
@@ -60,14 +63,15 @@ func of_self(nth: int, locale: String) -> String:
 	return _nth(self_es, self_en, nth, locale)
 
 
-## agua-con-azucar: what each player of a party sent back reads, before the line of the jabita.
-func of_party(locale: String) -> String:
-	return _in_locale(party_line, locale)
+## agua-con-azucar: what each player of a party sent back reads, before the line of the jabita; `nth` picks the
+## way (letra-fresca).
+func of_party(locale: String, nth: int = 0) -> String:
+	return LineWays.way(party_line, nth, locale)
 
 
-## What they read of the jabita, after the line above.
-func of_jabita(locale: String) -> String:
-	return _in_locale(jabita_line, locale)
+## What they read of the jabita, after the line above; `nth` picks the way (letra-fresca).
+func of_jabita(locale: String, nth: int = 0) -> String:
+	return LineWays.way(jabita_line, nth, locale)
 
 
 ## What the others read of `named`; `nth` picks the line, the same on every peer.

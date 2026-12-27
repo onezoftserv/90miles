@@ -11,15 +11,20 @@ const NAME: StringName = &"WhyTags"
 const PLATE: StringName = &"HudPanelThin"
 ## Dark at each side of a word, and above and below its row.
 const PAD_PX: Vector2 = Vector2(3.0, 1.0)
+## The rows of a row's height over and under its letters.
+const CLEAR_PX: float = 1.0
 const FRESH_S: float = 5.0
 
 ## como-lo-traes: whether a window drawn over the meters lies on a rect of the parent's; RunHud sets it. A word it
-## would cut is not drawn: its last letters stuck out from under a note at the top.
+## would cut is not drawn: its last letters stuck out from under a note at the top. ni-una-palabra-a-medias: it is as
+## fresh when it comes back, and it is asked of the letters: the note begins at the feet of the ones on Energía's row.
 var under: Callable = func(_rect: Rect2) -> bool: return false
 var _labels: Dictionary[int, Label] = {}
 var _colors: Dictionary[int, Color] = {}
 var _ages_s: Dictionary[int, float] = {}
 var _steady: Dictionary[int, bool] = {}
+# The rows whose word waits under such a window.
+var _waits: Dictionary[int, bool] = {}
 var _rects: Array[Rect2] = []
 
 
@@ -57,6 +62,11 @@ func word_of(meter: DataEnums.Meter) -> String:
 	return label.text if label != null and label.visible else ""
 
 
+## Whether row `meter` has a word that waits until it can be read whole.
+func is_waiting(meter: DataEnums.Meter) -> bool:
+	return _waits.get(meter, false)
+
+
 ## The colour it says it in.
 func color_of(meter: DataEnums.Meter) -> Color:
 	var label: Label = _labels.get(meter)
@@ -74,7 +84,8 @@ func clear() -> void:
 ## One drawn frame.
 func step(delta: float) -> void:
 	for meter: int in _labels:
-		_ages_s[meter] = float(_ages_s.get(meter, 0.0)) + delta
+		if not is_waiting(meter):
+			_ages_s[meter] = float(_ages_s.get(meter, 0.0)) + delta
 		var quiet: bool = _ages_s[meter] >= FRESH_S and not _steady.get(meter, false)
 		var color: Color = HudStyle.QUIET if quiet else _colors.get(meter, HudStyle.CREAM)
 		if _labels[meter].get_theme_color(&"font_color") != color:
@@ -90,11 +101,13 @@ func place(rows: Dictionary[int, Rect2]) -> void:
 		var label: Label = _labels[meter]
 		if label.text.is_empty() or not rows.has(meter):
 			label.visible = false
+			_waits[meter] = false
 			continue
 		var row: Rect2 = rows[meter]
 		var plate := Rect2(row.end.x, row.position.y - PAD_PX.y, ceilf(HudStyle.text_px(label.text)) + PAD_PX.x * 2.0, row.size.y + PAD_PX.y * 2.0)
-		label.visible = not under.call(plate)
-		if not label.visible:
+		_waits[meter] = under.call(plate.grow_individual(-PAD_PX.x, -PAD_PX.y - CLEAR_PX, -PAD_PX.x, -PAD_PX.y - CLEAR_PX))
+		label.visible = not _waits[meter]
+		if _waits[meter]:
 			continue
 		plates[meter] = plate
 		all = plate if not all.has_area() else all.merge(plate)

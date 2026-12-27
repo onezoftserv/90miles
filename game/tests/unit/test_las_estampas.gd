@@ -17,7 +17,7 @@ const ICON_PATHS: Dictionary[StringName, String] = {
 	&"marisol": "res://assets/art/items/coco.png",
 	&"papo": "res://assets/art/endings/pomo.png",
 	&"ramon": "res://assets/art/items/foto_del_hijo.png",
-	&"tomas": "res://assets/art/endings/gorra.png",
+	&"tomas": "res://assets/art/endings/sombrero.png",
 	&"yusnavy": "res://assets/art/endings/pelota.png",
 }
 

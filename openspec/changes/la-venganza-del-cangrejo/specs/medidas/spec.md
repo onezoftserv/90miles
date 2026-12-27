@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: La venganza del cangrejo
-With La venganza del cangrejo every island a nest can be dug on SHALL have one, the first island included, and a raid each night of the party's stay that is not bought off ("La cuota"). It is the exception to "Night raid" and to "Landing grace" (`creatures-ai`) in four numbers: the first island with a raid is 1 and not 2; the wave is 4 for each player on islands 1 and 2, and after them 5 plus the stage for each, not 2 and 3; and the warning does not start sooner than 45 s after the landing, not 150. It is also the exception to the line of "The raid is announced", for the warning has its own. The discount for standing together, the growth of the nest, the cap of 24, the length of the warning and of the raid, what a crab bites, takes and will not go near are as they are. An island that has a nest without the medida SHALL have it in the same place. Off-graph islands have neither, as today.
+With La venganza del cangrejo every island a nest can be dug on SHALL have one, the first island included, and a raid each night of the party's stay that is not bought off ("La cuota"). It is the exception to "Night raid" and to "Landing grace" (`creatures-ai`) in four numbers: the first island with a raid is 1 and not 2; the wave is 4 for each player on islands 1 and 2, and after them 5 plus the stage for each, not 2 and 3; and the warning does not start sooner than 45 s after the landing, not 150. It is also the exception to the line of "The raid is announced", for the warning has its own. While it is announced the wave SHALL stand in a line that begins beside the nest, one behind the other on open ground, and never on the side from which one pays. The discount for standing together, the growth of the nest, the cap of 24, the length of the warning and of the raid, what a crab bites, takes and will not go near are as they are. An island that has a nest without the medida SHALL have it in the same place. Off-graph islands have neither, as today.
 
 It goes with every other medida. With exactly 1 player, offline, the waves are 4, 4, 6, 7, 8 and 9 on islands 1 to 6.
 
@@ -95,9 +95,14 @@ It is the exception to "Crab nest" (`creatures-ai`), where a quiet nest can alwa
 - **THEN** both players' prompts say "Dejar la cuota (1 de 4)"
 
 ### Requirement: The ration is asked for
-The prompt at the nest SHALL say, on every screen, how many pieces have been handed in and how many the nest takes in all; the row SHALL say the same at each piece and, at the last one, that nobody comes out that night; the first piece of small food in the run, when it is not the last, SHALL say in its place that small food goes three for one. The first time in a run that a player comes within 7 tiles of the nest by day they SHALL say its line, once, on their own screen: it is a line of its own and not the album's.
+The prompt at the nest SHALL say, on every screen, how many pieces have been handed in and how many the nest takes in all; the row SHALL say the same at each piece and, at the last one, that nobody comes out that night; the first piece of small food in the run, when it is not the last, SHALL say in its place that small food goes three for one. The nest SHALL show it as well, on every screen and from the moment it owes: one plate on the ground for each piece it takes, empty until it is handed in, where whoever stands paying does not cover them, and none once it is paid or kicked in. The first time in a run that a player comes within 7 tiles of the nest by day they SHALL say its line, once, on their own screen: it is a line of its own and not the album's.
 
 At dusk, to whoever is on an island with a nest that has not been paid nor kicked in, the row SHALL say it once: the first time in the run with how much is missing and which way the nest lies. Whoever lands after dusk has begun and before the warning, with the nest neither paid nor kicked in, SHALL be told as they step ashore, with how much and which way, in a row of its own. The first warning of the run SHALL say that food still turns the wave back. While the wave stands, the rows of the ration SHALL be shown at the warning's own priority, for 2 s each, and the warning's line comes back after them; the row of the last piece takes its place. At the end of the first night of the run in which a nest that was paid sent nobody out, the libreta of whoever left something at it gains its line. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, the plates
+- **GIVEN** one offline player on island 1 by day, who has left one piece
+- **WHEN** they look at the nest, and again as the wave stands in line that night
+- **THEN** it has two plates, one of them served, and then three; and had they kicked the nest in at noon it would have none all night
 
 #### Scenario: Solo, told at dusk
 - **GIVEN** one offline player on island 1 who has left nothing

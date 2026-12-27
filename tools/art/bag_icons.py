@@ -529,10 +529,10 @@ draw("crab_cooked", """
 oo........oo
 o.T......T.o
 ooo......ooo
-.rooTToooor.
-..oTToooor..
-.oTooobooor.
-r.ooobooor.r
+.rooTbooobr.
+..oTboobor..
+.oTboobooor.
+r.boobobor.r
 r.robooror.r
 .r.rrrrrr.r.
 r..r....r..r

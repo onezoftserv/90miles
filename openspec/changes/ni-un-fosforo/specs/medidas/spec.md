@@ -34,9 +34,9 @@ A flame SHALL be a fire that is lit, a lit stove, the raft's lamp, a flare that 
 - the raft's stove SHALL light, and the raft's lamp can be hung, lit. The lamp's job is refused as it is opened with no flame near, and again at its end if the flame has gone, with its things left in the job;
 - a lamp, a torch or a piece of driftwood in a player's hand SHALL catch by itself in half a second, and so does a lamp or a torch that lies on the ground. From a stick in somebody else's hand driftwood SHALL catch only while that stick is on its last piece, so that two who walk together go farther, one after the other.
 
-What burns in a hand SHALL burn by day as by night, whatever "Carried lights" says of the lit phases, and go out 3 s after it leaves the hand (into the bag, given, because both hands take hold of a heavy find, or, a stick of driftwood only, dropped), and at once in water too deep to stand in; shallows do nothing to it. A lamp or a torch set down on the ground SHALL keep what the hand had, lit or out, at any hour, and so when it is picked up. Beside a fire it spends nothing. Driftwood in the hand SHALL burn 10 s a piece (data; three times as fast in the rain), one after another of the same stack; it lights 3 tiles, holds a crab at 2.5 and is seen from the sea at 14. Its holder SHALL read when it catches, when the last piece is half gone and when it goes out, and why. The host decides what burns, keeps it with the run and sends it; every peer sees it.
+What burns in a hand SHALL burn by day as by night, whatever "Carried lights" says of the lit phases, and go out 3 s after it leaves the hand (into the bag, given, because both hands take hold of a heavy find, or, a stick of driftwood only, dropped), and at once in water too deep to stand in; shallows do nothing to it. Work that takes both hands (a stroke, an oar, a fishing line) and sleep SHALL not put it out: it stands beside its holder, burning, and is in the hand again afterwards. Whoever goes down lets go of it, and it lies on the ground beside them with its flame for those 3 s. A lamp or a torch set down on the ground SHALL keep what the hand had, lit or out, at any hour, and so when it is picked up. Beside a fire it spends nothing. Driftwood in the hand SHALL burn 10 s a piece (data; three times as fast in the rain), one after another of the same stack; it lights 3 tiles, holds a crab at 2.5 and is seen from the sea at 14. Its holder SHALL read when it catches, when the last piece is half gone and when it goes out, and why. The host decides what burns, keeps it with the run and sends it; every peer sees it.
 
-What burns in a hand SHALL go on burning aboard, for as long as it has left, and as its holder lands. The raft's lamp, once hung, SHALL be what it is without the medida, and a flame at any hour, though its light stands only at night. A run gone on with keeps the lamp, the stove and what lies lit on the ground, and nothing that burned in a hand. With exactly 1 player, offline, the same.
+What burns in a hand SHALL go on burning aboard, for as long as it has left, and as its holder lands. The raft's lamp, once hung, SHALL be what it is without the medida, and a flame at any hour, seen burning on the raft by day too, ashore and at sea, though its light stands only at night. A run gone on with keeps the lamp, the stove and what lies lit on the ground, and nothing that burned in a hand. With exactly 1 player, offline, the same.
 
 #### Scenario: Solo, the errand
 - **GIVEN** one offline player with six pieces of driftwood and dry grass, whose raft lies sixty tiles from the neighbor's fire
@@ -68,6 +68,11 @@ What burns in a hand SHALL go on burning aboard, for as long as it has left, and
 - **WHEN** they hold it to the other side and step ashore
 - **THEN** it still burns, with 20 s left, and a fire laid at once beside the raft catches from it
 
+#### Scenario: Solo, an oar and a torch
+- **GIVEN** one offline player aboard with a burning torch in hand
+- **WHEN** they row for ten seconds and let go of the oar
+- **THEN** the torch burned beside them all the while, spent its ten seconds and no more, and is in their hand again
+
 #### Scenario: Solo, through the shallows
 - **GIVEN** one offline player on a first island whose every way home crosses four tiles of shallows
 - **WHEN** they wade them with a burning stick
@@ -77,6 +82,11 @@ What burns in a hand SHALL go on burning aboard, for as long as it has left, and
 - **GIVEN** a host with a burning torch and a guest with an unlit one
 - **WHEN** they stand side by side
 - **THEN** both burn on both screens
+
+#### Scenario: One goes down
+- **GIVEN** a host with a burning stick and a guest beside them
+- **WHEN** the host goes down
+- **THEN** both see the stick burn on the ground beside them for 3 s, where wood in the guest's hand catches from it, and then it is out
 
 #### Scenario: A relay
 - **GIVEN** two friends with three pieces of driftwood each, one who holds a stick to the fire and one who takes theirs in hand only when they are away from it, and who walk home side by side

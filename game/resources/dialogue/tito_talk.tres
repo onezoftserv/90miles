@@ -227,7 +227,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_known_1")])
 script = ExtResource("4_condition")
 kind = 22
 ref_id = &"tito"
-amount = 4.0
+amount = 3.0
 
 [sub_resource type="Resource" id="Line_tito_greet_de_siempre_1"]
 script = ExtResource("3_line")

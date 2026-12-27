@@ -12,6 +12,12 @@ const TELLINGS_KEY: String = "tellings"
 ## Four bits of that number for each ending, by its DataEnums.Ending.
 const TELLING_BITS: int = 4
 const MAX_TELLING: int = (1 << TELLING_BITS) - 1
+## lo-que-acaba-de-pasar: after them, in as many bits, the turn of the lines that several endings share. It goes
+## round in twelve, so the ways of a line told in two, three or four go on taking turns.
+const SHARED_ROUND: int = 12
+## la-ultima-lectura: a row of `landings`: who it is and how often, and a sanity bound on that.
+const LANDED_ROW: String = "%s|%d"
+const MAX_LANDINGS: int = 9999
 ## una-meta-a-tu-alcance: the endings that need no landing, by the furthest island a player must have reached
 ## before one is named as what to try next. The rest wait for a first landing.
 const TRY_FROM: Dictionary[StringName, int] = {&"ending_se_quedaron": 4, &"ending_devuelto": 5}
@@ -78,6 +84,31 @@ static func next_telling(perfil: Perfil, id: StringName, catalog: ContentCatalog
 	return best
 
 
+## la-ultima-lectura: how often each companion of `catalog` has landed with `perfil`'s player, for the run's state
+## (CoopSession.LANDED_KEY): a LANDED_ROW for each who can be in an ending.
+static func landings(perfil: Perfil, catalog: ContentCatalog = null) -> PackedStringArray:
+	var rows := PackedStringArray()
+	var source: ContentCatalog = catalog if catalog != null else GameState.content
+	if perfil == null or source == null:
+		return rows
+	for id: StringName in source.list_ids(&"npcs"):
+		var npc := source.get_entry(&"npcs", id) as NpcData
+		if npc != null and not npc.ending_roles.is_empty():
+			rows.append(LANDED_ROW % [id, mini(perfil.counts.get(Perfil.NPC_LANDED_COUNT % id, 0), MAX_LANDINGS)])
+	return rows
+
+
+## la-ultima-lectura: the `rows` of the run's state, as EndingScene.fill takes them; what is no such row counts none.
+static func landed_before(rows: Variant) -> Dictionary[StringName, int]:
+	var found: Dictionary[StringName, int] = {}
+	if rows is PackedStringArray:
+		for row: String in rows:
+			var parts: PackedStringArray = row.split("|")
+			if parts.size() == 2 and parts[1].is_valid_int():
+				found[StringName(parts[0])] = clampi(parts[1].to_int(), 0, MAX_LANDINGS)
+	return found
+
+
 ## cada-llegada-su-cuento: the next telling of every ending as one number, for the run's state: the host's
 ## profile picks, so a party that lands together reads the same words. In every second round of the tellings it
 ## goes on counting past the last one, so the people in the scene (two ways each) go on taking turns.
@@ -89,7 +120,23 @@ static func next_tellings(perfil: Perfil, catalog: ContentCatalog = null) -> int
 		if perfil != null and perfil.times_read(String(id), next) % 2 == 1:
 			next = mini(next + EndingScene.tellings_of(ending, catalog), MAX_TELLING)
 		packed |= next << (ending * TELLING_BITS)
-	return packed
+	return packed | ((times_read(perfil, catalog) % SHARED_ROUND) << (DataEnums.Ending.size() * TELLING_BITS))
+
+
+## lo-que-acaba-de-pasar: how many endings of any kind `perfil`'s player has read, each as often as it was read.
+static func times_read(perfil: Perfil, catalog: ContentCatalog = null) -> int:
+	var count: int = 0
+	if perfil != null:
+		for ending: int in EndingScene.IDS:
+			for telling: int in mini(EndingScene.tellings_of(ending, catalog), MAX_TELLING + 1):
+				count += perfil.times_read(String(EndingScene.IDS[ending]), telling)
+	return count
+
+
+## lo-que-acaba-de-pasar: the turn, in such a number, of the lines every ending tells alike (the car, the deal,
+## whoever stayed behind): whoever read them in one ending reads other words in the next one, whichever it is.
+static func shared_in(packed: int) -> int:
+	return (packed >> (DataEnums.Ending.size() * TELLING_BITS)) & MAX_TELLING if packed > 0 else 0
 
 
 ## The place of `ending` in such a number, from the host or from nobody (0): its telling, or that one a round on.

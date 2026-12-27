@@ -1,6 +1,6 @@
 ## 1. The file and the machinery
 
-- [ ] 1.1 `MedidaData` and the content type `medidas`; the two counts of `test_data_classes.gd`; `test_content_validator.gd` checks each file: a number that is a power of two and nobody else's, clashes that hold both ways, texts in both languages within the limits of `lines.md`, every path of `values` there and of its type, no value of another medida, none of what the land is made from.
+- [ ] 1.1 `MedidaData` and the content type `medidas`; the two counts of `test_data_classes.gd`; `test_content_validator.gd` checks each file: a number that is a power of two and nobody else's, clashes that hold both ways, texts in both languages within the limits of `lines.md`, every path of `values` there and of its type, no value of another medida, none of what the land is made from, and a column of its own in the three sheets.
 - [ ] 1.2 `Medidas` (design D2): apply and clear by who holds them, clear_all, on, closes, cut_down, open_for (false while the catalog has none). `Crafter.knows` answers no first when `closes` says so, before it asks the oficio, and every body forgets what it knew (`forget_ground`) when a set goes on. `Inventory.fit_base()`.
 - [ ] 1.3 `GameShell`: `next_run["medidas"]`, on and off where design D4 says; `_restart_solo` and `_rematch` keep them, and every door writes the whole of `next_run` (D9). `tests/hooks/pre_run.gd` calls `Medidas.clear_all()` after each test.
 - [ ] 1.4 Import, smoke and GUT pass.
@@ -18,7 +18,8 @@
 - [ ] 3.1 `MedidasScreen`: list, words, foot, and the way of opening to read only (run menu, lobby rows); `FingerMenus.knows` and `lay_out`; the button and the line in `OficioScreen` (only the one of "Jugar a solas") and in `LobbyScreen` (only the host's); the guests' rows; the title's line of a kept trip.
 - [ ] 3.2 The stamp's count, `RunPrize.Kind.STAMP` and `RunPrize.Kind.MEDIDAS_OPEN` (last in `Kind` and last in the list of `title()`, which gives a line without `%s` back as it is), `medidas_told`, the summary's totals, what the next run sets out with, the third list of `LoVistoPage`.
 - [ ] 3.3 Every text in `en_menus.json`, `build_po.py`, the consts in `test_el_ingles.gd`'s list.
-- [ ] 3.4 Import, smoke and GUT pass.
+- [ ] 3.4 The drawings (`docs/v2/art/las-medidas.md`, tried in the running game): the four sheets with their rows of `ui_kit.json`, `test_ui.py` and the two `License.txt`; `MedidasArt`; the picture and the mark on a row, the stamp or its empty place beside the words and in `SightPicture`, the small one in `PrizeRow`; no ink in the look of the run's papers.
+- [ ] 3.5 Import, smoke and GUT pass.
 
 ## 4. Tests
 

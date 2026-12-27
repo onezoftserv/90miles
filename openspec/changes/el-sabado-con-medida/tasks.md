@@ -9,7 +9,8 @@
 - [ ] 2.1 The page of the day with its row that opens the window to read, the title's description, the lobby's row, the month's words.
 - [ ] 2.2 `ShareText.result`: the first line, in both languages.
 - [ ] 2.3 Every text in `en_menus.json`, `build_po.py`, the consts in `test_el_ingles.gd`'s list.
-- [ ] 2.4 Import, smoke and GUT pass.
+- [ ] 2.4 The medida's row as `docs/v2/art/lo-que-toca-hoy.md` draws it, on the page and in the lobby, with the picture of `las-medidas`.
+- [ ] 2.5 Import, smoke and GUT pass.
 
 ## 3. Tests
 

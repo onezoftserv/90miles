@@ -407,7 +407,7 @@ func _smoke() -> void:
 	(_shell.hud.find_child("LibretaCard", true, false) as LibretaCard).clear()
 	# Whoever this island has is met already: the sign is Ramón's.
 	for there: NpcBody in _shell.hud.smoke.unmet():
-		_shell.hud.smoke._met[there.get_instance_id()] = true
+		_shell.hud.smoke._known[_shell.hud.smoke._met_key(there)] = true
 	var person := (load("res://scenes/npc/npc.tscn") as PackedScene).instantiate() as NpcBody
 	person.setup(GameState.content.get_entry(&"npcs", &"ramon") as NpcData, null)
 	_shell.session.add_child(person)

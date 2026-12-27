@@ -8,7 +8,7 @@
 
 ## Decisions
 
-**D1. The stick leans; no tap on the picture.** The words on screen already say how it goes with a gamepad, and the other thumb has the three buttons. A tap would need a second way of saying the same thing, and the left third of the picture belongs to the stick.
+**D1. The stick leans; no tap on the picture.** The three buttons are already named on screen as a gamepad's, and the faint cursor shows where the stick looks; no line says it in words. A tap would need a second way of doing the same thing, and the lower corner on the stick's side, nearly a quarter of the picture's width, belongs to the stick.
 
 **D2. The way is 92 of the glass's units, twice what it takes to run.** With 46 a tile would be under a millimetre. Where the glass ends sooner, all of the reach is in what is left, as it is for running.
 

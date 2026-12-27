@@ -151,7 +151,7 @@ func test_it_is_warned_at_the_start_and_called_before_the_sweep() -> void:
 	assert_false(is_nan(_look_of(crossing).hull_share()), "the hull comes in")
 	assert_true(is_nan(crossing.cutter.beam_lane(crossing)), "no beam before the sweep")
 	CrossingRig.run(crossing, tuning.line_s)
-	assert_eq(hud.current_line("es"), tuning.loudhailer[0], "then the loudhailer, in formal Spanish")
+	assert_eq(hud.current_line("es"), "«%s»" % tuning.loudhailer[0], "then the loudhailer, in formal Spanish")
 
 
 func test_the_beam_swings_from_its_side_to_just_past_the_line() -> void:
@@ -240,7 +240,7 @@ func test_solo_standing_on_the_line_is_spotted_chased_and_caught() -> void:
 		assert_true(ended[0].caught, "the result says so")
 		assert_true(CrossingResult.from_dict(ended[0].to_dict()).caught, "and it travels")
 	assert_almost_eq(crossing.elapsed_s, chase_from + tuning.chase_s, 0.001, "at the end of the chase, not the crossing")
-	assert_eq(hud.current_line("es"), tuning.caught[0], "the loudhailer's last word")
+	assert_eq(hud.current_line("es"), "«%s»" % tuning.caught[0], "the loudhailer's last word")
 
 
 func test_solo_spotted_then_paddled_into_the_dark_is_lost() -> void:

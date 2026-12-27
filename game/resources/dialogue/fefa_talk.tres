@@ -18,7 +18,7 @@ script = ExtResource("3_line")
 id = &"fefa_greet_2"
 speaker_id = &"fefa"
 text_es = "Fefa, presidenta del Comité del cayo. Somos tres vecinos y una chiva, y la chiva no falta a una reunión."
-text_en = "Fefa, president of the cay's Comité. We are three neighbors and a goat, and the goat never misses a meeting."
+text_en = "Fefa, president of the Comité: the block committee, minus the block. We are three neighbors and a goat, and the goat never misses a meeting."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_fefa_greet_3"]
@@ -291,7 +291,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_sold_out_1"),
 script = ExtResource("4_condition")
 kind = 22
 ref_id = &"fefa"
-amount = 4.0
+amount = 3.0
 
 [sub_resource type="Resource" id="Line_fefa_greet_de_siempre_1"]
 script = ExtResource("3_line")
