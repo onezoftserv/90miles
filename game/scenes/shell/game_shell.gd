@@ -159,7 +159,6 @@ var _run_age_heard: bool = false
 # el-mando-entero: the fullscreen and scale settings the window was last fitted to.
 var _display_applied: Vector2i = Vector2i(-1, -1)
 ## While the local rider waits on the shore: who is still playing (null outside a run).
-var _wait_label: Label
 # This shell's last host or join request (pending, or ready with its peer installed), or null.
 var _request: NetRequest
 # el-que-se-va-primero: when this evening's play began, or the player last heard that a stop costs nothing.
@@ -1656,8 +1655,6 @@ func _enter_run() -> void:
 		monte.island_source = func() -> Array[StringName]: return [travel.history.current_id(), travel.chain_variant()]
 	hud.add_child(monte)
 	monte.bind(session, session.multiplayer.get_unique_id())
-	_wait_label = _make_wait_label()
-	hud.add_child(_wait_label)
 
 
 # Host, una-sola-cuenta: seconds since the run began, under 0 with no run under way: nothing to tell.
@@ -1723,7 +1720,6 @@ func _end_run() -> void:
 	if hud != null:
 		hud.free()
 		hud = null
-	_wait_label = null
 	travel = null
 	crossings.clear()
 	crossing_results.clear()
@@ -1970,7 +1966,6 @@ func _check_run_over(fell: PlayerBody = null) -> void:
 		hud.set_screen_shown(true)
 		hud.queue_free()
 		hud = null
-	_wait_label = null
 	var hosting: bool = not solo and session.multiplayer.is_server()
 	made.guest = not solo and not hosting
 	var summary := _show(SUMMARY_SCENE, Flow.SUMMARY) as SummaryScreen
@@ -2159,44 +2154,12 @@ func _process(_delta: float) -> void:
 	# guardar-sin-tirones: read at leisure here, not all at once as the first run ends.
 	if flow != Flow.RUN:
 		Pinta.read_one()
-	if _wait_label != null and session != null:
-		var text: String = waiting_text(session)
-		_wait_label.text = text
-		_wait_label.visible = not text.is_empty()
 
 
 ## What this peer's rider sees while waiting on the shore after their crossing ended: who is still
 ## playing, a disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting there.
 static func waiting_text(run_session: CoopSession) -> String:
-	var own := run_session.body(run_session.multiplayer.get_unique_id())
-	if own == null or not own.left_island or own.meters.dead:
-		return ""
-	# sin-gasolina: rowed away by the coast guard, not ahead of anybody: the HUD counts for them.
-	if SinGasolina.of(run_session).waits(own):
-		return ""
-	var names: Array[String] = []
-	for peer_id: int in run_session.peer_ids():
-		var other := run_session.body(peer_id)
-		if not other.left_island and not other.meters.dead:
-			var shown: String = run_session.player_name(peer_id)
-			if run_session.is_dropped(peer_id):
-				shown += Habla.t(" ({desconectado|desconectada})", run_session.is_woman(peer_id))
-			names.append(shown)
-	if names.is_empty():
-		return ""
-	# con-la-patrulla-encima: whoever the cutter rammed reached no shore.
-	var held: bool = own.taken or own.captive
-	return Habla.t("Te tiene la patrulla. Esperando a: %s" if held else "En la orilla. Esperando a: %s") % ", ".join(names)
-
-
-func _make_wait_label() -> Label:
-	var label := Label.new()
-	label.name = "WaitLabel"
-	label.visible = false
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.anchor_right = 1.0
-	label.offset_top = 48.0
-	return label
+	return RouteStay.waiting_line(run_session, run_session.multiplayer.get_unique_id())
 
 
 func _show(scene: PackedScene, next: Flow) -> Control:
