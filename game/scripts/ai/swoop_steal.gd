@@ -40,6 +40,12 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			_return(creature, world, delta)
 
 
+## la-gaviota-ya-se-fue: one that is already gone has nothing to be sent off from, and its prompt covered the
+## palm or the find it hung over.
+func can_interact(_creature: Creature) -> bool:
+	return state != State.FLEE
+
+
 func shoo(creature: Creature, by: Node2D) -> bool:
 	var counter := counter_for(creature.data, CreatureCounterData.Trigger.INTERACT)
 	_away = creature.position - by.global_position

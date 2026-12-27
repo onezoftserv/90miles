@@ -180,9 +180,13 @@ func tick(delta: float) -> void:
 		wrap_bubble(bubble, tuning.wrap_px)
 		if peer_id == multiplayer.get_unique_id():
 			_since_line_s = 0.0
-		line_spoken.emit(peer_id, key, line.id)
 		# el-cuerpo-no-se-repite: a teammate's too: it is read here, and the host's memory chooses for them.
-		OtrosOjos.keep(session, line.id)
+		# lo-que-no-cupo: once it has been, that is: they may stand behind a window.
+		if peer_id == local_peer:
+			OtrosOjos.keep(session, line.id)
+		else:
+			bubble.when_read = OtrosOjos.keep.bind(session, line.id)
+		line_spoken.emit(peer_id, key, line.id)
 
 
 # Whether somebody in the run has look slot `slot`: a newcomer to a full party shares a dropped player's.
