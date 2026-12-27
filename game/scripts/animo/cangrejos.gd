@@ -324,6 +324,7 @@ func _draw_all(peers: PackedInt32Array, spots: PackedVector2Array, items: Packed
 			looks[peer_id] = CangrejoLook.make(tuning, session.player_name(peer_id), spots[nth])
 			looks[peer_id].look_slot = session.body(peer_id).look_slot
 			looks[peer_id].woman = session.is_woman(peer_id)
+			looks[peer_id].player = session.body(peer_id)
 			add_child(looks[peer_id])
 			PromiseMark.play_cue(tuning.come_cue)
 			came.emit(peer_id)

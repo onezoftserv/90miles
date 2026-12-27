@@ -27,6 +27,7 @@ label_en = "The parade flares: 2 flares"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_bengalas_flare"), SubResource("Effect_cocos")])
 outcome_es = "Dos bengalas sequitas. Eran pa'l desfile del 2000, que se suspendió por falta de bengalas."
 outcome_en = "Two flares, bone dry. They were for the 2000 parade, which was called off for lack of flares."
+outcome_sound_id = &"find_box"
 
 [sub_resource type="Resource" id="Effect_acampada_lighter"]
 script = ExtResource("3_effect")
@@ -49,6 +50,7 @@ label_en = "The camping kit: 1 lighter and 2 torches"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_acampada_lighter"), SubResource("Effect_acampada_torch"), SubResource("Effect_cocos")])
 outcome_es = "La fosforera prendió a la primera. En el 86 hacían las cosas pa' durar, menos los planes."
 outcome_en = "The lighter caught first try. In '86 they made things to last, except the plans."
+outcome_sound_id = &"find_box"
 
 [sub_resource type="Resource" id="Effect_cartas"]
 script = ExtResource("3_effect")

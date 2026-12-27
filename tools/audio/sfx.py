@@ -6,7 +6,7 @@ at 22 050 Hz to <--out>/<its "folder">/<its id>.wav, --out being game/assets/aud
 from a seeded random.Random per part, so two runs give the same files byte for byte, and nothing
 is written outside --out.
 
-A sound: {id, folder ("sfx" or "loops"), length_s, parts, [loop, crossfade_s, crossfade, peak, takes]}.
+A sound: {id, folder ("sfx" or "loops"), length_s, parts, [loop, crossfade_s, crossfade, peak, takes, said]}.
 Its parts are mixed, each from its "start" (s) for its "length" (s; default: to the end). A loop
 is rendered crossfade_s longer and its tail folded over its head ("power" or "linear" crossfade),
 so the last sample runs straight on into the first. A loop's mix is DC-blocked; every mix is scaled so its peak
@@ -14,6 +14,9 @@ is `peak` (default 0.89): the game sets each sound's level in its sound bank, no
 `takes` (las-tomas) is how many times a one-shot heard over and over is "recorded" (default 1): the first take
 is the recipe as written, in <id>.wav, and the others go to <id>_2.wav, <id>_3.wav..., each the same gesture a
 little different, as no two steps are alike (see `take`).
+`said` (que-la-musica-respire) is for one that speaks, whose other takes say something else in the same voice: a list
+of whole "parts", one for each take after the first, rendered as written, as long as the sound and as loud as its
+first take.
 
 A part, in the order it is applied:
 - wave: square [duty], triangle, sine, saw, noise (a new random value `freq` times a second, the
@@ -295,10 +298,13 @@ def render_sound(sound, rate=RATE, normalise=True):
 
 def take(sound, number):
     """The sound as its `number`-th take (1 is the recipe itself): each part a little higher or lower, longer
-    or shorter, brighter or duller, louder or softer, a hair early or late, and its noise another noise.
+    or shorter, brighter or duller, louder or softer, a hair early or late, and its noise another noise. One that
+    speaks says what its recipe has written for that take (`said`).
     Seeded by the id and the number, so a take is the same on every machine and in every build."""
     if number <= 1:
         return sound
+    if "said" in sound:
+        return dict(sound, parts=sound["said"][number - 2])
     rng = random.Random(f"{sound['id']} {number}")
     parts = []
     for part in sound["parts"]:

@@ -40,7 +40,9 @@ func test_no_two_steps_running_are_the_same_take() -> void:
 
 
 func test_a_signal_is_always_itself() -> void:
-	for id: StringName in [&"thirst_low", &"loudhailer", &"arrival", &"pickup"]:
+	# 2026-12-23, change que-la-musica-respire: the loudhailer left this list: it talks, up to five times a pass of the
+	# cutter, and the same three syllables each time were a duck.
+	for id: StringName in [&"thirst_low", &"patrol_alert", &"arrival", &"pickup"]:
 		assert_eq(bank.entry(id).takes.size(), 0, "%s has one take" % id)
 		for stream: AudioStream in _heard(id, 5):
 			assert_eq(stream, bank.entry(id).stream)

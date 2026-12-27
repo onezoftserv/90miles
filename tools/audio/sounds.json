@@ -126,7 +126,7 @@
       "id": "loudhailer",
       "folder": "sfx",
       "length_s": 0.95,
-      "about": "A megaphone call with no words: a key-up crackle and three warbling, tinny syllables.",
+      "about": "A megaphone call with no words: a key-up crackle and three warbling, tinny syllables. Its takes are other words: a long one, a short one that asks and one held; and two short knocks before a long order.",
       "parts": [
         {"wave": "noise", "freq": 11025, "seed": 91, "highpass": 1200, "length": 0.05, "volume": 0.5,
          "env": {"attack": 0.0, "decay": 0.03, "sustain": 0.3, "release": 0.02}},
@@ -144,6 +144,45 @@
          "env": {"attack": 0.015, "decay": 0.08, "sustain": 0.75, "release": 0.16}},
         {"wave": "noise", "freq": 6000, "seed": 92, "highpass": 1500, "lowpass": 4000, "start": 0.05, "length": 0.85, "volume": 0.08,
          "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.6, "release": 0.1}}
+      ],
+      "takes": 3,
+      "said": [
+        [
+         {"wave": "noise", "freq": 11025, "seed": 93, "highpass": 1200, "length": 0.05, "volume": 0.5,
+          "env": {"attack": 0.0, "decay": 0.03, "sustain": 0.3, "release": 0.02}},
+         {"wave": "square", "duty": 0.35, "freq": 470, "to": 400, "sweep": "lin", "start": 0.05, "length": 0.34,
+          "highpass": 550, "lowpass": 2200, "crush": 5, "volume": 0.85,
+          "vibrato": {"rate": 24, "depth": 0.04},
+          "env": {"attack": 0.015, "decay": 0.08, "sustain": 0.75, "release": 0.1}},
+         {"wave": "square", "duty": 0.35, "freq": 430, "to": 540, "sweep": "lin", "start": 0.42, "length": 0.14,
+          "highpass": 550, "lowpass": 2200, "crush": 5, "volume": 0.8,
+          "vibrato": {"rate": 28, "depth": 0.03},
+          "env": {"attack": 0.015, "decay": 0.04, "sustain": 0.8, "release": 0.04}},
+         {"wave": "square", "duty": 0.35, "freq": 520, "to": 500, "sweep": "lin", "start": 0.59, "length": 0.31,
+          "highpass": 550, "lowpass": 2200, "crush": 5, "volume": 0.8,
+          "vibrato": {"rate": 28, "depth": 0.03},
+          "env": {"attack": 0.015, "decay": 0.05, "sustain": 0.8, "release": 0.14}},
+         {"wave": "noise", "freq": 6000, "seed": 94, "highpass": 1500, "lowpass": 4000, "start": 0.05, "length": 0.85, "volume": 0.08,
+          "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.6, "release": 0.1}}
+        ],
+        [
+         {"wave": "noise", "freq": 11025, "seed": 95, "highpass": 1200, "length": 0.05, "volume": 0.5,
+          "env": {"attack": 0.0, "decay": 0.03, "sustain": 0.3, "release": 0.02}},
+         {"wave": "square", "duty": 0.35, "freq": 440, "to": 440, "sweep": "lin", "start": 0.05, "length": 0.12,
+          "highpass": 550, "lowpass": 2200, "crush": 5, "volume": 0.8,
+          "vibrato": {"rate": 28, "depth": 0.03},
+          "env": {"attack": 0.015, "decay": 0.03, "sustain": 0.8, "release": 0.03}},
+         {"wave": "square", "duty": 0.35, "freq": 440, "to": 460, "sweep": "lin", "start": 0.2, "length": 0.12,
+          "highpass": 550, "lowpass": 2200, "crush": 5, "volume": 0.8,
+          "vibrato": {"rate": 28, "depth": 0.03},
+          "env": {"attack": 0.015, "decay": 0.03, "sustain": 0.8, "release": 0.03}},
+         {"wave": "square", "duty": 0.35, "freq": 560, "to": 340, "sweep": "lin", "start": 0.36, "length": 0.54,
+          "highpass": 550, "lowpass": 2200, "crush": 5, "volume": 0.85,
+          "vibrato": {"rate": 22, "depth": 0.05},
+          "env": {"attack": 0.015, "decay": 0.1, "sustain": 0.75, "release": 0.2}},
+         {"wave": "noise", "freq": 6000, "seed": 96, "highpass": 1500, "lowpass": 4000, "start": 0.05, "length": 0.85, "volume": 0.08,
+          "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.6, "release": 0.1}}
+        ]
       ]
     },
     {

@@ -44,6 +44,8 @@ var target: Vector2 = Vector2.ZERO
 var look_slot: int = 0
 ## mijo-y-mija: its player is a woman (PlayerBody.is_woman).
 var woman: bool = false
+## lo-que-no-cupo: the player themselves: what the crab says is theirs.
+var player: PlayerBody = null
 var item_id: StringName = &""
 var sprite: AnimatedSprite2D = AnimatedSprite2D.new()
 var camera: Camera2D = null
@@ -111,6 +113,13 @@ func carry(id: StringName) -> void:
 		_load_foot_px = float(_load.texture.get_image().get_used_rect().end.y) - _load.texture.get_size().y / 2.0
 	_lift_s = 0.0
 	_bounce.hop(HOP.x, HOP.y)
+
+
+## lo-que-no-cupo: the crab and the name over it, in its own pixels.
+func drawn_rect() -> Rect2:
+	var figure: Texture2D = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame) if sprite.sprite_frames != null else null
+	var size: Vector2 = figure.get_size() if figure != null else Vector2.ZERO
+	return Rect2(sprite.position - size / 2.0, size).merge(Rect2(_name.position, _name.size))
 
 
 ## Its claws go up for a moment.
