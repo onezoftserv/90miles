@@ -249,7 +249,7 @@ func test_the_keys_are_only_for_a_dead_coop_player_who_watches() -> void:
 	assert_true(keys.ask(A.POINT))
 	assert_eq(keys.asked.size(), 1)
 	var at: Vector2 = keys.asked[0][1]
-	assert_lte(at.distance_to(session.body(TITA).position), tuning.reach_tiles * Anima.TILE_PX + 0.01, "the spot keeps within reach of the watched")
+	assert_lte(at.distance_to(session.body(TITA).position), (tuning.reach_tiles - 0.4) * Anima.TILE_PX, "the spot keeps well within reach of the watched")
 	var line: String = keys.hint_text(InputLabels.Device.KEYBOARD, HudText.load_default(), "es")
 	assert_true(line.begins_with("Ánima:"))
 	assert_false(line.contains("%s"))
@@ -371,3 +371,66 @@ func test_a_solo_hud_has_no_anima_keys() -> void:
 	hud.bind(session, HOST, true)
 	assert_null(hud.get_node_or_null(NodePath(AnimaControl.NODE_NAME)))
 	assert_null(session.get_node_or_null(NodePath(AnimaView.NODE_NAME)))
+
+
+# --- desde-la-otra-orilla -------------------------------------------------------------------------
+
+func test_whoever_waits_alive_on_the_next_shore_has_the_same_three() -> void:
+	_party([TITA])
+	var tita := session.body(TITA)
+	assert_true(_ask(A.POINT, HOME).is_empty(), "ashore with the rest: her own hands do")
+	IslandArrival.hold(tita)
+	assert_false(_ask(A.POINT, HOME).is_empty())
+	assert_true(_ask(A.POINT, HOME).is_empty(), "the same cooldowns")
+	now_s += 100.0
+	assert_true(_ask(A.WARN, HOME).is_empty(), "and no false warning")
+	var at := HOME + Vector2(48.0, 0.0)
+	session.spawn_pickup(&"coco", 1, at)
+	assert_almost_eq((_ask(A.NUDGE, at)["to"] as Vector2).distance_to(at), tuning.nudge_px, 0.01, "no more than an ánima's")
+
+
+func test_whoever_the_guard_rowed_away_has_no_hands_free() -> void:
+	_party([TITA])
+	IslandArrival.hold(session.body(TITA))
+	session.body(TITA).taken = true
+	assert_true(_ask(A.POINT, HOME).is_empty())
+
+
+func test_the_keys_from_the_next_shore() -> void:
+	_party([TITA])
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, HOST, false)
+	hud.refresh()
+	var keys := hud.get_node(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
+	IslandArrival.hold(session.body(HOST))
+	hud.spectate.update()
+	assert_true(keys.active())
+	assert_true(keys.from_afar())
+	assert_true(keys.ask(A.POINT))
+	keys._process(0.0)
+	assert_true(keys.hint_shown())
+	assert_false(keys._returns.visible, "nobody died: nothing about coming back")
+	assert_false(keys._hint.text.contains("Ánima"), "alive: no ghost")
+	assert_false(Cangrejos.of(session).may_come(HOST), "and no crab")
+	assert_eq(tuning.hint("es", true).count("%s"), 3)
+	assert_eq(tuning.hint("en", true).count("%s"), 3)
+
+
+func test_a_solo_player_on_the_next_shore_has_nobody_to_help() -> void:
+	# Exactly 1 player, offline: the island goes as they leave it, and every ask is refused.
+	_party([])
+	IslandArrival.hold(session.body(HOST))
+	for act: int in A.size():
+		assert_true(session.anima.answer(session, HOST, act, HOME, now_s).is_empty())
+
+
+func test_the_goal_across_says_who_is_still_on_the_way() -> void:
+	_party([TITA])
+	var text: HudText = HudText.load_default()
+	IslandArrival.hold(session.body(HOST))
+	var goal: Objective.Goal = Objective.from(session, HOST, null, text, "es")
+	assert_eq(goal.step, Objective.Step.AHEAD)
+	assert_eq(goal.line, "En la orilla. Esperando a: %s" % session.player_name(TITA))
+	IslandArrival.hold(session.body(TITA))
+	assert_eq(Objective.from(session, HOST, null, text, "es").step, Objective.Step.NONE, "all across: nobody to name")

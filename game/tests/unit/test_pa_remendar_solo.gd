@@ -11,6 +11,7 @@ const COAST_CAY: IslandLayoutData = preload("res://resources/islands/coast_cay.t
 const CON_ALGO := preload("res://tests/unit/test_con_algo_en_la_mano_solo.gd")
 const STEP_S: float = 0.1
 const NIGHT_S: float = 450.0
+const DAY_S: float = 100.0
 const TO_MEND: String = "Pa' remendar, párate más al %s."
 
 var session: CoopSession
@@ -27,6 +28,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	TouchNames.on = false
+	Letra.size = Letra.Size.NORMAL
 	WeatherManager.stop()
 	NetManager.leave()
 	Habla.set_locale("es")
@@ -95,6 +98,35 @@ func test_solo_only_while_she_is_to_be_mended() -> void:
 	_prompt_at(raft.global_position)
 	assert_same(hud.prompt.target, raft.work_point, "one that won't sail is mended from anywhere")
 	assert_eq(_way_said(), Vector2i.ZERO)
+
+
+## la-jaba-dice-que-no: with a phone's large letters eight rows reached down over the player's face.
+func test_solo_on_a_phone_the_rows_of_a_launch_leave_the_face_alone() -> void:
+	WeatherManager.sky.start_at(DAY_S)
+	WeatherManager.sky.weather.start_weather(&"calm")
+	_ashore(42.0)
+	var boat := Creature.make(GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData)
+	boat.set_physics_process(false)
+	session.entities.add_child(boat)
+	raft.fittings.append_array([&"raft_vela", &"raft_toldo"] as Array[StringName])
+	body.meters.energy = 5.0
+	body.meters.thirst = 20.0
+	body.inventory.add(&"agua_hervida", 1)
+	var words: HudText = HudText.load_default()
+	Letra.size = Letra.Size.LARGE
+	var all: PackedStringArray = _prompt_at(raft.global_position)
+	assert_gt(all.size(), InteractPrompt.PHONE_ROWS, "on a computer it says it all: %s" % all)
+	assert_true(all.has(words.line(&"launch_day_hint", "es")))
+	TouchNames.on = true
+	var said: PackedStringArray = _prompt_at(raft.global_position)
+	assert_eq(said.size(), InteractPrompt.PHONE_ROWS, "%s" % said)
+	assert_eq(hud.prompt.prompt_rect().size.y, InteractPrompt.PHONE_ROWS * Letra.row_px())
+	for key: StringName in [&"raft_warning", &"launch_day", &"launch_tired", &"launch_eat"]:
+		assert_true(said.has(words.line(key, "es")), "%s stays: %s" % [key, said])
+	assert_true(said.has(InteractPrompt.raft_state_line(raft, words, "es")))
+	assert_ne(_way_said(), Vector2i.ZERO)
+	Letra.size = Letra.Size.NORMAL
+	assert_eq(_prompt_at(raft.global_position).size(), all.size(), "small letters have the room")
 
 
 func test_solo_a_paper_is_named_as_in_a_sentence() -> void:

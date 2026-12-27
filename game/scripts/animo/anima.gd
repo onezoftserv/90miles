@@ -7,6 +7,7 @@ extends RefCounted
 ## (CoopSession.show_anima). Nothing here harms, blocks or takes: a point is a mark, a warning is a
 ## cue that only comes when a threat is really there, and a nudge moves one small pick-up a few
 ## pixels toward the nearest living teammate, never onto water.
+## desde-la-otra-orilla: whoever waits alive on the next shore has the same three, with the same limits.
 ## Solo: a dead solo player's run is over, so there is nobody to ask for; with no other player
 ## alive and in play every ask is refused.
 
@@ -25,6 +26,19 @@ static func is_act(act: int) -> bool:
 	return act >= 0 and act < Act.size()
 
 
+## Whether `body`'s player may help so: dead, or waiting on the next shore for the friends who are still on the
+## island. Whoever the guard rowed away has their hands tied.
+static func may_help(body: PlayerBody) -> bool:
+	if not is_instance_valid(body) or body.meters == null:
+		return false
+	return body.meters.dead or waits_ashore(body)
+
+
+## desde-la-otra-orilla: whether `body`'s player is alive on the next shore, waiting for the rest.
+static func waits_ashore(body: PlayerBody) -> bool:
+	return body.left_island and not body.taken and not body.meters.dead
+
+
 ## Host: answers `peer`'s ask to do `act` at `at` (session coordinates) at time `now_s`. Returns
 ## what every peer draws, {"at": Vector2, "to": Vector2}, or an empty Dictionary when it is refused
 ## or there is nothing to do; only an ask that did something starts its cooldown. `to` is where a
@@ -33,7 +47,7 @@ func answer(session: CoopSession, peer: int, act: int, at: Vector2, now_s: float
 	if session == null or not is_act(act) or not at.is_finite():
 		return {}
 	var asker := session.body(peer)
-	if asker == null or not asker.meters.dead or ready_in(peer, act, now_s) > 0.0:
+	if not may_help(asker) or ready_in(peer, act, now_s) > 0.0:
 		return {}
 	var near: PlayerBody = nearest_living(session, asker, at)
 	if near == null or near.position.distance_to(at) > tuning.reach_tiles * TILE_PX:

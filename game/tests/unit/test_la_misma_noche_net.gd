@@ -78,6 +78,16 @@ func test_a_friend_is_offered_what_the_wood_can_pay() -> void:
 		body.meters.energy = 0.0
 	assert_eq(_offer(host, fire, _copy(client)), "[R] Acostarte a dormir (Energía +49)")
 	assert_eq(_offer(client, _copy(client), fire), "[R] Acostarte a dormir (Energía +49)", "the same number on both screens")
+	# al-despertar: a stomach that may empty in the ten seconds a client does not know is counted as empty there.
+	fire.burn_left_s = 79.0
+	fire._physics_process(0.0)
+	for body: PlayerBody in [host.body(1), maker, own]:
+		body.meters.energy = 10.0
+		body.meters.hunger = 74.0 * body.meters.tuning.hunger_per_s
+	assert_eq(_offer(host, fire, _copy(client)), "[R] Acostarte a dormir (Energía +40, Salud -1 de hambre)")
+	assert_eq(_offer(client, _copy(client), fire), "[R] Acostarte a dormir (Energía +40, Salud -2 de hambre)", "never better than the host's")
+	for body: PlayerBody in [host.body(1), maker, own]:
+		body.meters.hunger = 100.0
 	# In its last seconds the friend is promised nothing, where one more minute used to be.
 	fire.burn_left_s = 8.0
 	fire._physics_process(0.0)

@@ -6,7 +6,7 @@ extends "res://tests/manual/coop_full_run.gd"
 ## Every program writes `trace_<who>.csv` in the shared folder, on the machine's one clock (ms):
 ##   F,<ms>,<who or what>,<x>,<y>,<note>   where a player or a creature is DRAWN here, every frame
 ##   E,<ms>,<what>,<json>                  something this player saw or did
-## The host hands out the acts (`--acts=walk,chase,press,fight,dodge,cuts,stalls,sea,back,alive`) and tells the relay
+## The host hands out the acts (`--acts=walk,chase,press,fight,dodge,cuts,stalls,sea,back,alive,moon`) and tells the relay
 ## (`--control=<port>`) when the line is cut. Nothing here is checked: it measures.
 
 const LEG_S: float = 1.2
@@ -30,8 +30,15 @@ const SEA_S: float = 70.0
 ## The island `alive` plays: the first one with a night raid and a patrol.
 const ALIVE_ISLAND: int = 3
 const CUTTER_AT_S: float = 25.0
+## seguir-sin: how many seconds after the call shows on their screen the friend touches a key (-1: never), and what
+## the line does meanwhile, from how many seconds after the host asked.
+const MOON_CALLS: Array[Dictionary] = [
+	{"answer_s": 2.0}, {"answer_s": 15.0}, {"answer_s": 29.0}, {"answer_s": 29.8},
+	{"answer_s": 28.0, "line": "cut 4", "at_s": 27.0}, {"answer_s": 12.0, "line": "hold 6", "at_s": 0.0},
+	{"answer_s": 25.0, "line": "cut 8", "at_s": 20.0}, {"answer_s": -1.0},
+]
 
-const MY_ACTS: Array[String] = ["walk", "take", "eat", "give", "say", "swing", "tempt", "strike", "row", "back"]
+const MY_ACTS: Array[String] = ["walk", "take", "eat", "give", "say", "swing", "tempt", "strike", "row", "back", "moon"]
 
 ## Draws last, so the trace has what this frame showed.
 class Tracer:
@@ -218,6 +225,8 @@ func _do(act: String, data: Dictionary) -> Dictionary:
 			return await _row()
 		"back":
 			return await _come_back()
+		"moon":
+			return await _in_the_moon(float(data.answer_s))
 	return {}
 
 
@@ -673,3 +682,61 @@ func _act_back() -> void:
 	here.call()
 	await _ask(1, "back", {}, 200.0)
 	await _seconds(4.0)
+
+
+## seguir-sin: the host waits on the next shore, client 1 is taken for away and is called again and again; they
+## answer sooner or later, with the line cut or held meanwhile, and at last not at all.
+func _act_moon() -> void:
+	var routes := session.get_node(^"Routes") as IslandRoutes
+	var raft: RouteData = routes._route(&"raft")
+	routes._send_off(raft, _body(_me()).global_position, [_body(_me())] as Array[PlayerBody])
+	if not await _wait_for("the crossing", func() -> bool: return not shell.crossings.is_empty(), 20.0):
+		return
+	await _seconds(2.0)
+	var crossing := shell.crossings[0] as Crossing
+	crossing._fired_to_s = crossing.plan.length_s
+	crossing.elapsed_s = crossing.plan.length_s - 1.0
+	crossing.touch()
+	if not await _wait_for("the host ashore", func() -> bool: return Anima.waits_ashore(_body(_me())), 40.0):
+		return
+	var keeper: SeguirSin = SeguirSin.of(session)
+	var ended: Array[String] = [""]
+	keeper.called_off.connect(func(back: int) -> void: ended[0] = "back" if back != 0 else "off")
+	keeper.brought.connect(func(_who: Array[int]) -> void: ended[0] = "taken along")
+	for n: int in MOON_CALLS.size():
+		var call: Dictionary = MOON_CALLS[n]
+		ended[0] = ""
+		session._idle._still_s[_peer_of(1)] = 500.0
+		if not await _wait_for("call %d" % n, func() -> bool: return keeper.may_ask(_me()), 30.0):
+			return
+		var began_ms: float = _now_ms()
+		var trouble := func() -> void:
+			await _seconds(float(call.at_s))
+			_line(str(call.line))
+		if call.has("line"):
+			trouble.call()
+		keeper.ask()
+		var friend := func() -> void: await _ask(1, "moon", {"answer_s": call.answer_s}, 90.0)
+		friend.call()
+		await _wait_for("the end of call %d" % n, func() -> bool: return ended[0] != "", 80.0)
+		_mark("moon", {"n": n, "answer_s": call.answer_s, "line": call.get("line", ""), "end": ended[0], "after_s": snappedf((_now_ms() - began_ms) / 1000.0, 0.1)})
+		await _seconds(14.0 if call.has("line") else 3.0)
+	await _wait_for("both on the next island", func() -> bool: return _island_index() > 1 and _live_peers().all(_ashore), 60.0)
+	_mark("moon_landed", {"island": _island_index(), "alive": not _body(_peer_of(1)).meters.dead})
+
+
+# Client 1: sits still until the call shows, and touches a key `answer_s` after.
+func _in_the_moon(answer_s: float) -> Dictionary:
+	var moon := shell.hud.get_node(NodePath(LunaCall.NODE_NAME)) as LunaCall
+	if not await _wait_for("the call", func() -> bool: return moon.shows == LunaCall.Shows.CALL, 30.0):
+		return {}
+	_mark("moon_called")
+	if answer_s < 0.0:
+		return {}
+	await _seconds(answer_s)
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_H
+	key.pressed = true
+	Input.parse_input_event(key)
+	_mark("moon_key", {"still_called": moon.shows == LunaCall.Shows.CALL})
+	return {}

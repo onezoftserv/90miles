@@ -128,7 +128,7 @@ An NPC whose data has presence `STANDING` and a spawn rule with timing `ON_GENER
 - THEN the joiner shows Ramón at the host's position and knows the favour is done
 
 ### Requirement: Talking to a standing NPC
-A standing NPC SHALL have a talk point with a held interact of 0.5 s whose prompt reads the NPC's own prompt line with its name ("[E] Hablar con Ramón"). The hold is the host's interaction; when it completes, the host SHALL choose the lines and send them only to the player who talked. That player's HUD SHALL show the talk panel: the capture scene's card with the NPC's figure as the portrait, its name, and the line in the player's language revealed at 40 characters a second. A line stays for the capture scene's hold (1 s plus 1 s per 15 characters of the Spanish text, never less than its reveal plus 2 s) and then gives way to the next; an interact press shows the whole line, and a press on a whole line goes to the next. The panel SHALL close after the last line, on a pause press, when the player is more than 3 tiles from the NPC (from the nearest of its people, for a camp: "A camp answers at any of its people"), goes down, dies or leaves, when a screen or the capture scene takes the HUD, or when the NPC goes. The panel SHALL never pause or block the run; while it is open, and until interact is released after it closes, the player's intent carries no interact press and the interact prompt is hidden. Nobody else sees the panel. Every line SHALL have Spanish and English and wrap to at most 4 lines of the panel in both.
+A standing NPC SHALL have a talk point with a held interact of 0.5 s whose prompt reads the NPC's own prompt line with its name ("[E] Hablar con Ramón"). The hold is the host's interaction; when it completes, the host SHALL choose the lines and send them only to the player who talked. That player's HUD SHALL show the talk panel: the capture scene's card with the NPC's figure as the portrait, its name, and the line in the player's language revealed at 40 characters a second. A line stays for the capture scene's hold (1 s plus 1 s per 15 characters of the Spanish text, never less than its reveal plus 2 s) and then gives way to the next; an interact press shows the whole line, and a press on a whole line goes to the next. The panel SHALL close after the last line, on a pause press, when the player is more than 3 tiles from the NPC (from the nearest of its people, for a camp: "A camp answers at any of its people"), is hit (2 health or more at once), goes down, dies or leaves, when a screen or the capture scene takes the HUD, or when the NPC goes. The panel SHALL never pause or block the run; while it is open, and until interact is released after it closes, the player's intent carries no interact press and the interact prompt is hidden. Nobody else sees the panel. Every line SHALL have Spanish and English and wrap to at most 4 lines of the panel in both.
 
 #### Scenario: Solo, the prompt and the hold
 - GIVEN a 1-player offline run on island 3
@@ -149,6 +149,11 @@ A standing NPC SHALL have a talk point with a held interact of 0.5 s whose promp
 - GIVEN a host and a client on island 3 (with 1 player the panel is on that player's HUD)
 - WHEN the client's player completes the hold
 - THEN the panel opens on the client's HUD with his first line and the host's HUD shows none
+
+#### Scenario: Solo, a crab in the middle of it
+- GIVEN the panel open and a 1-player offline run
+- WHEN a crab pinches the player
+- THEN the panel closes, and it stays open under a thirst that takes health slowly
 
 ### Requirement: Talk order
 Per player and per run, a standing NPC's talks SHALL play, from the NPC's `DialogueData`: on the first talk, every line of `greet` in order, then every line of `<quest>_offer` (or of `<quest>_met_after` when the party has already done the favour); on a later talk, one line of `chat` followed by one closing line, from `<quest>_active` while the favour is open and from `<quest>_after` once it is done. News the NPC has for the player takes the place of the `chat` line ("Word gets round"). A state whose pick is `CYCLE` gives each player its lines one per talk, in file order for a player who has heard none of them in an earlier run ("Nobody starts over"), and starts again after the last. Ramón's first talk SHALL be 5 to 7 lines that say who he is, that half the traps are his, that he asks about a blue raft with a boy who left three years ago, and that he expects no answer; his `chat` SHALL hold 6 or more lines. He SHALL never name a real person, a brand or a song, never name his son, and never say a year in digits; he may laugh at himself and at the sea while he asks, never at the boy ("Reírse de to'"). Of a talk, a run leaves only who was met ("NPC memory") and which lines were heard; favours, trust and answers start anew.
@@ -668,8 +673,8 @@ A companion that fears fire SHALL be afraid, decided by the host each step, whil
 
 ### Requirement: Companions drawn aboard
 A companion that boarded a crossing SHALL be drawn on that crossing on every peer, a late joiner included, from the companion record the host sends (where it is and its route's riders). Nothing new is sent. It is drawn in its own composed look:
-- seated on an intact shared deck (raft, car, boat, turtle, the mended launch), each in a seat of its own, clear of the riders' spots;
-- in the water beside the riders, cut at the water line, on a swimmers' route, a board route or once the deck has broken.
+- sitting on an intact shared deck (raft, car, boat, turtle, the mended launch), each in a seat of its own, clear of the riders' spots;
+- in the water beside the riders, cut at the water line, on a swimmers' route, a board route or once the deck has broken, when it swims there from its seat, and there it goes on stroking to keep up, each out of step with the next.
 
 Nothing is drawn for it once the crossing has ended. It works the same for one offline player.
 
@@ -686,7 +691,7 @@ Nothing is drawn for it once the crossing has ended. It works the same for one o
 #### Scenario: The deck breaks
 - **GIVEN** a companion seated on a raft's deck
 - **WHEN** the raft breaks at sea
-- **THEN** the companion is drawn swimming beside where the deck was
+- **THEN** the companion goes into the water from its seat and is drawn swimming to its place beside where the deck was
 
 ### Requirement: A companion's meters wait at sea
 A companion's meters SHALL wait while it is aboard a crossing: its thirst, flask and health are the same when it lands as when it boarded, and nothing at sea hurts it. Solo the same.
@@ -2693,12 +2698,12 @@ Every companion SHALL give the party something a player can feel, held as data i
 - **THEN** they have gained 2 from her, and twenty tiles from her they would have gained nothing from her
 
 ### Requirement: What a companion brings
-A companion whose block names things it brings SHALL, on the host, toss one of them (as many as its block says, one unless it does) to the nearest living player standing on dry ground within 4 tiles, 45 s after it stands on an island with its badge asking for nothing, or for nothing but a refill of a dry flask, and another each 180 s after that (Marisol 300 s), six an island at the most. The time SHALL not run while it asks for anything else (thirst, hunger, a cure, its health). Every peer SHALL see the thing fly from the companion to the player's feet, where it is a pick-up like any other. The run's claims SHALL remember each one by the island's number and its turn, so an island begun again or a run gone on with gives none of them a second time. The things SHALL come in the block's order, beginning at the island's number. With exactly one player offline it works the same.
+A companion whose block names things it brings SHALL, on the host, toss one of them (as many as its block says, one unless it does) to the nearest living player standing on dry ground within 4 tiles, 45 s after it stands on an island with its badge asking for nothing, or for nothing but a refill of a dry flask, and another each 180 s after that (Marisol 300 s), six an island at the most. The time SHALL not run while it asks for anything else (thirst, hunger, a cure, its health). Every peer SHALL see the thing fly from the companion's hand to the ground 12 px before the player's feet, on the companion's side (at their feet where that ground is water), where it is a pick-up like any other. The run's claims SHALL remember each one by the island's number and its turn, so an island begun again or a run gone on with gives none of them a second time. The things SHALL come in the block's order, beginning at the island's number. With exactly one player offline it works the same.
 
 #### Scenario: Solo, one as an island begins and another on a long stay
 - **GIVEN** one offline player with Yusnavy beside them, his flask full
 - **WHEN** 45 s pass, and then 180 s more with him looked after
-- **THEN** one coconut flies to the player's feet, then another, and never more than six on that island
+- **THEN** one coconut flies to the ground before the player's feet, then another, and never more than six on that island
 
 #### Scenario: Solo, first things first
 - **GIVEN** one offline player with a thirsty Yusnavy, his flask dry
@@ -2834,3 +2839,24 @@ The talk point of a standing NPC with mates (a balseros camp) SHALL answer withi
 - **GIVEN** an NPC with no mates
 - **WHEN** a player stands near them
 - **THEN** they answer within the usual reach of their own spot
+
+### Requirement: The speaker's picture talks
+On the talk panel of a standing NPC, the speaker's portrait SHALL bob one whole pixel, six times a second, while the line is being written, rest for its next 6 letters after a comma or a full stop, and be still once the line is whole. The panel SHALL slide up 4 px into its place when a talk opens and leave downwards as a copy when it closes, both within 0.15 s; the talk opens, takes presses and closes in the frame it always did. The picture's place never moves. Solo and co-op are the same.
+
+#### Scenario: Solo, a line is written and skipped
+- **GIVEN** a solo player talking to an NPC with a portrait, a line half written
+- **WHEN** they press to show it whole
+- **THEN** the portrait was bobbing and is still in that frame
+
+### Requirement: The player speaks for one
+What the player's own body says ashore, their feats in the libreta and what a set piece tells of what they did SHALL speak for one person, in Spanish and in English, in one wording that is also true with friends beside: no "nosotros", "nos" or verb of several, no "we" or "us". Aboard a line may speak for the player and the raft. A line that does speak of two is listed with its reason. With exactly 1 player, offline, no such line names a party that is not there.
+
+#### Scenario: Solo brings down El Tigre
+- **GIVEN** a 1-player run, offline, whose player has killed El Tigre
+- **WHEN** the libreta writes the feat
+- **THEN** it reads "Cayó el Tigre" and not "Matamos al Tigre", whichever of its ways is drawn
+
+#### Scenario: Solo sees the norte start
+- **GIVEN** a 1-player run, offline, on a reef whose norte reaches its first level
+- **WHEN** the player says it
+- **THEN** the line ends "Mientras más se espera, peor." ("The longer the wait, the worse.")

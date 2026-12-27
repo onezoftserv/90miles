@@ -15,6 +15,9 @@ const SEND_TEXT: String = "Mandar invitación"
 ## un-fallo-en-el-telefono: the same menu for the text of "Contar un fallo".
 const SEND: String = "Mandar"
 const NO_WIFI: String = "Tu teléfono no está en ninguna Wi-Fi. Entra en una, o comparte la tuya y que los demás se conecten a ella."
+## toc-toc-en-el-telefono: what "Toc, toc" says with no Wi-Fi, and at the first back while the host is waited for.
+const BY_DATA: String = "Tu teléfono no está en ninguna Wi-Fi, y con sus datos pocas veces se entra. Conéctate a una antes de mandar el «Toc, toc»."
+const STILL_WAITING: String = "Si sales, el «Toc, toc» que mandaste ya no sirve. Espera aquí, o dale atrás otra vez."
 const LOBBY_NOTE: String = "Eso vale en la misma Wi-Fi. Si te vas a otra aplicación, el viaje se para pa' todo el mundo."
 const THIS_PHONE: String = "este teléfono"
 const HELP: String = "Para abrirlo a mano: el puerto UDP %d para %s, en la página de tu router, que suele ser %s."

@@ -14,7 +14,7 @@ Lo que un socio te diría en el muelle, antes de salir. No cuenta las sorpresas.
 ## El primer cayo
 
 1. **Camina la orilla y registra la casita:** hay soga en las dos. El mar trae madera y cámaras de goma. La flecha amarilla que va sola dice dónde se arma la balsa: ponlo to' allí con la E, y déjala apretada pa' trabajar. La que va con un humito dice dónde hay gente.
-2. **Toma antes de tener sed.** Las matas de coco se trepan con la E. Un coco se toma con la F apretada, y con cuchillo rinde más.
+2. **Toma antes de tener sed,** y más si juegas a solas: ahí la sed aprieta más, de día y de noche. Las matas de coco se trepan con la E. Un coco se toma con la F apretada, y con cuchillo rinde más.
 3. **Al mediodía, techo.** Mientras arriba diga «Mediodía», el sol tumba a cualquiera. La casita da sombra y el agua refresca. La mata de coco da coco, sombra no.
 4. **Come y descansa.** Armar la balsa sin ayuda le pide a casi cualquiera más energía de la que le cabe. Cuando ya no te quede casi na', no te muevas unos segundos y recuperas un poco.
 5. **La R es pa' acostarse:** de noche, bajo techo o junto a una candela; de día, a la sombra, a la hora de la siesta o con la balsa ya lista. El tiempo vuela mientras duermes; con socios, solo si se acuestan todos.

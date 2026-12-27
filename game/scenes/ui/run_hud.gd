@@ -312,6 +312,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var held := TakenWait.new()
 		held.hud = self
 		add_child(held)
+		var moon := LunaCall.new()
+		moon.hud = self
+		add_child(moon)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -899,12 +902,13 @@ func shout_spare_rects() -> Array[Rect2]:
 	return rects
 
 
-# lo-que-cuesta: crouching in the water with too little energy to go under did nothing and said nothing.
+# lo-que-cuesta: crouching in the water with too little energy to go under did nothing and said nothing. Whoever
+# ran dry has to float until they get their breath, however much is back by now.
 func _say_no_dive() -> void:
 	var body: PlayerBody = session.body(local_peer) if is_instance_valid(session) else null
 	var crouches: bool = body != null and body.intent != null and body.intent.crouch
 	if crouches and not _crouched and not screen_shown and body.dive_refused():
-		notice.show_line(_text.line(&"no_dive", CoopSession.locale_of(session)))
+		notice.show_line(_text.line(&"dive_tired" if body.winded else &"no_dive", CoopSession.locale_of(session)))
 	_crouched = crouches
 
 

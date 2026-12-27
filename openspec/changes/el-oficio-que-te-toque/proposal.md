@@ -9,11 +9,11 @@ So nobody chooses. *Lo que te toque*, as with everything that is handed out.
 ## What Changes
 
 - **The date deals the oficio.** The six that anybody can play are a deck, shuffled again every six days. Alone you never get the same one two days running, and each round of six days brings all six.
-- **With friends, one each and none repeated.** Whoever takes the seat of somebody who left takes their oficio too.
+- **With friends, one each and none repeated.** Every party of two gets the same two that day, and whoever comes in later gets the first that nobody has.
 - **El Recomendado is never dealt.** You win him by landing; the day cannot give him away.
 - **The host deals and nobody argues.** What a player had chosen for their own runs stays saved and is not touched.
 - **An oficio that hardly ever lands stays out of the deck**, by a tick in its file. The bot plays each one forty times first.
-- **Solo:** the lone player is seat 0 and gets the day's card, offline.
+- **Solo:** the lone player gets the day's card, offline.
 
 ## Capabilities
 
