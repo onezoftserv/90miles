@@ -6,7 +6,7 @@ extends Node2D
 ## composed look (NpcLookData): seated at a seat spot near the ends of an intact shared deck, clear of the
 ## riders' spots in its middle; on a swimmers' route, a board route or once the deck is broken it swims, cut
 ## at the water line like a swimming player, beside the riders east of the deck. Nothing is drawn once the
-## crossing has ended. The keeper is found by its group, never by its class (the import loads in a cycle).
+## crossing has ended. nadie-va-solo: whoever was pulled out of the water rides among them (Crossing.passengers).
 ## la-gente-tambien: what each one does with itself there is AboardLife's.
 ## se-habla-a-bordo: a companion drawn here can say something (SeaTalkKeeper). The HUD's call windows find
 ## this node by SPEAKERS_GROUP and ask it whose riders hear it and where the words go: under the vessel,
@@ -94,18 +94,6 @@ func words_from(sprite: Node2D) -> Vector2:
 	return Vector2(-1.0 if sprite.global_position.x < crossing.deck_center().x else 1.0, CrossingRide.sides(crossing, crossing.deck_rect()).end.y - sprite.global_position.y)
 
 
-## The companions aboard `crossing` as this peer's keeper has them, in the order they joined.
-static func aboard(crossing: Crossing) -> Array[StringName]:
-	var found: Array[StringName] = []
-	if crossing == null or crossing.finished or not crossing.is_inside_tree():
-		return found
-	for node: Node in crossing.get_tree().get_nodes_in_group(KEEPERS_GROUP):
-		if node.multiplayer == crossing.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"aboard_with"):
-			found.assign(node.call(&"aboard_with", crossing.peers()))
-			break
-	return found
-
-
 ## Where the companion in place `index` is drawn on `crossing`, feet first (absolute px): a deck seat
 ## while `on_deck`, else in the water beside the riders.
 static func spot(crossing: Crossing, index: int, on_deck: bool) -> Vector2:
@@ -122,7 +110,7 @@ static func spot(crossing: Crossing, index: int, on_deck: bool) -> Vector2:
 ## Draws the companions aboard as they are now, `delta` seconds after the last frame.
 func step(delta: float = 0.0) -> void:
 	var crossing := get_parent() as Crossing
-	var ids := aboard(crossing)
+	var ids: Array[StringName] = crossing.passengers() if crossing != null else ([] as Array[StringName])
 	for id: StringName in sprites:
 		if not ids.has(id):
 			sprites[id].visible = false

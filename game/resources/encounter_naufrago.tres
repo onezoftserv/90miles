@@ -13,6 +13,7 @@ float_sprite = ExtResource("2_float")
 cheer = 15.0
 sorrow = 20.0
 gifts = Array[StringName]([&"plastic_jug", &"rope", &"canned_food", &"cloth"])
+rides_as = &"naufrago"
 line_s = 3.5
 sight_sound_id = &"silbido"
 taken_sound_id = &"climb_aboard"

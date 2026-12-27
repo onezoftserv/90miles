@@ -8,7 +8,9 @@ extends RefCounted
 ## - a finished structure carries its recipe's aura (one that can be lit, only while lit);
 ## - a creature carries its CreatureData's aura;
 ## - anything in the `animo_auras` group carries the aura its `animo_aura_id` names (set pieces,
-##   crosses).
+##   crosses);
+## - at sea, whoever rides the player's own crossing and is no player (nadie-va-solo: a companion has no body aboard,
+##   and neither has a man pulled out of the water) carries the table's company aura, from the middle of the deck.
 ## Auras of the same id count once however many stand in range (three teammates are one company),
 ## and different ids add up. Pure reading: it changes nothing and draws no random numbers.
 
@@ -71,6 +73,9 @@ static func around(body: PlayerBody, table: AnimoAuraTable = null, with_fires: b
 		var named: Variant = place.get(AURA_FIELD)
 		if named is StringName:
 			_take(sum, rows.aura(named), at, place.global_position)
+	var ride: Crossing = _ride_of(body)
+	if ride != null and not ride.passengers().is_empty():
+		_take(sum, rows.aura(rows.company_id), at, ride.deck_center())
 	return sum
 
 
@@ -90,6 +95,12 @@ static func _take(sum: Sum, aura: AnimoAura, at: Vector2, source: Vector2) -> vo
 	sum.ids.append(aura.id)
 	sum.morale_per_s += aura.morale_per_s
 	sum.keeps_company = sum.keeps_company or aura.keeps_company
+
+
+# The crossing `body` rides now, or null.
+static func _ride_of(body: PlayerBody) -> Crossing:
+	var session: CoopSession = CoopSession.of(body) if Crossing.is_any() else null
+	return Crossing.ridden_by(session, session.peer_of(body)) if session != null else null
 
 
 # The aura id of the recipe `structure` was built from (its `recipe_id` meta), or empty.
