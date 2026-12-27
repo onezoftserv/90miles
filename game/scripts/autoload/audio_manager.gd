@@ -51,6 +51,8 @@ var _turn: int = 0
 var _loop_streams: Dictionary[StringName, AudioStream] = {}
 # a-tono: the loops of a run that ended, on their way out (stop_run_loops), each with its id: nobody asks for them any more.
 var _leaving: Dictionary[AudioStreamPlayer, StringName] = {}
+# la-musica-cuando-toca: how long each score that nobody plays any more has waited to leave a phone's memory, in seconds.
+var _idle_s: Dictionary[StringName, float] = {}
 # a-tono: the voices whose one-shot is on its way out (let_go_sfx).
 var _hushing: Dictionary[AudioStreamPlayer, Tween] = {}
 # sin-esperar-la-orquesta: reads the bank's files behind the title; null once all are in.
@@ -204,6 +206,7 @@ func set_loop_level(id: StringName, level: float) -> void:
 		player.play()
 		_loops[id] = player
 		_loop_level[id] = 0.0
+		_idle_s.erase(id)
 
 
 ## el-monte-suena: the loop `id` is heard from one side (`pan`: -1 left, 0 centre, 1 right) from now
@@ -251,6 +254,7 @@ func step_loops(delta: float) -> void:
 			_lain_s.erase(id)
 		player.volume_db = sound.volume_db + linear_to_db(maxf(level, AudioBuses.SILENT))
 		player.stream_paused = over or waits and level <= 0.0
+	_put_away(delta)
 
 
 ## la-vitrola: true while a score with a higher turn than the loop `id` is asked for, so `id` is not heard
@@ -469,7 +473,7 @@ func _drop_loop(id: StringName) -> void:
 	_loop_level.erase(id)
 	_lain_s.erase(id)
 	_free_player(player)
-	_put_away(id)
+	_note_idle(id)
 
 
 # The loop `id` goes out by itself, no slower than it would for whoever plays it: whoever asks for it from now on gets one
@@ -504,16 +508,26 @@ func _free_player(player: AudioStreamPlayer) -> void:
 	remove_child(player)
 	player.free()
 	if not id.is_empty():
-		_put_away(id)
+		_note_idle(id)
 
 
-# la-musica-cuando-toca: on a phone a score that nobody plays any more leaves the memory.
-func _put_away(id: StringName) -> void:
-	var sound: SoundData = bank.entry(id)
-	if not PhoneMusic.comes_and_goes(sound) or _loops.has(id) or _leaving.values().has(id):
-		return
-	_loop_streams.erase(id)
-	sound.forget()
+# la-musica-cuando-toca: a player of the loop `id` is gone: on a phone, if it was the last one, the score waits to be put away.
+func _note_idle(id: StringName) -> void:
+	if PhoneMusic.comes_and_goes(bank.entry(id)) and not _loops.has(id) and not _leaving.values().has(id):
+		_idle_s[id] = 0.0
+
+
+# The scores that nobody has asked for in all that time leave the memory.
+func _put_away(delta: float) -> void:
+	for id: StringName in _idle_s.keys():
+		_idle_s[id] += delta
+		if _idle_s[id] < PhoneMusic.KEPT_S:
+			continue
+		_idle_s.erase(id)
+		_loop_streams.erase(id)
+		var sound: SoundData = bank.entry(id)
+		if sound != null:
+			sound.forget()
 
 
 func _warn_once(id: StringName, why: String) -> void:

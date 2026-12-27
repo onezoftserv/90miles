@@ -9,11 +9,11 @@
 
 ## Decisions
 
-**D1. Read on the game's own thread, as it is asked for.** Reading one takes 5 ms on average and 11 ms at worst on the machine these were timed on, which is about 2.5 times as fast as the slowest phone we promise: one picture at most, as a tune begins, and a tune begins every few minutes. A thread for it would bring a silence of its own and a second way for each score to be missing.
+**D1. Read on the game's own thread, as it is asked for.** Reading one takes 5 ms on average and 11 ms at worst on the machine these were timed on, which is 2.5 to 3 times as fast as the slowest phones we promise: one picture at most, as a tune begins, and a tune begins every few minutes. A thread for it would bring a silence of its own and a second way for each score to be missing.
 
-**D2. What comes with no warning stays.** The danger's music, the patrol's and the boss's (`SoundData.turn` 5 and up, 5 MB together) begin at the very moment when a late picture could cost a hit.
+**D2. What comes with no warning stays.** The danger's music, the patrol's and the boss's (`SoundData.turn` 5 and up, 5 of the 36 MB of files) begin at the very moment when a late picture could cost a hit.
 
-**D3. Put away when the last player of it is freed**, and not when it goes silent. A tune that waits for its place (`keeps_place_s`) or whose turn a danger took goes on from where it was, and a tune that a finished run left going out may be asked for again before it is out.
+**D3. Put away half a minute after the last player of it is freed**, and not when it goes silent. A tune whose turn a danger took goes on from where it was, and a tune that a finished run left going out may be asked for again before it is out. The half minute is for the camp's radio: with two friends at work in two places it can come and go twice a second, each time with the next of its three programmes, and each would be a file read again.
 
 **D4. By what the machine is, not by what is in hand.** A phone played with a gamepad has a phone's memory. The sounds begin to be read before the phone's frame is up, so the platform is asked as well as `TouchNames.on`.
 

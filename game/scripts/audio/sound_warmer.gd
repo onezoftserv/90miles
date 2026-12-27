@@ -6,7 +6,7 @@ extends RefCounted
 ## made there for seconds. What the first screens can ask for comes first (the title's tune, the lobby's, which is one press
 ## away, and the buttons) and the endings last. A sound asked for
 ## before its turn is read then and there by SoundData. It holds nothing itself: what is read goes to its SoundData.
-## la-musica-cuando-toca: a phone's scores but the title's are left for when they are asked for (PhoneMusic).
+## la-musica-cuando-toca: on a phone the scores that come and go (PhoneMusic), all but the title's, wait to be asked for.
 ## Whoever starts it calls `step` each frame, and `finish` before letting go of it.
 
 ## What the menus play begins so.

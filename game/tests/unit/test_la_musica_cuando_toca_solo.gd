@@ -1,6 +1,6 @@
 extends GutTest
 ## la-musica-cuando-toca (audio "A phone holds only the music it plays") with exactly 1 player, offline: a phone reads a
-## score as it is asked for and lets go of it once nobody plays it; what comes with no warning waits in memory; and a
+## score as it is asked for and lets go of it a while after nobody plays it; what comes with no warning waits in memory; and a
 ## computer holds everything, as before.
 
 const FRAME_SCENE: PackedScene = preload("res://scenes/phone/phone_frame.tscn")
@@ -81,7 +81,7 @@ func test_a_score_is_read_as_it_is_asked_for_and_leaves_once_over() -> void:
 	ear.set_loop_level(TUNE, 1.0)
 	assert_true(ear.loop_playing(TUNE), "heard in the same frame")
 	assert_not_null(ear.loop_player(TUNE).stream)
-	var held: WeakRef = weakref(sound.stream)
+	var held: Array[WeakRef] = [weakref(sound.stream), weakref(ear.loop_player(TUNE).stream)]
 	ear.step_loops(60.0)
 	assert_true(sound.is_read(0), "for as long as it plays")
 	ear.set_loop_level(TUNE, 0.0)
@@ -89,10 +89,34 @@ func test_a_score_is_read_as_it_is_asked_for_and_leaves_once_over() -> void:
 	assert_true(sound.is_read(0), "and while it goes out")
 	ear.step_loops(sound.fade_s)
 	assert_false(ear.loop_playing(TUNE))
+	ear.step_loops(PhoneMusic.KEPT_S * 0.5)
+	assert_true(sound.is_read(0), "and a while more")
+	ear.step_loops(PhoneMusic.KEPT_S)
 	assert_false(sound.is_read(0))
-	assert_true(await wait_until(func() -> bool: return held.get_ref() == null, 5.0), "nobody holds it any more")
+	for one: WeakRef in held:
+		assert_true(await wait_until(func() -> bool: return one.get_ref() == null, 5.0), "nobody holds it any more")
 	ear.set_loop_level(TUNE, 1.0)
 	assert_true(ear.loop_playing(TUNE), "asked again, it plays again")
+
+
+# Two friends at work in two camps: the radio comes and goes twice a second, and goes on to its next programme each time.
+func test_what_comes_and_goes_is_read_once() -> void:
+	var ear := _ear(true)
+	await _all_in(ear)
+	var radios: Array[StringName] = [&"radio_faena", &"radio_novela", &"radio_pelota"]
+	var first: Dictionary[StringName, int] = {}
+	for turn: int in 240:
+		var id: StringName = radios[turn % radios.size()]
+		ear.set_loop_level(id, 0.4)
+		var read: int = ear.bank.entry(id).stream.get_instance_id()
+		assert_eq(read, first.get_or_add(id, read), id)
+		ear.step_loops(0.25)
+		ear.set_loop_level(id, 0.0)
+		ear.step_loops(0.25)
+	for step: int in 40:
+		ear.step_loops(1.0)
+	for id: StringName in radios:
+		assert_false(ear.bank.entry(id).is_read(0), id)
 
 
 # A tune whose turn a danger takes waits where it was, and so it stays in memory.
@@ -121,12 +145,14 @@ func test_a_run_that_ends_takes_its_tune_along() -> void:
 	ear.stop_run_loops()
 	assert_true(ear.bank.entry(TUNE).is_read(0), "it is still going out")
 	assert_true(await wait_until(func() -> bool: return ear._leaving.is_empty(), TIMEOUT_S))
+	ear.step_loops(PhoneMusic.KEPT_S)
 	assert_false(ear.bank.entry(TUNE).is_read(0))
 	ear.set_loop_level(TUNE, 1.0)
 	ear.step_loops(60.0)
 	ear.stop_run_loops()
 	ear.set_loop_level(TUNE, 1.0)
 	assert_true(await wait_until(func() -> bool: return ear._leaving.is_empty(), TIMEOUT_S))
+	ear.step_loops(PhoneMusic.KEPT_S)
 	assert_true(ear.bank.entry(TUNE).is_read(0), "the new one plays")
 	assert_not_null(ear.loop_player(TUNE).stream)
 
@@ -136,6 +162,7 @@ func test_a_computer_holds_them_all() -> void:
 	assert_true(ear._warmer.paths().has(ear.bank.entry(TUNE).file))
 	ear.set_loop_level(TUNE, 1.0)
 	ear.set_loop_level(TUNE, 0.0)
+	ear.step_loops(60.0)
 	ear.step_loops(60.0)
 	assert_false(ear.loop_playing(TUNE))
 	assert_true(ear.bank.entry(TUNE).is_read(0))
@@ -154,7 +181,9 @@ func test_solo_from_the_title_ashore_and_back() -> void:
 	(frame.shell.screen as TitleScreen).solo_requested.emit()
 	await FingerChecks.loaded(frame)
 	assert_eq(frame.shell.session.peer_ids().size(), 1, "exactly one player")
-	assert_true(await wait_until(func() -> bool: return not AudioManager.bank.entry(title).is_read(0), TIMEOUT_S), "ashore the title's tune is gone")
+	assert_true(await wait_until(func() -> bool: return not AudioManager.loop_playing(title), TIMEOUT_S), "ashore the title's tune goes out")
+	AudioManager.step_loops(PhoneMusic.KEPT_S)
+	assert_false(AudioManager.bank.entry(title).is_read(0), "and leaves the memory")
 	assert_lte(_scores(AudioManager.bank).size(), 2, "%s" % [_scores(AudioManager.bank)])
 	frame.shell.back_to_title()
 	await wait_process_frames(2)
