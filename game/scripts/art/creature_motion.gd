@@ -55,7 +55,7 @@ func read(creature: Creature, entry: CreatureArtEntry, state: StringName, riding
 	_windup = CreatureTell.shown_of(creature, entry)
 	var prey := Vector2.INF
 	if beats.wants_prey(creature, entry, state):
-		prey = _bitten(creature, beats.reach_px(entry)) if beats.points(creature, entry) else _prey(creature, Vector2.ZERO)
+		prey = _bitten(creature, _turned_to(creature), beats.reach_px(entry)) if beats.points(creature, entry) else _prey(creature, Vector2.ZERO)
 	beats.step(creature, entry, state, prey, raw, travel_px, delta)
 	_state = state
 	offset = beats.offset
@@ -232,11 +232,18 @@ func _prey(creature: Creature, off: Vector2) -> Vector2:
 	return best
 
 
+# The way it looks to bite. la-orilla-del-cangrejo: one that lets go and makes for home at once has turned round by the
+# time this peer learns of either, for its windup and its facing come together: the bite went where its warning pointed.
+func _turned_to(creature: Creature) -> Vector2:
+	var warned: Vector2 = beats.aim()
+	return creature.facing if creature.windup > 0.0 or warned == Vector2.ZERO else warned
+
+
 # bicho-que-se-ve-venir (art-pass "A bite reaches the one bitten"): the way to the one it turned to: of the players in
-# its reach the nearest to the line it faces along, with none there the nearest it faces, and Vector2.INF when it faces
+# its reach the nearest to the line `looks`, with none there the nearest it faces, and Vector2.INF when it faces
 # nobody. A friend who stands nearer, but not where it looks, is not the one.
-func _bitten(creature: Creature, reach_px: float) -> Vector2:
-	var line: Vector2 = creature.facing.normalized()
+func _bitten(creature: Creature, looks: Vector2, reach_px: float) -> Vector2:
+	var line: Vector2 = looks.normalized()
 	var best := Vector2.INF
 	var least: float = INF
 	for way: Vector2 in _ways(creature, Vector2.ZERO):

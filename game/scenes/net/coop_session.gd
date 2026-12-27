@@ -337,7 +337,7 @@ var run_flags_sent: int = 0
 var carried_looks: Dictionary[int, int] = {}
 ## Host (no-ha-pasado): the look slot of each player who was in this run and is away, by player id: whoever comes
 ## back, on this evening or another, is drawn as the person they were, whatever the order they come in.
-## cual-es-cual: and of everybody who has been in this lobby.
+## cual-es-cual: and of everybody who has been here since the host opened the lobby, the lobbies of "Otra vez" included.
 var looks_away: Dictionary[String, int] = {}
 ## Host (cual-es-cual): the look slot each friend had the last time they played with this host (GameSettings.crew), by
 ## player id: theirs again unless somebody of `looks_away` has it.

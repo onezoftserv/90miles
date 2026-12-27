@@ -5,7 +5,8 @@
 - **D3. A song is of the place it is played in.** The Músico aboard the friend's raft is not heard on the beach, and the one ashore is, from the crab and by the song's own reach.
 - **D4. A dead shark is read from what is drawn.** Whether a shark was shooed is in the crossing's state. That it was killed is known on every peer by the shark's own look (`CrossingSharks.Shown.felled`, and `driven` for the tiger), and `SeaSigns` reads it there already. So nothing new is sent. The three seconds of calm come after it as after any other end.
 - **D5. "Cuando empezaste en ella", and not "al llegar".** What comes back is a share of what the island last began with, and that is the landing only the first time. The sentence about sleep is short because the window is: with the longest line before it, it fits in both languages. The host's line speaks of none of this and keeps its words.
-- **Solo.** Nobody walks as a crab alone, for there is no living friend to walk beside. The shark and the question are the same with exactly one player, offline, and are tested so.
+- **D6. The bite went where the warning pointed.** The host puts the windup at 0 and turns the animal within two steps, and both come in one packet. The peer has the way of the warning still (`CreatureBeats.aim`), and uses it once the windup is let go. The rule of `bicho-que-se-ve-venir` is unchanged: this is its own promise on a friend's screen.
+- **Solo.** Nobody walks as a crab alone, for there is no living friend to walk beside. The shark, the bite and the question are the same with exactly one player, offline, and are tested so.
 
 ## Reference games
 
