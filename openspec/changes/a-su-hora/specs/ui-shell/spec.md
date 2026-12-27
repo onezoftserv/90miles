@@ -29,6 +29,14 @@ A landing line that waited for clear air SHALL name the way from where the playe
 - **WHEN** the fog lifts
 - **THEN** nothing is said of it
 
+### Requirement: The warning leaves out what is done
+When the hurricane is warned with the raft of "Telling the hurricane" tied already, what the player says SHALL send them to a roof and not to the raft, in three ways, in Spanish and in English. When the raft is tied while the warning still waits behind another line of theirs, it SHALL be changed for one of these, or go unsaid if they are under cover too. Solo, offline, the same.
+
+#### Scenario: Solo, tied before it is read
+- **GIVEN** exactly one player, offline, on the storm cay, whose warning waits behind another bubble
+- **WHEN** they tie the raft and the bubble goes
+- **THEN** the warning says that the raft is tied and sends them to a roof
+
 ### Requirement: A mend in hand keeps the goal
 On an island with nothing left to mend the raft with, the goal SHALL stay on the mend while one that is open on her lacks nothing but, at most, the driftwood that lies on every beach, for a launch would undo it. A mend that still waits for what the island does not have (its rope, its cloth) SHALL NOT hold anybody there. Solo, offline, the same.
 

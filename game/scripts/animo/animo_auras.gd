@@ -8,8 +8,7 @@ extends RefCounted
 ## - a finished structure carries its recipe's aura (one that can be lit, only while lit);
 ## - a creature carries its CreatureData's aura;
 ## - anything in the `animo_auras` group carries the aura its `animo_aura_id` names (set pieces,
-##   crosses, a companion ashore);
-## - no-vas-solo: at sea a companion has no body, and whoever rides with one who is company has the company aura.
+##   crosses).
 ## Auras of the same id count once however many stand in range (three teammates are one company),
 ## and different ids add up. Pure reading: it changes nothing and draws no random numbers.
 
@@ -72,8 +71,6 @@ static func around(body: PlayerBody, table: AnimoAuraTable = null, with_fires: b
 		var named: Variant = place.get(AURA_FIELD)
 		if named is StringName:
 			_take(sum, rows.aura(named), at, place.global_position)
-	if not sum.ids.has(rows.company_id) and _rides_with_somebody(body):
-		_take(sum, rows.aura(rows.company_id), at, at)
 	return sum
 
 
@@ -83,12 +80,6 @@ static func fill(context: MeterContext, body: PlayerBody, table: AnimoAuraTable 
 	var sum: Sum = around(body, table)
 	context.aura_morale_per_s = sum.morale_per_s
 	context.aura_keeps_company = sum.keeps_company
-
-
-# Whether a companion of the run who is company is aboard with `body`'s player.
-static func _rides_with_somebody(body: PlayerBody) -> bool:
-	var session := CoopSession.of(body)
-	return session != null and CompanionSkill.company_aboard(body, session.peer_of(body))
 
 
 static func _take(sum: Sum, aura: AnimoAura, at: Vector2, source: Vector2) -> void:

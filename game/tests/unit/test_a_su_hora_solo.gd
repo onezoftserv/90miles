@@ -1,12 +1,14 @@
 extends GutTest
 ## a-su-hora (ui-shell "The sky's words wait for open eyes", "A place seen from the water waits for clear air", "By then
-## the way is from where they stand", "A mend in hand keeps the goal"; weather-daynight "No clouds on their way under a
-## downpour", "The guards in the rain send nobody back"; creatures-ai "A first sight in the rain names no fire"; crossing
-## "Who needs help goes before a danger already told", "Nobody hides from a cutter that sees nothing", "The opening waits
-## for whoever is overboard") with exactly 1 player, offline (no hosting, no port, no second peer).
+## the way is from where they stand", "The warning leaves out what is done", "A mend in hand keeps the goal";
+## weather-daynight "No clouds on their way under a downpour", "The guards in the rain send nobody back"; creatures-ai
+## "A first sight in the rain names no fire"; crossing "Who needs help goes before a danger already told", "Nobody hides
+## from a cutter that sees nothing", "The opening waits for whoever is overboard") with exactly 1 player, offline (no
+## hosting, no port, no second peer).
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
+const CICLON: GDScript = preload("res://tests/unit/test_el_ciclon_solo.gd")
 const COAST_CAY: IslandLayoutData = preload("res://resources/islands/coast_cay.tres")
 const K := CrossingBeat.Kind
 const FOG: StringName = &"neblina"
@@ -37,6 +39,7 @@ func after_each() -> void:
 		rig.after()
 		rig = null
 	ChainVariants.unpin_all()
+	Journey.use(null)
 	WeatherManager.sky.start_at(0.0)
 	WeatherManager.sky.set_norte(0)
 	WeatherManager.sky.weather.rolls_enabled = true
@@ -533,3 +536,79 @@ func test_no_norte_line_speaks_of_a_still_that_may_not_be_there() -> void:
 	for level: int in [1, 2, 3]:
 		for line: DialogueLineData in pool.pool(StringName("norte_%d" % level)):
 			assert_false(line.text_es.to_lower().contains("el destilador quedó"), line.text_es)
+
+
+# --- the hurricane's warning --------------------------------------------------------------------------------
+
+# The lone player on the storm cay, the watch stepped by hand, nothing over their head.
+func _on_the_storm_cay() -> GameShell:
+	Journey.use(CICLON.storm_journey())
+	ChainVariants.pin(&"storm_family", &"")
+	rig = PeopleRig.new(self, "test_a_su_hora_solo")
+	rig.before()
+	Journey.use(CICLON.storm_journey())
+	var shell := rig.shell()
+	shell.hud.hurricane_watch.set_process(false)
+	shell.hud.variant_watch.set_process(false)
+	shell.travel.travel(shell.travel.next_id())
+	await wait_until(func() -> bool: return CICLON.on_the_key(shell), 20.0)
+	WeatherManager.stop()
+	_free_mouth(shell)
+	return shell
+
+
+func _tied_ways() -> Array[String]:
+	var ways: Array[String] = [HurricaneTuning.standard().warned_tied_es]
+	for line: DialogueLineData in OtrosOjos.ways().pool(&"ciclon_warned_tied"):
+		ways.append(line.text_es)
+	return ways
+
+
+func test_solo_with_the_raft_tied_the_warning_sends_nobody_to_it() -> void:
+	var shell := await _on_the_storm_cay()
+	assert_true(CICLON.on_the_key(shell))
+	assert_true(CICLON._tie(shell, CICLON._build_raft(shell)))
+	_free_mouth(shell)
+	shell.hud.hurricane_watch.step()
+	assert_has(_tied_ways(), shell.hud.hurricane_watch.last_line)
+	assert_eq(shell.hud.hurricane_watch.told, [HurricaneWatch.WARNED] as Array[StringName], "one moment, once")
+
+
+func test_solo_tied_while_the_warning_waits_its_turn() -> void:
+	var shell := await _on_the_storm_cay()
+	var watch := shell.hud.hurricane_watch
+	var body := shell.session.body(1)
+	var raft: Raft = CICLON._build_raft(shell)
+	_free_mouth(shell)
+	shell.session.show_bubble(body, "Ya voy.")
+	watch.step()
+	assert_eq(watch.last_line, HurricaneTuning.standard().warned_es, "tie her, it says, and waits")
+	var up := body.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	assert_eq(up.after.size(), 1)
+	raft.tied = true
+	watch.step()
+	assert_has(_tied_ways(), up.after[0].text, "by its turn she is tied")
+	var changed: String = up.after[0].text
+	watch.step()
+	assert_eq(up.after[0].text, changed, "once")
+
+
+func test_solo_tied_and_under_a_roof_there_is_nothing_left_to_say() -> void:
+	var shell := await _on_the_storm_cay()
+	var watch := shell.hud.hurricane_watch
+	var body := shell.session.body(1)
+	var raft: Raft = CICLON._build_raft(shell)
+	_free_mouth(shell)
+	shell.session.show_bubble(body, "Ya voy.")
+	watch.step()
+	raft.tied = true
+	body.global_position = IslandLayout.cell_center(CICLON._roofed_cell(shell))
+	watch.step()
+	assert_true((body.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble).after.is_empty())
+
+
+func test_the_tied_ways_never_order_the_raft_tied() -> void:
+	assert_eq(_tied_ways().size(), 3)
+	for line: String in _tied_ways():
+		assert_false(line.contains("Amarra") or line.contains("amarra la"), line)
+		assert_string_contains(line, "techo")

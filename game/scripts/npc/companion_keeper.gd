@@ -365,18 +365,6 @@ func aboard_with(peers: Array[int]) -> Array[StringName]:
 	return found
 
 
-## no-vas-solo, every peer: whether a companion aboard with `peer` is company there. One whose dry flask gives an aura of
-## its own ashore (papo) is none. A client knows no flask at sea and takes them all for company.
-func company_aboard(peer: int) -> bool:
-	var ride: Crossing = Crossing.ridden_by(session(), peer)
-	var with: Array[int] = ride.peers() if ride != null else ([peer] as Array[int])
-	for id: StringName in aboard_with(with):
-		var state: CompanionState = members[id].state
-		if state == null or not state.flask_empty() or members[id].npc.companion.flask_empty_aura_id.is_empty():
-			return true
-	return false
-
-
 ## a-bordo, every peer: the companions a launch of `route` from `anchor` with `rider_count` players
 ## would leave on the island, in the order they joined, by the boarding rule of `board`: each living
 ## one with a body on this island that stands beyond the boarding radius, or that the vessel will not

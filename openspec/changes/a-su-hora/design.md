@@ -5,6 +5,7 @@
 - **The rumble still sounds.** A sound is heard with the eyes closed.
 - **Only the levels of the norte that name clouds wait for the rain.** The last one tells that nobody sets out, which holds in any weather. What still waits as the player leaves the island goes unsaid: it is about staying or going.
 - **A line that names a way is one that was seen from the water**: it holds `{rumbo}`, or its data says that it names one in its own words (`landing_line_far`, the freighter and the fishing village). Its clock stands still meanwhile, as when the air clears the player sees the place then. They may have walked on by that time, so the way is named from where they stand, and a place they came near to is not told. A hurricane that closes the sea is the exception, for there the line leads to the roof.
+- **The warning is chosen as it is shown.** It may wait behind another bubble while the player ties the raft, so what waits is changed there and then, and goes unsaid to somebody who is under a roof as well.
 - **Two lines more for each cutter, not a rule more.** In fog the beam does not shine and nobody is spotted, so there is nothing to order: the lines say so and where the engine is heard. If the fog lifts with the cutter there, whoever was told that it sees nothing is called again, as in clear air.
 - **The opening's time stands still in the water**, as it does under a talk, and a page that was up for its reading time counts as read.
 - **Who needs help is data** (`EncounterTuning.needs_help`), so that a new encounter says it of itself.

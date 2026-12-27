@@ -10,12 +10,16 @@ extends Node
 ## el-parte-del-ciclon: a moment that comes while this peer's screen is covered (the crossing's black, a
 ## screen over the run, a sleeper's closed eyes) is told as soon as they can see again.
 ## un-texto-a-la-vez: that it passed is no danger: it waits for a talk or another bubble to end.
+## a-su-hora: the warning says what is left to do. With the raft tied already it sends them to a roof alone, also when it
+## still waits its turn behind another bubble as the raft gets tied.
 
 const WARNED: StringName = &"warned"
 const STARTED: StringName = &"started"
 const PASSED: StringName = &"passed"
 ## dicho-como-es: how STARTED is said by a player who already stands under a roof or in a dry pit.
 const COVERED: StringName = &"covered"
+## a-su-hora: how WARNED is said with the raft tied.
+const TIED: StringName = &"warned_tied"
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -29,6 +33,8 @@ var told: Array[StringName] = []
 var last_line: String = ""
 
 var _moment: StringName = &""
+# a-su-hora: the way the last moment was said in.
+var _way: StringName = &""
 var _keeper_id: int = 0
 
 
@@ -92,6 +98,8 @@ func step() -> void:
 	if now != _moment and not now.is_empty():
 		_announce(keeper, now)
 	_moment = now
+	if _way == WARNED and now == WARNED and _raft_tied():
+		_leave_the_raft_out(keeper)
 
 
 func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
@@ -102,8 +110,12 @@ func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and ConditionCheck.can_speak(player):
-		var way: StringName = COVERED if now == STARTED and _under_cover(player) else now
-		last_line = OtrosOjos.say(session, StringName("ciclon_%s" % way), tuning.line(way, locale), locale)
+		_way = now
+		if now == STARTED and _under_cover(player):
+			_way = COVERED
+		elif now == WARNED and _raft_tied():
+			_way = TIED
+		last_line = OtrosOjos.say(session, StringName("ciclon_%s" % _way), tuning.line(_way, locale), locale)
 		session.say_in_turn(player, last_line, tuning.line_s)
 		# lo-que-acaba-de-pasar: what to do about a hurricane is read whole, whatever comes into view meanwhile.
 		var up := player.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
@@ -111,6 +123,32 @@ func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
 			up.set_meta(SpeechBubble.ORDER, true)
 	elif is_instance_valid(notice):
 		notice.show_line(tuning.hint(now, locale), tuning.line_s, HudNotice.Priority.ALERT)
+
+
+# a-su-hora: the raft was tied with the warning still behind another bubble: it goes on without that order, or not at all
+# to somebody who is under a roof as well.
+func _leave_the_raft_out(keeper: HurricaneKeeper) -> void:
+	_way = TIED
+	var player: PlayerBody = session.body(local_peer)
+	var up := (player.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) if player != null else null) as SpeechBubble
+	if up == null or keeper.tuning == null:
+		return
+	for waiting: SpeechBubble.Waiting in up.after:
+		if waiting.text != last_line:
+			continue
+		if _under_cover(player):
+			up.after.erase(waiting)
+			return
+		var locale: String = CoopSession.locale_of(session)
+		last_line = OtrosOjos.say(session, StringName("ciclon_%s" % TIED), keeper.tuning.line(TIED, locale), locale)
+		waiting.text = last_line
+		waiting.seen_s = 0.0
+		return
+
+
+func _raft_tied() -> bool:
+	var raft := session.get_node_or_null(RaftChip.RAFT_NAME) as Raft
+	return raft != null and raft.tied
 
 
 # Under a roof, or down where the sea does not come in: a flooded pit or back room shelters nobody.

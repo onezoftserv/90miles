@@ -5,4 +5,5 @@
 - [x] 3. At sea: the cutter in fog, the opening and whoever is overboard, who goes before a danger
 - [x] 4. The goal while a mend is worked on the last bar
 - [x] 5. Words that hold where they are read: insects in the rain, the guards, the needlefish, the worn shark, the sail's hint
-- [x] 6. 1-player tests in `test_a_su_hora_solo`
+- [x] 6. The hurricane's warning with the raft tied
+- [x] 7. 1-player tests in `test_a_su_hora_solo`
