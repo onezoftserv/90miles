@@ -7,7 +7,7 @@
 ## 2. The lobby
 
 - [ ] 2.1 `request_join` with the days gone, a `PackedInt64Array` (checked: at most 30 pairs, each a real date); the refusal of design D5 with its line.
-- [ ] 2.2 `LobbyScreen`: the host's button, the line for everybody, each one's oficio, «Tu pinta» with the focus in a client's, two at least and everybody back (design D8), the two clocks, the button that is off or not there (design D13 and the spec). `receive_trip(kind, date, number, went, seat)`, to each guest with their own seat, sent again when somebody comes or goes.
+- [ ] 2.2 `LobbyScreen`: the host's button, the line for everybody, each one's oficio, «Tu pinta» with the focus in a client's, two at least and everybody back (design D8), the two clocks, the button that is off or not there (design D13 and the spec). `receive_trip(kind, date, number, went, place)`, to each guest with their own place in the order of the seats, sent again when somebody comes or goes.
 - [ ] 2.3 `GameShell`: from the page and from the lobby (`_rematch()` with `next_run`), the day that turned while the lobby waited (design D2, a new trip only), `next_run` emptied when no run comes of it (design D1), yesterday's asked about first and closed when today's starts (design D13), the kind settled in `begin_run()`.
 - [ ] 2.4 Import, smoke and GUT pass.
 

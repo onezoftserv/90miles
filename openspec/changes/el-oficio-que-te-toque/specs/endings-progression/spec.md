@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The oficio the day deals
-In a daily, and in a daily played again, the date SHALL deal each player's oficio, the same for everybody who plays that day, and what a player has saved for their own runs SHALL be neither used nor changed (the one exception to ui-shell "Choosing a background"). The deck SHALL hold every oficio whose file allows it and that needs no landing to be opened, and SHALL be shuffled again each time it has gone round, so that a lone player never gets the same one two days running and plays them all in one round. In a group each seat SHALL have a different one, and whoever takes an empty seat takes its oficio. The host SHALL deal when a player appears, with the oficio's kit and skills; an ask for another is answered with the one dealt. A trip that was put down goes on with the oficio it had. An oficio SHALL be out of the deck while a careful player lands with it less than half as often as with the middle one. A clave and a normal run deal nothing.
+In a daily, and in a daily played again, the date SHALL deal each player's oficio, the same for everybody who plays that day, and what a player has saved for their own runs SHALL be neither used nor changed (the one exception to ui-shell "Choosing a background"). The deck SHALL hold every oficio whose file allows it and that needs no landing to be opened, and SHALL be shuffled again each time it has gone round, so that a lone player never gets the same one two days running and plays them all in one round. In a group each player SHALL have a different one: the day's four go to those who start in the order of their seats, whichever seats those are, so every party of the same size has the same ones that day; whoever comes in later gets the first of the four that nobody in the trip has, and with the four taken, that of whoever dropped. The host SHALL deal when a player appears, with the oficio's kit and skills; an ask for another is answered with the one dealt. A trip that was put down goes on with the oficio it had. An oficio SHALL be out of the deck while a careful player lands with it less than half as often as with the middle one. A clave and a normal run deal nothing.
 
 #### Scenario: Solo, today's card
 - **GIVEN** one offline player who has the Médico saved, on a day whose card is the Músico
@@ -19,6 +19,16 @@ In a daily, and in a daily played again, the date SHALL deal each player's ofici
 - **THEN** the four have different oficios, and none is El Recomendado even if one of them has opened him
 
 #### Scenario: A guest who wants another
-- **GIVEN** a guest in seat 1 whose copy asks to be a Médico
+- **GIVEN** a party of two whose guest asks to be a Médico
 - **WHEN** the daily starts
-- **THEN** the host answers with seat 1's card, and the guest plays that
+- **THEN** the host answers with the day's second card, and the guest plays that
+
+#### Scenario: Two who sit apart
+- **GIVEN** a party of two in seats 0 and 2, because the guest had seat 2 another evening, and another party of two in seats 0 and 1
+- **WHEN** both start the same day's trip
+- **THEN** both have the same two oficios
+
+#### Scenario: Somebody comes in later
+- **GIVEN** a party of three whose second player left for good on island 2
+- **WHEN** a friend joins on island 3
+- **THEN** they get the oficio of the one who left

@@ -51,10 +51,10 @@ The host's lobby SHALL have a button «Lo que toca hoy» / "Today's ration" besi
 
 The host's button SHALL not be there until their profile holds a finished run, nor while their clock is wrong ("The day and its trip"). While today's party trip is left halfway on this computer it SHALL be off, with `El del grupo ya 'tá empezado: se sigue desde el inicio, en «Lo que toca hoy».` / "The party's is already under way. Pick it up from the title, under Today's ration." The row "Tu oficio" SHALL not show, since the day's are dealt; «Tu pinta» stays in a new trip's lobby, and a client's SHALL open with it selected (the one exception to "What a client's lobby has selected"). In a new trip's lobby, and in one being repeated from its start, with nobody else aboard "Empezar viaje" SHALL be off (the one exception to "Lobby", where a host can start alone); a trip gone on with SHALL start with whoever is there, the host alone included ("Coming back to the party's run"). A guest SHALL have no button for the day's trip.
 
-#### Scenario: A seat changes
-- **GIVEN** a host, Papo and Dayana in the lobby of the day's trip, each told their oficio
-- **WHEN** Papo leaves and Ñico joins
-- **THEN** Ñico's lobby says the oficio Papo's said, and Dayana's has not changed
+#### Scenario: Somebody goes and somebody comes
+- **GIVEN** a host, Papo and Dayana in the lobby of the day's trip, in that order, each told their oficio
+- **WHEN** Papo leaves and Ñico, who sits after Dayana, joins
+- **THEN** Dayana's lobby says the oficio Papo's said, and Ñico's the one hers did
 
 #### Scenario: One player hosting
 - **GIVEN** exactly 1 player in the lobby of the day's trip

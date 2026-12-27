@@ -3,7 +3,7 @@
 ### Requirement: A place behind the beach
 A run that lands SHALL land in one of the places the game knows: the golf course, the marina, the coffee window, the dog beach, the hotel pool, the line outside the store, the movie shoot and somebody's fifteenth birthday. The run's number SHALL deal three of them, all different, for the left, straight ahead and the right, from dice of their own, so nothing else that number brings moves; the run lands at the one whose light its vessel took (`crossing`, "Three lights on the coast"), and at the one straight ahead when nothing was chosen or it was towed. Each place SHALL have two scenes: the first the first time the host lands there and every other time after, the second in between, by the host's own count ("The places you know"). The first vessel to settle its light with somebody of hers alive, or to touch land so where there were none, decides for the whole party.
 
-The four scenes that land (*Todos*, *Los que llegamos*, *Solo*, *El Niño*) SHALL have a `place` slot, filled with the three pages of `lines.md` for that place: what is behind the sand, and the two of the dealt scene. It SHALL stand, so that the shore is always touched first and no place falls on a loss or on a call home: in *Todos* and *El Niño* after the piling's epilogue line and before Rodríguez's; in *Los que llegamos* after the vessel's page and before the pier's; in *Solo* after the wet sand and before the telephone. No other page of an ending SHALL change, and no page SHALL be lost. A place's pages SHALL name nobody aboard, and their narrator says no number of those who arrived and speaks to nobody, so the same are true for one and for a full raft. With no place known the slot adds no page. *Devuelto* and *Los que se quedan* have no place. A place is no ending: it changes neither which ending is picked, nor its music, nor the count of endings read. A new place SHALL be a dialogue file, a picture file and its name in the list. With exactly 1 player, offline, everything is the same.
+The four scenes that land (*Todos*, *Los que llegamos*, *Solo*, *El Niño*) SHALL have a `place` slot, filled with the three pages of `lines.md` for that place: what is behind the sand, and the two of the dealt scene. It SHALL stand, so that the shore is always touched first and no place falls on a loss or on a call home: in *Todos* and *El Niño* after the piling's epilogue line and before Rodríguez's; in *Los que llegamos* after the vessel's page and before the pier's; in *Solo* after the wet sand and before the telephone. No other page of an ending SHALL change, but for the third telling of *Solo*'s wet sand, which stays on the beach, and no page SHALL be lost. A place's pages SHALL name nobody aboard, and their narrator says no number of those who arrived and speaks to nobody, so the same are true for one and for a full raft. With no place known the slot adds no page. While this player has never landed at the place it tells ("The places you know"), the scene counts as one not read before for "The landing card": neither Esc nor a gamepad's B leaves it. *Devuelto* and *Los que se quedan* have no place. A place is no ending: it changes neither which ending is picked, nor its music, nor the count of endings read. A new place SHALL be a dialogue file, a picture file and its name in the list. With exactly 1 player, offline, everything is the same.
 
 #### Scenario: Solo, somebody on the grass
 - **GIVEN** one offline player whose number deals the golf course ahead and its first scene
@@ -14,6 +14,11 @@ The four scenes that land (*Todos*, *Los que llegamos*, *Solo*, *El Niño*) SHAL
 - **GIVEN** one offline player who has landed once at the marina, and a number that deals it ahead
 - **WHEN** they land there again, and then a third time
 - **THEN** the second time they are asked for their port of departure, and the third they are charged by the foot as the first
+
+#### Scenario: Solo, a known ending at a new place
+- **GIVEN** one offline player who has read *Solo* and has never landed at the marina
+- **WHEN** they land there alone and press Esc on the title
+- **THEN** the scene goes on, page by page, with no button offered to leave it; and the next time they land there, Esc leaves for the summary
 
 #### Scenario: Solo, towed in
 - **GIVEN** one offline player whose number deals the dog beach ahead and who called the fisherman on the radio
@@ -51,7 +56,7 @@ The four scenes that land (*Todos*, *Los que llegamos*, *Solo*, *El Niño*) SHAL
 - **THEN** after the pool full to the brim beside the ocean comes the class with its flowered caps, and the teacher who says they are already warmed up, and nobody asks for a room number
 
 ### Requirement: The places you know
-Each install SHALL keep the places where its own player has landed alive, as one lifetime count a place (`landed_at_<id>`, "What a run leaves counted"), under the same rules as any other count. It is the exception to "nothing on screen names these counts". The first time in a place SHALL be a prize of the run summary ("What the run won"): its name and how many places this player knows of those there are. The "Finales" side of the Recuerdos page SHALL say which places the player knows and how many there are, by their short names, over the last trips and only once one is known; with all eight known it takes three rows of that column in Spanish and four in English, and the list of the last trips under it shows what still fits ("Run log"). It names no place that is not known. Nothing is sent. With exactly 1 player, offline, the same.
+Each install SHALL keep the places where its own player has landed alive, as one lifetime count a place (`landed_at_<id>`, "What a run leaves counted"), under the same rules as any other count. It is the exception to "nothing on screen names these counts". The first time in a place SHALL be a prize of the run summary ("What the run won"): its name and how many places this player knows of those there are. The "Finales" side of the Recuerdos page SHALL say which places the player knows and how many there are, by their short names, over the last trips and only once one is known, in the order of the game's own list and with a comma between them; with all eight known it takes three rows of that column in Spanish and four in English, over the last seven trips ("Run log"). The prize of the last place there is to know SHALL sound as the last of any other kind does. It names no place that is not known. Nothing is sent. With exactly 1 player, offline, the same.
 
 #### Scenario: Solo, a new place
 - **GIVEN** one offline player who knows the marina and nothing else
@@ -66,7 +71,7 @@ Each install SHALL keep the places where its own player has landed alive, as one
 #### Scenario: Solo, all of them
 - **GIVEN** one offline player who knows seven places
 - **WHEN** they land at the eighth and open "Finales"
-- **THEN** the eight names are read whole over the newest trips, in both languages, on Windows and at a finger's size on a phone
+- **THEN** the eight names are read whole over the last seven trips, in both languages, on Windows and at a finger's size on a phone
 
 #### Scenario: Dead before the landing
 - **GIVEN** a party of two of whom the client died on island 5
@@ -74,7 +79,7 @@ Each install SHALL keep the places where its own player has landed alive, as one
 - **THEN** the host's profile knows it and the client's does not
 
 ### Requirement: Run log
-Each install SHALL keep its last 100 runs, newest first, in its profile: run number, islands reached, days, whether the party landed, how the run ended, and the ending its player read, if any. Each entry SHALL also keep, when known, the time it ended (UTC seconds), the game's version, the player's oficio, how many players the summary listed, the Experiencia level it was played at, how many seconds it lasted and the furthest mile the party got to. A run with an ending SHALL be listed by the ending's name, and a landing the player lived to see SHALL say how long it took, but for a row beside the keepsakes that would take a second line for it. The Recuerdos page SHALL show the last 7, or as many of them as fit beside the keepsakes, under the line of the places ("The places you know") once there is one, with every line whole (ui-shell "The logbook fills its page"), and always at least the newest. A malformed entry in the file SHALL be dropped, not shown; a malformed detail SHALL be left out and its run kept. Solo and co-op log the same way; nothing is synced between peers.
+Each install SHALL keep its last 100 runs, newest first, in its profile: run number, islands reached, days, whether the party landed, how the run ended, and the ending its player read, if any. Each entry SHALL also keep, when known, the time it ended (UTC seconds), the game's version, the player's oficio, how many players the summary listed, the Experiencia level it was played at, how many seconds it lasted and the furthest mile the party got to. A run with an ending SHALL be listed by the ending's name, and a landing the player lived to see SHALL say how long it took, but for a row beside the keepsakes that would take a second line for it. The Recuerdos page SHALL show the last 7: beside the keepsakes as many of them as fit with every line whole (ui-shell "The logbook fills its page"), and always at least the newest; on "Finales" all of them, under the line of the places ("The places you know") once there is one. A malformed entry in the file SHALL be dropped, not shown; a malformed detail SHALL be left out and its run kept. Solo and co-op log the same way; nothing is synced between peers.
 
 #### Scenario: Solo run logged
 - GIVEN exactly one player offline
@@ -99,4 +104,4 @@ Each install SHALL keep its last 100 runs, newest first, in its profile: run num
 #### Scenario: Solo, room for the places
 - **GIVEN** one offline player with ten logged runs, each told in one row, who knows one place
 - **WHEN** they open "Finales"
-- **THEN** it says "Has caído en la marina (1 de 8)." over as many of their last seven trips as fit under it, none of them cut
+- **THEN** it says "Has caído en la marina (1 de 8)." over their last seven trips, none of them cut

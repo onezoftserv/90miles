@@ -74,7 +74,7 @@ The loose colours are the edges with no dark line on purpose: the course is grou
 
 - **The lawn is a region of its own**, with nothing painted on it, so that `otros-cuatro-sitios` can lay it again. The footprints are a piece apart for the same reason: the lawn and the green stay clean.
 - **The sprinklers are one good still.** `EndingPropData` has no frames, and a picture is built once.
-- **They are on from the first page**, and so is the man. The second scene says "De pronto se prenden solos los aspersores", but the spec asks for the sprinklers at work in the picture, and a picture does not change under its pages. If it bothers when read aloud, "De pronto" is the word to drop.
+- **They are on from the first page**, and so is the man: a picture does not change under its pages. The second scene says so too: "Los aspersores andan solos".
 - **He points through all the pages of both scenes**, for the same reason. In the second he is showing them all that grass.
 - **Nobody here has a bubble.** What he says is on the landing card, like everything in the four places.
 - **The upper half of the windshield is folded away**, as they do fold: his arm goes out over the lower one.

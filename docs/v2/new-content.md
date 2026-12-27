@@ -10,7 +10,7 @@ Drawn before the changes were written: the raft stays on the beach, and nothing 
 
 | | What | Kind | What it adds to a run | How often | Size |
 | --- | --- | --- | --- | --- | --- |
-| Base | **¿Quién es el último?** | dealing | What comes out is what you have not seen lately | Every ordinary run | 850 lines |
+| Base | **¿Quién es el último?** | dealing | What comes out is what you have not seen lately | Every ordinary run | 1,600 lines |
 | 1 | **Vecinos de mar** | sea events | Somebody going about their day, in the two crossings where nobody is met today | 1 run of 2 | 2,650, in 2 parts |
 | 2 | **¿Y la balsa?** | ways off | Somebody has your raft, and the other ways off are worth using at last | 1 run of 2, on island 3 or 4; 2 of 3 once all five cards exist | 7,400, in 3 parts |
 | 3 | **Felo y el tareco** | person | A man with a new business each time, and the enormous thing it leaves on your raft | 1 run of 2, on island 1 | 7,850, in 2 parts |
@@ -19,7 +19,7 @@ Drawn before the changes were written: the raft stays on the beach, and nothing 
 | 6 | **Lo guardao** | between runs | You leave one thing in a tin for whoever comes next, which is you | One thing at a time, if you want | 1,500 |
 | After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 8,500, in 3 parts |
 
-The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 15 pieces, about 36,900 lines in 34 pull requests. The first seven pieces, 19,200 lines and the daily's first three, are already a v2 that can go out: with them alone the 18 become about 5.
+The order is the ranking. It is also the building order, with one rule: **the first part of each comes before the second part of any.** The six and the base are 15 pieces, about 38,750 lines in 34 pull requests. The first seven pieces, 21,050 lines and the daily's first three, are already a v2 that can go out: with them alone the 18 become about 5.
 
 Words used below: a **run** is a whole trip, landed or not. A **seed** is the number a run's islands are dealt from. A **card** is one of the several ways the same thing can come out. The **host** is the player whose game the others joined; alone, it is you. The **last bar** is the sixth and last island, before the last crossing. The **bot** is a program that plays the game by itself; "careful" and "novice" are two ways it plays. **Lines** are lines added, tests and documents included, compared with pull requests already merged.
 
@@ -71,7 +71,7 @@ The question every Cuban asks on reaching a queue. Here the cays are the ones wa
 - **It changes a rule once, on purpose.** The game says today that what it remembers of you between runs chooses words, "never a price, a favour or a rule". From here it may also choose what is dealt. Never a price and never a favour.
 - **Whose memory.** The host's. A guest may get a repeat.
 - **The run says so** only when it brings back one of five things long unseen, and it names it: «Hoy le toca a la boda, que lleva 14 viajes haciendo cola.» / "It's the wedding's turn today. It's been waiting in line for 14 trips."
-- **Size.** About 850 lines, half of them tests, no art. Like `con-que-cumplir` (#504, 699). The change: `openspec/changes/quien-es-el-ultimo`.
+- **Size.** About 1,600 lines, two thirds of them tests, no art (counted on a draft; 850 was the guess). The change: `openspec/changes/quien-es-el-ultimo`.
 
 ## 1. Vecinos de mar (sea events)
 
@@ -382,7 +382,7 @@ The eight: a golf course at sprinkler time; a hotel pool where the towel man wan
 - The coast is drawn low enough to be seen. The lights the last crossing has today are under the day's panel, and nobody has ever seen them.
 - The four of the second part have their change too (`otros-cuatro-sitios`). The pool and the class are the two scenes of one place, and the free place is the line outside the store: the game has been joking about lines since island 1, and this is one that people are in because they like it.
 
-**Size.** Two parts. The first four places: about 2,100 lines in two pull requests, the pages (950) and then the pictures (1,150); and the three lights: about 1,250. Together twice what this plan first said. Four more places: about 1,250. Like the endings' pictures (#239, 2,517 for six). **Reuses** the lights of the last crossing (`FalseShore`), the slots of the endings (`EndingScene`) and pictures composed from the game's own ground (`EndingArtData`). **New:** a place as a row of data with its lines and its picture, a second picture in one ending, three true lights, a reef gap that follows the one you chose.
+**Size.** Two parts. The first four places: about 3,200 lines in two pull requests, the pages and then the pictures (counted on a draft, most of it dialogues, pictures' files and tests; 2,100 was the guess); and the three lights: about 1,250. Together twice what this plan first said. Four more places: about 1,250. Like the endings' pictures (#239, 2,517 for six). **Reuses** the lights of the last crossing (`FalseShore`), the slots of the endings (`EndingScene`) and pictures composed from the game's own ground (`EndingArtData`). **New:** a place as a row of data with its lines and its picture, a second picture in one ending, three true lights, a reef gap that follows the one you chose.
 
 **Where it can go wrong.** The end of that crossing is its fullest part. On the plain raft it lasts 150 seconds; the last cutter holds the screen until 140 and the rocks come at 146. So the crossing gets the seconds it takes to read three hints, and that length goes to the Duet chat with the bot's measure. And three more pages are 21 to 28 seconds of reading, which nearly doubles the ending of somebody alone: a gift the first times, three presses the tenth, and for a person to judge. The game teaches that a true light does not flicker, so none of the three does.
 
@@ -476,14 +476,14 @@ Here hiding works backwards. By day, walk upright and slowly, with a wristband o
 
 | # | Part | Lines |
 | --- | --- | --- |
-| 1 | Base: ¿Quién es el último? (`quien-es-el-ultimo`) | 850 |
+| 1 | Base: ¿Quién es el último? (`quien-es-el-ultimo`) | 1,600 |
 | 2 | Vecinos de mar, the eight on the water (`vecinos-de-mar`) | 1,900 |
 | 3 | ¿Y la balsa?, with Retenida and En venta (`y-la-balsa`, in 2 pull requests) | 3,200 |
 | 4 | Felo, six businesses and the thing on the raft (`felo-y-el-tareco`, in 3 pull requests) | 4,200 |
 | 5 | El amarillo: the man and six prices (`el-amarillo`, in 2 pull requests), the vote (`a-mano-alzada`) | 4,200 |
-| 6 | ¿Dónde caímos?, with four places (`donde-caimos`, in 2 pull requests) and the three lights (`tres-luces`) | 3,350 |
+| 6 | ¿Dónde caímos?, with four places (`donde-caimos`, in 2 pull requests) and the three lights (`tres-luces`) | 4,450 |
 | 7 | Lo guardao (`la-lata`, in 2 pull requests), once the daily's first three are in | 1,500 |
-| | **19,200 lines so far. v2 could go out here** | |
+| | **21,050 lines so far. v2 could go out here** | |
 | 8 | The two neighbours who come back (`vecinos-que-vuelven`) | 750 |
 | 9 | Your raft for sale on the next island (`se-vende-balsa`) | 800 |
 | 10 | Who wants Felo's thing (`quien-da-mas`), the fridge, the cake and the thing in the last picture (`el-frio-y-el-merengue`, in 2 pull requests) | 3,650 |
@@ -492,10 +492,12 @@ Here hiding works backwards. By day, walk upright and slowly, with a wristband o
 | 13 | The other three raft cards (`y-la-balsa-otra-vez`, in 3 pull requests) | 3,400 |
 | 14 | Five more headings (`mas-letra-chiquita`, in 4 pull requests) | 2,750 |
 | 15 | The other three passengers (`un-pasito-al-fondo`, in 3 pull requests) | 2,100 |
-| | **36,900 lines: the base and the six, whole** | |
+| | **38,750 lines: the base and the six, whole** | |
 | After | Todo incluido: the place by night (`veintiseis-palmas`), passing for a guest (`se-te-nota`), passing for staff and the three shows (`doblando-turno`), in 2 pull requests each | 8,500 |
 
-The seventh piece has to know which runs bring things from home, and that is the daily's third change (`que-viaje-es`). So the daily's first three go in before it: three small pull requests, about 2,000 lines, that no player notices. They are counted with the daily and not here.
+The seventh piece has to know which runs bring things from home, and that is the daily's third change (`que-viaje-es`). So the daily's first three go in before it: three small pull requests, about 2,500 lines, that no player notices. They are counted with the daily and not here.
+
+**These counts run short.** Three of v2's changes were built once as drafts, never merged, on 2026-12-23: `quien-es-el-ultimo`, `donde-caimos` and the daily's `la-misma-suerte`. They came out at 1.9, 1.5 and 1.8 times what had been counted, nearly all the rest in tests and data, and their rows here have the real number. The others are still guesses made the same way: plan them at half as much again, or twice.
 
 The biggest pull request is Felo's first, about 2,500 lines; the dominoes night had 2,474 (#329).
 
@@ -571,7 +573,7 @@ One thing, and it is on its way (`desde-el-cayo`, #541). The written rule says s
 
 Three, each with what happens if nobody answers.
 
-1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 15 pieces in 34 pull requests, about 36,900 lines.* It may go out any time after the seventh piece, at 19,200 and the 2,000 of the daily's first three.
+1. **How far down the list v2 goes.** *The base and the six, whole, in the order of the building table: 15 pieces in 34 pull requests, about 38,750 lines.* It may go out any time after the seventh piece, at 21,050 and the 2,500 of the daily's first three.
 2. **The new island.** Todo incluido laughs at a hotel that everybody on this coast has worked in and hardly anybody can pay for, which is closer to the bone than the rest. *It waits, as the first addition once v2 is out, with the staff on your side and no hotel or chain named.* If v2 needs a new place for its trailer, it is built before Felo, and everything after it waits for 3,300 more lines, or 8,500 with all three parts.
 3. **Loading the dice.** The base makes an ordinary run avoid what you have just seen. *Yes.* Without it the rest still works, and repeats more.
 
