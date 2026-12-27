@@ -383,7 +383,9 @@ func set_mode(to: Mode) -> void:
 				made.shown = mode != Mode.MENU
 			&"attack":
 				made.shown = mode == Mode.PLAY and (not watching or _makes_a_crab())
-			&"crouch", &"rest", &"card":
+			&"rest":
+				made.shown = mode == Mode.PLAY and (not watching or _goes_on())
+			&"crouch", &"card":
 				made.shown = mode == Mode.PLAY and not watching
 			&"chat":
 				made.shown = mode == Mode.PLAY and party
@@ -407,6 +409,12 @@ func _somebody_else() -> bool:
 func _makes_a_crab() -> bool:
 	var anima: AnimaControl = _anima()
 	return anima != null and anima.offers_crab()
+
+
+# seguir-sin: whoever waits on the next shore for a friend who is away asks to go on with the button for resting.
+func _goes_on() -> bool:
+	var anima: AnimaControl = _anima()
+	return anima != null and anima.offers_go_on()
 
 
 # The hands of a dead player in a party, or null alone.

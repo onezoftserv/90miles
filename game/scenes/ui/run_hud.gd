@@ -312,6 +312,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var held := TakenWait.new()
 		held.hud = self
 		add_child(held)
+		var moon := LunaCall.new()
+		moon.hud = self
+		add_child(moon)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
