@@ -186,10 +186,6 @@ func test_a_condition_an_ending_cannot_read_never_holds() -> void:
 	assert_false(EndingScene.holds_one(item, {} as Dictionary[StringName, bool]), "negated or not")
 
 
-static func _pilote(ending: int) -> String:
-	return PILOTE_ALONE_ES if ending == DataEnums.Ending.SOLO else PILOTE_ES
-
-
 func test_the_epilogue_lines_wait_for_their_flags() -> void:
 	for ending: int in LANDINGS:
 		var plain := _pages(ending)
