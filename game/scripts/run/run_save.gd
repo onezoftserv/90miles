@@ -3,13 +3,17 @@ extends RefCounted
 ## la-pausa-larga: the one solo run kept beside the profile, so it can stop and go on another day.
 ## The file holds the run as it reached the island it is on (`arrival`) and what the stay has cost since
 ## (`now`). Going on begins that island again with what was lost still lost and what was gained not kept
-## (`worst`), so stopping never undoes anything. A run that ends takes its file with it.
+## (`worst`), so stopping never undoes anything. la-obra-perdida: the work done there is lost too, so most of what
+## it cost the body comes back with it. A run that ends takes its file with it.
 
 const FILE_NAME: String = "viaje.cfg"
 const SECTION: String = "viaje"
 const FORMAT: int = 1
 ## What is good to have much of: the least of the two is kept. Energy has its own rule (`_own_worst`).
 const GOOD_METERS: Array[StringName] = [&"thirst", &"hunger", &"morale", &"health", &"health_max", &"morale_ceiling", &"free_revives"]
+## la-obra-perdida: what the work of a stay is paid with, of a player's and of a companion's.
+const WORK_METERS: Array[StringName] = [&"thirst", &"hunger", &"energy"]
+const COMPANION_WORK: Array[String] = ["thirst", "hunger"]
 ## el-cuerpo-no-se-repite: the part of the state that holds the lines read (RecuerdosKeeper.NODE_NAME).
 const HEARD_PART: StringName = &"Recuerdos"
 const COMPANION_GOOD: Array[String] = ["health", "thirst", "hunger", "flask", "doses"]
@@ -137,10 +141,14 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 	var after: Dictionary = (now["meters"] as Dictionary).duplicate(true)
 	for meter: StringName in GOOD_METERS:
 		after[meter] = minf(before[meter], after[meter]) if before[meter] is float else mini(before[meter], after[meter])
-	# el-sueno-cunde: what lying down gave since the landing is kept: its hours, thirst and hunger stay spent. What
-	# a meal gave is not, for the meal is on the island again.
+	# el-sueno-cunde: what lying down gave since the landing is kept: its hours stay spent, and
+	# its thirst and hunger but for what _work_back gives below. What a meal gave is not, for the meal is there again.
 	var slept_back: float = maxf(after.get(&"rested", 0.0) - before.get(&"rested", 0.0), 0.0)
 	after[&"energy"] = minf(before[&"energy"] + slept_back, after[&"energy"])
+	# la-obra-perdida: not to whoever lies dying, for closing the game saves nobody.
+	if not after.get(&"downed", false) and not after.get(&"last_stand", false):
+		for meter: StringName in WORK_METERS:
+			after[meter] = _work_back(before[meter], after[meter])
 	# lo-que-dice-la-tarjeta: the run's claims are the arrival's, and so is what the player's line reads of them.
 	after[&"gains_taken"] = before.get(&"gains_taken", PackedInt32Array())
 	state[RunSnapshot.METERS] = after
@@ -152,6 +160,11 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 	var lent: Dictionary = state.get(RunSnapshot.OFICIO, {}).get(&"_lent", {})
 	for id: StringName in lent:
 		lent[id] = mini(lent[id], now["lent"].get(id, 0))
+
+
+# la-obra-perdida: `now`, or the share of the landing's that whoever goes on has at the least.
+static func _work_back(landed: float, now: float) -> float:
+	return maxf(now, landed * RunSaveTuning.standard().work_back_share)
 
 
 # Everything else, `left` being what is still about of what was brought.
@@ -278,7 +291,10 @@ static func _companions(members: Dictionary, now: Dictionary, flags: Dictionary)
 			continue
 		for key: String in COMPANION_GOOD:
 			if member[&"state"].has(key) and later[&"state"].has(key):
-				member[&"state"][key] = minf(member[&"state"][key], later[&"state"][key])
+				var landed: float = member[&"state"][key]
+				member[&"state"][key] = minf(landed, later[&"state"][key])
+				if key in COMPANION_WORK:
+					member[&"state"][key] = _work_back(landed, member[&"state"][key])
 		member[&"state"]["statuses"] = later[&"state"].get("statuses", member[&"state"].get("statuses", []))
 
 

@@ -129,16 +129,21 @@ Each peer SHALL play, from the state it already holds: the swell's call once as 
 Each peer SHALL play, from the island's tide it already holds:
 - `tide_flood` once as the water of the day's tide is seen to start over the ground, `TideCreep.TURN_S` before the turn, and `tide_ebb` once as the tide goes out, at its turn, both placed at the tidal ground (band, cave chamber, mangrove rim, tide pools) nearest its player and not at all beyond hearing.
 - `tide_surge` in the place of `tide_flood` when it is the king tide that comes, placed at its nearest flooded cell, and `tide_ebb` as it goes out; and `tide_surge` for each step of the last tide on the final bar as that step starts to come, unplaced, the last one `tide_last_db` louder.
-- At a turn or a step that was told so, nothing more. One that could not be foreseen, or that was on its way already when this peer first saw the tide, SHALL be heard at the turn itself.
+- At a turn or a step that was told so, neither of the two again; a step of the last tide still breaks its own soft wave as it arrives ("Telling the last tide"). One that could not be foreseen, or that was on its way already when this peer first saw the tide, SHALL be heard at the turn itself.
 - Nothing for the day's tide while the king tide is in, nor in the frame in which it comes or goes.
 - `big_splash` once if its player stands in the cave's chamber as the tide comes in, at the turn; and `tide_surge` once for each rise of the hurricane's surge, unplaced, and `tide_ebb` once when it falls to nothing.
 
-A tide first seen (a new island) only seeds. Every id SHALL be a one-shot of the standard sound bank, and `tide_surge` SHALL be told from `tide_flood` by a tone of its own.
+Whoever had left the island hears none of its tides, however long that island goes on, and whoever watches a teammate hears those of the island that teammate is on. The step that carries a loose raft off with its riders is heard by them. A tide first seen (a new island) only seeds. Every id SHALL be a one-shot of the standard sound bank, and `tide_surge` SHALL be told from `tide_flood` by a tone of its own.
 
 #### Scenario: The tide turns
 - **GIVEN** one player offline standing near the sandbar's band at low tide
 - **WHEN** the clock passes the next turn, then the one after
 - **THEN** `tide_flood` is played once from the band, six seconds before the turn, then `tide_ebb` once, at its own
+
+#### Scenario: Solo, the bar left behind
+- **GIVEN** one offline player who has put out from the final bar with a step of its last tide still to come
+- **WHEN** that step comes while they are at sea
+- **THEN** no `tide_surge` is heard
 
 #### Scenario: Solo, the king tide
 - **GIVEN** one offline player on the sandbar on a run with a king tide, the day's flood due with it
@@ -174,7 +179,7 @@ Going into the water, climbing back aboard, being tied down and being let loose 
 - **THEN** one `swell_crash` and one `raft_break` are heard, and neither `big_splash` nor `fall_in`
 
 ### Requirement: Fins, mats and the current are heard
-Each peer SHALL hear, once each and from where it is: a fin as it comes up (the tiger's with her own sting), its lunge as the shark of the pass is drawn to rush, or its leaving when a rider shooed it; its jaws (`bite_id`) as they are seen to shut on somebody in the water, or at once when that bite is a death with no time on the ground before it, since the end of a run is the end of its sounds; the lookout's whistle for each thing they call early; a mat of sargassum that catches the vessel; and the current as it starts to push the vessel past its warning. A bite on the hull SHALL have the hull's sound and no jaws. Where no pass is drawn the lunge SHALL come just before the pass lands. A shark that was killed, or that finds nobody and no hull to bite, SHALL not be heard to lunge.
+Each peer SHALL hear, once each and from where it is: a fin as it comes up (the tiger's with her own sting), its lunge as the shark of the pass is drawn to rush, or its leaving when a rider shooed it; its jaws (`bite_id`) as they are seen to shut on somebody in the water, or at once when that bite is a death with no time on the ground before it, since the end of a run is the end of its sounds; the lookout's whistle for each thing they call early; a mat of sargassum that catches the vessel; and the current as it starts to push the vessel past its warning. A bite on the hull SHALL have the hull's sound and no jaws. Where no pass is drawn the lunge SHALL come just before the pass lands. A shark that was killed, or that finds nobody and no hull to bite, SHALL not be heard to lunge. The tiger, when the small shark that stands for her is killed before the strike, SHALL be heard to leave as one that was shooed.
 
 #### Scenario: Solo, shooed
 - **GIVEN** one offline player and a fin beside their raft
@@ -195,6 +200,11 @@ Each peer SHALL hear, once each and from where it is: a fin as it comes up (the 
 - **GIVEN** one offline player and a shark that circles their raft
 - **WHEN** they kill it before it strikes
 - **THEN** it is heard to die, once, and neither to lunge nor to bite
+
+#### Scenario: Solo, the tiger's small shark
+- **GIVEN** one offline player on the crossing on which the tiger comes after the raft
+- **WHEN** they kill the shark of her pass before it strikes
+- **THEN** her sting and one `shark_off` are heard, and neither a lunge nor jaws
 
 #### Scenario: A guest in the water
 - **GIVEN** a host on the raft and a guest who bleeds in the water beside it

@@ -225,7 +225,7 @@ func test_solo_the_pages_wait_while_somebody_talks() -> void:
 	assert_eq(OwnVoice.talker(shell.session), &"papo")
 	assert_eq(_read(5.0), PackedStringArray(), "no page while Papo talks")
 	panel.close()
-	assert_eq(_read(NoticePages.PAGE_S + 1.0), whole, "and the whole of it after")
+	assert_eq(_read(NoticePages.page_s(whole[0]) + 1.0), whole, "and the whole of it after")
 	panel.play(papo, [line] as Array[DialogueLineData])
 	assert_eq(_read(5.0), PackedStringArray())
 	panel.close()

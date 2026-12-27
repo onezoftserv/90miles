@@ -115,6 +115,9 @@ var _tide_surge: int = 0
 var _tide_comes: bool = false
 var _tide_asked_s: float = 0.0
 var _tide_told_s: float = 0.0
+# Whether the ears are off the tide's island now, and whether they already were in the frame before.
+var _tide_away: bool = false
+var _tide_left: bool = false
 # Each known generator (instance id -> it ran when last read).
 var _generators: Dictionary[int, bool] = {}
 ## The level each generator hum was last asked for (tests read it; 0 once silenced).
@@ -633,6 +636,10 @@ func _step_tide(delta: float) -> void:
 		return
 	if keeper == null:
 		return
+	# The bar left behind goes on flooding while its raft is at sea. As FloodWatch has it, the answer is the one of the
+	# frame before: the last step takes a loose raft out, and whoever goes with it hears it come.
+	_tide_left = _tide_away
+	_tide_away = not EarSpot.as_crab(session, local_peer) and session.off_island(EarSpot.peer(session, local_peer))
 	_step_coming(keeper, delta)
 	var told: bool = _tide_told_s > 0.0
 	# Under the king tide the day's own is nothing to hear, nor as the great one comes or goes.
@@ -640,19 +647,19 @@ func _step_tide(delta: float) -> void:
 	if keeper.low != _tide_low:
 		_tide_low = keeper.low
 		if keeper.low and not great:
-			_place_nearest(tuning.tide_ebb_id, tidal_cells(keeper))
+			_place_tide(tuning.tide_ebb_id, tidal_cells(keeper))
 		elif not keeper.low:
 			if not told and not great:
-				_place_nearest(tuning.tide_flood_id, tidal_cells(keeper))
+				_place_tide(tuning.tide_flood_id, tidal_cells(keeper))
 			_tide_told_s = 0.0
 			if _in_chamber(keeper):
 				_play(tuning.tide_caught_id)
 	if keeper.king != _tide_king:
 		_tide_king = keeper.king
 		if not keeper.king:
-			_place_nearest(tuning.tide_ebb_id, keeper.flood)
+			_place_tide(tuning.tide_ebb_id, keeper.flood)
 		elif not told:
-			_place_nearest(tuning.tide_surge_id, keeper.flood)
+			_place_tide(tuning.tide_surge_id, keeper.flood)
 		_tide_told_s = 0.0
 	if keeper.bar_step > _tide_bar:
 		_tide_bar = keeper.bar_step
@@ -663,9 +670,9 @@ func _step_tide(delta: float) -> void:
 		var rose: bool = keeper.surge_level > _tide_surge
 		_tide_surge = keeper.surge_level
 		if rose:
-			_play(tuning.tide_surge_id)
+			_play_tide(tuning.tide_surge_id)
 		elif keeper.surge_level <= 0:
-			_play(tuning.tide_ebb_id)
+			_play_tide(tuning.tide_ebb_id)
 
 
 # cuando-toca-el-agua: the sea starts over dry ground: said once, by the greatest that comes. The clock that turns the
@@ -682,9 +689,9 @@ func _step_coming(keeper: TideKeeper, delta: float) -> void:
 		if keeper.bar_floods:
 			_play_step(keeper, keeper.bar_step + 1)
 		elif coming["king"]:
-			_place_nearest(tuning.tide_surge_id, keeper.flood)
+			_place_tide(tuning.tide_surge_id, keeper.flood)
 		else:
-			_place_nearest(tuning.tide_flood_id, tidal_cells(keeper))
+			_place_tide(tuning.tide_flood_id, tidal_cells(keeper))
 	if starts or (_tide_comes and _tide_told_s > 0.0):
 		_tide_told_s = tuning.tide_told_s
 	else:
@@ -693,7 +700,17 @@ func _step_coming(keeper: TideKeeper, delta: float) -> void:
 
 # A step of the last tide on the final bar: the sea all round.
 func _play_step(keeper: TideKeeper, step_index: int) -> void:
-	_play(tuning.tide_surge_id, tuning.tide_last_db if step_index >= keeper.bar_steps() else 0.0)
+	_play_tide(tuning.tide_surge_id, tuning.tide_last_db if step_index >= keeper.bar_steps() else 0.0)
+
+
+func _play_tide(id: StringName, db_offset: float = 0.0) -> void:
+	if not _tide_left:
+		_play(id, db_offset)
+
+
+func _place_tide(id: StringName, cells: Array[Vector2i]) -> void:
+	if not _tide_left:
+		_place_nearest(id, cells)
 
 
 ## The cells of `keeper`'s island that the day's tide covers and uncovers: the band, the cave's

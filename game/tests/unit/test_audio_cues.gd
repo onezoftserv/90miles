@@ -127,6 +127,32 @@ func test_a_boat_in_sight_follows_its_distance() -> void:
 		assert_eq(PatrolSwell.level(state, 0.0, 20.0, bank.motor_far_tiles * 2.0 + 1.0, bank), 0.0, "silent beyond twice the far distance")
 
 
+# 2026-12-27, change doblando-la-punta: the first seconds of a lap go down from the warning's loudest.
+func test_a_lap_that_begins_far_off_goes_down_as_the_warning_came_up() -> void:
+	var far: float = bank.motor_far_tiles * 3.0
+	var settles: float = bank.motor_settles_s
+	assert_gt(settles, 2.0, "time to hear it go")
+	assert_almost_eq(PatrolSwell.level(PatrolRoute.State.LAP, 20.0, 20.0, far, bank), db_to_linear(bank.motor_high_db), 0.0001, "from where the warning ended")
+	assert_almost_eq(linear_to_db(PatrolSwell.level(PatrolRoute.State.LAP, 20.0 + settles / 2.0, 20.0, far, bank)), (bank.motor_low_db + bank.motor_high_db) / 2.0, 0.01, "steady in dB: half way at half time")
+	assert_eq(PatrolSwell.level(PatrolRoute.State.LAP, 20.0 + settles, 20.0, far, bank), 0.0, "and then its distance alone")
+	assert_eq(PatrolSwell.level(PatrolRoute.State.LAP, 19.0, 20.0, far, bank), 0.0, "no lap has begun before the warning is over")
+
+
+func test_the_way_down_never_hides_how_near_the_boat_is() -> void:
+	var lap: int = PatrolRoute.State.LAP
+	assert_almost_eq(PatrolSwell.level(lap, 22.0, 20.0, 2.0, bank), db_to_linear(bank.motor_high_db), 0.0001, "near by it stays at its loudest")
+	var mid: float = PatrolSwell.in_sight(bank.motor_far_tiles, bank)
+	assert_almost_eq(PatrolSwell.level(lap, 20.0 + bank.motor_settles_s * 0.95, 20.0, bank.motor_far_tiles, bank), mid, 0.0001, "the louder of the two")
+	for state: int in [PatrolRoute.State.ALERT_LOCK, PatrolRoute.State.ALERT_SEARCH, PatrolRoute.State.CHASE]:
+		assert_eq(PatrolSwell.level(state, 21.0, 20.0, bank.motor_far_tiles * 3.0, bank), 0.0, "a boat that hunts is heard from where it is")
+
+
+func test_no_time_to_settle_is_the_distance_at_once() -> void:
+	var cut := bank.duplicate() as SoundBank
+	cut.motor_settles_s = 0.0
+	assert_eq(PatrolSwell.level(PatrolRoute.State.LAP, 20.0, 20.0, 99.0, cut), 0.0)
+
+
 func test_an_away_or_docked_boat_is_silent() -> void:
 	assert_eq(PatrolSwell.level(PatrolRoute.State.AWAY, 5.0, 20.0, 0.0, bank), 0.0)
 	assert_eq(PatrolSwell.level(PatrolRoute.State.DOCKED, 5.0, 20.0, 0.0, bank), 0.0)

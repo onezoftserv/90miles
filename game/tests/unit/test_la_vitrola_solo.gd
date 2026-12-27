@@ -159,7 +159,9 @@ func test_a_crossing_has_its_own() -> void:
 	shell.session.add_child(crossing)
 	assert_gt(_until(_playing, tuning.first_rest_s + 1.0), 0.0)
 	assert_eq(vitrola.tune, &"sea_day")
-	assert_eq(vitrola.next_tune(), &"sea_day", "a place with one tune plays it again")
+	# 2026-12-27, change con-otra-melodia: the sea had one tune by day and played it again. It has two, by turns.
+	assert_gt(_until(_resting, 200.0), 0.0)
+	assert_eq(vitrola.next_tune(), &"sea_day_punto", "a list goes on with the next of its tunes")
 	weather = &"squall"
 	assert_eq(vitrola.place_now(), Vitrola.Place.SEA_SQUALL)
 	weather = &"calm"

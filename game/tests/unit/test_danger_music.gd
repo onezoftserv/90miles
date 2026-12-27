@@ -29,7 +29,8 @@ func test_the_tuning_loads_with_no_problems() -> void:
 
 
 func test_every_listed_state_is_a_real_state_of_a_real_behaviour() -> void:
-	for key: StringName in tuning.near_states + tuning.island_states:
+	# 2026-12-27, change con-otra-melodia: and those of a creature at sea that waits to bite again.
+	for key: StringName in tuning.near_states + tuning.water_states + tuning.island_states:
 		var parts: PackedStringArray = String(key).split(".")
 		assert_eq(parts.size(), 2, key)
 		assert_true(CreatureData.Behavior.has(parts[0]), "%s names a behaviour" % key)

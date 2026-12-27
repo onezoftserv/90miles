@@ -40,7 +40,7 @@ const VIEW_WIDTH: float = 640.0
 ## route's hint, a capture, a broken raft). REFUSAL: the answer to the player's own press.
 enum Priority { NEWS, ALERT, REFUSAL }
 ## en-la-mala: the longest a line waits in the slot before it is dropped.
-const WAIT_MAX_S: float = 8.0
+const WAIT_MAX_S: float = 10.0
 ## un-texto-a-la-vez: the share of its time after which a covered line counts as read.
 const READ_SHARE: float = 0.5
 
@@ -135,8 +135,9 @@ func shown_priority() -> int:
 
 
 ## la-noticia-entre-paginas: whether the line on show is news, still up: a hint's next page waits for it.
+## dicho-como-es: and for news that waits behind a refusal, whose place in the line the page would take.
 func shows_news() -> bool:
-	return _left_s > 0.0 and _priority == Priority.NEWS
+	return (_left_s > 0.0 and _priority == Priority.NEWS) or (not _waiting_text.is_empty() and _waiting_priority == Priority.NEWS)
 
 
 # el-precio-dicho: whether the line on show is a refusal that has had its SHOW_S: an alert covers it.

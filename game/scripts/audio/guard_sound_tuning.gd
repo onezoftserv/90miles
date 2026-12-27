@@ -14,7 +14,8 @@ const STANDARD_PATH: String = "res://resources/guard_sounds.tres"
 ## Stepping into cover while a guard is about, no oftener than every `hidden_gap_s`.
 @export var hidden_id: StringName = &"hidden"
 @export var hidden_gap_s: float = 6.0
-## A chase that ended with nobody caught, this long after the last guard gave it up.
+## A chase that ended with nobody caught, this long after the last guard gave it up; con-otra-melodia: the cutter's at sea,
+## as it loses them (RunSounds).
 @export var lost_id: StringName = &"lost_them"
 @export var lost_after_s: float = 1.5
 

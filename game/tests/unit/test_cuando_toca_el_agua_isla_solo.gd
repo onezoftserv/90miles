@@ -770,6 +770,56 @@ func test_solo_each_step_over_the_last_bar_is_heard_as_it_starts() -> void:
 	assert_almost_eq(float(ear.of(&"tide_surge")[-1][1]), BEASTS.tide_last_db, 0.001, "the last is the loudest")
 
 
+# Another thread's reader, 2026-12-27: the island stays until the crossing is over, and its tide goes on.
+func _last_bar(keeper: TideKeeper) -> void:
+	keeper.bar_floods = true
+	keeper.rings.clear()
+	for ring: int in 8:
+		keeper.rings[body.cell() + Vector2i(ring, 0)] = ring
+	keeper.deepest_ring = 7
+	keeper.bar_limit_s = 360.0
+	world.step(0.1)
+	ear.shots.clear()
+
+
+func _next_step(keeper: TideKeeper) -> void:
+	keeper.advance_bar(keeper.next_bar_step_in_s() - TideCreep.TURN_S - 1.0)
+	for i: int in roundi((TideCreep.TURN_S + 2.0) * 10.0):
+		keeper.advance_bar(0.1)
+		world.step(0.1)
+
+
+func test_solo_the_bar_left_behind_is_not_heard_at_sea() -> void:
+	var keeper := _keeper()
+	_last_bar(keeper)
+	_next_step(keeper)
+	assert_eq(ear.count(&"tide_surge"), 1, "ashore it is told")
+	body.left_island = true
+	world.step(0.1)
+	_next_step(keeper)
+	assert_eq(ear.count(&"tide_surge"), 1, "and at sea it is not: %s" % [ear.shots])
+	keeper.surge_level = 2
+	world.step(0.1)
+	keeper.surge_level = 0
+	world.step(0.1)
+	assert_eq([ear.count(&"tide_surge"), ear.count(&"tide_ebb")], [1, 0], "nor what a hurricane does to it")
+	body.left_island = false
+
+
+func test_solo_the_step_that_carries_the_raft_off_is_heard_by_who_goes_with_it() -> void:
+	var keeper := _keeper()
+	_last_bar(keeper)
+	# One that nobody could foresee, in the very frame in which the raft goes.
+	body.left_island = true
+	keeper.bar_step += 1
+	world.step(0.1)
+	assert_eq(ear.count(&"tide_surge"), 1)
+	keeper.bar_step += 1
+	world.step(0.1)
+	assert_eq(ear.count(&"tide_surge"), 1, "and from then on none")
+	body.left_island = false
+
+
 # --- nothing changed -------------------------------------------------------------------------------
 
 func test_listening_changes_nothing() -> void:

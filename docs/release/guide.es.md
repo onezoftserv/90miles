@@ -60,7 +60,7 @@ Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: 
 ## Lo que se guarda
 
 - **El viaje se guarda solo.** Para dejarlo hasta otro día: Esc y «Guardar y salir», siempre en tierra. En grupo ese botón lo tiene solo quien hospeda, y guarda lo de todos.
-- **Al volver, ese cayo empieza de nuevo:** sales en la orilla, y lo que hiciste o recogiste allí no cuenta. Lo que perdiste no vuelve. Por eso lo mejor es dejarlo acabando de llegar.
+- **Al volver, ese cayo empieza de nuevo:** sales en la orilla, y lo que hiciste o recogiste allí no cuenta. La salud y las cosas que perdiste no vuelven; la sed, el hambre y la energía quedan casi como al llegar. Por eso lo mejor es dejarlo acabando de llegar.
 - **Se guardan dos viajes, el tuyo y el del grupo,** y no se mezclan. El tuyo sigue con «Seguir el viaje», en la primera pantalla. El del grupo, en la computadora de quien hospedó: «Hospedar partida», «Seguir», y una invitación nueva. Cada uno recupera lo suyo al entrar desde la misma computadora, también quien se fue antes que los demás.
 - **De un viaje a otro te quedan** lo aprendido (si no llegaste, la mitad, y nunca más del nivel 2), los puntos, los recuerdos que hayas abierto y los animales que ya viste. Una receta de otro oficio te sirve na' más pa' ese viaje. Antes de empezar otro, pasa por «Recuerdos», en la primera pantalla: ahí se gastan los puntos y se escogen hasta dos recuerdos pa'l viaje.
 
