@@ -413,6 +413,80 @@ func test_solo_freed_in_long_frames_and_with_the_boat_gone_half_way() -> void:
 	assert_false(body.is_in_group(BoatAfloat.RIDES))
 
 
+# Where the player's one figure is drawn: the one in the dinghy, or their own.
+func _drawn_at() -> Vector2:
+	var rider := BoatRider.of(body)
+	return look.sprite.global_position if rider == null else rider.global_position - Vector2(0.0, rider.lift_px)
+
+
+func test_solo_freed_in_the_dinghy_and_off_at_once_you_never_jump() -> void:
+	await _start()
+	_land_squad()
+	var frame_s: float = 1.0 / 60.0
+	for dry: Vector2i in [Vector2i.DOWN, Vector2i.UP] as Array[Vector2i]:
+		for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT, Vector2(1.0, -1.0).normalized()] as Array[Vector2]:
+			for tiles_s: float in [MovementModel.WALK_SPEED, MovementModel.RUN_SPEED]:
+				_seat_in_the_dinghy(dry)
+				CaptureRules.release(body)
+				var from: Vector2 = _drawn_at()
+				var most_px: float = 0.0
+				var within: int = 0
+				for i: int in 90:
+					# The key is held from the frame they are freed.
+					body.global_position += way * tiles_s * TILE * frame_s
+					_draw(frame_s)
+					var at: Vector2 = _drawn_at()
+					most_px = maxf(most_px, at.distance_to(from))
+					if not look.visible:
+						assert_eq(at, at.round(), "whole pixels on the way out")
+					from = at
+					if look.visible and DinghyLook.BLOCKS.grow(-1.0).has_point(at - squad.dinghy.global_position):
+						within += 1
+				var what: String = "dry %s, off %s at %.1f tiles a second" % [dry, way, tiles_s]
+				assert_lt(most_px, 6.0, "no jump, %s" % what)
+				assert_eq(within, 0, "nor through the hull, %s" % what)
+				assert_eq(look.position, Vector2.ZERO, "and soon they are where their body is, %s" % what)
+				assert_false(body.is_in_group(BoatAfloat.RIDES))
+	# And with long frames.
+	for way: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT] as Array[Vector2]:
+		_seat_in_the_dinghy(Vector2i.DOWN)
+		CaptureRules.release(body)
+		for i: int in 10:
+			body.global_position += way * MovementModel.RUN_SPEED * TILE * LONG_S
+			_draw(LONG_S)
+			if look.visible:
+				assert_false(DinghyLook.BLOCKS.grow(-1.0).has_point(_drawn_at() - squad.dinghy.global_position), "never in the hull, off %s" % way)
+		assert_eq(look.position, Vector2.ZERO, "where their body is, off %s" % way)
+
+
+func test_solo_caught_again_beside_the_dinghy_you_get_in_from_there() -> void:
+	await _start()
+	_land_squad()
+	for dry: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.RIGHT] as Array[Vector2i]:
+		for down: bool in [false, true]:
+			_seat_in_the_dinghy(dry)
+			CaptureRules.release(body)
+			for i: int in 30:
+				_draw(0.03)
+			assert_null(BoatRider.of(body), "beside it, dry %s" % dry)
+			body.downed = down
+			_draw(0.03)
+			var from: Vector2 = _drawn_at()
+			CaptureRules.capture(body, boat, patrol)
+			for i: int in 20:
+				_draw(0.03)
+				var at: Vector2 = _drawn_at()
+				assert_not_null(BoatRider.of(body), "in it again")
+				assert_eq(at, at.round(), "whole pixels")
+				if BoatRider.of(body).over >= 0.5:
+					assert_gt(BoatRider.of(body).global_position.y, squad.dinghy.global_position.y, "seen in it, not behind it")
+				assert_lt(at.distance_to(from), 8.0, "no jump, dry %s, down %s, frame %d" % [dry, down, i])
+				from = at
+			assert_null(look.acts.captive.out_of, "they are beside it no more")
+			assert_eq(squad.dinghy.riders.size(), 1)
+			body.downed = false
+
+
 # --- in one after another over water (find 4) -------------------------------------------------------
 
 func test_solo_with_the_tide_over_the_landing_they_get_in_one_by_one() -> void:

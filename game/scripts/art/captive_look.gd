@@ -77,10 +77,12 @@ func step(delta: float, body: PlayerBody, moving: bool) -> void:
 		_look_in_s = LOOK_EVERY_S
 		seated = in_boat(body)
 	led = held and not seated
-	if not held:
-		stood_at = Vector2.INF
-	elif not in_boat(body):
-		stood_at = body.global_position + body.drawn_off + apart_px
+	if not body.captive or not in_boat(body):
+		if held:
+			stood_at = body.global_position + body.drawn_off + apart_px
+		else:
+			# se-ve-al-preso: one beside the hull goes in again from there.
+			stood_at = _beside if out_of != null else Vector2.INF
 	seat_px = Vector2(_apart(body), -SEAT_LIFT_PX) if seated else Vector2.ZERO
 
 
@@ -96,10 +98,11 @@ func follow(delta: float, body: PlayerBody) -> void:
 	if not body.is_inside_tree():
 		return
 	var here: Vector2 = body.global_position + body.drawn_off
-	var went: bool = _last.is_finite() and here.distance_to(_last) > Facing.TELEPORT_TILES * IslandLayout.TILE
+	var gone_px: float = here.distance_to(_last) if _last.is_finite() else 0.0
+	var went: bool = gone_px > Facing.TELEPORT_TILES * IslandLayout.TILE
 	_last = here
 	var held: bool = is_led(body)
-	if out_of != null and (held or went or body.left_island or not is_instance_valid(out_of) or not out_of.lies_there()):
+	if out_of != null and (body.captive or went or body.left_island or not is_instance_valid(out_of) or not out_of.lies_there()):
 		_leave_hull(body)
 	if went or (body.left_island and not body.led_away) or BoatRider.of(body) != null:
 		# Set down somewhere else, or in a boat, which draws them itself.
@@ -108,7 +111,7 @@ func follow(delta: float, body: PlayerBody) -> void:
 	elif held:
 		apart = apart.move_toward(_behind_the_soldier(body, here), FALLS_BACK_PX_S * delta)
 	elif out_of != null:
-		_go_round(delta, body, here)
+		_go_round(maxf(ROUND_PX_S * delta, gone_px * 2.0), body, here)
 	else:
 		_side = 0.0
 		apart = apart.move_toward(Vector2.ZERO, COMES_BACK_PX_S * delta)
@@ -120,6 +123,7 @@ func get_out(body: PlayerBody, hull: DinghyLook, by: Vector2i, at: Vector2) -> v
 	out_of = hull
 	out_by = by
 	_beside = at
+	stood_at = at
 	apart = at - body.global_position - body.drawn_off
 	apart_px = apart.round()
 	body.add_to_group(BoatAfloat.RIDES)
@@ -171,11 +175,12 @@ static func _hull_gap(body: PlayerBody, here: Vector2) -> float:
 	return gap
 
 
-# Beside the hull while the body is in it, and round it to the body once that is out.
-func _go_round(delta: float, body: PlayerBody, here: Vector2) -> void:
+# Beside the hull while the body is in it, and round it to the body once that is out: `step_px` of the way, which is
+# twice as far as the body itself has gone, so one who runs off is soon caught up with.
+func _go_round(step_px: float, body: PlayerBody, here: Vector2) -> void:
 	var keel: Vector2 = out_of.global_position
 	var to: Vector2 = out_of.stand_out(here, out_by)
-	_beside = _beside.move_toward(keel + DinghyLook.way_round(_beside - keel, to - keel), ROUND_PX_S * delta)
+	_beside = _beside.move_toward(keel + DinghyLook.way_round(_beside - keel, to - keel), step_px)
 	apart = _beside - here
 	if to == here and apart.length() < 1.0 and out_of.is_past(here):
 		_leave_hull(body)

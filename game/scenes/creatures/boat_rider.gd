@@ -29,8 +29,10 @@ var life: PersonLife = null
 ## How far over the ground they are drawn now, and how far they have come, 0 to 1.
 var lift_px: float = 0.0
 var over: float = 0.0
-## se-ve-al-preso: the side of the hull they get out over (ZERO: they do not).
+## se-ve-al-preso: the side of the hull they get out over (ZERO: they do not), and the number of their place in the boat,
+## theirs for as long as they are in it, whoever else leaves it.
 var out_by: Vector2i = Vector2i.ZERO
+var place: int = 0
 var _look: PlayerLook = null
 var _from: Vector2 = Vector2.ZERO
 var _from_lift: float = 0.0
@@ -84,6 +86,15 @@ static func of(who: PlayerBody) -> BoatRider:
 		if rider != null and rider.body == who:
 			return rider
 	return null
+
+
+## se-ve-al-preso: the first place that none of `riders` has.
+static func free_place(riders: Array[BoatRider]) -> int:
+	for number: int in riders.size():
+		# Untyped: a freed rider cannot be given to a typed parameter.
+		if not riders.any(func(rider: Variant) -> bool: return is_instance_valid(rider) and (rider as BoatRider).place == number):
+			return number
+	return riders.size()
 
 
 ## Whether `who` is in one of the coast guard's boats, as this peer draws it.
@@ -156,6 +167,11 @@ func sit(delta: float, seat: Vector2, lift: float, faces: Vector2 = Vector2.ZERO
 		# Before the hull all the way, never behind its wheelhouse.
 		ground = seat.y
 		lift_px += ground - at.y
+	elif over >= 0.5 and at.y < seat.y:
+		# se-ve-al-preso: from behind the hull they are in it from half way on, and not from the last step.
+		ground = seat.y
+		lift_px += ground - at.y
+	lift_px = roundf(lift_px)
 	var here: Vector2 = (get_parent() as Node2D).to_local(Vector2(at.x, ground)).round()
 	life.draw_on(self, here)
 	offset = PlayerPose.OFFSET + Vector2(0.0, -lift_px)
@@ -196,7 +212,7 @@ func get_out(delta: float, by: Vector2i, to: Vector2) -> bool:
 	life.step(delta, Vector2.ZERO)
 	# In the hull they are before its far side, and past half way behind it.
 	var ground: float = maxf(at.y, _from.y) if over < 0.5 else at.y
-	lift_px += ground - at.y
+	lift_px = roundf(lift_px + ground - at.y)
 	life.draw_on(self, (get_parent() as Node2D).to_local(Vector2(at.x, ground)).round())
 	offset = PlayerPose.OFFSET + Vector2(0.0, -lift_px)
 	return over >= 1.0

@@ -6,4 +6,5 @@
 - [x] 4. The crew gets in one after another over water too (`DinghyCrew`)
 - [x] 5. The scrap, the marks and the calls stand over a creature as it is drawn, clear of its head (`CreatureLook`, `ApuntesKeeper`, `CallWindows`)
 - [x] 6. `test_se_ve_al_preso_solo.gd` (1 player) and `test_se_ve_al_preso_net.gd` (host and client)
-- [x] 7. Watched in the running game, beside the film of how it was
+- [x] 7. After a second reading: whoever runs off as they are freed never jumps over the hull, whoever is caught again beside it gets in from there, and everybody keeps their place in a boat (`DinghyLook`, `BoatRider`, `CaptiveLook`, `PatrolLook`), each with its test
+- [x] 8. Watched in the running game, beside the film of how it was

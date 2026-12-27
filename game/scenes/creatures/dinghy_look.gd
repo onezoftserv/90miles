@@ -218,14 +218,15 @@ func step_riders(delta: float, boat: Creature, takes: bool) -> void:
 			continue
 		var made := BoatRider.board(body, self)
 		if made != null:
+			made.place = BoatRider.free_place(riders)
 			riders.append(made)
 			_comers.erase(body)
 	_let_come(boat)
-	for index: int in riders.size():
-		if not riders[index].holds():
+	for rider: BoatRider in riders:
+		if not rider.holds():
 			continue
-		var seat: Vector2 = CAPTIVES[index % CAPTIVES.size()]
-		riders[index].sit(delta, global_position + Vector2(-seat.x if mirrored else seat.x, seat.y), CAPTIVE_LIFT_PX)
+		var seat: Vector2 = CAPTIVES[rider.place % CAPTIVES.size()]
+		rider.sit(delta, global_position + Vector2(-seat.x if mirrored else seat.x, seat.y), CAPTIVE_LIFT_PX)
 
 
 # se-ve-al-preso: whoever `rider` stands for is free and gets out over a side of the hull, one frame more of it; false once
@@ -237,7 +238,7 @@ func _climbs_out(rider: BoatRider, delta: float) -> bool:
 	if rider.out_by == Vector2i.ZERO and not HULL.has_point(here - global_position):
 		return false
 	var by: Vector2i = rider.out_by if rider.out_by != Vector2i.ZERO else way_out(rider.body)
-	return not rider.get_out(delta, by, stand_out(here, by))
+	return not rider.get_out(delta, by, beside(here, by))
 
 
 ## se-ve-al-preso: whether it is drawn lying on the beach, to be got out of and to stand beside.
@@ -270,20 +271,25 @@ func _is_taken(at: Vector2, who: PlayerBody) -> bool:
 ## se-ve-al-preso: where one who got out over the side `by` is drawn while their body is at `here` (absolute px): beside
 ## the hull for as long as that is in it, and where it is once it is out.
 func stand_out(here: Vector2, by: Vector2i) -> Vector2:
+	return beside(here, by) if BLOCKS.grow(CLEAR_PX).has_point(here - global_position) else here
+
+
+## se-ve-al-preso: the place on the side `by` of the hull nearest to `here` (absolute px). Whoever is on the way out keeps
+## to it wherever their body has gone meanwhile, so they never jump over the hull: from there they go round it.
+func beside(here: Vector2, by: Vector2i) -> Vector2:
 	var off: Vector2 = here - global_position
 	var round_it: Rect2 = BLOCKS.grow(CLEAR_PX)
-	if not round_it.has_point(off):
-		return here
+	var at: Vector2 = off.clamp(round_it.position, round_it.end)
 	match by:
 		Vector2i.UP:
-			off.y = round_it.position.y
+			at.y = minf(off.y, round_it.position.y)
 		Vector2i.LEFT:
-			off.x = round_it.position.x
+			at.x = minf(off.x, round_it.position.x)
 		Vector2i.RIGHT:
-			off.x = round_it.end.x
+			at.x = maxf(off.x, round_it.end.x)
 		_:
-			off.y = round_it.end.y
-	return global_position + off
+			at.y = maxf(off.y, round_it.end.y)
+	return global_position + at
 
 
 ## se-ve-al-preso: whether one at `at` (absolute px) is past its picture, so it no longer opens round them.

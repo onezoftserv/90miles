@@ -194,6 +194,63 @@ func test_a_friend_who_is_freed_gets_out_over_the_same_side_on_both_screens() ->
 			assert_true(await wait_until(func() -> bool: return not body.is_in_group(BoatAfloat.RIDES) and _look(body).acts.captive.apart_px == Vector2.ZERO, TIMEOUT_S), "and are where their body is")
 
 
+func test_two_in_the_dinghy_keep_their_seats_when_one_is_freed() -> void:
+	var pair := await _pair()
+	var boats := _boats(pair)
+	var landing: Vector2 = IslandLayout.cell_center(LANDING)
+	var peers: Array[int] = [CoopSession.HOST_ID, net.peer_id(pair[1])]
+	for peer: int in peers:
+		var captive := pair[0].body(peer)
+		CaptureRules.capture(captive, boats[0], patrol)
+		captive.seat_captive(landing)
+	assert_true(await wait_until(func() -> bool: return peers.all(func(peer: int) -> bool: return pair[1].body(peer).captive and pair[1].body(peer).position.distance_to(landing) < 4.0), TIMEOUT_S))
+	_draw(boats, 1.0)
+	for freed: int in peers:
+		var stays: int = peers[1 - peers.find(freed)]
+		var sat: Array[Vector2] = []
+		for session: CoopSession in pair:
+			assert_not_null(BoatRider.of(session.body(freed)), "both are seated")
+			sat.append(BoatRider.of(session.body(stays)).position)
+		CaptureRules.release(pair[0].body(freed))
+		assert_true(await wait_until(func() -> bool: return not pair[1].body(freed).captive, TIMEOUT_S))
+		for i: int in 16:
+			_draw(boats)
+			for index: int in 2:
+				assert_eq(BoatRider.of(pair[index].body(stays)).position, sat[index], "the other one stays where they sit, screen %d, step %d" % [index, i])
+		for session: CoopSession in pair:
+			assert_null(BoatRider.of(session.body(freed)), "out of it")
+		# Caught again, they get the seat that is free, and not the other's.
+		CaptureRules.capture(pair[0].body(freed), boats[0], patrol)
+		pair[0].body(freed).seat_captive(landing)
+		assert_true(await wait_until(func() -> bool: return pair[1].body(freed).captive, TIMEOUT_S))
+		_draw(boats, 1.0)
+		for index: int in 2:
+			var again := BoatRider.of(pair[index].body(freed))
+			assert_not_null(again)
+			assert_gt(again.position.distance_to(sat[index]), 8.0, "nobody sits on anybody, screen %d" % index)
+
+
+func test_two_on_the_launchs_deck_keep_their_places_when_one_goes() -> void:
+	var pair := await _pair()
+	var boats := _boats(pair)
+	var peers: Array[int] = [CoopSession.HOST_ID, net.peer_id(pair[1])]
+	for peer: int in peers:
+		pair[0].body(peer).global_position = pair[0].to_global(boats[0].position)
+		CaptureRules.capture(pair[0].body(peer), boats[0], patrol, true)
+	assert_true(await wait_until(func() -> bool: return peers.all(func(peer: int) -> bool: return pair[1].body(peer).captive_aboard and pair[1].body(peer).position.distance_to(boats[0].position) < 4.0), TIMEOUT_S))
+	_draw(boats, 1.0)
+	var sat: Array[Vector2] = []
+	for session: CoopSession in pair:
+		assert_not_null(BoatRider.of(session.body(peers[0])), "both sit on the deck")
+		sat.append(BoatRider.of(session.body(peers[1])).position)
+	CaptureRules.release(pair[0].body(peers[0]))
+	assert_true(await wait_until(func() -> bool: return not pair[1].body(peers[0]).captive, TIMEOUT_S))
+	_draw(boats, 0.5)
+	for index: int in 2:
+		assert_null(BoatRider.of(pair[index].body(peers[0])))
+		assert_eq(BoatRider.of(pair[index].body(peers[1])).position, sat[index], "the other one stays where they sit, screen %d" % index)
+
+
 func test_the_crew_gets_in_one_by_one_over_a_covered_landing_on_both_screens() -> void:
 	ground = DataEnums.Terrain.SHALLOWS
 	var pair := await _pair()

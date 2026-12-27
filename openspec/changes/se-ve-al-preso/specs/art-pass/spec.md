@@ -47,7 +47,7 @@ A captive who is not downed SHALL be drawn on every peer standing and walking wi
 - **THEN** they are on the same side of the soldier on both screens
 
 ### Requirement: Whoever is in a guard's boat sits in it
-Whoever is in the squad's dinghy or on the launch's deck, a captive or a swimmer hauled aboard, SHALL be drawn on every peer as a figure in the boat's own drawing, in their own look and clothing colours: over the hull and behind its near side, moving with it to the pixel, seated. A swimmer the launch pulls out of the sea SHALL be seen lifted over its side from where they swam, in at least three pictures, and then sit. Whoever is freed from the beached dinghy SHALL get out over a side of its hull in the steps the squad gets in by, a dry side when there is one and one where nobody stands, and be drawn standing beside it for as long as their place is in it; when they walk they go round the hull to their own place, never through it. If the boat goes meanwhile they are at their own place. The boat never opens round them, as it does for whoever is hidden behind it; once they are clear of it, or it is gone, pictures open round them again as round anybody. It is drawing only.
+Whoever is in the squad's dinghy or on the launch's deck, a captive or a swimmer hauled aboard, SHALL be drawn on every peer as a figure in the boat's own drawing, in their own look and clothing colours: over the hull and behind its near side, moving with it to the pixel, seated. A swimmer the launch pulls out of the sea SHALL be seen lifted over its side from where they swam, in at least three pictures, and then sit. Whoever is freed from the beached dinghy SHALL get out over a side of its hull in the steps the squad gets in by, a dry side when there is one and one where nobody stands, and be drawn standing beside it for as long as their place is in it; when they walk they go round the hull to their own place, never through it, and from one frame to the next they never jump, also when they run off in the instant they are freed. Caught again beside it, they get in from where they stand. Whoever is in a boat keeps their place in it for as long as they are there, whoever else gets out. If the boat goes meanwhile they are at their own place. The boat never opens round them, as it does for whoever is hidden behind it; once they are clear of it, or it is gone, pictures open round them again as round anybody. It is drawing only.
 
 #### Scenario: Solo, in the dinghy
 - **GIVEN** exactly one offline player seated in the beached dinghy
@@ -73,6 +73,21 @@ Whoever is in the squad's dinghy or on the launch's deck, a captive or a swimmer
 - **GIVEN** exactly one offline player seated in the beached dinghy, with dry sand on one side of it
 - **WHEN** they are freed, stand still, and then walk off past the other side
 - **THEN** they climb out over the dry side in several pictures, stand beside the hull with their own figure whole, go round it as they walk, and at no moment has the hull a hole
+
+#### Scenario: Solo, off at once
+- **GIVEN** exactly one offline player seated in the beached dinghy
+- **WHEN** they are freed and run off from that very instant, to whichever side
+- **THEN** they climb out over the side they began to, go round the hull when it lies between, are with their own place in a second or so, and from one frame to the next never jump
+
+#### Scenario: Solo, caught again beside it
+- **GIVEN** exactly one offline player who was freed from the beached dinghy and stands beside it
+- **WHEN** they are caught there again
+- **THEN** they climb back in from where they stand, on their feet or down, and sit in it once
+
+#### Scenario: Two captives in one boat
+- **GIVEN** a host and a client, both seated in the dinghy, or both on the launch's deck
+- **WHEN** one of them is freed, and caught again
+- **THEN** on both screens the other stays where they sit all the while, and nobody sits on anybody
 
 #### Scenario: Freed by a friend
 - **GIVEN** a host and a client, either of them seated in the dinghy

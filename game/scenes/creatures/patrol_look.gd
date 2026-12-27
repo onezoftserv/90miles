@@ -272,6 +272,7 @@ func take_aboard(rider: BoatRider) -> void:
 	if not is_instance_valid(rider):
 		return
 	rider.change_to(self)
+	rider.place = BoatRider.free_place(riders)
 	riders.append(rider)
 
 
@@ -297,6 +298,7 @@ func _step_deck(creature: Creature, delta: float) -> void:
 				continue
 			var made := BoatRider.board(body, self, true, not _seen_before)
 			if made != null:
+				made.place = BoatRider.free_place(riders)
 				riders.append(made)
 		# Taken, and no boat this peer sees has them, not even the dinghy that is about to: nobody who is gone stands on
 		# the beach.
@@ -304,17 +306,17 @@ func _step_deck(creature: Creature, delta: float) -> void:
 		if _unseated_s > UNSEATED_S:
 			IslandArrival.out_of_sight(waits)
 	_seen_before = true
-	for index: int in riders.size():
-		var seat: Vector2 = deck_px(index)
+	for rider: BoatRider in riders:
+		var seat: Vector2 = deck_px(rider.place)
 		var ground: float = hull.position.y + DECK_PX
-		riders[index].sit(delta, global_position + Vector2(seat.x, ground), ground - seat.y)
-		if riders[index].over >= 1.0 and riders[index].body.taken:
+		rider.sit(delta, global_position + Vector2(seat.x, ground), ground - seat.y)
+		if rider.over >= 1.0 and rider.body.taken:
 			# At the launch: whoever is taken watches somebody else from here on.
-			IslandArrival.out_of_sight(riders[index].body)
+			IslandArrival.out_of_sight(rider.body)
 	_show_near_side()
 
 
-## Where the one who came `index`th sits, from the boat's place, for the hull as it is drawn now.
+## Where whoever has place `index` on the deck sits, from the boat's place, for the hull as it is drawn now.
 func deck_px(index: int) -> Vector2:
 	if own_hull:
 		return Vector2(-OWN_STERN.x if mirrored else OWN_STERN.x, OWN_STERN.y) if view == CreatureAnim.SIDE else OWN_STERN_END

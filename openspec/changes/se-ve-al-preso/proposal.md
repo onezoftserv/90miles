@@ -6,8 +6,9 @@
 
 - **The captive is seen all the way.** Led down the picture, they walked behind the soldier, with no body, no tied hands and no rope. Their figure is now drawn off him, back along the way or to one side, and the rope goes from hand to hand.
 - **The dinghy goes round the launch.** With the beach north of the launch it sank behind the deck, or came out of it. It rows round an end of the hull now, in and out the same way.
-- **Whoever is freed gets out of the dinghy.** They stood up in the middle of its hull, which turned to glass round them until they walked off. They climb out over a dry side, stand beside it, and go round it.
+- **Whoever is freed gets out of the dinghy.** They stood up in the middle of its hull, which turned to glass round them until they walked off. They climb out over a dry side, stand beside it, and go round it, also when they run off in the very moment they are freed. Caught again there, they get in from where they stand.
 - **Nobody jumps into the boat.** From a landing that the tide had covered, all three soldiers were seated in one frame. They get in one after another there too.
+- **Everybody keeps their seat.** With two captives in a boat, freeing one slid the other to the next bench in one frame. A place is theirs now for as long as they are in the boat.
 - **The notes are over the soldier.** The scrap for one who waits at the dinghy hung in the middle of the boat, over the captive, and a scrap over a guard lay on his cap. Both now ask where a creature is drawn and how tall it is, and so do the marks of the notes and the windows of the calls.
 
 ## Impact
