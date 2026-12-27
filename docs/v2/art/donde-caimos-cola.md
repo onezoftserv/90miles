@@ -94,7 +94,7 @@ The loose colours are the edges with no dark line on purpose: the store runs out
 
 ## What of the spec it answers
 
-`art-pass`, "The places' pictures": the coffee window's sidewalk, a store with its shutter down and its window lit, a tent, a man in a sleeping bag, two people sitting on boxes and one with a sheet of paper on a clip, each like nobody else in the game; the light before sunrise; the sand they walked up from; no vessel, no empty chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole, and not one px of theirs over or under the hosts, the props or the caption.
+`art-pass`, "The places' pictures": the coffee window's sidewalk, a store with its shutter down and its window lit, a tent, a man in a sleeping bag, two people sitting on boxes and one with a sheet of paper on a clip, each like nobody else in the game; the light of daybreak with the lamps still lit; the sand they walked up from; no vessel, no empty chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole, and not one px of theirs over or under the hosts, the props or the caption.
 
 `crossing`, "Three lights on the coast": seven lamps, close together, like no other place by day or by night.
 

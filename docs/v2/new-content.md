@@ -15,7 +15,7 @@ Drawn before the changes were written: the raft stays on the beach, and nothing 
 | 2 | **¿Y la balsa?** | ways off | Somebody has your raft, and the other ways off are worth using at last | 1 run of 2, on island 3 or 4; 2 of 3 once all five cards exist | 7,400, in 3 parts |
 | 3 | **Felo y el tareco** | person | A man with a new business each time, and the enormous thing it leaves on your raft | 1 run of 2, on island 1 | 7,850, in 2 parts |
 | 4 | **El amarillo** | person, forks | The arrow at the fork has a price, a vote and, later, a passenger | 1 run of 2, at its three forks | 8,900, in 4 parts |
-| 5 | **¿Dónde caímos?** | endings | Eight places to land, all of them in the middle of somebody else's morning | Every landing | 4,600, in 2 parts |
+| 5 | **¿Dónde caímos?** | endings | Eight places to land, all of them in the middle of somebody else's morning | Every landing | 5,700, in 2 parts |
 | 6 | **Lo guardao** | between runs | You leave one thing in a tin for whoever comes next, which is you | One thing at a time, if you want | 1,500 |
 | After | **Todo incluido** | island | A hotel on island 2 where you hide by walking slowly with a towel | 1 run of 4 | 8,500, in 3 parts |
 
@@ -372,7 +372,7 @@ The eight: a golf course at sprinkler time; a hotel pool where the towel man wan
 
 **What writing it settled** (`donde-caimos`: the first four places, the golf course, the marina, the coffee window and the dog beach; and `tres-luces`):
 
-- **The shore first, then the place.** With the place in front of everything, some thirty lines that say sand, beach or pier turned false: nobody walks up a beach on a golf course. The other way round not one line of the endings changes. That is why the first piece can go out alone, before there is anything to choose.
+- **The shore first, then the place.** With the place in front of everything, some thirty lines that say sand, beach or pier turned false: nobody walks up a beach on a golf course. The other way round only one line of the endings changes, in the third telling of *Solo*, which had left the beach already. That is why the first piece can go out alone, before there is anything to choose.
 - Every run lands somewhere, by its number: three places are dealt, and without a light it is the one ahead.
 - Each place has two scenes, and the second time there it is always the other one.
 - **The last crossing is 10 seconds longer for everybody,** and not 15 for whoever goes to one side: that made curiosity a tax, and past 160 seconds a lone raft is swept past the coast. In those ten the Gulf Stream lets go and the sea takes nothing from whoever is swimming. The bot, given only ten more seconds of sea and no lights, landed 37 times out of 47; without them, 39.
@@ -382,7 +382,7 @@ The eight: a golf course at sprinkler time; a hotel pool where the towel man wan
 - The coast is drawn low enough to be seen. The lights the last crossing has today are under the day's panel, and nobody has ever seen them.
 - The four of the second part have their change too (`otros-cuatro-sitios`). The pool and the class are the two scenes of one place, and the free place is the line outside the store: the game has been joking about lines since island 1, and this is one that people are in because they like it.
 
-**Size.** Two parts. The first four places: about 3,200 lines in two pull requests, the pages and then the pictures (counted on a draft, most of it dialogues, pictures' files and tests; 2,100 was the guess); and the three lights: about 1,250. Together twice what this plan first said. Four more places: about 1,250. Like the endings' pictures (#239, 2,517 for six). **Reuses** the lights of the last crossing (`FalseShore`), the slots of the endings (`EndingScene`) and pictures composed from the game's own ground (`EndingArtData`). **New:** a place as a row of data with its lines and its picture, a second picture in one ending, three true lights, a reef gap that follows the one you chose.
+**Size.** Two parts. The first four places: about 3,200 lines in two pull requests, the pages and then the pictures (counted on a draft, most of it dialogues, pictures' files and tests; 2,100 was the guess); and the three lights: about 1,250. Together three times what this plan first said. Four more places: about 1,250. Like the endings' pictures (#239, 2,517 for six). **Reuses** the lights of the last crossing (`FalseShore`), the slots of the endings (`EndingScene`) and pictures composed from the game's own ground (`EndingArtData`). **New:** a place as a row of data with its lines and its picture, a second picture in one ending, three true lights, a reef gap that follows the one you chose.
 
 **Where it can go wrong.** The end of that crossing is its fullest part. On the plain raft it lasts 150 seconds; the last cutter holds the screen until 140 and the rocks come at 146. So the crossing gets the seconds it takes to read three hints, and that length goes to the Duet chat with the bot's measure. And three more pages are 21 to 28 seconds of reading, which nearly doubles the ending of somebody alone: a gift the first times, three presses the tenth, and for a person to judge. The game teaches that a true light does not flicker, so none of the three does.
 

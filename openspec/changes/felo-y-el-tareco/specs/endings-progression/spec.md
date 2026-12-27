@@ -52,7 +52,7 @@ When a run is built by the player who hosts it or plays alone, and neither a kep
 - **THEN** it starts with the fourth
 
 #### Scenario: Solo, no prize for a crowd
-- **GIVEN** the same book with two things due, and eight numbers of which the second brings one of them on island 2 and the sixth brings both
+- **GIVEN** one offline player with 30 trips, whose book marks everything on trip 29 but two things, both marked on trip 12, and eight numbers of which the second brings one of them on island 2 and the sixth brings both
 - **WHEN** a run is started
 - **THEN** it starts with the second
 

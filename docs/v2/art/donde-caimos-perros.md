@@ -73,7 +73,7 @@ The loose colours are the edge of the towel laid out, which has no dark line on 
 
 ## What of the spec it answers
 
-`art-pass`, "The places' pictures": sand and the water's edge, a parasol with a row of bowls and folded towels, a sign with a paw, three dogs of three kinds, one of them a dachshund, a lady bending over hers, like nobody else in the game; the light before sunrise; the sand they walked up from, with their footprints; no vessel, no chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the lady, the dogs, the props and the caption. `EndingArtData.problems()` is empty.
+`art-pass`, "The places' pictures": sand and the water's edge, a parasol with a row of bowls and folded towels, a sign with a paw, three dogs of three kinds, one of them a dachshund, a lady bending over hers, like nobody else in the game; the light of daybreak with the lamps still lit; the sand they walked up from, with their footprints; no vessel, no chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the lady, the dogs, the props and the caption. `EndingArtData.problems()` is empty.
 
 ## Decided here
 

@@ -68,7 +68,7 @@ The loose colours are the edges with no dark line on purpose: the course is grou
 
 ## What of the spec it answers
 
-`art-pass`, "The places' pictures": the lawn in stripes of two shades, the bunker, the flag in its hole, two sprinklers at work, the cart with its man; the light before sunrise; the sand they walked up from, with the sea behind it; no vessel, no chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the cart, the props and the caption. `EndingArtData.problems()` is empty.
+`art-pass`, "The places' pictures": the lawn in stripes of two shades, the bunker, the flag in its hole, two sprinklers at work, the cart with its man; the light of daybreak with the lamps still lit; the sand they walked up from, with the sea behind it; no vessel, no chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the cart, the props and the caption. `EndingArtData.problems()` is empty.
 
 ## Decided here
 

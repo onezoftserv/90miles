@@ -94,7 +94,7 @@ The loose colours are the edges with no dark line on purpose: the canal and the 
 
 ## What of the spec it answers
 
-`art-pass`, "The places' pictures": the golf course's lawn with no golf, a flowered arch, a table with its cake, paper lanterns, a canal wall behind, the girl in pink with her father, an aunt counting and two couples; the light before sunrise; the sand they walked up from, with the sea behind it; no vessel, no empty chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the family, the couples, the props and the caption. `EndingArtData.problems()` is empty.
+`art-pass`, "The places' pictures": the golf course's lawn with no golf, a flowered arch, a table with its cake, paper lanterns, a canal wall behind, the girl in pink with her father, an aunt counting and two couples; the light of daybreak with the lamps still lit; the sand they walked up from, with the sea behind it; no vessel, no empty chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the family, the couples, the props and the caption. `EndingArtData.problems()` is empty.
 
 ## Decided here
 

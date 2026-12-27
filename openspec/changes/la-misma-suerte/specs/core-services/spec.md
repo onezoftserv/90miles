@@ -24,7 +24,7 @@ A roll made on the host by something a player or a thing does in a run SHALL com
 - **THEN** they are as many as the net's weights say, within 3 in a hundred
 
 ### Requirement: No roll without a seed
-The project's checks SHALL fail when a script of the game asks the machine's own dice, or makes a die and gives it no seed, unless that script is on a list that says why: what is only drawn or heard, and the choice of the run's number itself. Neither the game nor its bots SHALL seed the machine's own dice. The rule is the same with 1 player.
+The project's checks SHALL fail when a script of the game asks the machine's own dice, or makes a die and gives it no seed, unless that script is on a list that says why: what is only drawn, heard or read, the choice of the run's number itself, the port a friend's door tries, and what has no run number to ask, as a test or a dev scene. Neither the game nor its bots SHALL seed the machine's own dice. The rule is the same with 1 player.
 
 #### Scenario: Somebody forgets
 - **GIVEN** a new creature whose script calls `randf()`
