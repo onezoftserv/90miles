@@ -65,7 +65,8 @@ func active() -> bool:
 	if hud == null or not is_instance_valid(hud) or hud.solo or not is_instance_valid(hud.session):
 		return false
 	var own: PlayerBody = hud.spectate.own
-	return Anima.may_help(own) and hud.spectate.active()
+	# Under the host-lost screen the body is already gone: a freed one can't go into a typed argument.
+	return is_instance_valid(own) and Anima.may_help(own) and hud.spectate.active()
 
 
 ## desde-la-otra-orilla: whether they do it alive, from the next shore: no crab, and nothing about coming back.
