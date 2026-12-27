@@ -651,7 +651,7 @@ script = ExtResource("3_line")
 id = &"ramon_la_foto_done_2"
 speaker_id = &"ramon"
 text_es = "Detrás dice «Pa' mi viejo. Nos vemos allá». Allá, mijo. Si la balsa llegó sin él, digo yo que se bajó en otro cayo: ese nunca esperó la parada, ni en la guagua."
-text_en = "On the back it says \"For my old man. See you over there.\" Over there, mijo. If the raft got here without him, I say he hopped off at some other cay: he never waited for his stop, not even on the guagua."
+text_en = "On the back it says \"For my old man. See you over there.\" Over there, mijo. If the raft got here without him, I say he hopped off at some other cay: even on the guagua, he never waited for his stop."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_ramon_la_foto_done_3"]
