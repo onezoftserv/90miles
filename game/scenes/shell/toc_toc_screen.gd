@@ -80,8 +80,14 @@ func bind(source: GameSettings, host_house: HouseNote, shown_label: String) -> v
 		(field if field.text.is_empty() else copy_button).grab_focus()
 		return
 	_router.changed.connect(_show_router)
-	router_button.grab_focus()
 	_show_router()
+	(router_button if router_button.visible else copy_button).grab_focus()
+
+
+## A phone may have found a Wi-Fi, or lost it, since the window opened (PhoneFrame asks every few seconds).
+func look_again() -> void:
+	if _router != null:
+		_show_router()
 
 
 ## Shuts what this window opened: this computer's port and the router's.
@@ -116,7 +122,12 @@ func _show_router() -> void:
 	var now: RouterPort.State = _router.state
 	var answered: bool = _asking and now != RouterPort.State.ASKING and now != RouterPort.State.CLOSED
 	_asking = now == RouterPort.State.ASKING
-	router_line.text = ROUTER_LINES[now]
+	# toc-toc-en-el-telefono: a phone on its company's network has no router to ask, and there a knock seldom gets through.
+	var is_by_data: bool = TouchNames.on and (_router.networks.call() as PackedStringArray).is_empty()
+	if is_by_data and router_button.has_focus():
+		copy_button.grab_focus()
+	router_button.visible = not is_by_data
+	router_line.text = PhoneNet.BY_DATA if is_by_data else ROUTER_LINES[now]
 	router_button.disabled = _asking or _is_waiting or now == RouterPort.State.OPEN
 	copy_button.disabled = _asking
 	if not answered:
@@ -191,6 +202,10 @@ func _say(text: String, error: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
-		back_requested.emit()
+		# toc-toc-en-el-telefono: one back too many on the way from the chat would throw away the message just sent.
+		if TouchNames.on and _is_waiting and status.text != PhoneNet.STILL_WAITING:
+			_say(PhoneNet.STILL_WAITING, false)
+		else:
+			back_requested.emit()
 		if is_inside_tree():
 			get_viewport().set_input_as_handled()

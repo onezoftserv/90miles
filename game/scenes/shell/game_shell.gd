@@ -1147,11 +1147,17 @@ func join_again() -> bool:
 		return false
 	# quien-toca: if nobody answers, it is not for a firewall: this very door opened before.
 	_was_in = _request.target.label
+	_way_back_until_s = float(clock.call()) + CoopSession.DISCONNECT_DOWNED_S
 	# irse-tambien-cuenta: nobody may be there to answer.
 	if flow == Flow.RUN and session != null:
 		_add_up_cut(_how_it_went())
 	_return_to_run(_request.target)
 	return true
+
+
+## toc-toc: a game somebody else hosts was asked for and has not let this player in yet, which can take minutes.
+func is_joining() -> bool:
+	return _joining
 
 
 # How the host of this guest's run went, by the last word it sent.
