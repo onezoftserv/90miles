@@ -1,7 +1,7 @@
 class_name RaftJob
 extends BuildSite
 ## A mend or a fitting being worked on a raft (island-stop "Raft jobs are shared"): a build site on
-## the raft's work point, at the same path on every peer (`Raft/Job`). Anyone deposits its inputs
+## the raft, where the finished thing will be (`Raft.job_offset`), at the same path on every peer (`Raft/Job`). Anyone deposits its inputs
 ## and works it as at any build site, and its deposits and progress reach every peer the way a
 ## level site's do. It never becomes a structure: when the work is done the host tells the raft
 ## (`Raft.finish_job`), which mends or fits itself and closes the job everywhere; a client's copy
@@ -24,6 +24,11 @@ func _note_given(player: PlayerBody, id: StringName, count: int) -> void:
 func aim_from(from: Vector2) -> Vector2:
 	var on_hull: bool = is_instance_valid(raft) and recipe.output_kind != RecipeData.OutputKind.VESSEL_UPGRADE
 	return raft.aim_from(from) if on_hull else global_position
+
+
+## quien-cae-suelta: the raft's, for a fitting too: it is worked from anywhere along the raft.
+func near_side(from: Vector2) -> Vector2:
+	return raft.aim_from(from) if is_instance_valid(raft) else global_position
 
 
 ## Host: what each player put in, {body, id, count} per deposit.

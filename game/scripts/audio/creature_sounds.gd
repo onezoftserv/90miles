@@ -10,7 +10,7 @@ extends Node
 ##   its `voice_serial` grows (the stray dog).
 ## - la-guardia-y-los-bichos: a loop while its state is one its `state_loop_ids` names (the raid crabs marching, a
 ##   crocodile's grip), from the nearest that has it.
-## - el-ambiente: two knocks as every BuildPuff appears (a build finished).
+## - el-ambiente: two knocks as every BuildPuff appears (a build finished; not the half-built raft's, `half`).
 ## - A swing as every SwingArc appears, and a puff as every DeathPuff of an animal appears (los-rincones: a thing that came apart clatters, or goes
 ##   with the water in the hurricane); a creature that
 ##   vanished beside a puff is the one that died there and its death sound plays too.
@@ -330,7 +330,8 @@ func _on_drawn(held: WeakRef) -> void:
 		_place_in(arc.stroke_in_s() - tuning.swing_lead_s, tuning.swing_ids.get(int(arc.style), tuning.swing_id), at)
 		return
 	if node is BuildPuff:
-		_place(tuning.build_done_id, at)
+		if not (node as BuildPuff).half:
+			_place(tuning.build_done_id, at)
 		return
 	if (node as DeathPuff).of_thing:
 		var weather: WeatherData = session.sky.weather.current if session.sky != null and session.sky.weather != null else null

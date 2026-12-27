@@ -111,7 +111,7 @@ static func apply_decoy(effect: EffectData, actor: PlayerBody) -> void:
 
 
 ## lo-armado-cumple: why an item's DECOY effect used by `actor` now would light nothing, or OK. The host
-## decides by it and every peer's HUD says it (a client from the way its own body last moved and the
+## decides by it and every peer's HUD says it (a client from the way its own body last walked or swam and the
 ## flares it draws).
 static func decoy_reason(effect: EffectData, actor: PlayerBody) -> ItemUser.Reason:
 	var keeper := of(CoopSession.of(actor))
@@ -326,7 +326,7 @@ func flares_burning() -> int:
 	return count
 
 
-## The way `body` faces: the direction it last moved in on this peer (down before it ever moved).
+## The way `body` faces: the direction it last walked or swam in of itself on this peer (down before it ever did).
 func facing_of(body: PlayerBody) -> Vector2:
 	return _facing.get(session.peer_of(body), Vector2.DOWN) if session != null else Vector2.DOWN
 
@@ -348,8 +348,8 @@ func flares_left_s() -> PackedFloat32Array:
 func _track_facing() -> void:
 	for peer: int in session.peer_ids():
 		var body := session.body(peer)
-		if body != null and is_instance_valid(body) and body.velocity.length() > FACING_MIN_SPEED:
-			_facing[peer] = body.velocity.normalized()
+		if body != null and is_instance_valid(body) and body.own_step.length() > FACING_MIN_SPEED:
+			_facing[peer] = body.own_step.normalized()
 
 
 # --- smouldering scrub ----------------------------------------------------------------------------

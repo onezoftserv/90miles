@@ -175,6 +175,10 @@ var rest_state: int = 0
 var _interact_was_held: bool = false
 ## la-orilla: out of energy in the water: floats, strokes ignored, until it has its breath back.
 var winded: bool = false
+## quien-cae-suelta: the last step they took of themselves (px/s). What carries them is in `velocity` too and never here:
+## the weather's push, the current under one with no strength to swim, a friend who drags them. The side a body faces
+## for what it lets go of (LightKeeper), and whether it stands still (ApuntesKeeper), are asked of this one.
+var own_step: Vector2 = Vector2.ZERO
 
 @onready var meters: SurvivalMeters = $SurvivalMeters
 @onready var camera: Camera2D = $Camera
@@ -272,6 +276,8 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		wind = StormExposure.push(climate, terrain, cell, storm_out_in_it())
 	movement_state = result.movement
 	stealth_state = result.stealth
+	var carried: bool = downed or captive or (result.movement == MovementStep.Move.FLOAT and not TerrainQuery.stands_in(terrain.terrain_at(stepped_from)))
+	own_step = Vector2.ZERO if carried else result.velocity * TILE_SIZE
 	velocity = (result.velocity + wind) * TILE_SIZE
 	_move(velocity * delta)
 	_keep_in_room()

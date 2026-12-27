@@ -242,6 +242,7 @@ func _rise(site: BuildSite) -> void:
 	var puff := BuildPuff.new()
 	puff.position = site.position
 	puff.look = self
+	puff.half = true
 	spread(puff)
 	site.get_parent().add_child(puff)
 

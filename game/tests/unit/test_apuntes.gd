@@ -148,7 +148,7 @@ func test_solo_watching_a_crab_unseen_for_ten_seconds_writes_its_entry() -> void
 	assert_not_null(keeper, "the notes keeper stands beside the libreta's")
 	var crab := _creature(shell, CRAB)
 	watch_signals(keeper)
-	player.velocity = Vector2.ZERO
+	player.own_step = Vector2.ZERO
 	keeper.step(6.0)
 	assert_eq(keeper.watching.size(), 1, "standing still, within sight, and it is on to nobody")
 	assert_false(keeper.apuntes.has(CRAB))
@@ -171,14 +171,14 @@ func test_solo_moving_upright_far_away_or_noticed_is_not_watching() -> void:
 	var keeper := _keeper(shell)
 	var player: PlayerBody = shell.session.body(1)
 	var crab := _creature(shell, CRAB)
-	player.velocity = Vector2(40.0, 0.0)
+	player.own_step = Vector2(40.0, 0.0)
 	player.movement_state = MovementStep.Move.WALK
 	keeper.step(1.0)
 	assert_eq(keeper.watching.size(), 0, "walking is not watching")
 	player.movement_state = MovementStep.Move.CROUCH
 	keeper.step(1.0)
 	assert_eq(keeper.watching.size(), 1, "crouched, moving or not, is")
-	player.velocity = Vector2.ZERO
+	player.own_step = Vector2.ZERO
 	player.movement_state = MovementStep.Move.WALK
 	_state(crab, &"CHASE")
 	keeper.step(1.0)
@@ -201,7 +201,7 @@ func test_solo_the_patrol_is_watched_only_with_the_eye_shut() -> void:
 	var player: PlayerBody = shell.session.body(1)
 	var soldier := _creature(shell, SOLDIER)
 	_state(soldier, &"WALK")
-	player.velocity = Vector2.ZERO
+	player.own_step = Vector2.ZERO
 	player.spot_shown = 0.4
 	keeper.step(5.0)
 	assert_eq(keeper.watching.size(), 0, "while the eye is open they are on to you")
@@ -247,7 +247,7 @@ func test_solo_the_libreta_page_lists_the_notes_and_a_press_chooses() -> void:
 	var keeper := _keeper(shell)
 	var player: PlayerBody = shell.session.body(1)
 	_creature(shell, CRAB)
-	player.velocity = Vector2.ZERO
+	player.own_step = Vector2.ZERO
 	keeper.step(5.0)
 	keeper.step(5.0)
 	var page := PAGE_SCENE.instantiate() as LibretaPage

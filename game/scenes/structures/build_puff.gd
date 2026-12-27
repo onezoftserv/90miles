@@ -12,8 +12,7 @@ const PUFFS: int = 8
 ## The landing's squash share (a spring kick).
 const LAND_KICK: float = 0.3
 
-## The new structure's look, which lands; null for a puff alone (a client before the spawner
-## brings the structure).
+## The new structure's look, which lands; null for a puff alone (a client's until what was built is there, `awaits`).
 var look: Node2D = null
 ## de-la-mano-al-sitio: a thing drawn wide of its own spot (the raft): how wide its ring opens, how deep for that, of how
 ## many puffs, and the point of the look, from its origin, that stays where it is while it lands.
@@ -21,6 +20,12 @@ var radius_px: Vector2 = RADIUS_PX
 var depth_share: float = 0.5
 var puffs: int = PUFFS
 var pivot: Vector2 = Vector2.ZERO
+## quien-cae-suelta: a build that has only come half way (StructureLook): its dust, and none of the knocks that say
+## that a build is done (CreatureSounds).
+var half: bool = false
+## quien-cae-suelta: a client's puff opens as its site is done, and what was built comes from the host a moment later: it
+## lands in this one when it is there.
+var awaits: bool = false
 var bounce: BodyBounce = BodyBounce.new()
 var _age_s: float = 0.0
 
@@ -32,6 +37,19 @@ func _init() -> void:
 func _ready() -> void:
 	if is_instance_valid(look):
 		land(look)
+
+
+# What came to stand on its spot since it opened.
+func _find() -> void:
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
+		var made := node as Node2D
+		if made == null or made.get_parent() != get_parent() or not made.position.is_equal_approx(position):
+			continue
+		var drawn := made.get_node_or_null(^"Look") as Node2D
+		if drawn != null:
+			awaits = false
+			land(drawn)
+		return
 
 
 ## `thing`'s look lands in it.
@@ -63,6 +81,8 @@ func _process(delta: float) -> void:
 ## One frame of `delta` seconds.
 func step(delta: float) -> void:
 	_age_s += delta
+	if awaits:
+		_find()
 	bounce.step(delta, false)
 	if is_instance_valid(look):
 		_squash(bounce.scale(0.0) if _age_s < LIFE_S else Vector2.ONE)

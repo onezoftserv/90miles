@@ -4124,7 +4124,7 @@ The flame of a lit camp fire, of a raft's lit stove, of a torch or a chismosa in
 - **THEN** some of its embers still glow in a small clear place, and no rule counts it as a light or a fire
 
 ### Requirement: A fire says how it burns
-Every peer SHALL draw a camp fire by the moment of its life, worked out from its lit and low states alone: it catches (a small flame, then a half one), burns whole in an uneven beat of its own, sinks to a small flame while it burns low, leaps higher than its wood with a handful of sparks when it is fed, and is beaten down in steps by a weather that will put it out, in time with the seconds that weather takes. Its light SHALL be weaker while it is small and its reach SHALL NOT change. A peer that joins SHALL see the fire as it is, with no moment played. With "Reducir destellos" on its light holds steady and the shape of the flame still tells. A lone offline player sees the same.
+Every peer SHALL draw a camp fire by the moment of its life, worked out from its lit and low states and from the wood still on its way to it ("What is put in goes out of the hands"): it catches (a small flame, then a half one), burns whole in an uneven beat of its own, sinks to a small flame while it burns low, leaps higher than its wood with a handful of sparks when it is fed, and is beaten down in steps by a weather that will put it out, in time with the seconds that weather takes. Its light SHALL be weaker while it is small and its reach SHALL NOT change. A peer that joins SHALL see the fire as it is, with no moment played. With "Reducir destellos" on its light holds steady and the shape of the flame still tells. A lone offline player sees the same.
 
 #### Scenario: Solo, the last minute
 - **GIVEN** one offline player with a driftwood by a fire that has just begun to burn low
@@ -4139,7 +4139,7 @@ Every peer SHALL draw a camp fire by the moment of its life, worked out from its
 #### Scenario: On a client
 - **GIVEN** a host and a client by a fire of the host's
 - **WHEN** it burns low and is fed on the host
-- **THEN** it sinks and leaps on the client, and nothing new was sent
+- **THEN** it sinks, and leaps on the client when the wood lands, and nothing new was sent but the wood's flight
 
 ### Requirement: A fire dies
 When a fire goes out every peer SHALL see its flame drop to a tongue and go, a puff of white smoke climb (thicker in the rain), thinner smoke for about two seconds, and the embers in its wood go out one by one within half a minute. A fire that leaves nothing behind SHALL also leave a burnt place on the ground that is gone within three seconds, the column that stood over it SHALL climb out from where it was, and its pool of light SHALL die down there; no fire's light SHALL grow as it goes out. A fire left behind with its island SHALL end with no sign on the next one. Solo, offline, it is the same.

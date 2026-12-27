@@ -136,12 +136,13 @@ static func _swings(watcher: PlayerBody) -> bool:
 	return false
 
 
-## Whether `watcher` can watch at all now: in play, on their feet, and still or crouched.
+## Whether `watcher` can watch at all now: in play, on their feet, and still or crouched. quien-cae-suelta: still is
+## taking no step: who stands in the hurricane's wind watches from there.
 static func is_quiet(watcher: PlayerBody, with: ApuntesTable) -> bool:
 	if watcher == null or not is_instance_valid(watcher) or watcher.meters.dead or watcher.downed or watcher.captive or watcher.left_island:
 		return false
 	var low: bool = watcher.movement_state == MovementStep.Move.CROUCH or watcher.movement_state == MovementStep.Move.CRAWL
-	return low or watcher.velocity.length() <= with.still_px_per_s
+	return low or watcher.own_step.length() <= with.still_px_per_s
 
 
 ## Whether `creature` (of `row`'s kind) is within `watcher`'s sight and not on to anyone, nor warning of a bite.

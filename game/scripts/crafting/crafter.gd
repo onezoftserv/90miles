@@ -125,6 +125,11 @@ func works_site() -> bool:
 	return is_at_site() and _site.work_room() > BuildSite.STAGE_EPSILON and (not _site.needs_strength(body) or _site.recipe.exhausted_work_factor > 0.0)
 
 
+## quien-cae-suelta: whether that site is `site`.
+func builds(site: BuildSite) -> bool:
+	return works_site() and _site == site
+
+
 ## las-manos-en-la-obra: the recipe being made at a bench now (null: none, or a build's site), the seconds of
 ## it done and the seconds it takes, for the row every peer draws it from.
 func recipe_at_bench() -> RecipeData:
@@ -457,7 +462,7 @@ func advance(delta: float) -> void:
 
 func _advance_station(delta: float) -> void:
 	# A body that is down (a solo last stand too), captive or dead finishes nothing.
-	if body.downed or body.captive or body.meters.dead or not is_instance_valid(_station) or not _in_reach(_station):
+	if _hands_taken() or not is_instance_valid(_station) or not _in_reach(_station):
 		cancel()
 		return
 	# rope-refining (crafting-inventory "Refining costs energy"): a bench recipe with a work cost
@@ -486,7 +491,9 @@ func _advance_station(delta: float) -> void:
 # go ends the work and keeps the progress. Work never runs past the site's limit, and a recipe with a
 # work cost charges each second actually worked (D3): no energy, no work.
 func _advance_site(delta: float) -> void:
-	if not is_instance_valid(_site) or _site.built or not _in_reach(_site):
+	# quien-cae-suelta: as at the bench, a body that is down, captive or dead works at nothing: a mend, an awning or
+	# a fire on the ground went on by itself under whoever fell beside it. What was done stays done.
+	if _hands_taken() or not is_instance_valid(_site) or _site.built or not _in_reach(_site):
 		_end_site_work()
 		return
 	var recipe := _site.recipe
@@ -539,7 +546,11 @@ func _speed(recipe: RecipeData) -> float:
 
 # The body holds interact and can act: not downed (a solo last stand lies down too), not captive.
 func _holding() -> bool:
-	return body.intent.interact_held and not body.downed and not body.captive and not body.meters.dead
+	return body.intent.interact_held and not _hands_taken()
+
+
+func _hands_taken() -> bool:
+	return body.downed or body.captive or body.meters.dead
 
 
 # The work on a site stops: the site tells every peer where it stopped.

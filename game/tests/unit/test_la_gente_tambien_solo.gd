@@ -195,15 +195,20 @@ func test_solo_papo_works_at_the_raft_beside_you() -> void:
 		return
 	body.global_position = site.global_position + Vector2(-20.0, 6.0)
 	var stands := Vector2.ZERO
+	# Beside the raft as it is drawn, a step and more from it.
 	for way: Vector2 in [Vector2.DOWN, Vector2.UP, Vector2.LEFT, Vector2.RIGHT]:
-		if GroundLook.is_dry(papo, site.global_position + way * 40.0) and GroundLook.is_dry(papo, site.global_position + way * 24.0):
-			stands = way * 40.0
-			break
+		for px: float in [40.0, 48.0, 56.0]:
+			var at: Vector2 = site.global_position + way * px
+			var gap: float = site.interactable.distance_from(at)
+			if stands == Vector2.ZERO and gap >= 8.0 and gap <= 40.0 and GroundLook.is_dry(papo, at) and GroundLook.is_dry(papo, at - way * 20.0):
+				stands = way * px
 	assert_ne(stands, Vector2.ZERO, "dry ground beside the site")
 	papo.global_position = site.global_position + stands
 	for need: Array in [[&"driftwood", 6], [&"inner_tube", 2], [&"rope", 3]]:
 		body.inventory.add(need[0], need[1])
 	site.deposit(body)
+	body.set_physics_process(false)
+	assert_true(body.crafter.start_work(site))
 	var worked: Dictionary[StringName, bool] = {}
 	for i: int in 120:
 		site.work(0.004)
@@ -212,7 +217,8 @@ func test_solo_papo_works_at_the_raft_beside_you() -> void:
 	assert_gt(site.progress(), 0.0, "the raft comes on")
 	var hands: Array = worked.keys().filter(func(shown: StringName) -> bool: return String(shown).begins_with("work"))
 	assert_eq(hands.size(), 1, "his hands on it: %s" % [worked.keys()])
-	assert_gt(papo.look.apart.dot(-stands), 0.0, "stepped up to it")
+	var gap: float = site.interactable.distance_from(papo.global_position)
+	assert_almost_eq(site.interactable.distance_from(papo.global_position + papo.look.apart), maxf(gap - 20.0, 0.0), 2.0, "stepped up to it, and not onto it")
 	for i: int in 180:
 		papo.look.step(STEP_S)
 	assert_eq(papo.look.apart, Vector2.ZERO, "and back when nobody works")

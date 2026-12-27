@@ -125,9 +125,9 @@ func test_solo_a_thrown_flare_leaves_the_hand_burns_and_goes() -> void:
 
 func test_solo_the_host_faces_where_the_body_last_moved() -> void:
 	assert_eq(keeper.facing_of(me), Vector2.DOWN, "before it ever moved")
-	me.velocity = Vector2(-40.0, 0.0)
+	me.own_step = Vector2(-40.0, 0.0)
 	keeper.step(0.0)
-	me.velocity = Vector2.ZERO
+	me.own_step = Vector2.ZERO
 	keeper.step(0.0)
 	assert_eq(keeper.facing_of(me), Vector2.LEFT, "standing still keeps the facing")
 	var spot: Vector2 = keeper.throw_flare(me, 3.0, 10.0)
