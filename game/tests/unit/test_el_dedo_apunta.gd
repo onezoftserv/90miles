@@ -110,6 +110,18 @@ func test_the_thumb_looks_near_and_far() -> void:
 			controls.release(0)
 
 
+# desde-la-otra-orilla: whoever landed first and waits alive has the same three.
+func test_alive_on_the_next_shore_the_thumb_looks_the_same() -> void:
+	_run_with([TITA], PHONES[1])
+	session.body(HOST).left_island = true
+	hud.spectate.update()
+	controls.set_mode(TouchControls.Mode.PLAY)
+	assert_true(_keys().from_afar())
+	controls.press(0, controls.stick_rest())
+	var end: float = controls.reach_of(Vector2.RIGHT, TouchControls.AIM_AT)
+	assert_almost_eq(_looks(Vector2.RIGHT, lerpf(TouchControls.STICK_DEAD, end, 0.5)), AnimaTuning.standard().reach_tiles * 0.95 * 0.5, 0.02)
+
+
 # The host refuses whatever is past nine tiles from the friend: the end of the thumb's way must not be.
 func test_the_farthest_spot_is_one_the_host_takes() -> void:
 	_run_with([TITA], PHONES[0])
