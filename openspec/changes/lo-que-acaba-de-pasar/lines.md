@@ -544,7 +544,7 @@
 | `ramon_mar_calma_5` | Callao se oye mejor el mar, mijo. Y yo hablando. | Hush, mijo, and hear the sea. Look who's talking. | new |
 | `ramon_mar_estrecho_1` | El Estrecho es largo, mijo, pero no tiene lomas. | The Straits are long, mijo, but there aren't any hills. | new |
 | `ramon_mar_lancha_1` | Esos pescan con luz, mijo, y mira: ni una picá. | They fish with a light, mijo, and look: not one bite. | new |
-| `ramon_mar_lancha_2` | Cuarenta años, mijo, y to'avía me gusta más verles la popa. | Forty years, mijo, and I still like them best from behind. | new |
+| `ramon_mar_lancha_2` | Cuarenta años, mijo, y todavía me gusta más verles la popa. | Forty years, mijo, and I still like them best from behind. | new |
 | `ramon_mar_naufrago_1` | Hoy sí picó uno grande, mijo. Hazle sitio. | A big one finally bit today, mijo. Make room for him. | new |
 | `ramon_noticias_asalto` | Se llevaron la carnada, el anzuelo y por poco al pescador. Na', se empieza otra vez. | They took the bait, the hook and almost the fisherman. Oh well. We start over. | new |
 | `ramon_guardia_en_tierra_1` | Haz como la langosta, mijo: debajo de la piedra, y la antena pa' dentro. | Do like the lobster, mijo: under the rock, antennae in. | new |
