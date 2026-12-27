@@ -159,7 +159,8 @@ func leak_start() -> Vector2:
 ## Where the chevron over each downed teammate in view points now (its tip, in HUD pixels), by
 ## peer id order. Empty alone, under a screen and for teammates out of view (their pointer says it).
 ## la-mano-al-que-cayo: over what is written there (a speech bubble, the interact prompt, a name), never on it. It goes
-## with the figure of one who is dragged, which lies a little behind the body's place.
+## with the figure of one who is dragged, which lies a little behind the body's place. hasta-la-lancha: none over the
+## beach where the body of one waits whom the guard has rowed away.
 func cue_points() -> Array[Vector2]:
 	var points: Array[Vector2] = []
 	if solo or not is_instance_valid(hud) or not is_instance_valid(session) or hud.screen_shown:
@@ -172,7 +173,7 @@ func cue_points() -> Array[Vector2]:
 		bob = float(floori(_clock_s * tuning.cue_hz * 2.0) % 2)
 	for peer_id: int in peers:
 		var body := session.body(peer_id)
-		if body == null or not body.is_inside_tree() or not body.is_visible_in_tree():
+		if body == null or body.left_island or not body.is_inside_tree() or not body.is_visible_in_tree():
 			continue
 		var look := body.get_node_or_null(^"BodyLook") as BodyLook
 		var head_y: float = look.head_y() if look != null else 0.0

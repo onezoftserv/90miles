@@ -198,7 +198,9 @@ func is_deserted() -> bool:
 ## te-llevan-preso: whoever `boat` caught and who has come to its dinghy gets in, and sits there for as long as it has
 ## them; `takes` while anybody still can. Whoever is taken is in it by the host's word, wherever this peer draws them by
 ## then: a guest draws them a step behind. Freed ashore, they get out (se-ve-al-preso: over a side, the way they got in).
-func step_riders(delta: float, boat: Creature, takes: bool) -> void:
+## hasta-la-lancha: on its way out it has whoever was set down in it at the landing, for a peer as well that `came_late`,
+## when it had pushed off.
+func step_riders(delta: float, boat: Creature, takes: bool, came_late: bool = false) -> void:
 	for index: int in range(riders.size() - 1, -1, -1):
 		var rider: BoatRider = riders[index]
 		if is_instance_valid(rider) and rider.holds():
@@ -212,11 +214,12 @@ func step_riders(delta: float, boat: Creature, takes: bool) -> void:
 		var body := node as PlayerBody
 		if body == null or body.multiplayer != boat.multiplayer or not (body.captive or body.taken) or body.captive_aboard or BoatRider.of(body) != null:
 			continue
-		if body.left_island and not body.led_away:
+		var rowed: bool = boat.squad_state == PatrolRoute.Squad.ROWING_OUT and (body.led_away or (body.taken and came_late)) and BoatRider.was_set_down(body, boat)
+		if body.left_island and not body.led_away and not rowed:
 			continue
-		if not body.taken and not (takes and HULL.has_point(body.global_position + body.drawn_off - global_position)):
+		if not body.taken and not rowed and not (takes and HULL.has_point(body.global_position + body.drawn_off - global_position)):
 			continue
-		var made := BoatRider.board(body, self)
+		var made := BoatRider.board(body, self, false, rowed and global_position.distance_to(body.global_position) > BoatRider.NEAR_PX)
 		if made != null:
 			made.place = BoatRider.free_place(riders)
 			riders.append(made)

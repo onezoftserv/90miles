@@ -71,7 +71,12 @@ static func board(who: PlayerBody, boat: Node2D, from_water: bool = false, there
 	made.life.rest_in(&"sit_down")
 	made.material = look.sprite.material.duplicate() if look.sprite.material != null else null
 	if made.material is ShaderMaterial:
-		(made.material as ShaderMaterial).set_shader_parameter(&"water_line_on", false)
+		var own := made.material as ShaderMaterial
+		own.set_shader_parameter(&"water_line_on", false)
+		# hasta-la-lancha: nor do they keep the blink of a blow they had just had, which only their own look goes on with.
+		own.set_shader_parameter(&"hurt_white", false)
+		own.set_shader_parameter(&"hurt_hidden", false)
+		own.set_shader_parameter(&"hurt_tint", Color(0.0, 0.0, 0.0, 0.0))
 	who.add_to_group(BoatAfloat.RIDES)
 	boat.add_child(made)
 	return made
@@ -95,6 +100,12 @@ static func free_place(riders: Array[BoatRider]) -> int:
 		if not riders.any(func(rider: Variant) -> bool: return is_instance_valid(rider) and (rider as BoatRider).place == number):
 			return number
 	return riders.size()
+
+
+## hasta-la-lancha: whether `who` is where the squad of `boat` sets down whoever it caught: their body waits there for as
+## long as the boat has them.
+static func was_set_down(who: PlayerBody, boat: Creature) -> bool:
+	return boat.landing.x >= 0 and IslandLayout.cell_center(boat.landing).distance_to(who.global_position) <= CaptiveLook.IN_BOAT_PX
 
 
 ## Whether `who` is in one of the coast guard's boats, as this peer draws it.

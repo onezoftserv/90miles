@@ -456,10 +456,16 @@ func _settled() -> bool:
 func refresh() -> void:
 	queue_redraw()
 	_find_place()
-	# te-llevan-preso: whoever the guard is taking is not where their body waits.
+	# te-llevan-preso: whoever the guard is taking is not where their body waits. hasta-la-lancha: and in La captura's scene
+	# what any player says is on a plate (PartyMarks), so the dead have no bubble there either.
 	var speaker := get_parent() as PlayerBody
-	tucked = (speaker != null and speaker.led_away) or (_is_a_friends() and not _is_whole())
+	tucked = (speaker != null and (speaker.led_away or _in_the_scene())) or (_is_a_friends() and not _is_whole())
 	visible = not tucked and not _dark and not _waits
+
+
+func _in_the_scene() -> bool:
+	var session := CoopSession.of(self)
+	return session != null and session.capture != null and session.capture.playing
 
 
 func _find_place() -> void:

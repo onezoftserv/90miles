@@ -99,6 +99,11 @@ func step_client(creature: Creature, delta: float) -> void:
 
 
 ## sin-brincos: whether the boat is on its loop, so that its place comes from its clock on every peer. In
-## an alert, as at anchor (el-chapuzon), the host's place stands and the clock does not run.
+## an alert, as at anchor (el-chapuzon), the host's place stands and the clock does not run. hasta-la-lancha: nor does it
+## for a boat in sight while the captain's scene plays before the island: the one that has somebody lies still, only the
+## host knows which that is, and a client's own clock would sail it on and be set back at every sync.
 func runs(creature: Creature) -> bool:
-	return valid and not PatrolRoute.is_alert_state(creature.state_id) and creature.state_id != PatrolRoute.State.ANCHORED
+	if not valid or PatrolRoute.is_alert_state(creature.state_id) or creature.state_id == PatrolRoute.State.ANCHORED:
+		return false
+	var session: CoopSession = CoopSession.of(creature) if creature.state_id == PatrolRoute.State.LAP else null
+	return session == null or session.capture == null or not session.capture.plays_ashore()

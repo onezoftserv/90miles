@@ -31,6 +31,8 @@ const ASIDE_ABOVE_PX: float = 14.0
 const ASIDE_BELOW_PX: float = 8.0
 const AT_HULL_PX: float = 14.0
 const HULL_NEAR_PX: float = 24.0
+## hasta-la-lancha: whoever is led is this near to the one who leads them: caught at a tile, they follow at half of one.
+const LEADS_WITHIN_PX: float = 24.0
 ## They keep the side they are on until the way goes this much to the other one (the sideways part of it).
 const OTHER_SIDE: float = 0.35
 ## How fast the figure falls behind the soldier (slower than it is led, so it never walks backwards), comes back to its
@@ -210,7 +212,7 @@ static func is_led(body: PlayerBody) -> bool:
 
 ## The captive `soldier` leads now: the nearest one within `reach` tiles while its state says it leads one;
 ## null with none. te-llevan-preso: a squad that leaves says of all its soldiers alike that they go back: the captive
-## who is being led then goes with the nearest of them.
+## who is being led then goes with the nearest of them. hasta-la-lancha: unless one has them, whoever else comes past.
 static func led_by(soldier: Creature, reach: float) -> PlayerBody:
 	var returns: bool = soldier.state_id == SearchCapture.State.RETURN
 	if (soldier.state_id != SearchCapture.State.ESCORT and not returns) or not soldier.is_inside_tree():
@@ -222,7 +224,7 @@ static func led_by(soldier: Creature, reach: float) -> PlayerBody:
 		if body == null or body.multiplayer != soldier.multiplayer or not is_led(body) or BoatRider.of(body) != null:
 			continue
 		var gap: float = body.global_position.distance_to(soldier.global_position)
-		if gap > best_px or (returns and not (is_dragged(body) and _is_nearest(soldier, body, gap))):
+		if gap > best_px or (returns and not _takes_along(soldier, body, gap)):
 			continue
 		best = body
 		best_px = gap
@@ -232,6 +234,36 @@ static func led_by(soldier: Creature, reach: float) -> PlayerBody:
 ## Whether somebody leads `body` now (they do not stand or sit where they were left).
 static func is_dragged(body: PlayerBody) -> bool:
 	return body.movement_state == MovementStep.Move.DRAGGED
+
+
+## hasta-la-lancha: whether `soldier`, who goes back to the boat with `body` on his rope, is still the one who leads them.
+## The host knows; a guest is not told, and lets go of one who walks off while another is nearer.
+static func still_leads(soldier: Creature, body: PlayerBody) -> bool:
+	if not is_dragged(body):
+		return false
+	var known: Creature = _known_leader(body)
+	if known != null:
+		return known == soldier
+	var gap: float = body.global_position.distance_to(soldier.global_position)
+	return gap <= LEADS_WITHIN_PX or _is_nearest(soldier, body, gap)
+
+
+# Whether `soldier`, who goes back to the boat, is the one to take `body` along: nobody else has them on his rope.
+static func _takes_along(soldier: Creature, body: PlayerBody, gap: float) -> bool:
+	if not is_dragged(body):
+		return false
+	var known: Creature = _known_leader(body)
+	if known != null:
+		return known == soldier
+	return leader_of(body) == null and _is_nearest(soldier, body, gap)
+
+
+# The soldier who leads `body` by the host's rule; null on a guest.
+static func _known_leader(body: PlayerBody) -> Creature:
+	if not is_instance_valid(body.drag_handle.dragger):
+		return null
+	var by := body.drag_handle.dragger as Creature
+	return by if by != null and by.is_in_group(FreeHandle.SOLDIER_GROUP) else null
 
 
 static func _is_nearest(soldier: Creature, body: PlayerBody, gap: float) -> bool:

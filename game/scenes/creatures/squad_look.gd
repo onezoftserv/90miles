@@ -113,9 +113,12 @@ var _stood: Vector2 = Vector2.INF
 var _walked: Vector2 = Vector2.INF
 var _number: int = 0
 # The boat was seen with its squad aboard (so what it does next is seen from the start), and where beside its hull the
-# dinghy goes down (Vector2.INF: nobody saw it let down).
+# dinghy goes down (Vector2.INF: its squad is not out).
 var _seen_whole: bool = false
 var _beside: Vector2 = Vector2.INF
+# hasta-la-lancha: this peer has drawn the boat before, and it first saw it with its squad on the way out, still on it.
+var _seen_before: bool = false
+var _came_late: bool = false
 # se-ve-al-preso: the way from there to the landing (absolute px), and where the boat and the landing were for it.
 var _way: PackedVector2Array = []
 var _way_of: Rect2 = Rect2()
@@ -156,6 +159,8 @@ func step(delta: float) -> void:
 		# te-llevan-preso: nor before its launch has come where the host has it (PatrolLook).
 		out = out and (dinghy_visible or creature.has_come())
 		dinghy_visible = out
+		_came_late = (_came_late or not _seen_before) and creature.squad_state == PatrolRoute.Squad.ROWING_OUT
+		_seen_before = true
 		if out:
 			_seen_whole = false
 			_find_way(creature)
@@ -201,7 +206,7 @@ func _draw_soldier(creature: Creature, delta: float) -> void:
 	visible = _with == null or _with.crew == null
 	if life != null:
 		var captive: PlayerBody = null
-		if creature.state_id == SearchCapture.State.RETURN and is_instance_valid(_leads) and CaptiveLook.is_led(_leads) and CaptiveLook.is_dragged(_leads) and BoatRider.of(_leads) == null:
+		if creature.state_id == SearchCapture.State.RETURN and is_instance_valid(_leads) and CaptiveLook.is_led(_leads) and CaptiveLook.still_leads(creature, _leads) and BoatRider.of(_leads) == null:
 			# The squad leaves with the one it holds: the rope stays till they sit in the boat.
 			captive = _leads
 		else:
@@ -371,7 +376,7 @@ func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 	var leaves: bool = creature.squad_state == PatrolRoute.Squad.ROWING_OUT
 	dinghy.show_at(at, ashore or on_sand, leaves, _aloft_px(creature) > 0.0)
 	dinghy.modulate.a = minf(_hung_alpha(creature), _launch_alpha(creature))
-	dinghy.step_riders(delta, creature, not rowing or (leaves and creature.dinghy_t > 0.9))
+	dinghy.step_riders(delta, creature, not rowing or (leaves and creature.dinghy_t > 0.9), _came_late)
 	if leaves and _beside.is_finite() and creature.dinghy_t <= _lowering(creature):
 		_hand_over(creature)
 	dinghy.step_crew(delta, creature.data.patrol.squad_size if rowing or dinghy.is_deserted() else 0, on_sand)
