@@ -10,6 +10,21 @@ const LONG_FRAME: float = 0.2
 const ME: int = CoopSession.HOST_ID
 const DIE: StringName = &"die"
 
+
+# How many of the one coconut are drawn, read after everything of each frame is.
+class Counted:
+	extends Node
+
+	var count: Callable = Callable()
+	var seen: Array[int] = []
+
+	func _init() -> void:
+		process_priority = 1000
+
+	func _process(_delta: float) -> void:
+		seen.append(count.call() as int)
+
+
 var rig: CreatureRig = null
 var session: CoopSession = null
 var me: PlayerBody = null
@@ -249,6 +264,21 @@ func test_solo_a_swing_cut_short_or_a_long_frame_leaves_nothing_standing() -> vo
 	assert_eq(_body(left).texture, die, "with nobody swinging any more it falls")
 	left.free()
 	dog.free()
+	# Another dog has bent their body: the blade is gone, and the blow it stood for lands in its time.
+	dog = _beside(&"perro_jibaro", Vector2(12.0, 0.0))
+	arc = _kill(dog)
+	left = _fallen()
+	(me.get_node(^"Look") as PlayerLook).gesture.now = BodyGesture.HURT
+	arc._process(FRAME)
+	left.step(FRAME)
+	assert_false(arc.visible)
+	assert_ne(_body(left).texture, die, "it stands until then")
+	_land(arc)
+	left.step(FRAME)
+	assert_eq(_body(left).texture, die)
+	arc.free()
+	left.free()
+	dog.free()
 	dog = _beside(&"perro_jibaro", Vector2(12.0, 0.0))
 	arc = _kill(dog)
 	left = _fallen()
@@ -282,6 +312,29 @@ func test_solo_a_ball_is_felt_as_it_gets_there() -> void:
 	_land(arc)
 	left.step(FRAME)
 	assert_eq(_body(left).texture, dog.data.sprite_frames.get_frame_texture(DIE, 0))
+
+
+# In the hand until it leaves it, and from that frame on in the air: in the game's own order of a frame.
+func test_solo_a_ball_is_in_the_hand_or_in_the_air_in_every_frame() -> void:
+	_start()
+	session.terrain = rig.terrain
+	me.inventory.add(&"pelota", 1)
+	me.held_slot = me.inventory.slots.find_custom(func(slot: InventorySlot) -> bool: return not slot.is_empty())
+	var dog := _beside(&"perro_jibaro", Vector2(0.0, -20.0))
+	await get_tree().physics_frame
+	var arc := _kill(dog)
+	arc.set_process(true)
+	var held: WeakRef = weakref(arc)
+	var ball := session.pickups.get_children().filter(func(item: WorldItem) -> bool: return item.item_id == &"pelota")[0] as WorldItem
+	assert_true(ball.thrown)
+	var eye := Counted.new()
+	eye.count = func() -> int:
+		var swing := held.get_ref() as SwingArc
+		return int(ball.look.visible) + int(swing != null and swing.blow_in_s() > WorldItem.THROW_S)
+	add_child_autofree(eye)
+	await wait_seconds(0.4)
+	assert_true(ball.look.visible)
+	assert_eq(eye.seen.count(1), eye.seen.size(), "%s" % [eye.seen])
 
 
 func test_solo_ants_stand_until_the_blow_and_their_dust_is_not_quiet() -> void:
@@ -453,6 +506,10 @@ func _goes_home(crab: Creature) -> void:
 
 func test_solo_what_a_crab_takes_beside_its_nest_goes_all_the_way_there() -> void:
 	_start()
+	# Its clock is the test's from its first frame on, however long the frames of this machine are.
+	session.child_entered_tree.connect(func(child: Node) -> void:
+		if child is ThiefFly:
+			child.ready.connect(child.set_process.bind(false), CONNECT_ONE_SHOT))
 	# The long frame: the crab has come home before a frame of the theft was drawn.
 	for seen: bool in [true, false]:
 		var crab := _robbed(seen)
@@ -523,6 +580,59 @@ func test_solo_a_thief_killed_before_it_has_it_drops_it_with_the_blow() -> void:
 	coco.step(1.0)
 	coco.step(FRAME)
 	assert_true(coco.look.visible, "and there it lies")
+
+
+# The coconut that is drawn now: in the air, on the thief, on what is left of it, on the ground.
+func _cocos_drawn() -> int:
+	var drawn: int = 0
+	for child: Node in session.get_children():
+		drawn += int(child is ThiefFly and not child.is_queued_for_deletion())
+	for child: Node in session.entities.get_children():
+		var carried := child.get_node_or_null(^"Carried") as CarriedLook
+		var left := child as FallenLook
+		drawn += int(carried != null and carried.is_visible_in_tree())
+		drawn += int(left != null and left._haul != null)
+	for item: WorldItem in session.pickups.get_children():
+		drawn += int(item.item_id == &"coco" and item.look.visible)
+	return drawn
+
+
+# In the game's own order of a frame, and not stepped by hand: who runs before whom is what is asked here.
+func test_solo_there_is_one_coconut_in_every_frame_of_a_thiefs_death() -> void:
+	_start()
+	for how: String in ["on its claws", "in the air", "a swinger who leaves the run", "a friend's blow beside it"]:
+		var crab: Creature = null
+		if how == "in the air":
+			crab = _robbed(true)
+		else:
+			crab = _beside(&"raid_crab", Vector2(14.0, 0.0))
+			var carried := crab.get_node(^"Carried") as CarriedLook
+			carried.step()
+			crab.carry(&"coco", 1)
+			carried.step()
+		assert_eq(_cocos_drawn(), 1)
+		var toward: Vector2 = crab.global_position - me.global_position
+		await get_tree().physics_frame
+		var arc := _kill(crab)
+		arc.set_process(true)
+		var eye := Counted.new()
+		eye.count = _cocos_drawn
+		add_child(eye)
+		while is_instance_valid(arc) and arc.blow_in_s() > arc.life_s * 0.2:
+			await get_tree().process_frame
+		if how == "a swinger who leaves the run" and is_instance_valid(arc):
+			arc.free()
+		elif how == "a friend's blow beside it":
+			session._draw_swing(me, toward + Vector2(5.0, 0.0), true, null)
+		await wait_seconds(0.35)
+		assert_gt(eye.seen.size(), 1)
+		assert_eq(eye.seen.count(1), eye.seen.size(), "%s: never none and never two: %s" % [how, eye.seen])
+		var lies := session.pickups.get_children().filter(func(item: WorldItem) -> bool: return item.item_id == &"coco")
+		assert_true(lies.size() == 1 and (lies[0] as WorldItem).look.visible, "%s: and there it lies" % how)
+		eye.free()
+		for parent: Node in [session.pickups, session.entities]:
+			for child: Node in parent.get_children():
+				child.free()
 
 
 func test_solo_an_island_left_in_the_middle_of_a_theft_leaves_no_flight_behind() -> void:

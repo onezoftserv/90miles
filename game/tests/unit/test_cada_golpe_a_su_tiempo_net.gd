@@ -7,6 +7,8 @@ extends GutTest
 const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(80.0, 48.0), Vector2(64.0, 96.0), Vector2(80.0, 96.0)]
 const TIMEOUT_S: float = 6.0
 const DIE: StringName = &"die"
+## The game runs this slow while it is watched, so that a swing and a flight take many frames on a busy machine too.
+const SLOW: float = 0.2
 
 
 # What the client is shown of a death, read after everything of a frame was drawn.
@@ -19,6 +21,10 @@ class Watched:
 	var stood: int = 0
 	var early: int = 0
 	var fell: bool = false
+	## The arm of the client's own blow, and whether it was still on its way when the host's word of the death came.
+	var arc: SwingArc = null
+	var in_time: bool = false
+	var _told: bool = false
 
 	func _init() -> void:
 		process_priority = 1000
@@ -28,11 +34,36 @@ class Watched:
 			var left := node as FallenLook
 			if left == null:
 				continue
+			if not _told:
+				_told = true
+				in_time = is_instance_valid(arc) and arc.blow_in_s() > 0.0
 			var ends: bool = (left.get_node(^"Body") as Sprite2D).texture == die
 			var waits: bool = SwingArc.until_blow(left, left.global_position) > 0.0
 			stood += int(waits and not ends)
 			early += int(waits and ends)
 			fell = fell or ends
+
+
+# How many of the one coconut a screen shows, read after everything of each frame was drawn.
+class Counted:
+	extends Node
+
+	var session: CoopSession = null
+	var seen: Array[int] = []
+
+	func _init() -> void:
+		process_priority = 1000
+
+	func _process(_delta: float) -> void:
+		var drawn: int = 0
+		for child: Node in session.entities.get_children():
+			var carried := child.get_node_or_null(^"Carried") as CarriedLook
+			var left := child as FallenLook
+			drawn += int(carried != null and carried.is_visible_in_tree() and not child.is_queued_for_deletion())
+			drawn += int(left != null and left._haul != null)
+		for item: WorldItem in session.pickups.get_children():
+			drawn += int(item.item_id == &"coco" and item.look.visible)
+		seen.append(drawn)
 
 
 var net: NetHarness
@@ -50,6 +81,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Engine.time_scale = 1.0
 	net.teardown()
 	WeatherManager.stop()
 
@@ -87,6 +119,7 @@ func _watch(beast: Creature) -> Watched:
 	eye.client = client
 	eye.die = beast.data.sprite_frames.get_frame_texture(DIE, 0)
 	add_child_autofree(eye)
+	Engine.time_scale = SLOW
 	return eye
 
 
@@ -112,6 +145,7 @@ func test_a_friends_blow_is_seen_on_the_client_before_its_death() -> void:
 		assert_eq(eye.early, 0, "%s: and not before the friend's blade is there" % id)
 		assert_gt(eye.stood, 0, "%s: it stood until then" % id)
 		eye.set_process(false)
+		Engine.time_scale = 1.0
 		assert_true(await wait_until(func() -> bool: return client.entities.get_child_count() == 0, TIMEOUT_S))
 
 
@@ -135,14 +169,54 @@ func test_the_clients_own_blow_is_seen_before_the_death_it_deals() -> void:
 		if arc == null:
 			return
 		assert_eq(arc.landed, not far)
+		eye.arc = arc
 		assert_true(await wait_until(func() -> bool: return eye.fell, TIMEOUT_S), "it falls")
 		assert_true(not is_instance_valid(arc) or arc.landed, "the swing knows by now that it struck")
 		assert_eq(eye.early, 0, "and not before their blade is there")
-		assert_gt(eye.stood, 0, "for it stood until then")
+		assert_eq(eye.stood > 0, eye.in_time, "for it stood until then, if the host's word was quicker than their arm")
 		eye.set_process(false)
+		Engine.time_scale = 1.0
 		assert_true(await wait_until(func() -> bool: return client.entities.get_child_count() == 0, TIMEOUT_S))
 		assert_true(await wait_until(func() -> bool: return _arc(mine) == null and _arc(theirs) == null, TIMEOUT_S))
 		await wait_seconds(0.6)
+
+
+func test_a_killed_thief_lets_go_of_one_coconut_on_both_screens() -> void:
+	if not await _pair():
+		return
+	for how: String in ["the host's blow", "the client's blow", "no swing at all"]:
+		var striker: PlayerBody = theirs if how == "the client's blow" else host.body(CoopSession.HOST_ID)
+		var crab := await _beast(&"raid_crab", striker, Vector2(12.0, 0.0))
+		crab[0].carry(&"coco", 1)
+		assert_true(await wait_until(func() -> bool: return (crab[1].get_node(^"Carried") as CarriedLook).is_visible_in_tree(), TIMEOUT_S))
+		var eyes: Array[Counted] = []
+		for screen: CoopSession in [host, client]:
+			var eye := Counted.new()
+			eye.session = screen
+			add_child_autofree(eye)
+			eyes.append(eye)
+		await wait_process_frames(2)
+		Engine.time_scale = SLOW
+		crab[0].health_left = 0.01
+		striker.meters.energy = SurvivalMeters.MAX_ENERGY
+		host.pelea._ready_at.clear()
+		if how == "the client's blow":
+			client.attack()
+		elif how == "the host's blow":
+			assert_eq(host.attack_for(CoopSession.HOST_ID), Pelea.Outcome.KILLED)
+		else:
+			assert_true(crab[0].struck(5.0, null))
+		var lies := func(screen: CoopSession) -> bool: return screen.pickups.get_children().any(func(item: WorldItem) -> bool: return item.item_id == &"coco" and item.look.visible)
+		assert_true(await wait_until(func() -> bool: return lies.call(host) and lies.call(client), TIMEOUT_S))
+		await wait_seconds(0.3)
+		for index: int in 2:
+			var seen: Array[int] = eyes[index].seen
+			assert_eq(seen.count(1), seen.size(), "%s, %s: never none and never two: %s" % [how, ["host", "client"][index], seen])
+			eyes[index].set_process(false)
+		Engine.time_scale = 1.0
+		for item: Node in host.pickups.get_children():
+			item.queue_free()
+		assert_true(await wait_until(func() -> bool: return client.pickups.get_child_count() == 0 and client.entities.get_child_count() == 0, TIMEOUT_S))
 
 
 func test_what_is_stolen_beside_the_nest_flies_home_on_both_screens() -> void:
@@ -161,9 +235,10 @@ func test_what_is_stolen_beside_the_nest_flies_home_on_both_screens() -> void:
 				frames[index] += 1
 	get_tree().process_frame.connect(watch)
 	var mouth: Vector2 = crab[0].global_position
+	Engine.time_scale = SLOW
 	crab[0].carry(&"coco", 1, -1, -1.0, theirs)
-	# It is home on the next tick, and the nest takes it in.
-	await wait_physics_frames(1)
+	# It is home at once, and the nest takes it in, with the theft just sent: a tick each, and a frame to a tick.
+	await wait_process_frames(2)
 	host.entities.remove_child(crab[0])
 	crab[0].queue_free()
 	assert_true(await wait_until(func() -> bool: return frames[0] > 0 and frames[1] > 0, TIMEOUT_S), "it leaves their hands on both screens")

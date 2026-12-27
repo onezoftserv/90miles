@@ -35,7 +35,7 @@ A player's swing SHALL be drawn on every peer in three steps, in time with the b
 
 ### Requirement: A death is seen
 A killed creature, the very one the host killed and no neighbour of its kind, SHALL leave its picture on every peer: white for 0.05 s, knocked away from the nearest player with a hop, on its back on the ground, and gone in three steps within a second. A creature of the sea SHALL turn or float up and go under behind its water line, unless it dies on dry ground, where nothing splashes or floats; a boss SHALL take a second and a half to go down, with three bursts of dust or water; a nest, a swarm and a creature with no frames leave only the puff. The picture SHALL be nothing the rules can find, the loot SHALL lie where it always does, and at most eight SHALL lie at once. One killed by a swing stands as it was until the stroke is seen to land (las-manos-en-la-obra), and falls then.
-"As it was" is to the pixel (cada-golpe-a-su-tiempo): the picture it had, looking the same way, as low, as pale and as deep under the water, a shark's pass at sea as the pass drew it, with its warning, its mood, its net and its blood over it. The first picture of its end, its white and the puff SHALL come in one frame, the one in which the stroke lands, and what was over it goes in that frame. A swarm and any other that leaves only the puff SHALL stand there until then too. What is see-through round a living creature (leaves, a trunk, a wall) SHALL stay so round one that is still drawn. A swing cut short, or a frame longer than the swing, lets it fall at once; one that no swing killed SHALL fall in the first frame.
+"As it was" is to the pixel (cada-golpe-a-su-tiempo): the picture it had, looking the same way, as low, as pale and as deep under the water, a shark's pass at sea as the pass drew it, with its warning, its mood, its net and its blood over it. The first picture of its end, its white and the puff SHALL come in one frame, the one in which the stroke lands, and what was over it goes in that frame. A swarm and any other that leaves only the puff SHALL stand there until then too. What is see-through round a living creature (leaves, a trunk, a wall) SHALL stay so round one that is still drawn. A swing whose swinger is gone, or a frame longer than the swing, lets it fall at once; one whose blade is hidden because its body was struck still lands in its time. One that no swing killed SHALL fall in the first frame.
 
 #### Scenario: Two crabs side by side on a client
 - **GIVEN** a client whose picture of two crabs is a tenth of a second old
@@ -78,7 +78,7 @@ A killed creature, the very one the host killed and no neighbour of its kind, SH
 - **THEN** the palm stays open until nothing of the rat is drawn
 
 ### Requirement: A theft is seen
-What a creature takes off a player SHALL be seen on every peer going from that player's hands to the thief, in the flight of "What is won flies to the hands" but lower, whole to the end and within 0.25 s. A thief that steals beside its nest is home before that: the thing SHALL fly on to where the thief went in, and be seen half in there for 0.08 s, also when the thief was gone before the theft was drawn. What a thief carries off SHALL from the flight on be drawn on it, whole and in whole pixels: over the claws of a crab, in the mouth of a rat or a dog, in the beak of a bird, where its art entry says. It stays there until the thief is home, has eaten it or drops it; what it took off the ground is picked up where it lies, with no flight. A thief that is killed keeps it until the blow is seen to land, and then it flies out with the rest; one killed while the thing is still in the air drops it with the blow, too. A creature whose art entry gives no place for it (the pelican, whose bag shuts on the fish; the remora, under the water) SHALL show the flight only. Which thing it is and whom it came from SHALL come from the host with the creature, only when it changes, and to a friend who joins later too. The rules of the theft are unchanged. The same with exactly 1 player, offline.
+What a creature takes off a player SHALL be seen on every peer going from that player's hands to the thief, in the flight of "What is won flies to the hands" but lower, whole to the end and within 0.25 s. A thief that steals beside its nest is home before that: the thing SHALL fly on to where the thief went in, and be seen half in there for 0.08 s, also when the thief was gone before the theft was drawn. What a thief carries off SHALL from the flight on be drawn on it, whole and in whole pixels: over the claws of a crab, in the mouth of a rat or a dog, in the beak of a bird, where its art entry says. It stays there until the thief is home, has eaten it or drops it; what it took off the ground is picked up where it lies, with no flight. A thief that is killed keeps it until the blow is seen to land, and then it flies out with the rest; one killed while the thing is still in the air drops it with the blow, too. It SHALL leave the thief in the same frame in which it is first seen on its way to the ground, so that no frame shows two of it or none, whatever the length of the frames. A creature whose art entry gives no place for it (the pelican, whose bag shuts on the fish; the remora, under the water) SHALL show the flight only. Which thing it is and whom it came from SHALL come from the host with the creature, only when it changes, and to a friend who joins later too. The rules of the theft are unchanged. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a raid crab and a coconut
 - **GIVEN** one offline player with a coconut in the bag and a raid crab that pinches them
@@ -88,12 +88,17 @@ What a creature takes off a player SHALL be seen on every peer going from that p
 #### Scenario: Solo, the thief is killed
 - **GIVEN** one offline player and a raid crab that carries their coconut home
 - **WHEN** they kill it with a machete
-- **THEN** the coconut is over its claws until the stroke lands, and then flies out to the ground, and there is never one in both places
+- **THEN** the coconut is over its claws until the stroke lands, and then flies out to the ground, and in no frame are there two of it or none
 
 #### Scenario: Everybody sees it
 - **GIVEN** a host, a client and a raid crab that robs the client
 - **WHEN** it walks home
 - **THEN** both peers see the same thing over its claws, from the flight on
+
+#### Scenario: A friend's blow beside it
+- **GIVEN** a thief with a coconut that one player has just killed
+- **WHEN** a friend's blow at another one a hand's breadth away is still to land
+- **THEN** the dead thief stands with the coconut until that one lands too, and only then the coconut is seen to fly out
 
 #### Scenario: Solo, off the ground
 - **GIVEN** one offline player and a land crab that comes on a fish somebody left

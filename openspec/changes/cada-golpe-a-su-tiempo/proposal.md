@@ -13,10 +13,10 @@ Two things in the film of 2026-12-27 (seventh pair of eyes, "golpe").
 - **A guest whose own screen showed the animal out of reach** sees the death with their blade, as everybody else does.
 - **A death with no swing** (a trap, fire, a bite, blood) is seen at once, as before.
 - **What a thief takes beside its nest flies all the way there.** The thief is home on the next tick, and the thing goes in after it, half in for a moment. The same when the thief was gone before this screen had drawn a frame of the theft.
-- **A thief killed while the thing is still in the air** drops it with the blow, as it does with what it holds.
+- **A thief killed while the thing is still in the air** drops it with the blow, as it does with what it holds. What a blow frees is seen on its way to the ground in the frame in which it leaves the animal, and never a frame or more later.
 
 ## Impact
 
 - Specs: art-pass ("A swing, then its blow", "A death is seen", "A theft is seen" modified), ui-shell ("A boss's bar arrives" modified).
-- Code: `FallenLook`, `CreatureLook.seen()`, `CrossingSharks`, `CoopSession.draw_kill` and `show_swing`, `TakeFly`, `ThiefFly`, `CarriedLook`, `BossBar`, `GrowthView`, `SeeThrough`.
+- Code: `FallenLook`, `CreatureLook.seen()`, `CrossingSharks`, `CoopSession.draw_kill` and `show_swing`, `TakeFly`, `ThiefFly`, `CarriedLook`, `WorldItem`, `BossBar`, `GrowthView`, `SeeThrough`.
 - Drawing only: no rule, number, message or line changes, and nothing more is sent. With one player offline the same.

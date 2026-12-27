@@ -166,6 +166,7 @@ func test_a_ball_is_in_the_hand_until_it_is_thrown_however_far_it_comes_down() -
 	lies.step(STEP_S)
 	assert_false(lies.look.visible, "one ball: the one still in the hand")
 	for i: int in ceili(arc.life_s * SwingArc.BLOW_SHARE / STEP_S) + 1:
+		arc._process(STEP_S)
 		lies.step(STEP_S)
 	assert_true(lies.look.visible, "and it leaves with the stroke")
 	# Nobody else's swing holds it.

@@ -8,3 +8,4 @@
 - [x] 6. A thief killed or gone before the theft was drawn
 - [x] 7. `test_cada_golpe_a_su_tiempo_solo.gd` (1 player) and `test_cada_golpe_a_su_tiempo_net.gd` (host and client)
 - [x] 8. Looked at on film
+- [x] 9. What a blow frees is on its way to the ground in the frame in which it leaves the animal
