@@ -82,6 +82,29 @@ func test_solo_who_worked_little_loses_nothing_to_it() -> void:
 	assert_almost_eq(_meters().energy, 90.0, SLACK)
 
 
+# "Guardar y salir" says what comes back and what does not, and its longest question fits its window.
+func test_solo_the_question_says_what_comes_back() -> void:
+	_shell.start_solo()
+	var menu: PauseMenu = _shell.hud.pause_menu
+	var says: Dictionary[String, PackedStringArray] = {
+		"es": ["La salud y las cosas que perdiste no vuelven", "la sed, el hambre y la energía quedan casi como al llegar"],
+		"en": ["The health and the things you lost stay lost", "your thirst, hunger and energy are almost what you landed with"],
+	}
+	for locale: String in says:
+		Habla.set_locale(locale)
+		assert_true(menu.open())
+		menu.ask_leave()
+		var box := menu.view as ConfirmBox
+		for part: String in says[locale]:
+			assert_string_contains(box.line.text, part)
+		box.line.text = "%s %s" % [Habla.t(PauseMenu.HERE_MIN) % 125, Habla.t(PauseMenu.LEAVE_LINE)]
+		await wait_process_frames(2)
+		var panel := box.get_node(^"%Panel") as Control
+		assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(panel.get_global_rect()), "%s: %s" % [locale, panel.get_global_rect()])
+		menu.resume()
+	Habla.set_locale("es")
+
+
 func test_solo_a_last_stand_goes_on_as_it_was() -> void:
 	_shell.start_solo()
 	_wear(0.0, 50.0, 40.0)

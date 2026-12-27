@@ -340,8 +340,8 @@ msgstr "When the host reopens the run, you start on the shore, and what you did 
 msgid "Cuando quien hospeda reabra el viaje, puedes entrar a mirar."
 msgstr "When the host reopens the run, you can join and watch."
 
-msgid "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
-msgstr "When you come back, you start on this island's shore. What you lost on it stays lost, and what you did or found on it is lost too."
+msgid "Cuando vuelvas, empiezas en la orilla de esta isla, sin lo que hiciste ni encontraste en ella. La salud y las cosas que perdiste no vuelven; la sed, el hambre y la energía quedan casi como al llegar."
+msgstr "When you come back, you start on this island's shore, without what you did or found on it. The health and the things you lost stay lost; your thirst, hunger and energy are almost what you landed with."
 
 msgid "Cuerpo: %s"
 msgstr "Body: %s"

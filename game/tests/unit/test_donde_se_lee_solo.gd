@@ -125,3 +125,12 @@ func test_a_lone_landing_is_told_as_one() -> void:
 			assert_null(us_es.search(line.text_es), "%s: %s" % [line.id, line.text_es])
 			assert_null(us_en.search(line.text_en), "%s: %s" % [line.id, line.text_en])
 	assert_gt(read, 20, "the scene was read")
+
+
+# Its window is narrow: a sentence that ends in its seconds leaves an "s." alone on the last row.
+func test_the_call_back_to_the_game_keeps_its_seconds_off_the_end() -> void:
+	var text := load("res://resources/hud_text.tres") as HudText
+	for locale: String in ["es", "en"]:
+		var line: String = text.line(&"luna_call_words", locale)
+		assert_string_contains(line, "%d s")
+		assert_false(line.ends_with("s."), "%s: %s" % [locale, line])

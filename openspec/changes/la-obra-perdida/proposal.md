@@ -15,7 +15,8 @@ Counted with the careful run bot alone, seeds 7201 to 7220, put away once on the
 
 ## What Changes
 
-- Whoever goes on with a run has at least 85 of every 100 points of the thirst, hunger and energy that they landed with. So does each companion, of its thirst and hunger.
+- Whoever goes on with a run has at least 85 of every 100 points of the thirst, hunger and energy that they landed with. Left again on the same island, 85 of every 100 of what they last went on with. So does each companion, of its thirst and hunger.
+- The question behind "Guardar y salir", alone, and the players' guide say so.
 - What was lost otherwise stays lost: health, Ánimo, wounds, the hours, what was eaten of what they brought. Whoever lay dying is as they were.
 - No number of a run that nobody leaves changes.
 
@@ -25,9 +26,11 @@ Counted with the careful run bot alone, seeds 7201 to 7220, put away once on the
 
 ### Modified Capabilities
 - `core-services`: a new requirement, "The lost work is given back", and "Going on undoes nothing" names it.
+- `coop-networking`: "A friend who leaves first" names it too.
 
 ## Impact
 
 - `game/scripts/run/run_save.gd`, `game/scripts/run/run_save_tuning.gd`, `game/resources/run_save_tuning.tres`. The party's run (`party_save.gd`) goes by the same function.
+- `game/scenes/ui/pause_menu.gd` and its English; `docs/release/guide.es.md`, `guide.en.md`, `docs/GAME_DESIGN.md`, `docs/REFERENCE_DST.md`.
 - The v2 plan `la-lata` holds a copy of "Going on undoes nothing": it gets the same words.
 - Tests: `test_la_obra_perdida_solo.gd` (one player, offline), `test_la_pausa_larga.gd`.

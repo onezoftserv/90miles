@@ -11,6 +11,7 @@ Read on 2026-12-27 in a whole run drawn picture by picture on the day's main, an
 - The neighbour's thirst line says something that holds at any hour: "¡Toma agua, que pareces una galleta de soda!"
 - Whoever stands in a pit or a back room that the surge will take is told to get inside, as in the open. A roof on the shore still counts: the water comes in and the roof stays.
 - *Solo* says "Pisas arena", in its three ways. The endings that several land in keep "Pisamos".
+- The window that calls back a player who left the keyboard ended in "in 27 s." with the "s." alone on a row of its own (seen in two real windows). The seconds now stand in the middle: "Touch anything, or in 27 s you'll be carried over."
 
 No number of the game moves.
 
@@ -25,5 +26,5 @@ No number of the game moves.
 
 ## Impact
 
-- `game/scenes/ui/hurricane_watch.gd`; `game/resources/dialogue/meter_voices.tres`, `ending_solo.tres`; `docs/GAME_DESIGN.md`.
+- `game/scenes/ui/hurricane_watch.gd`; `game/resources/dialogue/meter_voices.tres`, `ending_solo.tres`; `game/resources/hud_text.tres`; `docs/GAME_DESIGN.md`.
 - Tests: `test_donde_se_lee_solo.gd` (one player, offline); `test_los_finales.gd`, `test_los_finales_solo.gd` and `test_el_trato_solo.gd`, which quote the ending.

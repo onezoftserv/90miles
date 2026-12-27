@@ -3,6 +3,7 @@
 - [x] 1.1 `HurricaneWatch._under_cover` asks the tide keeper whether the surge will take the cell; a roofed cell stays cover
 - [x] 1.2 The neighbour's thirst line, in both languages
 - [x] 1.3 *Solo*'s three piling lines, in both languages, and `docs/GAME_DESIGN.md`
+- [x] 1.4 The seconds of the call back to the game, off the end of its line
 
 ## 2. Tests
 

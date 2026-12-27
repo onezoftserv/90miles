@@ -141,8 +141,8 @@ static func _own_worst(state: Dictionary, now: Dictionary) -> void:
 	var after: Dictionary = (now["meters"] as Dictionary).duplicate(true)
 	for meter: StringName in GOOD_METERS:
 		after[meter] = minf(before[meter], after[meter]) if before[meter] is float else mini(before[meter], after[meter])
-	# el-sueno-cunde: what lying down gave since the landing is kept: its hours, thirst and hunger stay spent. What
-	# a meal gave is not, for the meal is on the island again.
+	# el-sueno-cunde: what lying down gave since the landing is kept: its hours stay spent, and
+	# its thirst and hunger but for what _work_back gives below. What a meal gave is not, for the meal is there again.
 	var slept_back: float = maxf(after.get(&"rested", 0.0) - before.get(&"rested", 0.0), 0.0)
 	after[&"energy"] = minf(before[&"energy"] + slept_back, after[&"energy"])
 	# la-obra-perdida: not to whoever lies dying, for closing the game saves nobody.
