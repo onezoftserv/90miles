@@ -17,6 +17,8 @@ const LASTS_S: float = 0.12
 
 ## How long it shows the up or the down view on its way to the other side: a boat comes round slower than a fish.
 var through_s: float = TURN_S
+## How long the other side must last before it turns: a boat, which only faces about when it comes about, waits for nothing.
+var lasts_s: float = LASTS_S
 ## The facing to draw now.
 var drawn: Vector2 = Vector2.ZERO
 var _since_s: float = INF
@@ -53,7 +55,7 @@ func step(way: Vector2, views: bool, delta: float, own: Vector2 = Vector2.ZERO) 
 			return drawn
 	var turns_back: bool = was_side and is_side and way.x * drawn.x < 0.0
 	if turns_back:
-		if _other_s < LASTS_S:
+		if _other_s < lasts_s:
 			return drawn
 		# Round by the view nearer to its way.
 		drawn = Vector2(0.0, -1.0 if way.y < 0.0 else 1.0)
@@ -68,7 +70,7 @@ func step(way: Vector2, views: bool, delta: float, own: Vector2 = Vector2.ZERO) 
 # One view, drawn to either side.
 func _flip(way: Vector2) -> Vector2:
 	if side_of(way) == -_side and _side != 0.0:
-		if _other_s < LASTS_S or _since_s < FLIP_S:
+		if _other_s < lasts_s or _since_s < FLIP_S:
 			return drawn
 		_since_s = 0.0
 	return _draw_to(way)
