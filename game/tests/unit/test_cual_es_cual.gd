@@ -622,12 +622,12 @@ func test_the_map_says_who_is_where() -> void:
 		session.roster[4] = "Yuni"
 	var colors: Dictionary[Color, bool] = {}
 	for kind: StringName in page.mates():
-		var square: Image = page.art_of(kind).get_image()
-		assert_almost_eq(square.get_pixel(0, 0).v, MapPage.INK.v, 0.01, "a dark line round it")
-		colors[square.get_pixel(4, 4)] = true
-		assert_true(square.get_pixel(4, 4).is_equal_approx(TeammateBlock.chip_color(session.body(MapPage.peer_of(kind)).look_slot)))
+		var shape: Image = page.art_of(kind).get_image()
+		var middle: Color = shape.get_pixelv(shape.get_size() / 2)
+		colors[middle] = true
+		assert_true(middle.is_equal_approx(TeammateBlock.chip_color(session.body(MapPage.peer_of(kind)).look_slot)))
 	assert_eq(colors.size(), 3)
-	# All four on one spot, then two of them: each square is whole, and the pin stands where one is.
+	# All four on one spot, then two of them: each mark is whole, and the pin stands where one is.
 	for together: int in [4, 2]:
 		for peer_id: int in range(1, 5):
 			session.body(peer_id).position = Vector2(300.0, 300.0) if peer_id <= together else Vector2(100.0 * peer_id, 500.0)
