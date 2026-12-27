@@ -98,7 +98,9 @@ func test_solo_pays_ramon_three_nails_and_rides_la_esperanza_ii_to_the_first_ree
 	for slot: InventorySlot in lone.inventory.slots:
 		slot.clear()
 	_talk(lone, ramon)
-	assert_eq(keeper.last_heard, [&"ramon_esperanza_ii_chat_1"] as Array[StringName], "later, his boat chat")
+	# gente-con-memoria: on the cay with the three houses he speaks of them and not of a guard post.
+	var chat: StringName = &"ramon_esperanza_ii_chat_caserio_1" if ConditionCheck.chain_variant_of(lone) == &"caserio" else &"ramon_esperanza_ii_chat_1"
+	assert_eq(keeper.last_heard, [chat] as Array[StringName], "later, his boat chat")
 	keeper.panel.close()
 	# Two nails: boarding starts nothing and takes nothing.
 	_clear_patrols(session)
