@@ -7,6 +7,17 @@ Found while reading what four whole runs of the bot sound like with all of the m
 - **D3 Read from the boat's clock.** `route_t` is synced and runs on from the warning into the lap, so every peer works it out for itself, a joiner too, and `PatrolSwell` goes on keeping nothing. A boat that sees somebody leaves its lap, and then its distance alone counts: it is a hunt, and the player should hear where it is.
 - **D4 The march is left as it is.** It goes out over the two seconds of its own fade, and what it says in the warning is "a boat comes", at half its level.
 
+## Heard in whole runs
+
+| Run of the bot, alone | The motor cut from its loudest to nothing, before | With the change |
+| --- | --- | --- |
+| seed 2, 2111 s | 4 | not run |
+| seed 3, 2733 s | 11 | 0 |
+| seed 5, 2582 s | 6 | not run |
+| seed 7, 3096 s | 13 | 0 |
+
+The two runs made again are the same to the second and to the last thing in the bag.
+
 ## What the reference games do
 
 - **Shattered Pixel Dungeon** (`SPD-classes` `Music.java`, `fadeOut()` and `update()`): a score that ends goes down over a time that whoever ends it gives, and a second fade that begins in the middle of a first goes on from where that one was. Borrowed: nothing loud goes out without its time, and the way down begins from the level it had.
