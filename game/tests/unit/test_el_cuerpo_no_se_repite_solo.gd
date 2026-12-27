@@ -195,6 +195,8 @@ func test_what_a_friend_says_is_read_here() -> void:
 	said = []
 	voices.tick(0.1)
 	assert_eq(said, _ids(&"burnt", VoiceTurns.apart(friend.look_slot, voices.lines.count(&"burnt")), 1))
+	var bubble := friend.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	bubble._process(SpeechBubble.read_s(bubble.text))
 	assert_true(RecuerdosKeeper.of(shell.session).heard().has(String(said[0])), "kept with what this player read")
 	var slot: int = friend.look_slot
 	shell.session._add_player(3)
@@ -288,3 +290,30 @@ func test_the_new_ways_still_say_what_to_do() -> void:
 		for nth: int in lines.count(key):
 			var line := lines.line_for(key, 0, nth)
 			assert_not_null(named.search(line.text_es), "%s: %s" % [line.id, line.text_es])
+
+
+# lo-que-no-cupo: a friend's line that found no room on this screen was not read here, so it may still come.
+func test_a_friends_line_nobody_could_read_does_not_count_as_heard() -> void:
+	_start()
+	var papo := CoopSession.PLAYER_SCENE.instantiate() as PlayerBody
+	papo.name = "2"
+	shell.session.players.add_child(papo)
+	papo.set_physics_process(false)
+	shell.session._bodies[2] = papo
+	voices.tick(voices.tuning.settle_s + 0.1)
+	await wait_process_frames(2)
+	for hidden: bool in [true, false]:
+		var at: Vector2 = shell.hud.meters.panel_rect().get_center() if hidden else shell.hud.world_to_hud(body.get_global_transform_with_canvas().origin)
+		papo.global_position += at - shell.hud.world_to_hud(papo.get_global_transform_with_canvas().origin)
+		said = []
+		papo.meters.thirst = 100.0
+		voices.tick(voices.tuning.repeat_s + 1.0)
+		papo.meters.thirst = 45.0
+		voices.tick(0.1)
+		assert_eq(said.size(), 1, "Papo is thirsty")
+		var bubble := papo.get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+		assert_eq(bubble.tucked, hidden)
+		assert_false(RecuerdosKeeper.of(shell.session).heard().has(String(said[0])), "not at the first picture")
+		bubble._process(SpeechBubble.read_s(bubble.text) * 0.7)
+		assert_eq(RecuerdosKeeper.of(shell.session).heard().has(String(said[0])), not hidden)
+		bubble.free()

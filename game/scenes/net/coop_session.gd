@@ -1359,7 +1359,8 @@ func show_quick_chat(peer_id: int, slot: int) -> void:
 		return
 	# el-recomendado: a background with a voice of its own says its own line for the slot.
 	var own_line: String = Oficio.quick_line(speaker, slot, locale)
-	show_bubble(Cangrejos.figure_of(self, peer_id), own_line if not own_line.is_empty() else phrases.text(slot, locale, speaker.is_woman()), phrases.voice(slot))
+	var said: SpeechBubble = show_bubble(Cangrejos.figure_of(self, peer_id), own_line if not own_line.is_empty() else phrases.text(slot, locale, speaker.is_woman()), phrases.voice(slot))
+	said.called = true
 	quick_chat_shown.emit(peer_id, slot)
 
 

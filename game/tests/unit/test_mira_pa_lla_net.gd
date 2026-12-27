@@ -94,6 +94,8 @@ func test_a_far_friends_words_show_at_the_edge() -> void:
 	var shout := hud.party_marks.shout_of(papo, false)
 	assert_false(shout.plate.has_area(), "in view, the bubble over Papo is enough")
 	host.body(papo).position = FAR
+	# The bubble finds in its next picture that it has left the view, and the plate goes by that.
+	(host.body(papo).get_node(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble).refresh()
 	hud.refresh()
 	assert_true(shout.plate.has_area())
 	assert_eq(shout.text, "Papo: ¡Ayuda!")
