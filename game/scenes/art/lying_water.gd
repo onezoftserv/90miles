@@ -39,6 +39,8 @@ var splashed: bool = false
 var _seen_up: bool = false
 var _lay: bool = false
 var _at_sea: bool = false
+# The vessel broke under who died: one that floats again is asked afresh.
+var _sunk: bool = false
 var _rode: bool = false
 var _clock_s: float = 0.0
 var _side: float = 1.0
@@ -63,6 +65,7 @@ func step(delta: float, body: PlayerBody, crossing: Crossing, lies: bool) -> voi
 		_lay = false
 		_seen_up = true
 		_at_sea = false
+		_sunk = false
 		return
 	var there: float = float(_depth_of(body, crossing))
 	if not _lay:
@@ -168,9 +171,14 @@ func _depth_of(body: PlayerBody, crossing: Crossing) -> int:
 			Crossing.Rider.IN_WATER:
 				_at_sea = not crossing.has_come_aboard(peer)
 			Crossing.Rider.DEAD:
-				# It stays where it died; one first seen dead is in the water unless it lies on its deck.
-				if not _lay:
+				# With no deck left it is in the water. Else it stays where it died, and one first seen dead, or that a raft
+				# comes up under, is in the water unless it lies on the deck.
+				if not crossing.vessel_of(peer).intact():
+					_sunk = true
+					return FULL
+				if not _lay or _sunk:
 					_at_sea = not crossing.deck_rect_of(peer).has_point(body.global_position)
+				_sunk = false
 			_:
 				_at_sea = false
 		return FULL if _at_sea else 0

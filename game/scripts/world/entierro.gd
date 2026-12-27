@@ -151,12 +151,28 @@ static func grave_cell(built: IslandLayout, at: Vector2i, with_tuning: EntierroT
 	return best
 
 
+## Every peer: how good the ground is for a pit at a point, given from `at` (session coordinates), what a grave there
+## asks to know where its own goes: 2 where it takes a shovel, 1 where it is dry and does not, 0 for the water.
+func shovel_ground(at: Vector2) -> Callable:
+	if _built == null:
+		return Callable()
+	var busy: Dictionary[Vector2i, bool] = DominoNight.cluttered(_built)
+	return func(off: Vector2) -> int:
+		var cell: Vector2i = CreatureNav.cell_of(at + off)
+		if not _in_bounds(_built, cell) or TerrainQuery.is_water(_built.terrain.terrain_at(cell)):
+			return 0
+		return 2 if _takes_a_grave(_built, cell, busy, tuning) else 1
+
+
 ## Every peer: follows `session` on island `index` of the run, `built`. Call once, with this node in the
 ## session.
 func setup(session: CoopSession, built: IslandLayout, index: int) -> void:
 	_session = session
 	_built = built
 	journey_index = index
+	# Whoever joins had the graves before this island.
+	for grave: Sepultura in graves():
+		grave.queue_redraw()
 
 
 ## Whether this peer decides the funeral: the host, never a client whose link to the host is gone (asking a

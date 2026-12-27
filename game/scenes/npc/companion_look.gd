@@ -91,6 +91,11 @@ func step(delta: float) -> void:
 		return
 	var drawn: Vector2 = _body.global_position
 	life.let_go = _body.let_go_px()
+	if not _body.alive:
+		# cada-uno-en-su-sitio: it falls back to its own place, the same on every peer, and makes no room for whoever comes near.
+		apart = _spread.go(delta, Vector2.ZERO)
+	if _step_death(delta, apart):
+		return
 	_help.step(delta, _body)
 	var helps: bool = _help.at != HelpingHand.NOWHERE
 	var work: Vector2 = _help.way_to(drawn, _spread.tuning.reach_px) if helps else Vector2.ZERO
@@ -100,8 +105,6 @@ func step(delta: float) -> void:
 		apart = _spread.go(delta, table.seat_px(_body))
 	else:
 		apart = _spread.step(delta, _place_in_party(), drawn, _others(), _dry, work)
-	if _step_death(delta, apart):
-		return
 	var sink: int = GroundLook.sink_at(_body, drawn)
 	life.afloat = sink >= WaterPassage.SWIMS_FROM
 	life.sunk_px = 0 if life.afloat else sink

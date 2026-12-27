@@ -371,7 +371,7 @@ func test_the_pit_is_dug_beside_the_body_and_never_under_it() -> void:
 			used.position.x = CELL - used.end.x
 		used.position += papo.sprite.position - papo.look.apart + papo.sprite.offset
 		var pit: Rect2 = Rect2(PropLook.frame_of(Sepultura.PIT_ART, Sepultura.PIT_LOOK).get_image().get_used_rect())
-		pit.position += PropLook.rect_of(Sepultura.PIT_ART, Sepultura.PIT_LOOK, Sepultura.PIT_FOOT_PX).position + Sepultura.PIT_BY_BODY
+		pit.position += PropLook.rect_of(Sepultura.PIT_ART, Sepultura.PIT_LOOK, Sepultura.PIT_FOOT_PX).position + Sepultura.pit_beside(Vector2.ZERO, Callable())
 		assert_false(pit.intersects(used), "head to the %s: %s and %s" % ["left" if left else "right", pit, used])
 		assert_lt(pit.position.x - used.end.x, 8.0, "and near them")
 
@@ -386,10 +386,11 @@ func test_a_companion_in_the_grave_lies_as_the_dead_do() -> void:
 	assert_eq(shown.get_data(), dead.get_data(), "their own dead picture")
 	var used: Rect2i = shown.get_used_rect()
 	assert_gt(used.size.x, used.size.y, "lying")
-	assert_eq(Sepultura.FIGURE_PLACE.y, Vector2.DOWN, "with no turn")
-	var drawn: Rect2 = Sepultura.FIGURE_PLACE * Rect2(PlayerPose.sprite_offset(PlayerPose.Pose.DEAD) + Vector2(used.position), used.size)
+	var placed: Transform2D = grave.figure_place()
+	assert_eq(placed.y, Vector2.DOWN, "with no turn")
+	var drawn: Rect2 = placed * Rect2(PlayerPose.sprite_offset(PlayerPose.Pose.DEAD) + Vector2(used.position), used.size)
 	assert_almost_eq(drawn.end.y, CompanionLook.FEET_LINE_PX, 1.0, "on the line of the ground")
-	assert_lt(drawn.position.x, -20.0)
-	assert_lt(drawn.end.x, Sepultura.PIT_OFFSET.x, "their feet to the pit")
-	assert_lt(Sepultura.FIGURE_PLACE.x.x, 0.0, "and their head away from it")
+	assert_true(Sepultura.BODY_BOX.encloses(drawn))
+	assert_eq(grave.pit_at(), Vector2(Sepultura.PIT_BY_BODY_PX, 0.0), "the pit past their feet")
+	assert_lt(placed.x.x, 0.0, "and their head away from it")
 	assert_lt(Sepultura.FIGURE_TINT.v, 1.0, "greyed")

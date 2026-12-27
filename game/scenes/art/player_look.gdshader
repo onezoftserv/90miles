@@ -21,8 +21,8 @@ uniform float water_line_y = 4.0;
 uniform vec3 lying_water = vec3(0.0);
 const float LYING_HEAD_X = -2.0;
 const float LYING_CHEST_X = -9.0;
-// From this much water over the legs on there is nothing left of them, nor of a skirt's hem that stands higher.
-const float LYING_LEGS_GONE = 10.0;
+// Whoever floats (LyingWater.AFLOAT) has nothing of their legs over the water, nor of a skirt's hem that stands higher.
+const float LYING_LEGS_GONE = 7.0;
 varying float look_local_x;
 // damage-feedback D4, the hurt blink, after the water-line cut: white for the frame of a hit, hidden
 // on half of each blink, or a steady tint (alpha 0: none) with "Reducir destellos".
