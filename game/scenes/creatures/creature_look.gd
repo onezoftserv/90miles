@@ -55,6 +55,9 @@ var _art_tuning: ArtTuning = ArtTuning.standard()
 var motion: CreatureMotion = CreatureMotion.new()
 ## del-agua-a-la-balsa: a hunter's turn, rush and bite at a swimmer.
 var swim: HunterSwim = HunterSwim.new()
+## bicho-que-se-ve-venir: a boa's way round the one it holds, and its place beside another on the same spot.
+var coil: CoilSlide = CoilSlide.new()
+var elbow: Elbowroom = Elbowroom.new()
 # Seconds since the last step while out of the picture (at once for the first).
 var _unseen_s: float = AWAY_S
 var _stepped: bool = false
@@ -119,6 +122,9 @@ func step(delta: float) -> void:
 	var rider := _rider(creature)
 	var facing: Vector2 = _rider_facing(rider, creature.facing) if rider != null else creature.facing
 	motion.read(creature, entry, state, rider != null, delta)
+	coil.step(creature, delta)
+	elbow.step(creature, delta)
+	motion.offset += coil.offset + elbow.offset
 	swim.step(creature, entry, state, self, motion.offset, delta)
 	motion.offset += swim.offset
 	_tell_moments()
@@ -130,7 +136,7 @@ func step(delta: float) -> void:
 	_anim.turns = rider == null
 	_anim.observe(Vector2.ZERO if rider != null else motion.walked, delta)
 	var key: StringName = motion.key_of(frames, entry, animation_key(creature, frames, state))
-	var animation: StringName = _anim.update(frames, entry, key, facing, delta)
+	var animation: StringName = _anim.update(frames, entry, key, facing, delta, creature.facing)
 	var held: StringName = motion.forced(frames, key, sprite.animation)
 	animation = held if not held.is_empty() else animation
 	if animation.is_empty():

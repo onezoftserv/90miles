@@ -28,7 +28,8 @@ enum Perk {
 @export var perk_es: String = ""
 @export var perk_en: String = ""
 ## Brain states (as the brain names them) in which it is on to someone: watching it then is not
-## watching unseen.
+## watching unseen. bicho-que-se-ve-venir: and those in which it bites, holds, goes back under or flees; its warning
+## needs none, for the synced windup says it.
 @export var aware_states: Array[StringName] = []
 ## Brain states in which it is not there to be watched (a boat beyond the horizon).
 @export var away_states: Array[StringName] = []

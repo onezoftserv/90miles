@@ -23,6 +23,16 @@ enum Outcome {
 	KILLED,
 }
 
+## bicho-que-se-ve-venir (player-movement "The attack button"): a swing that found nobody at the press, until its
+## stroke is drawn across. Then it looks once more, for what has come into the blade meanwhile (a dog in the air).
+class Open:
+	extends RefCounted
+
+	var body: PlayerBody = null
+	var weapon: ItemData = null
+	var left_s: float = 0.0
+
+
 ## Pixels between two places tried for a thrown weapon to land.
 const LANDING_STEP_PX: float = 8.0
 ## golpe-al-momento: how much sooner than the last swing's end one from another house may come, because an
@@ -32,6 +42,8 @@ const LINE_SLACK_S: float = 0.15
 var tuning: PeleaTuning = PeleaTuning.standard()
 ## Body instance id -> the clock reading before which it cannot swing again.
 var _ready_at: Dictionary[int, float] = {}
+# The swings that found nobody and have still to look again: one a body at most.
+var _open: Array[Open] = []
 ## Host: the creature the last swing struck (null on a miss) and the damage it took.
 var last_target: Creature = null
 var last_damage: float = 0.0
@@ -174,6 +186,7 @@ func swing(body: PlayerBody, candidates: Array[Node], now_s: float, slack_s: flo
 	if body == null or body.meters.dead or wait_left(body, now_s) > slack_s:
 		return Outcome.REFUSED
 	var weapon := weapon_of(body)
+	_close(body)
 	begin(body, weapon, now_s)
 	body.meters.add(DataEnums.Meter.ENERGY, -tuning.energy_per_swing)
 	var events := WorldEvents.of(body)
@@ -181,7 +194,51 @@ func swing(body: PlayerBody, candidates: Array[Node], now_s: float, slack_s: flo
 	if target == null:
 		if events != null:
 			events.make_noise(body.global_position, tuning.swing_noise_tiles * noise_factor(body), &"swing")
+		keep_open(body, weapon)
 		return Outcome.MISSED
+	return _strike(body, weapon, target)
+
+
+## The swing of `body` with `weapon` found nobody: it looks again as its stroke crosses.
+func keep_open(body: PlayerBody, weapon: ItemData) -> void:
+	_close(body)
+	var open := Open.new()
+	open.body = body
+	open.weapon = weapon
+	open.left_s = SwingArc.stroke_at_s()
+	_open.append(open)
+
+
+## `delta` seconds pass: the open swings whose stroke crosses now. Each is given once, and is open no more.
+func crossing(delta: float) -> Array[Open]:
+	var due: Array[Open] = []
+	for open: Open in _open:
+		open.left_s -= delta
+		if open.left_s <= 0.0:
+			due.append(open)
+	if not due.is_empty():
+		_open = _open.filter(func(open: Open) -> bool: return not due.has(open))
+	return due
+
+
+## Host: the second look of a swing of `body` with `weapon` that found nobody. What it finds now it strikes as at
+## the press; the energy, the noise of the swing and the wait for the next were the press's.
+func look_again(body: PlayerBody, weapon: ItemData, candidates: Array[Node]) -> Outcome:
+	last_target = null
+	last_damage = 0.0
+	if weapon_of(body) != weapon:
+		return Outcome.MISSED
+	var target := target_for(body, weapon, candidates)
+	return _strike(body, weapon, target) if target != null else Outcome.MISSED
+
+
+func _close(body: PlayerBody) -> void:
+	_open = _open.filter(func(open: Open) -> bool: return is_instance_valid(open.body) and open.body != body)
+
+
+# The blow itself: `body` strikes `target` with `weapon`.
+func _strike(body: PlayerBody, weapon: ItemData, target: Creature) -> Outcome:
+	var events := WorldEvents.of(body)
 	last_target = target
 	last_damage = damage_for(body, weapon, target)
 	if events != null:

@@ -630,7 +630,7 @@ func test_its_album_line_its_hint_its_note_and_the_broken_packs_feat() -> void:
 	assert_not_null(row, "a libreta note")
 	if row == null:
 		return
-	assert_eq(row.aware_states, [&"GROWL", &"STALK", &"SET", &"DART", &"BACK"] as Array[StringName], "growling, circling, crouching, darting or backing off it is on to someone")
+	assert_eq(row.aware_states, [&"GROWL", &"STALK", &"SET", &"DART", &"BACK", &"LIGHT_FLEE"] as Array[StringName], "growling, circling, crouching, darting or backing off it is on to someone, and it flees from a light")
 	assert_eq(row.perk, Apunte.Perk.AWARE_MARK)
 	assert_eq(row.mark_states, [&"SET"] as Array[StringName], "the mark shows over the dog that crouches")
 	for name: StringName in row.aware_states + row.mark_states:

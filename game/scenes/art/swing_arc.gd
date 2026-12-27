@@ -115,6 +115,29 @@ func frame() -> int:
 	return clampi(floori(_age_s / life_s * FRAMES), 0, FRAMES - 1)
 
 
+## Seconds from the press until the stroke is drawn across, when a swing that found nobody looks once more
+## (bicho-que-se-ve-venir, Pelea.Open).
+static func stroke_at_s() -> float:
+	return PeleaTuning.standard().swing_s * STROKE_FRAME / FRAMES
+
+
+## bicho-que-se-ve-venir: the stroke of what looked like a miss has found something `toward` the swinger, with `item`
+## (null: a bare hand). It is turned there if it is still crossing; an arm already on its way down stays as it is.
+func lands(toward: Vector2, item: ItemData) -> void:
+	var swinger := get_parent() as Node2D
+	landed = true
+	struck_at = swinger.global_position + toward if swinger != null else Vector2.INF
+	if frame() > STROKE_FRAME or toward == Vector2.ZERO:
+		return
+	direction = toward.normalized()
+	arm(item)
+	_way = Facing.way_of(direction)
+	var look := swinger.get_node_or_null(^"Look") as PlayerLook if swinger != null else null
+	if look != null and look.gesture.now == BodyGesture.SWING:
+		look.gesture.toward = direction * PlayerLook.FACE_PX * 2.0
+	_settle()
+
+
 ## Seconds until the blow is seen to land (0: it has); a thing thrown has its flight to make first.
 func blow_in_s() -> float:
 	var flight_s: float = WorldItem.THROW_S if style == Style.THROW else 0.0

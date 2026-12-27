@@ -10,6 +10,8 @@ extends RefCounted
 ## How fast the measured speed follows the real one, and how long a body has not moved when it has stopped.
 const SPEED_EASE: float = 12.0
 const STOPPED_S: float = 0.045
+## A bite that waits is this far past its way out: all of it is on the one bitten.
+const JUST_OUT_S: float = 0.005
 const SLEEP: StringName = &"sleep"
 
 ## What it is off its place by now, across the ground; how much lower its body is (its legs bend, or
@@ -35,6 +37,8 @@ var _asleep: bool = false
 var _toward: Vector2 = Vector2.DOWN
 var _bite_s: float = INF
 var _reach: Vector2 = Vector2.ZERO
+# bicho-que-se-ve-venir: how long this bite has waited on the one bitten for a harm the host still holds.
+var _waited_s: float = 0.0
 var _recoil_s: float = INF
 var _push: Vector2 = Vector2.ZERO
 var _startle_s: float = INF
@@ -58,7 +62,9 @@ func step(creature: Creature, entry: CreatureArtEntry, state: StringName, prey: 
 	startled = false
 	skidded = false
 	_clock_s += delta
-	_state_s += delta
+	# What goes under after its bite waits with the bite.
+	if not _bite_waits(creature, entry, prey):
+		_state_s += delta
 	if state != _state:
 		if _seen:
 			_change(creature, entry, state, prey, at)
@@ -165,11 +171,25 @@ func _bites_on(creature: Creature, entry: CreatureArtEntry, state: StringName) -
 func _bite(entry: CreatureArtEntry, prey: Vector2) -> void:
 	if entry.bite_px <= 0.0:
 		return
+	_reach_for(entry, prey)
+	_bite_s = 0.0
+	_waited_s = 0.0
+	bit = true
+
+
+func _reach_for(entry: CreatureArtEntry, prey: Vector2) -> void:
 	var gap: float = prey.length() if prey != Vector2.INF else 0.0
 	var reach: float = clampf(gap - entry.mouth_px - _tuning.bite_gap_px, _tuning.bite_least_px, entry.bite_px)
 	_reach = (_toward * reach).round()
-	_bite_s = 0.0
-	bit = true
+
+
+# bicho-que-se-ve-venir (art-pass "A bite reaches the one bitten"): whether its jaws stay where they are. The host
+# has let go of the strike and holds its harm for the line of a guest (CreatureWorld.line_wait_s): `windup` stays at
+# 1 until then, on every screen. Whoever has gone out of its reach is not waited for: it has missed them.
+func _bite_waits(creature: Creature, entry: CreatureArtEntry, prey: Vector2) -> bool:
+	if _bite_s >= _tuning.bite_hold_s or creature.windup < 1.0 or _waited_s >= _tuning.bite_waits_s or prey == Vector2.INF:
+		return false
+	return prey.length() <= entry.mouth_px + entry.bite_px + _tuning.bite_gap_px
 
 
 func _place(creature: Creature, entry: CreatureArtEntry, prey: Vector2, at: Vector2, travel_px: float, delta: float) -> void:
@@ -179,6 +199,12 @@ func _place(creature: Creature, entry: CreatureArtEntry, prey: Vector2, at: Vect
 	if _windup > 0.0 and entry.tell == CreatureArtEntry.Tell.BODY:
 		_warn(entry)
 	if _bite_s < INF:
+		if _bite_waits(creature, entry, prey):
+			_waited_s += delta
+			if prey.length() > 0.5:
+				_toward = prey.normalized()
+				_reach_for(entry, prey)
+			_bite_s = minf(_bite_s, _tuning.bite_out_s + JUST_OUT_S - delta)
 		_lunge(delta)
 	if _recoil_s < INF:
 		_recoil_s += delta

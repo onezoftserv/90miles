@@ -23,7 +23,8 @@ const MAX_HARVEST_HOLD_S: float = 30.0
 ## loot-fling (Don't Starve Together's loot that flies out of a kill): an item spawned with a
 ## `fly_from` is drawn flying from there to where it lies, in an arc this long and this high. A
 ## longer throw than FLY_MAX_PX is not drawn (a client receives it). Drawing only: the item lies
-## where it lies, and can be taken, from the first frame.
+## where it lies, and can be taken, from the first frame; whoever is at this screen is offered it once it
+## is drawn (PickupHandle).
 const FLY_S: float = 0.35
 const FLY_HOP_PX: float = 10.0
 const FLY_MAX_PX: float = 128.0
@@ -200,13 +201,23 @@ func fly_offset() -> Vector2:
 	return ((fly_from - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * (LOW_HOP_PX if thrown or set_down else FLY_HOP_PX) - hand_px * (1.0 - t))).round()
 
 
+## bicho-que-se-ve-venir: whether this peer draws it by now: what a swing knocked loose comes with the blow.
+func is_seen() -> bool:
+	return fly_left_s <= 0.0 or (_wait_s if _wait_s >= 0.0 else _asked_wait_s()) <= 0.0
+
+
+# las-manos-en-la-obra D1: how long the swing under way still holds what it will let go of here.
+func _asked_wait_s() -> float:
+	var frame := get_parent() as Node2D
+	var out_of: Vector2 = frame.to_global(fly_from) if frame != null else fly_from
+	return SwingArc.until_thrown(self, out_of) if thrown else SwingArc.until_blow(self, out_of)
+
+
 # las-manos-en-la-obra D1: whether it is still in the hand, or in the creature, that the swing under way will
 # let it out of: the swing is drawn a moment after the hit, and what it frees comes with the blow.
 func _held_back(delta: float) -> bool:
 	if _wait_s < 0.0 and delta > 0.0:
-		var frame := get_parent() as Node2D
-		var out_of: Vector2 = frame.to_global(fly_from) if frame != null else fly_from
-		_wait_s = SwingArc.until_thrown(self, out_of) if thrown else SwingArc.until_blow(self, out_of)
+		_wait_s = _asked_wait_s()
 	else:
 		_wait_s = maxf(_wait_s - delta, 0.0) if _wait_s > 0.0 else _wait_s
 	look.visible = _wait_s <= 0.0

@@ -12,6 +12,8 @@ extends Node2D
 ## It also draws, in the world, on this screen only: over a creature being watched, a scrap of the
 ## libreta with the line a pencil is writing on it (lo-chiquito: a plain bar read as the creature's
 ## health), and the marks of the notes in use (Apunte.Perk).
+## bicho-que-se-ve-venir: notes are for an animal in peace: none is taken of one that warns, bites, holds or flees,
+## nor for a while after this player was hurt or swung; and what is drawn here leaves the players' figures clear.
 ## Tests call `step` and read `watching`, `aware_marks` and `landing_marks`.
 
 ## A kind was written down (its libreta entry, or an empty Dictionary when the libreta wrote none).
@@ -21,6 +23,14 @@ const NODE_NAME: StringName = &"Apuntes"
 const TILE_PX: float = 16.0
 ## Over the weather, under the names and the speech bubbles (20 and 21).
 const DRAW_Z: int = 19
+## bicho-que-se-ve-venir: a mark that would lie on a player's figure is drawn on the ground instead, under them
+## (SandPrints' layer). Any other stays over the palms, or nobody would see it behind one.
+const UNDER_Z: int = -1
+## A drawn figure, by half its width and from the top of its head to its feet; and how far down its head goes.
+const FIGURE_HALF_PX: float = 9.0
+const HEAD_TALL_PX: float = 17.0
+## How far the pencil stands out of the scrap: past its far end, and over it.
+const PENCIL_OUT_PX: Vector2 = Vector2(6.0, 3.0)
 
 var libreta_keeper: LibretaKeeper = null
 var session: CoopSession = null
@@ -30,6 +40,11 @@ var apuntes: Apuntes = null
 var watching: Array[Creature] = []
 var aware_marks: Array[Vector2] = []
 var landing_marks: Array[Vector2] = []
+## bicho-que-se-ve-venir: seconds left, by the player's clock, in which this player takes no notes: they were hurt
+## or swung just now.
+var calm_left_s: float = 0.0
+var _health: MeterWatch = MeterWatch.new(HurtCues.tuning().change_margin, HurtCues.tuning().steady_forget_s)
+var _under: Node2D = null
 # telefono-humilde: whether the last picture had anything of this: nothing after nothing is not drawn again.
 var _drew: bool = false
 
@@ -43,6 +58,11 @@ static func attach(keeper: LibretaKeeper) -> ApuntesKeeper:
 	made.table = ApuntesTable.standard()
 	made.apuntes = Apuntes.new(made.table)
 	made.z_index = DRAW_Z
+	made._under = Node2D.new()
+	made._under.z_as_relative = false
+	made._under.z_index = UNDER_Z
+	made._under.draw.connect(made._draw_under)
+	made.add_child(made._under)
 	keeper.travel.add_child(made)
 	return made
 
@@ -67,7 +87,8 @@ func step(delta: float) -> void:
 	if table == null or apuntes == null or not is_instance_valid(session) or not session.is_inside_tree():
 		return
 	var watcher: PlayerBody = _local_body()
-	var can_watch: bool = watcher != null and is_quiet(watcher, table)
+	_follow_fight(watcher, delta)
+	var can_watch: bool = watcher != null and calm_left_s <= 0.0 and is_quiet(watcher, table)
 	var kinds: Array[StringName] = []
 	for node: Node in session.entities.get_children():
 		var creature := node as Creature
@@ -93,7 +114,26 @@ func step(delta: float) -> void:
 	var draws: bool = not (watching.is_empty() and aware_marks.is_empty() and landing_marks.is_empty())
 	if draws or _drew:
 		queue_redraw()
+		if _under != null:
+			_under.queue_redraw()
 	_drew = draws
+
+
+# A hurt or a swing of this peer's own player: it is no moment for the libreta, nor right after it.
+func _follow_fight(watcher: PlayerBody, delta: float) -> void:
+	calm_left_s = maxf(calm_left_s - EarClock.s(delta), 0.0)
+	if watcher == null:
+		_health.reset()
+		return
+	if _health.observe(watcher.meters.health, watcher.meters.dead, delta) == MeterWatch.Change.HIT or watcher.gripped or _swings(watcher):
+		calm_left_s = table.calm_after_s
+
+
+static func _swings(watcher: PlayerBody) -> bool:
+	for node: Node in watcher.get_tree().get_nodes_in_group(SwingArc.GROUP):
+		if node.get_parent() == watcher:
+			return true
+	return false
 
 
 ## Whether `watcher` can watch at all now: in play, on their feet, and still or crouched.
@@ -104,9 +144,9 @@ static func is_quiet(watcher: PlayerBody, with: ApuntesTable) -> bool:
 	return low or watcher.velocity.length() <= with.still_px_per_s
 
 
-## Whether `creature` (of `row`'s kind) is within `watcher`'s sight and not on to anyone.
+## Whether `creature` (of `row`'s kind) is within `watcher`'s sight and not on to anyone, nor warning of a bite.
 func is_watched(creature: Creature, row: Apunte, watcher: PlayerBody) -> bool:
-	if not creature.is_visible_in_tree():
+	if not creature.is_visible_in_tree() or creature.windup > 0.0:
 		return false
 	if creature.global_position.distance_to(watcher.global_position) > table.sight_of(row) * TILE_PX:
 		return false
@@ -167,16 +207,67 @@ func _draw() -> void:
 		if not is_instance_valid(creature):
 			continue
 		var watched := creature as Creature
-		_draw_note((to_local(watched.global_position) + CreatureLook.offset_of(watched)).round(), apuntes.progress(watched.data.id))
+		_draw_note(to_local(scrap_at(watched)), apuntes.progress(watched.data.id))
+	_draw_marks(self, false)
+
+
+func _draw_under() -> void:
+	_draw_marks(_under, true)
+
+
+# The marks on `on`: those that would lie on a player's figure (`under`), or the others.
+func _draw_marks(on: Node2D, under: bool) -> void:
+	for at: Vector2 in marks():
+		if on_a_figure(at) == under:
+			_draw_mark(on, on.to_local(at))
+
+
+## Where the marks of the notes in use are drawn now (global pixels).
+func marks() -> Array[Vector2]:
+	var found: Array[Vector2] = []
 	for spot: Vector2 in aware_marks:
-		_draw_mark(to_local(spot) + Vector2(0.0, -table.mark_lift_px))
-	for spot: Vector2 in landing_marks:
-		_draw_mark(to_local(spot))
+		found.append(spot + Vector2(0.0, -table.mark_lift_px))
+	found.append_array(landing_marks)
+	return found
 
 
-# The scrap over the feet at `feet`, its line written as far as `share` of it, and the pencil at its end.
-func _draw_note(feet: Vector2, share: float) -> void:
+## Whether a mark at `at` would lie on the drawn figure of a player.
+func on_a_figure(at: Vector2) -> bool:
+	if not is_instance_valid(session) or not session.is_inside_tree():
+		return false
+	var reach := Vector2.ONE * (table.mark_px + 1.0)
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
+		var body := node as PlayerBody
+		if body != null and body.multiplayer == session.multiplayer and figure_of(body).intersects(Rect2(at - reach, reach * 2.0)):
+			return true
+	return false
+
+
+## The drawn figure of `body`, head to feet (global pixels).
+static func figure_of(body: PlayerBody) -> Rect2:
+	var look := body.get_node_or_null(^"BodyLook") as BodyLook
+	var top: float = look.head_y() if look != null else 0.0
+	return Rect2(body.global_position + body.drawn_off + Vector2(-FIGURE_HALF_PX, top), Vector2(FIGURE_HALF_PX * 2.0, PlayerLook.FEET_PX - top))
+
+
+## The top left corner of the scrap over `watched` (global pixels): over its feet, and beside the head of the one
+## who writes when it would lie on it, on the side the creature is on.
+func scrap_at(watched: Creature) -> Vector2:
+	var feet: Vector2 = (watched.global_position + CreatureLook.offset_of(watched)).round()
 	var corner: Vector2 = feet - Vector2(roundf(table.scrap.get_width() * 0.5), table.scrap_lift_px)
+	var writer: PlayerBody = _local_body()
+	if writer == null:
+		return corner
+	var head: Rect2 = figure_of(writer)
+	head.size.y = HEAD_TALL_PX
+	var paper := Rect2(corner - Vector2(0.0, PENCIL_OUT_PX.y), table.scrap.get_size() + PENCIL_OUT_PX)
+	if paper.intersects(head):
+		corner.x = ceilf(head.end.x) if watched.global_position.x >= writer.global_position.x else floorf(head.position.x) - paper.size.x
+	return corner
+
+
+# The scrap at `corner`, its line written as far as `share` of it, and the pencil at its end.
+func _draw_note(corner: Vector2, share: float) -> void:
 	draw_texture(table.scrap, corner)
 	var written: int = written_px(share)
 	for i: int in written:
@@ -190,9 +281,9 @@ func written_px(share: float) -> int:
 
 
 # A small diamond with an outline: the pencil's mark.
-func _draw_mark(at: Vector2) -> void:
+func _draw_mark(on: Node2D, at: Vector2) -> void:
 	var reach: float = table.mark_px
 	for pass_index: int in 2:
 		var size: float = reach + 1.0 if pass_index == 0 else reach
 		var points := PackedVector2Array([at + Vector2(0.0, -size), at + Vector2(size, 0.0), at + Vector2(0.0, size), at + Vector2(-size, 0.0)])
-		draw_colored_polygon(points, table.mark_outline if pass_index == 0 else table.mark_color)
+		on.draw_colored_polygon(points, table.mark_outline if pass_index == 0 else table.mark_color)

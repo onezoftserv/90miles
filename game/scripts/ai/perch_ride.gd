@@ -217,6 +217,7 @@ func _roll_theft(creature: Creature, world: CreatureWorld) -> void:
 	var taken: StringName = world.take_held(rider)
 	if not taken.is_empty():
 		creature.carried[taken] = creature.carried.get(taken, 0) + 1
+		creature.took(taken, rider)
 		# el-galleguito: counted with the peer it robbed, for every peer's watch.
 		creature.theft_peer = world.peer_of(rider)
 		creature.theft_serial += 1
