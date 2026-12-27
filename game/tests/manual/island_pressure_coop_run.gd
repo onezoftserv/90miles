@@ -4,7 +4,7 @@ extends SceneTree
 ##
 ## 1. On the sandbar the client's player holds the raft's first stage while the host's player gathers.
 ## 2. The host's player brings the rest and both hold the site until the raft is built.
-## 3. By day the client asks to launch: the launch is seen, nobody leaves, and both see the boat dock.
+## 3. By day the client asks to launch, twice, as the game wants: the launch is seen, nobody leaves, and both see the boat dock.
 ## 4. A squall recalls the squad; once it is gone the clock is skipped to 22:00, and a night launch out
 ##    of the light carries both on a quiet crossing to the coast cay.
 ##
@@ -237,10 +237,11 @@ func _host() -> void:
 	_check("the client's player paid 30 energy for it", absf(spent - 30.0) < 1.0, "%.1f" % spent)
 	_check("the host's player paid nothing", float(_body(_me()).get("meters").get("energy")) > 99.0)
 	# 2. The host's player comes back with the rest and both hold until the raft is built.
-	_body(_me()).get("inventory").call("add", &"driftwood", 6)
-	_body(_me()).get("inventory").call("add", &"rope", 2)
+	var rest: Dictionary = site.call("missing_items")
+	for id: StringName in rest:
+		_body(_me()).get("inventory").call("add", id, rest[id])
 	_body(_me()).global_position = site.global_position
-	_hooked("the host's player back at the site with 6 driftwood and 2 rope")
+	_hooked("the host's player back at the site with the rest: %s" % rest)
 	await _seconds(0.2)
 	_hold(true)
 	if not _check("both hold until the raft is built", await _wait_for("the raft", func() -> bool: return _raft() != null, 90.0)):
@@ -308,6 +309,9 @@ func _client() -> void:
 	if not await _wait_for("beside the raft", beside, 20.0):
 		return
 	await _seconds(0.5)
+	# In the boat's sight the first press is only the warning.
+	session.call("start_route", &"raft")
+	await _seconds(1.0)
 	session.call("start_route", &"raft")
 	var boat := _boat()
 	if not _check("the client sees the boat", boat != null):

@@ -110,7 +110,8 @@ func _host() -> void:
 	session.rpc("travel_to", String(TEST_COAST), 2, "", arrivals, 0.0)
 	if not await _wait_for("the test coast cay", func() -> bool: return _island_id() == TEST_COAST, 30.0):
 		return
-	await _frames(60)
+	# The guest ends its own crossing first, as the shell does: its word of the landing comes after.
+	await create_timer(1.0).timeout
 	await _cross_to_the_reef()
 
 
@@ -121,7 +122,6 @@ func _client() -> void:
 	_check("the client is not the host", not session.multiplayer.is_server())
 	if not await _wait_for("the test coast cay", func() -> bool: return _island_id() == TEST_COAST, 60.0):
 		return
-	await _frames(30)
 	await _cross_to_the_reef()
 
 

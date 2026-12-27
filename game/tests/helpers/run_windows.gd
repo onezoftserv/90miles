@@ -66,6 +66,7 @@ func open(which: String) -> Control:
 			_made.append(dials)
 			hud.add_child(dials)
 			dials.bind(shell.session, hud)
+			hud.follow_list(dials)
 			dials.show_for(box, 4, 48.0)
 			dials.show_result(PackedInt32Array([1, 2, 3, 4]), Vector2i(1, 2))
 			return dials
@@ -74,6 +75,7 @@ func open(which: String) -> Control:
 			_made.append(sky)
 			hud.add_child(sky)
 			sky.bind(shell.session, hud)
+			hud.follow_list(sky)
 			sky.show_sky(PolarisSky.make(LeccionTuning.standard(), 7, 0), 40.0, LeccionTuning.SkyMode.CHARTS, body, 48.0)
 			return sky
 		"note":

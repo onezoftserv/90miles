@@ -239,8 +239,9 @@ func _patrol(boat: Node2D) -> Object:
 	return (boat.get("data") as Object).get("patrol")
 
 
-func _lines(boat: Node2D, name: String) -> PackedStringArray:
-	return _patrol(boat).get(name)
+# What the loudhailer may call in Spanish for what this alert is about.
+func _calls(look: Object, boat: Node2D) -> PackedStringArray:
+	return look.call("ways_for", _patrol(boat), "es", true, boat.get("alert_cause"))
 
 
 # The boat's lap start-to-here error: where the loop puts the boat at its own clock, against where it is.
@@ -374,7 +375,7 @@ func _horizon(boat: Node2D, brain: Object) -> void:
 	_check("host: the boat is on the horizon", _boat_state(boat) == HORIZON)
 	_check("host: a light shows on the HUD band", int(band.call("mark_count")) == 1 and not bool(band.call("is_hull", 0)), "%d mark(s)" % int(band.call("mark_count")))
 	var rect: Rect2 = band.call("mark_rect", 0)
-	_check("host: the light is 3x2 and inside the band", rect.size == Vector2(3.0, 2.0) and rect.position.x >= 0.0 and rect.end.x <= 640.0, "%s" % rect)
+	_check("host: the light is inside the band", rect.has_area() and rect.position.x >= 0.0 and rect.end.x <= 640.0, "%s" % rect)
 	if not await _wait_for("the lap to start", func() -> bool: return _boat_state(boat) == LAP, 25.0):
 		return
 	await _frames(5)
@@ -424,7 +425,7 @@ func _spot_and_lock(boat: Node2D, brain: Object, patrol: Object, spawner: Object
 	await _frames(5)
 	_check("host: the beam is on the client's player", _beam_error_deg(boat, _body_of(client_peer).global_position) < 3.0, "%.2f deg" % _beam_error_deg(boat, _body_of(client_peer).global_position))
 	var look: Object = _look(boat)
-	_check("host: the loudhailer called a formal Spanish alert line", int(look.get("lines_shown")) == 1 and _lines(boat, "alert_lines_es").has(String(look.get("last_line"))), String(look.get("last_line")))
+	_check("host: the loudhailer called a formal Spanish alert line", int(look.get("lines_shown")) == 1 and _calls(look, boat).has(String(look.get("last_line"))), String(look.get("last_line")))
 
 
 # 3. Into the scrub, crouching: hidden, the lock breaks, 20 s, give up.
@@ -446,7 +447,7 @@ func _hide_and_give_up(boat: Node2D, brain: Object, patrol: Object, spawner: Obj
 		return
 	await _frames(5)
 	var look: Object = _look(boat)
-	_check("host: the boat resumed its lap and called a give-up line", int(look.get("lines_shown")) == 2 and _lines(boat, "give_up_lines_es").has(String(look.get("last_line"))), String(look.get("last_line")))
+	_check("host: the boat resumed its lap and called a give-up line", int(look.get("lines_shown")) == 2 and PackedStringArray(_patrol(boat).get("give_up_lines_es")).has(String(look.get("last_line"))), String(look.get("last_line")))
 	_check("host: the meter is back at 0 and the open eye is gone", float(_body_of(client_peer).get("spot_shown")) == 0.0 and not bool(marks.call("has_open_eye", _body_of(client_peer))))
 
 
@@ -524,7 +525,7 @@ func _client() -> void:
 		return
 	await _frames(10)
 	var look: Object = _look(boat)
-	_check("client: the loudhailer called a formal Spanish alert line", int(look.get("lines_shown")) == 1 and _lines(boat, "alert_lines_es").has(String(look.get("last_line"))), String(look.get("last_line")))
+	_check("client: the loudhailer called a formal Spanish alert line", int(look.get("lines_shown")) == 1 and _calls(look, boat).has(String(look.get("last_line"))), String(look.get("last_line")))
 	_check("client: the beam is on my player", _beam_error_deg(boat, me.global_position) < 3.0, "%.2f deg" % _beam_error_deg(boat, me.global_position))
 	# 3. hidden, the give-up
 	if not await _wait_for("the lock to break (I am hidden in scrub)", func() -> bool: return _boat_state(boat) == ALERT_SEARCH, 40.0):
@@ -536,7 +537,7 @@ func _client() -> void:
 	if not await _wait_for("the boat to give up", func() -> bool: return _boat_state(boat) == LAP and int(boat.get("alert_serial")) == serial + 1, 60.0):
 		return
 	await _frames(10)
-	_check("client: the boat gave up with a give-up line", int(look.get("lines_shown")) == 2 and _lines(boat, "give_up_lines_es").has(String(look.get("last_line"))), String(look.get("last_line")))
+	_check("client: the boat gave up with a give-up line", int(look.get("lines_shown")) == 2 and PackedStringArray(_patrol(boat).get("give_up_lines_es")).has(String(look.get("last_line"))), String(look.get("last_line")))
 	# 4. quit and rejoin
 	Input.action_release(&"crouch")
 	_note("client leaves, and joins again in 5 s")

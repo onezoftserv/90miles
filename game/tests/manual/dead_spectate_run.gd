@@ -5,7 +5,7 @@ extends SceneTree
 ##   godot --headless --path game -s res://tests/manual/dead_spectate_run.gd -- --mode=client --port=7787
 ## The host (Yuni) starts the run once the client (Papo) is in the lobby, then kills Papo's player
 ## through the meters, the same hook the GUT tests use. Papo checks that his world view's current
-## camera is Yuni's body camera, that his line reads "Mirando a: Yuni  [A] [D] Cambiar" and that his
+## camera is Yuni's body camera, that his line reads "Mirando a: Yuni" (nobody else to change to) and that his
 ## meters panel shows Yuni's meters. A while later the host kills Yuni, and both must reach the run
 ## summary. Each check prints "SPECTATE PASS|FAIL <what> | <detail>", and a failed check makes the
 ## run quit non-zero. Compiled before the autoloads exist, so it names no project class.
@@ -17,7 +17,7 @@ const HOST_ID: int = 1
 const DEADLINE_S: float = 300.0
 ## How long the host waits after Papo dies before it kills Yuni: Papo checks his view meanwhile.
 const WATCH_WINDOW_S: float = 10.0
-const LINE: String = "Mirando a: Yuni  [A] [D] Cambiar"
+const LINE: String = "Mirando a: Yuni"
 
 var mode: String = ""
 var port: int = 7787

@@ -4,10 +4,10 @@ extends SceneTree
 ##
 ## 1. On the sandbar, the host builds the raft and wears it to 50.
 ## 2. The client opens a mend on it through its own request, as its raft list sends it.
-## 3. Each player deposits one input and the client's player works it, to 70 on both processes.
+## 3. Each player deposits one input and the client's player works it, to 85 on both processes.
 ## 4. The client fits a toldo on it (island-stop PR 2), which both processes then show.
 ## 5. Both ride a quiet 20 s crossing with the toldo's shaded deck on both, to the coast cay, where
-##    the raft lies at 70 with its toldo on both.
+##    the raft lies at 55 with its toldo on both.
 ## 6. There the client mends it again to 90.
 ##
 ## Headless, host first:
@@ -28,6 +28,10 @@ const COAST: StringName = &"coast_cay"
 const MEND: StringName = &"raft_mend"
 const TOLDO: StringName = &"raft_toldo"
 const WORN: float = 50.0
+## What one mend gives the raft (raft_mend.tres).
+const MENDED: float = 35.0
+## What a crossing wears off its lashings (crossing_tuning.tres).
+const CROSSED: float = 30.0
 const CROSSING_S: float = 20.0
 const DEADLINE_S: float = 300.0
 
@@ -224,7 +228,7 @@ func _host() -> void:
 	_raft().set("integrity", WORN)
 	_raft().call("_push_state")
 	_hooked("the raft built and worn to %d, pushed to the client" % int(WORN))
-	await _mend_here(other, WORN + 20.0, "sandbar")
+	await _mend_here(other, WORN + MENDED, "sandbar")
 	if fails > 0:
 		return
 	await _toldo_here(other)
@@ -245,7 +249,7 @@ func _host() -> void:
 	if not await _arrive():
 		return
 	await _seconds(2.0)
-	await _mend_here(other, WORN + 40.0, "coast cay")
+	await _mend_here(other, WORN + 2.0 * MENDED - CROSSED, "coast cay")
 	# Stay up a while, so the client sees the last mend before this host goes away.
 	await _seconds(5.0)
 
@@ -303,7 +307,7 @@ func _arrive() -> bool:
 		return mine != null and not mine.get("left_island") and _raft() != null
 	if not _check("on the coast cay with a beached raft", await _wait_for("the coast cay", landed, CROSSING_S + 40.0)):
 		return false
-	_check("the beached raft is at %d of 100" % int(WORN + 20.0), _integrity_is(WORN + 20.0) and is_equal_approx(float(_raft().get("max_integrity")), 100.0), "%s" % _raft().get("integrity"))
+	_check("the beached raft is at %d of 100" % int(WORN + MENDED - CROSSED), _integrity_is(WORN + MENDED - CROSSED) and is_equal_approx(float(_raft().get("max_integrity")), 100.0), "%s" % _raft().get("integrity"))
 	_check("the beached raft kept its toldo on the host", _has_toldo())
 	return true
 
@@ -317,7 +321,7 @@ func _client() -> void:
 	_check("joined 127.0.0.1:%d and in the run" % PORT, not session.multiplayer.is_server())
 	if not _check("the client sees the worn raft at %d" % int(WORN), await _wait_for("the raft worn here", _integrity_is.bind(WORN), 60.0)):
 		return
-	await _ask_and_feed(WORN + 20.0, "sandbar")
+	await _ask_and_feed(WORN + MENDED, "sandbar")
 	if fails > 0:
 		return
 	await _fit_toldo()
@@ -332,9 +336,9 @@ func _client() -> void:
 	var landed := func() -> bool: return _island_id() == COAST and _raft() != null and not _body(_me()).get("left_island")
 	if not _check("landed on the coast cay with a beached raft", await _wait_for("the coast cay", landed, CROSSING_S + 60.0)):
 		return
-	_check("the beached raft is at %d here too" % int(WORN + 20.0), _integrity_is(WORN + 20.0), "%s" % _raft().get("integrity"))
+	_check("the beached raft is at %d here too" % int(WORN + MENDED - CROSSED), _integrity_is(WORN + MENDED - CROSSED), "%s" % _raft().get("integrity"))
 	_check("and has its toldo here too", await _wait_for("the toldo on the beached raft here", _has_toldo, 10.0))
-	await _ask_and_feed(WORN + 40.0, "coast cay")
+	await _ask_and_feed(WORN + 2.0 * MENDED - CROSSED, "coast cay")
 
 
 # Client: once the host handed this player a tarp, ask for a toldo and deposit it; the host's 2
