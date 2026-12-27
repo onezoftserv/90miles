@@ -285,7 +285,7 @@ func _draw_at(item: _Float, feet: Vector2) -> void:
 # Where the figure's feet are drawn, in HUD pixels: the head bobs and the name tag comes and goes, and what is
 # written over them would go with it.
 func _feet(followed: _Followed) -> Vector2:
-	return to_hud.call(followed.player.get_global_transform_with_canvas() * DragLook.off_of(followed.player))
+	return to_hud.call(followed.player.get_global_transform_with_canvas() * PlayerLook.off_of(followed.player))
 
 
 # las-letras-en-su-sitio: a place for what was just born over one body, all of it as one block that rises together,
@@ -520,7 +520,7 @@ static func alpha_at(t: float) -> float:
 # shows, else the head (as BodyMarks places the hidden mark). las-letras-en-su-sitio: or while it is about to (`_is_named`).
 func _top_of(player: PlayerBody) -> float:
 	var look := player.get_node_or_null(^"BodyLook") as BodyLook
-	var top: float = (look.head_y() if look != null else 0.0) + DragLook.off_of(player).y
+	var top: float = (look.head_y() if look != null else 0.0) + PlayerLook.off_of(player).y
 	var tag := player.get_node_or_null(NodePath(TAG_NAME)) as NameTag
 	if _is_named(player):
 		top = minf(top, tag.position.y + tag.label.position.y)

@@ -176,7 +176,7 @@ func cue_points() -> Array[Vector2]:
 			continue
 		var look := body.get_node_or_null(^"BodyLook") as BodyLook
 		var head_y: float = look.head_y() if look != null else 0.0
-		var point: Vector2 = hud.world_to_hud(body.get_global_transform_with_canvas() * (Vector2(0.0, head_y - CUE_RISE_PX) + DragLook.off_of(body)))
+		var point: Vector2 = hud.world_to_hud(body.get_global_transform_with_canvas() * (Vector2(0.0, head_y - CUE_RISE_PX) + PlayerLook.off_of(body)))
 		if SiteArrow.VIEW.has_point(point):
 			points.append(_over_written(point.round()) + Vector2(0.0, bob))
 	return points
