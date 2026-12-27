@@ -77,7 +77,7 @@
 
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
-| `el_chino_presento_1` | Me dicen el Chino, socio. Tu gente me dejó pegarme: yo pongo el escondite, y tú, de noche, no pongas candela. | They call me El Chino, socio. Your people let me tag along: I bring the hiding, and you bring no fire at night. | new |
+| `el_chino_presento_1` | Me dicen el Chino, socio. Tu gente me dejó pegarme: yo pongo el escondite, y tú, de noche, no pongas candela. | They call me El Chino, socio. Your people let me tag along: I find us a hiding place, and you light no fires at night. | new |
 
 ## ending_el_nino
 
@@ -227,7 +227,7 @@
 
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
-| `marisol_presento_1` | Marisol, siete meses. Tu gente nos hizo sitio. Yo consigo cocos, tomo por dos, y el que nada es el polizón. | Marisol, seven months. Your people made us room. I find coconuts, I drink for two, and the stowaway does the swimming. | new |
+| `marisol_presento_1` | Marisol, siete meses. Tu gente nos hizo sitio. Yo consigo cocos, tomo por dos, y el que nada es el polizón. | Marisol, seven months. Your people made room for us. I find coconuts, I drink for two, and the stowaway does the swimming. | new |
 
 ## meter_voices
 

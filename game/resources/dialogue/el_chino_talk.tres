@@ -2111,7 +2111,7 @@ script = ExtResource("3_line")
 id = &"el_chino_presento_1"
 speaker_id = &"el_chino"
 text_es = "Me dicen el Chino, socio. Tu gente me dejó pegarme: yo pongo el escondite, y tú, de noche, no pongas candela."
-text_en = "They call me El Chino, socio. Your people let me tag along: I bring the hiding, and you bring no fire at night."
+text_en = "They call me El Chino, socio. Your people let me tag along: I find us a hiding place, and you light no fires at night."
 
 [sub_resource type="Resource" id="State_presento"]
 script = ExtResource("2_state")

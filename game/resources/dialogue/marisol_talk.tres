@@ -1799,7 +1799,7 @@ script = ExtResource("3_line")
 id = &"marisol_presento_1"
 speaker_id = &"marisol"
 text_es = "Marisol, siete meses. Tu gente nos hizo sitio. Yo consigo cocos, tomo por dos, y el que nada es el polizón."
-text_en = "Marisol, seven months. Your people made us room. I find coconuts, I drink for two, and the stowaway does the swimming."
+text_en = "Marisol, seven months. Your people made room for us. I find coconuts, I drink for two, and the stowaway does the swimming."
 emotion = 5
 
 [sub_resource type="Resource" id="State_presento"]
