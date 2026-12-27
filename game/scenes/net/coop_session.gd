@@ -324,14 +324,17 @@ var capture: CaptureScene = null
 var run_record: RunRecord = RunRecord.new()  # Host: this run's flags, creature counts and effect limits; a client keeps the kills it is shown (coop-full-run) and the host's flags (los-finales).
 ## los-finales, host: how many run-flag messages it has sent (a set to a joiner counts once).
 var run_flags_sent: int = 0
-## Host, in a rematch (art-pass "Look slots in a rematch"): the look slot each peer kept from the
-## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
-## start() from the old session's look_slots(); empty for any other run.
+## Host (art-pass "Look slots in a rematch", cual-es-cual): the look slot of each peer who has one, by peer id. The
+## shell sets it before start() from the old session's look_slots(), whose ids stay, or from a kept run's host; the
+## lobby adds whoever comes in (_keep_seat).
 var carried_looks: Dictionary[int, int] = {}
 ## Host (no-ha-pasado): the look slot of each player who was in this run and is away, by player id: whoever comes
 ## back, on this evening or another, is drawn as the person they were, whatever the order they come in.
-## cual-es-cual: and of everybody else this host has played with (GameSettings.crew), here or away.
+## cual-es-cual: and of everybody who has been in this lobby.
 var looks_away: Dictionary[String, int] = {}
+## Host (cual-es-cual): the look slot each friend had the last time they played with this host (GameSettings.crew), by
+## player id: theirs again unless somebody of `looks_away` has it.
+var looks_before: Dictionary[String, int] = {}
 # cual-es-cual, host: the look each player who was in the lobby goes into the run with (CrewLooks.deal).
 var _dealt: Dictionary[int, String] = {}
 ## quien-mira-oye: the teammate this peer watches while its own player is dead or waits on the shore (SpectateView), or null.
@@ -626,8 +629,11 @@ func _take_over(sender: int, player_name: String, outcome: IdentityRegistry.Outc
 # Host: the rest of a join request, once any takeover is done: the body back or a new player,
 # then the reply.
 func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Outcome) -> void:
-	if looks_away.has(player_id_of(sender)):
-		carried_looks[sender] = looks_away[player_id_of(sender)]
+	var known_as: String = player_id_of(sender)
+	if looks_away.has(known_as):
+		carried_looks[sender] = looks_away[known_as]
+	elif looks_before.has(known_as) and not looks_away.values().has(looks_before[known_as]):
+		carried_looks[sender] = looks_before[known_as]
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
 	var came: bool = false
@@ -1330,6 +1336,16 @@ func peer_ids() -> Array[int]:
 		if is_instance_valid(_bodies[id]):
 			ids.append(id)
 	ids.sort()
+	return ids
+
+
+## cual-es-cual: the same by the place each has in the party, which is one order on every screen and in every trip: a
+## peer's number is drawn anew each time they come in.
+func peers_by_place() -> Array[int]:
+	var ids: Array[int] = peer_ids()
+	ids.sort_custom(func(a: int, b: int) -> bool:
+		var places := Vector2i(body(a).look_slot, body(b).look_slot)
+		return places.x < places.y if places.x != places.y else a < b)
 	return ids
 
 
@@ -3051,29 +3067,37 @@ func _look_worn(peer_id: int, slot: int) -> String:
 
 
 # cual-es-cual, host: the place in the lobby of `peer_id`, who has just come in: the look slot they had the last
-# time they were with this host, or the lowest that nobody here has and nobody away had (failing that, the lowest
-# free). They keep it for as long as they stay, whoever leaves: a friend who went out to change something used to
-# leave everybody after them in other clothes, and those who picked no look with another body.
+# time they were with this host, or one to spare (`_slot_to_spare`). They keep it for as long as they stay, whoever
+# leaves: a friend who went out to change something used to leave everybody after them in other clothes, and those
+# who picked no look with another body.
 func _keep_seat(peer_id: int) -> void:
 	var held: Dictionary[int, bool] = {}
 	for other: int in carried_looks:
 		if other != peer_id and _is_connected_peer(other):
 			held[carried_looks[other]] = true
 	if not carried_looks.has(peer_id) or held.has(carried_looks[peer_id]):
-		var spoken_for: Dictionary[int, bool] = held.duplicate()
-		for id: String in looks_away:
-			if peer_playing(id) == IdentityRegistry.NOBODY:
-				spoken_for[looks_away[id]] = true
-		carried_looks[peer_id] = _lowest_not_in(spoken_for if spoken_for.size() < LOOK_SLOTS else held)
+		carried_looks[peer_id] = _slot_to_spare(held)
 	_note_place(peer_id, carried_looks[peer_id])
 
 
-# Whoever came last goes last, for the settings to keep those who played last.
 func _note_place(peer_id: int, slot: int) -> void:
 	var id: String = player_id_of(peer_id)
 	if not id.is_empty():
-		looks_away.erase(id)
 		looks_away[id] = slot
+
+
+# The lowest look slot out of `held`: while there is one, none that somebody away had in this party, and then none that
+# somebody away had with this host on another evening.
+func _slot_to_spare(held: Dictionary[int, bool]) -> int:
+	var spoken_for: Dictionary[int, bool] = held.duplicate()
+	var found: int = _lowest_not_in(held)
+	for kept: Dictionary[String, int] in [looks_away, looks_before]:
+		for id: String in kept:
+			if peer_playing(id) == IdentityRegistry.NOBODY:
+				spoken_for[kept[id]] = true
+		if spoken_for.size() < LOOK_SLOTS:
+			found = _lowest_not_in(spoken_for)
+	return found
 
 
 static func _lowest_not_in(taken: Dictionary[int, bool]) -> int:
@@ -3128,7 +3152,7 @@ func look_slots() -> Dictionary[int, int]:
 
 
 # art-pass "Look slots in a rematch": the slot `peer_id` kept from the run that ended, unless a body
-# holds it; otherwise the lowest free slot.
+# holds it; otherwise the lowest that is free and waits for nobody away.
 func _look_slot_for(peer_id: int) -> int:
 	var kept: int = carried_looks.get(peer_id, -1)
 	if kept >= 0 and kept < LOOK_SLOTS:
@@ -3140,20 +3164,19 @@ func _look_slot_for(peer_id: int) -> int:
 
 
 # art-pass "Player look slots" (design.md D5): the lowest slot no body holds, skipping slots kept in
-# a rematch for connected peers not spawned yet; with every slot held (four players, one of them
+# a rematch for connected peers not spawned yet and, while there is another, those that wait for somebody
+# away (`_slot_to_spare`), as a removed friend's does; with every slot held (four players, one of them
 # dropped and waiting), the lowest slot a dropped body holds, shared until that body is removed.
-# Removing a body frees its slot.
 func _free_look_slot() -> int:
 	var held: Dictionary[int, bool] = {}
 	for peer_id: int in _bodies:
 		held[_bodies[peer_id].look_slot] = true
-	var kept: Dictionary[int, bool] = {}
+	var kept: Dictionary[int, bool] = held.duplicate()
 	for peer_id: int in carried_looks:
 		if not _bodies.has(peer_id) and _is_connected_peer(peer_id):
 			kept[carried_looks[peer_id]] = true
-	for slot: int in LOOK_SLOTS:
-		if not held.has(slot) and not kept.has(slot):
-			return slot
+	if kept.size() < LOOK_SLOTS:
+		return _slot_to_spare(kept)
 	for slot: int in LOOK_SLOTS:
 		if not held.has(slot):
 			return slot

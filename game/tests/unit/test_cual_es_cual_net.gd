@@ -1,5 +1,5 @@
 extends GutTest
-## cual-es-cual (coop-networking "Looks in the lobby", "A place aboard is kept", art-pass "Player look slots"), a host
+## cual-es-cual (coop-networking "Looks in the lobby", "Each friend keeps their place", art-pass "Player look slots"), a host
 ## and clients over ENet on localhost (NetHarness): a friend who leaves the lobby changes nobody else, comes back as
 ## who they were, tonight or another night, and the run spawns everybody as the lobby showed them.
 
@@ -89,12 +89,28 @@ func test_another_night_each_has_the_place_they_had() -> void:
 	var before: Dictionary[String, int] = {ids["Papo"].id: 2, ids["Dayana"].id: 1, ids["Tito"].id: 2}
 	net.add_host(func(session: CoopSession) -> void:
 		_as("Yuni").call(session)
-		session.looks_away.assign(before), true, true)
+		session.looks_before.assign(before), true, true)
 	await _join("Dayana")
 	await _join("Papo")
 	await _settled({"Yuni": 0, "Papo": 2, "Dayana": 1} as Dictionary[String, int], "whatever the order they come in")
 	await _join("Tito")
 	await _settled({"Yuni": 0, "Papo": 2, "Dayana": 1, "Tito": 3} as Dictionary[String, int], "of two who had the same, the first one in has it")
+
+
+# Tito stayed home tonight: his place goes to the new friend before that of Papo, who is only out for a moment.
+func test_whoever_stepped_out_is_waited_for_before_whoever_is_not_here_tonight() -> void:
+	var before: Dictionary[String, int] = {ids["Papo"].id: 1, ids["Dayana"].id: 2, ids["Tito"].id: 3}
+	net.add_host(func(session: CoopSession) -> void:
+		_as("Yuni").call(session)
+		session.looks_before.assign(before), true, true)
+	var papo := await _join("Papo")
+	await _join("Dayana")
+	net.drop(papo)
+	await _settled({"Yuni": 0, "Dayana": 2} as Dictionary[String, int], "Papo stepped out")
+	await _join("Chela")
+	await _settled({"Yuni": 0, "Dayana": 2, "Chela": 3} as Dictionary[String, int], "she is new")
+	await _join("Papo")
+	await _settled({"Yuni": 0, "Papo": 1, "Dayana": 2, "Chela": 3} as Dictionary[String, int], "back in his own clothes")
 
 
 func test_the_run_spawns_the_heads_the_lobby_showed() -> void:

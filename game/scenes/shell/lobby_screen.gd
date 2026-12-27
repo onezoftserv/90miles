@@ -241,11 +241,13 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 		standing.append([] if tag == READING_TAG else look)
 		if peer_id != own_id:
 			_friends.append([called, look[0], look[1]])
-		elif look[0] != _own_slot or look[1] != _own_look:
+			continue
+		# Each time, also as it was: a look picked and given back forgets the host's (PintaScreen._keep), which may be the same.
+		if pinta_screen != null:
+			pinta_screen.sit(look[0], look[1])
+		if look[0] != _own_slot or look[1] != _own_look:
 			_own_slot = look[0]
 			_own_look = look[1]
-			if pinta_screen != null:
-				pinta_screen.sit(_own_slot, _own_look)
 			_refresh_oficio()
 	if pinta_screen != null:
 		pinta_screen.meet(_friends)
@@ -482,7 +484,7 @@ func ask_oficio() -> void:
 	add_child(oficio_screen)
 	MenuLook.hold_behind(panel, true)
 	oficio_screen.closed.connect(_on_oficio_closed)
-	oficio_screen.ask(settings, _own_slot)
+	oficio_screen.ask(settings, _own_slot, _own_look)
 
 
 func _on_oficio_closed() -> void:
@@ -504,7 +506,7 @@ func ask_recuerdos() -> void:
 	add_child(recuerdos)
 	recuerdos.back_requested.connect(_on_recuerdos_closed)
 	recuerdos.raft_changed.connect(raft_changed.emit)
-	recuerdos.pinta = settings.pinta if settings != null else ""
+	recuerdos.pinta = settings.pinta if settings != null and not settings.pinta.is_empty() else _own_look
 	recuerdos.slot = _own_slot
 	recuerdos.show_profile(perfil_source.call())
 

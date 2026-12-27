@@ -68,7 +68,7 @@ func test_hosting_alone_one_is_who_one_always_was() -> void:
 	assert_false(lobby.pinta_screen.friends_row.visible, "nobody to show")
 	assert_string_starts_with(lobby.pinta_screen.note.text, PintaScreen.SLOT_NOTE)
 	lobby.pinta_screen.close()
-	assert_eq(shell.session.looks_away, {"papo": 2} as Dictionary[String, int], "who may come")
+	assert_eq(shell.session.looks_before, {"papo": 2} as Dictionary[String, int], "who may come")
 	lobby.start_requested.emit()
 	assert_true(await wait_until(func() -> bool: return shell.session.body(1) != null, 5.0))
 	assert_eq(shell.session.body(1).look_slot, 0)

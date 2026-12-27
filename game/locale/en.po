@@ -46,6 +46,9 @@ msgstr "%d · Your people made it, day %d"
 msgid "%s  ({cerrado|cerrada})"
 msgstr "%s  (locked)"
 
+msgid "%s e %s"
+msgstr "%s and %s"
+
 msgid "%s niveles"
 msgstr "%s levels"
 
@@ -54,6 +57,9 @@ msgstr "%s or %s"
 
 msgid "%s quiso entrar, pero ya son cuatro."
 msgstr "%s tried to come in, but there are four of you already."
+
+msgid "%s y %s"
+msgstr "%s and %s"
 
 msgid "%s: Llegó hasta aquí"
 msgstr "%s: Got this far"
@@ -137,7 +143,7 @@ msgid "Agacharse, bucear"
 msgstr "Crouch, dive"
 
 msgid "Ahora: la pinta de siempre con otro pelo, para que nadie te confunda."
-msgstr "Now: the usual look with other hair, so nobody mixes you up."
+msgstr "Now: the usual look with different hair, so nobody takes you for a friend."
 
 msgid "Ahora: la pinta de siempre."
 msgstr "Now: the usual look."
