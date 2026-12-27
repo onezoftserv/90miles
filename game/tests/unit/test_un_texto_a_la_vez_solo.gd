@@ -654,7 +654,7 @@ func test_the_summary_says_what_is_true_of_one_and_of_any_run() -> void:
 	TranslationServer.set_locale("es")
 	assert_eq(SummaryScreen.format_companions(2, 1), "2 a salvo, 1 sin llegar")
 	TranslationServer.set_locale("en")
-	assert_eq(SummaryScreen.format_companions(2, 1), "2 safe, 1 lost on the way")
+	assert_eq(SummaryScreen.format_companions(2, 1), "2 safe, 1 never got there")
 	TranslationServer.set_locale(was)
 	for line: String in FileAccess.get_file_as_string("res://resources/nombretes.tres").split("\n"):
 		assert_false(line.contains("nadie le vio hacer na'"), "a captain may have seen it all")

@@ -74,6 +74,12 @@ const SWIM_MARGIN: float = 1.3
 const EVADE_TILES: float = 2.2
 ## los-erizos: how close an urchin field turns the agent away (it pricks within 0.55 tiles).
 const URCHIN_EVADE_TILES: float = 1.2
+## la-iguana-no-manda: how far past the reach of its bite prey at bay is stepped away from (it comes after nobody).
+const BAY_MARGIN_TILES: float = 0.2
+## la-iguana-no-manda: what a cell near one that has risen from its hole (a boa) costs, in times, on the walking grids.
+const GO_ROUND_FACTOR: float = 6.0
+## la-iguana-no-manda: seconds of stepping back from something that never leaves its place before what it guards is left.
+const DODGE_LIMIT_S: float = 10.0
 ## los-gemelos: what a hazard in the water multiplies the swimming grid's cost by, on its cell and the
 ## ring round it.
 const SWIM_ROUND_FACTOR: float = 4.0
@@ -272,6 +278,8 @@ class Agent extends RefCounted:
 	var rest_again_s: float = -100.0
 	## vale-la-pena: the task it does for a companion, dropped when the raft can leave.
 	var mate_task: StringName = &""
+	## la-iguana-no-manda: seconds it has stepped back, in this task, from something that never leaves its place.
+	var dodge_s: float = 0.0
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -434,6 +442,8 @@ var _gull_nests_island: int = 0
 var _shown_hazards: Dictionary[int, bool] = {}
 # los-gemelos: the hazards standing in the water that the swimming grid already goes round (instance id).
 var _swum_round: Dictionary[int, bool] = {}
+## la-iguana-no-manda: the boas and crocodiles the walks already go round.
+var _gone_round: Dictionary[int, bool] = {}
 var _over: bool = false
 var _stalled: String = ""
 var _launch_tries_s: float = 0.0
@@ -1248,6 +1258,7 @@ func _enter_island() -> void:
 	_pinchers_at = -100
 	_shown_hazards.clear()
 	_swum_round.clear()
+	_gone_round.clear()
 	_den_cells.clear()
 	_dens_ringed.clear()
 	_dog_bites_read.clear()
@@ -1793,8 +1804,14 @@ func _evade(agent: Agent) -> bool:
 		if not is_instance_valid(creature) or creature.is_queued_for_deletion():
 			continue
 		var reach_tiles: float = EVADE_TILES
-		if creature.brain is PassiveFlee and (creature.brain as PassiveFlee).state != PassiveFlee.State.BAY:
-			continue
+		if creature.brain is PassiveFlee:
+			if (creature.brain as PassiveFlee).state != PassiveFlee.State.BAY:
+				continue
+			# la-iguana-no-manda: it stays at bay while anyone is in its sight, so only its bite is stepped away from,
+			# and not even that by whoever can put to sea now: a bot stepped back and forth beside its raft for two days.
+			if agent.task == &"launch" and not _squall_about() and LaunchSight.seen_in(session, body.global_position) == null:
+				continue
+			reach_tiles = creature.data.attack_range_tiles + BAY_MARGIN_TILES
 		if creature.brain is StaticHazard:
 			if CreatureWorld.wears_negator(creature.data, body):
 				continue
@@ -1814,6 +1831,10 @@ func _evade(agent: Agent) -> bool:
 		if creature.position.distance_to(body.global_position) <= reach_tiles * TILE and (threat == null or creature.position.distance_to(body.global_position) < threat.position.distance_to(body.global_position)):
 			threat = creature
 	if threat == null:
+		return false
+	if threat.brain is HiddenAmbush:
+		_go_round(threat)
+	if (threat.brain is HiddenAmbush or threat.brain is StaticHazard) and _dodged_enough(agent, threat):
 		return false
 	var away: Vector2 = (body.global_position - threat.position).normalized()
 	if away == Vector2.ZERO:
@@ -1836,6 +1857,41 @@ func _evade(agent: Agent) -> bool:
 				agent.repath = true
 				return true
 	return false
+
+
+# la-iguana-no-manda: a boa keeps to its hole, and one that has risen once will rise again: every cell it is stepped away
+# from there costs GO_ROUND_FACTOR times on both walking grids, once, so that the way goes round it, as anybody's would.
+# Not off the grids: in a narrow place it may be the only way.
+func _go_round(lurker: Creature) -> void:
+	var id: int = lurker.get_instance_id()
+	if _gone_round.has(id):
+		return
+	_gone_round[id] = true
+	var at: Vector2i = _cell(lurker.nest)
+	var reach: int = ceili(EVADE_TILES)
+	for dy: int in range(-reach, reach + 1):
+		for dx: int in range(-reach, reach + 1):
+			var cell: Vector2i = at + Vector2i(dx, dy)
+			if not _land.is_in_boundsv(cell) or _center(cell).distance_to(lurker.nest) > EVADE_TILES * TILE:
+				continue
+			for grid: AStarGrid2D in [_land, _dry]:
+				if not grid.is_point_solid(cell):
+					grid.set_point_weight_scale(cell, grid.get_point_weight_scale(cell) * GO_ROUND_FACTOR)
+	for agent: Agent in agents:
+		agent.repath = true
+
+
+# la-iguana-no-manda: a step back counted. What the agent went for stands too near something that never goes away: after
+# DODGE_LIMIT_S of stepping back and coming again it leaves that one for good, as it does what takes too long. Never the
+# raft, nor its site.
+func _dodged_enough(agent: Agent, threat: Creature) -> bool:
+	agent.dodge_s += dt
+	if agent.dodge_s <= DODGE_LIMIT_S or not is_instance_valid(agent.target) or agent.target is Raft or agent.target is BuildSite:
+		return false
+	_bad[agent.target.get_instance_id()] = true
+	_note("peer %d: leaves %s, a %s is beside it" % [agent.peer, agent.task, threat.data.id])
+	_clear(agent)
+	return true
 
 
 # los-gemelos: a seen static hazard standing in the water (a stingray, an urchin field) makes its cell
@@ -1904,6 +1960,7 @@ func _clear(agent: Agent) -> void:
 	agent.check_at_s = 0.0
 	agent.purpose = &""
 	agent.mate_task = &""
+	agent.dodge_s = 0.0
 	if is_instance_valid(agent.body):
 		agent.body.intent = MoveIntent.new()
 		# agua-dulce: nothing stays in hand between tasks (a jug in hand would offer a still).
@@ -2446,6 +2503,7 @@ func _begin(agent: Agent, task: StringName, target: Node2D, goal: Vector2) -> vo
 	agent.goal = goal
 	agent.task_s = 0.0
 	agent.hold_s = 0.0
+	agent.dodge_s = 0.0
 	agent.arrived = false
 	agent.path = _path(agent.body.global_position, goal, agent.body.meters.energy)
 	if trace:

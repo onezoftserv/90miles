@@ -15,8 +15,8 @@ text_en = "A lady has lived on this cay since she was born. She trades rainwater
 script = ExtResource("3_line")
 id = &"senora_del_cayo_met_2"
 speaker_id = &"player"
-text_es = "La señora del cayo guarda los nombres de los que salieron por aquí. Dice que no se le olvida ninguno."
-text_en = "The lady of the cay keeps the names of those who left from here. She says she hasn't forgotten one."
+text_es = "La señora del cayo ha visto salir a medio mundo por esta orilla. A mí me miró como quien ya leyó el final."
+text_en = "The lady of the cay has watched half the world set off from this shore. She looked at me like she'd read the ending."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

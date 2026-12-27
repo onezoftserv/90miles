@@ -249,3 +249,25 @@ func test_the_reported_raft_meets_the_american_cutter_and_its_capture_lands_them
 	var pages: Array = keeper.book().entries.filter(func(entry: Dictionary) -> bool: return entry.get("note", &"") == &"captured_1")
 	assert_eq(pages.size(), 1)
 	assert_true(String(pages[0]["id"]).begins_with("libreta_captured_us_"), "the Americans, and not the guard: %s" % pages[0]["id"])
+
+
+# lo-que-hay-aqui: what the plane asks (hide, or wave for food) is of whoever stands on the cay.
+func test_the_lone_player_who_puts_to_sea_leaves_its_question_behind() -> void:
+	var shell: GameShell = await _on_the_key()
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var plane := _plane(shell)
+	var body := shell.session.body(1)
+	body.global_position = IslandLayout.cell_center(_open(shell))
+	plane.step(plane.come_in_s + 0.01)
+	var question: String = words.line(AvionetaKeeper.CAME_LINE, "es")
+	plane._physics_process(0.0)
+	assert_eq(shell.hud.note_label.shown_text(), question, "asked on the cay")
+	body.left_island = true
+	plane._physics_process(0.0)
+	assert_ne(shell.hud.note_label.shown_text(), question, "at sea there is nowhere to hide")
+	plane._asked = question
+	NoteLabel.show_in(shell.session, "Otra cosa.", "Something else.")
+	plane._physics_process(0.0)
+	assert_eq(shell.hud.note_label.shown_text(), "Otra cosa.", "nothing else is taken off")

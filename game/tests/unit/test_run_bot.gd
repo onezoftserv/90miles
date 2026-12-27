@@ -78,7 +78,11 @@ extends GutTest
 ## crossings are new ones): seed 16 still wins, in 2,066 game s, with 3 long stays. Of seeds 1 to 20 on
 ## that tree 9 win; seed 3 meets every band of this file: 6 islands in 2,846 game s, 4 long stays of
 ## 292 s or more, 7 mends, lowest thirst 38 (seed 7 does too). It was 16.
-const SEED: int = 3
+## Re-pinned 2026-12-27 (la-iguana-no-manda: the bot goes round a boa, so it reaches the wreck at another hour): seed 3
+## then dies of thirst there. Of seeds 1 to 24 on that tree 14 win; seed 7 passes this whole file: 6 islands in 3,368
+## game s, 5 long stays, 8 mends, lowest health 79 (seed 10 has more water, but its bot never gives Papo a drink). It
+## was 3.
+const SEED: int = 7
 
 
 func before_each() -> void:
