@@ -47,6 +47,8 @@ const PARTY_SPACING_PX: float = 14.0
 const PARTY_ROW_PX: float = 34.0
 ## Just outside the deck edge: where a swimmer pushed off the deck ends up.
 const EDGE_GAP_PX: float = 1.0
+## por-donde-viene-la-ola: two who come up on the same side of a vessel show their heads this far apart.
+const SWIM_APART_PX: float = 12.0
 ## lo-que-falta-por-decir: how much of the sea's top and bottom lies under the HUD (the goal, the crossing's bar
 ## and its notice; the bag and its line). A swimmer there could not see themself, so nobody swims into it.
 const UNDER_HUD_TOP_PX: float = 108.0
@@ -63,6 +65,11 @@ const PADDLE_INSET_PX: float = 6.0
 const BOARD_PADDLE_PX: float = 12.0
 ## The host sends the lateral position at most this often while it changes.
 const STEER_SEND_S: float = 0.1
+## por-donde-viene-la-ola: a client this little ahead of the host's word waits for it and does not go back.
+const CLOCK_WAIT_S: float = 0.25
+## por-donde-viene-la-ola: a client's clock moves before anything looks at what the last frame brought (CrossingHits,
+## at one more): a piece whose time had come was drawn past its blow, under the planks, for the frame between.
+const CLOCK_PRIORITY: int = -22
 ## A hazard passing a swimmer cuts them when the swimmer is this close to its rect.
 const CUT_SLACK_PX: float = 4.0
 const SCENE: PackedScene = preload("res://scenes/crossing/crossing.tscn")
@@ -82,6 +89,10 @@ var boards: Dictionary[int, VesselIntegrity] = {}
 ## Replaceable: the reef shark (creatures-ai) resolves the shark pass; ScriptedThreats stays as the fallback.
 var threats: CrossingThreats = CreatureThreats.new()
 var elapsed_s: float = 0.0
+# Clients: how far ahead of the host's clock this one stands and waits.
+var _wait_s: float = 0.0
+# The riders in the water who have been seen off their deck since they went in (`has_come_aboard`).
+var _been_out: Dictionary[int, bool] = {}
 ## el-sargazo, host: the crossing time a sargassum mat lets go of the vessel (0 before any).
 var tangled_until_s: float = 0.0
 ## el-sargazo, host: how many times a rider pulled fish from a mat (tests read it).
@@ -200,6 +211,7 @@ var _shoo_points: Dictionary[int, RescuePoint] = {}
 
 
 func _init() -> void:
+	process_priority = CLOCK_PRIORITY
 	_made = _made.filter(func(id: int) -> bool: return is_instance_id_valid(id))
 	_made.append(get_instance_id())
 
@@ -872,7 +884,7 @@ func is_tangled() -> bool:
 ## `sargassum_hold_s`, and the first rider aboard with room pulls `sargassum_fish` raw fish from it;
 ## what does not fit in their bag floats beside the deck (all of it, by the first of them, when nobody
 ## has room: lo-que-dice-la-mar).
-func tangle_in(_beat: CrossingBeat) -> void:
+func tangle_in(beat: CrossingBeat) -> void:
 	tangled_until_s = maxf(tangled_until_s, elapsed_s + tuning.sargassum_hold_s)
 	var hands: PlayerBody = null
 	var got: int = 0
@@ -887,6 +899,8 @@ func tangle_in(_beat: CrossingBeat) -> void:
 			break
 	if hands != null:
 		fished += 1
+		if got > 0:
+			SeaTakes.show(self, hands, SARGASSUM_FISH, SeaTakes.weed_at(self, beat, peer_of(hands)))
 		if got < tuning.sargassum_fish:
 			hands.inventory.overflowed.emit(SARGASSUM_FISH, tuning.sargassum_fish - got, -1, -1.0)
 	_dirty = true
@@ -1042,6 +1056,7 @@ func take_flotsam(index: int, peer: int) -> bool:
 	if piece == BottleTuning.PIECE_ID:
 		# botella-al-mar: the bottle is no item: it is read, and the run's keeper owes a wreck.
 		bottle.fished(self, peer)
+		SeaTakes.show_from_piece(self, body, BottleTuning.standard().icon_item, index)
 	elif encounter_of(piece) != null:
 		# crossing-encounters: a castaway or a turtle is no item: it is helped.
 		if not encounter_of(piece).take(self, peer):
@@ -1057,6 +1072,8 @@ func take_flotsam(index: int, peer: int) -> bool:
 		vessel.repair(tuning.plank_repair)
 	elif body.inventory.add(piece, 1) < 1:
 		return false
+	else:
+		SeaTakes.show_from_piece(self, body, piece, index)
 	taken[index] = peer
 	_dirty = true
 	return true
@@ -1248,18 +1265,41 @@ func bite_swimmer(peer: int, by: StringName = CreatureThreats.SHARK_ID) -> void:
 	body.meters.set_status(DataEnums.Status.BLEEDING, true)
 
 
-## A rider aboard goes into the water for 10 energy.
-func throw_in(peer: int) -> void:
+## A rider aboard goes into the water for 10 energy. por-donde-viene-la-ola: thrown `way` (1 east, -1 west), over that
+## side of their vessel if it still floats; 0: over the nearest edge (`_swim`).
+func throw_in(peer: int, way: float = 0.0) -> void:
 	var state: Rider = rider_state(peer)
 	var body := body_of(peer)
 	if body == null or (state != Rider.ABOARD and state != Rider.TIED):
 		return
 	_set_state(peer, Rider.IN_WATER)
+	if way != 0.0 and vessel_of(peer).intact():
+		body.global_position = _over_side(peer, body.global_position, way)
 	# la-practica: each level of Navegación divides what the fall costs.
 	body.meters.spend_energy(tuning.fall_in_energy / Practica.sea_factor(body))
 	# lo-que-se-lleva-el-mar: what they held goes into the water with them.
 	overboard.fell_in(self, peer)
 	Fechorias.tally(body, Fechorias.Deed.FELL_IN)
+
+
+# por-donde-viene-la-ola: where a rider at `from` comes up when thrown over the `way` side of their vessel: level with
+# where they stood, or as near to it along that side as leaves room for whoever swims there already.
+func _over_side(peer: int, from: Vector2, way: float) -> Vector2:
+	var deck: Rect2 = deck_rect_of(peer)
+	var at := Vector2(deck.end.x + EDGE_GAP_PX if way > 0.0 else deck.position.x - EDGE_GAP_PX, from.y)
+	for step: int in _peers.size() * 2 + 1:
+		var beside: float = ceilf(step / 2.0) * SWIM_APART_PX * (1.0 if step % 2 == 1 else -1.0)
+		var spot: Vector2 = at + Vector2(0.0, beside)
+		if spot.y < deck.position.y - SWIM_APART_PX or spot.y > deck.end.y + SWIM_APART_PX:
+			continue
+		if not _peers.any(func(other: int) -> bool: return other != peer and _swims_near(other, spot)):
+			return spot
+	return at
+
+
+func _swims_near(peer: int, spot: Vector2) -> bool:
+	var body := body_of(peer)
+	return body != null and rider_state(peer) == Rider.IN_WATER and body.global_position.distance_to(spot) < SWIM_APART_PX - 1.0
 
 
 func tie(peer: int) -> void:
@@ -1280,6 +1320,30 @@ func bring_aboard(peer: int) -> void:
 		return
 	body.global_position = _clear_spot() if _peers.size() > 1 and not is_board_route() else _spot(_peers.find(peer))
 	_set_state(peer, Rider.ABOARD)
+
+
+## por-donde-viene-la-ola: whether `peer`, in the water by the last word this peer has of their state, is back on their
+## vessel already: the host puts them there and changes their state in one step, and tells of the two in
+## different messages. It asks where the host has them and not where this peer draws them, ahead of it or behind: the
+## host keeps every swimmer off a deck that floats (`_tick_rider`), and whoever is aboard inside its edge. Whoever has
+## not been seen off the deck since their state said water is on the way over the side, not back. Asked every
+## frame, so it knows who has been out.
+func has_come_aboard(peer: int) -> bool:
+	var body := body_of(peer)
+	if body == null or rider_state(peer) != Rider.IN_WATER or not vessel_of(peer).intact():
+		_been_out.erase(peer)
+		return false
+	if deck_rect_of(peer).grow(-DeckEdge.INSIDE_PX * 0.5).has_point(_place_of(body)):
+		return _been_out.has(peer)
+	_been_out[peer] = true
+	return false
+
+
+# Where the host has `body`: here, or as it last told this peer.
+func _place_of(body: PlayerBody) -> Vector2:
+	if not is_inside_tree() or multiplayer.is_server():
+		return body.global_position
+	return body.global_position - body.position + body.net.net_position
 
 
 ## Clients: the plan, the vessel's starting integrity and, for a fitted raft, its maximum and
@@ -1488,24 +1552,32 @@ func receive_result(data: Dictionary) -> void:
 
 func _physics_process(delta: float) -> void:
 	advance(delta)
-	_keep_own_rider_on()
 
 
-# la-borda, clients: the player this peer predicts stays on the planks until the host says they fell.
-func _keep_own_rider_on() -> void:
-	if finished or not is_inside_tree() or multiplayer.is_server():
+# Clients: every step this peer makes ahead of the host for its own player, and every one it draws of a friend
+# (PlayerNet.keep), ends where the host's do. la-borda: on the planks, until the host says they fell.
+# por-donde-viene-la-ola: and off the hull, for whoever swims. A swimmer's that starts on the planks is let be: they
+# are on their way over the side.
+func _keep_step(body: PlayerBody, from: Vector2) -> void:
+	if finished:
 		return
-	var own: int = multiplayer.get_unique_id()
-	var body := body_of(own)
-	if body != null and (rider_state(own) == Rider.ABOARD or rider_state(own) == Rider.TIED) and vessel_of(own).intact():
-		DeckEdge.keep_on(deck_rect_of(own), body)
+	var peer: int = peer_of(body)
+	var state: Rider = rider_state(peer)
+	if state == Rider.ABOARD or state == Rider.TIED or has_come_aboard(peer):
+		# A friend comes and goes over the side in the host's words: only one's own steps run ahead of them.
+		if body.net.role == PlayerNet.Role.PREDICTED and vessel_of(peer).intact():
+			DeckEdge.keep_on(deck_rect_of(peer), body)
+	elif state == Rider.IN_WATER and _off_hulls(from) == from:
+		body.global_position = _off_hulls(body.global_position)
 
 
 func _process(delta: float) -> void:
 	_scroll_px = fmod(_scroll_px + tuning.scroll_tiles_per_s * TILE_PX * route.speed_multiplier * delta, TILE_PX * 4.0)
 	# Clients run the host's clock and position forward between messages, so hazards slide smoothly.
 	if plan != null and not finished and is_inside_tree() and not multiplayer.is_server():
-		elapsed_s = minf(elapsed_s + delta * sail.pace(self) * fe.pace(self), plan.length_s)
+		var gone_s: float = delta * sail.pace(self) * fe.pace(self)
+		elapsed_s = minf(elapsed_s + maxf(gone_s - _wait_s, 0.0), plan.length_s)
+		_wait_s = maxf(_wait_s - gone_s, 0.0)
 		fe.count(self, delta)
 		steer.extrapolate(delta, tuning)
 		# deriva-a-la-vista: and the drift, at the rate the host's mode names.
@@ -1779,6 +1851,9 @@ func _tick_rider(peer: int, delta: float) -> void:
 		_swim(body, delta)
 	var inside: Rect2 = swim_rect()
 	body.global_position = body.global_position.clamp(inside.position, inside.end)
+	# por-donde-viene-la-ola: this is the place the others hear of. PlayerNet noted it before a swimmer was put off the hull,
+	# and steps that had come in a heap took them up to ten pixels into it.
+	body.net.net_position = body.position
 
 
 # A vessel afloat holds a walk at its edge a moment; with none under them a rider is in the sea at once.
@@ -1798,12 +1873,7 @@ func _swim(body: PlayerBody, delta: float) -> void:
 	# equipment: a worn life vest keeps a rider with no energy afloat (FLOAT_AT_ZERO_ENERGY).
 	if body.meters.energy <= EPSILON_S and not Equipo.has_capability(body, DataEnums.Capability.FLOAT_AT_ZERO_ENERGY):
 		body.meters.harm(tuning.drown_health_per_s * (row.drown_factor if row != null else 1.0) * delta, DeathCause.DROWNING)
-	if integrity.intact() and deck_rect().has_point(body.global_position):
-		body.global_position = _edge_outside(body.global_position, deck_rect())
-	for peer: int in boards:
-		var board := deck_rect_of(peer)
-		if boards[peer].intact() and board.has_point(body.global_position):
-			body.global_position = _edge_outside(body.global_position, board)
+	body.global_position = _off_hulls(body.global_position)
 
 
 func _swim_drain_per_s(row: FloatRow) -> float:
@@ -1824,6 +1894,16 @@ func strength_left_s(peer: int) -> float:
 
 
 # A deck or board is not walkable from the water: a swimmer on it is moved to its nearest edge.
+func _off_hulls(point: Vector2) -> Vector2:
+	if integrity.intact() and deck_rect().has_point(point):
+		point = _edge_outside(point, deck_rect())
+	for peer: int in boards:
+		var board := deck_rect_of(peer)
+		if boards[peer].intact() and board.has_point(point):
+			point = _edge_outside(point, board)
+	return point
+
+
 func _edge_outside(point: Vector2, deck: Rect2) -> Vector2:
 	var gaps: Array[float] = [point.x - deck.position.x, deck.end.x - point.x, point.y - deck.position.y, deck.end.y - point.y]
 	var nearest: int = gaps.find(gaps.min())
@@ -1858,6 +1938,7 @@ func _bind_body(body: PlayerBody) -> void:
 	body.swim_energy_factor = 0.0
 	body.hold_inside(Rect2i(sea_rect()))
 	body.room = body.room.intersection(swim_rect())
+	body.net.keep = _keep_step
 
 
 func _make_point(kind: RescuePoint.Kind, swimmer: int, hold_s: float) -> RescuePoint:
@@ -1925,7 +2006,7 @@ func _refresh_points() -> void:
 		var climb := _points[peer * 2] as RescuePoint
 		var pull := _points[peer * 2 + 1] as RescuePoint
 		var deck := deck_rect_of(peer)
-		var swimming: bool = body != null and rider_state(peer) == Rider.IN_WATER and vessel_of(peer).intact()
+		var swimming: bool = not has_come_aboard(peer) and body != null and rider_state(peer) == Rider.IN_WATER and vessel_of(peer).intact()
 		climb.enabled = false
 		pull.enabled = swimming
 		if body == null:
@@ -2006,12 +2087,18 @@ func _set_state(peer: int, state: Rider) -> void:
 
 # Clients: the host's rider states (riders only, in range), clock, vessel and boards (riders'
 # boards only, finite values, in range), from a resync or a snapshot.
+# por-donde-viene-la-ola: a word that took a little longer than the last one carries a time this peer has shown
+# already. Going back over it would show again what is over (a call taken back, a piece that slides out
+# from under the hull), so the clock stands until the host's has caught up.
 func _apply_state(states: Dictionary, vessel_value: float, time_s: float, board_values: Dictionary = {}) -> void:
 	for peer: Variant in states:
 		var state: Variant = states[peer]
 		if peer is int and state is int and _states.has(peer) and state >= 0 and state < Rider.size():
 			_states[peer] = state
-	elapsed_s = time_s
+	var ahead_s: float = elapsed_s - time_s
+	_wait_s = ahead_s if ahead_s > 0.0 and ahead_s < CLOCK_WAIT_S else 0.0
+	if _wait_s == 0.0:
+		elapsed_s = time_s
 	if integrity.has_integrity():
 		integrity.value = clampf(vessel_value, 0.0, integrity.maximum)
 		if integrity.value <= 0.0:

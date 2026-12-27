@@ -100,7 +100,7 @@ func on_sea(crossing: Crossing) -> Array[Dictionary]:
 	var shown: Array[Dictionary] = []
 	for entry: Dictionary in passing:
 		var sight := entry["sight"] as SeaSightData
-		if crossing.sea_rect().grow(maxf(sight.region.size.x, sight.region.size.y)).has_point(spot_of(entry, crossing)):
+		if CrossingArt.picture(crossing).grow(maxf(sight.region.size.x, sight.region.size.y)).has_point(spot_of(entry, crossing)):
 			shown.append(entry)
 	return shown
 
