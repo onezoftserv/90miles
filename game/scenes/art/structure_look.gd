@@ -233,9 +233,10 @@ func frame() -> StringName:
 
 
 ## como-lo-traes: the top of the frame drawn now, in the look's own pixels; 0 while no frame of the kinds that
-## change as they are worked (a fire, a raft, its site) is drawn.
+## change as they are worked (a fire, a raft, its site) is drawn. Where it stands at rest: `sprite.position` is only
+## the wobble of somebody's work (WorkFx).
 func frame_top() -> float:
-	return sprite.position.y + sprite.offset.y if sprite.visible else 0.0
+	return sprite.offset.y if sprite.visible else 0.0
 
 
 ## Where a perched gull stands on this palm, in global coordinates: its look's nest point, leaning

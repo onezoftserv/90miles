@@ -842,6 +842,9 @@ func pointer_avoid_rects() -> Array[Rect2]:
 		rects.append(site_arrow.arrow_rect())
 	# dicho-a-tiempo: nor over what the player is saying, nor anybody else.
 	rects.append_array(said_rects())
+	# como-lo-traes: nor under the prompt, which over a raft stands as high as the signs along the top.
+	if prompt.is_visible_in_tree() and not staged:
+		rects.append(prompt.prompt_rect())
 	return rects
 
 
@@ -866,8 +869,6 @@ func shout_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = mate_avoid_rects() + _read_windows()
 	if staged:
 		return rects
-	if prompt.is_visible_in_tree():
-		rects.append(prompt.prompt_rect())
 	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
 		rects.append(mark.rect)
 		if mark.name_rect.has_area():
@@ -1291,6 +1292,9 @@ func under_paper(rect: Rect2) -> bool:
 		return true
 	for child: Node in get_children():
 		if child == sign_note or not child.has_method(&"card_rect") or not child.has_method(&"is_showing") or not child.call(&"is_showing"):
+			continue
+		# como-lo-traes: a page of the libreta that waits for a list to close is not drawn, so it lies on nothing.
+		if not (child as CanvasItem).visible:
 			continue
 		if (child.call(&"card_rect") as Rect2).intersects(rect):
 			return true

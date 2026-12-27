@@ -59,6 +59,13 @@ func _raft_site() -> BuildSite:
 	return null
 
 
+func _page() -> LibretaCard:
+	for child: Node in shell.hud.get_children():
+		if child is LibretaCard:
+			return child as LibretaCard
+	return null
+
+
 func _cell_of(site: BuildSite) -> Vector2i:
 	return Vector2i((site.position / float(IslandLayout.TILE)).floor())
 
@@ -92,14 +99,62 @@ func test_solo_the_rafts_prompt_stands_over_its_site_and_not_on_it() -> void:
 		assert_lte(prompt.prompt_rect().end.y, bed.position.y + 1.0, "%s tiles from its middle: %s over the raft's place %s" % [tiles, prompt.prompt_rect(), bed])
 		assert_false(prompt.prompt_rect().intersects(prompt.body_rect(body)), "nor on whoever builds it")
 	assert_gt(seen, 2, "it was offered from the sides too")
-	# With no room over the raft it goes where any prompt goes.
-	var at: Vector2 = (shell.world_view.get_global_transform() * site.interactable.get_global_transform_with_canvas().origin).round()
-	var band := Rect2(0.0, 0.0, 640.0, prompt.prompt_rect().end.y - 4.0)
+	# With no room for all of it over the raft it goes where any prompt goes (from a side where that is on nobody).
+	_stand(body, body.global_position + Vector2(deck.get_center().x + ASIDE[0] * IslandLayout.TILE, deck.end.y - 4.0) - body.position)
+	var over_it: Rect2 = prompt.prompt_rect()
+	var band := Rect2(0.0, 0.0, 640.0, over_it.end.y - 20.0)
 	prompt.avoid = func() -> Array[Rect2]: return [band]
 	prompt.tick(STEP_S)
-	assert_gte(prompt.prompt_rect().position.y, band.end.y)
-	assert_lte(prompt.prompt_rect().position.y, maxf(band.end.y, at.y - InteractPrompt.RISE_PX - prompt.prompt_rect().size.y) + 40.0, "no lower than it has to")
+	var anchor: Vector2 = (prompt.to_hud.call(prompt.target.get_global_transform_with_canvas() * prompt.target.to_local(prompt.target.spot_for(body.global_position))) as Vector2).round()
+	assert_eq(prompt.prompt_rect(), InteractPrompt.place(anchor, over_it.size, InteractPrompt.RISE_PX, prompt.avoid.call()))
+	assert_ne(prompt.prompt_rect(), InteractPrompt.place(anchor, over_it.size, prompt._rises_over(anchor)[0], prompt.avoid.call()), "not half over it")
 	prompt.avoid = windows
+
+
+func test_a_friends_work_does_not_shake_the_words_beside_it() -> void:
+	var body := _start()
+	await wait_process_frames(3)
+	var site := _raft_site()
+	var deck: Rect2 = RaftBed.deck(shell.session.terrain, _cell_of(site))
+	var prompt := shell.hud.prompt
+	prompt.avoid = func() -> Array[Rect2]: return []
+	_stand(body, body.global_position + Vector2(deck.get_center().x + ASIDE[0] * IslandLayout.TILE, deck.end.y - 4.0) - body.position)
+	var still: Rect2 = prompt.prompt_rect()
+	# What WorkFx does to the picture of a thing being worked, each time a blow lands.
+	(site.get_node(NodePath(StructureLook.NODE_NAME)) as StructureLook).sprite.position.y += 1.0
+	prompt.tick(STEP_S)
+	assert_eq(prompt.prompt_rect(), still)
+
+
+func test_solo_the_words_over_a_raft_leave_its_awning_in_sight() -> void:
+	var body := _start()
+	await wait_process_frames(3)
+	var site := _raft_site()
+	var raft := (load("res://scenes/structures/raft.tscn") as PackedScene).instantiate() as Raft
+	raft.name = "RaftToTry"
+	raft.position = site.position
+	shell.session.entities.add_child(raft)
+	site.visible = false
+	site.queue_free()
+	raft.recipe_id = BuildSite.RAFT
+	raft.refit([&"raft_toldo"] as Array[StringName])
+	raft.integrity = raft.max_integrity
+	await wait_process_frames(3)
+	var prompt := shell.hud.prompt
+	prompt.avoid = func() -> Array[Rect2]: return []
+	var look := raft.get_node(NodePath(RaftFittingsLook.NODE_NAME)) as RaftFittingsLook
+	var deck: Rect2 = RaftBed.deck(shell.session.terrain, Vector2i((raft.position / float(IslandLayout.TILE)).floor()))
+	var seen: int = 0
+	for tiles: float in ASIDE:
+		_stand(body, body.global_position + Vector2(deck.get_center().x + tiles * IslandLayout.TILE, deck.end.y - 4.0) - body.position)
+		if prompt.target == null or not (prompt.target.get_parent() == raft or prompt.target.get_parent() is RaftJob):
+			continue
+		seen += 1
+		var awning: float = (prompt.to_hud.call(raft.get_global_transform_with_canvas() * Vector2(0.0, look.top())) as Vector2).y
+		assert_lte(prompt.prompt_rect().end.y, awning + 1.0, "%s tiles from its middle" % tiles)
+		assert_has(shell.hud.smoke.avoid.call(), prompt.prompt_rect(), "that high, the signs along the top make room for it")
+	assert_gt(seen, 2)
+	assert_lt(look.top(), (raft.get_node(NodePath(StructureLook.NODE_NAME)) as StructureLook).frame_top(), "it stands higher than the deck")
 
 
 func test_solo_other_prompts_stand_as_near_as_ever() -> void:
@@ -188,6 +243,21 @@ func test_solo_a_word_beside_a_bar_is_not_cut_by_the_note_at_the_top() -> void:
 	hud.note_label.visible = false
 	tags.place(rows)
 	assert_eq(tags.word_of(DataEnums.Meter.MORALE), "company", "and it is said once the note has gone")
+	# A page of the libreta over it, and the same page while it waits, not drawn, for a list to close.
+	var card: LibretaCard = _page()
+	card.clear()
+	card.show_page("Libreta", "Con sed no se rema.")
+	await wait_process_frames(2)
+	assert_true(card.visible)
+	tags.say(DataEnums.Meter.MORALE, "company", HudStyle.GREEN)
+	rows.erase(DataEnums.Meter.HEALTH)
+	rows[DataEnums.Meter.MORALE] = Rect2(card.card_rect().position + Vector2(-6.0, 4.0), Vector2(0.0, 8.0))
+	tags.place(rows)
+	assert_eq(tags.word_of(DataEnums.Meter.MORALE), "")
+	card.visible = false
+	assert_true(card.is_showing(), "it still has its time to come")
+	tags.place(rows)
+	assert_eq(tags.word_of(DataEnums.Meter.MORALE), "company", "nothing lies on it")
 
 
 func test_a_name_at_the_edge_of_the_picture_is_read_whole() -> void:
@@ -211,15 +281,31 @@ func test_a_name_at_the_edge_of_the_picture_is_read_whole() -> void:
 		assert_gte(left, 0.0, "a friend %s px from the left" % at)
 		assert_lte(left + wide, room.size.x)
 		assert_eq(tag.label.position.x + tag.label.size.x / 2.0, tag.aside_px(), "the words stand there")
+	# The longest name there is, wider than the label the scene gives it.
+	tag.label.text = "MMMMMMMMMMMMMMMM"
+	await wait_process_frames(2)
+	wide = HudStyle.text_px(tag.label.text)
+	assert_gt(wide, 80.0)
+	for at: float in [6.0, room.size.x / 2.0, room.size.x - 6.0]:
+		friend.global_position += Vector2(at, 200.0) - friend.get_global_transform_with_canvas().origin
+		tag.refresh()
+		var middle: float = at + tag.label.position.x + tag.label.size.x / 2.0
+		assert_gte(middle - wide / 2.0, 0.0, "a long name %s px from the left" % at)
+		assert_lte(middle + wide / 2.0, room.size.x)
+		assert_almost_eq(middle, at + tag.aside_px(), 0.5, "where the others think it is")
+	tag.label.text = "Yunisleidys"
 	assert_eq(_aside_at(friend, tag, room.size.x / 2.0), 0.0, "over their head everywhere else")
 	assert_almost_eq(_aside_at(friend, tag, 0.0), _aside_at(friend, tag, -30.0), 3.0, "and goes out of the picture with them")
 	# At the top there is no side to step to: half a row of letters is not drawn, and the strip still is.
 	friend.global_position += Vector2(room.size.x / 2.0, 20.0) - friend.get_global_transform_with_canvas().origin
 	tag.refresh()
 	assert_false(tag.label.visible, "cut by the top edge")
-	friend.global_position.y += room.size.y + 15.0
-	tag.refresh()
-	assert_false(tag.label.visible, "nor the first row of it over the bottom one")
+	# Beside the belt, under which a name goes anyway.
+	var up: float = -tag.position.y - NameTag.LABEL_TOP_PX
+	for below_px: float in [0.0, 6.0]:
+		friend.global_position += Vector2(room.size.x * 0.1, room.size.y + up - HudStyle.ROW_PX + below_px) - friend.get_global_transform_with_canvas().origin
+		tag.refresh()
+		assert_eq(tag.label.visible, below_px == 0.0, "whole over the bottom edge, not cut by it: %s" % below_px)
 	friend.global_position += Vector2(room.size.x * 0.3, 200.0) - friend.get_global_transform_with_canvas().origin
 	tag.refresh()
 	assert_true(tag.label.visible)

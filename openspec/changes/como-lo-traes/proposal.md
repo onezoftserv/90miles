@@ -11,6 +11,11 @@ One more look at the first ten minutes, opening the newest game the way a new pl
 - A note at the top, with large letters, lay over the word beside a bar and left its first letters sticking out ("compa").
 - The tool counted a friend's cry as read nowhere when their feet were out of the picture and their bubble was in plain sight.
 
+Another reader went over `lo-que-no-cupo` against its code and found two promises that do not hold in play:
+
+- While La captura plays nobody read a friend's "¡Ayuda!": the scene holds every player out of play, so the cry was taken for one from another place and went to the notice row, which the scene has put away. After a cutter's ram the scene's open sea would have lain over a plate too. Whoever said it saw nothing either.
+- A cry on a plate beside the meters sailed with everybody: leaving the island and boarding are one call, so there was never a frame in which the two were apart, and it was still written at sea about the beach.
+
 ## What Changes
 
 - The prompt of a raft and of its site stands over the picture of the raft, and only where there is no room for all of it there does it go where any prompt goes.
@@ -21,9 +26,12 @@ One more look at the first ten minutes, opening the newest game the way a new pl
 - A name goes up the few pixels that clear somebody else's strip.
 - The word beside a bar is not drawn while a note or a paper would cut it, and comes back once that has gone.
 - `words_watch` asks the bubble itself whether it is drawn.
+- What anybody says in La captura's scene is read by all, whoever said it included, on a plate over the window of who speaks there.
+- A cry belongs to the island, the crossing or the scene it was said in, and goes when its readers go on to the next.
+- The signs at the edge of the view step aside for the prompt.
 
 ## Impact
 
 - Specs: `inventory-hud` (Prompt placement), `ui-shell`, `art-pass`.
-- Code: `interact_prompt.gd`, `structure_look.gd` (`frame_top`), `name_tag.gd`, `why_tags.gd`, `run_hud.gd`, `settings_screen.gd`, `game_theme.tres`; the painter `tools/art/rafts.py` and `raft_site_pieces.png`; the tool `words_watch.gd`. `test_un_fallo_en_el_telefono` left the world paused behind it, and a network test that came next waited for good; it lets go now.
+- Code: `interact_prompt.gd`, `structure_look.gd` (`frame_top`), `raft_fittings_look.gd` (`top`), `name_tag.gd`, `why_tags.gd`, `party_marks.gd`, `capture_sea.gd`, `run_hud.gd`, `settings_screen.gd`, `game_theme.tres`; the painter `tools/art/rafts.py` and `raft_site_pieces.png`; the tool `words_watch.gd`. `test_un_fallo_en_el_telefono` left the world paused behind it, and a network test that came next waited for good; it lets go now.
 - Drawing only. Nothing in the simulation changes, and a phone gets the same.

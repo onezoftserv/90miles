@@ -39,8 +39,6 @@ var meters: SurvivalMeters
 var lost: Callable = Callable()
 # The seconds left of a name that shows for that.
 var _lost_s: float = 0.0
-# Where name_tag.tscn puts the label's left side.
-var _label_left: float = 0.0
 
 ## A layer takes neither its parent's place nor its being shown: `refresh` gives it both.
 @onready var over: CanvasLayer = $Over
@@ -59,7 +57,6 @@ static func label_top_over(player: Node) -> float:
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	_label_left = label.position.x
 	label.text = player_name
 	var body := get_parent() as PlayerBody
 	if body != null:
@@ -85,7 +82,8 @@ func refresh() -> void:
 	elif meters.dead:
 		_lost_s = 0.0
 	visible = is_hurt() or _lost_s > 0.0
-	label.position = Vector2(_label_left + aside_px(), LABEL_TOP_PX - _raise_px())
+	# A name wider than the label makes it grow to the right only: its middle is what stands over the head.
+	label.position = Vector2(roundf(aside_px() - label.size.x / 2.0), LABEL_TOP_PX - _raise_px())
 	_carry()
 	_give_way()
 	# Whole pixels, and a sliver of health is still one (SPD HealthBar.level).
