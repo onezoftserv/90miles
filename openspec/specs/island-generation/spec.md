@@ -19,20 +19,20 @@ An island SHALL be generated deterministically from (run seed, island index, cha
 - THEN the three islands have the same rows, the same legend and the same island hash
 
 ### Requirement: Landmass
-The generator SHALL produce a grid of the chain template's size with a landmass shaped by the template's layout rule from seeded integer steps, never floating-point noise, with its land cell count inside the template's land band, no land inside the template's edge margin, and no land cell farther from water than the template allows. Land shares named elsewhere (sandbar ~15% land, lighthouse ~45%) become land bands when those templates are written. Bands from the shoreline: deep water, shallows (the template's width, 1–2 tiles), the shore band (2–4 tiles: beach, or the template's shore terrain with beach on its lee side), then the chain's interior biome (dune, mangrove, rock, scrub). No grid is larger than 128×128, the size a peer accepts as island text. With exactly 1 player the landmass is the one 4 players get.
+The generator SHALL produce a grid of the chain template's size with a landmass shaped by the template's layout rule from seeded integer steps, never floating-point noise, with its land cell count inside the template's land band, no land inside the template's edge margin, and no land cell farther from water than the template allows. Bands from the shoreline: deep water, shallows (the template's width, 2 tiles on the reef), the shore band (the template's width, 2–4 tiles on the reef: beach, or the template's shore terrain with beach on its lee side), then the chain's interior biome (dune, mangrove, rock, scrub). No grid is larger than 128×128, the size a peer accepts as island text. With exactly 1 player the landmass is the one 4 players get.
 
 #### Scenario: Sandbar
 - **GIVEN** chain = sandbar
 - **WHEN** an island is generated
-- **THEN** land is 10–20% of tiles, there is no interior biome beyond dune, and no tile is more than 6 tiles from water
+- **THEN** land is 10–20% of tiles, its interior is dune with patches of brush, and no tile is more than 6 tiles from water
 
 #### Scenario: The reef cay's landmass
 - **GIVEN** a 1-player run, offline
 - **WHEN** island 3 of `reef_traps` is generated for each of 200 run seeds
-- **THEN** every island is 128×96 with 2,000–2,600 land cells (16–22% of its cells) in one 4-connected landmass, no land within 8 cells of the grid's edge, every land cell within 16 tiles of water, every water cell within 2 tiles of land is shallows and every other water cell is deep, the shore band is 2–4 tiles deep with beach on the west-facing coast and rock elsewhere, and rock covers 20–40% of the interior beyond it with scrub on the rest
+- **THEN** every island is 112×84 with 1,900–2,300 land cells in one 4-connected landmass, no land within 8 cells of the grid's edge, every land cell within 16 tiles of water, every water cell within 2 tiles of land is shallows and every other water cell is deep, the shore band is 2–4 tiles deep with beach on the west-facing coast and rock elsewhere, and rock covers 20–40% of the interior beyond it with scrub on the rest
 
 ### Requirement: Biome rules
-Mangrove tiles SHALL only touch shallow or brackish water. Rock chains SHALL have cliff edges (impassable from the low side). Lagoons SHALL be enclosed shallow water with one channel.
+Mangrove tiles SHALL only touch shallow or brackish water. Rock chains SHALL have cliff edges (they stop nobody: a step off one into the sea is a fall, player-movement "Falling off a cliff"). Lagoons SHALL be enclosed shallow water with one channel.
 
 #### Scenario: Lagoon and mangrove rules
 - GIVEN a generated island with a lagoon and mangrove
@@ -40,35 +40,35 @@ Mangrove tiles SHALL only touch shallow or brackish water. Rock chains SHALL hav
 - THEN the lagoon is enclosed shallow water with exactly one channel, and no mangrove tile touches water other than shallow or brackish
 
 ### Requirement: POI placement
-The generator SHALL place the POIs of the chain's table (`docs/ISLANDS.md`), as many as the template's POI count allows, honoring: the minimum distance each POI's data names between its anchor and every other anchor (12 tiles unless the data says otherwise), shoreline access for boats and wrecks, no duplicate kinds, at most one set piece. Guaranteed POIs SHALL always be placed. The table is the chain template's: its signature and guaranteed POIs first, in the template's order, then the rolled ones by their chances; a rolled POI that finds no valid spot is skipped, never forced. Each POI's anchor goes on a cell its data allows (placement, anchor terrain, distance from water, shoreline access), reachable from the first landing cell over land and shallows and inside the template's walk band for that POI; its pieces (pick-ups, palms, shaded cells, a water source) go on the cells its data names around the anchor. No data names a cell: where a POI may go is a data change, and a new POI made of existing items is a data file. Until set pieces exist the generator places none. With exactly 1 player the same POIs are placed, and each can be reached alone.
+The generator SHALL place the POIs of the chain's table (`docs/ISLANDS.md`), as many as the template's POI count allows, honoring: the minimum distance each POI's data names between its anchor and every other anchor (12 tiles unless the data says otherwise), shoreline access for boats and wrecks, no duplicate kinds. Guaranteed POIs SHALL always be placed. The table is the chain template's: its signature and guaranteed POIs first, in the template's order, then the rolled ones by their chances; a rolled POI that finds no valid spot is skipped, never forced. Each POI's anchor goes on a cell its data allows (placement, anchor terrain, distance from water, shoreline access), reachable from the first landing cell over land and shallows; its pieces (pick-ups, palms, shaded cells, a water source) go on the cells its data names around the anchor, and its centre lies inside the template's walk band for that POI ("POI anchors, pieces and centres"). No data names a cell: where a POI may go is a data change, and a new POI made of existing items is a data file. Set pieces are not drawn here: each stands by its own rule and dice (content-data "A set piece's place filters"), so an island may stand more than one. With exactly 1 player the same POIs are placed, and each can be reached alone.
 
 #### Scenario: Rock island POIs
 - **GIVEN** chain = rock
 - **WHEN** an island is generated
-- **THEN** it has 3–6 POIs from the rock table, at least 12 tiles apart, no two of the same kind, at most one set piece, and the binoculars cairn among them
+- **THEN** it has 5 POIs from the rock table, at least 10 tiles apart, no two of the same kind, and the binoculars cairn among them
 
 #### Scenario: The reef cay's zones
 - **GIVEN** a 1-player run, offline
 - **WHEN** island 3 of `reef_traps` is generated for each of 200 run seeds
-- **THEN** every island has the lobster traps, the flotsam line, the palm grove, the limestone cave and the empty raft, 25–65% of the islands also have the sea grape thicket, no two POIs are of the same kind, every pair of POI anchors is at least 16 tiles apart, and no island has a set piece
+- **THEN** every island has the lobster traps, the flotsam line, the palm grove and the empty raft, and at most one of the limestone cave and the sea grape thicket, no two POIs are of the same kind, every pair of POI anchors is at least 16 tiles apart, and no island has a set piece
 
 #### Scenario: The reef cay's POIs
 - GIVEN a 1-player run, offline
 - WHEN island 3 of `reef_traps` is generated for each of 200 run seeds
-- THEN every island has the lobster traps, the limestone cave and the flotsam line, 35–65% of the islands also have a palm grove and the rest have no palms, no two POIs are of the same kind, every pair of POI anchors is at least 12 tiles apart, and no island has a set piece
+- THEN every island has the lobster traps, the flotsam line and the palm grove with its palms, no two POIs are of the same kind, every pair of POI anchors is at least 16 tiles apart, and no island has a set piece
 
 ### Requirement: Escape routes
-Each island SHALL expose 2–3 escape-route POIs chosen from the chain's allowed list, with at least one always-buildable route (raft) unless the chain says otherwise. An island set up for exactly one living, connected player SHALL also expose at least one reachable route that needs no background skill and no starting item (docs/GAME_DESIGN.md §10), even where the chain overrides the raft rule. Solo otherwise uses the same base numbers as co-op but for thirst (survival-meters "Thirst"). An off-graph handmade layout (the secret cay, secret-cay) exposes only the routes its layout lists instead of 2–3; the cay lists only the raft, which one player with an empty inventory can gather, build and launch, so it meets the solo guarantee. (Changes docs/ISLANDS.md "Each island rolls 2–3 escape routes" for off-graph layouts.)
+Each island SHALL expose as many escape routes as its data asks for, chosen from the chain's allowed list (2–3 on the reef, the rocky key and the shipwreck, 3–4 on the mangrove, the lighthouse and the storm key, 3 on the last island; a handmade island its own and those it rolls), with at least one always-buildable route (raft) unless the chain says otherwise. An island set up for exactly one living, connected player SHALL also expose at least one reachable route that needs no background skill and no starting item (docs/GAME_DESIGN.md §10), even where the chain overrides the raft rule. Solo otherwise uses the same base numbers as co-op but for thirst (survival-meters "Thirst"). An off-graph handmade layout (the secret cay, secret-cay) exposes only the routes its layout lists; the cay lists only the raft, which one player with an empty inventory can gather, build and launch, so it meets the solo guarantee. (Changes docs/ISLANDS.md "Each island rolls 2–3 escape routes" for off-graph layouts.)
 
 #### Scenario: Raft always offered
 - GIVEN a chain that does not override the raft rule
 - WHEN an island is generated
-- THEN it exposes 2–3 escape-route POIs from the chain's allowed list, one of them the raft
+- THEN it exposes its chain's number of escape routes from the chain's allowed list, one of them the raft
 
 #### Scenario: Solo island where the chain drops the raft
 - GIVEN a 1-player run whose only player is a Músico, and a chain whose allowed list overrides the raft rule
 - WHEN island 5 is generated
-- THEN at least one of its 2–3 escape routes needs no background skill and no starting item, and is reachable from the player spawn
+- THEN at least one of its escape routes needs no background skill and no starting item, and is reachable from the player spawn
 
 #### Scenario: Last survivor gets the same guarantee
 - GIVEN a 3-player run in which 2 players died
@@ -117,7 +117,7 @@ The island's navigation data SHALL come from its terrain, handmade or generated,
 - THEN rock and scrub cells cost 1 on the land grid, every deep-water cell is solid on it, and the water grid holds only shallow and deep water
 
 ### Requirement: Validation
-A generated island SHALL be rejected and regenerated if any POI is unreachable from the player spawn by land+shallows, or if no escape route is reachable. The player spawn is the first landing cell. An island is also rejected if its land count or land share leaves the template's band, land lies inside the edge margin, it has more than one landmass, a land cell is farther from water than the template allows, a guaranteed POI is missing, two POI anchors are closer than their minimum distance, a landing cell, the raft build site, a pick-up, a palm or a shaded cell cannot be reached from the first landing cell over land and shallows, the landing is not the template's number of beach cells within its spread, a lone arrival's walk to the raft site, a POI anchor or the farthest land cell leaves the template's band, or its layout reads with problems. Each regeneration is the next attempt with its own derived seeds, so every peer makes the same attempts and accepts the same one. The template caps the attempts (50 for the reef cay) and names how many of the last ones skip rolled POIs (5); if every attempt fails, the island is the chain's fallback island, the first valid attempt from the template's own fallback seed, the same on every peer. No check depends on party size: the island that passes for one player is the island for four. An attempt MAY be rejected as soon as one of these is known to fail (the far-end band is checked before any POI is tried, and an attempt whose placement failed is not written or checked further); every peer still rejects the same attempts and accepts the same one.
+A generated island SHALL be rejected and regenerated if any POI is unreachable from the player spawn by land+shallows, or if no escape route is reachable. The player spawn is the first landing cell. An island is also rejected if its land count or land share leaves the template's band, land lies inside the edge margin, it has more than one landmass, a land cell is farther from water than the template allows, a guaranteed POI is missing, two POI anchors are closer than their minimum distance, a landing cell, the raft build site, a pick-up, a palm or a shaded cell cannot be reached from the first landing cell over land and shallows, the landing is not the template's number of beach cells within its spread, a lone arrival's walk to the raft site, a POI's centre or the farthest land cell leaves the template's band, or its layout reads with problems. Each regeneration is the next attempt with its own derived seeds, so every peer makes the same attempts and accepts the same one. The template caps the attempts (50 for the reef cay) and names how many of the last ones skip rolled POIs (5); if every attempt fails, the island is the chain's fallback island, the first valid attempt from the template's own fallback seed, the same on every peer. No check depends on party size: the island that passes for one player is the island for four. An attempt MAY be rejected as soon as one of these is known to fail (the far-end band is checked before any POI is tried, and an attempt whose placement failed is not written or checked further); every peer still rejects the same attempts and accepts the same one.
 
 #### Scenario: Unreachable POI
 - **GIVEN** a generated island where one POI cannot be reached from the player spawn by land and shallows
@@ -140,7 +140,7 @@ A generated island SHALL be rejected and regenerated if any POI is unreachable f
 - **THEN** the accepted island is one of attempts 46 to 50 and has no thicket
 
 #### Scenario: An island whose far end is too near is rerolled
-- **GIVEN** a 1-player run, offline, and an attempt whose farthest land is under 25 s from its first landing cell
+- **GIVEN** a 1-player run, offline, and an attempt whose farthest land is a shorter walk from its first landing cell than its band allows
 - **WHEN** the attempt is checked
 - **THEN** it is rejected for its far end, no POI is placed on it, and the next attempt is tried
 
@@ -150,15 +150,15 @@ A generated island SHALL be rejected and regenerated if any POI is unreachable f
 - **THEN** it is accepted without a fallback, passes every check of the new bands, and has the recorded hash
 
 ### Requirement: Handmade sandbar
-The first island of every run SHALL be the handmade sandbar (*el banco de arena*, `docs/ISLANDS.md` §1), read from an island layout data file, not generated: an open crescent of beach, dune and sea-grape brush opening east, in shallows and deep water, larger than the 640×360 view, with 940–1,100 land cells, land 10–20% of its cells and no land cell more than 6 tiles from water. Its arc is about 90 tiles along the middle, a walk of about 22–25 s for one player at the walking speed (4 tiles/s). Moving or adding a palm, a pick-up or a spawn point SHALL need only a data change. On about one run in three the sandbar draws its variant, the twin bars ("The twin bars"), in the crescent's place under the same id; the rules of this requirement and of the sandbar's other requirements describe the crescent.
+The first island of every run SHALL be the handmade sandbar (*el banco de arena*, `docs/ISLANDS.md` §1), read from an island layout data file, not generated: an open crescent of beach, dune and sea-grape brush opening east, in shallows and deep water, larger than the 640×360 view, with 1,650–1,800 land cells (tide pools included), land 10–20% of its cells and no land cell more than 6 tiles from water. From tip to tip along the land it is about 140 tiles, a walk of about 35 s for one player at the walking speed (4 tiles/s). Moving or adding a palm, a pick-up or a spawn point SHALL need only a data change. On about one run in three the sandbar draws its variant, the twin bars ("The twin bars"), in the crescent's place under the same id; the rules of this requirement and of the sandbar's other requirements describe the crescent.
 
 #### Scenario: The sandbar is data
 - GIVEN the sandbar layout file
 - WHEN the island is built
-- THEN it is larger than 640×360 px, it has 940–1,100 land cells, 10–20% of its cells are land, and no land cell is more than 6 tiles from water
+- THEN it is larger than 640×360 px, it has 1,650–1,800 land cells, 10–20% of its cells are land, and no land cell is more than 6 tiles from water
 
 ### Requirement: Sandbar contents
-The sandbar SHALL hold the ruined hut, a palm grove, the flotsam line and tide pools (always there until a tide exists), spread along the crescent: the hut on the north horn, the palm grove mid-arc (every palm at least 20 tiles from the hut), the tide pools on the south horn, the flotsam line on the inside curve and the raft build site on the beach where the flotsam lands. Every pick-up, palm, tide pool, the workbench and the raft build site SHALL be reachable on foot or wading from every spawn point, so exactly 1 player, offline, can reach and take all of it alone. The island holds 3 rope in all (1 on the flotsam line, 2 in the hut) so a player can build the raft on day 1. Its 6 palms hold 7 coconuts for one player (2, 1, 1, 1, 1, 1 in reading order; it was 10 until tuning-pass-1): enough for the day a run spends there and for a second day on the meters alone, and few enough that a careful lone player ends the first day under 40 thirst. A party gets its share by the per-head rule (11, 15 and 20 for 2, 3 and 4 players).
+The sandbar SHALL hold the ruined hut, a palm grove, the flotsam line and tide pools (always there until a tide exists), spread along the crescent: the hut on the north horn, the palm grove mid-arc (every palm at least 20 tiles from the hut), the tide pools on the south horn, the flotsam line on the inside curve and the raft build site on the beach where the flotsam lands. Every pick-up, palm, tide pool, the workbench and the raft build site SHALL be reachable on foot or wading from every spawn point, so exactly 1 player, offline, can reach and take all of it alone. The island holds 3 rope in all (1 on the flotsam line, 2 in the hut) so a player can build the raft on day 1. Its 6 palms hold 7 coconuts for one player (2, 1, 1, 1, 1, 1 in reading order; it was 10 until tuning-pass-1): enough for the day a run spends there and for a second day on the meters alone, and few enough that a careful lone player ends the first day under 40 thirst. A party gets its share by the per-head rule (14, 21 and 28 for 2, 3 and 4 players).
 
 #### Scenario: The sandbar loads
 - GIVEN the sandbar layout file
@@ -181,12 +181,12 @@ The sandbar SHALL hold the ruined hut, a palm grove, the flotsam line and tide p
 - **THEN** hunger never reached 0, 1 of the 7 coconuts was left at the second nightfall, and thirst runs out at the end of the second night (a-solas)
 
 ### Requirement: Palm climbing
-A player SHALL gather a coconut by holding interact on a palm that still has one for the timed-interaction hold (2 s): the host puts 1 coconut in their inventory and takes 5 energy from them. A palm with no coconut left, or a player whose inventory cannot take the coconut, gains nothing and pays nothing. Climbing needs no teammate; exactly 1 player can take all 10 coconuts alone.
+A player SHALL gather a coconut by holding interact on a palm that still has one for the timed-interaction hold (2 s): the host puts 1 coconut in their inventory and takes 5 energy from them. A palm with no coconut left, or a player whose inventory cannot take the coconut, gains nothing and pays nothing. Climbing needs no teammate; exactly 1 player can take all 7 coconuts alone.
 
 #### Scenario: A solo player climbs every palm
-- GIVEN one offline player at energy 100 on the sandbar with room for 10 coconuts
+- GIVEN one offline player at energy 100 on the sandbar with room for 7 coconuts
 - WHEN they climb the 6 palms until none has a coconut left
-- THEN they hold 10 coconuts, their energy is 50 and climbing again gives nothing and costs nothing
+- THEN they hold 7 coconuts, their energy is 65 and climbing again gives nothing and costs nothing
 
 #### Scenario: Opening the first coconut with the hut's knife
 - GIVEN one offline player who climbed a palm and picked up the hut's knife
@@ -225,7 +225,7 @@ A run started from the game shell (solo, hosted, or a client joining) SHALL star
 #### Scenario: Solo run on the sandbar
 - GIVEN the title screen
 - WHEN the one player starts a solo run
-- THEN the island is the sandbar, the player is at its solo spawn point, and the hut's 4 pick-ups, the flotsam line's 6 pick-ups and the 6 palms are there
+- THEN the island is the sandbar, the player is at its solo spawn point, and the hut's 5 pick-ups, the flotsam line's 6 pick-ups and the 6 palms are there
 
 #### Scenario: Hosted run on the sandbar
 - GIVEN a host and a client in the lobby
@@ -238,12 +238,12 @@ A run started from the game shell (solo, hosted, or a client joining) SHALL star
 - THEN the host puts the tube in the client's inventory, the client's inventory shows it, and the tube is gone on both peers
 
 ### Requirement: Handmade coast cay
-The second island of every run SHALL be the handmade coast cay (*el cayo de la costa*, `docs/ISLANDS.md` §2, base variant), read from a layout data file, not generated: beach, dunes, a rocky point and a small brackish lagoon, larger than the 640×360 view, with 1,000–1,150 land cells (16–22% of its cells) and no land cell more than 6 tiles from water. Its long axis is about 60 tiles. The layout names its chain family (coast) and no next island yet. Exactly 1 player changes none of this.
+The second island of every run SHALL be the handmade coast cay (*el cayo de la costa*, `docs/ISLANDS.md` §2, base variant), read from a layout data file, not generated: beach, dunes, a rocky point and a small brackish lagoon, larger than the 640×360 view, with 1,750–1,900 land cells, lagoon included (16–22% of its cells), and no land cell more than 6 tiles from water. Its long axis is about 90 tiles. The layout names its chain family (coast) and no next island yet. Exactly 1 player changes none of this.
 
 #### Scenario: The coast cay is data
 - GIVEN the coast cay layout file
 - WHEN the island is built
-- THEN it is larger than 640×360 px, it has 1,000–1,150 land cells, 16–22% of its cells are land, no land cell is more than 6 tiles from water, and its chain family is coast
+- THEN it is larger than 640×360 px, it has 1,750–1,900 land cells, lagoon included, 16–22% of its cells are land, no land cell is more than 6 tiles from water, and its chain family is coast
 
 ### Requirement: Coast cay landing
 The coast cay SHALL have a landing of 4 beach cells, every pair at most 5 tiles apart, read from its layout; players land on them in join order, and the first is also where a lone arrival stands. Moving or adding a point of interest, a pick-up or the landing SHALL need only a data change. Exactly 1 player lands alone on the first cell.
@@ -254,7 +254,7 @@ The coast cay SHALL have a landing of 4 beach cells, every pair at most 5 tiles 
 - THEN there are 4, all beach, every pair at most 5 tiles apart, and the first is where a lone arrival stands
 
 ### Requirement: Coast cay contents
-The coast cay's standard face (the bunker) SHALL hold the observation post on the rocky point (4 nails, 1 mirror; a dead radio and two wall slogans as signs; the only shade), the lagoon, 4 aloe on a dune, a rope cache on the north dune (4 rope, 1 lighter, a crossed-stick sign), a flotsam line (2 inner tubes, 2 plastic jugs), 8 driftwood, 2 dry grass on the dune beside the workbench, 5 palms with 10 coconuts and the raft build site. This changes the counts in `docs/ISLANDS.md` §2, which listed no dry grass. Flotsam and driftwood return after a squall; the dry grass does not. Counts are fixed, not scaled by party size. Under the post's second slogan a scratched note SHALL warn of the coast guard cutter that waits on the crossing out of the coast, and name a rider's two answers to its light: tie down flat on the raft, or paddle out of it, words that hold by day too (la-garita). The line fits the sign note in both languages. The fishing village (`caserio`) keeps all of these but the post and holds its own instead. Exactly 1 player finds the same counts.
+The coast cay's standard face (the bunker) SHALL hold the observation post on the rocky point (4 nails, 1 mirror; a dead radio and two wall slogans as signs; the only shade), the lagoon, 4 aloe on a dune, a rope cache on the north dune (4 rope, 1 lighter, a crossed-stick sign), a flotsam line (2 inner tubes, 2 plastic jugs), 8 driftwood, 2 dry grass on the dune beside the workbench, 5 palms with 10 coconuts and the raft build site. This changes the counts in `docs/ISLANDS.md` §2, which listed no dry grass. Flotsam and driftwood return after a squall; the dry grass does not. These are one player's counts; a party gets its share by the per-head rules ("Per-head island contents", "Consumables per extra player"). Under the post's second slogan a scratched note SHALL warn of the coast guard cutter that waits on the crossing out of the coast, and name a rider's two answers to its light: tie down flat on the raft, or paddle out of it, words that hold by day too (la-garita). The line fits the sign note in both languages. The fishing village (`caserio`) keeps all of these but the post and holds its own instead. Exactly 1 player finds the same counts.
 
 #### Scenario: The coast cay loads
 - GIVEN the coast cay layout file
@@ -375,7 +375,7 @@ A player within reach of the coast cay's workbench SHALL be able to place fire a
 Each stage of generation (landmass, bands, landing, POIs, pick-ups, routes, starter POIs) SHALL draw from its own random stream whose seed is derived from the run seed, island index, chain id, attempt and stage name through SHA-256, never the engine's `hash()`, and every choice the generator makes SHALL be integer arithmetic, so peers on Windows and Linux build the same cells. The island hash is the SHA-256 of the island's canonical text (its rows, legend and marker fields in a fixed order).
 
 #### Scenario: A POI roll never moves the land
-- **GIVEN** a 1-player run with run seed 1 and a copy of the `reef_traps` template whose palm grove chance is 1 instead of 0.5
+- **GIVEN** a 1-player run with run seed 1 and a copy of the `reef_traps` template whose sea grape thicket chance is 1 instead of 0.5
 - **WHEN** island 3 is generated from each template
 - **THEN** the first attempt of each has the same terrain, cell for cell, though their POIs may differ
 
@@ -393,7 +393,7 @@ The run seed SHALL be the one the host keeps in the world state, which every joi
 - THEN it logs a warning, asks the host once, receives the host's layout, and ends on an island whose hash is the host's
 
 ### Requirement: Island bands
-A generated island's terrain SHALL run in bands from the shoreline: deep water, shallows (the template's width, 1–2 tiles), the shore band (2–4 tiles: beach, or the template's shore terrain with beach on its lee side), then the chain's interior biome (dune, mangrove, rock, scrub). Land shares named elsewhere (sandbar ~15% land, lighthouse ~45%) become land bands when those templates are written.
+A generated island's terrain SHALL run in bands from the shoreline: deep water, shallows (the template's width, 2 tiles on the reef), the shore band (the template's width, 2–4 tiles on the reef: beach, or the template's shore terrain with beach on its lee side), then the chain's interior biome (dune, mangrove, rock, scrub).
 
 #### Scenario: The reef cay's bands
 - GIVEN a 1-player run, offline
@@ -433,9 +433,9 @@ Each regeneration SHALL be the next attempt with its own derived seeds, so every
 - THEN both stop after 50 attempts and give the same island, marked as the fallback, which is the first valid attempt from the template's fallback seed with id `reef_traps_3`, and it passes every check of `reef_traps`
 
 #### Scenario: The last attempts drop rolled POIs
-- GIVEN a 1-player run, a copy of the `reef_traps` template with the palm grove at chance 1, and an extra check, added by the test, that rejects any island with a palm grove
+- GIVEN a 1-player run, a copy of the `reef_traps` template with the sea grape thicket at chance 1, and an extra check, added by the test, that rejects any island with a thicket
 - WHEN island 3 is generated
-- THEN no attempt from the 46th on rolls a palm grove, and the accepted island has none
+- THEN no attempt from the 46th on rolls a thicket, and the accepted island has none
 
 ### Requirement: Chain template as data
 A chain template SHALL be a `ChainData` file in `game/resources/chains/`, its POIs `PoiData` files in `game/resources/pois/`, together holding every number and rule the generator reads. The layout rule names a painter in code: a chain whose rule has a painter needs no script edit, and changing a POI, a pick-up or a number is a data change. Creature rules stay on the creatures' spawn rules. With exactly 1 player the template is read the same way.
@@ -443,12 +443,12 @@ A chain template SHALL be a `ChainData` file in `game/resources/chains/`, its PO
 #### Scenario: The reef cay's template loads
 - GIVEN the content catalog
 - WHEN `chains/reef_traps.tres` and the POI files `lobster_traps`, `limestone_cave`, `flotsam_line` and `palm_grove` load
-- THEN `reef_traps` has family reef, layout rule reef ring, a 96×64 grid, edge margin 8, land 1,000–1,300 cells, inland limit 10, shallows 2, a shore band 2–4 of rock with beach on the west, the lobster traps as signature, the cave and the flotsam line guaranteed, the palm grove at 0.5, 3–6 POIs, the raft guaranteed and binoculars-and-swim, 50 attempts with 5 relaxed, and the content check reports no errors
+- THEN `reef_traps` has family reef, layout rule reef ring, a 128×96 grid, edge margin 8, land 2,000–2,600 cells, inland limit 16, shallows 2, a shore band 2–4 of rock with beach on the west, the lobster traps as signature, the flotsam line, the palm grove, the cave and the empty raft guaranteed, the sea grape thicket at 0.5, 5–6 POIs, the raft guaranteed and nine routes to roll ("Reef cay routes"), 50 attempts with 5 relaxed, and the content check reports no errors
 
 #### Scenario: A re-weighted POI is data
-- GIVEN a 1-player run and two copies of the `reef_traps` template made in a test, one with the palm grove at chance 1 and one at chance 0
-- WHEN island 3 is generated from each for 20 run seeds
-- THEN every island from the first has a palm grove, no island from the second has one, and no script changed
+- GIVEN a 1-player run and two copies of the `reef_traps` template made in a test, one with the sea grape thicket at chance 1 and one at chance 0
+- WHEN island 3 is generated from each, with no growth row, for 20 run seeds
+- THEN the thicket stands on islands from the first, no island from the second has one, and no script changed
 
 ### Requirement: A generated island builds like a handmade one
 The generator SHALL output an island layout of the same kind as a handmade one, held in memory and never written to the content folders, so the island scene, the creature spawner and island travel build it as they build the coast cay, and its terrain is a `GridTerrain` like theirs. Its id is the chain id and island index (`reef_traps_3`) and it reads with no problems; a layout that names no palm glyph has no palms, which is not a problem. With exactly 1 player nothing differs.
@@ -456,20 +456,20 @@ The generator SHALL output an island layout of the same kind as a handmade one, 
 #### Scenario: The island scene builds a generated reef
 - GIVEN island 3 of `reef_traps` generated for a 1-player run
 - WHEN the island scene is given its layout before it enters the tree
-- THEN its terrain, bounds (96×64 cells) and palms are the generated island's, its layout reads with no problems, and the creature spawner reads chain family reef
+- THEN its terrain, bounds (112×84 cells) and palms are the generated island's, its layout reads with no problems, and the creature spawner reads chain family reef
 
 #### Scenario: A reef with no grove is sound
-- GIVEN a 1-player run whose island 3 of `reef_traps` rolled no palm grove
+- GIVEN a copy of the `reef_traps` template, made in a test, that lists no palm grove, and island 3 generated from it for a 1-player run, with no growth row
 - WHEN its layout is read
 - THEN it has no palms and its layout reports no problems
 
 ### Requirement: Reef cay contents
-Island `reef_traps` SHALL hold up to six kinds of zone, each with one job, with the counts and cell rules of its template and POI files: on every reef the flotsam line (2 inner tubes, 2–3 plastic jugs, 2 rope), the palm grove (3 palms, 5 coconuts), the lobster traps (6 rope and 2 lobsters) and the empty raft (3 driftwood and 1 rope); the limestone cave (the island's only shade, with a 2-cup seep that refills each dawn) on every reef from island 5 and on the earlier reefs that draw it; and the sea grape thicket (4 sea grapes) where it is drawn or rolled ("Zones by stage"). Its 8 driftwood lie in three places: 3 on the beach, 2 on the rock shore and 3 at the empty raft. It has no workbench, drinking spot, sign or tide pool. The other `docs/ISLANDS.md` §4 reef POIs join as data when their items exist. Exactly 1 player finds all of it.
+Island `reef_traps` SHALL hold up to six kinds of zone, each with one job, with the counts and cell rules of its template and POI files: on every reef the flotsam line (2 inner tubes, 2–3 plastic jugs, 2 rope), the palm grove (3 palms, 5 coconuts), the lobster traps (6 rope and 2 lobsters) and the empty raft (3 driftwood and 1 rope); the limestone cave (the island's only shade but a route POI's, with a 2-cup seep that refills each dawn) on every reef from island 5 and on the earlier reefs that draw it; and the sea grape thicket (4 sea grapes) where it is drawn or rolled ("Zones by stage"). Its 8 driftwood lie in three places: 3 on the beach, 2 on the rock shore and 3 at the empty raft. What the flotsam line and the empty raft may hold besides has its own rules ("Wreck and flotsam finds", "What the empty raft kept", "Bicycle tubes on the flotsam line"), and a route's POI brings its own pieces. It has no workbench but the rental shack's ("A POI's workbench"), and no drinking spot or tide pool. The other `docs/ISLANDS.md` §4 reef POIs join as data when their items exist. Exactly 1 player finds all of it.
 
 #### Scenario: A solo reef's contents
 - **GIVEN** island 3 of `reef_traps` generated for a 1-player run, for each of 200 run seeds
 - **WHEN** its pick-ups, palms and shaded cells are counted
-- **THEN** it has 6 trap rope and 2 lobsters, 2 inner tubes, 2–3 plastic jugs, 2 flotsam rope, 3 driftwood and 1 rope at the empty raft, 3 driftwood on the beach and 2 on the rock shore (8 driftwood and 9 rope in all), 2 dry grass in the scrub, one pick-up of 2 rain cups that comes back at dawn when it has a cave and none otherwise, 4 sea grapes when it has a thicket and none otherwise, nothing else, its shaded cells are the cave's 9 when it has one and none otherwise, and it has 3 palms holding 5 coconuts
+- **THEN** it has 6 trap rope and 2 lobsters, 2 inner tubes, 2–3 plastic jugs, 2 flotsam rope, 3 driftwood and 1 rope at the empty raft, 3 driftwood on the beach and 2 on the rock shore (8 driftwood and 9 rope in all), 2 dry grass in the scrub, one pick-up of 2 rain cups that comes back at dawn when it has a cave and none otherwise, 4 sea grapes when it has a thicket and none otherwise, nothing else but the finds those rules add and what its routes bring, its shaded cells are the cave's 9 when it has one and a route POI's 9 (the rental shack, the beached car) and none otherwise, and it has 3 palms holding 5 coconuts
 
 #### Scenario: Where a solo reef's pieces lie
 - **GIVEN** island 3 of `reef_traps` generated for a 1-player run, for each of 200 run seeds
@@ -495,7 +495,7 @@ Island `reef_traps` SHALL have a landing of 4 beach cells beside shallows on its
 - THEN there are 4, all beach and each beside shallows, every pair at most 5 tiles apart, the first is where a lone arrival stands, and the raft build site is a beach cell that is none of them
 
 ### Requirement: Reef cay walks
-A lone arrival's shortest walk over land and shallows at 4 tiles/s from the first landing cell of a `reef_traps` island SHALL lie inside the bands of that island's growth row: to the raft site, to the centre of each zone it has, and to the farthest land cell. Shipped bands, in seconds, for islands 3, 4, 5 and 6: raft site 3–8 on all four; flotsam line 4–15, 4–15, 4–18, 4–20; palm grove 4–26, 8–30, 8–36, 8–42; lobster traps 12–34, 12–45, 14–56, 16–68; limestone cave 8–32, 15–40, 18–50, 20–60; empty raft 11–34, 20–45, 22–56, 25–68; sea grape thicket 6–30, 10–40, 12–50, 14–60; farthest land 16–34, 25–45, 24–56, 27–68. So exactly 1 player, offline, can reach and take everything and build the raft alone on every reef.
+A lone arrival's shortest walk over land and shallows at 4 tiles/s from the first landing cell of a `reef_traps` island SHALL lie inside the bands of that island's growth row: to the raft site, to the centre of each zone it has, and to the farthest land cell. Shipped bands, in seconds, for islands 3, 4, 5 and 6: raft site 3–8 on all four; flotsam line 4–16, 4–15, 4–18, 4–20; palm grove 5–30, 8–30, 8–36, 8–42; lobster traps 14–40, 12–45, 14–56, 16–68; limestone cave 10–38, 15–40, 18–50, 20–60; empty raft 13–40, 20–45, 22–56, 25–68; sea grape thicket 7–36, 10–40, 12–50, 14–60; farthest land 18–40, 25–45, 24–56, 27–68. A shape family with a spine of its own lowers the least walks ("Shape families"). So exactly 1 player, offline, can reach and take everything and build the raft alone on every reef.
 
 #### Scenario: A lone arrival's walks on the reef
 - **GIVEN** island 3 and island 6 of `reef_traps` generated for a 1-player run, for each of 20 run seeds, and one offline player on the first landing cell walking at 4 tiles/s
@@ -508,28 +508,28 @@ A lone arrival's shortest walk over land and shallows at 4 tiles/s from the firs
 - **THEN** a raft stands at integrity 100 and nobody else was needed
 
 ### Requirement: Reef cay routes
-Island `reef_traps` SHALL offer the raft (always) and binoculars-and-swim, the two routes of its table that exist, so it meets "Escape routes" with 2 routes; the raft needs no background skill and no starting item, so an island set up for one living player always has a route they can take. The turtle joins the table as data when it exists. Exactly 1 player can build and launch the raft alone.
+Island `reef_traps` SHALL offer the raft (always) and roll one or two more of its table (binoculars-and-swim, the dolphins, the fishing boat, the turtle, the raft under sail, the wreck, the Gulf Stream, the board, the almendrón), so it has 2 or 3 routes; the raft needs no background skill and no starting item, so an island set up for one living player always has a route they can take. The board and the almendrón are offered only where their POI fits ("A required starter"). Exactly 1 player can build and launch the raft alone.
 
 #### Scenario: A solo reef's routes
 - GIVEN island 3 of `reef_traps` generated for a 1-player run whose only player is a Músico with no binoculars
 - WHEN its routes are listed
-- THEN they are the raft and binoculars-and-swim, the raft needs no background skill and no starting item, and its build site is reachable from the first landing cell
+- THEN they are the raft and one or two of its table's other routes, the raft needs no background skill and no starting item, and its build site is reachable from the first landing cell
 
 ### Requirement: Reef cay creatures
-On island `reef_traps` the creature spawner SHALL place 3 reef sharks offshore (deep water at least 2 tiles from shore) and, at night, land crabs on each beach as on the coast cay; it places no gulls, since the reef has no nest palms. These come from the creatures' own spawn rules naming the reef family; no script names the reef. With exactly 1 player there are 3 sharks and 6 crabs per beach.
+On island `reef_traps` the creature spawner SHALL place 3 reef sharks offshore (deep water at least 2 tiles from shore) and, at night, land crabs on each beach as on the coast cay; it places no gulls of its own, since the reef has no nest palms (a gull colony may be posted there: creatures-ai "Posts rolled per island"). These come from the creatures' own spawn rules naming the reef family; no script names the reef. With exactly 1 player there are 3 sharks (4 from island 5, "The ramp on islands") and 6 crabs per beach.
 
 #### Scenario: A solo reef's creatures
 - GIVEN the host of a 1-player run on island 3 of `reef_traps`
 - WHEN the creature spawner starts and the night begins
-- THEN 3 reef sharks swim in deep water at least 2 tiles from shore, each beach of at least 8 cells has 6 land crabs, and there are no gulls
+- THEN 3 reef sharks swim in deep water at least 2 tiles from shore, each beach of at least 8 cells has 6 land crabs, and no gull is out until a posted colony is set off
 
 ### Requirement: Party scaling on generated islands
-On a generated island the host SHALL scale each pick-up group its data marks with a party factor as it places pick-ups, keeping the floor of (cells × factor^(players − 1)) in reading order, players being the living, connected players at set-up; then it puts back cells of each raft-recipe input until the island holds that recipe's amount. The layout and its hash never change; a client never places a pick-up; handmade layouts keep their counts. With exactly 1 player nothing is scaled.
+On a generated island the host SHALL lay a party's share by "Per-head island contents" as it places pick-ups, players being the living, connected players; no group is ever cut for a party, and a group's own party factor is not read. The layout and its hash never change; a client never places a pick-up. With exactly 1 player nothing is scaled.
 
 #### Scenario: The reef's driftwood by party size
-- GIVEN island 3 of `reef_traps`, whose only scaled group is driftwood at ×0.8 per extra player
+- GIVEN island 3 of `reef_traps`, whose layout holds 8 driftwood
 - WHEN its host places the pick-ups for 1, 2, 3 and 4 living, connected players
-- THEN 8, 6, 6 and 6 driftwood are placed
+- THEN 8, 10, 12 and 14 driftwood are placed
 
 #### Scenario: A solo reef keeps every driftwood
 - GIVEN the host of a 1-player run, offline, arriving on island 3 of `reef_traps`
@@ -539,7 +539,7 @@ On a generated island the host SHALL scale each pick-up group its data marks wit
 #### Scenario: Four players never lose the raft
 - GIVEN a host with 3 clients arriving on island 3 of `reef_traps`
 - WHEN the host places the pick-ups
-- THEN 6 driftwood, 2 inner tubes and 8 rope are placed, every client sees the same pick-ups, and the island hash is the one a 1-player run gets
+- THEN 14 driftwood, 12 rope and the layout's inner tubes are placed, every client sees the same pick-ups, and the island hash is the one a 1-player run gets
 
 ### Requirement: Dawn refill
 When dawn begins, the host SHALL put back every pick-up whose respawn is daily and that was taken, at its own cell; pick-ups still lying there are not doubled. A client sees the refilled pick-ups and never places one. With exactly 1 player, offline, the same refill happens.
@@ -593,12 +593,12 @@ The coast cay's rocky point SHALL narrow toward its southern tip: each of its so
 - **AND** every cell next to the observation post's block, on all four sides, is rock
 
 ### Requirement: Coast cay driftwood and scrub
-The coast cay's 8 driftwood SHALL lie in groups of 1 to 3 (pieces within 2 tiles of each other are one group), with no more than 3 on any row or column. Its scrub SHALL grow in clumps: every 8-connected clump holds at least 4 scrub cells and a 2×2 block of scrub, and the cay holds 25 to 45 scrub cells, so its cover stays about what it was. Exactly 1 player, offline, finds the same groups.
+The coast cay's 8 driftwood SHALL lie in groups of 1 to 3 (pieces within 2 tiles of each other are one group), with no more than 3 on any row or column. Its scrub SHALL grow in clumps: every 8-connected clump holds at least 4 scrub cells and a 2×2 block of scrub, and the cay holds 80 to 100 scrub cells. Exactly 1 player, offline, finds the same groups.
 
 #### Scenario: Driftwood and scrub in groups
 - **GIVEN** the built coast cay
 - **WHEN** its driftwood and scrub cells are read
-- **THEN** no group of driftwood holds more than 3 pieces, no row or column holds more than 3 driftwood, there are 25 to 45 scrub cells, and every clump of scrub holds at least 4 cells and a 2×2 block
+- **THEN** no group of driftwood holds more than 3 pieces, no row or column holds more than 3 driftwood, there are 80 to 100 scrub cells, and every clump of scrub holds at least 4 cells and a 2×2 block
 
 ### Requirement: Coast cay pick-ups off outer corners
 No pick-up, palm or sign on the coast cay SHALL stand on an outer corner of the coast: each stands on a cell with at least two land corners, a corner counting as land when all four cells that share it are land. Exactly 1 player, offline, finds them the same way.
@@ -622,7 +622,7 @@ The sandbar's inner bay SHALL end at its two tips without a 2-cell notch: cells 
 #### Scenario: The filled tips, solo
 - **GIVEN** the sandbar built for one offline player
 - **WHEN** its cells are read
-- **THEN** (45, 20), (46, 20), (45, 51) and (46, 51) are beach, it has 995 land cells, and its land band, land share and 6-tile rule still hold
+- **THEN** (45, 20), (46, 20), (45, 51) and (46, 51) are beach, it has 1,747 land cells (its 3 tide pools apart), and its land band, land share and 6-tile rule still hold
 
 ### Requirement: The hut note
 The sandbar SHALL hold one sign on the sand just south of the ruined hut, on the side facing the spawn points, read like every flavour sign ("Flavour signs"): a note left by an earlier balsero ("The hut note's words"). The sign is reachable on foot from every spawn point, and reading it changes nothing else. The sandbar's pick-ups, palms, tide pools, workbench and raft build site are unchanged. Exactly 1 player, offline, reads it the same way.
@@ -651,30 +651,30 @@ The hut note's Spanish line SHALL state the run's goal in Cuban voice: Florida l
 - **THEN** the Spanish line names "la Florida", "norte" and "noche", the English one "Florida", "north" and "night", neither holds a digit, and each wraps to 8 lines or fewer
 
 ### Requirement: Islands by journey index
-The island keeper SHALL build island `n` of a run from the journey (journey "Travel follows the journey"): a handmade layout by its id, or a chain's island generated from the run seed and `n`, so a journey that repeats a chain (four `reef_traps` cays at indexes 3 to 6) gives four different islands, the same on every peer. Each island knows its index, and its ramp stage is `Journey.stage(n)`. With exactly 1 player, offline, the same islands are built.
+The island keeper SHALL build island `n` of a run from the journey (journey "Travel follows the journey"): a handmade layout by its id, or a chain's island generated from the run seed and `n`, so a journey that repeats a chain (`reef_traps` cays at indexes 3, 4 and 5) gives different islands, the same on every peer. Each island knows its index, and its ramp stage is `Journey.stage(n)`. With exactly 1 player, offline, the same islands are built.
 
-#### Scenario: Four reefs in one solo run
-- **GIVEN** a 1-player run, offline, with run seed 1
-- **WHEN** the player reaches islands 3, 4, 5 and 6
+#### Scenario: Three reefs in one solo run
+- **GIVEN** a 1-player run, offline, with run seed 1, on a journey that takes the reef at islands 3, 4 and 5
+- **WHEN** the player reaches islands 3, 4 and 5
 - **THEN** each is the `reef_traps` island generated for run seed 1 at that index, with that island hash
 
 ### Requirement: Per-head island contents
-The host SHALL lay an island's contents for the living, connected players it counts (dropped and dead players do not count), on generated and handmade islands alike, without changing the layout or its hash. Consumables (the coconuts on its palms and every pick-up of an item tagged food) are the layout's units × (1 + 0.6 per player past the first), rounded half up: ×1, ×1.6, ×2.2, ×2.8. A water pick-up (an item tagged water and not food: the reef's seep) gives 1 more cup per player past the first: 2, 3, 4, 5, and its dawn refill gives the same. On an island with a raft site, each item the raft asks more of per player (crafting: driftwood 2, rope 1) has that many more units. Added units go one at a time round the item's cells, or the palms, in reading order. A player who joins later brings their share at once; nothing is taken back when a player dies or drops. An off-graph layout (the secret cay) is never scaled. This is the only party rule for island contents: it replaces "Party scaling on generated islands" (×0.8 driftwood per extra player), and a layout's `scaling` field is no longer read. The numbers are in `party_tuning.tres`. With exactly 1 player nothing is scaled.
+The host SHALL lay an island's contents for the living, connected players it counts (dropped and dead players do not count), on generated and handmade islands alike, without changing the layout or its hash. Consumables (the coconuts on its palms and every pick-up of an item tagged food) are the layout's units × (1 + 1 per player past the first): ×1, ×2, ×3, ×4 ("Consumables per extra player"). A water pick-up (an item tagged water and not food: the reef's seep) gives 1 more cup per player past the first: 2, 3, 4, 5, and its dawn refill gives the same. On an island with a raft site, each item the raft asks more of per player (crafting: driftwood 2, rope 1) has that many more units. Added units go one at a time round the item's cells, or the palms, in reading order. A player who joins later brings their share at once; nothing is taken back when a player dies or drops. An off-graph layout (the secret cay) is never scaled. This is the only party rule for island contents: it replaces "Party scaling on generated islands" (×0.8 driftwood per extra player), and a layout's `scaling` field is no longer read. The numbers are in `party_tuning.tres`. With exactly 1 player nothing is scaled.
 
 #### Scenario: A solo reef is the layout
 - **GIVEN** the host of a 1-player run, offline, arriving on island 3 of `reef_traps`
 - **WHEN** the pick-ups are placed
-- **THEN** every pick-up of the layout lies there with its count: 8 driftwood, 9 rope (8 before `island-zones`), 2 inner tubes and a seep of 2 cups
+- **THEN** every pick-up of the layout lies there with its count: 8 driftwood, 9 rope (8 before `island-zones`), 2 or 3 inner tubes and a seep of 2 cups
 
 #### Scenario: The reef by party size
 - **GIVEN** island 3 of `reef_traps`
 - **WHEN** its host places the pick-ups for 1, 2, 3 and 4 living, connected players
-- **THEN** the driftwood is 8, 10, 12 and 14, the rope 9, 10, 11 and 12 (8 to 11 before `island-zones`), the inner tubes 2 each time, the seep 2, 3, 4 and 5 cups, and the island hash is the same each time
+- **THEN** the driftwood is 8, 10, 12 and 14, the rope 9, 10, 11 and 12 (8 to 11 before `island-zones`), the inner tubes the same each time, the seep 2, 3, 4 and 5 cups, and the island hash is the same each time
 
 #### Scenario: The coast cay for four
 - **GIVEN** the handmade coast cay, whose palms hold 10 coconuts
 - **WHEN** its host lays it for 4 players
-- **THEN** the palms hold 28 coconuts, there are 6 more driftwood and 3 more rope than for 1 player, and the nails are unchanged
+- **THEN** the palms hold 40 coconuts, there are 6 more driftwood and 3 more rope than for 1 player, and the nails are unchanged
 
 #### Scenario: A late joiner
 - **GIVEN** a reef laid for 1 player
@@ -710,7 +710,7 @@ An island's consumables and water SHALL thin with its ramp stage: 30% fewer for 
 - **THEN** there are 3 on island 4 and 4 on island 5
 
 ### Requirement: The raft's cost per head
-The level's raft site SHALL ask, for each living, connected player still on the island past the first, 2 more driftwood and 1 more rope, added to the last build stage that lists them (the rail): 6/2/3 driftwood, inner tubes and rope for 1 player, then 8/2/4, 10/2/5 and 12/2/6. The host sets the party when the site is placed and whenever the count changes, and tells every client; deposits already made stay, and a smaller party simply asks less. A player who left by a route, at sea or waiting on the next shore, or who is held off the island, no longer counts. Every island with a raft site holds the extra units ("Per-head island contents"), so the materials for a party's raft are on the island that held a solo raft's. Mends and fittings cost the same for any party. With exactly 1 player the raft is the recipe as written.
+The level's raft site SHALL ask, for each living, connected player still on the island past the first, 2 more driftwood and 1 more rope, added to the last build stage that lists them (the rail): 6/2/3 driftwood, inner tubes and rope for 1 player, then 8/2/4, 10/2/5 and 12/2/6. The host sets the party when the site is placed and whenever the count changes, and tells every client; deposits already made stay, and a smaller party simply asks less. A player who left by a route, at sea or waiting on the next shore, or who is held off the island, no longer counts. Every island of the journey with a raft site holds the extra units ("Per-head island contents"), so the materials for a party's raft are on the island that held a solo raft's. Off the journey (the secret cay), whose contents are the same for any party, the site asks for one player's raft. Mends and fittings cost the same for any party. With exactly 1 player the raft is the recipe as written.
 
 #### Scenario: Solo raft
 - **GIVEN** a 1-player run, offline
@@ -733,12 +733,12 @@ The level's raft site SHALL ask, for each living, connected player still on the 
 - **THEN** it asks for 6 driftwood, 2 inner tubes and 3 rope, on every peer
 
 ### Requirement: Reef cay tour
-Collecting everything on a `reef_traps` island SHALL take a lone arrival longer on each reef of the journey than on the one before: from the first landing cell to the nearest pick-up or palm not yet visited, again and again, then to the raft site, at 4 tiles/s, plus every pick-up's harvest hold and one climb per coconut. With the holds the tour SHALL be 90–140 s on island 3, 115–180 s on island 4, 145–200 s on island 5 and 165–225 s on island 6, with a median under 130 s on island 3 and of at least 185 s on island 6 (measured medians: 120, 150, 173 and 196 s). Its walking alone SHALL be at least 40 s on island 3 and 100 s on island 6. With exactly 1 player, offline, the tour is the same: it reads only the layout.
+Collecting everything on a `reef_traps` island SHALL take a lone arrival longer on islands 4 and 5 than on island 3, and longest on island 6: from the first landing cell to the nearest pick-up or palm not yet visited, again and again, then to the raft site, at 4 tiles/s, plus every pick-up's harvest hold and one climb per coconut. With the holds the tour SHALL be 95–175 s on island 3, 120–200 s on island 4, 130–210 s on island 5 and 185–265 s on island 6, with a median of 130 to 170 s on island 3 and of 220 to 280 s on island 6 (measured medians: 133, 151, 162 and 225 s). Its walking alone SHALL be at least 40 s on island 3 and 100 s on island 6. With exactly 1 player, offline, the tour is the same: it reads only the layout.
 
 #### Scenario: One player's collect-everything tour
 - **GIVEN** islands 3 to 6 of `reef_traps` generated for a 1-player run, offline, for each of run seeds 1–10
 - **WHEN** the nearest-neighbour tour over every pick-up and palm, ending at the raft site, is walked and its holds are added
-- **THEN** every tour is inside its island's band, each island's median is more than 10 s over the island before, island 3's median is under 130 s and island 6's at least 185 s
+- **THEN** every tour is inside its island's band, the medians of islands 4 and 5 are more than 10 s over island 3's and island 6's more than 10 s over both, island 3's median is 130 to 170 s and island 6's 220 to 280 s
 
 #### Scenario: The tour's walking on the first and the last reef
 - **GIVEN** island 3 and island 6 of `reef_traps` generated for a 1-player run, offline, for each of 20 run seeds
@@ -751,12 +751,12 @@ A generated `reef_traps` island SHALL travel as before: the travel message carri
 #### Scenario: The island text fits
 - **GIVEN** island 3 and island 6 of `reef_traps` for each of 20 run seeds
 - **WHEN** each island's canonical text is written
-- **THEN** it is under 65,536 bytes, its rows are 128 columns and 96 rows, and the parsed text has the island's hash
+- **THEN** it is under 65,536 bytes, it is 112×84 cells on island 3 and 128×128 on island 6, and the parsed text has the island's hash
 
 #### Scenario: One player crosses from reef to reef
 - **GIVEN** exactly 1 player, offline, on island 3 of `reef_traps` for run seed 1
 - **WHEN** their raft crossing ends
-- **THEN** they stand on the first landing cell of island 4 of `reef_traps` for run seed 1, a 128×96 island with the hash their own game generates, with the raft beached on its site
+- **THEN** they stand on the first landing cell of island 4 of `reef_traps` for run seed 1, a 128×104 island with the hash their own game generates, with the raft beached on its site
 
 ### Requirement: Generation cost
 Generating one `reef_traps` island, rerolls included, SHALL stay a short pause: a mean of at most 3 attempts per island over 20 run seeds at islands 3 and 6, and a mean under 2 s per island on the test machine (measured: about 0.3 s). With exactly 1 player, offline, the cost is the same, since the party is never read.
@@ -767,7 +767,7 @@ Generating one `reef_traps` island, rerolls included, SHALL stay a short pause: 
 - **THEN** none is the fallback island, the mean is at most 3 attempts per island, and the mean time per island is under 2 s
 
 ### Requirement: Reef tinder
-Island `reef_traps` SHALL lay 2 dry grass as ambient pick-ups on scrub cells at least 12 tiles apart, one unit each, never respawning and the same for 1 to 4 players, after every other pick-up so that none of them moves. With the reef's 8 driftwood this lets a fire be made on a reef, which has no workbench: `island-generator` decision 10 chose "no workbench on the reef" so that a fire without a bench would be its own crafting change, and `fire-anywhere` is that change. The reef still has no workbench, no rain catcher and no lighter. One offline player reaches both pick-ups from the first landing cell over land.
+Island `reef_traps` SHALL lay 2 dry grass as ambient pick-ups on scrub cells at least 12 tiles apart, one unit each, never respawning and the same for 1 to 4 players, after every other pick-up so that none of them moves. With the reef's 8 driftwood this lets a fire be made on a reef, which has no workbench unless the board's rental shack stands: `island-generator` decision 10 chose "no workbench on the reef" so that a fire without a bench would be its own crafting change, and `fire-anywhere` is that change. The reef has no rain catcher and no lighter. One offline player reaches both pick-ups from the first landing cell over land.
 
 #### Scenario: Solo reef tinder
 - **GIVEN** 1-player generated reefs for run seeds 1 to 20
@@ -775,20 +775,20 @@ Island `reef_traps` SHALL lay 2 dry grass as ambient pick-ups on scrub cells at 
 - **THEN** each holds exactly 2 dry grass, both on scrub, and 8 driftwood
 
 ### Requirement: The reef tour with its holds
-A generated reef's collect-everything tour for a lone arrival (every pick-up and every coconut, then the raft site), counted as walking plus the harvest holds of crafting-inventory "Pick-up" and one climb per coconut, SHALL take about 150 s on a reef nothing has thinned: 120 to 175 s on every island of run seeds 1–20 at island 3, with a median of 140 to 160 s. No pick-up within the flotsam line or the beach's driftwood has a hold, so the raft's first materials by the landing are still a press. With exactly 1 player the tour is that player's alone; the figure does not read the party.
+A generated reef's collect-everything tour for a lone arrival (every pick-up and every coconut, then the raft site), counted as walking plus the harvest holds of crafting-inventory "Pick-up" and one climb per coconut, SHALL take a little over two minutes on a reef nothing has thinned: 95 to 175 s on every island of run seeds 1–20 at island 3, with a median of 125 to 170 s. No pick-up within the flotsam line or the beach's driftwood has a hold, so the raft's first materials by the landing are still a press. With exactly 1 player the tour is that player's alone; the figure does not read the party.
 
 #### Scenario: Solo tour on twenty first reefs
 - **GIVEN** the first reef of run seeds 1 to 20, for 1 player
 - **WHEN** the tour's walking and holds are summed
-- **THEN** each is between 120 and 175 s and the median is between 140 and 160 s (measured: 131–164 s, median 150; 93 s of it walking)
+- **THEN** each is between 95 and 175 s and the median is between 125 and 170 s (measured: 105–148 s, median 131; 74 s of it walking)
 
 ### Requirement: Growth table
 The generator SHALL read, for a chain's island at journey index `index`, the row of `res://resources/island_growth.tres` whose chain is that chain and whose first stage is the highest not above `Journey.stage(index)`, and generate from the chain's template with that row's grid, land band, land share, inland limit, spine shape, walk bands, zone spread, zone count, guaranteed zones, rolled zones and drawn zone count in place of the template's. A chain with no row, or a stage under its first row, SHALL be generated from the template alone. The template file is never written to and the chain's id, seeds and names do not change. Rows are data: adding a stage or another chain's growth is an edit of that file. The party is never read; with exactly 1 player, offline, the same row is read.
 
 #### Scenario: Each reef reads its row
-- **GIVEN** the shipped journey, whose islands 3 to 6 are `reef_traps` at ramp stages 1 to 4
+- **GIVEN** a journey whose islands 3 to 6 are `reef_traps` at ramp stages 1 to 4 (the shipped one offers it at 3 to 5; its island 6 is the last bar)
 - **WHEN** each is generated for a 1-player run, offline
-- **THEN** island 3 is 96×72, island 4 128×96, island 5 128×112 and island 6 128×128, each from the row of its stage
+- **THEN** island 3 is 112×84, island 4 128×104, island 5 128×120 and island 6 128×128, each from the row of its stage
 
 #### Scenario: Before the ramp the template stands
 - **GIVEN** `reef_traps` at an index whose ramp stage is 0, or a chain with no row
@@ -801,7 +801,7 @@ The generator SHALL read, for a chain's island at journey index `index`, the row
 - **THEN** island 3 is the template's size and island 6 reads the first row, and a cached island of the shipped journey is not returned for the other
 
 ### Requirement: A reef grows along the journey
-Each `reef_traps` row SHALL give a bigger island than the row before: a larger grid, a land band wholly above the one before, a longer spine and no fewer zones. The first reef (island 3) SHALL be smaller than the reef `island-zones` built (under 2,000 land cells) and the last (island 6) larger (over 2,600). Shipped: 1,100–1,450, 2,000–2,600, 2,700–3,300 and 3,400–4,100 land cells. Every island passes its own row's checks (land, margin, one landmass, inland limit, landing, raft site, walk bands, reach). With exactly 1 player, offline, the islands are the same.
+Each `reef_traps` row SHALL give a bigger island than the row before: a larger grid, a land band wholly above the one before, a longer spine and no fewer zones. The first reef (island 3) SHALL be smaller than the template's largest (under 2,600 land cells) and the last (island 6) larger (over 2,600). Shipped: 1,900–2,300, 2,400–3,100, 3,250–3,950 and 4,100–4,900 land cells. Every island passes its own row's checks (land, margin, one landmass, inland limit, landing, raft site, walk bands, reach). With exactly 1 player, offline, the islands are the same.
 
 #### Scenario: Four reefs for one player
 - **GIVEN** a 1-player run, offline, for each of run seeds 1–10
@@ -814,12 +814,12 @@ Each `reef_traps` row SHALL give a bigger island than the row before: a larger g
 - **THEN** each island is bigger than the one before, they stand on its first landing cell, the raft is beached on its site, and every pick-up can be walked to
 
 ### Requirement: Zones by stage
-Every `reef_traps` island SHALL have the lobster traps, the flotsam line, the palm grove and the empty raft, so a raft's and a mend's materials (8 driftwood, 9 rope, 2 inner tubes for one player) and the grove's coconuts are on every reef at every stage. Island 3 SHALL hold four or five zones, drawing none or one of the limestone cave and the sea grape thicket; island 4 four or five, drawing exactly one of the two (five unless it fits nowhere); islands 5 and 6 five or six: the cave always, and the thicket rolled. A template MAY ask for a drawn number of its rolled POIs (`rolled_poi_count`): the number is drawn from the POI stage's generator, then that many are picked one at a time by weight; a relaxed attempt makes the same draws and places none. A solo player needs no teammate for any zone.
+Every `reef_traps` island SHALL have the lobster traps, the flotsam line, the palm grove and the empty raft, so a raft's and a mend's materials (8 driftwood, 9 rope, at least 2 inner tubes for one player) and the grove's coconuts are on every reef at every stage. Island 3 SHALL hold four or five zones, drawing none or one of the limestone cave and the sea grape thicket; island 4 four or five, drawing exactly one of the two (five unless it fits nowhere); islands 5 and 6 five or six: the cave always, and the thicket rolled. A template MAY ask for a drawn number of its rolled POIs (`rolled_poi_count`): the number is drawn from the POI stage's generator, then that many are picked one at a time by weight; a relaxed attempt makes the same draws and places none. A solo player needs no teammate for any zone.
 
 #### Scenario: Zones on each reef
 - **GIVEN** islands 3 to 6 of `reef_traps` generated for a 1-player run, offline, for each of run seeds 1–10
 - **WHEN** their zones and pick-ups are counted
-- **THEN** each has the traps, the flotsam line, the grove with 3 palms and the empty raft, 8 driftwood, 9 rope and 2 inner tubes; islands 3 and 4 never have both the cave and the thicket; islands 5 and 6 always have the cave
+- **THEN** each has the traps, the flotsam line, the grove with 3 palms and the empty raft, 8 driftwood, 9 rope and 2 or 3 inner tubes, apart from what a route's POI brings; islands 3 and 4 never have both the cave and the thicket; islands 5 and 6 always have the cave
 
 #### Scenario: A relaxed attempt draws no zone
 - **GIVEN** island 4's chain, which draws one of the cave and the thicket
@@ -858,7 +858,7 @@ When no attempt passes, the island used SHALL be the fallback of the chain as th
 #### Scenario: The cap on the last reef
 - **GIVEN** island 6 of `reef_traps` generated with a test check that rejects every attempt
 - **WHEN** generation ends
-- **THEN** the island is `reef_traps_6`, marked as the fallback, 128×128, and its map is the stage 4 fallback's
+- **THEN** the island is `reef_traps_6`, marked as the fallback, 128×128, and its map is the stage 4 fallback's in the shape family the run was dealt
 
 #### Scenario: Four fallbacks
 - **GIVEN** the four `reef_traps` rows
@@ -1007,7 +1007,7 @@ The contents of a box SHALL come from the box table: the table's number of picks
 - **THEN** nothing more is dropped
 
 ### Requirement: Tracks in the sand
-An island on the journey's graph SHALL have, with the chance in `trail_tuning.tres`, one trail: 3 to 5 track marks along a walked way on dry ground from a start at least `min_walk_tiles` from the landing to an end, and one of three ends (a catch, an ambush, the island's buried cache where it has one). The trail SHALL be worked out after the island is built, from the layout's rows and the island's place in the journey alone, so every peer has the same trail with nothing sent; the layout and its hash are unchanged. By day (`phases`) the first mark shows, and a living player within `reveal_tiles` of the newest mark finds the next; with every mark found, a living player within `reveal_tiles` of the end ends the trail. At night no mark shows and nothing is found. A mark under water (the king tide) does not show, and nothing is found while the newest mark is, nor the last mark while the trail's end is; once dry they are as they were. The weather `washed_weather_id` removes the trail for good. The host alone decides what is found and tells each client; a joiner gets the state after its island has loaded. Solo: one offline player follows it alone, and nothing is sent.
+An island on the journey's graph SHALL have, with the chance in `trail_tuning.tres`, one trail: 3 to 5 track marks along a walked way on dry ground to an end, from a start at least `min_walk_tiles` from the landing (wherever it falls for a trail that ends at the cache, which is laid backwards from it), and one of three ends (a catch, an ambush, the island's buried cache where it has one). The trail SHALL be worked out after the island is built, from the layout's rows and the island's place in the journey alone, so every peer has the same trail with nothing sent; the layout and its hash are unchanged. By day (`phases`) the first mark shows, and a living player within `reveal_tiles` of the newest mark finds the next; with every mark found, a living player within `reveal_tiles` of the end ends the trail. At night no mark shows and nothing is found. A mark under water (the king tide) does not show, and nothing is found while the newest mark is, nor the last mark while the trail's end is; once dry they are as they were. The weather `washed_weather_id` removes the trail for good. The host alone decides what is found and tells each client; a joiner gets the state after its island has loaded. Solo: one offline player follows it alone, and nothing is sent.
 
 #### Scenario: The same trail on every peer
 - **GIVEN** any island of the game at journey places 1 to 8
@@ -1346,7 +1346,7 @@ Islands 5 and 6 SHALL lay extra hicaco and dry grass on their far half, each cel
 #### Scenario: A lone player walks out to the far arm
 - **GIVEN** a run with exactly 1 player, offline, landing on island 6
 - **WHEN** the island's pick-ups are read
-- **THEN** it holds 1 to 4 hicaco, each on the far half of the island by walk from the first landing cell
+- **THEN** it holds 1 to 6 hicaco, each at least 80% of the walk from the first landing cell to the farthest land ("The last reef's tour")
 
 #### Scenario: The first reef is unchanged
 - **GIVEN** island 3 of any run
@@ -1421,7 +1421,7 @@ When an island is furnished, every peer SHALL stand, in the order of the POI ids
 - **THEN** the session holds `Well_lighthouse_well` on the well's cell and `Lookout_lighthouse_tower` on the tower's cell, and nothing for the house, the dock or the garden
 
 ### Requirement: Lighthouse key contents
-Island `lighthouse_caridad` SHALL be a compact generated island (88×68 cells, 1,250–1,600 land cells, a rock shore with beach on the west lee, scrub with about a fifth of rock inside, the far end 8–24 s from the landing) holding five standing POIs: the keeper's house (the signature and the island's only shade, a 3×3 porch drawn as a house, with a coil of rope), the lighthouse tower on the rock shore, the well, the dock on the shore beside the shallows (2 driftwood, 2 rope and 2 inner tubes, and the rowboat with no oars drawn there) and the old garden (a mango tree whose 2 mangoes grow back each dawn, 2 sea grapes and an aloe). Driftwood lies on the beach (4) and on the rock shore (2), dry grass in the scrub (2). It offers the raft and rolls among the Gulf Stream, the fishing boat, the dolphins and the sail. It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds.
+Island `lighthouse_caridad` SHALL be a compact generated island (88×68 cells, 1,250–1,600 land cells, a rock shore with beach on the west lee, scrub with about a fifth of rock inside, the far end 8–24 s from the landing) holding five standing POIs: the keeper's house (the signature and the island's only shade, a 3×3 porch drawn as a house, with a coil of rope), the lighthouse tower on the rock shore, the well, the dock on the shore beside the shallows (2 driftwood, 2 rope and 2 inner tubes, and the rowboat with no oars drawn there) and the old garden (a mango tree whose 2 mangoes grow back each dawn, 2 sea grapes and an aloe). Driftwood lies on the beach (4) and on the rock shore (2), dry grass in the scrub (2). It always offers the raft and the rowboat, and rolls one or two among the Gulf Stream, the fishing boat, the dolphins and the sail. It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds.
 
 #### Scenario: A solo lighthouse holds a raft
 - **GIVEN** island 4 of `lighthouse_caridad` generated for a 1-player run, for each of 200 run seeds
@@ -1434,7 +1434,7 @@ Island `lighthouse_caridad` SHALL be a compact generated island (88×68 cells, 1
 - **THEN** every POI cell, pick-up and shaded cell can be reached, and every POI's centre is inside its walk band
 
 ### Requirement: The lighthouse well
-A well SHALL hold one cup while its bucket is up. Holding interact for 1 s puts that cup (the POI's water item: a well cup, 30 thirst) in the player's hands; a player with no room takes nothing and the cup stays. The bucket is up again the POI's seconds per cup (20) after the last cup was drawn. It never runs dry, the island's stage never thins it, and a party of any size draws at the same pace. The host keeps the bucket; every client hears it go up or down on each change and with the join state, and the prompt shows the seconds left while it is down; a press then does nothing. With exactly 1 player, offline, the lone player draws every cup.
+A well SHALL hold one cup while its bucket is up. Holding interact for 1 s puts that cup (the POI's water item: a well cup, 30 thirst) in the player's hands; a player with no room for it drinks it there if they are thirsty (crafting-inventory "A full bag says so"), and otherwise takes nothing and the cup stays. The bucket is up again the POI's seconds per cup (20) after the last cup was drawn. It never runs dry, the island's stage never thins it, and a party of any size draws at the same pace. The host keeps the bucket; every client hears it go up or down on each change and with the join state, and the prompt shows the seconds left while it is down; a press then does nothing. With exactly 1 player, offline, the lone player draws every cup.
 
 #### Scenario: Solo draws at the bucket's pace
 - **GIVEN** a 1-player run, offline, on island 4 `lighthouse_caridad` with room in the player's hands
@@ -1455,7 +1455,7 @@ Holding interact for 3 s at a lookout SHALL climb it: the climber pays the POI's
 - **THEN** the player's energy drops by 5, every route the island offers is found, and the notice row names islands 5 and 6
 
 ### Requirement: Lighthouse key threats
-The lighthouse key SHALL have few threats: land crabs on its beach at night (6 per beach, as on the sandbar), no coast guard patrol, no sharks and no boss. With exactly 1 player the same rules hold.
+The lighthouse key SHALL have few threats of its own: land crabs on its beach at night (6 per beach, as on the sandbar) and a boa in the old garden (creatures-ai "The boa"); no coast guard patrol but the launch that passes at dawn (guardacostas-stealth "The six o'clock launch"), no sharks and no boss. With exactly 1 player the same rules hold.
 
 #### Scenario: No patrol lands on the lighthouse
 - **GIVEN** the content catalog
@@ -1502,7 +1502,7 @@ A POI placed `CHANNEL` SHALL anchor on a land cell beside shallow water more tha
 - **THEN** its anchor is a mangrove cell beside shallow water more than 3 cells from the outer sea, and the skiff's carrier stands on shallow water beside the anchor
 
 ### Requirement: Mangrove maze contents
-Island `mangrove_maze` SHALL be a generated island (104×84 cells, 1,900–2,400 land cells, the far end 18–40 s from the landing at mangrove speed) with six POIs: the sunk eco-tour boat on the roots at the water's edge (the signature: 2 tarps, 2 life vests, a rum, 2 inner tubes, 2 rope), the hardwood hammock on the hammock (2 hardwood, 2 dry grass, a rope), the crab mounds on the roots (2 raw crabs, back each night), the oyster roots (4 oysters on the mangrove's edge), the spit's palm grove and the hideout in the roots (a can of carne rusa and a plastic jug; "The mangrove's hideout"). Driftwood lies on the beach (4) and in the roots beside the water (3). It always offers the raft and the skiff, and rolls among the dolphins, the fishing boat and the board (with the rental shack). It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds. Land crabs come to its beach at night; no shark, moray, barracuda or jellyfish rule names it.
+Island `mangrove_maze` SHALL be a generated island (104×84 cells, 1,900–2,400 land cells, the far end 18–40 s from the landing at mangrove speed) with six POIs: the sunk eco-tour boat on the roots at the water's edge (the signature: 2 tarps, 2 life vests, a rum, 2 inner tubes, 2 rope), the hardwood hammock on the hammock (2 hardwood, 2 dry grass, a rope), the crab mounds on the roots (2 raw crabs, back each night), the oyster roots (4 oysters on the mangrove's edge), the spit's palm grove and the hideout in the roots (a can of carne rusa and a plastic jug; "The mangrove's hideout"). Driftwood lies on the beach (4) and in the roots beside the water (3). It always offers the raft and the skiff, and rolls among the dolphins, the fishing boat and the board (with the rental shack). It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds. Land crabs come to its beach at night; no shark, moray, barracuda or jellyfish rule names it but the bull sharks' at the river mouth, on the keys that have it.
 
 #### Scenario: A solo mangrove holds a raft and the skiff's parts
 - **GIVEN** island 3 of `mangrove_maze` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
@@ -1531,7 +1531,7 @@ The `BIRD_CLIFFS` layout rule SHALL be painted from seeded integer steps: the re
 - **THEN** every island was accepted within its attempts with no failure, it holds only deep water, shallows, beach, rock and cliff, most of its land is rock, its cliffs lie east of its beach and within 2 tiles of the water, water that touches only cliff is deep, and water that touches only beach is shallows
 
 ### Requirement: Rocky key contents
-Island `rock_colony` SHALL be a generated island (72×96 cells, its spine running north and south, 1,300–1,700 land cells, the far end 8–24 s from the landing) with five POIs: the bird colony on a cliff top (the signature: 6 bird eggs within 4 tiles, laid again each dawn), the radio cave on rock (a 3×3 shade, the island's only shade; a rope and a cloth), the cairn on a cliff top (the binoculars one cell from it; climbed for 5 energy, it finds the island's routes and names the next cay), the rain pools on rock (three stacks of 3 rain cups, laid again after a squall) and the reef's flotsam on the beach. Driftwood lies on the beach (6, back after a squall) and on rock beside the beach (2). No palm, plant or fresh-water source other than the pools. It always offers the raft and the binoculars-and-swim route and may roll the fishing boat. It has no growth row and no shape deal. Exactly 1 player can build a raft from what it holds. Its beach is drawn as shingle.
+Island `rock_colony` SHALL be a generated island (72×96 cells, its spine running north and south, 1,300–1,700 land cells, the far end 8–24 s from the landing) with five POIs: the bird colony on a cliff top (the signature: 6 bird eggs within 4 tiles, laid again each dawn), the radio cave on rock (a 3×3 shade, the island's only shade; a rope and a cloth), the cairn on a cliff top (the binoculars one cell from it; climbed for 5 energy, it finds the island's routes and names the next cay), the rain pools on rock (three stacks of 3 rain cups, laid again after a squall) and the reef's flotsam on the beach. Driftwood lies on the beach (6, back after a squall) and on rock beside the beach (2). No palm, no fresh-water source other than the pools, and no plant but the unknown ones every island of the journey has ("Unknown plants on the islands"). It always offers the raft and the binoculars-and-swim route and may roll the fishing boat. It has no growth row and no shape deal. Exactly 1 player can build a raft from what it holds. Its beach is drawn as shingle.
 
 #### Scenario: A solo rocky key holds a raft, water and the binoculars
 - **GIVEN** island 4 of `rock_colony` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
@@ -1552,7 +1552,7 @@ The `TIDAL_SANDBAR` layout rule SHALL be painted by `FinalBarPainter`: the reef'
 - **THEN** every island generates within the attempts, its terrain holds only deep water, shallows and beach, every water cell within 6 tiles of the sand is shallows, and its land count is within the chain's `land_cells`
 
 ### Requirement: Final approach contents
-The `final_sandbar` chain (family final, band final, the run's last slot) SHALL hold: the flotsam on the sand `resaca_del_banco` (always: six pieces of driftwood, nothing else at Experiencia level 0, never refilled; at a level the party's rope lies beside it, endings-progression "Experiencia levels"); the piling `el_pilote` (chance 0.5, an offshore POI carrying a sign); the raft as its only way off (the raft, the raft under sail and the raft on the Gulf Stream, all guaranteed); no palms, no drinking water, no shade and no creatures. Its land is submerged at high tide and its time limit is 360 s (weather-daynight "The last tide"). Its build site holds two inner tubes, six ropes and six pieces of driftwood, each up to what the party's raft needs, when the party lands with no raft ("A kit for a landing with no raft").
+The `final_sandbar` chain (family final, band final, the run's last slot) SHALL hold: the flotsam on the sand `resaca_del_banco` (always: six pieces of driftwood, nothing else at Experiencia level 0, never refilled; at a level the party's rope lies beside it, endings-progression "Experiencia levels"); the piling `el_pilote` (chance 0.5, an offshore POI carrying a sign); the raft as its only way off (the raft, the raft under sail and the raft on the Gulf Stream, all guaranteed); no palms, no drinking water, no shade, and of plants and creatures only those that come to any island so far out (the unknown plants, a crab nest, a pelican, the posts creatures-ai rolls per island). Its land is submerged at high tide and its time limit is 360 s (weather-daynight "The last tide"). Its build site holds two inner tubes, six ropes and six pieces of driftwood, each up to what the party's raft needs, when the party lands with no raft ("A kit for a landing with no raft").
 
 #### Scenario: What the bar holds
 - **GIVEN** `final_sandbar` and seeds 1 to 40
@@ -1590,7 +1590,7 @@ A chain SHALL be able to name a kit (`ChainData.raftless_kit`) that its island's
 
 #### Scenario: Solo swims to the bar and still builds a raft
 - **GIVEN** a solo player, offline, landing on a final bar with no raft
-- **WHEN** the player brings the bar's six pieces of driftwood to the site
+- **WHEN** the player reaches the site, whose inputs the kit has put in, and does its work
 - **THEN** the site is finished and a raft stands on it
 
 #### Scenario: Solo, the landing takes the raft apart on the bar
@@ -1607,7 +1607,7 @@ The `DUNE_KEY` layout rule SHALL be painted from seeded integer steps: the reef'
 - **THEN** every island was accepted within its attempts with no failure; it holds only deep water, shallows, beach, dune and scrub; its dune lies east of its scrub and at least 4 tiles from the water; and every land cell within 3 tiles of the water is beach or scrub, never dune
 
 ### Requirement: Storm key contents
-Island `storm_family` SHALL be a generated island (a long key: 64×104 cells, its spine running north and south, 1,500–1,900 land cells, the far end 10–28 s from the landing, the landing on the lee shore, out of the wind's way) with these POIs: the family's house on the lee side at least 4 tiles from the water (the signature: a 3×3 roofed room drawn as a house, Rosita standing at its door, 2 rain cups and 2 coconuts the family shares, laid again each dawn); the casuarina grove on scrub (2 hardwood and 3 dry grass, laid again after a squall); the wreck field on the windward beach (3 driftwood, 1 rope and 1 inner tube, laid again after the hurricane at three times their count); and the reef's flotsam line on the beach. The found pages a reef lays beside its empty raft (the caulking recipe, the son's photo, the uncle's watch) are laid at the wreck field instead, by the same rules, so no page is laid twice in a run. Driftwood lies on the windward beach (6, back after a squall). No palm grove, no fresh-water source other than the house's cups and the rain. It always offers the raft, the raft under sail and the family's boat (the boat only on the standard key: el-bote-amarrado), and rolls the wreck route at half. It has no growth row and no shape deal: the same island at any index. Exactly 1 player can build a raft from what it holds after the hurricane.
+Island `storm_family` SHALL be a generated island (a long key: 64×104 cells, its spine running north and south, 1,500–1,900 land cells, the far end 10–28 s from the landing, the landing on the lee shore, out of the wind's way) with these POIs: the family's house on the lee side at least 4 tiles from the water (the signature: a 3×3 roofed room drawn as a house, Rosita standing at its door, 2 rain cups and 2 coconuts the family shares, laid again each dawn); the casuarina grove on scrub (2 hardwood and 3 dry grass, laid again after a squall); the wreck field on the windward beach (3 driftwood, 1 rope and 1 inner tube, laid again after the hurricane at three times their count); the reef's flotsam line on the beach; and, rolled at half, the sea grape thicket. The found pages a reef lays beside its empty raft (the caulking recipe, the son's photo, the uncle's watch) are laid at the wreck field instead, by the same rules, so no page is laid twice in a run. Driftwood lies on the windward beach (6, back after a squall). No palm grove, no fresh-water source other than the house's cups and the rain. It always offers the raft, the raft under sail and the family's boat (the boat only on the standard key: el-bote-amarrado), and rolls the wreck route at half. It has no growth row and no shape deal: the same island at any index. Exactly 1 player can build a raft from what it holds after the hurricane.
 
 #### Scenario: A solo storm key holds the family and a raft's parts
 - **GIVEN** island 5 of `storm_family` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
@@ -1769,7 +1769,7 @@ The rocky key (`rock_colony`) SHALL list the variant `cantera` (the quarry) with
 - **THEN** the quarry comes on 25% to 42% of them and the standard on the rest
 
 ### Requirement: The quarry's flooded pit
-The quarry's pit SHALL hold 20 cups of fresh water (rain cups), drawn at the pit itself, not lying as a pick-up. A player who holds interact at the pit for 1 s takes one cup into their inventory (a player with no room takes nothing and the cup stays), and can draw the next at once. After the 20th cup the pit is dry for the rest of the stay: it looks dry, its prompt says no water is left, and a press takes nothing; no squall fills it again. The 20 cups are the party's, shared, whatever its size, and the island's ramp stage does not thin them. The host keeps the cups left; every client in the run sees each draw and the dry pit, and a joiner reads the cups left with the join state. A lone player draws the same 20 cups.
+The quarry's pit SHALL hold 20 cups of fresh water (rain cups), drawn at the pit itself, not lying as a pick-up. A player who holds interact at the pit for 1 s takes one cup into their inventory (one with no room drinks it on the spot when thirsty, crafting-inventory "A full bag says so", and otherwise takes nothing and the cup stays), and can draw the next at once. After the 20th cup the pit is dry for the rest of the stay: it looks dry, its prompt says no water is left, and a press takes nothing; no squall fills it again. The 20 cups are the party's, shared, whatever its size, and the island's ramp stage does not thin them. The host keeps the cups left; every client in the run sees each draw and the dry pit, and a joiner reads the cups left with the join state. A lone player draws the same 20 cups.
 
 #### Scenario: Solo, twenty cups and dry
 - **GIVEN** exactly one offline player at the quarry's pit with room for every cup
@@ -2118,7 +2118,7 @@ The reef chain (`reef_traps`) SHALL list the variant `hoyo` with the standard's 
 - **THEN** each has the same text and island hash as before the blue hole existed
 
 ### Requirement: Diving for the outboard
-On an island whose hole POI asks for dives (`PoiData.dive_count`, 3 for the hole), the host SHALL count a dive when a player diving in the hole's deep water spends 3 s of one dive within 1.5 tiles of the hole's middle; a dive counts once however long it lasts, and a dive that ends sooner counts nothing. Every counted dive is told to every player with the count so far ("Le diste un tirón al motor (1/3)"). When the count reaches the POI's dives, its outboard (`wreck_motor`, a heavy find) comes up onto the rim cell nearest the hole's middle, every player is told, and no further dive counts. The count is the party's: any players' dives add up, and a client's dive is counted by the host from that player's simulated movement. One offline player makes all three dives. The count is kept for the island's stay and starts again on another island.
+On an island whose hole POI asks for dives (`PoiData.dive_count`, 3 for the hole), the host SHALL count a dive when a player diving in the hole's deep water spends 3 s of one dive within 1.5 tiles of the hole's middle; a dive counts once however long it lasts, and a dive that ends sooner counts nothing. Every counted dive is told to every player with the count so far ("Un tirón más al motor de Chicho (1/3)."). When the count reaches the POI's dives, its outboard (`wreck_motor`, a heavy find) comes up onto the rim cell nearest the hole's middle, every player is told, and no further dive counts. The count is the party's: any players' dives add up, and a client's dive is counted by the host from that player's simulated movement. One offline player makes all three dives. The count is kept for the island's stay and starts again on another island.
 
 #### Scenario: Solo, three dives raise the outboard
 - **GIVEN** exactly one offline player swimming at the hole's middle with 100 energy
@@ -2305,7 +2305,7 @@ The game SHALL start generating the island the party will sail to next as soon a
 - **THEN** the game's catalog holds no entry it did not hold before
 
 ### Requirement: The last reef's tour
-Island 6's far arms SHALL lay 6 hicaco and 12 dry grass (each as many as fit, at least one) at least 80% of the walk from the first landing cell to the island's farthest land, 12 and 11 tiles apart, as "monte" pieces: a hicaco there takes a 1 s hold and a dry grass a 1.5 s hold (`crafting_tuning.tres`), as island 5's far arms do. Over run seeds 1 to 10 the median collect-everything tour of island 6, walking plus holds, SHALL be 220 to 280 s. Islands 1 to 4 are unchanged. With exactly 1 player the same holds: the tour is a lone arrival's.
+The far arms of a reef made as island 6 (no run of the shipped journey has one: its island 6 is the final approach) SHALL lay 6 hicaco and 12 dry grass (each as many as fit, at least one) at least 80% of the walk from the first landing cell to the island's farthest land, 12 and 11 tiles apart, as "monte" pieces: a hicaco there takes a 1 s hold and a dry grass a 1.5 s hold (`crafting_tuning.tres`), as island 5's far arms do. Over run seeds 1 to 10 the median collect-everything tour of island 6, walking plus holds, SHALL be 220 to 280 s. Islands 1 to 4 are unchanged. With exactly 1 player the same holds: the tour is a lone arrival's.
 
 #### Scenario: A lone player tours the last reef
 - **GIVEN** island 6 of run seeds 1 to 10, each with exactly 1 player, offline
@@ -2336,12 +2336,12 @@ A handmade layout with `parajes` rules (the sandbar and the coast cay) SHALL be 
 - **THEN** it is under 25% on every island and under 55% of the share on the island as drawn
 
 ### Requirement: Parajes as data
-A paraje SHALL be a `ParajeData` file in `game/resources/parajes/`: the layouts it may dress, its weight, how far from the shore its site lies and on what ground, an optional coast change (a point grown into the sea or a cove bitten into the shore), a ground patch, a landmark look, marks, a trail to the water, a roof's shade, tide pools, a sign in Spanish first with its English, its loot (each with a chance, a count and how near the site) and its creatures. Adding a paraje SHALL need only a data file. Six ship: the raft for sale, the stranded boat, the camp of the ones who left, the dogtooth rock, the thicket and the rookery (coast cay only).
+A paraje SHALL be a `ParajeData` file in `game/resources/parajes/`: the layouts it may dress, its weight, how far from the shore its site lies and on what ground, an optional coast change (a point grown into the sea or a cove bitten into the shore), a ground patch, a landmark look, marks, a trail to the water, a roof's shade, tide pools, a sign in Spanish first with its English, its loot (each with a chance, a count and how near the site) and its creatures. Adding a paraje SHALL need only a data file. Six dress the handmade islands (the reef's own are in "Reef parajes"): the raft for sale, the stranded boat, the camp of the ones who left, the dogtooth rock, the thicket and the rookery (coast cay only).
 
 #### Scenario: Each paraje lays what it names
 - **GIVEN** the sandbar and the coast cay dressed over 60 run seeds
 - **WHEN** the parajes laid are read
-- **THEN** every paraje kind is laid at least once, and each laid paraje stands its landmark look at its site
+- **THEN** each of the six is laid at least once, and each laid paraje stands its landmark look at its site
 
 #### Scenario: The thicket's hutía
 - **GIVEN** a dressed island holding the thicket with its hutía
@@ -2420,7 +2420,7 @@ After every other step but the POIs placed last and the loot rows laid last, on 
 - **THEN** their island texts are the same line for line except the first's `start turtle red_fantasma <x> <y>` line
 
 ### Requirement: A starter POI is an extra
-A starter POI SHALL NOT count as one of the island's POIs: the POI count, spacing, walk-band and zone-spread checks never see it, so it never costs an attempt. A starter POI that fits nowhere SHALL be skipped, and its route stays offered. Solo alternative: none needed; the raft stays guaranteed.
+A starter POI SHALL NOT count as one of the island's POIs: the POI count, spacing, walk-band and zone-spread checks never see it, so it never costs an attempt (but for a guaranteed route's, "A required starter"). A starter POI that fits nowhere SHALL be skipped, and its route stays offered. Solo alternative: none needed; the raft stays guaranteed.
 
 #### Scenario: A starter that fits nowhere is skipped
 - **GIVEN** a reef copy whose ghost net walk band no cell can meet, offering the turtle
@@ -2524,7 +2524,7 @@ On a generated island the first starter POI placed (by the starter stage, in the
 - **THEN** the text holds `bench =` and `start tabla caseta_alquiler <x> <y>`, the parsed layout names the same bench glyph, its bench stands on the board's start, and the hash is the same
 
 ### Requirement: A required starter
-A chain route row MAY mark its starter POI as required (`starter_required`). When the starter stage finds no place for a required starter, the island SHALL NOT offer that route (an exception to "A starter POI is an extra"); nothing else moves and the attempt stands. The reef's board and almendrón rows are required; the turtle's is not. Solo alternative: none needed.
+A chain route row MAY mark its starter POI as required (`starter_required`). When the starter stage finds no place for a required starter, the island SHALL NOT offer that route (an exception to "A starter POI is an extra"); nothing else moves and the attempt stands. A row that is guaranteed too (the mangrove's skiff) fails the attempt instead, so every island of its chain offers the route. The reef's board and almendrón rows are required; the turtle's is not. Solo alternative: none needed.
 
 #### Scenario: A board with no shack is not offered
 - **GIVEN** a 1-player run, offline, and a reef copy whose rental shack walk band no cell can meet, always offering the board
@@ -2890,7 +2890,7 @@ When the fire still burns 45 s (data) after it was lit and no boat has docked fo
 ### Requirement: The patrol dinghy
 On an on-graph island whose own family (`IslandLayoutData.chain_family`: the drawn sandbar and coast cay have one too) fits the patrol dinghy's set piece (`patrol_dinghy`: the sandbar, the coast cay, the mangrove, the reef and the rocky key, the families whose patrol lands squads; content-data "A set piece's place filters", read by the island's own family), the patrol dinghy SHALL stand when the piece's roll holds for that island: `chance` 0.5 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island` (2), so every peer knows it with no message and no other roll of the island moves. A run that stole a dinghy (the run flag `set_piece:patrol_dinghy:robada`) never meets it again: on a later island whose roll holds, the keeper stands on every peer and the host offers nothing (the flag is read by the host at the moment, never at the furnish).
 
-On an island where it stands, the host SHALL watch for the dinghy left alone: the first time a patrol boat of the island has its squad ashore and searching (not heading back to the dinghy, the dinghy not stolen) with every soldier of that squad more than 10 tiles (data) from the dinghy's landing cell, while a player is on the island, the host offers the guard's dinghy as a route (escape-routes "Steal the guard's dinghy"), and every player on the island reads where it lies by the compass point (north, south, east or west, the larger of the two offsets) from their own place: «La guardia dejó su chalupa sola en la orilla, pa'l norte. Con los remos puestos.» When that squad heads back to its dinghy, rows out or is gone with its boat before anyone took it, the dinghy is no longer offered, and every player on the island reads «La guardia vuelve a su chalupa.» once. It is offered at most once a stay: a later squad of the same stay leaves nothing to take. It lays nothing and moves nothing of the island's. Solo: the one offline player reads it and takes it or leaves it alone.
+On an island where it stands, the host SHALL watch for the dinghy left alone: the first time a patrol boat of the island has its squad ashore and searching (not heading back to the dinghy, the dinghy not stolen) with every soldier of that squad more than 10 tiles (data) from the dinghy's landing cell, while a player is on the island, the host offers the guard's dinghy as a route (escape-routes "Steal the guard's dinghy"), and every player on the island reads where it lies by the compass point (north, south, east or west, the larger of the two offsets) from their own place: «La guardia dejó su chalupa sola en la orilla, pa'l norte. Con los remos puestos.» When that squad heads back to its dinghy, rows out or is gone with its boat before anyone took it, the dinghy is no longer offered, and every player on the island reads «La guardia vuelve a su chalupa. Ya no hay quien se la lleve.» once. It is offered at most once a stay: a later squad of the same stay leaves nothing to take. It lays nothing and moves nothing of the island's. Solo: the one offline player reads it and takes it or leaves it alone.
 
 #### Scenario: Solo, left alone
 - **GIVEN** one offline player on the coast cay (island 2), the patrol dinghy's roll holding there, a boat's squad ashore searching
@@ -3007,11 +3007,11 @@ The set piece `patrol_stops` SHALL stand on an island whose own chain family is 
 - **THEN** it does not anchor and nothing is read while the fog lasts, and it anchors once the sun is out
 
 ### Requirement: Robbing the anchored boat
-While the boat is anchored and not yet robbed, a player who can act, is no captive and swims or floats at the surface within 1.5 tiles of its stern (2.5 tiles behind its centre) SHALL be offered *Registrar la lancha* (2 s). When the hold completes the host SHALL give the holder the piece's contents (a flare and a life vest), all or nothing, set the run flag `set_piece:patrol_stops:robada`, offer the stern no more on any peer, and the holder reads «Te llevaste de la lancha una bengala y un chaleco salvavidas.». With no room for all of it nothing is taken and only the holder reads «No tienes dónde cargar lo de la lancha.». A player under water (diving) is not offered it. Solo: the one player robs it the same way.
+While the boat is anchored and not yet robbed, a player who can act, is no captive and swims or floats at the surface within 1.5 tiles of its stern (2.5 tiles behind its centre) SHALL be offered *Registrar la lancha de la guardia* (2 s). When the hold completes the host SHALL give the holder the piece's contents (a flare and a life vest), all or nothing, set the run flag `set_piece:patrol_stops:robada`, offer the stern no more on any peer, and the holder reads «Te llevaste de la lancha una bengala y un chaleco salvavidas.». With no room for all of it nothing is taken and only the holder reads «No tienes dónde cargar lo de la lancha.». A player under water (diving) is not offered it. Solo: the one player robs it the same way.
 
 #### Scenario: Solo, the theft unseen
 - **GIVEN** one offline player who dived to the stern and surfaced while every swimmer was more than 3.5 tiles away
-- **WHEN** they hold *Registrar la lancha* for 2 s and stay unseen
+- **WHEN** they hold *Registrar la lancha de la guardia* for 2 s and stay unseen
 - **THEN** they carry a flare and a life vest, the run holds `set_piece:patrol_stops:robada` and the stern offers nothing more
 
 #### Scenario: No room
@@ -3217,17 +3217,17 @@ In a weather that hides the islands (fog), a climb at a lookout SHALL find no ro
 - **THEN** they still have 50 energy, no route is found and the notice row says why, and once the fog lifts the same climb costs 5 and shows what lies ahead
 
 ### Requirement: Shipwreck reef contents
-Island `wreck_freighter` SHALL be a generated rocky key (120×72 cells, 1,300–1,700 land cells beside the ship's, a rock shore with a little beach on the west lee, rock and scrub inside) holding four POIs: the freighter's hull (the signature, a ship aground across its east end), the flotsam line, the palms and Ramón's son's raft on the rock shore. The 3×3 camp under the tarp at her bow is the island's only shade. Aboard lie 8 nails, 3 cans of food, the caldero and 1 or 2 sugars (the galley), 2 cloth and a rope (the camp) and the binoculars (the captain's cabin). Driftwood lies on the beach (4) and on the rock shore (2), dry grass in the scrub (2). It offers the raft and one or two of the wreck repair, the fishing boat, the dolphins and the sail. It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds and carries every find alone.
+Island `wreck_freighter` SHALL be a generated rocky key (120×72 cells, 1,300–1,700 land cells beside the ship's, a rock shore with a little beach on the west lee, rock and scrub inside) holding four POIs: the freighter's hull (the signature, a ship aground across its east end), the flotsam line, the palms and Ramón's son's raft on the rock shore. The 3×3 camp under the tarp at her bow and the floors of the ship's rooms (survival-meters "Under a ship's deck") are the island's only shade. Aboard lie 8 nails, 3 cans of food, the caldero and 1 or 2 sugars (the galley), 2 cloth and a rope (the camp), and, each only when its own dice lay it, 3 to 5 cigars (the cabin), an old newspaper (the camp) and a hand pump (the passage); the binoculars are one drawer of "The captain's chest". Driftwood lies on the beach (4) and on the rock shore (2), dry grass in the scrub (2). It offers the raft and one or two of the wreck repair, the fishing boat, the dolphins and the sail. It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds and carries every find alone.
 
 #### Scenario: A solo wreck holds a raft and the galley
 - **GIVEN** island 5 of `wreck_freighter` generated for a 1-player run, for each of six run seeds
 - **WHEN** its pick-ups are counted
-- **THEN** every island was accepted, the hull's `poi` line is in its text, its only shaded cells are the camp's 9, nothing lies on the hull's cell, and it holds at least 6 driftwood, 2 inner tubes and 3 rope, and aboard 8 nails, 3 cans of food, the caldero, 2 cloth and the binoculars
+- **THEN** every island was accepted, the hull's `poi` line is in its text, the only shaded cells its text names are the camp's 9, nothing lies on the hull's cell, and it holds at least 6 driftwood, 2 inner tubes and 3 rope, and aboard 8 nails, 3 cans of food, the caldero and 2 cloth
 
 #### Scenario: Solo lands under the hull
 - **GIVEN** a 1-player run, offline, on a journey whose second island is `wreck_freighter`
 - **WHEN** the crossing ends
-- **THEN** the ship is drawn over her cells, the camp's 9 cells are shade, and the player picks up the caldero, the cans and the binoculars aboard, alone
+- **THEN** the ship is drawn over her cells, the camp's 9 cells are shade, and the player picks up the caldero, the cans and the cloth aboard, alone
 
 ### Requirement: Shipwreck reef threats
 The shipwreck reef SHALL draw land crabs on its shore at night and the reef's sea creatures (morays, reef sharks and El Tigre, its boss) by the same rules as a reef; no coast guard patrol comes to it. With exactly 1 player the same rules hold.
@@ -3263,7 +3263,7 @@ A POI's loot row that names a room (`SpawnEntryData.room`) SHALL lie on free cel
 #### Scenario: The galley's nails are in the galley
 - **GIVEN** a generated shipwreck reef
 - **WHEN** its pick-ups are listed
-- **THEN** the nails, the cans, the pot and the sugar lie in the galley, the cloth and the rope in the camp, the binoculars in the captain's cabin, and no other pick-up lies aboard
+- **THEN** the nails, the cans, the pot and the sugar lie in the galley, the cloth and the rope in the camp, and no other pick-up lies aboard but the cigars of the cabin, the newspaper of the camp and the hand pump of the passage, where their dice laid them
 
 ### Requirement: Set pieces aboard a ship
 A ship's deck plan MAY name set pieces and the spot each stands at. On an island made from a chain with such a plan, every peer SHALL have each of them as the island's set-piece cell at that spot of the ship as she lies, worked out from the place of the ship's POI, with no line of its own in the island's text; whether it stands follows the rules of "Set pieces on a drawn island". The spot SHALL lie in one of the plan's rooms, and no pick-up is laid on it. One player offline: the same.
@@ -3493,7 +3493,7 @@ The sandbar's dune SHALL meet the bay's inner beach in long straight runs joined
 - **THEN** its sand layer has 1,750 cells, its three dune palms still stand in the dune, (45, 20), (46, 20), (45, 51) and (46, 51) are beach, and the dune layer draws at least 110 slope pieces
 
 ### Requirement: Nails pried from the freighter
-A standing POI whose data names what a tool pries out of it (the freighter's hull on the shipwreck reef: nails, two a pull, four pulls a stay, on the target kind `nail_plate`) SHALL have its plates stood on its cell as a fitting when the island is furnished, on every peer at the same path. With a tool in hand whose verb works that kind (the pliers' PRY_NAILS: a 4 s hold that wears the pliers one use), a player's completed hold gives them the pull's count of the item, or as much as fits in their bag, and the plates keep the rest. Once every pull's units are gone the plates are bare for the stay. With bare hands or any other tool the prompt says it takes pliers and a press does nothing. Bare, the prompt says no nails are left. The plates draw a rusted strip with nail heads by the share still in it; drawing never changes the simulation. The nails the galley lays are still laid. Solo: the one offline player pries the nails alone.
+A standing POI whose data names what a tool pries out of it (the freighter's hull on the shipwreck reef: nails, two a pull, four pulls a stay, on the target kind `nail_plate`) SHALL have its plates stood on its cell (aboard a ship, on the spot of the plan its data names: the freighter's in the hold) as a fitting when the island is furnished, on every peer at the same path. With a tool in hand whose verb works that kind (the pliers' PRY_NAILS: a 4 s hold that wears the pliers one use), a player's completed hold gives them the pull's count of the item, or as much as fits in their bag, and the plates keep the rest. Once every pull's units are gone the plates are bare for the stay. With bare hands or any other tool the prompt says it takes pliers and a press does nothing. Bare, the prompt says no nails are left. The plates draw a rusted strip with nail heads by the share still in it; drawing never changes the simulation. The nails the galley lays are still laid. Solo: the one offline player pries the nails alone.
 
 #### Scenario: Solo pries two nails
 - **GIVEN** one offline player on the shipwreck reef beside the freighter's plates, pliers in hand

@@ -33,6 +33,9 @@ enum Kind {
 @export var on_terrain: Array[DataEnums.Terrain] = []
 ## The cell needs a 4-neighbour of one of these; empty means no such need.
 @export var beside_terrain: Array[DataEnums.Terrain] = []
+## la-otra-mitad, a generated island only: the cells lie on the beach that the hurricane's wind blows onto, where the
+## painter gives one (the storm key); on any other island such a row fits nowhere.
+@export var windward: bool = false
 ## Tiles from the POI's anchor (0 is the anchor itself); ignored for ambient entries.
 @export var within_tiles: int = 0
 ## el-casco-por-dentro, a generated island's POI loot only: the room of the chain's hull (HullPlanData)

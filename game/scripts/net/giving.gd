@@ -2,19 +2,21 @@ class_name Giving
 extends Node
 ## se-te-ve-en-el-cuerpo (art-pass "Giving is seen"): who holds something out to somebody else, on every peer. The
 ## hold itself runs on the giver's own screen (InventoryStrip) and reaches the host only when it is done, so the giver's
-## peer says when one begins and ends and the host tells the others. What is handed to a companion or an animal goes at
-## a press: the host tells that too, and it is seen for a moment. A child of the session under the same name on every
-## peer. Drawing only: nothing here gives anything. Solo: a companion or an animal is all there is to give to.
+## peer says when one begins and ends and the host tells the others. What is handed to an animal (at a press) or to a
+## companion (at the end of its short hold) the host tells once it is given, and it is seen for a moment. A child of the
+## session under the same name on every peer. Drawing only: nothing here gives anything. Solo: a companion or an animal
+## is all there is to give to.
 
 const NODE_NAME: StringName = &"Giving"
 ## No hold is longer than this: one whose end was never told (its giver dropped) is over then.
 const LONGEST_S: float = 6.0
-## How long what goes at a press is seen held out.
+## How long what is handed to an animal or a companion is seen held out.
 const HANDED_S: float = 0.6
 const MAX_ID: int = 64
 ## The host's place for a player is a moment behind or ahead of their own.
 const SLACK_PX: float = 8.0
-## Host: one player begins no two holds sooner than this after each other, so nobody floods the others with them.
+## Host: one player begins no two holds sooner than this after each other, so nobody floods the others with them. One
+## that comes sooner waits, and is told then if it still lasts.
 const EVERY_S: float = 0.15
 
 
@@ -38,6 +40,8 @@ class Gift:
 var session: CoopSession = null
 var _gifts: Dictionary[int, Gift] = {}
 var _began_at_s: Dictionary[int, float] = {}
+# Host: the holds that came too soon, by who holds: (slot, whom to).
+var _too_soon: Dictionary[int, Vector2i] = {}
 
 
 static func of(run_session: CoopSession) -> Giving:
@@ -69,6 +73,11 @@ func _process(delta: float) -> void:
 		gift.left_s -= delta
 		if gift.left_s <= 0.0 or session.body(peer) == null or (gift.to_peer != 0 and not is_instance_valid(gift.to)):
 			_gifts.erase(peer)
+	for peer: int in _too_soon.keys():
+		if session.clock.call() - _began_at_s.get(peer, -INF) >= EVERY_S:
+			var waited: Vector2i = _too_soon[peer]
+			_too_soon.erase(peer)
+			_tell(peer, waited.x, waited.y)
 
 
 ## This peer's player begins to hold what is in their `slot` out to `to_peer`'s; seen here at once.
@@ -97,14 +106,22 @@ func request_offer(slot: int, to_peer: int) -> void:
 		return
 	var peer: int = multiplayer.get_remote_sender_id()
 	peer = peer if peer != 0 else multiplayer.get_unique_id()
+	_too_soon.erase(peer)
+	_tell(peer, slot, to_peer)
+
+
+# Host: everybody hears what `peer` holds out now to `to_peer`'s from `slot`, or that it is nothing.
+func _tell(peer: int, slot: int, to_peer: int) -> void:
 	var item_id: StringName = _offered(peer, slot, to_peer)
 	var gift: Gift = gift_of(peer)
+	var told: bool = gift != null and gift.item_id == item_id and gift.to_peer == to_peer if not item_id.is_empty() else gift == null
 	# The host's own is on its screen already, and the others have not heard of it.
-	if peer != multiplayer.get_unique_id() and (gift.item_id if gift != null else &"") == item_id:
+	if peer != multiplayer.get_unique_id() and told:
 		return
 	if not item_id.is_empty():
 		var now_s: float = session.clock.call()
 		if now_s - _began_at_s.get(peer, -INF) < EVERY_S:
+			_too_soon[peer] = Vector2i(slot, to_peer)
 			return
 		_began_at_s[peer] = now_s
 	show_offer.rpc(peer, to_peer if not item_id.is_empty() else 0, String(item_id))

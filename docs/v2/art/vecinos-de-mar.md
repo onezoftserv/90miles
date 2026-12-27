@@ -51,7 +51,7 @@ The raft's middle is at (320, 180). Its hull (`raft_frames.tres`, `metadata/hull
 | The bubble | Its tail ends 2 px over the picture's highest pixel. The courier's, the highest of them, with three rows of words: y 106 to 138. Up to 166 px wide, clear of the riders' columns: x 113 to 278 in the west, 361 to 526 in the east |
 | The riders' columns | x 281 to 358, from y 137 down: the deck (`Crossing.deck_rect`, x 288 to 351), half a body more at each side and a head more above it. A neighbour's bubble keeps off them: its plate moves aside and its tail stays over the speaker |
 | Kept free | The meters end at y 59 and the raft's own number at y 83, both at x 135; every row more of meters or ills puts them 10 px lower. The course strip is at y 68 to 79, its row of warnings at y 81 to 90, or to 100 with two rows |
-| The prompt | Under the rider, as `InteractPrompt._show` does at sea: its top 18 px under the rider's own point, so y 186 at the first answer and 210 at the second. One or two rows, of 10 px each, or 16 with the large letters |
+| The prompt | In its place under the hull, as every prompt aboard (`InteractPrompt._under_hull`), so the same at the first answer and at the second. One or two rows, of 10 px each, or 16 with the large letters |
 
 How far over their point the words hang: `SpeechBubble` puts its tail's tip 12 px over the origin of a speaker that is not a player, which here would be on somebody's chest. So the speaker is not the sprite: hang a `Node2D` of its own on the anchor, at the offset below (west; in the east x becomes -x - 1). The tip is then 2 px over the hat, the bag or the cap, and covers none of them.
 
@@ -72,7 +72,7 @@ The manatee and the empty raft have none: a rider speaks for them, with the bubb
 | 5.5 to 9.5 | The rules' "alongside". The picture has not moved |
 | 9.5 | Goes with the sea, its bubble with it. Its last rows are off the screen at 15.8: keep drawing for one second after the 15 |
 
-**One thing to mind in the code as it is:** `InteractPrompt._show_waiting` puts "Te falta un coco" over the rider's **head** (about y 121 to 153), where it would cover a three-row bubble. At a neighbour's point it must go under the rider, as `_show` does. Both ask `vessel_key`, which knows only `RescuePoint`: teach it `VecinoPoint`.
+**One thing to mind in the code as it is:** `InteractPrompt._show_waiting` puts "Te falta un coco" over the rider's **head** (about y 121 to 153), where it would cover a three-row bubble. Aboard it must go under the hull, where `_show` puts the prompt.
 
 ## With the large letters
 
@@ -179,7 +179,7 @@ What lies on it is the item's own 16x16 icon, not flipped: its top left at (19, 
   - `keep_off: Array[Rect2] = []`, in the world's pixels, taken into the HUD as the plate is (`get_canvas_transform`, then `to_hud`). For each side `_clear_windows` tries (over, then under), it asks `_step_aside` first with the windows and these, and then with the windows alone.
 - What goes in `keep_off`: for the six who speak, `crossing.deck_rect().grow_individual(7, 27, 7, 164)`, which is (281, 137, 78, 223) on the HUD; for a rider beside the empty raft, that raft's cell; for the manatee, nothing.
 - `RunHud`: `meter_voices.held` also while a neighbour is on show, asked of the crossing's HUD by name as `danger_called` is.
-- `vessel_key` learns `VecinoPoint`, and `_show_waiting` puts its lines under the rider, as `_show` does: 18 px under the rider's own point.
+- Aboard, `_show_waiting` puts its lines under the hull, where `_show` puts the prompt.
 - `camara_este` in the east for the man with the 4; `flip_h` in the east for everybody else.
 - The wake by the table, and only from 2.5 s to 9.5.
 - The thing on the empty raft, drawn from the item's own icon.

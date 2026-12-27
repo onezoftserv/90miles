@@ -227,6 +227,8 @@ enum Placement {
 	## los-yates: on one of the cells the island's painter marked for it (the yacht flat's six berths).
 	## Appended, so every saved placement number stays.
 	BERTH,
+	## la-otra-mitad: on the beach that the hurricane's wind blows onto (the storm key's wreck field). Appended.
+	WINDWARD_BEACH,
 }
 
 enum EnvHazard {

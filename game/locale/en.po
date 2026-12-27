@@ -166,9 +166,6 @@ msgstr "To the boat"
 msgid "Al teléfono"
 msgstr "On the phone"
 
-msgid "Alguien que no conoces puede estar en un cayo que todavía no has visto, por la milla %d."
-msgstr "There may be someone you don't know on a cay you haven't seen yet, around mile %d."
-
 msgid "Alguien quiso entrar con la versión %s y la tuya es la %s. Quien tenga el número más bajo tiene que bajar el juego nuevo."
 msgstr "Somebody tried to come in with version %s and yours is %s. Whoever has the lower number needs the new download."
 
@@ -487,8 +484,8 @@ msgstr "There's sometimes another way off %s, and you haven't tried it."
 msgid "En %s hay veces que aparece otra manera de salir."
 msgstr "There's sometimes another way off %s."
 
-msgid "En %s, por la milla %d, puede haber alguien que no conoces."
-msgstr "There may be someone you don't know on %s, around mile %d."
+msgid "En %s, por la milla %d, puede haber alguien que falta en esta lista."
+msgstr "On %s, around mile %d, there may be someone missing from this list."
 
 msgid "En alta mar no hay dónde parar. En tierra sí."
 msgstr "You can't stop on the open sea. On land you can."
@@ -510,6 +507,9 @@ msgstr "In someone else's game, the host's help counts."
 
 msgid "En tu bulto: %s."
 msgstr "In your bag: %s."
+
+msgid "En un cayo que falta en esta lista, por la milla %d, puede haber alguien que falta también."
+msgstr "On a cay missing from this list, around mile %d, there may be someone who's missing too."
 
 msgid "Energía"
 msgstr "Energy"
@@ -1243,8 +1243,8 @@ msgstr "The connection to the host was lost."
 msgid "Se quedaron"
 msgstr "They stayed"
 
-msgid "Se sale así de un cayo que todavía no has visto, por la milla %s."
-msgstr "It leaves from a cay you haven't seen yet, around mile %s."
+msgid "Se sale así de un cayo que falta en esta lista, por la milla %s."
+msgstr "It leaves from a cay missing from this list, around mile %s."
 
 msgid "Sed"
 msgstr "Thirst"
@@ -1558,12 +1558,6 @@ msgstr "Windows is blocking everybody from this game. Go to \"Allow an app throu
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
 
-msgid "Y contigo ha llegado %d veces."
-msgstr "And you've landed together %d times."
-
-msgid "Y contigo llegó una vez."
-msgstr "And you landed together once."
-
 msgid "Y si a quien hospeda se le cerró el juego, puede reabrir el viaje: empiezas en la orilla, y lo que hiciste en esta isla no vuelve."
 msgstr "And if the host's game closed, they can reopen the run: you start on the shore, and what you did on this island doesn't come back."
 
@@ -1590,6 +1584,12 @@ msgstr "They're in."
 
 msgid "Ya está: al acabar el viaje, %s entra en tus recuerdos."
 msgstr "Done: %s joins your keepsakes when the run ends."
+
+msgid "Ya ha llegado a la Florida %d veces."
+msgstr "They've made it to Florida %d times."
+
+msgid "Ya llegó a la Florida una vez."
+msgstr "They've made it to Florida once."
 
 msgid "Ya llevas %d. Quita uno para escoger otro."
 msgstr "You already carry %d. Drop one to pick another."

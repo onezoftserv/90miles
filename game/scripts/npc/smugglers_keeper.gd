@@ -46,6 +46,8 @@ const ROB_TALK: StringName = &"rob_talk"
 const CALL_DEAL: StringName = &"call_deal"
 const CALL_ROB: StringName = &"call_rob"
 const CALL_ROBBED: StringName = &"call_robbed"
+## un-si-es-un-si: the robbery of somebody with nothing on them but keepsakes.
+const CALL_ROBBED_EMPTY: StringName = &"call_robbed_empty"
 const CALL_GOT_AWAY: StringName = &"call_got_away"
 const PAY_PROMPT: StringName = &"pay_prompt"
 const LEFT_NOTICE: StringName = &"left_notice"
@@ -394,6 +396,7 @@ func arrived(npc_id: String) -> void:
 
 # Host: the robbery's clock for each marked player; the robbery falls on those still within reach.
 func _step_robbery(id: StringName, data: SmugglersData, book: Book, body: NpcBody, delta: float) -> void:
+	var fell: bool = false
 	var took: bool = false
 	for peer_id: int in book.marks.keys():
 		var player := session().body(peer_id)
@@ -413,10 +416,13 @@ func _step_robbery(id: StringName, data: SmugglersData, book: Book, body: NpcBod
 			book.stripped.append(peer_id)
 		robbed_units += units
 		robbed.emit(id, units)
-		took = true
+		fell = true
+		took = took or units > 0
+	# un-si-es-un-si: with nothing to take there was no robbery to boast of, or to talk about later.
 	if took:
 		session().run_record.set_flag(ROBBED_FLAG)
-		_call(id, CALL_ROBBED)
+	if fell:
+		_call(id, CALL_ROBBED if took else CALL_ROBBED_EMPTY)
 	if book.marks.is_empty():
 		_leave(id, false)
 

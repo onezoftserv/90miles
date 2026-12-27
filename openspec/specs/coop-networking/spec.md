@@ -123,12 +123,12 @@ If a client disconnects, its player SHALL stay in the world as downed for 90 s, 
 - **THEN** he watches, dead of the same cause and listed once, and lands alive with the others on the next island if he had not come back before
 
 ### Requirement: Difficulty scaling
-Difficulty SHALL be counted from the living, connected players when each island is set up (`CoopSession.island_difficulty`); dropped and dead players do not count. What an island holds and what the raft asks scale per head (island-generation "Per-head island contents" and "The raft's cost per head"): consumables (coconuts and food pick-ups) are the layout's units × (1 + 0.6 per player past the first), rounded half up (×1, ×1.6, ×2.2, ×2.8); a water pick-up gives 1 more cup per player past the first; the raft asks 2 more driftwood and 1 more rope per player past the first, and an island with a raft site holds that many more. The numbers are in `party_tuning.tres`. This replaces "resource spawn rates multiply by 0.8 per player beyond the first", which nothing read. The patrol count still adds 1 per 2 such players, rounded down, from the patrol boat's creature data (`party_extra_count_every_n_players`). A player who joins later brings their share at once, and nothing is taken back on that island when a player dies or drops. One player (solo, or the last survivor of a party) gets the layout's own units, the raft's base cost and +0 patrols. Solo uses the same base numbers as co-op but for thirst, which drains a fifth faster for a player alone in the run, with nothing off at night (survival-meters "Thirst"); there is no other separate solo tuning. The secret cay (secret-cay) is never scaled: its handmade contents are the same for 1–4 players and it has no patrols.
+Difficulty SHALL be counted from the living, connected players when each island is set up (`CoopSession.island_difficulty`); dropped and dead players do not count. What an island holds and what the raft asks scale per head (island-generation "Per-head island contents" and "The raft's cost per head"): consumables (coconuts and food pick-ups) are the layout's units × (1 + 1 per player past the first), a full share a head (×1, ×2, ×3, ×4; island-generation "Consumables per extra player"); a water pick-up gives 1 more cup per player past the first; the raft asks 2 more driftwood and 1 more rope per player past the first, and an island with a raft site holds that many more. The numbers are in `party_tuning.tres`. This replaces "resource spawn rates multiply by 0.8 per player beyond the first", which nothing read. The patrol count still adds 1 per 2 such players, rounded down, from the patrol boat's creature data (`party_extra_count_every_n_players`). A player who joins later brings their share at once, and nothing is taken back on that island when a player dies or drops. One player (solo, or the last survivor of a party) gets the layout's own units, the raft's base cost and +0 patrols. Solo uses the same base numbers as co-op but for thirst, which drains a fifth faster for a player alone in the run, with nothing off at night (survival-meters "Thirst"); there is no other separate solo tuning. The secret cay (secret-cay) is never scaled: its handmade contents are the same for 1–4 players and it has no patrols.
 
 #### Scenario: Three players
 - **GIVEN** a session with 3 players
 - **WHEN** an island with a raft site is set up
-- **THEN** its consumables are ×2.2, rounded half up, a seep of 2 cups gives 4, the raft asks 10 driftwood, 2 inner tubes and 5 rope, and the patrol count is +1
+- **THEN** its consumables are ×3, a seep of 2 cups gives 4, the raft asks 10 driftwood, 2 inner tubes and 5 rope, and the patrol count is +1
 
 #### Scenario: Solo island
 - **GIVEN** a solo session, offline, with exactly 1 player
@@ -804,7 +804,7 @@ The Sabor meter and the playing song SHALL be host state. The host SHALL tell ev
 - **THEN** the host's screen has the three pips under the Músico and the client's screen has no Sabor mark on any player
 
 ### Requirement: Spoken lines are legible
-A speech bubble SHALL show its words in the HUD's font, cream on a dark plate with a cream edge, as wide as its words up to 160 px and wrapped past that. It SHALL stay the longer of the time it was given and 1.5 s plus 0.07 s for each glyph. When an interact prompt lies where the bubble would be drawn, the bubble sits above the prompt.
+A speech bubble SHALL show its words in the HUD's font, cream on a dark plate with a cream edge, as wide as its words up to 160 px and wrapped past that (up to 256 px where those rows have no room: art-pass "Speech bubbles keep clear of the HUD's windows"). It SHALL stay the longer of the time it was given and 1.5 s plus 0.07 s for each glyph. When an interact prompt lies where the bubble would be drawn, the bubble sits above the prompt.
 
 #### Scenario: One player says a long line
 - **GIVEN** one player offline
@@ -908,7 +908,7 @@ The buoy's lamp SHALL be the generator's fitting on every peer (coop-networking 
 - **THEN** the client's plan holds the fisherman's beat and no cutter beat
 
 ### Requirement: A spoken line points at its speaker
-A speech bubble SHALL have a tail under its plate pointing down at its speaker, SHALL rise into its place over its first 0.1 s from 3 px below, and SHALL fade out over its last 0.25 s.
+A speech bubble SHALL have a tail under its plate pointing down at its speaker, or over it pointing up while the plate hangs under them (art-pass "Speech bubbles keep clear of the HUD's windows"), SHALL rise into its place over its first 0.1 s from 3 px below, and SHALL fade out over its last 0.25 s.
 
 #### Scenario: Solo quick chat
 - **WHEN** one player offline says a quick-chat phrase
@@ -1069,7 +1069,7 @@ The table SHALL be host state carried by the rest's own messages (coop-networkin
 #### Scenario: A joiner sees the table
 - **GIVEN** a host and a client at the table at night
 - **WHEN** a second client joins and its island loads
-- **THEN** the joiner has both at the table, draws the mark over both bodies, is on its own feet and reads «2 de 3 durmiendo»
+- **THEN** the joiner has both at the table, draws the mark over both bodies, is on its own feet and its hint row reads «2 de 3 descansan» and how to join them or what is missing (ui-shell "Friends who rest say so")
 
 #### Scenario: The feast on every screen
 - **GIVEN** a host and a client at the table the whole night, a raw fish lying by the fire

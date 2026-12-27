@@ -119,7 +119,7 @@ The manatee SHALL come head first down a lane within 1 tile of the vessel's line
 ## MODIFIED Requirements
 
 ### Requirement: Which job a press takes
-When a rider's press could reach more than one crossing point, it SHALL go, in this order, to a fin to shoo, a swimmer to pull, flotsam to take, a leak to plug, the fogón's stove (fogon-a-bordo), then a paddle, the lashing, a climb point or a neighbour's answer ("Answering a neighbour"), and on a tie to the nearest. The stove SHALL yield to an open leak within reach. A perched creature's shoo stays below all of them. The same holds with exactly 1 player.
+When a rider's press could reach more than one crossing point, it SHALL go, in this order, to a fin to shoo, a swell to hold on for or what has just fallen from a rider's hand (these three stand level: the nearest of them), a swimmer to pull, flotsam to take, a leak to plug, the fogón's stove (fogon-a-bordo), then a paddle, the lashing, a climb point or a neighbour's answer ("Answering a neighbour"), and on a tie to the nearest. The stove SHALL yield to an open leak within reach. A perched creature's shoo stays below all of them. The same holds with exactly 1 player.
 
 #### Scenario: Solo at the edge with the fin coming
 - **GIVEN** a 1-player raft crossing whose player stands at the west edge, within reach of the west paddle and of a fin circling the west side

@@ -116,12 +116,12 @@ When a route takes a subset of the party, the island SHALL remain active for the
 - **THEN** it reads "Te tiene la patrulla. Esperando a: Papo"
 
 ### Requirement: Route discovery
-Routes SHALL be hidden until discovered (seen, told by an NPC, or revealed by charts/keepsake). Discovered routes show on the island map with their requirements.
+Routes SHALL be hidden until discovered (seen, told by an NPC, or revealed by charts/keepsake). A discovered route's hint shows on the notice row and stays in the libreta ("A found route's hint").
 
 #### Scenario: Told by an NPC
 - GIVEN a route on the island that has not been discovered
 - WHEN an NPC tells the party about it
-- THEN the route shows on the island map with its requirements
+- THEN the route's hint shows on the notice row and stays in the libreta
 
 ### Requirement: Sandbar routes as data
 The raft and binoculars-and-swim SHALL be `RouteData` files `game/resources/routes/raft.tres` and `binoculars_swim.tres`. The raft is started by its built vessel (recipe `raft`: 6 driftwood, 2 inner tubes, 3 rope, a shared build site built in the four stages of "Raft stages", 120 s of base work in all), takes everyone within the boarding radius and is always known. Binoculars-and-swim is started by using `binoculars`. A new route is a new `.tres`; no script changes. Both files pass the content check.
@@ -181,18 +181,18 @@ The host SHALL pick riders among living, standing players on the island within t
 - THEN only the first leaves; the second stays on the island, can still build and launch the raft, and can swim once at energy 100
 
 ### Requirement: Leaving before the crossing exists
-Riders of a started route SHALL leave the island into the crossing (the crossing capability). Until arrival on the next island exists, riders who finish the crossing leave play (removed from play on every peer, meters stopped), and the run SHALL end with the summary once every player has left or died, at least one having left; each entry names the route its player left by. With exactly 1 player, the run ends when that player's crossing ends or they die.
+Riders of a started route SHALL leave the island into the crossing (the crossing capability). Riders who finish the crossing leave play (removed from play on every peer, meters stopped) until the next island loads ("Split parties"); where the island leads to no other, the run SHALL end with the summary once every player has left or died, at least one having left; each entry names the route its player left by. With exactly 1 player, the next island loads when that player's crossing ends (off the last island the run ends then), and the run ends if they die.
 
 #### Scenario: Solo ends the island by raft
 - GIVEN a 1-player run with a built raft
 - WHEN the player launches it and the crossing ends
-- THEN the player has left the island and the summary shows them as having left by "Balsa"
+- THEN the player has left the island by "Balsa" and lands on the next one; off the last island the summary shows them as having left by "Balsa"
 
 ### Requirement: Sandbar route discovery
-The raft SHALL be known from the start. Binoculars-and-swim SHALL become discovered the first time the weather is clear while any player is on the island (the next island shows on the horizon) and stays discovered. Undiscovered routes cannot be started. With exactly 1 player that player's presence is enough.
+The raft SHALL be known from the start. Binoculars-and-swim SHALL become discovered the first time a player on the island holds binoculars on a clear day ("The binoculars swim is found with the binoculars") and stays discovered. Undiscovered routes cannot be started. With exactly 1 player, that player's binoculars are enough.
 
 #### Scenario: Squall start
-- GIVEN a 1-player run that starts in a squall
+- GIVEN a 1-player run that starts in a squall, the player holding the binoculars
 - WHEN the squall ends and the weather turns calm
 - THEN binoculars-and-swim becomes discovered; before that a start request for it is refused
 
@@ -251,7 +251,7 @@ The raft recipe SHALL be built in four stages, in this order: "Amarrar las cáma
 - **THEN** the raft is built and their energy fell by 60
 
 ### Requirement: Almendrón route
-The almendrón (`routes/almendron.tres`) SHALL be a tended carrier (capacity all) on a beached car at the waterline: its seized drive shaft is freed with a 12 s hold (6 s with pliers in hand), then it takes, one part a use, 4 drums (`tanque_55`), 4 rope, 4 driftwood, 6 nails, 1 propeller (`propela`) and 1 fuel drum (`bidon`), so each crossing spends one fuel jug. Ready, it carries everyone within 6 tiles: vessel CAR 160, not kept; 32–40 s; threat ×1.2, sharks ×0.6, squall ×1.5, and a squall throws the riders off; a patrol watching stops the start. Starting it SHALL make a 25-tile noise at the starter, set the run flag `almendron_a_bordo` and hand the starter the emptied fuel jug, a botija (la-botija; it goes into their bag when it has room for it, and a full bag gets none: the car leaves at once, so nothing is laid behind). Everything it takes SHALL be on its island: under the car the pliers, the propeller, 6 nails, 2 drums and 2 rope; round the island 2 drums, 2 rope, 4 driftwood and the fuel drum.
+The almendrón (`routes/almendron.tres`) SHALL be a tended carrier (capacity all) on a beached car at the waterline: its seized drive shaft is freed with a 12 s hold (6 s with pliers in hand), then it takes, one part a use, 4 drums (`tanque_55`), 4 rope, 4 driftwood, 6 nails, 1 propeller (`propela`) and 1 fuel drum (`bidon`), so each crossing spends one fuel jug. Ready, it carries everyone within 6 tiles: vessel CAR 160, not kept; 32–40 s; threat ×1.2, sharks ×0.6, squall ×1.5, and a squall throws the riders off; a patrol watching stops the start. Starting it SHALL make a 25-tile noise at the starter, set the run flag `almendron_a_bordo` and hand the starter the emptied fuel jug, a botija (la-botija; it goes into their bag when it has room for it, and with a full bag it stays on the ground where they stood). Everything it takes SHALL be on its island: under the car the pliers, the propeller, 6 nails, 2 drums and 2 rope; round the island 2 drums, 2 rope, 4 driftwood and the fuel drum.
 
 #### Scenario: Solo builds and starts it
 - **GIVEN** a 1-player run, offline, on a reef that rolled the almendrón
@@ -277,8 +277,8 @@ The almendrón (`routes/almendron.tres`) SHALL be a tended carrier (capacity all
 When a party that used the almendrón (`almendron_a_bordo` set, `almendron_hundido` not yet) is captured and persuasion fails, `la_captura` SHALL play the car variant and set `almendron_hundido`, and the chain rows that offer the almendrón SHALL require `almendron_hundido` unset. The guardacostas-stealth Capture outcome is not changed: the previous island still regenerates from the run seed.
 
 #### Scenario: Solo captured after using the car
-- GIVEN a 1-player run that crossed in the almendrón from `coast_village` and is captured on the next island with persuasion failing
-- WHEN `coast_village` is regenerated from the run seed
+- GIVEN a 1-player run that crossed in the almendrón from the coast cay's fishing village and is captured on the next island with persuasion failing
+- WHEN the village is regenerated from the run seed
 - THEN `almendron_hundido` is set, the island offers no almendrón route, and the raft is still offered
 
 #### Scenario: Solo, captured again on a raft
@@ -287,10 +287,10 @@ When a party that used the almendrón (`almendron_a_bordo` set, `almendron_hundi
 - THEN they are sent back as without a car, and nobody speaks of it again
 
 ### Requirement: Board route
-The board SHALL be an item-use route (capacity one per rider): each rider spends their own `tabla_vela` (board, tarp, hardwood and 2 rope crafted at a workbench, 60 s) and must not be bleeding; the route needs trade wind. Its starter POI `caseta_alquiler` always holds at least one board, a tarp, a hardwood and 2 rope, so one player can finish it.
+The board SHALL be an item-use route (capacity one per rider): each rider spends their own `tabla_vela` (board, tarp, hardwood and 2 rope crafted at a workbench, 60 s) and must not be bleeding; the route needs trade wind. Its starter POI `caseta_alquiler` always holds at least one board, a tarp, a hardwood and 2 rope (at the yacht graveyard `caseta_club` holds all but the board, which lies on a sunken yacht), so one player can finish it.
 
 #### Scenario: Solo rider
-- GIVEN a 1-player run on `storm_resort` with the board rolled and trade wind
+- GIVEN a 1-player run at the storm key's hotel with the board rolled and trade wind
 - WHEN the player takes a board, a tarp, a hardwood and 2 rope from the shack, crafts the sail and activates it
 - THEN the route starts for that player only and the `tabla_vela` is used up
 
@@ -300,12 +300,12 @@ The board SHALL be an item-use route (capacity one per rider): each rider spends
 - THEN only the two rigged riders go; the others stay with the other routes available
 
 ### Requirement: Rolled routes are never the guarantee
-The almendrón and the board SHALL be rolled chain-route rows (almendrón: `coast_village` 0.6, `storm_resort` 0.8; board: `storm_resort` 1.0, `mangrove_maze` 0.4, `wreck_yachts` 0.5), never an island's only route. A rolled row forces its starter POI onto the island. The raft stays guaranteed.
+The almendrón and the board SHALL be rolled chain-route rows (almendrón: the coast cay's fishing village 0.6, `reef_traps` 0.6, the storm key's hotel 0.8; board: the hotel 1.0, `mangrove_maze` 0.4, `reef_traps` 0.4, the yacht graveyard 0.5), never an island's only route. A rolled row brings its starter POI to the island, and is not offered where that POI fits nowhere ("A rolled starter that does not fit"). The raft stays guaranteed.
 
 #### Scenario: Solo island with a rolled board
-- GIVEN an island set up for 1 living player on `wreck_yachts` where the board is rolled
+- GIVEN an island set up for 1 living player on the yacht graveyard where the board is rolled
 - WHEN the island is generated
-- THEN the raft is still offered, `caseta_alquiler` is on the island with its tarp, hardwood and rope, and the island-generation solo guarantee is met by the raft
+- THEN the raft is still offered, `caseta_club` is on the island with its tarp, hardwood and rope, and the island-generation solo guarantee is met by the raft
 
 ### Requirement: Mending a built raft
 A built raft that has not launched (beached after a crossing, or built and still on the island) SHALL take a mend while its integrity is below its maximum: 1 driftwood and 1 rope, then 10 s of base work (Building skill, twice as fast for a Mecánico), then +35 integrity (tuning-pass-1, 2026-12-10; it was +20), never above the maximum. A mend can repeat. A raft at its maximum takes none. With exactly 1 player, that player deposits and works it alone. (Adds the numbers to docs/GAME_DESIGN.md §6 "Durability".)
@@ -336,7 +336,7 @@ A built raft that has not launched (beached after a crossing, or built and still
 - **THEN** the raft is at 85 of 100
 
 ### Requirement: Raft fittings
-A built raft that has not launched SHALL take each fitting once, after its inputs and work time (Building skill, twice as fast for a Mecánico). The three fittings are clavazón (4 nails, 20 s: maximum and integrity +20), defensas (1 inner tube and 1 rope, 10 s) and toldo (1 tarp and 2 driftwood, 15 s). A fitting the raft has is refused. A new fitting whose effects use existing stats is a data file with no script change. With exactly 1 player, that player fits the raft alone.
+A built raft that has not launched SHALL take each fitting once, after its inputs and work time (Building skill, twice as fast for a Mecánico). The first three fittings are clavazón (4 nails, 20 s: maximum and integrity +20), defensas (1 inner tube and 1 rope, 10 s) and toldo (1 tarp and 2 driftwood, 15 s). A fitting the raft has is refused. A new fitting whose effects use existing stats is a data file with no script change. With exactly 1 player, that player fits the raft alone.
 
 #### Scenario: Solo nails the raft on the coast cay
 - **GIVEN** a 1-player run, offline, whose raft is beached on the coast cay at 70 of 100, the player carrying the 4 nails of the observation post
@@ -607,7 +607,7 @@ A launch from a built structure (the BUILD_SITE route named as its recipe: the r
 - **THEN** the tarp sail route starts, and the raft site is empty again
 
 ### Requirement: Care steps
-A tended carrier SHALL take, after its feeding, each of its care steps in order: `count` units, each any one of the step's items from the user's own inventory, one a use, with the step's own prompt. Only a player carrying one of the step's items SHALL be offered it. The units given SHALL be the host's and reach every client and joiner as the turtle's care does. Solo alternative: none needed; one player gives every unit.
+A tended carrier SHALL take, after its feeding, each of its care steps in order: `count` units, each any one of the step's items from the user's own inventory, one a use, with the step's own prompt. Every player SHALL be offered it, and a hold by one who carries none of the step's items gives nothing and says what it takes ("Tended carriers"). The units given SHALL be the host's and reach every client and joiner as the turtle's care does. Solo alternative: none needed; one player gives every unit.
 
 #### Scenario: The step's prompt on a joiner
 - **GIVEN** a host that bailed the wreck and gave it four nails and one resin
@@ -782,7 +782,7 @@ A chain's route entry SHALL be able to say that the island lays the route's find
 - **THEN** exactly one binoculars lies on the island, one cell from the cairn, and the binoculars-and-swim route is offered
 
 ### Requirement: The tide takes the bar
-When the last tide's last step comes, the host SHALL start the island's raft route for every player still on the island who could board (not dead, downed or in a last stand): no requirement is checked and nothing is spent, the refusal line under which a loose raft does not launch does not apply, no patrol's sight stops it and no boarding radius limits it; the raft's variant (under sail, in the Gulf Stream) leaves instead when one is discovered and holds for the first rider, as a launch from the raft picks; companions beside the raft board as on any launch. The raft's integrity, fittings and stove leave with it as on any launch, and every client hears the departure as on any launch. With no raft standing, nothing leaves, and the build site still takes work. With exactly 1 player, offline, the lone player leaves the same way.
+When the last tide's last step comes, the host SHALL start the island's raft route for every player still on the island who could board (not dead, downed, in a last stand, captive or taken): no requirement is checked and nothing is spent, the refusal line under which a loose raft does not launch does not apply, no patrol's sight stops it and no boarding radius limits it; the raft's variant (under sail, in the Gulf Stream) leaves instead when one is discovered and holds for the first rider, as a launch from the raft picks; companions beside the raft board as on any launch. The raft's integrity, fittings and stove leave with it as on any launch, and every client hears the departure as on any launch. With no raft standing, nothing leaves, and the build site still takes work. With exactly 1 player, offline, the lone player leaves the same way.
 
 #### Scenario: Solo leaves with the tide on a loose raft
 - **GIVEN** a solo player on a final bar beside a raft at 10 integrity, which a launch would refuse
@@ -808,7 +808,7 @@ On the storm key no route SHALL launch from the party's landing until the hurric
 - **THEN** the launch is refused with that line and the raft and its integrity are unchanged; after the hurricane has passed the same launch sails
 
 ### Requirement: Tying the raft down
-On an island whose hurricane has not come in yet (the storm key, from the landing until the storm starts), a raft that is not tied down SHALL offer a job at its work point, "Amarrar la balsa": 2 rope and 3 s of work, fed and worked by anyone as a mend is. When the job is done the raft is tied, and it stays tied until it sails. When the hurricane comes in, a raft that is not tied down is smashed: it is gone with its fittings, and its locker's stacks, 2 driftwood and 1 rope lie where it stood; a tied raft loses the hurricane's damage to a tied raft (25) of its integrity, never below 5, and keeps everything else, but for an unfinished job that is not the plain mend when it is left under 30: that one ends and its materials go back as at a launch ("A raft too loose to sail keeps her mend free"). The raft's site stays, so a raft can be built again there. The tie and the smash are host state that every client and a late joiner see. With exactly 1 player, offline, the lone player ties the raft down alone.
+On an island whose hurricane has not come in yet (the storm key, from the landing until 2 s before the storm starts), a raft that is not tied down SHALL offer a job at its work point, "Amarrar la balsa": 2 rope and 3 s of work, fed and worked by anyone as a mend is. When the job is done in that time the raft is tied, and it stays tied until it sails; one done later holds nothing. When the hurricane comes in, a raft that is not tied down is smashed: it is gone with its fittings, and its locker's stacks, 2 driftwood and 1 rope lie where it stood; a tied raft loses the hurricane's damage to a tied raft (25) of its integrity, never below 5, and keeps everything else, but for an unfinished job that is not the plain mend when it is left under 30: that one ends and its materials go back as at a launch ("A raft too loose to sail keeps her mend free"). The raft's site stays, so a raft can be built again there. The tie and the smash are host state that every client and a late joiner see. With exactly 1 player, offline, the lone player ties the raft down alone.
 
 #### Scenario: Solo ties the raft down
 - **GIVEN** one offline player on the storm key with 2 rope beside their raft at 70 integrity, the hurricane warned
@@ -872,12 +872,12 @@ The rowboat SHALL be bailed with an 8 s hold, then take two oars, one a use, eac
 - **THEN** the client sees each step, the host keeps the care, and a client that joins afterwards finds it bailed with both oars
 
 ### Requirement: The rowboat's crossing
-Mended, the rowboat SHALL take everyone within 5 tiles: a boat of integrity 120, not beached, 75–90 s, threats ×1, sharks and squall damage ×0.75, nobody thrown off. Once its riders leave it is gone for every peer. A party that leaves in it leaves its raft behind. With exactly 1 player, offline, the lone rider is everyone and lands as on any crossing.
+Mended, the rowboat SHALL take everyone within 5 tiles: a boat of integrity 120, not beached, 75–90 s, threats ×1, sharks and squall damage ×0.75, nobody thrown off. Once its riders leave it is gone for every peer. A party's finished raft comes in tow ("A boat tows the raft"); one only begun stays on the island. With exactly 1 player, offline, the lone rider is everyone and lands as on any crossing.
 
 #### Scenario: The boat is gone once it leaves
 - **GIVEN** a host and a client on the lighthouse key, the rowboat mended
 - **WHEN** the party launches it
-- **THEN** the crossing is a boat of integrity 120, and on the next island no rowboat or raft from the lighthouse is kept
+- **THEN** the crossing is a boat of integrity 120, and on the next island no rowboat is kept
 
 ### Requirement: Care step holds
 A care step SHALL take each unit in its own hold when it names one (`hold_s` above 0), and in the carrier's usual 1 s hold otherwise. On a carrier whose care is a repair, a companion near it whose skill mends faster SHALL divide that hold by the skill's factor, as it divides the bailing. The rest of the care is unchanged. With exactly 1 player nothing differs.
@@ -962,7 +962,7 @@ A raft's copy on a client SHALL ignore a message from the host that reaches it a
 - **THEN** no message is sent and nothing changes
 
 ### Requirement: Vieja waits at her ghost net
-On a reef that offers the turtle and holds her ghost net (docs/ISLANDS.md, reef POIs), Vieja SHALL wait tangled on the water cell nearest the net's anchor, the same cell on every peer, placed before any carrier without a starter POI. Without the net she SHALL wait by the raft site as before. Freeing, feeding and riding her are unchanged. Solo alternative: none needed; one player frees her alone (8 s by hand, 3 s with a blade), feeds her three fish and rides her.
+On a reef that offers the turtle and holds her ghost net (docs/ISLANDS.md, reef POIs), Vieja SHALL wait tangled on the water cell nearest the net's anchor, the same cell on every peer, placed before any carrier without a starter POI. Without the net she SHALL wait by the raft site, clear of the raft ("Sightings"). Freeing, feeding and riding her are unchanged. Solo alternative: none needed; one player frees her alone (8 s by hand, 3 s with a blade), feeds her three fish and rides her.
 
 #### Scenario: A lone player finds her at the net and rides her
 - **GIVEN** exactly one offline player on a generated reef that offers the turtle and holds her ghost net
@@ -977,10 +977,10 @@ On a reef that offers the turtle and holds her ghost net (docs/ISLANDS.md, reef 
 #### Scenario: No net, by the raft as before
 - **GIVEN** an island that offers the turtle with no start for her
 - **WHEN** it is furnished
-- **THEN** Vieja waits on the water cell nearest the raft site, as before this change
+- **THEN** Vieja waits on the water cell nearest the raft site that keeps clear of the raft ("Sightings")
 
 ### Requirement: The stranded launch lies at its haul-out
-The reef's `wreck_repair` row SHALL name the haul-out (`varadero`) as its starter POI: where it fits, on beach sand beside the shallows, the launch SHALL lie on the water cell nearest it, the same on every peer, and Papo, who follows the launch, SHALL stand beside it. Where it fits nowhere the launch SHALL lie nearest the raft site, as before. Bailing, mending and sailing are unchanged. Solo alternative: none needed; one player does all of it alone.
+The reef's `wreck_repair` row SHALL name the haul-out (`varadero`) as its starter POI: where it fits, on beach sand beside the shallows, the launch SHALL lie on the water cell nearest it, the same on every peer, and Papo, who follows the launch, SHALL stand beside it. Where it fits nowhere the launch SHALL lie nearest the raft site, clear of the raft ("Sightings"). Bailing, mending and sailing are unchanged. Solo alternative: none needed; one player does all of it alone.
 
 #### Scenario: A lone player finds the launch and Papo at the haul-out and sails it
 - **GIVEN** exactly one offline player on a generated reef that offers the wreck and holds its haul-out
@@ -995,7 +995,7 @@ The reef's `wreck_repair` row SHALL name the haul-out (`varadero`) as its starte
 #### Scenario: No room, by the raft as before
 - **GIVEN** a reef that offers the wreck where no beach cell fits the haul-out
 - **WHEN** it is furnished
-- **THEN** the wreck is still offered and its launch lies on the water nearest the raft site
+- **THEN** the wreck is still offered and its launch lies on the water nearest the raft site that keeps clear of the raft ("Sightings")
 
 ### Requirement: Routes the last island does not offer
 A route MAY say it is not offered on the journey's last island (`RouteData.offered_on_last_island = false`); the binoculars swim says so, because a swimmer cannot reach Florida. On the last island such a route SHALL be left out of the island's offered routes, so nobody can start it and none of its finds are laid; its layout SHALL still name it, so no island's layout or hash changes. Solo alternative: none needed.
@@ -1234,7 +1234,7 @@ A crossing on a route no shark follows (the dolphins) SHALL carry no pass of el 
 - **THEN** it carries no tiger pass
 
 ### Requirement: The almendrón beaches on arrival
-A route whose data says it beaches on arrival (`RouteData.beached_on_arrival`, the almendrón only) SHALL, when its crossing ends whole (not sunk, not carried past the island) on a landing that is not a capture's, be offered on the island the party lands on: its carrier floats on the shore water nearest the raft site (the solo spawn on an island with none), discovered, freed and with every care step in but the last (for the car, every fitting but the fuel jug), and one unit of the last step's item (one fuel jug) is laid on the island. Every peer and a joiner see the same carrier and care. An island that already offers the route keeps its own carrier and gets no second one, and the journey's last island offers none: there every player on the island SHALL read once, on the notice row a few seconds after landing, that the car came this far and no further. With exactly 1 player the same holds.
+A route whose data says it beaches on arrival (`RouteData.beached_on_arrival`, the almendrón only) SHALL, when its crossing ends whole (not sunk, not carried past the island) on a landing that is not a capture's, be offered on the island the party lands on: its carrier floats on the shore water nearest the raft site (the solo spawn on an island with none), clear of the raft ("Sightings"), discovered, freed and with every care step in but the last (for the car, every fitting but the fuel jug), and one unit of the last step's item (one fuel jug) is laid on the island. Every peer and a joiner see the same carrier and care. An island that already offers the route keeps its own carrier and gets no second one, and the journey's last island offers none: there every player on the island SHALL read once, on the notice row a few seconds after landing, that the car came this far and no further. With exactly 1 player the same holds.
 
 #### Scenario: Solo lands with the car
 - **GIVEN** a 1-player run, offline, whose car crossing from the sandbar ends whole
@@ -1331,7 +1331,7 @@ A lit fire on a cliff-top cell SHALL be a beacon: the rocky key's cliff fire, in
 ### Requirement: Steal the guard's dinghy
 Route `chalupa` SHALL be the patrol squad's own dinghy, offered only by the patrol dinghy's set piece (island-generation "The patrol dinghy"): the host grants it mid-stay as a route granted by anything but an NPC's favour (escape-routes "A route granted by an effect"), already found and carried by nobody by name, its carrier on the free shore water cell nearest the dinghy's landing cell. Its carrier SHALL draw nothing of its own: the squad's beached dinghy is its look. It SHALL be usable only while no shore soldier stands within 4 tiles (data, `RouteData.guard_radius_tiles`) of its carrier; every peer reads that from the soldiers' synced places, so a soldier coming back stops a hold under way, as the captive's "Soltar" handle is stopped, and the host refuses a start request for it while one stands by. When the squad heads back, rows out or is gone with its boat before anyone took it, the host SHALL take the carrier away on every peer (`RouteData.carrier_leaves`: its going is the host's and reaches every peer and every joiner, as a tended carrier's does).
 
-A player within reach holds 1 s, *Robar la chalupa de la guardia*, and the host starts it as any route: no requirement, not seen at launch (the boat is watching its squad), FIXED capacity 4 within 5 tiles of the carrier. It is a rowed boat of integrity 120, 75 to 90 s, sharks ×0.75, nobody thrown off, itself not beached on arrival: a finished raft comes in tow ("A boat tows the raft"), one only begun stays on the island. Starting it SHALL set the run flag `set_piece:patrol_dinghy:robada` and give the player who stole it the patrol's logbook page (`bitacora_guardia`) when it fits their bag, nothing otherwise. A rider who was a captive (sitting in the dinghy or led within reach of it) and stands SHALL be freed as the dinghy leaves; a captive who is down is no rider and stays with the guard. The carrier is gone on every peer once its riders leave, and the boat it belonged to is left without it (guardacostas-stealth "A boat whose dinghy was stolen"). Solo: the one offline player steals it and rows away alone.
+A player within reach holds 1 s, *Robar la chalupa de la guardia*, and the host starts it as any route: no requirement, not seen at launch (the boat is watching its squad), FIXED capacity 4 within 5 tiles of the carrier. It is a rowed boat of integrity 120, 75 to 90 s, sharks ×0.75, nobody thrown off, itself not beached on arrival: a finished raft comes in tow ("A boat tows the raft"), one only begun stays on the island. Starting it SHALL set the run flag `set_piece:patrol_dinghy:robada` and give the player who stole it the patrol's logbook page (`bitacora_guardia`) when it fits their bag, and otherwise it stays on the ground where they stood. A rider who was a captive (sitting in the dinghy or led within reach of it) and stands SHALL be freed as the dinghy leaves; a captive who is down is no rider and stays with the guard. The carrier is gone on every peer once its riders leave, and the boat it belonged to is left without it (guardacostas-stealth "A boat whose dinghy was stolen"). Solo: the one offline player steals it and rows away alone.
 
 #### Scenario: Solo, the theft
 - **GIVEN** one offline player beside the offered dinghy, no soldier within 4 tiles, an unfinished raft on the island and room in their bag
@@ -1388,7 +1388,7 @@ A living player on the island who carries the keepsake *Pedazo de mapa* SHALL, o
 A player with a tool in hand whose verb works repairs (the pliers' REPAIR: half the hold, no wear) SHALL hold half as long on a repair hold: a repair route's freeing hold and its care steps that have a hold of their own (the ones a mending companion shortens), a broken well's fix, a cut generator's fix, and a mend of the raft (the plain one, the Amarre marinero and the Calafateo). It multiplies with a mending companion's shortening. A stage whose own tool verb already sets its hold (the almendrón's shaft) keeps that hold with no second half. The tool never wears for it, and the hold's ring on every peer shows the host's hold. Solo: the one offline player bails, fixes and mends alone at that pace.
 
 #### Scenario: Solo bails the wreck in half the hold
-- **GIVEN** one offline player at the sandbar's wreck, which bails in 10 s
+- **GIVEN** one offline player at a reef's wreck, which bails in 10 s
 - **WHEN** they take pliers in hand and hold interact 5.2 s
 - **THEN** the wreck is bailed and asks for nails, and the pliers lost no use
 

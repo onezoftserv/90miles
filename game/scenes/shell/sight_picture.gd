@@ -22,7 +22,7 @@ func _ready() -> void:
 	_question.text = EMPTY_TEXT
 
 
-## Shows `sight`; `scene` is the picture its row has.
+## Shows `sight`; `scene` is the picture its row has, or a person's whole figure (VitrinaArt.of_person).
 func show_sight(sight: Sight, seen: bool, scene: Texture2D, postales: Postales) -> void:
 	var cay: bool = sight.family >= 0
 	var postcard: Texture2D = postales.of_sight(sight) if postales != null else null

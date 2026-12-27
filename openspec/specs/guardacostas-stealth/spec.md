@@ -138,7 +138,7 @@ A patrol boat in sight SHALL also be alerted by smoke: a lit fire within 2 tiles
 - **THEN** the player is not spotted
 
 ### Requirement: Chase and shore squad
-When a boat in sight spots a swimmer it SHALL chase them (Boat chase at sea). When it raises an alert whose cause is on land (a player spotted on land, smoke or noise) and no squad is ashore on the island, it SHALL land a 3-soldier squad by dinghy on the nearest beach, which searches for 180 s: every lit fire first, then the last known position, then a random walk. Soldiers capture on a 2 s touch within 1 tile and walk captives to the dinghy. One player meets the same three. (Changes docs/BESTIARY.md "Shore squad".)
+When a boat in sight spots a swimmer it SHALL chase them (Boat chase at sea). When it raises an alert whose cause is on land (a player spotted on land, smoke or noise) and no squad is ashore on the island, it SHALL land a 3-soldier squad by dinghy on the nearest beach (on the nearest land when that is more than 6 tiles nearer; none for a sighting or a noise in the first 60 s after a crossing, creatures-ai "Landing grace before a squad"), which searches for 180 s: every lit fire first, then the last known position, then a random walk. Soldiers capture on a 1 s touch within 1 tile and walk captives to the dinghy. One player meets the same three. (Changes docs/BESTIARY.md "Shore squad".)
 
 #### Scenario: Squad lands
 - **GIVEN** the party is spotted while on land
@@ -169,7 +169,7 @@ A free player who holds interact for 1 s on a captive while no soldier is within
 - **THEN** the captive is freed
 
 #### Scenario: Solo player is never held on the dock
-- **GIVEN** a 1-player run whose player is caught by a soldier's 2 s touch
+- **GIVEN** a 1-player run whose player is caught by a soldier's 1 s touch
 - **WHEN** the capture completes
 - **THEN** the player is not held in the dinghy or aboard; `la_captura` plays at once
 
@@ -232,7 +232,7 @@ On a whole-party capture on an island (solo: the only player), `la_captura` SHAL
 - **THEN** both have drunk, each carries a jabita, both peers are told, and a friend rowed away later on the sandbar is set ashore there with no second one
 
 ### Requirement: Fade with distance
-A mid-chain island (the mangrove, reef, rocky key and lighthouse families) SHALL get its patrol boats with a 30% chance, rolled once per island from the run seed, and then as many as a coast-chain island gets. A far-chain island (storm key, shipwreck reef) SHALL get none. The final crossing has exactly one patrol, which comes with the final crossing. Chain-specific limits (the mangrove's spit, the lighthouse's dawn pass) come with those chains. One player gets the base count. (Changes docs/ISLANDS.md "Chains and distance": "fewer patrols" is a 30% chance.)
+A mid-chain island (the mangrove, reef and rocky key families) SHALL get its patrol boats with a 30% chance, rolled once per island from the run seed, and then as many as a coast-chain island gets. A far-chain island (storm key, shipwreck reef) SHALL get none. The final crossing has exactly one patrol, which comes with the final crossing. Chain-specific limits (the mangrove's spit; the lighthouse key, which has no patrol boat, only the launch that passes by at dawn, "The six o'clock launch") come with those chains. One player gets the base count. (Changes docs/ISLANDS.md "Chains and distance": "fewer patrols" is a 30% chance.)
 
 #### Scenario: Far chain
 - **GIVEN** a far-chain island
@@ -326,7 +326,7 @@ When a boat spots a player or raises a smoke or noise alert, it SHALL stop and r
 
 #### Scenario: Solo player spotted, hides and gets away
 - **GIVEN** a solo player spotted on the sandbar at night, 3 tiles from a scrub patch
-- **WHEN** they crouch on the scrub and crouch-walk through it until they are more than 2 tiles from where they hid
+- **WHEN** they crouch on the scrub and crouch-walk through it until they are more than 3 tiles from where they hid
 - **THEN** the lock breaks where they hid, the light sweeps round that place, the squad lands and searches it without finding them, and once the squad is back aboard the boat resumes its lap
 
 #### Scenario: Out of range
@@ -518,7 +518,7 @@ A boat in sight that spots a swimmer SHALL leave its lap and chase them at twice
 - **THEN** the client's player is taken, and the 60 s until they are set ashore begin
 
 ### Requirement: Soldier sight
-Each soldier SHALL see in a cone ahead of it: 6 tiles and 120° by day, and a 5-tile, 60° flashlight at night. A player inside a soldier's cone who is not hidden fills their spot meter as a searchlight does. A spotted player is chased at 5 tiles/s while they stay visible within the cone's length. Hidden players are never seen, and in weather that disables sight no soldier sees anyone. One player is seen by the same rules.
+Each soldier SHALL see in a cone ahead of it: 8 tiles and 120° by day, and a 6-tile, 60° flashlight at night. A player inside a soldier's cone who is not hidden fills their spot meter as a searchlight does. A spotted player is chased at 6.5 tiles/s, faster than a run, while they stay visible within the cone's length. Hidden players are never seen, and in weather that disables sight no soldier sees anyone. One player is seen by the same rules.
 
 #### Scenario: Seen on open sand
 - **GIVEN** a solo player standing on open sand by day, 4 tiles in front of a soldier
@@ -530,18 +530,18 @@ Each soldier SHALL see in a cone ahead of it: 6 tiles and 120° by day, and a 5-
 - **WHEN** the soldier walks past
 - **THEN** the player's spot meter stays at 0
 
-#### Scenario: Outrunning a soldier
+#### Scenario: Running from a soldier in the open
 - **GIVEN** a solo player spotted by a soldier 3 tiles behind them by day
 - **WHEN** they run straight away at 6 tiles/s
-- **THEN** the soldier falls behind at 5 tiles/s, the chase breaks once the player is more than 6 tiles away, and the soldier searches where it last saw them
+- **THEN** the soldier gains on them at 6.5 tiles/s, the chase does not break over open ground, and the player is a captive at about 5 s
 
 #### Scenario: A flashlight at night
-- **GIVEN** a solo player standing on open sand at night, 6 tiles in front of a soldier
+- **GIVEN** a solo player standing on open sand at night, 7 tiles in front of a soldier
 - **WHEN** 3 s pass
 - **THEN** the player's spot meter stays at 0
 
 ### Requirement: Squad search
-The squad SHALL search points in order: every lit fire on the island, nearest the landing first, then the last known position, then a random walk between land cells drawn from the run seed. Each soldier takes the next point nobody has taken. On arrival it searches the point for 3 s, which finds any hidden player within 2 tiles of it. With 1 player the search is the same.
+The squad SHALL search points in order: every lit fire on the island, nearest the landing first, then the last known position, then a random walk between land cells drawn from the run seed. Each soldier takes the next point nobody has taken. On arrival it searches the point for 3 s, which finds any hidden player within 3 tiles of it. With 1 player the search is the same.
 
 #### Scenario: Hiding by your own fire
 - **GIVEN** a solo player crouching on scrub 1 tile from their lit fire when a squad lands
@@ -549,7 +549,7 @@ The squad SHALL search points in order: every lit fire on the island, nearest th
 - **THEN** the player is found within the 3 s and the soldier runs at them
 
 #### Scenario: Hiding away from the search
-- **GIVEN** a solo player spotted on open sand at night, who runs inland until the light loses them and then crouches on scrub more than 2 tiles from that place and from any lit fire
+- **GIVEN** a solo player spotted on open sand at night, who runs inland until the light loses them and then crouches on scrub more than 3 tiles from that place and from any lit fire
 - **WHEN** the squad searches its points and walks the island for its 180 s
 - **THEN** no soldier finds them
 
@@ -618,9 +618,9 @@ A captured player SHALL be a captive: they cannot move, use, craft or pick up, b
 - **THEN** the host ignores them, and the client's quick chat still reaches every peer
 
 #### Scenario: Breaking contact
-- **GIVEN** a solo player whom a soldier has touched for 1.5 s
+- **GIVEN** a solo player whom a soldier has touched for 0.5 s
 - **WHEN** the player runs out of reach and the soldier touches them again 3 s later
-- **THEN** the player is captured only after a fresh 2 s of touch
+- **THEN** the player is captured only after a fresh 1 s of touch
 
 #### Scenario: A teammate launches past the dinghy
 - **GIVEN** a host and a client, the client's player sitting captive within boarding reach of the raft
@@ -929,7 +929,7 @@ The host SHALL hold each line of `la_captura` for 1 s plus 1 s per 15 characters
 #### Scenario: The act is held long enough to read
 - **GIVEN** a solo player in a capture scene
 - **WHEN** the 135-character interception act shows
-- **THEN** it stays 10 s before the next line, where today it stays 5.4 s
+- **THEN** it stays 10 s before the next line
 
 #### Scenario: A short line keeps its reveal and 2 s
 - **GIVEN** a line of 20 characters
@@ -1313,7 +1313,7 @@ A patrol whose data marks it as passing by (`passes_by`) SHALL loop with the day
 
 #### Scenario: Away all day, on the horizon at its hour
 - **GIVEN** a boat that passes by at dawn (`pass_at_s` 0) with a 15 s warning and a 45 s lap
-- **WHEN** the day's clock reads 14:00, then 06:00, then 06:00 and 20 s, then 07:00
+- **WHEN** the day's clock reads 14:00, then 06:00, then 06:00 and 20 s, then 08:00
 - **THEN** it is out of sight, then on the horizon, then on its lap, then out of sight again, and the next horizon warning comes at the next 06:00
 
 #### Scenario: Landing in the middle of a pass
@@ -1340,12 +1340,12 @@ A boat that passes by SHALL never alert. A spot of a player, a swimmer seen in t
 - **THEN** its alert serial does not move again, and on its next pass a new sighting is reported again
 
 ### Requirement: The six o'clock launch
-Every lighthouse key, standard or dark, SHALL have one boat that passes by: `lancha_de_las_seis`, drawn and heard as the patrol boat, whatever the party's size. It passes at dawn (06:00) and is on the horizon for 15 s. It then makes a 45 s lap 4 tiles off the island, with its searchlight on at dawn (60° wide, 10 tiles long, sweeping over 120°). By day it sees a swimmer within 6 tiles and a fire within 6 tiles of the shore. Its report sets `lancha_seis_aviso`. It has no squad, no chase, no vigilance and no stand-off, and does not fall for flares. A player under a roof, or crouched in the scrub, is hidden from it as from any patrol. No other island has it, and every other island's patrol boats are as before.
+Every lighthouse key, standard or dark, SHALL have one boat that passes by: `lancha_de_las_seis`, drawn and heard as the patrol boat, whatever the party's size. It passes at dawn (06:00) and is on the horizon for 15 s. It then makes a 45 s lap 4 tiles off the island, with its searchlight on at dawn (60° wide, 10 tiles long, sweeping over 120°). On its lap it sees a swimmer within 6 tiles and, as dawn counts as night for smoke, a fire within 2 tiles of the sea that is under no roof. Its report sets `lancha_seis_aviso`. It has no squad, no chase, no vigilance and no stand-off, and does not fall for flares. A player under a roof, or crouched in the scrub, is hidden from it as from any patrol. No other island has it, and every other island's patrol boats are as before.
 
 #### Scenario: Solo, the pass at dawn
 - **GIVEN** exactly one offline player on a lighthouse key at 05:50
 - **WHEN** the clock passes 06:00
-- **THEN** the six o'clock launch shows on the horizon, then laps the island with its light on, and is out of sight again by 07:00
+- **THEN** the six o'clock launch shows on the horizon, then laps the island with its light on, and is out of sight again by 08:00
 
 #### Scenario: Solo, seen on the beach
 - **GIVEN** exactly one offline player standing on the beach at dawn in the launch's beam, not hidden
@@ -1386,7 +1386,7 @@ The coast guard SHALL see a beacon (escape-routes "The cliff fire calls the fish
 - **THEN** the flag is set
 
 ### Requirement: The guard busy at someone else's fire
-While the squad of a boat that docked for someone else's signal fire (island-generation "Someone else's signal fire": the boat raised its alert for that fire's smoke) is out, from the dock (rowing in, searching, rowing out) until the dinghy has been back aboard for 20 s (data) with no squad ashore for that fire, the guard SHALL watch the point and not the sea: no boat of the island sees a launch at a point more than 12 tiles (data) from the fire, by day or by night, whatever "Launch in view" says. A launch within 12 tiles of the fire is seen as that rule says. It holds whether the fire still burns or not once the boat has docked for it, and ends once, 20 s after the last squad is back aboard, so that two boats at one fire never open and shut it by turns; a squad out for any other cause opens no window by this rule ("The guard drawn by your own fire" has its own for the players' smoke and noise). The launch prompt's warning, the objective row and the stay clock read the same rule. Every player on the island reads when it starts («La guardia viene a registrar la candela. Mientras buscan allá, nadie te ve zarpar.») and when it ends («La guardia volvió a la lancha: ya miran el mar otra vez.»). A boat that docks while the line that told the player of the fire is still on their screen SHALL have the two said as one, which keeps where the fire is and that it is somebody else's («¡Candela pa'l norte! Es ajena, y la guardia ya va pa'llá. Mientras busca, nadie te ve zarpar.»). While a squall keeps the patrol in port or fog blinds it, neither is said ("Nobody watches the sea in a squall or in fog"). The soldiers ashore are not blinded: they see, chase and capture by their own rules, and the boat's own light and water rule are as they were. A fire still burning when the squad has gone is smoke again on the boat's next lap, as any fire is, and a new dock for it opens a new window. Solo: the lone player launches alone in the window by the same rule.
+While the squad of a boat that docked for someone else's signal fire (island-generation "Someone else's signal fire": the boat raised its alert for that fire's smoke) is out, from the dock (rowing in, searching, rowing out) until the dinghy has been back aboard for 20 s (data) with no squad ashore for that fire, the guard SHALL watch the point and not the sea: no boat of the island sees a launch at a point more than 12 tiles (data) from the fire, by day or by night, whatever "Launch in view" says. A launch within 12 tiles of the fire is seen as that rule says. It holds whether the fire still burns or not once the boat has docked for it, and ends once, 20 s after the last squad is back aboard, so that two boats at one fire never open and shut it by turns; a squad out for any other cause opens no window by this rule ("The guard drawn by your own fire" has its own for the players' smoke and noise). The launch prompt's warning, the objective row and the stay clock read the same rule. Every player on the island reads when it starts («La guardia viene a registrar la candela. Mientras buscan allá, nadie te ve zarpar.») and when it ends («En la lancha ya miran el mar otra vez: se acabó la distracción.»). A boat that docks while the line that told the player of the fire is still on their screen SHALL have the two said as one, which keeps where the fire is and that it is somebody else's («¡Candela pa'l norte! Es ajena, y la guardia ya va pa'llá. Mientras busca, nadie te ve zarpar.»). While a squall keeps the patrol in port or fog blinds it, neither is said ("Nobody watches the sea in a squall or in fog"). The soldiers ashore are not blinded: they see, chase and capture by their own rules, and the boat's own light and water rule are as they were. A fire still burning when the squad has gone is smoke again on the boat's next lap, as any fire is, and a new dock for it opens a new window. Solo: the lone player launches alone in the window by the same rule.
 
 #### Scenario: Solo launch while they search the point
 - **GIVEN** a 1-player run, offline, on the coast cay at 14:00 in calm weather, a built raft 40 tiles from the signal fire, and a patrol boat docked for the fire with its squad ashore
@@ -1632,7 +1632,7 @@ A patrol boat SHALL end its chase of a swimmer once they are captive, whoever ca
 - **THEN** that boat starts no chase
 
 ### Requirement: The guard drawn by your own fire
-When a patrol boat lands its squad for smoke or a noise the players made and had nobody in sight, the guard SHALL look there and not at the sea: from the dock until the dinghy is back aboard, no boat of the island sees a launch at a point more than 12 tiles (data on the patrol boat; 0 turns it off) from where that smoke or noise was, by day or by night, whatever "Launch in view" says. A launch within that distance is seen as that rule says. It SHALL end at once when a soldier, the boat's light or another boat spots a player. A squad out for any other cause (a spot, a seen launch, the crew's alarm, a sweep, a flare) hides no launch. Every peer judges by the boat's synced state, so the launch prompt, the objective row, lying down until dark and the stay clock agree with the host. Every player on the island reads when it starts («La guardia viene a registrar la candela. Mientras buscan allá, nadie te ve zarpar.», or for a noise «La guardia viene a ver qué fue esa bulla. Mientras buscan allá, nadie te ve zarpar.»), when the squad is back aboard («La guardia volvió a la lancha: ya miran el mar otra vez.») and when a sighting ended it («Ya vieron gente: la lancha vuelve a mirar el mar.»), but none of these in a squall or in fog ("Nobody watches the sea in a squall or in fog"); with a built raft within the distance they read «La guardia viene a registrar, y desde ahí ve la balsa. La próxima vez, llámala más lejos.» instead. The soldiers ashore see, chase and capture by their own rules. Solo: the lone player lights the fire, walks back and launches by the same rule.
+When a patrol boat lands its squad for smoke or a noise the players made and had nobody in sight, the guard SHALL look there and not at the sea: from the dock until the dinghy is back aboard, no boat of the island sees a launch at a point more than 12 tiles (data on the patrol boat; 0 turns it off) from where that smoke or noise was, by day or by night, whatever "Launch in view" says. A launch within that distance is seen as that rule says. It SHALL end at once when a soldier, the boat's light or another boat spots a player. A squad out for any other cause (a spot, a seen launch, the crew's alarm, a sweep, a flare) hides no launch. Every peer judges by the boat's synced state, so the launch prompt, the objective row, lying down until dark and the stay clock agree with the host. Every player on the island reads when it starts («La guardia viene a registrar la candela. Mientras buscan allá, nadie te ve zarpar.», or for a noise «La guardia viene a ver qué fue esa bulla. Mientras buscan allá, nadie te ve zarpar.»), when the squad is back aboard («En la lancha ya miran el mar otra vez: se acabó la distracción.») and when a sighting ended it («Ya vieron gente: la lancha vuelve a mirar el mar.»), but none of these in a squall or in fog ("Nobody watches the sea in a squall or in fog"); with a built raft within the distance they read «La guardia viene a registrar, y desde ahí ve la balsa. La próxima vez, llámala más lejos.» instead. The soldiers ashore see, chase and capture by their own rules. Solo: the lone player lights the fire, walks back and launches by the same rule.
 
 #### Scenario: Solo, a fire far from the raft
 - **GIVEN** a 1-player run, offline, on the sandbar at 14:00 in calm weather, its patrol boat on its lap, a fire lit by the player near the shore more than 12 tiles from the raft

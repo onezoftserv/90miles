@@ -138,7 +138,7 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 		return Reason.TARGET_DEAD
 	if action_revives(action) and not (subject.meters.downed or subject.meters.last_stand):
 		return Reason.NOT_DOWNED_TARGET
-	if not ConditionCheck.all_hold(action.conditions, actor):
+	if not ConditionCheck.all_hold(action.conditions, actor) or _clouded(action, actor) != null:
 		return Reason.CONDITION
 	# jaba-amarra: a bundle opens only while something inside has somewhere to go.
 	if Jaba.opens(action):
@@ -182,7 +182,22 @@ static func failed_condition(actor: PlayerBody, slot_index: int, use_index: int)
 	var item := item_at(actor, slot_index)
 	if item == null or use_index < 0 or use_index >= item.uses.size():
 		return null
-	return ConditionCheck.first_failing(item.uses[use_index].conditions, actor)
+	var failing: ConditionData = ConditionCheck.first_failing(item.uses[use_index].conditions, actor)
+	return failing if failing != null else _clouded(item.uses[use_index], actor)
+
+
+# lo-que-dice-la-regla: under a norte's grey sky there is no sun to charge by, as there is none for a still, though the
+# weather is still a calm one: the clear sky that `action` asks for, or null when it asks for none or has it.
+static func _clouded(action: ItemUseData, actor: PlayerBody) -> ConditionData:
+	if not charges(action) or actor == null or not actor.is_inside_tree():
+		return null
+	var session: CoopSession = CoopSession.of(actor)
+	if session == null or session.sky == null or not NorteTuning.standard().clouds(session.sky.norte):
+		return null
+	for condition: ConditionData in action.conditions:
+		if condition.kind == ConditionData.Kind.WEATHER_IS_CLEAR and not condition.negate:
+			return condition
+	return null
 
 
 ## The item in `actor`'s slot `slot_index`, or null for an empty or missing slot.

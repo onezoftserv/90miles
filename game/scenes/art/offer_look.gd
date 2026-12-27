@@ -31,9 +31,9 @@ func take(body: PlayerBody, delta: float) -> void:
 	gift = now
 
 
-## Whether the arm is stretched out all the way now.
+## Whether the arm is stretched out all the way now: it begins so, for most of what is given is given in less than a beat.
 func reaches() -> bool:
-	return floori(_age_s * FPS) % WAIT_STEPS == WAIT_STEPS - 1
+	return floori(_age_s * FPS) % WAIT_STEPS == 0
 
 
 ## Whether the body goes down on a knee for it.

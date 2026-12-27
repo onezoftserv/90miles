@@ -482,8 +482,8 @@ text_en = "Grandpa, that ended in two thousand seventeen."
 script = ExtResource("3_line")
 id = &"tomas_sign_el_pilote_3"
 speaker_id = &"tomas"
-text_es = "¿Y entonces pa' qué me apuran? Yo me quedo en mi pilote."
-text_en = "Then why are you rushing me? I'm staying on my piling."
+text_es = "¿Y entonces pa' qué me apuran? En ese pilote me cabe el sillón."
+text_en = "Then why are you rushing me? My rocking chair would fit on that piling."
 emotion = 3
 
 [sub_resource type="Resource" id="State_call_sign_el_pilote"]

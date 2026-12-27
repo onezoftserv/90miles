@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `cada-mano-con-lo-suyo`: pull request 744 read against the game: what a companion's favour takes is seen in the hand, what an animal carries off in its mouth is seen there alone, the arm that gives starts stretched out, an offer made again too soon is told a moment later instead of never, and the red chevron stands over the figure of a friend who is dragged and off the names (2026-12-27)

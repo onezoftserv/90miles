@@ -334,6 +334,50 @@ func test_the_chevron_stands_over_what_is_being_said() -> void:
 		assert_false(plate.intersects(Rect2(tips[0] - Vector2(4.0, 9.0), Vector2(9.0, 10.0))), "clear of %s" % plate)
 
 
+# cada-mano-con-lo-suyo: it was drawn on the name of whoever stood right behind them.
+func test_the_chevron_stands_over_a_friends_name() -> void:
+	_start(3)
+	var other := session.body(2)
+	var near := session.body(3)
+	near.global_position = me.global_position + Vector2(800.0, 0.0)
+	other.global_position = me.global_position + Vector2(40.0, 40.0)
+	_frames(0.1)
+	other.meters.downed_time_left_s = 60.0
+	other.meters.downed = true
+	_frames(FRAME)
+	var bare: Array[Vector2] = hud.body_tells.cue_points()
+	assert_eq(bare.size(), 1)
+	near.global_position = other.global_position + Vector2(0.0, 14.0)
+	(near.get_node(^"NameTag") as NameTag).player_name = "Papo"
+	near.meters.health = 50.0
+	await wait_process_frames(3)
+	var names: Array[Rect2] = hud.name_rects()
+	assert_eq(names.size(), 1, "a name is read")
+	var tips: Array[Vector2] = hud.body_tells.cue_points()
+	assert_eq(tips.size(), 1)
+	assert_lt(tips[0].y, bare[0].y, "it moved up")
+	for plate: Rect2 in names:
+		assert_false(plate.intersects(Rect2(tips[0] - Vector2(4.0, 9.0), Vector2(9.0, 10.0))), "clear of %s" % plate)
+
+
+# cada-mano-con-lo-suyo: it stood over whoever was already dragging them away.
+func test_the_chevron_goes_with_the_figure_of_who_is_dragged() -> void:
+	_start(2)
+	var other := session.body(2)
+	other.global_position = me.global_position + Vector2(40.0, 40.0)
+	_frames(0.1)
+	other.meters.downed_time_left_s = 60.0
+	other.meters.downed = true
+	_frames(FRAME)
+	var bare: Array[Vector2] = hud.body_tells.cue_points()
+	assert_eq(bare.size(), 1)
+	_look_of(other).acts.drag.behind = Vector2(-18.0, 6.0)
+	assert_eq(DragLook.off_of(other), Vector2(-18.0, 6.0))
+	var tips: Array[Vector2] = hud.body_tells.cue_points()
+	assert_eq(tips.size(), 1)
+	assert_almost_eq(tips[0] - bare[0], (hud.world_to_hud(Vector2(-18.0, 6.0)) - hud.world_to_hud(Vector2.ZERO)) * other.get_global_transform_with_canvas().get_scale(), Vector2(1.0, 1.0), "over the figure on the sand")
+
+
 func test_the_cue_runs_out() -> void:
 	_start(2)
 	var other := session.body(2)

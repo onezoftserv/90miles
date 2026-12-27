@@ -115,5 +115,7 @@ func _place(item_id: StringName, cell: Vector2i) -> void:
 func _on_taken(_by: PlayerBody, item_id: StringName) -> void:
 	pieces[item_id] = null
 	piece_found.emit(item_id, clock.call() - _placed_s.get(item_id, clock.call()))
+	if session.run_record != null:
+		session.run_record.set_flag(SecretRun.taken_flag(item_id))
 	if item_id == tuning.map_item_id:
 		show_map_text.rpc(compass_kind)

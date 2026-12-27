@@ -372,7 +372,7 @@ func furnish(session: CoopSession) -> void:
 	# el-entierro (island-generation "The funeral"): the graves of the companions who die, on every island
 	# and every peer; the host lays a body lost at sea on the first shore it can lie on, and digs a grave
 	# beside one that fell ashore.
-	Entierro.furnish(session, built, journey_index)
+	Entierro.furnish(session, built, journey_index, layout.off_graph)
 	_weather_id = WeatherManager.weather_id()
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	WeatherManager.phase_changed.connect(_on_phase_changed)
@@ -610,7 +610,7 @@ func _place_raft_site() -> void:
 	site.position = IslandLayout.cell_center(built.raft_site)
 	_session.add_child(site)
 	if _session.multiplayer.is_server():
-		site.set_party(_builders().size())
+		site.set_party(_raft_crew(_builders().size()))
 
 
 # A launched raft is used up and a fresh site takes its place, so whoever stays can build again. An
@@ -681,7 +681,7 @@ func _help_who_stayed(gone: Array[int] = []) -> void:
 		NoteLabel.show_read(_session, HudText.load_default().line(key, locale) % RouteStay.said(names, locale))
 	if not _session.multiplayer.is_server():
 		return
-	var asked: Dictionary[StringName, int] = DifficultyScaling.for_players(here.size()).crewed(recipe).inputs
+	var asked: Dictionary[StringName, int] = DifficultyScaling.for_players(_raft_crew(here.size())).crewed(recipe).inputs
 	for id: StringName in asked:
 		var short: int = asked[id]
 		for player: PlayerBody in here:
@@ -724,7 +724,7 @@ func _bring_back(who: String, bag: Dictionary[StringName, int], leaving: PlayerB
 		var other := _session.body(peer)
 		if other != null and other != leaving and other.taken and CoopSession.is_alive(other) and not here.has(other) and not _session.has_left(peer):
 			coming_back += 1
-	var asked: Dictionary[StringName, int] = DifficultyScaling.for_players(here.size() + coming_back).crewed(recipe).inputs
+	var asked: Dictionary[StringName, int] = DifficultyScaling.for_players(_raft_crew(here.size() + coming_back)).crewed(recipe).inputs
 	var laid: bool = false
 	for id: StringName in asked:
 		var short: int = asked[id] - site.deposited.get(id, 0)
@@ -812,7 +812,7 @@ func _lay_secret_piece(session: CoopSession) -> void:
 		return
 	var run_seed_value: Variant = session.world_state.get("run_seed", 0)
 	var piece: StringName = SecretRun.piece_at(run_seed_value if run_seed_value is int else 0, journey_index, hunt.tuning)
-	if piece.is_empty():
+	if piece.is_empty() or SecretRun.was_taken(session, piece):
 		return
 	var cell: Vector2i = SecretRun.spot_for(built, piece, hunt.tuning, BuriedCaches.layout_seed(layout, journey_index))
 	if cell.x >= 0:
@@ -920,13 +920,19 @@ func _deal_errands() -> void:
 	site.set_turns(ErrandDeal.deal(starts, things, site.recipe, built.terrain, built.size))
 
 
+# Host: for how many the raft of `builders` is built. lo-que-dice-la-regla: for one on an island off the journey (the
+# secret cay), whose materials are the same for any party and are all there is to leave with.
+func _raft_crew(builders: int) -> int:
+	return 1 if layout.off_graph else builders
+
+
 # Host: lays what a party of `players` gets beyond what is already laid (everything, the first
 # time), and tells the raft site its crew. A smaller party takes nothing back.
 func _grow_party(players: int) -> void:
 	var site := _session.get_node_or_null(NodePath(RAFT_SITE_NAME)) as BuildSite
 	if site != null:
 		# la-balsa-de-los-que-quedan: a raft for who is still here, not for who already left.
-		site.set_party(_builders().size())
+		site.set_party(_raft_crew(_builders().size()))
 	if players <= _party_laid:
 		return
 	_party_laid = players

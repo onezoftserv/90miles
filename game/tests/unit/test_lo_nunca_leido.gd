@@ -135,4 +135,4 @@ func test_the_last_islands_landing_words_name_no_raft() -> void:
 				said.append_array([way.text_es, way.text_en])
 	assert_gt(said.size(), 8, "the chain's, its variant's and the other ways of both")
 	for line: String in said:
-		assert_false(line.to_lower().contains("balsa") or line.to_lower().contains("raft"), "a run can land with nothing to build one of: %s" % line)
+		assert_false(line.to_lower().contains("balsa") or line.to_lower().contains("raft"), "a run can land there with no raft standing: %s" % line)

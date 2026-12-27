@@ -149,7 +149,7 @@ What a swell or a squall takes, and the toilet that somebody throws over, is see
 - The leaks' drops drawn again over whoever uses the thing.
 - The thing overboard: a node of the crossing on every peer, with the splash, and a row in `NightDarkness.sea_glints`.
 - `CrossingCutterLook`: hull and beam go astern with the toilet, and only then leave.
-- `InteractPrompt.vessel_key` knows `RescuePoint` alone: teach it `TarecoPoint`, so that at sea the prompt goes under the rider and not over what comes.
+- The prompt needs nothing: aboard, every job's stands in its place under the hull (`InteractPrompt._under_hull`), and so not over what comes.
 - A height of its own for a prompt, where `InteractPrompt` has one for all: `el-amarillo` asks for it too, and the first one built adds it.
 - `picture_rect` of each thing for the holes of `SeeThrough`: `Rect2(-12, -31, 24, 32)`, and `Rect2(-16, -31, 32, 32)` for the open backdrop.
 - The ground bare under a thing and its sign ("On the beach"): `GrowthView.LAID_GROUP` for both, and in `TerrainView` the cells of `Brush` under a thing that lies there.

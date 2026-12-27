@@ -64,6 +64,8 @@ var _wander_left_s: float = 0.0
 var _wander_goal: Vector2 = Vector2.ZERO
 ## Host: pinches so far; at ThreatTuning.thief_bites it has had enough of players.
 var bites: int = 0
+# lo-que-dice-la-regla: while a player's blow is being answered.
+var _struck: bool = false
 ## Host (los-ratones): caught under the pot; it does nothing more.
 var caught: bool = false
 ## Host (los-cangrejos-hacen-cola): the player it holds a place at while it pinches, null otherwise.
@@ -185,9 +187,10 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 			world.pinch(body, creature.data)
 			bites += 1
 			world.count_pinch(creature.data.id, body)
-			# creature-tells: the fight is on; this crab and its pack go after that player.
+			# creature-tells: the fight is on; this crab and its pack go after that player. lo-que-dice-la-regla: it calls
+			# them as its chase begins and not at every pinch, and one that was called calls nobody.
 			if creature.data.leash_tiles > 0.0:
-				begin_chase(creature, world, body, true)
+				begin_chase(creature, world, body, chase_target != body)
 			if bites >= world.threat.thief_bites:
 				# Enough: it scuttles off and keeps to the food from now on.
 				_flee_dir = (creature.position - body.global_position).normalized()
@@ -231,12 +234,19 @@ func join_chase(creature: Creature, world: CreatureWorld, target: PlayerBody) ->
 		return false
 	if creature.data.leash_tiles <= 0.0 or not creature.carried.is_empty():
 		return false
-	if world != null and _had_enough_of(creature, world, target):
+	# lo-que-dice-la-regla: one with its pinches given takes nobody's place in the call. Struck, it still calls.
+	if world != null and (_had_enough_of(creature, world, target) or (not _struck and bites >= world.threat.thief_bites)):
 		return false
 	chase_target = target
 	chase_origin = creature.position
 	forget_path()
 	return true
+
+
+func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
+	_struck = true
+	super(creature, world, by)
+	_struck = false
 
 
 # creature-tells: after the player it fights, until the leash or the water ends it. Next to them

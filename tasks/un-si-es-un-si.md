@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `un-si-es-un-si`: pull request 742 read against the game: Tomás's "yes" on the last cay is still a "yes" in a run put away and gone on with; Marisol refuses the dolphins as a swim; Ramón under the inspector's eye knows the traps in your bag and a player he has met; smugglers who found nothing to take do not boast of a robbery; the lady of the cay offers no trade with her three stories told; los del motor shout about their tubes and not at whoever is there (2026-12-27)

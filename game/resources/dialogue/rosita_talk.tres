@@ -42,8 +42,8 @@ text_en = "Ay, mijo, you picked a bad day! Look at the sky, green as an avocado,
 script = ExtResource("3_line")
 id = &"rosita_greet_2"
 speaker_id = &"rosita"
-text_es = "¿Ya amarraste la balsa? A los palos gordos de la orilla, con dos sogas. Si no, mañana la buscas en Bimini."
-text_en = "Did you tie up the raft? To the thick posts on the shore, with two ropes. If not, tomorrow you'll be looking for it in Bimini."
+text_es = "¿Y balsa, tienes? Si 'tá suelta, a los palos gordos de la orilla, con dos sogas, o mañana la buscas en Bimini."
+text_en = "Got a raft? If it's loose, get it to the thick posts on the shore, with two ropes, or tomorrow you'll be looking for it in Bimini."
 
 [sub_resource type="Resource" id="Line_rosita_greet_3"]
 script = ExtResource("3_line")
@@ -314,8 +314,8 @@ emotion = 4
 script = ExtResource("3_line")
 id = &"rosita_greet_otra_vez_2"
 speaker_id = &"rosita"
-text_es = "Ya tú sabes: balsa a los palos gordos, dos sogas. Entra el ciclón y tú pa' mi casa; si no da tiempo, hueco en la duna."
-text_en = "You know the drill: raft to the thick posts, two ropes. Hurricane hits? Get in my house. No time? Dig a pit in the dune."
+text_es = "Ya tú sabes: si hay balsa, a los palos gordos, con dos sogas. Entra el ciclón y tú pa' mi casa; si no da tiempo, hueco en la duna."
+text_en = "You know the drill: if there's a raft, to the thick posts, two ropes. Hurricane hits? Get in my house. No time? Dig a pit in the dune."
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
 script = ExtResource("2_state")

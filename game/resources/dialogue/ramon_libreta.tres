@@ -8,22 +8,22 @@
 script = ExtResource("3_line")
 id = &"ramon_libreta_1"
 speaker_id = &"player"
-text_es = "Ramón cuida nasas en este cayo. Preguntó por una balsa azul y no me dejó contestar: dice que con esta cara no juegue dominó."
-text_en = "Ramón minds lobster traps here. Asked about a blue raft and read the answer off my face. Never play dominoes, he says."
+text_es = "Ramón cuida nasas en este cayo. Me habló de una balsa azul y yo no supe qué cara poner. Puse la del dominó."
+text_en = "Ramón minds lobster traps here. He talked about a blue raft and I didn't know what face to make. I made my domino face."
 
 [sub_resource type="Resource" id="Line_ramon_libreta_2"]
 script = ExtResource("3_line")
 id = &"ramon_libreta_2"
 speaker_id = &"player"
-text_es = "Ramón, pescador. Su muchacho salió hace tres años. Dice que el mar lo tiene en «vuelva mañana», y que él vuelve."
-text_en = "Ramón, fisherman. His boy left three years ago. Says the sea keeps telling him to come back tomorrow, so he does."
+text_es = "Ramón, pescador. El mar le debe una balsa azul, y él es de los que cobran."
+text_en = "Ramón, fisherman. The sea owes him a blue raft, and he's the kind who collects."
 
 [sub_resource type="Resource" id="Line_ramon_libreta_3"]
 script = ExtResource("3_line")
 id = &"ramon_libreta_3"
 speaker_id = &"player"
-text_es = "Ramón, pescador, busca una balsa azul. El muchacho que iba en ella, dice, salió a él: buenos brazos y mala cabeza."
-text_en = "Ramón, a fisherman, is looking for a blue raft. The boy on it takes after his father, he says: good arms, bad ideas."
+text_es = "Ramón, pescador. Sabe de nasas, de soga y de una balsa azul. Las nasas, por lo menos, dan langosta."
+text_en = "Ramón, fisherman. He knows traps, rope and a blue raft. The traps, at least, pay in lobster."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

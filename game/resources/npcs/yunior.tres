@@ -13,6 +13,8 @@
 
 [sub_resource type="Resource" id="Rule_hiding"]
 script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps", &"lighthouse_caridad", &"storm_family", &"wreck_freighter"])
+layout_ids = Array[StringName]([&"coast_cay"])
 stand_terrains = Array[int]([4, 7])
 own_roll = true
 chance = 0.4

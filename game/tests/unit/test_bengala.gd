@@ -251,6 +251,28 @@ func test_solo_a_boat_spots_nobody_while_its_flare_burns_and_does_again_after() 
 	assert_eq(brain.locked, body)
 
 
+# lo-que-dice-la-regla: "every spot is dropped" while the boat looks at a flare, the swimmer's too.
+func test_solo_a_boat_does_not_see_who_swims_while_its_flare_burns() -> void:
+	_patrol_world()
+	var body := _body_at(Vector2.ZERO)
+	var spot := _flare_at(Vector2(20.0, 21.0))
+	boat.advance(STEP_S)
+	assert_eq(boat.state_name(), &"ALERT_SEARCH", "the flare first")
+	body.global_position = boat.position + Vector2(3.0 * TILE, 0.0)
+	body.movement_state = MovementStep.Move.SWIM
+	var serial: int = boat.alert_serial
+	for i: int in 5:
+		boat.advance(STEP_S)
+	assert_eq(boat.alert_serial, serial, "no alert for a swimmer")
+	assert_null(brain.locked)
+	spot.remove_from_group(LightSpot.GROUP)
+	spot.queue_free()
+	body.global_position = boat.position + Vector2(3.0 * TILE, 0.0)
+	boat.advance(STEP_S)
+	assert_eq(boat.alert_serial, serial + 1, "the flare is out, and the swimmer is seen")
+	assert_eq(brain.brought_by, &"water")
+
+
 func test_solo_a_flare_breaks_a_lock() -> void:
 	_patrol_world()
 	var body := _body_at(Vector2(19.0, 19.0))

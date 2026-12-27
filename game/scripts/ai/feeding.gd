@@ -62,10 +62,13 @@ static func feed(creature: Creature, by: PlayerBody) -> bool:
 		return false
 	var item: ItemData = ToolVerbs.held_item(by)
 	if counter.response != CreatureCounterData.Response.SLEEP:
+		var haul: int = creature.haul_count
 		if creature.brain == null or not creature.brain.fed(creature, by, counter):
 			return false
 		by.inventory.take_from_hand(ToolVerbs.held_slot(by), 1)
-		Giving.handed(by, creature.global_position, item.id, true)
+		# What it takes in its mouth to eat aside is seen there, not in the hand it came from.
+		if creature.haul_count == haul:
+			Giving.handed(by, creature.global_position, item.id, true)
 		return true
 	if not by.inventory.take_from_hand(ToolVerbs.held_slot(by), 1):
 		return false

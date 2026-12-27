@@ -42,7 +42,7 @@ Every image the game draws SHALL come from a tracked folder under `game/assets/a
 - **THEN** each has an entry with its author and its page
 
 ### Requirement: Credits screen
-The title screen SHALL offer *Créditos*, a screen that shows every credits entry in Spanish, the CC-BY entries first, then the CC0 packs and the OFL font. Each CC-BY entry gives its author, "CC BY 4.0" and its source page, under a heading that gives the licence's address once (`https://creativecommons.org/licenses/by/4.0/`). The text is the small font at 8 px, readable at 640×360. The list scrolls when longer than the screen, with a cue while more of it lies below, and the screen returns to the title on back or Esc. It needs no network: a solo player, offline, reaches it from the title.
+The title screen SHALL offer *Créditos*, a screen that shows every credits entry in the shown language, the CC-BY entries first, then the CC0 packs and the OFL font. Each CC-BY entry gives its author, "CC BY 4.0" and its source page, under a heading that gives the licence's address once (`https://creativecommons.org/licenses/by/4.0/`). The text is the small font at 8 px, readable at 640×360. The list scrolls when longer than the screen, with a cue while more of it lies below, and the screen returns to the title on back or Esc. It needs no network: a solo player, offline, reaches it from the title.
 
 #### Scenario: A solo player reads the credits
 - **GIVEN** the title screen, offline, with no session
@@ -129,9 +129,9 @@ The island SHALL draw its terrain as tile layers built from its terrain grid, fo
 - **THEN** every cell has the same source, tile, variant and foam phase offset on both
 
 #### Scenario: Every terrain kind has a tile
-- **GIVEN** a grid holding one cell of each of the 15 terrain kinds
+- **GIVEN** a grid holding one cell of each of the 18 terrain kinds
 - **WHEN** its tile layers and its sea mask are built
-- **THEN** each of the 12 land cells gets a tile from the terrain art data, each of the 3 water cells its own step of the depth mask, and none is drawn in a fallback colour
+- **THEN** each of the 15 land cells gets a tile from the terrain art data, each of the 3 water cells its own step of the depth mask, and none is drawn in a fallback colour
 
 #### Scenario: Tiles never block
 - **GIVEN** the sandbar and the coast cay built for a solo player
@@ -355,7 +355,7 @@ A swimming or floating player in water too deep to stand in SHALL be drawn sunk 
 - **THEN** one arm and then the other reaches ahead and enters the water, and when they stop they tread water where they are
 
 ### Requirement: Layered player look
-The player SHALL be drawn from layers on one frame grid, back to front: body (its skin-tone row), outfit, hair and one signature item, all from a `PlayerLookData` resource of part ids, so a new hair, outfit or item is data and never a script edit. A part SHALL have a frame for every pose it shows in, or it is not offered. This pass ships four looks, one per look slot, picked by the slot alone on every peer; a solo player draws slot 0's look.
+The player SHALL be drawn from layers on one frame grid, back to front: body (its skin-tone row), outfit, hair and one signature item, all from a `PlayerLookData` resource of part ids, so a new hair, outfit or item is data and never a script edit. A part SHALL have a frame for every pose it shows in, or it is not offered. This pass ships four looks, one per look slot, picked by the slot alone on every peer for whoever picked none of their own ("A picked look"), but for a hair somebody aboard already has (coop-networking "Nobody is dealt a friend's hair"); a solo player who picked none draws slot 0's look.
 
 #### Scenario: A look built from parts
 - **GIVEN** a solo offline game whose look is skin row 2, hair 0, the default outfit and no item
@@ -363,7 +363,7 @@ The player SHALL be drawn from layers on one frame grid, back to front: body (it
 - **THEN** every drawn frame stacks those layers with matching poses, and changing the look's hair id in data changes only the hair layer
 
 #### Scenario: Four slots, four looks
-- **GIVEN** a host and three clients in look slots 0 to 3
+- **GIVEN** a host and three clients in look slots 0 to 3, none of whom picked a look
 - **WHEN** each peer draws the four players
 - **THEN** slots 0 and 2 show the man's body and slots 1 and 3 the woman's, the four hairs differ, every peer draws a given slot with the same parts, and no look data beyond the slot is sent
 
@@ -608,7 +608,7 @@ The crossing SHALL draw the same sea in its deep-water step, scrolling with the 
 - **THEN** the sea and its crests have gone west by as many whole pixels as the vessel went east, as have the rocks on it
 
 ### Requirement: Draw order by foot position
-Players, creatures, pick-ups, palms and structures SHALL be drawn in order of their foot position, lower on screen in front, without moving any node in the scene tree, while terrain, water, foam and decals stay beneath them. A palm crown or a lean-to roof therefore covers a player standing behind it and not one in front. A solo player is sorted the same.
+Players, creatures, pick-ups, palms and structures SHALL be drawn in order of their foot position, lower on screen in front, without moving any node in the scene tree, while terrain, water, foam and decals stay beneath them. A palm crown or a lean-to roof therefore covers a player standing behind it and not one in front. Whoever is dragged is drawn under whoever and whatever stands there while the rope is on them ("What is dragged has weight"). A solo player is sorted the same.
 
 #### Scenario: Behind and in front of a palm
 - **GIVEN** a solo player one tile north of a palm
@@ -616,7 +616,7 @@ Players, creatures, pick-ups, palms and structures SHALL be drawn in order of th
 - **THEN** the crown is drawn over them at first and under them after, and no node changed its parent
 
 ### Requirement: Drop shadows
-Every player, creature and pick-up on land or in the air SHALL have a soft dark ellipse at its feet, sized to it, drawn over the ground and under every actor; a flying creature's shadow lies on the ground below it, and swimmers, divers, the shark fin and a gull perched in a crown have none. A pick-up that another capability conceals (secret-cay) has no shadow while concealed. A solo player has a shadow.
+Every player, creature and pick-up on land or in the air SHALL have a soft dark ellipse at its feet, sized to it, drawn over the ground and under every actor; a flying creature's shadow lies on the ground below it, and swimmers, divers, the shark fin, a gull perched in a crown, what lies flat (the boa, the fire ants, the urchins, the crab nest) and a swarm of sand flies or mosquitoes have none. A pick-up that another capability conceals (secret-cay) has no shadow while concealed. A solo player has a shadow.
 
 #### Scenario: Shadows on the sandbar
 - **GIVEN** a solo player on the beach, a crab and a flying gull
@@ -849,9 +849,9 @@ The beach and the dune SHALL stand apart from the shallows by value, not by hue 
 A palm cell SHALL be drawn on the dune layer when at least 3 of its 4 orthogonal neighbours are dune or scrub, so the dune round it keeps its corners, and SHALL never be drawn on the brush layer. Walking, climbing and hiding treat the palm's cell as before. A solo player sees the same.
 
 #### Scenario: A palm on the dune's edge
-- **GIVEN** the sandbar built for one offline player, whose palm at (23, 31) has dune or scrub on all four orthogonal sides and beach at its south-east diagonal
+- **GIVEN** the sandbar built for one offline player, whose palm at (24, 42) has dune to its north, west and south and beach all along its east
 - **WHEN** its dune tile is picked
-- **THEN** the palm's cell is on the dune layer with corner mask 7, and the dune cells beside it keep the corner they lost before
+- **THEN** the palm's cell is on the dune layer with corner mask 5, and the dune cells beside it keep the corner they lost before
 
 #### Scenario: A palm out on the beach
 - **GIVEN** a palm with only one dune neighbour
@@ -1233,7 +1233,7 @@ Every scene that tints its world SHALL show the squall's build-up, drawn under t
 - **THEN** they are what the weather alone made them
 
 ### Requirement: Shelter thins the storm
-While the viewed player's cell is shaded (a roof, a canopy, the raft's toldo), everything the build-up overlay draws and the squall's own rain SHALL be drawn at the tuning's share of themselves, reached over the tuning's ease time, and return to whole when the player steps out. With "Reducir destellos" on, no wind streak is drawn and the thinning is immediate. Drawing only.
+While the viewed player's cell is under what keeps the rain off (a roof, a house, a canopy, the raft's toldo; not a palm, the mangrove, a dug pit or a car's bare chassis), everything the build-up overlay draws and the squall's own rain SHALL be drawn at the tuning's share of themselves, reached over the tuning's ease time, and return to whole when the player steps out. With "Reducir destellos" on, no wind streak is drawn and the thinning is immediate. Drawing only.
 
 #### Scenario: Under the hut
 - **GIVEN** one offline player in a squall
@@ -1287,7 +1287,7 @@ A peer SHALL land no tick for build progress made before it held that build's st
 - **THEN** no tick lands, no chip flies and no tick is heard on the client, and once the host's player works the site again the client's copy ticks in wood
 
 ### Requirement: Work tells respect Reducir destellos
-With "Reducir destellos" on, a tick SHALL NOT move any sprite and SHALL NOT throw chips; its sound SHALL still play.
+With "Reducir destellos" on, a tick SHALL NOT move the thing worked and SHALL NOT throw chips; whoever works it still strikes with it, for nothing flashes in that; its sound SHALL still play.
 
 #### Scenario: Reduced
 - **GIVEN** "Reducir destellos" on and a player holding a take-down
@@ -1687,7 +1687,7 @@ On a dolphin route's crossing the dolphin pod SHALL be drawn beside the swimmers
 - **AND** a raft crossing draws no pod
 
 ### Requirement: Every creature is drawn from frames
-Every shipped creature that is not a weather or crossing boss proxy, a patrol boat or a shore soldier SHALL be drawn from its own sprite frames by its look, with an art entry of its own: the hutía, the stray dog, the fisherman's tied dog, the gull colony, the moray, the man o' war and the picúas included. A creature whose file has only a `drawn_shape` is still drawn from that shape by the mood until it has frames. Water creatures are drawn at the water line with no shadow, what is under it cut off or seen through the water as their art entry says; land creatures stand on a drop shadow. The same holds with exactly 1 player, offline.
+Every shipped creature that is not a weather or crossing boss proxy, a patrol boat or a shore soldier SHALL be drawn from its own sprite frames by its look, with an art entry of its own where the plain one (standing on its place over a small shadow) does not do: the hutía, the stray dog, the fisherman's tied dog, the gull colony, the moray, the man o' war and the picúas included. A creature whose file has only a `drawn_shape` is still drawn from that shape by the mood until it has frames. Water creatures are drawn at the water line with no shadow, what is under it cut off or seen through the water as their art entry says; land creatures stand on a drop shadow, but for those "Drop shadows" names. The same holds with exactly 1 player, offline.
 
 #### Scenario: A solo player on a beach with the hutía, the dogs and the colony
 - **GIVEN** a single offline player and a hutía, a stray dog, a gull colony and a tied dog on a beach
@@ -1897,7 +1897,7 @@ While the sky's current or warned weather tells `PALMS_LEAN`, every palm SHALL b
 - **THEN** the palm's crown shakes for a quarter of a second and is still again
 
 ### Requirement: A picked look
-A player with a picked look SHALL be drawn on every peer with that body, skin and hair, in the seat's clothing colour; a player without one is drawn in the seat's look. The clothes SHALL have a cut of their own on each body, for the seats' looks as for a picked one, so that a dressed man and a dressed woman with the same hair are told apart from the front, the side and the back (20 px or more of a standing frame). From the neck to the hem the shirt SHALL be the same on both, so that a gesture, which draws it again, never changes its length. The host SHALL refuse a look off the lists (a companion's head, the olive cap, a skin row that doesn't exist) and draw the seat's look instead. Drawing only.
+A player with a picked look SHALL be drawn on every peer with that body, skin and hair, in the seat's clothing colour; a player without one is drawn in the seat's look, with another hair when somebody aboard already has that one (coop-networking "Nobody is dealt a friend's hair"). The clothes SHALL have a cut of their own on each body, for the seats' looks as for a picked one, so that a dressed man and a dressed woman with the same hair are told apart from the front, the side and the back (20 px or more of a standing frame). From the neck to the hem the shirt SHALL be the same on both, so that a gesture, which draws it again, never changes its length. The host SHALL refuse a look off the lists (a companion's head, the olive cap, a skin row that doesn't exist) and draw the seat's look instead. Drawing only.
 
 #### Scenario: Every peer draws the same look
 - **GIVEN** a host and a client who picked looks in the lobby
@@ -2095,8 +2095,8 @@ Grounds SHALL carry trees, shrubs and low plants of their own kind (red mangrove
 
 #### Scenario: Grass under the king tide
 - **GIVEN** one offline player on the sandbar on a king-tide run
-- **WHEN** the king tide comes in, and then dusk comes
-- **THEN** no low tuft is drawn on the water and the taller plants stand out of it, and at dusk every plant is where it was
+- **WHEN** the king tide comes in, and then goes out
+- **THEN** no low tuft is drawn on the water and the taller plants stand out of it, and once it is out every plant is where it was
 
 ### Requirement: Nobody is lost behind a tree
 A piece higher than its cell, a palm (its coconuts and nest with it) and a creature that is a tree SHALL be sorted by its foot with the players, and SHALL be drawn nearly clear in a circle around the feet of every player, creature, person, companion, loose item and structure that stands behind it, on this peer's own screen. The circle SHALL be cut on the pixel grid in the two hard steps of "What lies behind a big picture shows": what is left of the piece inside, and a closed edge of one pixel in the outline's tone. A gull drawn up in a palm SHALL open with that palm's crown, so it is never seen standing on air. A creature this peer is not shown SHALL open no circle, nor SHALL a gull up in its palm, whose position is the trunk's foot. A solo player always sees their own body.
@@ -2292,7 +2292,7 @@ On each peer, a creature on the screen or within 96 px of it SHALL have its look
 - **THEN** the crab is drawn every frame from before it is seen, in the pose and place it has then
 
 ### Requirement: Reduced flashes cover every blink
-With "Reducir destellos" on, no light, mark or creature SHALL flash or blink: a struck creature shows its spark without turning white, a bolt and its crackle keep one steady colour, thunder far off does not light the sky, and the marks that blink to warn (a creature's windup, a swarm, the cutter's lamp and siren, the drone's light, a patrol chip, the arrow of a talk card) stay lit instead. Every warning still shows, for 1 player as for four.
+With "Reducir destellos" on, no light, mark or creature SHALL flash or blink: a struck creature shows its spark without turning white, a bolt and its crackle keep one steady colour, thunder far off does not light the sky, and the marks that blink to warn (a creature's windup, a swarm, the cutter's lamp and siren, the drone's light, a patrol chip, the arrow of a talk card) stay lit instead. The glint of a hidden thing, once in six seconds (secret-cay "Shimmer"), and the false shore's lights, one out at a time, a second each (crossing "False lights"), still come and go, for nothing else tells them. Every warning still shows, for 1 player as for four.
 
 #### Scenario: The cutter gives chase
 - **GIVEN** "Reducir destellos" on
@@ -2640,7 +2640,7 @@ Every building SHALL be drawn beside a grown person of 28 px and as tall as it i
 - **THEN** both pictures are one size and stand on one foot
 
 ### Requirement: Nobody is lost behind a building
-A picture of a building or of standing scenery taller than 40 px SHALL turn see-through, down to about a third, in a soft round hole at each player, creature, person and pick-up that stands behind it and that this peer may see, and SHALL be whole everywhere else and whenever nobody is behind it. A creature or a thing the rules hide stays hidden: the picture opens for nothing this peer is not shown. A lower picture never does. It is drawing only.
+A picture of a building or of standing scenery 40 px tall or more SHALL turn see-through, down to about a third, in a hole with a hard edge ("What lies behind a big picture shows") at each player, creature, person and pick-up that stands behind it and that this peer may see, and SHALL be whole everywhere else and whenever nobody is behind it. A creature or a thing the rules hide stays hidden: the picture opens for nothing this peer is not shown. A lower picture never does for whoever is behind it, only for what lies on the ground. It is drawing only.
 
 #### Scenario: A solo player behind the hut
 - **GIVEN** a solo player on the sandbar one and a half tiles behind the hut
@@ -3430,7 +3430,7 @@ A player's swing SHALL be drawn on every peer in three steps, in time with the b
 - **THEN** the stroke is drawn to the left, over the dog, with the spark on it
 
 ### Requirement: Work leaves its chips
-The chips of a tick of work SHALL fly up and out from the thing worked, fall, land on the ground round it and lie there while the work goes on, so the work's litter grows; they SHALL be gone within half a second after it stops. No more than the tuning's cap SHALL be drawn on a peer. A thing worked that draws itself with no sprite (a buried cache, a chest, a palm) SHALL give by the same pixel as one with sprites, and its node SHALL NOT move. With "Reducir destellos" on nothing gives and no chip flies. The same with exactly 1 player, offline.
+The chips of a tick of work SHALL fly up and out from the thing worked, fall, land on the ground round it and lie there while the work goes on, so the work's litter grows; they SHALL be gone within half a second after it stops, and one still in the air then within half a second after it lands. No more than the tuning's cap SHALL be drawn on a peer. A thing worked that draws itself with no sprite (a buried cache, a chest, a palm) SHALL give by the same pixel as one with sprites, and its node SHALL NOT move. With "Reducir destellos" on nothing gives and no chip flies. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a dig
 - **GIVEN** a 1-player run, offline, with a buried cache in reach
@@ -3665,7 +3665,7 @@ A creature that enters a state its entry names as a fright SHALL be drawn held w
 - **THEN** it hops where it stood first, and its drawing is on its body again within a third of a second
 
 ### Requirement: A death is seen
-A killed creature, the very one the host killed and no neighbour of its kind, SHALL leave its picture on every peer: white for 0.05 s, knocked away from the nearest player with a hop, on its back on the ground, and gone in three steps within a second. A creature of the sea SHALL turn or float up and go under behind its water line, unless it dies on dry ground, where nothing splashes or floats; a boss SHALL take a second and a half to go down, with three bursts of dust or water; a nest, a swarm and a creature with no frames leave only the puff. The picture SHALL be nothing the rules can find, the loot SHALL lie where it always does, and at most eight SHALL lie at once. One killed by a swing stands as it was until the stroke is seen to land (las-manos-en-la-obra), and falls then.
+A killed creature, the very one the host killed and no neighbour of its kind, SHALL leave its picture on every peer: white for 0.05 s, knocked away from the nearest player with a hop, on its back on the ground, or as its own picture of a death has it lie ("Animals have a picture for their moments"), and gone in three steps within a second. A creature of the sea SHALL turn or float up and go under behind its water line, unless it dies on dry ground, where nothing splashes or floats; a boss SHALL take a second and a half to go down, with three bursts of dust or water; a nest, a swarm and a creature with no frames leave only the puff. The picture SHALL be nothing the rules can find, the loot SHALL lie where it always does, and at most eight SHALL lie at once. One killed by a swing stands as it was until the stroke is seen to land (las-manos-en-la-obra), and falls then.
 
 #### Scenario: Two crabs side by side on a client
 - **GIVEN** a client whose picture of two crabs is a tenth of a second old
@@ -4077,7 +4077,7 @@ The coast guard's launch and the jet ski SHALL be drawn from the stern while the
 - **THEN** its bow is seen for 0.4 s before its other side
 
 ### Requirement: What stands off the screen is drawn less often
-On each peer, a structure (a palm, a fire, a rain catcher, a raft and its site) on the screen or within 96 px of it SHALL have its look worked out every frame. One farther away SHALL have it worked out at least every 0.15 s, and its first frame SHALL be drawn wherever it is. A tall picture that turns see-through round whoever is behind it SHALL look for them only while some of it is on the screen, and SHALL be open in the frame it comes onto it. The same with one offline player and with four.
+On each peer, a structure (a palm, a fire, a rain catcher, a raft and its site) on the screen or within 96 px of it SHALL have its look worked out every frame. One farther away SHALL have it worked out at least every 0.15 s, and its first frame SHALL be drawn wherever it is. A tall picture that turns see-through round whoever is behind it SHALL look for them only while some of it is on the screen or about to be (within 48 px), and SHALL be open in the frame it comes onto it. The same with one offline player and with four.
 
 #### Scenario: Four players at sea
 - **GIVEN** four players on a raft half way across, and the island they left out of the picture
@@ -4160,7 +4160,7 @@ When a fire goes out every peer SHALL see its flame drop to a tongue and go, a p
 - **THEN** no smoke and no burnt place are drawn there
 
 ### Requirement: Smoke tells the truth
-Every smoke of a fire SHALL be one kind of column: puffs that are born at its foot, climb in whole pixels, grow, lean with the wind the palms lean in and break up at the top, with nothing left to chance. A puff SHALL keep the height, the life and the foot it was born with, so a column that changes changes from the ground up and no part of it jumps. A lit fire's column SHALL be tall (56 px) on exactly the cells, in exactly the phases of the day, where the patrol's smoke rule (`guardacostas-stealth`) would alert a boat in sight, and a short wisp (18 px) everywhere else, on every peer, by the island that peer stands on. A fire that burns low, or that a squall is putting out, SHALL keep its tall column while the rule still sees it. The raft's stove, which is no lit fire for the patrol, SHALL raise no column. The tone tells what burns: pale from wood, dark from scrub on fire, from a fire somebody else lit and from an engine, red from a flare, white from water on the fire. Solo, offline, it is the same.
+Every smoke of a fire SHALL be one kind of column: puffs that are born at its foot, climb in whole pixels, grow, lean with the wind the palms lean in and break up at the top, with nothing left to chance. A puff SHALL keep the height, the life and the foot it was born with, so a column that changes changes from the ground up and no part of it jumps. A lit fire's column SHALL be tall (56 px, and 78 px over the signal fire somebody else lit) on exactly the cells, in exactly the phases of the day, where the patrol's smoke rule (`guardacostas-stealth`) would alert a boat in sight, and a short wisp (18 px) everywhere else, on every peer, by the island that peer stands on. A fire that burns low, or that a squall is putting out, SHALL keep its tall column while the rule still sees it. The raft's stove, which is no lit fire for the patrol, SHALL raise no column. The tone tells what burns: pale from wood, dark from scrub on fire, from a fire somebody else lit and from an engine, red from a flare, white from water on the fire. Solo, offline, it is the same.
 
 #### Scenario: Every cell of two islands
 - **GIVEN** the sandbar and the coast cay as built
@@ -4387,7 +4387,7 @@ While a person's talk window is open, or a line they call out shows over them, t
 - **THEN** its hands move while the line can be read, and then rest
 
 ### Requirement: Companions walk with their legs
-A companion on an island SHALL be drawn on every peer with the frames of the way it goes: walking, running with dust behind it when it hurries, wading on its feet in the shallows as deep as a player beside it, swimming with its arms in deep water, cut at the water line, and treading water where it stops. One whose walk a status slows (a broken ankle) limps: it goes down a pixel at every other step until it is cured. At rest it breathes, looks at the player who moved or spoke near it, and otherwise at nothing for long. Its status overlays, its shadow and its marks go with the figure. The drawing SHALL never move the companion's body, and with the art stripped the companion works the same.
+A companion on an island SHALL be drawn on every peer with the frames of the way it goes: walking, running with dust behind it when it hurries, wading on its feet in the shallows as deep as a player beside it, swimming with its arms in deep water, cut at the water line, and treading water where it stops. One whose walk a status slows (a broken ankle) limps: it goes down a pixel at every other step until it is cured. At rest it breathes, looks at the nearest player when they have moved or it has called out, and otherwise at nothing for long. Its status overlays, its shadow and its marks go with the figure. The drawing SHALL never move the companion's body, and with the art stripped the companion works the same.
 
 #### Scenario: Solo, Papo comes after you
 - **GIVEN** one offline player with Papo in the party

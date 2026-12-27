@@ -18,7 +18,7 @@ const OTHER_FACE: String = "Donde viste %s hay veces que encuentras otra cosa."
 const WAY_FROM: String = "En %s hay otra manera de salir."
 ## lo-que-te-falta: the same from a cay where it stands in some runs only.
 const WAY_FROM_SOMETIMES: String = "En %s hay veces que aparece otra manera de salir."
-const WAY_FROM_UNSEEN: String = "Se sale así de un cayo que todavía no has visto, por la milla %s."
+const WAY_FROM_UNSEEN: String = "Se sale así de un cayo que falta en esta lista, por la milla %s."
 const OR: String = "%s o la %s"
 ## la-ultima-lectura: the name of a cay the arrow already sent this player to by that name, when it had another face.
 const OTHER_ONE: String = "%s (el otro)"
@@ -26,13 +26,16 @@ const ISLE_TIMES: String = "Pasaste por ahí %d veces."
 const ISLE_ONCE: String = "Pasaste por ahí una vez."
 const WAY_TIMES: String = "Saliste así %d veces."
 const WAY_ONCE: String = "Saliste así una vez."
-## quien-es-quien: where somebody not met yet may be, and the runs they were met in and landed in with this player.
-const PERSON_AT: String = "En %s, por la milla %d, puede haber alguien que no conoces."
-const PERSON_UNSEEN: String = "Alguien que no conoces puede estar en un cayo que todavía no has visto, por la milla %d."
+## quien-es-quien: where somebody not met yet may be, and the runs they were met in and landed in.
+## falta-en-la-lista: "missing from this list", for the profile counts a run once it is over, and in one put away for
+## another day the player has met people and seen cays that are not here yet. And the landings are the party's, met or
+## not, alive or not, so they are said as that person's.
+const PERSON_AT: String = "En %s, por la milla %d, puede haber alguien que falta en esta lista."
+const PERSON_UNSEEN: String = "En un cayo que falta en esta lista, por la milla %d, puede haber alguien que falta también."
 const MET_TIMES: String = "Se han visto en %d travesías."
 const MET_ONCE: String = "Se han visto en una travesía."
-const LANDED_TIMES: String = "Y contigo ha llegado %d veces."
-const LANDED_ONCE: String = "Y contigo llegó una vez."
+const LANDED_TIMES: String = "Ya ha llegado a la Florida %d veces."
+const LANDED_ONCE: String = "Ya llegó a la Florida una vez."
 
 
 ## Every cay of the journey, in the order a run meets them, each variant after its standard.
@@ -202,7 +205,7 @@ static func _way_from(way: Sight, perfil: Perfil) -> String:
 	return Habla.t(WAY_FROM_UNSEEN) % Journey.mile_at(way.from[0].stops[0]) if not way.from.is_empty() else ""
 
 
-# quien-es-quien: the runs somebody was met in, and those that landed with them aboard.
+# quien-es-quien: the runs somebody was met in, and those of this player that they landed in.
 static func _met(often: int, landed: int) -> String:
 	var said: String = Habla.t(MET_ONCE) if often == 1 else Habla.t(MET_TIMES) % often
 	if landed <= 0:

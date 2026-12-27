@@ -208,6 +208,10 @@ func test_one_opening_for_everyone_and_a_late_joiner_sees_it() -> void:
 	var entry := host_chest.entry(host_chest.entry_id)
 	assert_eq(client_hud.note_label.shown_text(), entry.body_es, "the client reads the entry")
 	assert_eq(host_hud.note_label.shown_text(), entry.body_es, "the host reads it too")
+	# lo-que-dice-la-regla: the cay's raft is one's, and who goes for what reaches a late joiner all the same.
+	var site_name := NodePath(SandbarIsland.RAFT_SITE_NAME)
+	var turns: Array[int] = [net.peer_id(client), CoopSession.HOST_ID]
+	(host.get_node(site_name) as BuildSite).set_turns(turns)
 	var late := await net.join(_setup)
 	assert_not_null(late, "a client joins after the opening")
 	if late == null:
@@ -219,6 +223,7 @@ func test_one_opening_for_everyone_and_a_late_joiner_sees_it() -> void:
 	assert_eq(late_hud.note_label.shown_text(), "", "and no label pops up")
 	await wait_physics_frames(10)
 	assert_eq(_lying(late, NOTE).size(), 1, "no second note")
+	assert_eq((late.get_node(site_name) as BuildSite).turns, turns, "the same places in turn")
 	assert_eq(_lying(host, NOTE).size(), 1)
 
 

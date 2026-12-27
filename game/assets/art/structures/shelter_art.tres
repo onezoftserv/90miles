@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://scenes/art/casco_carguero.tscn" id="8_casco_carguero"]
 [ext_resource type="PackedScene" path="res://scenes/art/casa_farero_cerrada.tscn" id="9_casa_cerrada"]
 [ext_resource type="PackedScene" path="res://scenes/art/cueva_caliza.tscn" id="10_cueva"]
+[ext_resource type="PackedScene" path="res://scenes/art/caseta_club.tscn" id="11_caseta_club"]
 
 [resource]
 script = ExtResource("1_data")
@@ -24,7 +25,7 @@ shelters = Dictionary[StringName, PackedScene]({
 &"storm_family": ExtResource("5_casa_familia"),
 &"storm_family:hotel": ExtResource("6_hotel_shell"),
 &"wreck_freighter": ExtResource("8_casco_carguero"),
-&"wreck_freighter:yates": ExtResource("7_casa_pescador")
+&"wreck_freighter:yates": ExtResource("11_caseta_club")
 })
 hut_shade = Dictionary[StringName, bool]({
 &"cayo_sin_norte": true,

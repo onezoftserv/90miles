@@ -17,7 +17,7 @@ Design only: nothing here is in the game yet. Spec: `openspec/changes/vecinos-qu
 
 ## At sea
 
-Everything `docs/v2/art/vecinos-de-mar.md` says of a neighbour holds here: the place alongside, (215, 182) or (425, 182); z -29; the clock of the picture; the group `art_view`; the prompt under the rider. This page adds only what is new.
+Everything `docs/v2/art/vecinos-de-mar.md` says of a neighbour holds here: the place alongside, (215, 182) or (425, 182); z -29; the clock of the picture; the group `art_view`; the prompt in its place under the hull. This page adds only what is new.
 
 One file, `sheets/vecinos_dos.png`, 128x432: 9 rows of 2 cells, each 64x48. It becomes `game/assets/art/sea/vecinos_dos.png`.
 

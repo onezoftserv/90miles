@@ -104,7 +104,7 @@ func test_they_are_data_with_handwritten_lines() -> void:
 	assert_gte(npc.spawn_rules[0].min_island, 3, "a far island, never the sandbar or the coast cay")
 	assert_gt(rig.check_dialogue(npc.dialogue_id, LANCHEROS), 10)
 	var talk := NpcTalk.create(npc, GameState.content)
-	for state: StringName in [SmugglersKeeper.OFFER, SmugglersKeeper.OFFER_EMPTY, SmugglersKeeper.DEAL_DONE, SmugglersKeeper.ROB_TALK, SmugglersKeeper.CALL_DEAL, SmugglersKeeper.CALL_ROB, SmugglersKeeper.CALL_ROBBED, SmugglersKeeper.CALL_GOT_AWAY]:
+	for state: StringName in [SmugglersKeeper.OFFER, SmugglersKeeper.OFFER_EMPTY, SmugglersKeeper.DEAL_DONE, SmugglersKeeper.ROB_TALK, SmugglersKeeper.CALL_DEAL, SmugglersKeeper.CALL_ROB, SmugglersKeeper.CALL_ROBBED, SmugglersKeeper.CALL_ROBBED_EMPTY, SmugglersKeeper.CALL_GOT_AWAY]:
 		assert_false(talk.state_lines(state, 0).is_empty(), "they have lines for %s" % state)
 	assert_eq(talk.form_text(SmugglersKeeper.PAY_PROMPT, "es"), "Pagar el viaje")
 	assert_false(talk.form_text(SmugglersKeeper.LEFT_NOTICE, "en").is_empty())
@@ -251,6 +251,30 @@ func test_solo_the_robbery_takes_all_but_keepsakes_and_they_leave() -> void:
 	assert_false(smugglers.last_notice.is_empty(), "the notice says so")
 	assert_false(shell.session.run_record.has_flag(data.tow_flag), "no tow from a robbery")
 	assert_true(CoopSession.is_alive(body), "a robbery hurts nobody: the run goes on")
+
+
+func test_solo_robbed_of_nothing_is_no_robbery() -> void:
+	SmugglersData.of(LANCHEROS).deal_chance = 0.0
+	var shell: GameShell = await _night_with_them()
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var keeper := NpcKeeper.of(shell.session)
+	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
+	var body := shell.session.body(1)
+	PeopleRig.empty_hands(body)
+	body.inventory.add(KEEPSAKE, 1)
+	body.stealth_state = MovementStep.Stealth.VISIBLE
+	body.global_position = keeper.body_of(LANCHEROS).global_position + Vector2(3.0 * IslandLayout.TILE, 0.0)
+	watch_signals(smugglers)
+	smugglers.step(0.1)
+	assert_true(smugglers.marked(LANCHEROS, 1), "seen and marked")
+	smugglers.step(SmugglersData.of(LANCHEROS).rob_s)
+	assert_eq(body.inventory.count_id(KEEPSAKE), 1)
+	assert_eq(keeper.last_call, &"lancheros_call_robbed_empty_1", "no thanks for a contribution nobody made")
+	assert_false(shell.session.run_record.has_flag(SmugglersKeeper.ROBBED_FLAG), "and El Chino has nothing to tell")
+	assert_signal_emitted_with_parameters(smugglers, "left", [LANCHEROS, false])
 
 
 func test_solo_running_far_enough_keeps_it_all() -> void:

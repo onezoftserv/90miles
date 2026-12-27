@@ -93,7 +93,7 @@ func test_she_joins_is_released_with_the_party_and_her_loss_reaches_every_peer()
 	landed.global_position = host_player.global_position + Vector2(PlayerBody.TILE_SIZE, 0.0)
 	var dolphins := GameState.content.get_entry(&"routes", &"dolphins") as RouteData
 	host_keeper.board(dolphins, host_player.global_position, [host_player, on_host] as Array[PlayerBody])
-	assert_true(await wait_until(func() -> bool: return client_keeper.last_call == &"marisol_refuse_vessel_1", TIMEOUT_S), "the client hears her refuse")
+	assert_true(await wait_until(func() -> bool: return String(client_keeper.last_call).begins_with("marisol_refuse_binoculars_swim"), TIMEOUT_S), "the client hears her refuse")
 	assert_true(await wait_until(func() -> bool: return client_keeper.fates().get(MARISOL) == EndingRoleData.NpcEndState.LEFT_BEHIND, TIMEOUT_S), "the client knows she stayed")
 	assert_almost_eq(host_player.meters.morale, 65.0, 0.01, "the host's player carries it")
 	assert_almost_eq(on_host.meters.morale, 65.0, 0.01, "so does the client's, on the host")
