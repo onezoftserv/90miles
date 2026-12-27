@@ -102,7 +102,7 @@ def button(image, label, x, y, look, *, width=0, icon="", focus=False, tall=0):
     write(image, label, x + left + (room - text_width(label, look.face) + 1) // 2, y + (tall - tops) // 2,
           "y" if focus else "1", look.face)
     if focus:
-        over(image, plate("focus_ring", width + 2, tall + 2, 2), x - 1, y - 1)
+        over(image, plate("focus_ring", width + 4, tall + 4), x - 2, y - 2)
     return x + width
 
 
@@ -220,7 +220,7 @@ def menu_row(image, label, icon, x, y, width, tall, focus):
     over(image, shown, x + 6 - (shown.width - 11) // 2, y + (tall - shown.height) // 2)
     write(image, label, x + 22, y + (tall - 8) // 2, "y" if focus else "1")
     if focus:
-        over(image, plate("focus_ring", width + 2, tall + 2, 2), x - 1, y - 1)
+        over(image, plate("focus_ring", width + 4, tall + 4), x - 2, y - 2)
 
 
 def lobby(title, lines, rows, *, crew=4, medida=None):
