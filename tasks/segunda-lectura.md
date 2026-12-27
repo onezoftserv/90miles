@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `segunda-lectura`: whoever is down reads that the cutter sees nothing in this fog and that there are jellyfish, with no order; nobody is cheered for climbing back from a fall that cost nobody the course; Yoyo waits out at sea only while his tow is there, and is "un lanchero" to whoever never talked to him; and with "Grande" a goal that names three friends, the weather beside it, a danger's flag and a friend's long name are read whole, none over another (2026-12-27)

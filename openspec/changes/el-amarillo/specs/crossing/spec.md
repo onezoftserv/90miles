@@ -95,7 +95,7 @@ Every crossing a run launches SHALL be rolled from dice the host seeds with the 
 - **THEN** they have the same length and the same beats, but for the twins of the first
 
 ### Requirement: Crossing length
-A crossing SHALL last a length rolled on the host from the route's crossing duration (`duration_s`, within 60-120 s), lengthened by the ramp ("The ramp at sea") and never past 120 s, and then made shorter or longer by the small print of its heading ("The price of a heading"; never past 130 s), and SHALL end when that time has passed whatever happened on the way. Sandbar and coast cay routes are stage 0 crossings: the raft lasts 60-90 s and binoculars-and-swim 60 s. The same holds with exactly 1 player.
+A crossing SHALL last a length rolled on the host from the route's crossing duration (`duration_s`), lengthened by the ramp ("The ramp at sea") and never past 120 s, and then made shorter or longer by the small print of its heading ("The price of a heading"; never past 130 s), and SHALL end when that time has passed whatever happened on the way. Sandbar and coast cay routes are stage 0 crossings: the raft lasts 60-90 s and binoculars-and-swim 60 s. The same holds with exactly 1 player.
 
 #### Scenario: Crossing lasts its length
 - GIVEN a raft route whose crossing duration is 75-75 s

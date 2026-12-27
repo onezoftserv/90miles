@@ -182,3 +182,22 @@ func test_under_the_host_lost_screen_the_hud_takes_no_input_and_reads_no_freed_b
 	assert_eq(hud.strip.selected, selected, "3 selects nothing")
 	assert_eq(hud.marks.mark_rects().size(), 0, "no marks over gone bodies")
 	_assert_hidden_and_silent(hud, "under the host-lost screen")
+
+
+# el-rayo-ya-cayo: between the line closing and the screen that says so, the HUD goes on looking at the guest's body.
+func test_the_words_beside_the_bars_ask_nothing_of_a_line_that_has_closed() -> void:
+	net = NetHarness.new(self)
+	net.add_host(_setup)
+	var client := await net.join(_setup)
+	assert_not_null(client)
+	if client == null:
+		return
+	var mine := net.own_body(client)
+	assert_true(MeterWhy.of(mine.meters, mine).poison_dries, "a guest is never told what the host knows")
+	mine.rest_state = PlayerBody.REST_SLEEP
+	assert_false(MeterWhy.of(mine.meters, mine).pace_known)
+	mine.multiplayer.multiplayer_peer.close()
+	var look := MeterWhy.of(mine.meters, mine)
+	assert_eq(get_errors().size(), 0, "no error from asking a closed line who is the host")
+	assert_true(look.poison_dries, "and the same words as before")
+	assert_false(look.pace_known)

@@ -216,7 +216,7 @@ A client SHALL send intents only to the host. The host SHALL ignore intents that
 - **THEN** the roster still shows "Papo" and the host sends no further roster updates for those requests
 
 ### Requirement: Pause
-The pause button SHALL open the run menu (ui-shell "Run menu") in every mode, unless a HUD panel is open (inventory-hud's crafting list, the sign note), which it closes instead. In a solo session (one player, offline) the menu also freezes the whole simulation (clock, meters, creatures, patrols, weather) until the player resumes. In co-op, or while hosting, nothing pauses: while the menu is open the local player moves, runs, interacts and uses nothing, and keeps a crouch they held. Save-and-quit is out of scope.
+The pause button SHALL open the run menu (ui-shell "Run menu") in every mode, unless a HUD panel is open (inventory-hud's crafting list, the sign note), which it closes instead. In a solo session (one player, offline) the menu also freezes the whole simulation (clock, meters, creatures, patrols, weather) until the player resumes. In co-op, or while hosting, nothing pauses: while the menu is open the local player moves, runs, interacts and uses nothing, and keeps a crouch they held. Saving and quitting from it is ui-shell "Leaving a run for later".
 
 #### Scenario: Solo pause
 - **GIVEN** a solo player
@@ -295,20 +295,56 @@ A player removed after their 90 s SHALL count as dead with the cause `removed`, 
 - **THEN** both summaries have a row for Marta
 
 ### Requirement: Player identity
-Each install SHALL keep a random player id and a separate secret, made on first launch and kept across launches. A client's join request carries both. For the run, the host remembers which player each id belongs to and a hash of its secret, and never sends ids or secrets to other clients. Solo sends no join request; its one player is always the host's own.
+Each install SHALL keep a random player id and a private key of its own, made on first launch and kept across launches. The game SHALL send the key to nobody (a phone's own backup takes it along with the rest: phone-play). A client's join request carries the id and the public half of the key, and the client proves that the key is its own by signing a question the host has just made up ("Join request"). What is signed SHALL name what it is for, the question, the player's id and their public half. So what a host keeps of a player opens no other party, nor the same one twice.
+
+For the run, and in the party's kept run, the host SHALL remember which player each id belongs to and a hash of that player's public half. It SHALL never send a player's id to anybody.
+
+An install from before SHALL gain a key and keep its id, and its old secret SHALL be sent to nobody. An install whose key cannot be read SHALL get a new id with its new key. One whose key cannot be saved SHALL join as somebody new for as long as the game is open, and what is theirs waits. Two copies of the game opened at once on a computer with no key yet SHALL end up with the same id and the same key.
+
+Solo sends no join request, is asked nothing and signs nothing; its one player is always the host's own.
 
 #### Scenario: The id is kept
 - **GIVEN** a fresh install that is launched, closed and launched again
 - **WHEN** it joins a session
-- **THEN** it presents the same player id both times
+- **THEN** it presents the same player id and the same public half both times
+
+#### Scenario: An install from before
+- **GIVEN** a settings file with a player id and a secret and no key
+- **WHEN** the game is opened, closed and opened again
+- **THEN** the id is the one it had and the key is the same both times
+
+#### Scenario: A disk that keeps nothing
+- **GIVEN** a settings file with a player id and no key, on a disk that is full
+- **WHEN** that player joins a party that keeps their part
+- **THEN** they come in as a new player, get their body back if the line drops that evening, and their part waits for the day the disk has room
+
+#### Scenario: A host who tries to pass for a friend
+- **GIVEN** Papo has played at Marta's, and Marta kept everything his game sent
+- **WHEN** Marta joins Yuni's party with Papo's id, his public half and the signature he gave her
+- **THEN** she comes in as a new player, and what Papo has at Yuni's waits for Papo
+
+#### Scenario: Two windows at the first launch
+- **GIVEN** two copies of the game opened at once on a computer with no settings file
+- **WHEN** both have saved
+- **THEN** both play under the id and the key the file holds
+
+#### Scenario: Exactly 1 player, offline
+- **GIVEN** one player who plays alone
+- **WHEN** their run starts
+- **THEN** nothing was asked nor signed, and their settings file has an id and a key
 
 ### Requirement: Reclaiming a player
-A join request SHALL reclaim a player only when its id and secret match a player who is still in the world: one who dropped, or one whose old connection the host still holds (a client that crashed and came back before the host noticed; the host closes the old connection first). The host's own player is never reclaimed. Otherwise the client joins as a new player: no id, a wrong secret, or the host's id (a host and a client started from the same install). Solo has nobody to reclaim.
+A join request SHALL reclaim a player only when it is proven to come from a player who is still in the world ("Player identity"): one who dropped, or one whose old connection the host still holds (a client that crashed and came back before the host noticed; the host closes the old connection first). The host's own player is never reclaimed. Otherwise the client joins as a new player: no id, no key, a signature that does not check, an id that belongs to another key, or the host's id (a host and a client started from the same install). Solo has nobody to reclaim.
 
 #### Scenario: Someone else's id
 - **GIVEN** Papo's client dropped and his player lies downed
-- **WHEN** another client joins presenting Papo's id with a different secret
+- **WHEN** another client joins presenting Papo's id with a key of its own
 - **THEN** it joins as a new player and Papo's body stays downed, waiting for Papo
+
+#### Scenario: Someone else's id while he plays
+- **GIVEN** Papo is playing
+- **WHEN** another client joins with Papo's id and his public half and answers with a signature that is not his
+- **THEN** it joins as a new player, and Papo's connection and his body are left alone
 
 #### Scenario: Back before the host noticed
 - **GIVEN** Papo's client crashed and the host still holds his old connection
@@ -317,7 +353,7 @@ A join request SHALL reclaim a player only when its id and secret match a player
 
 #### Scenario: The host's id
 - **GIVEN** a host and a client started from the same install
-- **WHEN** the client joins presenting the host's id and secret
+- **WHEN** the client joins presenting the host's id and signing with the same key
 - **THEN** it joins as a new player and the host keeps its own player
 
 #### Scenario: Rejoin during a crossing
@@ -331,12 +367,48 @@ A join request SHALL reclaim a player only when its id and secret match a player
 - **THEN** he still counts as gone by that route, so the run can end without him
 
 ### Requirement: Join request
-A joining client's player SHALL spawn when the host receives its join request, not when it connects, so that the host can match the player id first. A peer that connects but sends no join request within 10 s is disconnected, and its slot is free again. The host's start of the run spawns only players whose join request has arrived. Solo has no joiners: its one player spawns at once.
+A joining client's player SHALL spawn when the host has settled who is asking, not when the client connects. To a join request that brings an id and a public half, the host SHALL answer with one question, 32 random bytes made for it. A good answer brings the client in as the player of that id, unless the id is known by another key. That, a wrong answer, or a request that brings no id or no public half (which is asked nothing) brings it in as a guest: a new player under the name they typed, whom the host will not know again. Neither side is told. Whether the party is full SHALL be looked at after the answer when the id is of somebody still in it, because they come in all the same; anybody else is told at once that it is full, and asked nothing.
+
+While its question is out a client is in no list, a second request from it SHALL be ignored, and a look picked meanwhile SHALL be kept for its player. A question serves once and is forgotten when its client goes. An answer nobody asked for SHALL be ignored.
+
+A peer that has not asked to join within 10 s of connecting, or has not answered within 10 s of being asked, is disconnected, and its slot is free again. A client SHALL answer one question for each join request it sends, and only the host's: once it is in, it answers none.
+
+The host's start of the run spawns only players it has settled, and only they are told of it: whoever is still being asked hears it as they are let in. Solo has no joiners: its one player spawns at once.
 
 #### Scenario: A peer that never asks to join
 - **GIVEN** a host in a run
 - **WHEN** a peer connects and sends no join request for 10 s
 - **THEN** the host disconnects it, no player spawned for it, and another client can take the slot
+
+#### Scenario: A peer that is asked and never answers
+- **GIVEN** a host in a run and a peer that sent its join request
+- **WHEN** 10 s have passed since the question and it has not answered
+- **THEN** the host disconnects it, no player spawned for it, and nothing of it is remembered
+
+#### Scenario: A signature from another day
+- **GIVEN** a client that answers with the signature Papo gave this same host the last time he came in
+- **WHEN** the host checks it
+- **THEN** the client is a guest
+
+#### Scenario: Asked again in the middle of the run
+- **GIVEN** a friend who is in the party
+- **WHEN** the host's game asks them another question
+- **THEN** their game answers nothing
+
+#### Scenario: Asked twice at once
+- **GIVEN** a client whose join request reaches the host twice in a row
+- **WHEN** the host reads both
+- **THEN** it asks one question, and the client comes in once
+
+#### Scenario: The host starts while a friend is being asked
+- **GIVEN** a host in the lobby and Papo's answer on its way
+- **WHEN** the host picks "Empezar viaje"
+- **THEN** nothing changes on Papo's screen until his answer arrives, and then he comes into the run under way, as any joiner does
+
+#### Scenario: Exactly 1 player hosting
+- **GIVEN** exactly 1 player hosting, with nobody at the door
+- **WHEN** they pick "Empezar viaje"
+- **THEN** their player spawns at once and nobody was asked anything
 
 #### Scenario: Solo spawns at once
 - **GIVEN** a player who starts a solo run, offline
@@ -464,7 +536,7 @@ On a link that loses no packets, the transport SHALL deliver every unreliable me
 - **THEN** no transport exists and nothing is throttled
 
 ### Requirement: Finishing a takeover
-When a join request takes back a player whose old connection the host still holds (Reclaiming a player), the host SHALL finish the takeover only after it has read every packet that arrived with that request. Until then the old connection still plays that player and nothing new is sent to it. The host then closes the old connection first, and the new one takes back the player. No packet from either connection logs an error on the host. Solo has nobody to take over.
+When a client proves to be a player whose old connection the host still holds ("Reclaiming a player"), the host SHALL finish the takeover only after it has read every packet that arrived with that client's answer ("Join request"). Until then the old connection still plays that player, and from the answer on nothing new is sent to it. The host then closes the old connection first, and the new one takes back the player. No packet from either connection logs an error on the host. Solo has nobody to take over.
 
 #### Scenario: A second copy while the first still sends
 - **GIVEN** Papo's game is connected in the run and still sends his moves every frame
@@ -487,12 +559,17 @@ When a join request takes back a player whose old connection the host still hold
 - **THEN** it is ignored, nothing is taken over, and the player keeps their own body
 
 ### Requirement: Rematch with the same party
-A co-op host's rematch SHALL start a new run with every client still connected, on the connections they already have. The host opens a new lobby. Each connected client ends its run and sends its join request again with the same name and player id, so the host knows each player as before. Nobody reconnects and the port stays open. A client still on its summary joins the new lobby the same way, behind it, and tells the host once that its player is reading and once when they are done (endings-progression "Rematch from a co-op summary"); the host takes either only from a player in its lobby. Solo has no rematch: its "Otra vez" starts a solo run at once (endings-progression "Restart from the summary").
+A co-op host's rematch SHALL start a new run with every client still connected, on the connections they already have. The host opens a new lobby. Each connected client ends its run, sends its join request again with the same name and player id, and answers a new question, so the host knows each player as before and nothing about who proved what is carried over. Nobody reconnects and the port stays open. A client still on its summary joins the new lobby the same way, behind it, and tells the host once that its player is reading and once when they are done (endings-progression "Rematch from a co-op summary"); the host takes either only from a player in its lobby. Solo has no rematch: its "Otra vez" starts a solo run at once (endings-progression "Restart from the summary").
 
 #### Scenario: Two players again
 - **GIVEN** a host Yuni and a client Papo, both on their run summaries
 - **WHEN** Yuni picks "Otra vez"
 - **THEN** once Papo picks "Al bote", both lobbies list Yuni (hospeda) and Papo, Papo's client opened no new connection, and the host knows Papo by the same player id as in the run that ended
+
+#### Scenario: An answer to the lobby before
+- **GIVEN** a client whose answer was on its way when the host picked "Otra vez"
+- **WHEN** that answer reaches the new lobby
+- **THEN** it is ignored, and the client comes in by the request it makes for the new lobby
 
 #### Scenario: A client still in its run
 - **GIVEN** a host whose run has ended and a client whose summary has not shown yet
@@ -596,7 +673,7 @@ With exactly 1 player there is no teammate: a request can only name the player t
 - **THEN** the receiver is at 45, the giver has one cup left, and the receiver's bag is as it was; with 1 player there is nobody to hand it to
 
 ### Requirement: Rest on every peer
-Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); a completed hold on a bed is the host's interaction, and the host lies that player down in the bed or tells them why not. The host decides and tells every peer in the run who rests and how (siesta, sleep, a bed or a wait for the dark), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it, and a player who slept a whole day in a bed reads its waking line. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo"; a player in a bed counts as asleep, and one in a siesta or a wait reads "X de N descansando". While the party sleeps and the host's world runs faster, the host SHALL still count in real seconds what waits on a person or a line: how long since a client was last heard, how long someone at the door has to come in, how long a dropped or away player has to come back, how long a speech bubble stays up, and the steps of a dead friend's crab. While a friend is out on a crossing, whoever lies down reads "Hay gente en la mar: el tiempo va a su paso" in place of the count, and whoever is up is not called to lie down. Solo has no client: nothing is sent, and no count is shown for a party of one.
+Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); a completed hold on a bed is the host's interaction, and the host lies that player down in the bed or tells them why not. The host decides and tells every peer in the run who rests and how (siesta, sleep, a bed or a wait for the dark), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it, and a player who slept a whole day in a bed reads its waking line. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo"; a player in a bed counts as asleep, and one in a siesta or a wait reads "X de N descansando". While the party sleeps and the host's world runs faster, the host SHALL still count in real seconds what waits on a person or a line: how long since a client was last heard, how long someone at the door has to come in, how long a dropped or away player has to come back, how long a speech bubble stays up, and the steps of a dead friend's crab. While a friend is out on a crossing, whoever lies down reads in place of the count that the time goes at its own pace, with the friend's name when it is one ("Papo 'tá en la mar: el tiempo va a su paso") and "Hay gente en la mar: el tiempo va a su paso" when there are more, and whoever is up is not called to lie down. Solo has no client: nothing is sent, and no count is shown for a party of one.
 
 #### Scenario: A client lies down
 - **GIVEN** a host and a client at night by a lit fire
@@ -644,11 +721,11 @@ Resting SHALL be host state. A peer asks to lie down or to get up for its own pl
 - **THEN** the client's copy has the host's player in the bed and draws the mark over that body
 
 ### Requirement: Ánima
-A dead player in a run with at least one other player alive and in play MAY ask the host to do one of three things at a spot: point, warn, or nudge. The host SHALL answer only when the asker's player is dead, the spot is within 9 tiles of a living player in play, that act's cooldown (6 s, 20 s, 30 s) has run out for that player, and 2 s have passed since that player's last answered ask; the limits are data. An answered ask is shown on every peer; an unanswered one changes nothing and costs nothing.
+A player who is dead, or who waits alive on the next shore, in a run with at least one other player alive and in play MAY ask the host to do one of three things at a spot: point, warn, or nudge. The host SHALL answer only when the asker's player is dead or waits so (never one the coast guard rowed away), the spot is within 9 tiles of a living player in play, that act's cooldown (6 s, 20 s, 30 s) has run out for that player, and 2 s have passed since that player's last answered ask; the limits are data. An answered ask is shown on every peer; an unanswered one changes nothing and costs nothing.
 - Point: every peer shows a faint mark at the spot for a short time.
 - Warn: only when a hostile creature or a patrol is within 6 tiles of the spot, every peer shows a cold gust at the spot blowing from that threat. With no threat there the ask is not answered.
 - Nudge: the nearest loose pick-up within 1.5 tiles of the spot that weighs 1 or less, is a stack of 3 or fewer, takes no hold and is not concealed moves 12 px toward the nearest living player in play, on every peer and for any later joiner. It never moves onto water or onto ground nobody walks on, and an item already at that player's feet does not move. The moved item keeps its uses and its freshness, and a set trap goes on counting its night.
-An ánima SHALL NOT change anything else: no player's meters, inventory or position, no creature, no structure, no noise. Clients never decide any of it. Solo: with exactly 1 player a dead player's run is over; every ask is refused, nothing is sent and nothing changes.
+Neither SHALL change anything else: no player's meters, inventory or position, no creature, no structure, no noise. Clients never decide any of it. Solo: with exactly 1 player a dead player's run is over; every ask is refused, nothing is sent and nothing changes.
 
 #### Scenario: A dead player points
 - **GIVEN** a host and a client whose player is dead, the host's player alive
@@ -671,7 +748,7 @@ An ánima SHALL NOT change anything else: no player's meters, inventory or posit
 - **THEN** it stays where it is and the nudge is still ready
 
 #### Scenario: The living cannot ask
-- **GIVEN** a living client
+- **GIVEN** a living client who is still on the island
 - **WHEN** it asks to point
 - **THEN** nothing is shown on any peer
 
@@ -689,6 +766,16 @@ An ánima SHALL NOT change anything else: no player's meters, inventory or posit
 - **GIVEN** a rotten raw crab lying on the ground
 - **WHEN** a dead teammate nudges it
 - **THEN** it lies 12 px nearer and is still rotten
+
+#### Scenario: From the next shore
+- **GIVEN** a client who has crossed and waits alive on the next shore, and the host's player still on the island
+- **WHEN** the client asks to point at a spot 1 tile from the host's player
+- **THEN** both peers show the mark, with the same cooldown as an ánima's
+
+#### Scenario: Rowed away
+- **GIVEN** a friend whom the coast guard rowed away
+- **WHEN** they ask for any of the three
+- **THEN** it is not answered
 
 ### Requirement: Every peer reads a player's own voice
 When the host sets a background that has a `voice_dialogue_id`, it SHALL tell every other peer that player's peer id and the dialogue id, and tell them again whenever a peer joins; the player's background itself stays between the host and its owner. A receiver SHALL accept the message only from the host, drop an id that is not a dialogue file, keep it until that player's body has spawned if it has not yet, and use it only to pick that player's spoken lines. With exactly one player, offline, nothing is sent.
@@ -864,12 +951,12 @@ The host SHALL send a node's own messages for the island (a raft, its locker and
 - **THEN** no message for that raft reaches the client afterwards and no error is logged there
 
 ### Requirement: The drone on every peer
-The drone's keeper SHALL stand on every peer of the run, at the same path in the session, from the same roll. The host SHALL start the pass and send every client in the run the point it comes for, its heading and its turn; each peer flies the same path from that, draws the drone and hears it. A client's wave is its own body's interaction, held on the host, and the host decides it with the drone where the host has it; the host then tells every client that the wave was seen, and every peer's drone blinks. The flag reaches every peer as a run flag, with its line. A player who joins or comes back during a pass SHALL receive it with the seconds already flown and whether a wave was seen, after the world state that loads its island, and read no line. Solo: nothing is sent.
+The drone's keeper SHALL stand on every peer of the run, at the same path in the session, from the same roll. The host SHALL start the pass and send every client in the run the point it comes for, its heading and its turn; each peer flies the same path from that, draws the drone and hears it. A client's wave is its own body's interaction, held on the host, and the host decides it with the drone where the host has it; the host then tells every client that the wave was seen, and every peer's drone stops blinking and keeps its two lamps lit. The flag reaches every peer as a run flag, with its line. A player who joins or comes back during a pass SHALL receive it with the seconds already flown and whether a wave was seen, after the world state that loads its island, and read no line. Solo: nothing is sent.
 
 #### Scenario: A client waves
 - **GIVEN** a host and a client on a far island during the drone's pass, the client standing in the open under it
 - **WHEN** the client holds interact 1.5 s
-- **THEN** the host sets `pescador_dron`, both drones blink, and both players read the flag's line
+- **THEN** the host sets `pescador_dron`, both drones keep two lamps lit, and both players read the flag's line
 
 #### Scenario: A joiner during a pass
 - **GIVEN** a pass 10 s along on the host's island
@@ -967,7 +1054,7 @@ The patrol dinghy's keeper SHALL stand on every peer at the same path from the s
 - **THEN** neither offers its prompt until the soldier is more than 4 tiles off
 
 ### Requirement: The dominoes table on every peer
-The table SHALL be host state carried by the rest's own messages (coop-networking "Rest on every peer"): a player's `DOMINO` state reaches every peer in the run with the other rest states, and a joiner or a player back in the run receives them once its island has loaded. A client's dealt use is a use request like any other: the host checks it and seats the table. Each peer draws a mark over every seated body; a seated player's own screen reads «Jugando dominó…», with «X de N jugando o durmiendo» in co-op (a party of more than one), and «Cualquier tecla pa' levantarte (se acaba la partida)», over the island, which is not darkened, and the table's short lines (why they sat, why the game ended) show with them. A press on a seated client asks the host to get it up, and the host ends the game for the whole table. The lines of the table reach only the player each is for; the crabs' line reaches every player on the island. A client applies only what the host sends. Solo has no client: nothing is sent.
+The table SHALL be host state carried by the rest's own messages (coop-networking "Rest on every peer"): a player's `DOMINO` state reaches every peer in the run with the other rest states, and a joiner or a player back in the run receives them once its island has loaded. A client's dealt use is a use request like any other: the host checks it and seats the table. Each peer draws a mark over every seated body; a seated player's own screen reads «Jugando dominó…», with «X de N jugando o durmiendo» in co-op (a party of more than one), and «Cualquier tecla o botón pa' levantarte (se acaba la partida)», over the island, which is not darkened, and the table's short lines (why they sat, why the game ended) show with them. A press on a seated client asks the host to get it up, and the host ends the game for the whole table. The lines of the table reach only the player each is for; the crabs' line reaches every player on the island. A client applies only what the host sends. Solo has no client: nothing is sent.
 
 #### Scenario: A client deals
 - **GIVEN** a host and a client by a lit fire at night, 2 tiles apart, both standing still, the client holding the dominoes
@@ -1128,7 +1215,7 @@ The host SHALL decide every wait. It SHALL send each peer the choice and the tim
 - **THEN** the wait starts and pays with no message sent
 
 ### Requirement: Staying is everyone's word
-The host SHALL decide a stay. A player's hold on the chair gives their word, and the run ends only once every living player of the run has given it and still keeps it, so no player is ever kept there by the others. The host SHALL take a word back from a player who walks more than 5 tiles away, goes down, is caught, leaves, drops or dies. A downed or dropped living player holds the stay until they are up again or gone. Every peer SHALL hear each word given or taken back (who wants to stay, and how many have still to sit; the one player whose word is the last missing reads that it is theirs), and the end, from the host alone. A player who was away when the others stayed SHALL get the same ending when they come back. Solo: the one player's word is everyone's, and nothing is sent.
+The host SHALL decide a stay. A player's hold on the chair gives their word, and the run ends only once every living player of the run has given it and still keeps it, so no player is ever kept there by the others. The host SHALL take a word back from a player who walks more than 5 tiles away, goes down, is caught, leaves, drops or dies. A downed or dropped living player holds the stay until they are up again or gone. Every peer SHALL hear each word given or taken back (who wants to stay, and how many have still to sit; the one player whose word is the last missing reads that it is theirs; who is not staying after all, that player included, in words that hold whatever took the word back, unless it was their death), and the end, from the host alone. A player who was away when the others stayed SHALL get the same ending when they come back. Solo: the one player's word is everyone's, and nothing is sent.
 
 #### Scenario: One word of two
 - **GIVEN** a host and a client on the storm key with the chair open
@@ -1138,7 +1225,7 @@ The host SHALL decide a stay. A player's hold on the chair gives their word, and
 #### Scenario: Walking away
 - **GIVEN** the client's player has given their word
 - **WHEN** they walk more than 5 tiles from the chair before the host's player sits
-- **THEN** the word is taken back on both peers, and the host's player sitting ends nothing
+- **THEN** the word is taken back on both peers, the client reads "Ya no te quedas a vivir aquí. El viaje sigue." and the host "Papo ya no se queda a vivir aquí. El viaje sigue.", and the host's player sitting ends nothing
 
 #### Scenario: Both sit
 - **GIVEN** both players by the chair
@@ -1341,7 +1428,7 @@ When a client has heard nothing from the host about its own player for 2 seconds
 - **THEN** their player never waits and the line never shows
 
 ### Requirement: A silent teammate is said
-When the host has heard nothing from a client for 2 seconds and has not given it up as disconnected, every peer SHALL hold that player as silent, and every other player's notice row SHALL say once that their signal is gone, and once that it is back when they are heard again. Solo has no client, so nobody is ever silent.
+When the host has heard nothing from a client for 2 seconds and has not given it up as disconnected, every peer SHALL hold that player as silent, and every other player's notice row SHALL say once that their signal is gone, and once that it is back when they are heard again. One given up as disconnected gets no line then, whether they were silent first or not: their row says so. When they take their body back the others SHALL read that their signal is back, and when the wait for them ends without them, that it is over ("Se acabó la espera: Papo no volvió."), unless they died meanwhile, which is told as a death. One whose phone took them out of the game has lines of their own. Solo has no client, so nobody is ever silent.
 
 #### Scenario: A friend's line stops and comes back
 - **GIVEN** Yuni hosting, Dayana and Papo in a run
@@ -1357,6 +1444,16 @@ When the host has heard nothing from a client for 2 seconds and has not given it
 - **GIVEN** Papo's game crashed and he is held as silent
 - **WHEN** he joins again before his old connection is given up
 - **THEN** the others read once that his signal is back
+
+#### Scenario: Back after the drop
+- **GIVEN** Papo given up as disconnected, his body waiting
+- **WHEN** he joins again before his time runs out
+- **THEN** the others read once "Volvió la señal de Papo.", and nobody reads that a newcomer came
+
+#### Scenario: The wait ends
+- **GIVEN** Yuni hosting, Dayana, and Papo given up as disconnected
+- **WHEN** his time runs out
+- **THEN** Yuni and Dayana read "Se acabó la espera: Papo no volvió.", and neither read of a wait before
 
 #### Scenario: Solo
 - **GIVEN** one offline player
@@ -1476,7 +1573,7 @@ The host's game SHALL keep the co-op run in a file apart from the solo run's, by
 - **THEN** no run is offered for hosting, and the file goes when the host leaves the summary
 
 ### Requirement: Coming back to the party's run
-A run gone on with SHALL begin with whoever is in the lobby, the host alone included. A player who joins with the id and secret of one of its players, at the start or later, SHALL take back that player's part on the shore of the island the party is on. The dead SHALL come back dead, and whether they have already returned once in the run is kept. The part of somebody who has not come SHALL wait in the file, and they are not counted as dead. A host dead in the run SHALL not start it until somebody alive has joined.
+A run gone on with SHALL begin with whoever is in the lobby, the host alone included. A player proven to be one of its players ("Player identity"), who joins at the start or later, SHALL take back that player's part on the shore of the island the party is on. The dead SHALL come back dead, and whether they have already returned once in the run is kept. The part of somebody who has not come SHALL wait in the file, and they are not counted as dead, unless they had died or been taken out of the run before it was left ("A friend who leaves first"). A host dead in the run SHALL not start it until somebody alive has joined.
 
 #### Scenario: One of two comes back
 - **GIVEN** a run kept with Papo and Yeny in it
@@ -1490,8 +1587,13 @@ A run gone on with SHALL begin with whoever is in the lobby, the host alone incl
 
 #### Scenario: Someone else's id
 - **GIVEN** a run kept with Papo in it
-- **WHEN** somebody joins with Papo's id and another secret
+- **WHEN** somebody joins with Papo's id and another key
 - **THEN** they are a new player and Papo's part still waits
+
+#### Scenario: Someone else's id, of a dead player who left
+- **GIVEN** a run its host keeps, in which Papo died and which he left more than 90 s ago
+- **WHEN** somebody joins with Papo's id and another key
+- **THEN** they are a new player, and Papo's part still waits for Papo, dead as he was
 
 #### Scenario: A companion who crossed without the host
 - **GIVEN** a run kept after Marisol crossed with Papo alone and landed
@@ -1681,12 +1783,17 @@ When a new player joins a run under way and every other living, connected player
 - **THEN** they appear on the island
 
 ### Requirement: A newcomer is announced and brings their share
-When a new player joins a run under way, every other player SHALL read one line with their name, by how they came (on the island, aboard, ahead), and the newcomer one line on where they are. From the second island the party has reached they SHALL also carry the units a raft asks for one more player (2 driftwood, 1 rope) and read so; once in a run for each player id, and never a player whose part of a saved run is given back. Solo: no line and nothing given.
+When a new player joins a run under way, every other player SHALL read one line with their name, by how they came (on the island, aboard, ahead), and the newcomer one line on where they are, with the friend's name when exactly one other living player is in the run and the newcomer did not turn up aboard ("Llegaste. Papo anda por aquí.", "Papo va por el mar. Te toca esperar en la otra orilla."). From the second island the party has reached they SHALL also carry the units a raft asks for one more player (2 driftwood, 1 rope) and read so; once in a run for each player id, and never a player whose part of a saved run is given back. Solo: no line and nothing given.
 
 #### Scenario: On the third island
 - **GIVEN** a party of two on the third island of a run
 - **WHEN** a friend joins for the first time
 - **THEN** both read who came, and the friend has 2 driftwood and 1 rope and reads it
+
+#### Scenario: One friend to find
+- **GIVEN** a host playing alone, on an island or out at sea on a raft with no room
+- **WHEN** a friend joins
+- **THEN** the friend reads the host's name, and that the host is around here or out at sea
 
 #### Scenario: In and out
 - **GIVEN** a friend who brought their share, left and was removed
@@ -1929,7 +2036,7 @@ A host that refuses a player because the party is full SHALL leave that connecti
 - **THEN** the host closes that connection
 
 ### Requirement: A friend who leaves first
-In a co-op run its host keeps, a friend who leaves and does not come back SHALL keep their part of the run when, their 90 s over, their body is alive, on its feet and free. What they carry SHALL go with them (the secret's pieces stay). Whenever they come in again with the same identity, that evening or another day, on the same island or a later one, they SHALL have it back, and nobody else SHALL be given it. Saving on the island they left SHALL cost them what it costs whoever stayed: what they found on it is found again, and what was lost stays lost. While they are away they count as dead in a summary; once back, not. Solo: nobody leaves, and nothing changes.
+In a co-op run its host keeps, a friend who leaves and does not come back SHALL keep their part of the run when, their 90 s over, their body is alive, on its feet and free. What they carry SHALL go with them (the secret's pieces stay). Whenever they come in again with the same identity, that evening or another day, on the same island or a later one, they SHALL have it back, and nobody else SHALL be given theirs. Raft materials among it are the one thing the sea MAY lay again for those who stay (island-generation "What left in a friend's bag"); whoever comes back still has their own, and the spare ones stay. Saving on the island they left SHALL cost them what it costs whoever stayed: what they found on it is found again, and what was lost stays lost but for what "The lost work is given back" gives. While they are away they count as dead in a summary; once back, not. Solo: nobody leaves, and nothing changes.
 
 #### Scenario: Two minutes before the host
 - **GIVEN** Yuni hosting and Papo on island 2, where he arrived with 3 ropes and has picked up 4 pieces of wood
@@ -1947,7 +2054,7 @@ In a co-op run its host keeps, a friend who leaves and does not come back SHALL 
 - **THEN** nothing of his waits
 
 ### Requirement: Whoever comes back looks the same
-A player who comes back to a run they were in SHALL be drawn with the look slot they had in it, whatever the order the players come in: after they left or dropped and were taken out of it, and on another day in a run the host kept. The lobby's raft shows them so. When somebody new holds that slot they get the lowest free one. A run kept with no look slots deals them in the order the players come in. With exactly 1 player, offline, the look is the player's own as ever.
+A player who comes back to a run they were in SHALL be drawn with the look slot they had in it, whatever the order the players come in: after they left or dropped and were taken out of it, and on another day in a run the host kept. The lobby's raft shows them so. The slot waits for them while there is another for somebody new ("Each friend keeps their place"); when somebody new holds it all the same, they get a free one. A run kept with no look slots deals them in the order the players come in. With exactly 1 player, offline, the look is the player's own as ever.
 
 #### Scenario: Another day, in another order
 - **GIVEN** a host who kept a run in which Papo came in before Yeny
@@ -1993,7 +2100,7 @@ Before a host who gives a run up ("Abandonar viaje") goes, each client SHALL be 
 - **THEN** their summary shows at once
 
 ### Requirement: Each friend keeps their place
-In the lobby the host SHALL have look slot 0, or the one it had in the run that ended or in the kept one. Whoever comes in SHALL get the slot they had the last time they were with this host, unless somebody aboard has it; otherwise the lowest that nobody aboard has and that nobody who is away had; failing that, the lowest nobody aboard has. They SHALL keep it while they stay, whoever else leaves, and it SHALL be theirs again when they come back. The host tells them by the number of their game (`PlayerIdentity`), never by their name. The host's settings SHALL keep the slots of the twelve friends who played last with it, so that each has the same colour another evening, in any order they come in. A kept run deals the slots its own players had, and nobody else's before theirs. Nothing of this is sent. With exactly 1 player, offline, the slot is 0 and nothing is written.
+In the lobby the host SHALL have look slot 0, or the one it had in the run that ended or in the kept one. Whoever comes in, to the lobby or to a run, SHALL get the slot they had the last time they were with this host, unless somebody aboard has it or somebody had it who has been here since the host opened the lobby, the lobbies of "Otra vez" included, or who belongs to the kept run; otherwise the lowest that nobody aboard has and that nobody who is away had, first of those of this party and then of other evenings; failing that, the lowest nobody aboard has. They SHALL keep it while they stay, whoever else leaves, and it SHALL be theirs again when they come back. The host tells them by the number of their game (`PlayerIdentity`), never by their name. The host's settings SHALL keep the slots of the twelve friends who played last with it, each from the moment they are in a run and however the game is then closed, so that each has the same colour another evening, in any order they come in; whoever was only in the lobby is not kept. A kept run deals the slots its own players had, and nobody else's before theirs. Nothing of this is sent. With exactly 1 player, offline, the slot is 0 and nothing is written.
 
 #### Scenario: One goes out for a moment
 - **GIVEN** a host with Papo, Yeny and Dayana in the lobby, in slots 1, 2 and 3
@@ -2010,13 +2117,23 @@ In the lobby the host SHALL have look slot 0, or the one it had in the run that 
 - **WHEN** they host again and Yeny comes in before Papo
 - **THEN** Yeny has slot 2 and Papo slot 1
 
+#### Scenario: Somebody who came in late
+- **GIVEN** a run that Yeny joined after it began, in slot 2
+- **WHEN** the host closes the window of the game
+- **THEN** another evening Yeny has slot 2
+
+#### Scenario: A friend who was not in the trip
+- **GIVEN** a kept run of the host and Papo, in slots 0 and 1, and Yeny, who had slot 3 another evening
+- **WHEN** the host goes on with it and Yeny comes in before Papo
+- **THEN** Yeny has slot 3 and Papo slot 1
+
 #### Scenario: Exactly 1 player
 - **GIVEN** exactly 1 player, offline or hosting with nobody joined
 - **WHEN** they play a run
 - **THEN** they have slot 0 and the settings gain no friend
 
 ### Requirement: Nobody is dealt a friend's hair
-When a player who picked no look would have the hair somebody else aboard has, the host SHALL deal them their slot's usual look with another hair: the first that nobody aboard has, among those that body usually has and then among the rest that need no winning. Their body, skin, clothes and what they fly stay. A look somebody picked SHALL never be changed, also when two pick the same. The run spawns each player in the look the lobby showed, and whoever joins a run is told apart from those in it in the same way. It changes only drawing. With exactly 1 player the usual look is the slot's own.
+When a player who picked no look would have the hair somebody else aboard has, the host SHALL deal them their slot's usual look with another hair: the first that nobody aboard has, among those that body usually has and then among the rest that need no winning. Their body, skin, clothes and what they fly stay. A look somebody picked SHALL never be changed, also when two pick the same. The run spawns each player in the look the lobby showed, and whoever joins a run with no look picked is told apart from those in it in the same way. A look already in the run SHALL not change when somebody who picked the same hair joins it. A kept run SHALL keep the look its host picked, not the one they were dealt. It changes only drawing. With exactly 1 player the usual look is the slot's own.
 
 #### Scenario: The hair of the seat beside
 - **GIVEN** a host who picked the hair that the second slot's usual look has, and a client who picked no look
@@ -2028,7 +2145,51 @@ When a player who picked no look would have the hair somebody else aboard has, t
 - **WHEN** the run starts
 - **THEN** both have it
 
+#### Scenario: A kept run gone on with alone
+- **GIVEN** a host who picked no look and was dealt another hair because of Papo's, in a run they left for later
+- **WHEN** they go on with it with exactly 1 player aboard
+- **THEN** they have their slot's usual look
+
 #### Scenario: Exactly 1 player
 - **GIVEN** exactly 1 player, offline, who picked no look
 - **WHEN** the run starts
 - **THEN** they have the first slot's usual look
+
+### Requirement: A party's run kept before the keys
+A party's run kept by a version of the game from before the keys SHALL still open, with every player's part whole. It does not say how to know its players, so each part SHALL belong to the first client that brings its player's id and proves a key for it, and be theirs alone from then on, in the file too once they have been given it. The part of whoever has not come goes on waiting in the same way, for as many evenings as it takes. The host's own part SHALL be the host's, as in any run gone on with. A lone player's run SHALL open as before.
+
+#### Scenario: The first evening after the update
+- **GIVEN** a party's run kept by the version before, with Papo in it, and everybody's game updated since
+- **WHEN** the host goes on with it and Papo joins
+- **THEN** he has his own part, and the lobby lists nobody as missing
+
+#### Scenario: Taken once
+- **GIVEN** that same run, which Papo came back to, and the host leaving it for later
+- **WHEN** on another day somebody joins with Papo's id and another key
+- **THEN** they are a new player, and Papo's part waits for Papo
+
+#### Scenario: Exactly 1 player hosting
+- **GIVEN** exactly 1 player hosting who goes on with a run kept by the version before, with nobody else coming
+- **WHEN** they start it, leave it for later and go on with it again
+- **THEN** they stand on the shore of the same island with their part, and their friends' parts still wait
+
+### Requirement: What every screen shows holds for each reader
+A text that every peer shows of something one player did or met on an island (the outcome of a set piece, the line for water, a plane, a drone or a boat that saw somebody, a favour already done) SHALL be true for whoever did it and for whoever only reads of it, wherever they stand: it names the thing it speaks of, and it says "you" only of what holds for each reader. A line about teammates SHALL hold for one and for several, or be chosen by how many there are. With exactly 1 player, offline, the same texts are shown and hold too.
+
+#### Scenario: Far from the suitcase
+- **GIVEN** a host and a client on the same cay, the client's player at the mother-in-law's suitcase and the host's on another beach
+- **WHEN** the client picks the food
+- **THEN** both read that it was in the mother-in-law's suitcase, and neither is told that they took it
+
+#### Scenario: Solo at the line for water
+- **GIVEN** exactly 1 player, offline, who waits in the line
+- **WHEN** the turn comes
+- **THEN** the line says that the turn came and what it gave
+
+### Requirement: A run read on two screens
+The project SHALL hold a scene that plays a whole run of two friends in two processes, the host's and the one that joins, and writes for each screen every text it shows, in order, with the second of the run and who says it, and a tool that starts both and writes the two on one page. It SHALL take the run's seed, each screen's language, the bot's policy, and the island on which the friend joins or leaves. It is for reading by hand and is not part of the game that is shipped. With exactly 1 player there is `screen_diary.tscn`.
+
+#### Scenario: One text, one row
+- **GIVEN** a goal on screen whose count goes from 0/3 to 1/3 while it stays
+- **WHEN** the diary is written
+- **THEN** it holds that goal once

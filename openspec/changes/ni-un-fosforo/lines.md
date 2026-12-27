@@ -24,12 +24,12 @@ Which one is told goes by the island's number, with the four points of the compa
 
 | Where | Español | English |
 | --- | --- | --- |
-| Island 1 | ¡Humo pa'l %s! Ahí 'tá tu fósforo: ve con un palo en la mano. Si hay guardia, deja que se aburra. | Smoke to the %s! There's your match. Go with a stick in hand. If the guard's there, let them get bored. |
-| Island 2 | ¡Humo pa'l %s! Otra candela sola. La guardia la huele primero, pero ellos nunca traen palo. | Smoke to the %s! Another fire all alone. The guard will smell it first, but they never bring a stick. |
-| Island 3 | ¡Humo pa'l %s! Alguien prende y se va. Con lo que cuesta un fósforo. | Smoke to the %s! Somebody lights them and leaves. Do they know what a match costs? |
-| Island 4 | ¡Humo pa'l %s! El dueño nunca 'tá. Esa candela debe ser del Estado. | Smoke to the %s! The owner's never in. That fire must belong to the State. |
-| Island 5 | ¡Humo pa'l %s! Ya es la hora de la visita. | Smoke to the %s! Visiting hours. |
-| Row, it is lit again after the rain | ¡Otra vez humo pa'l %s! Al vecino no lo apaga ni la lluvia. | Smoke to the %s again! Not even the rain can put the neighbor out. |
+| Island 1 | ¡Candela pa'l %s! Ahí 'tá tu fósforo: ve con un palo en la mano. Si hay guardia, deja que se aburra. | A fire to the %s! There's your match. Go with a stick in hand. If the guard's there, let them get bored. |
+| Island 2 | ¡Candela pa'l %s! Otra que arde sola. La guardia la huele primero, pero ellos nunca traen palo. | A fire to the %s! Another one all alone. The guard will smell it first, but they never bring a stick. |
+| Island 3 | ¡Candela pa'l %s! Alguien prende y se va. Con lo que cuesta un fósforo. | A fire to the %s! Somebody lights them and leaves. Do they know what a match costs? |
+| Island 4 | ¡Candela pa'l %s! El dueño nunca 'tá. Debe ser del Estado. | A fire to the %s! The owner's never in. It must belong to the State. |
+| Island 5 | ¡Candela pa'l %s! Ya es la hora de la visita. | A fire to the %s! Visiting hours. |
+| Row, it is lit again after the rain | ¡Otra vez candela pa'l %s! Al vecino no lo apaga ni la lluvia. | A fire to the %s again! Not even the rain can put the neighbor out. |
 | Row, its last 60 s, if nobody has taken a flame from it | La candela del vecino se 'tá apagando. Si la querías, era pa' ahora. | The neighbor's fire is dying down. If you wanted it, now's the time. |
 | Row, on taking the first cup | El vecino dejó el agua puesta, ya hervida. En mi edificio eso se cobra. | The neighbor left the water on, already boiled. In my building they'd charge for that. |
 | Row, a boat that came for the smoke leaves (in place of today's "La guardia volvió a la lancha: ya miran el mar otra vez.") | La lancha recogió a los suyos y se fue. Vino na' más que por el humo. | The boat picked up its people and left. It only came for the smoke. |

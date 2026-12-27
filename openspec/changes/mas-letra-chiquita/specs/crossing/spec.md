@@ -238,12 +238,17 @@ A shared vessel SHALL have a paddle point on its west edge and one on its east e
 - **THEN** both boards are 3 tiles east of the line, still 3 tiles apart
 
 ### Requirement: What lies on the course is called
-A rock or debris (not a waterspout nor a sargassum mat, which have their own lines) that would hit the vessel if nobody paddled from now on SHALL be called on the row of every rider with a vessel afloat, from when it shows on the sea (2 s sooner when a lookout has seen it, 1.5 s when the raft's lamp has) until it lands or it would no longer hit: "¡Piedra al frente! ¡Vete pa' la derecha y rema!" ("Rock ahead! Go to the right side and paddle!"), and "¡Palos al frente!" for debris, naming the side to go to for the shorter way that clears it and whatever comes within 1.5 s of it inside the vessel's limits. By a heading with `neblina` it is called as it comes into view there ("Through the fog"); by one with `corriente` what is on the course, and the way round it, are reckoned with the push and the breakers ("The sea that slides"). It is a danger's call like the rest ("A danger's call comes first"). One that passes wide is not called. When a rock hits, the row SHALL say "¡Nos dio una piedra! La próxima se esquiva remando." for a line's time. Each peer reads its own row from what it has; nothing is sent. With exactly 1 player, offline, the same.
+A rock or debris (not a waterspout nor a sargassum mat, which have their own lines) that would hit the vessel if nobody paddled from now on SHALL be called on the row of every rider with a vessel afloat, from when it shows on the sea (2 s sooner when a lookout has seen it, 1.5 s when the raft's lamp has) until it lands or it would no longer hit: "¡Piedra al frente! ¡Vete pa' la derecha y rema!" ("Rock ahead! Go to the right side and paddle!"), and "¡Palos al frente!" for debris, naming the side to go to for the shorter way that clears it and whatever comes within 1.5 s of it inside the vessel's limits. The side named SHALL stay the one named, unless it no longer fits inside those limits or the other way has become shorter by 2 tiles. By a heading with `neblina` it is called as it comes into view there ("Through the fog"); by one with `corriente` what is on the course, and the way round it, are reckoned with the push and the breakers ("The sea that slides"). It is a danger's call like the rest ("A danger's call comes first"). One that passes wide is not called. When a rock hits, the row SHALL say "¡Nos dio una piedra! La próxima se esquiva remando." for a line's time; its other ways are a joke with no lesson. Each peer reads its own row from what it has; nothing is sent. With exactly 1 player, offline, the same.
 
 #### Scenario: Solo, a rock a tile west
 - **GIVEN** one offline rider on a raft with a rock one tile west of its course at 20 s
 - **WHEN** the crossing reaches 15 s
 - **THEN** the row reads "¡Piedra al frente! ¡Vete pa' la derecha y rema!", and it leaves once the raft is far enough east that the current will not bring it back in time
+
+#### Scenario: Solo, drifting back over the middle
+- **GIVEN** one offline rider told to go right round a rock dead ahead
+- **WHEN** they let go of the paddle and the current takes the raft a little left of the rock's middle
+- **THEN** the row still says right
 
 #### Scenario: Solo, it goes by
 - **GIVEN** one offline rider and a rock that passes a tile clear of the raft
