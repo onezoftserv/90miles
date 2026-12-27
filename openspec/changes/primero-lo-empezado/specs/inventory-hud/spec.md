@@ -19,7 +19,7 @@ While this player's goal row says to mend the raft, the prompt of a built raft's
 - **THEN** the line reads "Pa' remendar, acaba primero: Toldo."; with a mend begun in its place, it says the way
 
 ### Requirement: The raft's prompt shows its state
-A built raft's launch prompt SHALL add a line with its integrity and maximum as this peer has them ("Balsa 90/120"), then, when it has fittings, their Spanish names in fitted order, whole, on two lines at most; names that do not fit become a count ("+4"). The raft's list shows the same lines at its head. These lines are in quiet gray, and what to do and what to mind stay in white. Below half its maximum it adds the raft's warning line, which never refuses a launch. Solo the same.
+A built raft's launch prompt SHALL add a line with its integrity and maximum as this peer has them ("Balsa 90/120"), then, when it has fittings, their Spanish names in fitted order, whole, on two lines at most; names that do not fit become a count ("+4"). The raft's list shows the same lines at its head. These lines are in quiet gray, and what to do and what to mind stay in white. Under 50 integrity, whatever its maximum, it adds the raft's warning line, which does not refuse the launch. Under 30 the raft answers with its work and not with its launch, and that prompt says in the warning's place that she won't take another trip (crossing "Launch warning and refusal"). Solo the same.
 
 #### Scenario: Solo at a worn raft
 - **GIVEN** a solo player beside the coast cay's beached raft at 48 of 100 with no fittings

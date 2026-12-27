@@ -128,7 +128,7 @@ func test_solo_the_bed_and_the_ground_do_not_contradict_each_other() -> void:
 	keeper.lie_in_bed(1, bed)
 	assert_eq(keeper.note_text(keeper.last_note), "Esa cama, pa' cuando pase el ciclón.")
 	blows = true
-	keeper._roof[SPOT] = true
+	(session.terrain as GridTerrain).set_shaded(Rect2i(SPOT, Vector2i.ONE))
 	assert_eq(keeper.rest_for(1), N.NONE, "under the storm, under a roof, R lies them down")
 	keeper.wake_for(1, N.NONE)
 	keeper.lie_in_bed(1, bed)
