@@ -2,8 +2,8 @@ class_name HeldThoughts
 extends Node
 ## las-letras-en-su-sitio (art-pass "Thoughts wait while something hunts"): what a player would think aloud in their turn
 ## (CoopSession.say_in_turn) while something hunts them: it waits here, not seen, not heard and with no talking
-## gesture, until the hunt is over, as long as a line waits for the one before it (SpeechBubble.WAIT_MAX_S).
-## A child of whoever thinks it.
+## gesture, until the hunt is over and nobody is talking to them (OwnVoice), as long as a line waits for the one before
+## it (SpeechBubble.WAIT_MAX_S). A child of whoever thinks it.
 
 const NODE_NAME: StringName = &"HeldThoughts"
 
@@ -33,7 +33,7 @@ func step(delta: float) -> void:
 	var session := CoopSession.of(self)
 	if lines.is_empty() or speaker == null or session == null or not ConditionCheck.can_speak(speaker):
 		_go()
-	elif not Hunt.after(speaker):
+	elif not Hunt.after(speaker) and not OwnVoice.in_talk(session):
 		var told: Array[SpeechBubble.Waiting] = lines
 		_go()
 		session.say_waiting(speaker, told)

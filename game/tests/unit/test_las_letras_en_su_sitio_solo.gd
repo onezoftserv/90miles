@@ -408,6 +408,24 @@ func test_an_idle_thought_waits_until_the_hunt_is_over() -> void:
 	assert_null(_bubble())
 
 
+func test_a_thought_the_hunt_held_back_does_not_come_up_over_a_talk() -> void:
+	_start()
+	var dog: Creature = _dog(Vector2(3.0, 0.0), PackHunt.State.STALK)
+	session.say_in_turn(me, LINE)
+	var talk := _OpenTalk.new()
+	talk.session = session
+	talk.add_to_group(OwnVoice.TALK_GROUP)
+	add_child_autofree(talk)
+	dog.state_id = PackHunt.State.DEN
+	assert_false(Hunt.after(me))
+	HeldThoughts.of(me).step(FRAME)
+	assert_null(_bubble(), "somebody is talking to them")
+	talk.open = false
+	HeldThoughts.of(me).step(FRAME)
+	assert_eq(_bubble().text, LINE, "said once the talk is over")
+	assert_null(HeldThoughts.of(me))
+
+
 func _said() -> String:
 	return _bubble().text if _bubble() != null else ""
 
@@ -1002,3 +1020,12 @@ func test_a_call_from_off_the_screen_has_one_place_at_the_top() -> void:
 	speaker.position = Vector2(300.0, 200.0)
 	windows.tick(FRAME)
 	assert_gt(windows.rect_of(0).position.y, rect.end.y, "over them, once they are here")
+
+
+# As much of the talk panel as OwnVoice asks for.
+class _OpenTalk extends Node:
+	var session: CoopSession
+	var open: bool = true
+
+	func is_open() -> bool:
+		return open
