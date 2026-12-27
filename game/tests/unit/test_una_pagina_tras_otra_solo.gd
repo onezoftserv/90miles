@@ -60,7 +60,7 @@ func test_solo_two_that_speak_at_once_are_both_read() -> void:
 	var read: Array[Array] = _read(notice, NoticePages.PAGE_S * (said.size() + 1))
 	assert_eq(PackedStringArray(read.map(func(line: Array) -> String: return line[0])), said, "one after the other")
 	for line: Array in read:
-		assert_almost_eq(float(line[1]), NoticePages.PAGE_S, 0.25, "whole: %s" % line[0])
+		assert_almost_eq(float(line[1]), NoticePages.page_s(line[0]), 0.25, "whole: %s" % line[0])
 
 
 func test_solo_a_danger_goes_first_and_the_hint_comes_back_once() -> void:

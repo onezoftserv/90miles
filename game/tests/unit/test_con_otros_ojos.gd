@@ -39,7 +39,7 @@ func _first_ways() -> Dictionary[StringName, String]:
 			var line: PackedStringArray = content.get_entry(&"weather", id).get(field)
 			out[StringName("clima_%s_%s" % [id, field])] = line[0] if not line.is_empty() else ""
 	var storm := load("res://resources/hurricane_tuning.tres") as HurricaneTuning
-	for moment: StringName in [HurricaneWatch.WARNED, HurricaneWatch.STARTED, HurricaneWatch.PASSED]:
+	for moment: StringName in [HurricaneWatch.WARNED, HurricaneWatch.STARTED, HurricaneWatch.COVERED, HurricaneWatch.PASSED]:
 		out[StringName("ciclon_%s" % moment)] = storm.line(moment, "es")
 	out[&"rayo"] = (load("res://resources/lightning_tuning.tres") as LightningTuning).near_line("es")
 	for key: StringName in [&"marea_roja_smell", &"marea_viva_coming", &"smoke_sign", &"cave_shut", &"cave_open", &"hollow_shut", &"hollow_open"]:

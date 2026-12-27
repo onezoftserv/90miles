@@ -683,6 +683,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"rest_bed": PackedStringArray("Durmiendo en la cama de la familia…", "Asleep in the family's bed…"),
 &"rest_bed_storm": PackedStringArray("Esa cama, pa' cuando pase el ciclón.", "That bed is for after the hurricane."),
 &"rest_bed_until": PackedStringArray("Te levantas a las %s", "You get up at %s"),
+&"rest_bed_until_tomorrow": PackedStringArray("Te levantas mañana a las %s", "You get up tomorrow at %s"),
 &"rest_count": PackedStringArray("%d de %d durmiendo", "%d of %d asleep"),
 &"rest_get_up": PackedStringArray("Cualquier tecla o botón pa' levantarte", "Any key or button to get up"),
 &"rest_hint_siesta": PackedStringArray("[%s] Echar una siesta", "[%s] Take a siesta"),
