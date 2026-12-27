@@ -789,13 +789,13 @@ static func scrolled(inner: Control, only_read: bool = false) -> ScrollContainer
 	_move(inner, scroll)
 	parent.move_child(scroll, place)
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if not TouchNames.on:
-		# A list draws nothing outside itself, and a row is as wide as the list.
-		scroll.theme = Theme.new()
-		for type: StringName in [&"Button", &"LineEdit"]:
-			scroll.theme.set_stylebox(&"focus", type, _ring_inside())
-		if only_read:
-			_read_on(scroll)
+	# A list draws nothing outside itself, and a row is as wide as the list. A phone may have a gamepad in hand.
+	var rings := Theme.new()
+	for type: StringName in [&"Button", &"LineEdit"]:
+		rings.set_stylebox(&"focus", type, _ring_inside())
+	scroll.theme = rings
+	if only_read and not TouchNames.on:
+		_read_on(scroll)
 	return scroll
 
 

@@ -26,6 +26,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	TouchNames.on = false
 	Letra.size = Letra.Size.NORMAL
 	InputLabels.forget()
 	get_tree().paused = false
@@ -487,6 +488,17 @@ func test_alone_in_a_run_every_button_is_reached() -> void:
 
 # A list cuts what is drawn outside it, the ring of the button in it too.
 func test_the_ring_of_whoever_has_the_focus_is_whole_in_a_list() -> void:
+	# On a phone too, where a gamepad may be in hand.
+	TouchNames.on = true
+	var rows := VBoxContainer.new()
+	var row := Button.new()
+	rows.add_child(row)
+	var held := VBoxContainer.new()
+	held.add_child(rows)
+	add_child_autofree(held)
+	FingerMenus.scrolled(rows)
+	assert_eq((row.get_theme_stylebox(&"focus") as StyleBoxTexture).get_expand_margin(SIDE_TOP), 0.0, "a phone's list")
+	TouchNames.on = false
 	var shell := _shell()
 	shell.show_settings()
 	var lists: int = 0
