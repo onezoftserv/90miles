@@ -12,3 +12,4 @@
 - [x] 9. A storm's first gust comes in from the side
 - [x] 10. `test_lo_que_el_ciclon_se_lleva_solo.gd` (1 player), `test_lo_que_el_ciclon_se_lleva_net.gd` (host and client)
 - [x] 11. Watched in the running game, before and after
+- [x] 12. Mended after a second reading: the solar still tumbles too; a guest whose count is ahead has the bar once and the line after the wreck; the line waits for what lies at their feet, and the joke waits for the line; nothing is seen or offered on the standing sea, going on with a run or joining in mid-storm; what is laid from the hands is seen, and so is every pick-up of the next island

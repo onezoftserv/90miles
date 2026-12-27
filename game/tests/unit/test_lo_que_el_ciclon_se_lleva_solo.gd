@@ -45,6 +45,9 @@ func after_each() -> void:
 	WeatherManager.stop()
 	NetManager.leave()
 	HurtCues.reduce_flashes = false
+	if RunSave.enabled:
+		RunSave.new(Perfil.path_beside(settings_path)).forget()
+		RunSave.enabled = false
 	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
 		if FileAccess.file_exists(path):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -343,38 +346,52 @@ static func _boat(shell: GameShell) -> RouteSighting:
 	return (shell.session.get_node(^"Routes") as IslandRoutes).sightings.get(BOAT) as RouteSighting
 
 
-# A cell of open scrub near the raft's site, for a rain catcher.
-func _catcher_by_the_raft(shell: GameShell) -> Node2D:
+## The host stands the camp piece `id` on the first dry cell near the raft's site with nothing on it; null with none.
+static func by_the_raft(shell: GameShell, id: StringName) -> Node2D:
 	var terrain := shell.session.terrain
 	var site: Vector2i = shell.island.built.raft_site
 	for far: int in range(2, 9):
 		for step: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
-			var cell: Vector2i = site + step * far
-			if not TerrainQuery.is_water(terrain.terrain_at(cell)) and not RaftBed.under(terrain, site).has(cell):
-				return shell.session.spawn_structure(GameState.content.get_entry(&"recipes", &"rain_catcher") as RecipeData, IslandLayout.cell_center(cell))
+			var at: Vector2 = IslandLayout.cell_center(site + step * far)
+			var free: bool = not shell.session.entities.get_children().any(func(node: Node) -> bool: return node is Node2D and (node as Node2D).position == at)
+			if free and not TerrainQuery.is_water(terrain.terrain_at(site + step * far)) and not RaftBed.under(terrain, site).has(site + step * far):
+				return shell.session.spawn_structure(GameState.content.get_entry(&"recipes", id) as RecipeData, at)
 	return null
 
 
-## solo4-2: the raft and the catcher are seen going, the site after them; the rule waits for none of it.
-func test_solo_the_hurricane_is_seen_to_take_the_raft_and_the_catcher() -> void:
+## solo4-2: the raft, the catcher and the still are seen going, the site after them; the rule waits for none of it.
+func test_solo_the_hurricane_is_seen_to_take_the_raft_and_the_catchers() -> void:
 	var shell: GameShell = await _on_the_key()
 	var raft: Raft = STORM._build_raft(shell)
-	var catcher: Node2D = _catcher_by_the_raft(shell)
+	var catcher: Node2D = by_the_raft(shell, &"rain_catcher")
+	var still := by_the_raft(shell, &"destilador") as SolarStill
 	assert_not_null(raft)
 	assert_not_null(catcher)
-	if raft == null or catcher == null:
+	assert_not_null(still)
+	if raft == null or catcher == null or still == null:
 		return
 	await _stand(shell, raft.global_position)
+	still.set_physics_process(false)
+	still.cups = 1
+	still.dripping = true
+	var stood: Vector2 = still.position + PropLook.top_left(PropLook.frame_of(SolarStill.ART, &"one").get_size(), SolarStill.ART_FOOT_PX)
 	STORM._turn(shell, STORM.WARNING_S - 0.5)
 	await wait_process_frames(2)
 	assert_eq(_taken(shell).size(), 0)
 	STORM._turn(shell, 1.0)
 	assert_true(STORM._gone(raft), "taken in the moment it always was")
 	assert_true(STORM._gone(catcher))
+	assert_true(STORM._gone(still))
 	var site := shell.session.get_node_or_null(NodePath(SandbarIsland.RAFT_SITE_NAME)) as BuildSite
 	assert_true(site != null and site.interactable.enabled, "and the new site can be used at once")
 	var going: Array[StormTaken] = _taken(shell)
-	assert_eq(going.size(), 2, "the raft and the catcher are drawn going")
+	assert_eq(going.size(), 3, "the raft, the catcher and the still are drawn going")
+	# A still draws itself, so it had no picture to copy and blinked out.
+	var stills: Array[StormTaken] = going.filter(func(one: StormTaken) -> bool: return one.pieces[0].picture == PropLook.frame_of(SolarStill.ART, &"one"))
+	assert_eq(stills.size(), 1, "the still as it stood, without its drop")
+	if stills.size() == 1:
+		var whole: StormTaken.Piece = stills[0].pieces[0]
+		assert_eq(whole.from - (whole.part.size / 2.0).floor(), stood, "from the very spot it stood on")
 	assert_false(_site_look(shell).visible, "with no empty site under the raft")
 	var wreck: StormTaken = null
 	for one: StormTaken in going:
@@ -408,31 +425,67 @@ func test_solo_what_is_out_of_the_picture_goes_unseen() -> void:
 	assert_true(STORM._gone(raft))
 	assert_eq(_taken(shell).size(), 0)
 	assert_true(_site_look(shell).visible)
+	shell.hud.hurricane_watch.step()
+	assert_true(shell.hud.hurricane_watch.told.has(HurricaneWatch.STARTED), "with nothing to see going, the line waits for nothing")
 
 
-## The storm's bar and the player's line come once the raft has gone, when they would cover it.
+## The storm's bar and the player's line come once the raft has gone: the bubble hangs down over a raft at their feet as
+## well. And the joke about the storm comes after what to do about it.
 func test_solo_the_bar_and_the_line_wait_for_what_goes() -> void:
 	var shell: GameShell = await _on_the_key()
 	var raft: Raft = STORM._build_raft(shell)
 	assert_not_null(raft)
 	if raft == null:
 		return
+	var bar: StormBar = shell.hud.storm_bar
+	var watch: HurricaneWatch = shell.hud.hurricane_watch
+	var album := AlbumKeeper.of(shell.session)
+	for own: Node in [bar, watch, album]:
+		own.set_process(false)
+	watch.step()
+	AlbumRig.hush(album)
+	album.perfil.album_seen = PackedStringArray()
 	# The raft right under the bar's place, and the player's bubble over it.
-	await _stand(shell, raft.global_position + Vector2(0.0, 56.0))
+	var by_it: Vector2 = raft.global_position
+	await _stand(shell, by_it + Vector2(0.0, 56.0))
 	STORM._turn(shell, STORM.WARNING_S + 0.5)
 	var wreck: StormTaken = _taken(shell)[0]
 	wreck.set_process(false)
-	shell.hud.storm_bar.step()
-	shell.hud.hurricane_watch.step()
-	var over_bar: bool = shell.hud.storm_bar.plate.get_global_rect().intersects(wreck.busy_rect())
-	assert_true(over_bar, "the bar would lie over it")
-	assert_false(shell.hud.storm_bar.shown, "so it waits")
-	assert_false(shell.hud.hurricane_watch.told.has(HurricaneWatch.STARTED), "and so does the line")
-	wreck.free()
-	shell.hud.storm_bar.step()
-	shell.hud.hurricane_watch.step()
-	assert_true(shell.hud.storm_bar.shown)
-	assert_true(shell.hud.hurricane_watch.told.has(HurricaneWatch.STARTED), "told a moment later, once")
+	bar.step()
+	watch.step()
+	assert_true(bar.plate.get_global_rect().intersects(wreck.busy_rect()), "the bar would lie over it")
+	assert_false(bar.shown, "so it waits")
+	assert_false(watch.told.has(HurricaneWatch.STARTED), "and so does the line")
+	# North of the raft the bar is free to come, and leaves the bubble no room but under their feet.
+	for off: Vector2 in [Vector2(0.0, -80.0), Vector2(32.0, -64.0), Vector2(-32.0, -48.0)]:
+		await _stand(shell, by_it + off)
+		watch.step()
+		album.step(AlbumKeeper.LOOK_S)
+		assert_false(watch.told.has(HurricaneWatch.STARTED), "nor does it hang over it, from %s" % off)
+	# The world runs faster while a party rests, and what goes does not: they wait for it, not for the storm's clock.
+	await _stand(shell, by_it + Vector2(0.0, 56.0))
+	STORM._turn(shell, StormTaken.LONGEST_S)
+	var steps: int = 0
+	while steps < 20 and wreck.is_in_group(StormTaken.GROUP):
+		bar.step()
+		watch.step()
+		assert_false(bar.shown or watch.told.has(HurricaneWatch.STARTED), "still going")
+		# Frames of a fifth of a second.
+		wreck.step(0.2)
+		album.step(0.2)
+		steps += 1
+	assert_gt(steps, 5)
+	album.step(AlbumKeeper.LOOK_S)
+	assert_eq(album.said, [] as Array[String], "the joke does not come first, not even in the frame that the raft is gone")
+	bar.step()
+	watch.step()
+	assert_true(bar.shown)
+	assert_eq(watch.told.back(), HurricaneWatch.STARTED, "told a moment later, once")
+	album.step(AlbumKeeper.LOOK_S)
+	assert_eq(album.said, [] as Array[String], "nor over what to do about it")
+	AlbumRig.free_bubble(album)
+	album.step(AlbumKeeper.LOOK_S)
+	assert_true(album.perfil.has_seen(&"el_ciclon"), "but it comes")
 
 
 ## duo4-11: the family's boat drifts out over the sea before it is gone; whoever comes after sees none.
@@ -586,6 +639,7 @@ func test_solo_what_the_storm_leaves_is_uncovered_by_the_sea() -> void:
 	assert_eq(entries.filter(_lies).size(), 0, "nothing yet")
 	var view := shell.island.get_node(^"Terrain") as TerrainView
 	await _draw_ground(view, 60)
+	var body := shell.session.body(1)
 	for fall: Array in [[10.0, 3], [30.0, 2]]:
 		STORM._turn(shell, fall[0])
 		for entry: Dictionary in shore:
@@ -594,9 +648,13 @@ func test_solo_what_the_storm_leaves_is_uncovered_by_the_sea() -> void:
 				assert_true(_lies(entry), "%s of ring %d lies there as the sea leaves it" % [entry["spec"]["item_id"], ring])
 				if _lies(entry):
 					assert_true(finds.is_under(entry["spec"]["cell"]), "with the water still drawn over it")
-					assert_false((entry["node"] as WorldItem).look.visible, "so it is not drawn yet")
+					var item := entry["node"] as WorldItem
+					assert_false(item.look.visible, "so it is not drawn yet")
+					assert_null(InteractionPicker.pick(item.global_position, [item.interactable] as Array[Interactable], body), "nor offered to whoever stands there")
 			elif ring < fall[1]:
 				assert_false(_lies(entry), "ring %d is still under water" % ring)
+		if fall[1] == 3:
+			_lay_from_the_hand(shell, finds)
 		finds._process(StormFinds.LOOK_EVERY_S)
 		await _draw_ground(view, 100)
 	for entry: Dictionary in inland:
@@ -620,7 +678,89 @@ func test_solo_what_the_storm_leaves_is_uncovered_by_the_sea() -> void:
 		finds._process(1.0)
 	for entry: Dictionary in shore:
 		if entry != early:
-			assert_true((entry["node"] as WorldItem).look.visible, "%s is seen" % entry["spec"]["cell"])
+			var item := entry["node"] as WorldItem
+			assert_true(item.look.visible, "%s is seen" % entry["spec"]["cell"])
+			assert_same(InteractionPicker.pick(item.global_position, [item.interactable] as Array[Interactable], body), item.interactable, "and offered")
+
+
+# What the player lays from their hands on sand that the sea is still drawn over, or lets fall there, is no find: it is
+# seen, and theirs to take up again, at once.
+func _lay_from_the_hand(shell: GameShell, finds: StormFinds) -> void:
+	var tide := TideKeeper.of(shell.session)
+	var body := shell.session.body(1)
+	var stood: Vector2 = body.global_position
+	var cells: Array = tide.rings.keys().filter(func(cell: Vector2i) -> bool: return tide.rings[cell] == 3 and tide.live.terrain_at(cell) == DataEnums.Terrain.BEACH and finds.is_under(cell))
+	assert_gt(cells.size(), 0)
+	var laid: Array[WorldItem] = []
+	var hear := func(node: Node) -> void: laid.append(node as WorldItem)
+	shell.session.pickups.child_entered_tree.connect(hear)
+	# On the very middle of the cell, where the island lays its own.
+	body.global_position = shell.session.to_global(IslandLayout.cell_center(cells[0]))
+	for id: StringName in [&"torch", &"snare"]:
+		body.inventory.add(id, 1)
+	assert_true(LightKeeper.of(shell.session).set_down(body, &"torch"))
+	var snare: int = body.inventory.slots.find_custom(func(slot: InventorySlot) -> bool: return slot.item_id == &"snare")
+	(body.find_children("*", "HandWork", true, false)[0] as HandWork)._set_trap(body, snare)
+	shell.session.spawn_pickup(&"rope", 1, body.position + Vector2(3.0, 0.0))
+	shell.session.pickups.child_entered_tree.disconnect(hear)
+	assert_eq(laid.map(func(item: WorldItem) -> StringName: return item.item_id), [&"torch", &"snare", &"rope"])
+	for item: WorldItem in laid:
+		assert_true(item.look.visible, "%s is seen as it is laid" % item.item_id)
+		assert_true(item.interactable.usable_by(body))
+		item.free()
+	body.global_position = stood
+
+
+# Every pick-up lying on the island.
+static func _lying(shell: GameShell) -> Array[WorldItem]:
+	var found: Array[WorldItem] = []
+	for node: Node in shell.session.pickups.get_children():
+		if node is WorldItem and not node.is_queued_for_deletion():
+			found.append(node as WorldItem)
+	return found
+
+
+# Those of them that are not drawn.
+static func _unseen(items: Array[WorldItem]) -> Array[WorldItem]:
+	return items.filter(func(item: WorldItem) -> bool: return not item.look.visible)
+
+
+## A run put away in mid-storm and gone on with: what the landing lays on the flooded beach is not seen lying on the sea,
+## however long that stands, but as the water leaves it. And a party that lands elsewhere while it stands (an arrest)
+## finds that island whole.
+func test_solo_in_mid_storm_nothing_lies_on_the_sea_and_nothing_stays_hidden() -> void:
+	RunSave.enabled = true
+	var shell: GameShell = await _on_the_key()
+	STORM._turn(shell, STORM.WARNING_S + 130.0)
+	await wait_process_frames(2)
+	assert_true(RunSaveKeeper.of(shell.session).save())
+	RunSaveKeeper.of(shell.session)._done = true
+	shell.back_to_title()
+	await wait_process_frames(2)
+	assert_true(shell.go_on_solo())
+	await wait_process_frames(3)
+	WeatherManager.stop()
+	var tide := TideKeeper.of(shell.session)
+	assert_eq(tide.surge_level, 3)
+	var finds := shell.session.get_node(NodePath(StormFinds.NAME)) as StormFinds
+	finds.set_process(false)
+	var flooded: Array[WorldItem] = _lying(shell).filter(func(item: WorldItem) -> bool: return tide.is_surged(StormFinds._cell_of(item)))
+	assert_gt(flooded.size(), 8, "the landing lays the beach again")
+	assert_eq(_unseen(_lying(shell)), flooded, "of all that lies there, what the sea is over is not drawn")
+	finds._process(StormFinds.WAIT_MOST_S + 1.0)
+	assert_eq(_unseen(flooded).size(), flooded.size(), "nor when they have waited long: the sea is still over it")
+	STORM._turn(shell, 55.0)
+	assert_eq(tide.surge_level, 2)
+	await _draw_ground(shell.island.get_node(^"Terrain") as TerrainView, 100)
+	finds._process(0.1)
+	for item: WorldItem in flooded:
+		var cell: Vector2i = StormFinds._cell_of(item)
+		assert_eq(item.look.visible, tide.rings[cell] == 3, "%s, ring %d, with the sea at 2" % [cell, tide.rings[cell]])
+	shell.travel.restart()
+	await wait_process_frames(3)
+	assert_gt(_lying(shell).size(), 8)
+	assert_eq(_unseen(_lying(shell)), [] as Array[WorldItem], "all of the island they land on is seen")
+	shell._end_run()
 
 
 ## The edge of a sea that goes out is over a cell until it has passed its middle, the ones by the land first.

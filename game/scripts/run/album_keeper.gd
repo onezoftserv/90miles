@@ -133,9 +133,10 @@ static func can_hurt(data: CreatureData) -> bool:
 
 # The kind never seen before whose turn it is, or null: one that can hurt first, then the nearest.
 func _next(watcher: PlayerBody) -> CreatureData:
-	# el-ciclon: the hurricane has no body: it is seen once it blows on the watcher's island.
+	# el-ciclon: the hurricane has no body: it is seen once it blows on the watcher's island. lo-que-el-ciclon-se-lleva:
+	# and once they have said what to do about it, which waits for what the storm is seen to take.
 	var storm := HurricaneKeeper.of(session)
-	if storm != null and storm.is_blowing() and not storm.boss_id.is_empty() and not perfil.has_seen(storm.boss_id):
+	if storm != null and storm.is_blowing() and not storm.boss_id.is_empty() and not perfil.has_seen(storm.boss_id) and not HurricaneWatch.owes(session):
 		var boss := GameState.content.get_entry(&"creatures", storm.boss_id) as CreatureData
 		if boss != null:
 			return boss

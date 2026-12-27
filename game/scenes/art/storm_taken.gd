@@ -9,7 +9,7 @@ extends Node2D
 
 ## Whatever is being taken is in it while it is: what the HUD would put over it waits (`covered`).
 const GROUP: StringName = &"storm_takes"
-## Longer than any of them lasts: past this into the storm nobody has to ask.
+## Longer than any of them lasts, and as long as a guest's screen waits for the host's word of what goes (`waits`).
 const LONGEST_S: float = 2.0
 const STEP_S: float = 1.0 / 12.0
 ## How far up a thing is lifted, a step each, before it lets go.
@@ -83,14 +83,20 @@ var _veiled: CanvasItem = null
 ## screen or draws nothing. Call it while the thing still stands.
 static func take(session: CoopSession, thing: Node2D) -> StormTaken:
 	var look: Array[Node2D] = _pictures(thing)
-	if look.is_empty() or not _on_screen(session, thing):
+	var still := thing as SolarStill
+	if (look.is_empty() and still == null) or not _on_screen(session, thing):
 		return null
 	var taken := StormTaken.new()
 	taken._seed = hash(Vector2i(thing.global_position.round()))
 	if thing is Raft:
 		taken._break_up(session, look)
+	elif still != null:
+		# A still has no picture of its own in the tree: it draws itself. Its drop stays behind.
+		var frame: Texture2D = PropLook.frame_of(SolarStill.ART, StringName(String(still.look()).trim_suffix(SolarStill.DRIP_SUFFIX)))
+		taken._tumble(session, frame, still.global_position + PropLook.top_left(frame.get_size(), SolarStill.ART_FOOT_PX), false)
 	else:
-		taken._tumble(session, look)
+		var sprite: Node2D = _largest(look)
+		taken._tumble(session, _texture_of(sprite), _corner_of(sprite), _is_mirrored(sprite))
 	session.add_child(taken)
 	return taken
 
@@ -103,6 +109,13 @@ static func covered(asker: Node, box: Rect2) -> bool:
 		if (node as CanvasItem).is_visible_in_tree() and box.intersects(node.call(&"busy_rect")):
 			return true
 	return false
+
+
+## Whether the HUD's piece in `box` of `asker`'s screen waits as `keeper`'s storm comes in: over what is being taken,
+## and on a guest whose own count got there before the host's word, while nobody here knows yet what goes.
+static func waits(asker: Node, keeper: HurricaneKeeper, box: Rect2) -> bool:
+	var blown_s: float = keeper.elapsed_s()
+	return covered(asker, box) or (blown_s >= 0.0 and blown_s < LONGEST_S and not keeper.has_broken())
 
 
 func _init() -> void:
@@ -201,11 +214,9 @@ func _break_up(session: CoopSession, look: Array[Node2D]) -> void:
 
 
 # A rain catcher or a still: in one piece, end over end.
-func _tumble(session: CoopSession, look: Array[Node2D]) -> void:
+func _tumble(session: CoopSession, texture: Texture2D, corner: Vector2, mirrored: bool) -> void:
 	_lifts = 2
-	var sprite: Node2D = _largest(look)
-	var texture: Texture2D = _texture_of(sprite)
-	var piece: Piece = _add(texture, Rect2(Vector2.ZERO, texture.get_size()), _corner_of(sprite) - session.global_position, _is_mirrored(sprite))
+	var piece: Piece = _add(texture, Rect2(Vector2.ZERO, texture.get_size()), corner.round() - session.global_position, mirrored)
 	piece.hop = 9.0
 	piece.hops = 3
 	piece.turns_every = 2

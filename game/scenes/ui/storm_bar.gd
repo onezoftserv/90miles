@@ -62,7 +62,7 @@ func step() -> void:
 	plate.face = keeper.tuning.bar_face
 	_longest = BossPlate.longest(PackedStringArray([keeper.tuning.bar_line(true, locale), keeper.tuning.bar_line(false, locale)]))
 	draw_as(rising)
-	if keeper.elapsed_s() < StormTaken.LONGEST_S and StormTaken.covered(self, plate.get_global_rect()):
+	if StormTaken.waits(self, keeper, plate.get_global_rect()):
 		shown = false
 		visible = false
 

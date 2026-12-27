@@ -208,9 +208,10 @@ func fly_offset() -> Vector2:
 	return ((out_of - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * (LOW_HOP_PX if low else FLY_HOP_PX) - hand_px * (1.0 - t))).round()
 
 
-## bicho-que-se-ve-venir: whether this peer draws it by now: what a swing knocked loose comes with the blow.
+## bicho-que-se-ve-venir: whether this peer draws it by now: what a swing knocked loose comes with the blow, and what
+## the storm leaves once the sea has run off it (StormFinds).
 func is_seen() -> bool:
-	return fly_left_s <= 0.0 or low_hand.is_finite() or (_wait_s if _wait_s >= 0.0 else _asked_wait_s()) <= 0.0
+	return look.visible and (fly_left_s <= 0.0 or low_hand.is_finite() or (_wait_s if _wait_s >= 0.0 else _asked_wait_s()) <= 0.0)
 
 
 # las-manos-en-la-obra D1: how long the swing under way still holds what it will let go of here.

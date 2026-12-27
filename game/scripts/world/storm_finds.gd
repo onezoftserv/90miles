@@ -7,7 +7,7 @@ extends Node
 ##   is going back and nobody has its place in view. Each once: what is taken meanwhile is not laid again. What is
 ##   left at the storm's end (a place somebody looked at all that time) the island lays then, thrown in by the wind.
 ## - Every peer: a find laid where the sea is still drawn over the sand is drawn once its edge has run off it
-##   (TideCreep). It can be taken from the first moment: drawing only.
+##   (TideCreep), and offered to this peer's own player from then on (WorldItem.is_seen). Where it lies is the host's.
 ## A session child under one name on every peer, gone with the island. Offline the same, with one player.
 
 const NAME: StringName = &"StormFinds"
@@ -16,7 +16,7 @@ const LOOK_EVERY_S: float = 0.5
 ## Half the picture, and as much more round it as a find's own picture and a camera on its way need.
 const HALF_VIEW_PX: Vector2 = Vector2(320.0, 180.0)
 const ROUND_IT_PX: float = 48.0
-## A find is never kept out of the picture longer than this.
+## A find is never kept out of the picture longer than this once the surge has left it.
 const WAIT_MOST_S: float = 12.0
 ## Where the last gust throws a find in from, as seen from its place: upwind.
 const BLOWN_IN_PX: Vector2 = Vector2(64.0, -24.0)
@@ -48,7 +48,20 @@ static func furnish(session: CoopSession, tide: TideKeeper, view: TerrainView, w
 	tide.surged.connect(finds._on_surged)
 	session.pickups.child_entered_tree.connect(finds._on_laid)
 	session.add_child(finds)
+	# Whoever joins in mid-storm has the host's pick-ups before the island that they lie on.
+	for node: Node in session.pickups.get_children():
+		if node is WorldItem and tide.is_surged(_cell_of(node as WorldItem)):
+			finds._on_laid(node)
 	return finds
+
+
+# Nothing stays hidden without it.
+func _exit_tree() -> void:
+	for id: int in _under:
+		var item := instance_from_id(id) as WorldItem
+		if item != null:
+			item.look.visible = true
+	_under.clear()
 
 
 func _process(delta: float) -> void:
@@ -56,6 +69,9 @@ func _process(delta: float) -> void:
 		var item := instance_from_id(id) as WorldItem
 		if item == null:
 			_under.erase(id)
+			continue
+		# What the island laid while the surge stands (a run gone on with, a friend who comes) waits for it to go.
+		if _tide.is_surged(_cell_of(item)):
 			continue
 		_under[id] += delta
 		if _under[id] >= WAIT_MOST_S or not is_under(_cell_of(item)):
@@ -115,15 +131,22 @@ func is_under(cell: Vector2i) -> bool:
 	return TerrainQuery.is_water(_view.paint.grid.terrain_at(cell)) or _view.creep.still_over(cell)
 
 
-# A find that came to lie under the sea's edge: not what a player set down, nor what flies there.
+# A find that came to lie under the sea's edge: not what a player set down or laid from their hands, nor what flies there.
 func _on_laid(node: Node) -> void:
 	var item := node as WorldItem
-	if item == null or item.set_down or item.fly_from.is_finite():
+	# The next island's own are laid in the frame this one goes, before this is freed.
+	if item == null or not is_inside_tree() or item.set_down or item.low_hand.is_finite() or item.fly_from.is_finite():
 		return
 	var cell: Vector2i = _cell_of(item)
 	if not _tide.rings.has(cell) or not is_under(cell):
 		return
+	# The island lays its own at the middle of a cell. What anybody else lets fall there is seen at once.
+	if item.position != IslandLayout.cell_center(cell):
+		return
 	_under[item.get_instance_id()] = 0.0
+	if item.is_node_ready():
+		item.look.visible = false
+		return
 	# Its look is there once it is ready.
 	item.ready.connect(func() -> void: item.look.visible = false, CONNECT_ONE_SHOT)
 
