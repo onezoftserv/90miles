@@ -117,6 +117,6 @@ func _steal(creature: Creature, world: CreatureWorld) -> void:
 			var stack: InventorySlot = Creature.stack_of(body.inventory, id)
 			if not body.inventory.remove_id(id, 1):
 				break
-			creature.carry(id, 1, stack.uses_left, stack.spoil_left_s)
+			creature.carry(id, 1, stack.uses_left, stack.spoil_left_s, body)
 			left -= 1
 	world.crossing.touch()

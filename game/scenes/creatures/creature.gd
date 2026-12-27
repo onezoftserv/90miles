@@ -27,6 +27,15 @@ var world: CreatureWorld = null
 var carried: Dictionary[StringName, int] = {}
 # What each of them was like when it was taken: its freshness and, for a tool, its uses.
 var _carried_stacks: Dictionary[StringName, InventorySlot] = {}
+## Synced for a creature that steals, as it changes (bicho-que-se-ve-venir, art-pass "A theft is seen"): what it
+## carries off, "" for nothing (the host reads it off `carried`); the peer of the player it took that from, 0 for
+## something that lay there; and how many times it took something. Every peer draws the flight and the haul from
+## them (CarriedLook).
+var haul: StringName = &"":
+	get:
+		return haul if _is_drawn_only() or carried.has(haul) else _any_carried()
+var haul_from: int = 0
+var haul_count: int = 0
 ## Where it lives (a gull's palm).
 var nest: Vector2 = Vector2.ZERO
 ## la-nevera-a-la-deriva (creatures-ai "A home range given by a set piece"), host: a home range of its
@@ -168,6 +177,8 @@ func _ready() -> void:
 	add_child(NetOver.new())  # enredado: drawing only.
 	add_child(HitFlash.new())  # la-pelea: drawing only.
 	add_child(BleedDrops.new())  # la-herida: drawing only.
+	if steals(data):
+		add_child(CarriedLook.new())  # bicho-que-se-ve-venir: drawing only.
 	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
 		add_child(BossBar.new())  # el-tigre: drawing only.
 	if data != null and health_left <= 0.0:
@@ -227,6 +238,12 @@ func attach_sync() -> void:
 		config.add_property(NodePath(property))
 		config.property_set_spawn(NodePath(property), true)
 		config.property_set_replication_mode(NodePath(property), SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
+	# bicho-que-se-ve-venir: a theft is rare, so it is sent when it happens and not with every place.
+	if steals(data):
+		for property: String in [".:haul", ".:haul_from", ".:haul_count"]:
+			config.add_property(NodePath(property))
+			config.property_set_spawn(NodePath(property), true)
+			config.property_set_replication_mode(NodePath(property), SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
 	var sync := MultiplayerSynchronizer.new()
 	sync.name = SYNC_NAME
 	sync.replication_interval = SyncPace.FAST_S
@@ -494,9 +511,31 @@ func loot_offset(piece: int) -> Vector2:
 	return Vector2.from_angle(turn + float(piece) * LOOT_TURN) * LOOT_THROW_PX
 
 
+## Whether an animal of `of_data`'s kind carries off what is not its own.
+static func steals(of_data: CreatureData) -> bool:
+	return of_data != null and not (of_data.steal_from.is_empty() and of_data.steal_item_ids.is_empty())
+
+
+## Host (bicho-que-se-ve-venir): it has just taken one or more of `id`: out of `body`'s hands, or, with none, from
+## where it lay. Every peer sees it.
+func took(id: StringName, body: PlayerBody = null) -> void:
+	haul = id
+	haul_from = 0
+	if body != null and is_inside_tree():
+		var session := CoopSession.of(self)
+		haul_from = session.peer_of(body) if session != null else 0
+	haul_count += 1
+
+
+func _any_carried() -> StringName:
+	for id: StringName in carried:
+		return id
+	return &""
+
+
 ## Host: it takes `count` of `id` as they were: `uses` left and `spoil_left_s` of freshness, -1 for a
-## fresh one. Call it only for what it really took.
-func carry(id: StringName, count: int, uses: int = -1, spoil_left_s: float = -1.0) -> void:
+## fresh one, out of `from`'s hands or off the ground. Call it only for what it really took.
+func carry(id: StringName, count: int, uses: int = -1, spoil_left_s: float = -1.0, from: PlayerBody = null) -> void:
 	var had: int = carried.get(id, 0)
 	var item := GameState.content.get_entry(&"items", id) as ItemData
 	var arriving: float = spoil_left_s if spoil_left_s >= 0.0 or item == null else item.spoil_s
@@ -509,6 +548,7 @@ func carry(id: StringName, count: int, uses: int = -1, spoil_left_s: float = -1.
 	else:
 		stack.spoil_left_s = (stack.spoil_left_s * had + arriving * count) / float(had + count)
 	carried[id] = had + count
+	took(id, from)
 
 
 ## Host: the uses left of the `id` it carries, -1 for a fresh one.

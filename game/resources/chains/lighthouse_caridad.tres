@@ -41,8 +41,8 @@ hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft. If y
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")
 route_id = &"tarp_sail"
-hint_es = "Con la vela puesta en la balsa, espera la brisa: aquí sopla después de la turbonada. Recoge la vela si avisan otra."
-hint_en = "With the sail on the raft, wait for the trade wind that follows the squall. Furl the sail if another squall is coming."
+hint_es = "Aquí la brisa sopla después de la turbonada, y no dura. Con la vela puesta en la balsa, zarpa mientras sople. Recógela si avisan otra turbonada."
+hint_en = "Here the trade wind follows the squall, and it doesn't last. With a sail on the raft, leave while it blows. Furl it if another squall is coming."
 
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")

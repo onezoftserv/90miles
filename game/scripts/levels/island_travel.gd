@@ -542,6 +542,17 @@ func is_final_crossing() -> bool:
 	return on_last_island() and next_id().is_empty()
 
 
+## cuento-completo: whether the island a crossing that leaves now reaches has sand to land on: every one but the final
+## approach's buoy. True with no island ahead.
+func sand_ahead() -> bool:
+	var next: StringName = next_id()
+	if next.is_empty() or not GameState.content.has_entry(&"chains", next):
+		return true
+	var chain := GameState.content.get_entry(&"chains", next) as ChainData
+	var drawn: ChainVariantData = ChainVariants.pick(chain, _next_index(next), run_seed())
+	return ChainVariants.generating(chain, drawn).landing_terrain == DataEnums.Terrain.BEACH
+
+
 ## el-guardacostas: the act (0-based, Journey.act) a crossing that leaves now closes, or −1: the act
 ## of the island left when the island it reaches belongs to a later one. The final crossing closes
 ## none here (it ends the journey, not an act).

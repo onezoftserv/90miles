@@ -9,6 +9,10 @@ extends RefCounted
 const HOLDS_S: float = 0.15
 ## Less than this is no step: what two sums of the same numbers differ by, never what a leg does.
 const STILL_PX: float = 0.01
+## The one it bites is within about sixty degrees of where it faces (a guest's screen is a line behind the host's),
+## or on it.
+const FACES_FROM: float = 0.5
+const ON_IT_PX: float = 4.0
 
 ## Where the drawing stands from the creature's place, how much lower its body is, how high its feet are
 ## over the ground line, and how far it walked this frame.
@@ -49,7 +53,9 @@ func read(creature: Creature, entry: CreatureArtEntry, state: StringName, riding
 	var raw: Vector2 = creature.position
 	_walk(raw - creature.let_go_px(), delta)
 	_windup = CreatureTell.shown_of(creature, entry)
-	var prey: Vector2 = _prey(creature, Vector2.ZERO) if beats.wants_prey(creature, entry, state) else Vector2.INF
+	var prey := Vector2.INF
+	if beats.wants_prey(creature, entry, state):
+		prey = _bitten(creature, beats.reach_px(entry)) if beats.points(creature, entry) else _prey(creature, Vector2.ZERO)
 	beats.step(creature, entry, state, prey, raw, travel_px, delta)
 	_state = state
 	offset = beats.offset
@@ -219,15 +225,40 @@ func _sink(creature: Creature, entry: CreatureArtEntry, state: StringName) -> vo
 
 # The way from the drawn body to the nearest player in play, or Vector2.INF.
 func _prey(creature: Creature, off: Vector2) -> Vector2:
-	if not creature.is_inside_tree():
-		return Vector2.INF
-	var from: Vector2 = creature.global_position + off
 	var best := Vector2.INF
+	for way: Vector2 in _ways(creature, off):
+		if best == Vector2.INF or way.length_squared() < best.length_squared():
+			best = way
+	return best
+
+
+# bicho-que-se-ve-venir (art-pass "A bite reaches the one bitten"): the way to the one it turned to: of the players in
+# its reach the nearest to the line it faces along, with none there the nearest it faces, and Vector2.INF when it faces
+# nobody. A friend who stands nearer, but not where it looks, is not the one.
+func _bitten(creature: Creature, reach_px: float) -> Vector2:
+	var line: Vector2 = creature.facing.normalized()
+	var best := Vector2.INF
+	var least: float = INF
+	for way: Vector2 in _ways(creature, Vector2.ZERO):
+		if way.length() > ON_IT_PX and way.normalized().dot(line) < FACES_FROM:
+			continue
+		# One in reach is before any that is not.
+		var off_px: float = way.distance_to(line * maxf(way.dot(line), 0.0)) if way.length() <= reach_px else way.length() + reach_px
+		if off_px < least:
+			least = off_px
+			best = way
+	return best
+
+
+# The ways from the drawn body to the players in play.
+func _ways(creature: Creature, off: Vector2) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	if not creature.is_inside_tree():
+		return found
+	var from: Vector2 = creature.global_position + off
 	for node: Node in creature.get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as PlayerBody
 		if body == null or body.multiplayer != creature.multiplayer or not CoopSession.is_alive(body) or body.left_island or body.captive or body.taken:
 			continue
-		var way: Vector2 = body.global_position - from
-		if best == Vector2.INF or way.length_squared() < best.length_squared():
-			best = way
-	return best
+		found.append(body.global_position - from)
+	return found

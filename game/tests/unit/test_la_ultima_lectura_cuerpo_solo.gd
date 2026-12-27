@@ -279,6 +279,38 @@ func test_solo_the_visions_wait_until_the_stroke_was_read() -> void:
 	assert_almost_eq(hud.notice._for_s, HudNotice.read_s(told), 0.001, "for as long as it takes to read")
 
 
+# cabos-de-los-textos: a phone at 30 pictures looks at the bars in one picture and lets the body speak in the next
+# (PhoneThrift), and the stroke may come before either.
+func test_solo_the_visions_wait_on_a_phone_that_takes_turns_too() -> void:
+	for first: int in 2:
+		var shell := _shell()
+		await wait_process_frames(2)
+		var hud := shell.hud
+		hud.set_process(false)
+		var thrift := PhoneThrift.new()
+		thrift.take(hud.meters)
+		thrift.take(hud.meter_voices)
+		for _i: int in 2 + first:
+			thrift.picture(1.0 / 30.0, true)
+		hud.notice.clear()
+		_hush()
+		hud.meter_voices.tick(hud.meter_voices.tuning.settle_s + STEP_S)
+		_strike()
+		body.meters.force_vision()
+		for picture: int in 4:
+			thrift.picture(1.0 / 30.0, true)
+			hud._process(1.0 / 30.0)
+			assert_eq(hud.notice.shown_text(), "", "picture %d, whoever is first: %d" % [picture, first])
+		assert_true(OwnVoice.has_bubble(session, 1), "the body says it")
+		hud.meter_voices.held = true
+		_hush()
+		hud._process(1.0 / 30.0)
+		assert_true(_spanish(words.lines[&"seeing_things"]).has(hud.notice.shown_text()), "then what the eyes do")
+		thrift.picture(1.0 / 30.0, false)
+		rig.after()
+		rig = null
+
+
 func test_solo_visions_that_are_over_are_not_told() -> void:
 	var shell := _shell()
 	await wait_process_frames(2)

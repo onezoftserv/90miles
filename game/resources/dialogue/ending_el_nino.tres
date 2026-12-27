@@ -235,8 +235,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_count")])
 script = ExtResource("3_dl")
 id = &"ending_el_nino_hint"
 speaker_id = &"narrator"
-text_es = "Hay quien anda solo por los cayos con hambre. Dale de comer y llévalo hasta el final."
-text_en = "Somebody is out on the cays alone and hungry. Feed them and take them all the way."
+text_es = "Hay un chama solo por los cayos, con hambre. Dale de comer y llévalo hasta el final."
+text_en = "There's a kid alone out on the cays, and hungry. Feed him and take him all the way."
 
 [sub_resource type="Resource" id="State_hint"]
 script = ExtResource("2_ds")

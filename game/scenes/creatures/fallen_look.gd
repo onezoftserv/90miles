@@ -52,6 +52,8 @@ var _bursts: int = 0
 ## las-manos-en-la-obra D1: a creature killed by a swing is gone on the tick of the hit, before the stroke is
 ## seen: what is left of it stands as it was until the blow lands.
 var _waits: bool = true
+## bicho-que-se-ve-venir: what it had stolen (CarriedLook), still on it until the blow lands and lets it fly out.
+var _haul: Node2D = null
 
 
 ## Lays what is left of the creature of `kind` that died at `at` (global pixels), one of `creatures`' children,
@@ -117,6 +119,9 @@ func step(delta: float) -> void:
 		_waits = SwingArc.until_blow(self, global_position) > 0.0
 		if _waits:
 			return
+		if _haul != null:
+			_haul.queue_free()
+			_haul = null
 	age_s += delta
 	if age_s >= life_s():
 		queue_free()
@@ -189,6 +194,15 @@ func _take(dead: Creature, look: CreatureLook, entry: CreatureArtEntry) -> void:
 		_shadow = look.shadow.duplicate(0) as Sprite2D
 		add_child(_shadow)
 	add_child(_sprite)
+	var carried := dead.get_node_or_null(NodePath(CarriedLook.NODE_NAME)) as CarriedLook
+	if carried != null and carried.visible:
+		_haul = Node2D.new()
+		_haul.position = carried.position - look.position
+		_haul.add_child(carried.sprite.duplicate(0))
+		add_child(_haul)
+		if _haul.position.y < 0.0:
+			move_child(_haul, 0)
+		carried.visible = false
 	# Its water line as the look had it, whatever else that skin says.
 	var worn := look.sprite.material as ShaderMaterial
 	var skin: ShaderMaterial = worn.duplicate() as ShaderMaterial if entry.water_line and worn != null else ShaderMaterial.new()

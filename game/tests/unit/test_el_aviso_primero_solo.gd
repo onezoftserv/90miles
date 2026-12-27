@@ -88,6 +88,8 @@ func test_solo_a_squall_running_at_launch_is_told_and_the_opening_waits() -> voi
 	var hud := _hud(crossing)
 	_watch(crossing, hud, 9.8)
 	assert_eq(hud.current_line("es"), text.squall_near[0], "still told, the opening behind it")
+	# a-su-hora: the opening waits for whoever is overboard, so the lone player does as they are told and stays on her.
+	crossing._set_state(1, Crossing.Rider.TIED)
 	_watch(crossing, hud, 10.2)
 	assert_eq(hud.current_line("es"), text.stream_opening[0], "the Stream's line comes after it")
 	_watch(crossing, hud, 15.5)

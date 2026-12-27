@@ -49,6 +49,9 @@ extends Resource
 @export_group("Another raft")
 ## la-balsa-de-al-lao: the line as it comes into sight (empty: none).
 @export var sight_line: PackedStringArray = PackedStringArray()
+## a-su-hora: somebody in trouble, gone in a few seconds: that call goes before a danger already told that is still
+## far. Any other waits until no danger has the row.
+@export var needs_help: bool = false
 ## Hailed from the deck's rail on its side as long as it is in sight, never fished out: it stays on the
 ## sea and rows on.
 @export var hailed: bool = false

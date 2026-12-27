@@ -67,6 +67,9 @@ enum CrossingEvent {
 ## "Telling a chain variant"); empty says nothing. A variant says its own line or none, never this one.
 @export var landing_line_es: String = ""
 @export var landing_line_en: String = ""
+## a-su-hora: whether that line tells of a far place by a way written in its words ("pa'l este"), so that it waits for
+## clear air as one with `{rumbo}` does (VariantWatch).
+@export var landing_line_far: bool = false
 
 @export_group("Run")
 ## Chain family; used by the run graph, filters and carry-over.

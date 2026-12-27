@@ -35,7 +35,8 @@ static func keeper(session: Node) -> Node:
 
 
 ## Host: `plan` as this run may meet it: without its bottle once the run has found its share, or on the
-## `last` crossing: the note speaks of the next island, and there is none (sin-proxima-isla).
+## `last` crossing: the note speaks of the next island, and there is none (sin-proxima-isla). cuento-completo: the
+## same for one that lands where there is no sand to plant its pole in (the buoy).
 static func allowed(plan: CrossingPlan, session: Node, tuning: CrossingTuning, last: bool = false) -> CrossingPlan:
 	var bottle_keeper: Node = keeper(session)
 	var index: int = piece(tuning)

@@ -85,6 +85,7 @@ func _swoop(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if id.is_empty():
 		return
 	creature.carried[id] = creature.carried.get(id, 0) + 1
+	creature.took(id, target as PlayerBody)
 	_away = creature.position - creature.nest
 	_begin_flee(creature.data.steal_interval_s)
 
