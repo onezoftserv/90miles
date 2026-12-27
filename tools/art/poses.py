@@ -34,8 +34,11 @@ NECK_ROW = 18
 ## The shoulders' top, left out when lying.
 LIE_DELETED_ROWS = frozenset({18, 19})
 ## Where the head block moves when lying: against the turned body (whose columns end at
-## 31 - 20 = 11), its bottom on the feet row 30.
-HEAD_SHIFT = (5, 13)
+## 31 - 20 = 11), its bottom on the feet row 30. se-te-ve-en-el-cuerpo: the widest row of the head itself starts
+## at HEAD_LEFT, and it is the head, not the hair round it, that meets the shoulders; hair or a hat wider than
+## that lies over them.
+HEAD_LEFT = 9
+HEAD_SHIFT = (CELL - 1 - max(LIE_DELETED_ROWS) - HEAD_LEFT, 13)
 ## The lying body's chest (its shirt), which the breath frame lifts 1 px.
 CHEST_COLUMNS = range(7, 12)
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
@@ -77,7 +80,21 @@ def _lie(x, y):
 
 
 LIE = Rule("lying", _lie, LIE_DELETED_ROWS)
-CHEST_LIFT = Rule("chest lift", lambda x, y: (x, y - 1) if x in CHEST_COLUMNS else (x, y))
+
+
+def _breath_of(lie, neck_row, chest):
+    """The lying rule `lie` with the chest 1 px up. se-te-ve-en-el-cuerpo: the chest alone: a hat's brim or long
+    hair that lies over it belongs to the head and stays."""
+    def mapping(x, y):
+        target = lie(x, y)
+        if target is None or y < neck_row or target[0] not in chest:
+            return target
+        return (target[0], target[1] - 1)
+
+    return mapping
+
+
+LIE_BREATH = Rule("lying breath", _breath_of(_lie, NECK_ROW, CHEST_COLUMNS), LIE_DELETED_ROWS)
 
 ## el-chama (caras-propias 5.1): the boy's figure, Yunior's. It is the MetroCity figure with three
 ## torso rows taken out of every walk frame (BOY_SHRINK_ROWS of a frame at rest; on a raised walk
@@ -134,7 +151,7 @@ def _lie_boy(x, y):
 
 CROUCH_BOY = Rule("boy crouch", _crouch_boy, BOY_CROUCH_DELETED_ROWS)
 LIE_BOY = Rule("boy lying", _lie_boy, BOY_LIE_DELETED_ROWS)
-CHEST_LIFT_BOY = Rule("boy chest lift", lambda x, y: (x, y - 1) if x in BOY_CHEST_COLUMNS else (x, y))
+LIE_BREATH_BOY = Rule("boy lying breath", _breath_of(_lie_boy, BOY_NECK_ROW, BOY_CHEST_COLUMNS), BOY_LIE_DELETED_ROWS)
 
 ## la-panza (caras-propias 5.2): the figure of a woman seven months pregnant, Marisol's. It is the
 ## MetroCity figure with a belly laid on every walk frame (the recipe's `bump` drawing of frame 0,
@@ -173,7 +190,7 @@ class MadeCell:
     rules: tuple
 
 
-def _made_cells(crouch=CROUCH, lie=LIE, chest_lift=CHEST_LIFT):
+def _made_cells(crouch=CROUCH, lie=LIE, breath=LIE_BREATH):
     cells = []
     for row in range(len(FACINGS)):
         for column, source in zip(CROUCH_COLUMNS, CROUCH_FROM):
@@ -181,14 +198,14 @@ def _made_cells(crouch=CROUCH, lie=LIE, chest_lift=CHEST_LIFT):
         for column, source in zip(SWIM_COLUMNS, SWIM_FROM):
             cells.append(MadeCell(column, row, source, row, ()))
     cells.append(MadeCell(DOWNED_COLUMNS[0], DOWNED_ROW, 0, 0, (lie,)))
-    cells.append(MadeCell(DOWNED_COLUMNS[1], DOWNED_ROW, 0, 0, (lie, chest_lift)))
+    cells.append(MadeCell(DOWNED_COLUMNS[1], DOWNED_ROW, 0, 0, (breath,)))
     cells.append(MadeCell(DEAD_COLUMN, DOWNED_ROW, 0, 0, (lie,)))
     return tuple(cells)
 
 
 MADE_CELLS = _made_cells()
 ## el-chama: each figure's made cells. "" is the MetroCity figure every grown body shares.
-FIGURES = {"": MADE_CELLS, "boy": _made_cells(CROUCH_BOY, LIE_BOY, CHEST_LIFT_BOY), PANZA: _made_cells(CROUCH_PANZA, LIE, CHEST_LIFT)}
+FIGURES = {"": MADE_CELLS, "boy": _made_cells(CROUCH_BOY, LIE_BOY, LIE_BREATH_BOY), PANZA: _made_cells(CROUCH_PANZA)}
 ## The figure each body sheet is drawn on; an overlay takes its body's.
 BODY_FIGURES = {"body_man": "", "body_woman": "", "body_boy": "boy", "body_woman_panza": PANZA}
 

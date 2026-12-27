@@ -86,7 +86,14 @@ func _pose_now() -> PlayerPose.Pose:
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
 	# Whether the body moves does not change the head's family (standing and walking share it).
-	return PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, false, seat_of(body))
+	return PlayerPose.pick(body.movement_state, body.stealth_state, is_down(body), dead, false, seat_of(body))
+
+
+## se-te-ve-en-el-cuerpo: whether `body` is down, by its own flag or by its meters'. The two change together, but for one
+## who has just joined the meters come with the body and its flag a few frames later.
+static func is_down(body: PlayerBody) -> bool:
+	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
+	return body.downed or (meters != null and (meters.downed or meters.last_stand))
 
 
 ## la-gente-se-mueve D5: whether `body` sits or sleeps where it is, from the states every peer has: tied to

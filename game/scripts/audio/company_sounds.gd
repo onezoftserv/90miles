@@ -78,14 +78,14 @@ class Friend:
 		body = of
 		var cues: HurtCueTuning = HurtCues.tuning()
 		for meter: DataEnums.Meter in MEALS:
-			watches[meter] = MeterWatch.new(cues.change_margin, cues.steady_forget_s)
+			watches[meter] = MeterWatch.of_health() if meter == DataEnums.Meter.HEALTH else MeterWatch.new(cues.change_margin, cues.steady_forget_s)
 
 	func look(delta: float) -> void:
 		var meters: SurvivalMeters = body.meters
 		hit = 0.0
 		better = false
 		for meter: DataEnums.Meter in MEALS:
-			var change: MeterWatch.Change = watches[meter].observe(meters.value(meter), meters.dead, delta)
+			var change: MeterWatch.Change = MeterWatch.sort_health(watches[meter], meters, delta) if meter == DataEnums.Meter.HEALTH else watches[meter].observe(meters.value(meter), meters.dead, delta)
 			better = better or change == MeterWatch.Change.JUMP
 			if change == MeterWatch.Change.HIT and meter == DataEnums.Meter.HEALTH:
 				hit = -watches[meter].last_change

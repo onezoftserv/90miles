@@ -22,6 +22,10 @@ const EPSILON_S: float = 0.000001
 var dir: Dir = Dir.DOWN
 ## The last side faced, for lying poses drawn while facing up or down.
 var last_side: Dir = Dir.RIGHT
+## se-te-ve-en-el-cuerpo: whether the body lies: it keeps the side it fell to, whoever drags it and wherever it drifts.
+var lies: bool = false
+## Slower than this is no walk (tiles/s): WindStance asks for more while something carries the body.
+var still_tiles_s: float = DEAD_ZONE_TILES_S
 var _moving: bool = false
 var _tiles_s: float = 0.0
 # The drawn positions seen in the window, oldest first, and how long ago each was seen.
@@ -58,7 +62,7 @@ func observe(position: Vector2, delta: float) -> void:
 		_tiles_s = 0.0
 		return
 	_tiles_s = change.length() / TILE_PX / span_s
-	_moving = _tiles_s >= DEAD_ZONE_TILES_S
+	_moving = _tiles_s >= still_tiles_s
 	if _moving:
 		turn(change)
 
@@ -66,6 +70,8 @@ func observe(position: Vector2, delta: float) -> void:
 ## Turns to face along `way`: the larger axis wins and a tie faces sideways. la-gente-se-mueve D4: a look
 ## also turns its body to what it works on or strikes at.
 func turn(way: Vector2) -> void:
+	if lies:
+		return
 	match way_of(way):
 		Vector2i.LEFT:
 			dir = Dir.LEFT

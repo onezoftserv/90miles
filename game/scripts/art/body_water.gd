@@ -21,6 +21,8 @@ const FEET: Vector2 = Vector2(0.0, PlayerLook.FEET_PX)
 ## A stroke that is heard, and a step.
 const STROKE: StringName = &"stroke"
 const STEPS: Array[StringName] = [&"walk", &"run", &"carry"]
+## What the body of one who lies says it does.
+const LYING_STATES: Array[MovementStep.Move] = [MovementStep.Move.WALK, MovementStep.Move.DRAGGED]
 const CLIMB_PROMPT: StringName = &"climb_aboard"
 const PULL_PROMPT: StringName = &"pull"
 ## Where the water runs off a body, from its feet up.
@@ -36,6 +38,8 @@ var passage: WaterPassage = null
 ## The marks under the figure and over it.
 var under: SeaMarks = null
 var over: SeaMarks = null
+## se-te-ve-en-el-cuerpo: the water round the figure while it lies.
+var lying: LyingWater = null
 ## The crossing the body rides now, or null.
 var crossing: Crossing = null
 ## Seconds it has kept still in the water beside a vessel, and whether it swims to keep up.
@@ -48,6 +52,9 @@ var _over: Vector2 = Vector2.ZERO
 var _drip: float = 0.0
 ## Whether the last dry ground it stood on was a cliff's.
 var _on_cliff: bool = false
+## se-te-ve-en-el-cuerpo: whether it got up in the water and its state, which is still the lying body's, has not said yet
+## that it swims.
+var _up_in_water: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -65,6 +72,9 @@ func _init(look: PlayerLook) -> void:
 	under.name = &"MarksUnder"
 	over = SeaMarks.new(tuning)
 	over.name = &"MarksOver"
+	lying = LyingWater.new()
+	look.add_child(lying)
+	look.move_child(lying, 0)
 	look.add_child(under)
 	look.add_child(over)
 	look.gesture_beat.connect(_on_beat)
@@ -80,13 +90,19 @@ func read(body: PlayerBody, delta: float) -> void:
 	_now.put = false
 	_now.depth = WaterTuning.SWIM_SINK
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
-	if body.downed or (meters != null and meters.dead) or body.movement_state == MovementStep.Move.DRAGGED:
+	var lies: bool = BodyLook.is_down(body) or (meters != null and meters.dead)
+	var lay_in_water: bool = lying.wet()
+	lying.step(delta, body, crossing, lies)
+	_up_in_water = lying.wet() if lies else _up_in_water and crossing == null and body.movement_state in LYING_STATES and TerrainQuery.is_water(body.terrain.terrain_at(body.cell()))
+	if lies or (body.movement_state == MovementStep.Move.DRAGGED and not _up_in_water):
 		_now.is_in = WaterPassage.In.NOWHERE
 	elif crossing != null:
 		_read_sea(body)
 	else:
 		_read_ground(body)
 	passage.step(delta, _now)
+	if lay_in_water and not lies:
+		passage.come_up()
 	var keeps: bool = crossing != null and passage.act == WaterPassage.Act.NONE and _now.is_in == WaterPassage.In.WATER and not _now.hauling and not _look.facing.moving()
 	_still_s = _still_s + delta if keeps else 0.0
 
@@ -129,7 +145,7 @@ func pose_for(picked: PlayerPose.Pose) -> PlayerPose.Pose:
 	var swims: bool = picked == PlayerPose.Pose.SWIM or picked == PlayerPose.Pose.FLOAT
 	if swims and _now.is_in == WaterPassage.In.DRY:
 		return PlayerPose.Pose.WALK if _look.facing.moving() else PlayerPose.Pose.STANDING
-	if crossing != null and _now.is_in == WaterPassage.In.WATER and (picked == PlayerPose.Pose.STANDING or picked == PlayerPose.Pose.WALK or picked == PlayerPose.Pose.RUN):
+	if (crossing != null or _up_in_water) and _now.is_in == WaterPassage.In.WATER and (picked == PlayerPose.Pose.STANDING or picked == PlayerPose.Pose.WALK or picked == PlayerPose.Pose.RUN):
 		return PlayerPose.Pose.SWIM
 	return picked
 
@@ -155,13 +171,14 @@ func holds() -> bool:
 
 ## Whether it is in the water by its drawing: a deck south of it hides it.
 func in_water() -> bool:
-	return passage.wet() and not passage.boarding()
+	return lying.floats() or (passage.wet() and not passage.boarding())
 
 
 ## After the pose is drawn: the figure at its depth, the water line, what is hidden meanwhile, and the marks.
 func finish(delta: float, material: ShaderMaterial, on_tube: bool) -> void:
 	if _now.is_in != WaterPassage.In.NOWHERE:
 		_place_figure(material)
+	lying.place(_look, material)
 	under.drift = Vector2(0.0, over.throws.drift_px) if crossing != null else Vector2.ZERO
 	over.drift = under.drift
 	# Rings lie on the sea, under the planks beside them.
@@ -258,6 +275,11 @@ func _read_ground(body: PlayerBody) -> void:
 		if was == WaterPassage.In.DRY and _on_cliff:
 			# cuando-toca-el-agua: whoever goes over with crouch held is under from the first instant, and falls all the same.
 			_now.by = WaterPassage.By.CLIFF
+	elif _up_in_water:
+		# Where it lay it swims or stands, and has come from nowhere.
+		_now.is_in = WaterPassage.In.WATER
+		_now.by = WaterPassage.By.GROUND
+		_now.depth = WadeDepth.depth_of(body, tuning)
 	elif body.movement_state == MovementStep.Move.SWIM or body.movement_state == MovementStep.Move.FLOAT:
 		if was == WaterPassage.In.DRY and WadeDepth.by_water(body) and not TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
 			# Its body stepped back onto the sand before its state did: no way into the water.
@@ -298,6 +320,13 @@ func _ring_reach() -> int:
 
 func _leave_marks(delta: float, on_tube: bool) -> void:
 	var at: Vector2 = _look.global_position + FEET
+	if lying.splashed:
+		var there: Vector2 = at + _look.acts.aside
+		over.throws.splash(there, true)
+		over.crown(there, 5, 0.0, _rng)
+		under.ring(there)
+		under.ring(there, 0.25)
+		plunged.emit(there, false)
 	if passage.plunged:
 		over.throws.splash(at, not passage.hard)
 		over.crown(at, 9 if passage.hard else 5, 0.0, _rng)

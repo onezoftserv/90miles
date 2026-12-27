@@ -306,7 +306,10 @@ func _step_death(delta: float, shift: Vector2) -> bool:
 		life.rest_in(NpcLookData.STILL_ANIMATION, _body.facing_left)
 		sprite.texture = NpcLookData.frame_of(_body.npc_id)
 		sprite.flip_h = _body.facing_left
-		sprite.rotation = side * PI / 2.0 * share * share
+		# se-te-ve-en-el-cuerpo: picture by picture, off its feet, as the players do.
+		var turned: float = PlayerPose.fall_turn(share)
+		sprite.rotation = side * PI / 2.0 * turned
+		sprite.position = shift + PlayerPose.fall_slide(turned, side)
 		sprite.modulate = Color.WHITE
 		return true
 	if before < _needs.fall_s:

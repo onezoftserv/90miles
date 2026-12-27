@@ -38,6 +38,8 @@ const PATH: String = "res://resources/light_tuning.tres"
 @export var beam_glint_step_tiles: float = 1.25
 ## Seconds all of the dark takes to come on or lift at its fastest: on landing, on putting to sea.
 @export var fade_s: float = 6.0
+## se-te-ve-en-el-cuerpo: seconds the night sight of who died among others takes to go down, in LightEase's steps.
+@export var last_light_s: float = 1.0
 ## el-tiempo-se-ve-venir: the night comes down slowly (NightFall): over the last `dusk_s` of dusk to
 ## `dusk_share` of its darkness, over the first `close_s` of the night to all of it, and it opens again
 ## over the first `open_s` of dawn. Eyes get used to it: with no light a player sees `dusk_sight_tiles`

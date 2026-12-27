@@ -485,6 +485,9 @@ func test_solo_yunior_joins_on_a_can_a_player_can_open() -> void:
 	assert_eq(npcs.prompt_for(&"yunior", body, "es"), "Darle de comer a Yunior")
 	assert_eq(InteractPrompt.tool_lines(standing.interactable, body, words, "es"), PackedStringArray())
 	assert_eq(keeper._first_meal(&"yunior", body, yunior.companion, body.global_position), CompanionKeeper.JOIN)
+	# se-te-ve-en-el-cuerpo: and it is seen in the hand that gives it.
+	var gift := Giving.of(reef.session).gift_of(CoopSession.HOST_ID)
+	assert_true(gift != null and gift.item_id == &"canned_food")
 	await wait_process_frames(2)
 	assert_true(keeper.has_joined(&"yunior"))
 	assert_eq(body.inventory.count_id(&"canned_food"), 0)

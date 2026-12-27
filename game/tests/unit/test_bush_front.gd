@@ -126,6 +126,24 @@ func test_off_scrub_swimming_or_diving_no_bush_front_shows() -> void:
 	assert_true(_front(body).visible, "and back on its feet in scrub")
 
 
+## se-te-ve-en-el-cuerpo, one player offline: the island's bushes stay in their layer under a building's floor, and
+## none of them is drawn over who stands on it.
+func test_no_bush_grows_through_a_floor() -> void:
+	var shell := _shell()
+	var body := shell.session.body(CoopSession.HOST_ID)
+	var whole: Vector2i = _brush_cell(_brush(shell.island), TerrainArt.data().source_of[TerrainArt.BRUSH], ISLET_PICK_ROW)
+	_stand(body, whole)
+	assert_true(_front(body).visible, "in the open")
+	shell.island.terrain.shaded[whole] = true
+	_stand(body, whole)
+	assert_false(_front(body).visible, "on a porch")
+	assert_eq(_look(body).bush_cell, PlayerLook.NO_BUSH, "nothing to rustle there")
+	shell.island.terrain.shaded.erase(whole)
+	shell.island.terrain.indoors[whole] = true
+	_stand(body, whole)
+	assert_false(_front(body).visible, "inside a house")
+
+
 func test_a_palm_south_of_the_player_still_draws_over_the_bush_front() -> void:
 	var shell := _shell()
 	var body := shell.session.body(CoopSession.HOST_ID)

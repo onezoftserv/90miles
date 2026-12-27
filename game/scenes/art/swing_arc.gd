@@ -99,6 +99,11 @@ func _process(delta: float) -> void:
 	var body := get_parent() as PlayerBody
 	if body != null:
 		position = _home + body.drawn_off
+		# se-te-ve-en-el-cuerpo: no blade swings by itself: it goes with the body that holds it. The node stays its
+		# time, for the blow it stands for still lands (`until_blow`).
+		var look := body.get_node_or_null(^"Look") as PlayerLook
+		if visible and look != null and not look.holds_swing():
+			hide()
 	if frame() != _drawn_frame or style == Style.THROW:
 		_settle()
 

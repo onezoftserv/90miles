@@ -6,6 +6,8 @@
 script = ExtResource("1_tuning")
 change_margin = 3.0
 steady_forget_s = 1.0
+blow_margin = 1.5
+rest_blow_margin = 2.6
 blink_s = 0.6
 blink_hz = 10.0
 tint_color = Color(1, 0.35, 0.3, 1)

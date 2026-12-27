@@ -23,6 +23,10 @@ const SWIM_FPS: float = 5.0
 const FLOAT_FPS: float = 1.5
 const NAP_FPS: float = 0.7
 const DOWNED_FPS: float = 1.0
+## se-te-ve-en-el-cuerpo: the pictures a fall is drawn in, and how far the figure has come from over its feet in the
+## last of them, falling to the right: there its head lies where the lying picture has it.
+const FALL_PICTURES: int = 4
+const FALL_SLIDE: Vector2 = Vector2(-13.0, -4.0)
 ## The speed (tiles/s) each gait's frames are drawn for; a slower body steps slower, down to MIN_PACE of it.
 const GAIT_TILES_S: Dictionary[Pose, float] = {Pose.WALK: 4.0, Pose.RUN: 6.0, Pose.CROUCH: 2.0, Pose.CRAWL: 1.0, Pose.SWIM: 3.0}
 const MIN_PACE: float = 0.4
@@ -155,6 +159,18 @@ static func flip_h(pose: Pose, facing: Facing.Dir, last_side: Facing.Dir) -> boo
 	if _lying(pose) and facing != Facing.Dir.LEFT and facing != Facing.Dir.RIGHT:
 		return last_side == Facing.Dir.LEFT
 	return facing == Facing.Dir.LEFT
+
+
+## se-te-ve-en-el-cuerpo: how far over a figure is that has done `share` of its fall, 0 upright to 1 flat: picture by
+## picture, faster and faster, and flat in the last.
+static func fall_turn(share: float) -> float:
+	var picture: float = minf(floorf(clampf(share, 0.0, 1.0) * FALL_PICTURES) + 1.0, FALL_PICTURES) / FALL_PICTURES
+	return picture * picture
+
+
+## How far that figure is drawn from its place, in whole pixels, falling to `side` (-1 left, 1 right).
+static func fall_slide(turned: float, side: float) -> Vector2:
+	return (Vector2(FALL_SLIDE.x * side, FALL_SLIDE.y) * turned).round()
 
 
 ## The head-anchor family a pose's head top is measured over.

@@ -11,6 +11,9 @@ extends CanvasLayer
 ## unchanged.
 ## que-se-lea: what is said is heard, not seen: the dark leaves the plate of every speech bubble clear.
 ## cual-es-cual: it says whom it `hides`, for the names over the friends' heads (HardToSee).
+## se-te-ve-en-el-cuerpo: who dies at night is still seen. With the run over, the screen stays as dark and the circle
+## round them as clear as they were until the shell has closed on them; where the others play on, the circle goes
+## down in steps, and then the dark lifts for who watches, as before.
 
 const SHADER_PATH: String = "res://scripts/light/night_darkness.gdshader"
 const MAX_LIGHTS: int = 32
@@ -38,6 +41,13 @@ var level: float = 0.0
 # what changes afterwards comes little by little. A run begins at dawn, and it used to open light, go dark and
 # clear again.
 var _begun: bool = false
+
+# se-te-ve-en-el-cuerpo: the player this peer had alive last, the vessel they rode, how long they have been dead
+# with the run going on, and how much of their own sight is drawn.
+var _mine: PlayerBody = null
+var _mine_rode: Crossing = null
+var _dead_s: float = 0.0
+var _sight_share: float = 1.0
 
 # la-candela-viva: the clear places as they are drawn, opening and closing over a moment; and, from the last
 # `world_lights`, how deep each light's edge breathes and where its lights end and the sea's glints begin.
@@ -92,10 +102,21 @@ func _process(delta: float) -> void:
 	var crossing: Crossing = ridden(session.watched if watching else body)
 	var target: float = target_darkness(crossing != null)
 	if body == null:
-		target = 0.0
+		target = level if _over() else 0.0
 	var rate: float = tuning.darkness / tuning.fade_s if tuning.fade_s > 0.0 else INF
 	level = move_toward(level, target, rate * delta) if _begun or body == null else target
 	_begun = _begun or body != null
+	if body != null:
+		_mine = body
+		_mine_rode = crossing
+		_dead_s = 0.0
+		_sight_share = 1.0
+	elif is_instance_valid(_mine) and _mine.is_inside_tree() and _mine.meters.dead:
+		if not _over():
+			_dead_s += EarClock.s(delta)
+			_sight_share = ceilf(clampf(1.0 - _dead_s / maxf(tuning.last_light_s, 0.001), 0.0, 1.0) * LightEase.STEPS) / LightEase.STEPS
+		body = _mine if _sight_share > 0.0 else null
+		crossing = _mine_rode if is_instance_valid(_mine_rode) else null
 	_rect.visible = level > 0.0
 	if not _rect.visible:
 		return
@@ -216,7 +237,7 @@ func world_lights(body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]
 		if sky != null:
 			sight = NightFall.sight_tiles(sky.clock, tuning, sight, TILE)
 		var here: Vector2 = body.global_position + body.drawn_off
-		found.append(Vector3(here.x, here.y, sight * TILE))
+		found.append(Vector3(here.x, here.y, roundf(sight * TILE * _sight_share) if _sight_share < 1.0 else sight * TILE))
 	if is_inside_tree():
 		var fire_tiles: float = tuning.fire_light_tiles
 		if fire_tiles <= 0.0 and body != null and is_instance_valid(body):
@@ -294,6 +315,11 @@ static func shade_at(point: Vector2, lights: Array[Vector3], edge_px: float, ste
 		lit = maxf(lit, clampf((light.z - point.distance_to(Vector2(light.x, light.y))) / maxf(edge_px, 0.001), 0.0, 1.0))
 	var count: float = float(maxi(steps, 1))
 	return 1.0 - ceilf(lit * count) / count
+
+
+# Whether the run is over for everybody: the shell closes on what is on the screen now.
+func _over() -> bool:
+	return session != null and is_instance_valid(session) and session.run_over
 
 
 func _local_body() -> PlayerBody:
