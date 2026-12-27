@@ -174,9 +174,10 @@ func _leave(shell: GameShell) -> void:
 	_say(shell.run_save().read().is_empty() and not (shell.screen as TitleScreen).go_on.visible, "a run given up is gone")
 
 
-# "Seguir el viaje", which has the focus once the title offers the run: after a crash, some seconds later.
+# "Seguir el viaje", which has the focus once the title offers the run: after a crash, some seconds later. Pressed
+# once it can be seen, as a person would: the game takes no press in the dark between two screens.
 func _go_on(shell: GameShell, title: TitleScreen) -> bool:
-	var offered: bool = await _until(func() -> bool: return title.go_on.visible and title.go_on.has_focus())
+	var offered: bool = await _until(func() -> bool: return title.go_on.visible and title.go_on.has_focus() and not shell.fade.is_dark())
 	_say(offered, "the title offers the kept run")
 	if not offered:
 		return false

@@ -454,6 +454,7 @@ func _ready() -> void:
 	AlBate.of(self)
 	Llegadas.of(self)
 	SinGasolina.of(self)
+	SeguirSin.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -1188,7 +1189,8 @@ func _step_line(delta: float) -> void:
 		for peer_id: int in _bodies:
 			if is_instance_valid(_bodies[peer_id]):
 				_bodies[peer_id].net.net_silent = _line.is_silent(peer_id)
-				_idle.step(peer_id, _bodies[peer_id], delta)
+				var hides: bool = _bodies[peer_id].stealth_state != MovementStep.Stealth.VISIBLE and RestKeeper.island_threat(self)
+				_idle.step(peer_id, _bodies[peer_id], delta, hides or has_left(peer_id))
 				_bodies[peer_id].net.net_idle = _idle.is_idle(peer_id)
 		return
 	_beat_left_s -= delta
@@ -1385,6 +1387,14 @@ func _receive_intent(sender: int, pending: PendingIntent) -> void:
 	if target == null or pending.seq <= target.net.last_queued_seq() or not accept_intent(sender, pending.delta):
 		return
 	target.net.enqueue(pending.seq, pending.intent, pending.delta, pending.presses)
+
+
+## Host, seguir-sin: `peer_id`'s player is at the keys, whatever they are doing there.
+func stir(peer_id: int) -> void:
+	_idle.stir(peer_id)
+	var player := body(peer_id)
+	if player != null:
+		player.net.net_idle = false
 
 
 ## This peer's player says the quick-chat phrase in `slot` (the wheel calls it).

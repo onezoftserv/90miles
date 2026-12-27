@@ -125,10 +125,10 @@ func _toma_pelota() -> void:
 	game.swing(1)
 	go(3, Vector2(-1.0, 0.9).normalized(), true)
 	go(4, Vector2(-1.0, -0.9).normalized(), true)
-	# The stick is still going round and the ball has just left it.
-	await frames(10)
+	# The stick is still going round and the ball has just left it: five frames more and the words hide it.
+	await frames(5)
 	still("pelota_bateada")
-	await seconds(0.23)
+	await seconds(0.31)
 	halt(3)
 	await seconds(0.3)
 	halt(4)
