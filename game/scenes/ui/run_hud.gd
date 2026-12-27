@@ -621,7 +621,7 @@ func _ready() -> void:
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
-	floats.avoid = panel_rects
+	floats.avoid = prompt_avoid_rects
 	floats.pointing = teammate_pointers.pointers
 	_dress()
 
@@ -931,7 +931,8 @@ func _boss_rects() -> Array[Rect2]:
 
 
 ## What the prompt keeps clear of: every HUD panel on show and, dos-lineas, the line
-## under the objective about resting, which with large letters covered what the button does.
+## under the objective about resting, which with large letters covered what the button does. lo-que-dice-el-sueno: and
+## so does all that is drawn over the world: the changes that float, the calls from far, the arrows at the edge.
 func prompt_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = panel_rects()
 	var keeper := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper if is_instance_valid(session) else null
@@ -943,11 +944,11 @@ func prompt_avoid_rects() -> Array[Rect2]:
 ## ultima-vuelta: what a line said in the world keeps clear of: what the prompt does, and what is open over the run (a
 ## list with its note, a trade, a sign's paper), which used to cut it in the middle of its words.
 func words_avoid_rects() -> Array[Rect2]:
-	return prompt_avoid_rects() + _read_windows()
+	return prompt_avoid_rects() + read_windows()
 
 
-# The windows open over the run, the crafting list's note and the sign being read.
-func _read_windows() -> Array[Rect2]:
+## The windows open over the run, the crafting list's note and the sign being read.
+func read_windows() -> Array[Rect2]:
 	var rects: Array[Rect2] = _opened_windows()
 	if craft_list.is_open() and craft_list.note.is_visible_in_tree():
 		rects.append(craft_list.note.get_global_rect())
@@ -966,15 +967,16 @@ func top_window_rects() -> Array[Rect2]:
 	return rects
 
 
-## What the raft-site arrow keeps clear of: every HUD panel on show and (cada-letrero-en-su-sitio) what is
-## being said, whose first row it was drawn over, by the player or (no-ha-pasado) by anybody else.
+## What the raft-site arrow keeps clear of: every HUD panel on show, the line about resting and
+## (cada-letrero-en-su-sitio) what is being said, whose first row it was drawn over, by the player or (no-ha-pasado)
+## by anybody else.
 func arrow_avoid_rects() -> Array[Rect2]:
-	return panel_rects() + said_rects()
+	return prompt_avoid_rects() + said_rects()
 
 
-## What a teammate pointer keeps clear of: every HUD panel on show and the raft-site arrow.
+## What a teammate pointer keeps clear of: every HUD panel on show, the line about resting and the raft-site arrow.
 func pointer_avoid_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = panel_rects()
+	var rects: Array[Rect2] = prompt_avoid_rects()
 	if site_arrow.shown():
 		rects.append(site_arrow.arrow_rect())
 	# dicho-a-tiempo: nor over what the player is saying, nor anybody else.
@@ -1003,7 +1005,7 @@ func mate_avoid_rects() -> Array[Rect2]:
 
 ## mira-pa-lla: and a shout at the edge keeps clear of the teammates' arrows. con-ojos-frescos: and of the prompt.
 func shout_avoid_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = mate_avoid_rects() + _read_windows()
+	var rects: Array[Rect2] = mate_avoid_rects() + read_windows()
 	if staged:
 		return rects
 	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
@@ -1085,10 +1087,10 @@ func _hold_line() -> String:
 	return prompt.text.line(&"hold_it_fish" if fish_on else &"hold_it", CoopSession.locale_of(session)) % InputLabels.label_for(InteractPrompt.INTERACT_ACTION, prompt.device, prompt.text, CoopSession.locale_of(session))
 
 
-## What a call window keeps clear of: every HUD panel on show, the interact prompt while it shows, and the
-## local player's figure with its mark.
+## What a call window keeps clear of: every HUD panel on show, the line about resting, the interact prompt while it
+## shows, and the local player's figure with its mark.
 func call_avoid_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = panel_rects()
+	var rects: Array[Rect2] = prompt_avoid_rects()
 	if prompt.panel.is_visible_in_tree():
 		rects.append(prompt.panel.get_global_rect())
 	var figure: Rect2 = local_figure_rect()

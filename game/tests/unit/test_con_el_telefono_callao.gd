@@ -24,6 +24,7 @@ func after_each() -> void:
 	FingerChecks.clear_glass(get_tree(), false)
 	TouchNames.on = false
 	TouchNames.away = false
+	PlayerInput.one_press = false
 	WrittenSounds.on = false
 	WrittenSounds.unasked = false
 	WrittenSounds.corner = WrittenSounds.CORNER

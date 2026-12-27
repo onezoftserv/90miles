@@ -211,6 +211,8 @@ func _hud_windows() -> Array[Rect2]:
 		var hud := node as RunHud
 		if hud != null and hud.session == own:
 			windows.append_array(hud.panel_rects())
+			# lo-que-dice-el-sueno: and the paper being read, which the answer to a press was written across.
+			windows.append_array(hud.read_windows())
 	# Its own window is among them.
 	if _table.visible:
 		windows.erase(table_rect())
