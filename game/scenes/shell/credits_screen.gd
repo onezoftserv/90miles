@@ -144,7 +144,7 @@ func list_height() -> float:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		back_requested.emit()
-	elif ReadOn.takes(event):
+	elif ReadOn.takes(event) and scroll.is_visible_in_tree():
 		scroll.scroll_vertical += ReadOn.way_of(event) * SCROLL_STEP_PX
 	else:
 		return

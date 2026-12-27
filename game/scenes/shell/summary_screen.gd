@@ -202,7 +202,7 @@ var _died: bool = false
 var _pinta: String = ""
 # siempre-a-la-vista: what is left of the delay since the shell's fade cleared.
 var _dark_left_s: float = 0.0
-# Whether up and down have been let go since a press counts: what was held from before is dropped.
+# Whether every direction has been let go since a press counts: what was held from before is dropped.
 var _let_go: bool = false
 # siempre-a-la-vista: the oficio and look windows have been opened from here, so their buttons tell nothing new.
 var _seen_oficio: bool = false
@@ -313,7 +313,7 @@ func _process(delta: float) -> void:
 	# siempre-a-la-vista: under a fade there is nothing to see yet, and the delay is still whole.
 	if _prizes_shown < _prizes.size() or _dark_left_s > 0.0:
 		_dark_left_s = ACCEPT_DELAY_S if _is_unseen() else _dark_left_s - delta
-	_let_go = _takes_directions() and (_let_go or ReadOn.held() == 0.0)
+	_let_go = _takes_directions() and (_let_go or not DIRECTIONS.any(Input.is_action_pressed.bind(false)))
 	step_prizes(EarClock.s(delta))
 	if _scene_tune_in_s > 0.0:
 		_scene_tune_in_s -= EarClock.s(delta)
@@ -338,15 +338,20 @@ func _takes_directions() -> bool:
 # them all out and starts the delay again. The wheel always reaches the list, and so does a press on it: a finger
 # drags it, and there is nothing in it to press.
 func _input(event: InputEvent) -> void:
+	if not is_inside_tree():
+		return
+	var turn: bool = DIRECTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
+	if turn and event.is_echo() and not _let_go:
+		get_viewport().set_input_as_handled()
+		return
 	var waits: bool = not _takes_directions()
-	if not is_inside_tree() or (not waits and (_prizes_shown >= _prizes.size() or not panel.is_visible_in_tree())):
+	if not waits and (_prizes_shown >= _prizes.size() or not panel.is_visible_in_tree()):
 		return
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		return
 	# de-una-pantalla-a-otra: whoever dies walking still pushes the stick: that moves nothing nobody can see.
-	var turns: bool = waits and DIRECTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
-	if click == null and not turns and not event.is_action(&"ui_accept"):
+	if click == null and not (waits and turn) and not event.is_action(&"ui_accept"):
 		return
 	var drags: bool = click != null and panel.is_visible_in_tree() and scroll.get_global_rect().has_point(click.position)
 	if not drags:

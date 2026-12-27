@@ -634,6 +634,8 @@ func test_a_stick_held_down_goes_on_reading_and_stops_with_it() -> void:
 	await wait_seconds(ReadOn.AFTER_S + 0.3)
 	assert_eq(credits.scroll.scroll_vertical, read, "not under a page")
 	await _stick(0.0)
+	await _one_push()
+	assert_eq(credits.scroll.scroll_vertical, read, "nor with another push")
 
 
 # With "Normal" the five buttons of the summary stand in one row, and the list is read from any of them.
@@ -649,6 +651,39 @@ func test_the_summary_goes_on_from_any_button_of_its_row() -> void:
 		await wait_seconds(ReadOn.AFTER_S + 0.2)
 		assert_gt(screen.scroll.scroll_vertical, SummaryScreen.SCROLL_STEP_PX, button.name)
 		await _stick(0.0)
+
+
+# A key of the keyboard, as the game hears it: pressed, repeated while it is held (`echo`), let go.
+func _key(code: Key, pressed: bool, echo: bool = false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = code
+	event.pressed = pressed
+	event.echo = echo
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await _frames(2)
+
+
+# The same with the arrows, which may be the keys to walk with: neither the list nor the focus moves.
+func test_a_key_held_from_before_the_summary_does_not_move_it() -> void:
+	for letters: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE] as Array[Letra.Size]:
+		for held: Key in [KEY_DOWN, KEY_RIGHT, KEY_UP] as Array[Key]:
+			var shell := _shell(letters)
+			await _key(held, true)
+			var screen := _ended(shell, 4)
+			await wait_seconds(SummaryScreen.ACCEPT_DELAY_S + 0.2)
+			assert_true(screen.accepts_presses())
+			for repeat: int in 4:
+				await _key(held, true, true)
+			assert_eq(screen.scroll.scroll_vertical, 0, "%s, %d" % [OS.get_keycode_string(held), letters])
+			assert_true(screen.restart_button.has_focus(), "%s, %d" % [OS.get_keycode_string(held), letters])
+			await _key(held, false)
+			await _key(KEY_DOWN, true)
+			for repeat: int in 4:
+				await _key(KEY_DOWN, true, true)
+			assert_gt(screen.scroll.scroll_vertical, SummaryScreen.SCROLL_STEP_PX, "let go and pressed again it reads on, %d" % letters)
+			await _key(KEY_DOWN, false)
+			shell.free()
 
 
 # endings-progression "No skipping the summary": whoever dies walking still pushes the stick.
@@ -796,6 +831,17 @@ func test_the_runs_menu_holds_every_button_it_may_have() -> void:
 		for line: String in [PauseMenu.COOP_LINE, RunSaveKeeper.AT_SEA, RunSaveKeeper.CAUGHT, RunSaveKeeper.FALLEN, RunSaveKeeper.REFUSED]:
 			menu.line.text = line
 			await _is_read(menu.frame, "%s, %s" % [line, language])
+		# And the longest questions over it.
+		for asked: Array in [
+			[PauseMenu.LEAVE_QUESTION, PauseMenu.HERE_NEW, PauseMenu.LEAVE_LINE, PauseMenu.LEAVE_ACTION],
+			[PauseMenu.LEAVE_QUESTION, PauseMenu.HERE_NEW_HOST, PauseMenu.LEAVE_LINE_HOST, PauseMenu.LEAVE_ACTION],
+			[PauseMenu.ABANDON_QUESTION, PauseMenu.ABANDON_LINE_HELD, PauseMenu.SAVE_INSTEAD, PauseMenu.ABANDON_ACTION],
+		]:
+			var box := (load("res://scenes/ui/confirm_box.tscn") as PackedScene).instantiate() as ConfirmBox
+			menu.add_child(box)
+			box.ask(asked[0], "%s %s" % [Habla.t(asked[1]), Habla.t(asked[2])], asked[3])
+			await _is_read(box, "%s, %s" % [asked[2], language])
+			box.free()
 		menu.free()
 		shell.free()
 

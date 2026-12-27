@@ -27,7 +27,7 @@ None.
 - `net-platform`: ADDED "The parties of one's friends" and "What Steam's friends list says".
 - `coop-networking`: MODIFIED "A solo run waits for its player".
 
-"The last address" starts from the text of `mas-de-una-entrada`, "Words of the Steam copy" from `por-steam` and "No name and no address in the report" from `la-firma`, which is built. None of the three is archived: take their texts again before starting. "First-launch name", "Player name" and "A solo run waits for its player" start from `openspec/specs/`.
+"The last address" starts from the text of `mas-de-una-entrada`, "Words of the Steam copy" from `por-steam`, and "No name and no address in the report" from `la-firma` and "First-launch name" from `los-menus-en-grande`, which are built. None of the four is archived: take their texts again before starting. "Player name" and "A solo run waits for its player" start from `openspec/specs/`.
 
 ## Impact
 
