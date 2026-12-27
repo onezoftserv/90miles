@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: No clouds on their way under a downpour
-The lines of the norte that tell of its clouds SHALL wait while it rains and be said once the rain has stopped, for the level that holds then. The line of the level that closes the sea SHALL NOT wait for it. What still waits when the player leaves the island SHALL go unsaid. Solo, offline, the same.
+The lines of the norte that tell of its clouds SHALL wait while it rains and be said once the rain has stopped, for the level that holds then. The line of the last level, which names no clouds, SHALL NOT wait for it. What still waits when the player leaves the island SHALL go unsaid. Solo, offline, the same.
 
 #### Scenario: Solo, a squall over the first clouds
 - **GIVEN** exactly one player, offline, under a squall when the norte's first level is reached

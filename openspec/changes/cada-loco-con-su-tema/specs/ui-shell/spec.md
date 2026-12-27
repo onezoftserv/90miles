@@ -19,7 +19,7 @@ Where a line says how much of a gain would be useful ("Sed +15 (cabían 6)"), a 
 - **THEN** it says the gain and nothing of room
 
 ### Requirement: Slogans for a whole run
-A background with a voice of its own SHALL have, for each step of thirst, hunger, heat and energy, five lines or more, and for each step of Ánimo and Salud four or more, for a run says each several times and it has no common line to fall back on.
+A background with a voice of its own SHALL have, for each step of thirst, hunger, heat and energy, five lines or more, and for each step of Ánimo and Salud four or more, for a run says each several times, and at a step it has lines of its own for the common ones are not said.
 
 #### Scenario: El Recomendado's thirst
 - **GIVEN** El Recomendado's slogans
@@ -27,7 +27,7 @@ A background with a voice of its own SHALL have, for each step of thirst, hunger
 - **THEN** there are five or more, all of them formal, none twice
 
 ### Requirement: The hurricane's warning with no raft
-With no raft on the beach the hurricane's warning SHALL send the player to a roof and SHALL NOT ask them to tie one. The same with exactly 1 player, offline.
+When the hurricane is warned with no raft on the beach, what the player says SHALL send them to a roof and SHALL NOT ask them to tie one, in three ways, in Spanish and in English. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a storm cay reached without a raft
 - **GIVEN** exactly one player, offline, on the storm cay with no raft on its beach

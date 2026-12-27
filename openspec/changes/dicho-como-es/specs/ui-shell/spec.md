@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The hurricane from under a roof
-When the island's hurricane starts, a player who is already where it does no harm (under a roof, or down in a dry pit) SHALL say so in their own voice, and SHALL NOT be told to get inside or into a pit. Whoever is in the open is told as before. Each player's own place decides their own line; the same with exactly 1 player, offline.
+When the island's hurricane starts, a player who is already where it does no harm (under a roof, or down in a dry pit or back room that the surge will not take: "Under cover where the sea stays out") SHALL say so in their own voice, and SHALL NOT be told to get inside or into a pit. Whoever is in the open is told as before. Each player's own place decides their own line; the same with exactly 1 player, offline.
 
 #### Scenario: Solo, waiting in the family's house
 - **GIVEN** one offline player under the family's roof while the hurricane is warned

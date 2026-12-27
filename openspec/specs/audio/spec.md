@@ -643,7 +643,7 @@ The title's loop SHALL play under every menu and be silent in a run and under th
 - **THEN** the theme still plays and the run's beds and songs are gone
 
 ### Requirement: A loop holds nothing cached at quit
-A loop SHALL play a copy of its bank stream that has no resource path, made once per loop id and reused, so a loop still stopping as the game quits leaves no cached resource in use.
+A loop SHALL play a copy of its bank stream that has no resource path, made once per loop id and reused for as long as its file is in memory (on a phone a score's leaves: "A phone holds only the music it plays"), so a loop still stopping as the game quits leaves no cached resource in use.
 
 #### Scenario: The title music at quit
 - **GIVEN** the title screen with its music playing, solo and offline

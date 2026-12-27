@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Who needs help goes before a danger already told
-Of what is met on a crossing, only who needs help (data: the castaway, the turtle in a net) SHALL come before a danger that was told for its line's time and lands later than a rock's lead. The call of a shoal, of another raft or of any other SHALL wait for the dangers to pass and be said if it is still out there. Solo, offline, the same.
+Of what is met on a crossing, only who needs help (data: the castaway, the turtle in a net) SHALL come before a danger that was told for its line's time and lands later than a rock's lead. The call of a shoal, of another raft or of any other SHALL wait until no danger has the row, and be said if it is still out there. Solo, offline, the same.
 
 #### Scenario: Solo, a shoal as a squall comes
 - **GIVEN** one offline rider told to tie down, with a shoal coming into sight

@@ -17,10 +17,10 @@ When the fire still burns 45 s (data) after it was lit and no boat has docked fo
 - **WHEN** the fire is lit
 - **THEN** it stands on a cell where a fire may stand, within 2 tiles of the open sea and under no roof, and no such cell lies farther from both the player and the raft site
 
-#### Scenario: Where the smoke rose
+#### Scenario: Where the fire is
 - **GIVEN** the fire lit 30 tiles north of one player and 5 tiles east of them
 - **WHEN** the player reads the line
-- **THEN** it says the smoke rose to the north
+- **THEN** it says the fire is to the north
 
 #### Scenario: It draws the patrol
 - **GIVEN** the fire lit on a reef whose patrol roll left it no boat

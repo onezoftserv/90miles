@@ -30,7 +30,7 @@ A landing line that waited for clear air SHALL name the way from where the playe
 - **THEN** nothing is said of it
 
 ### Requirement: The warning leaves out what is done
-When the hurricane is warned with the raft of "Telling the hurricane" tied already, what the player says SHALL send them to a roof and not to the raft, in three ways, in Spanish and in English. When the raft is tied while the warning still waits behind another line of theirs, it SHALL be changed for one of these, or go unsaid if they are under cover too. Solo, offline, the same.
+When the hurricane is warned with the raft tied already (escape-routes "Tying the raft down"), what the player says SHALL send them to a roof and not to the raft, in three ways, in Spanish and in English. When the raft is tied while the warning still waits behind another line of theirs, it SHALL be changed for one of these, or go unsaid if they are under cover too. Solo, offline, the same.
 
 #### Scenario: Solo, tied before it is read
 - **GIVEN** exactly one player, offline, on the storm cay, whose warning waits behind another bubble
@@ -38,7 +38,7 @@ When the hurricane is warned with the raft of "Telling the hurricane" tied alrea
 - **THEN** the warning says that the raft is tied and sends them to a roof
 
 ### Requirement: A mend in hand keeps the goal
-On an island with nothing left to mend the raft with, the goal SHALL stay on the mend while one that is open on her lacks nothing but, at most, the driftwood that lies on every beach, for a launch would undo it. A mend that still waits for what the island does not have (its rope, its cloth) SHALL NOT hold anybody there. Solo, offline, the same.
+On an island with nothing left to mend the raft with, the goal SHALL stay on the mend while the raft is under the line its launch is warned at (50) and a mend that is open on her lacks nothing but, at most, the driftwood that lies on every beach, for a launch would undo it. A mend that still waits for what the island does not have (its rope, its cloth) SHALL NOT hold anybody there. Solo, offline, the same.
 
 #### Scenario: Solo, on the last bar
 - **GIVEN** exactly one player, offline, on the last bar, with a mend of the raft open and its rope in

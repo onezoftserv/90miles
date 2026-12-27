@@ -10,7 +10,7 @@ Every peer already holds who it was: nothing new is sent.
 - The watch at the bow has a name for whoever is not the lookout.
 - A bite sends to the stern only who can take the line; a lost fish and a parted line are told as whoever's they were.
 - The prompt over a thing that fell from a friend's hands says whose it is.
-- "Back on course, dripping wet" is for the navigator who fell, or for whoever is alone.
+- "Back on course, dripping wet" is for the navigator who fell, for whoever is alone, or for anybody else who was in the water while nobody held the course; whoever is still in it reads neither.
 - Whoever comes back to a crossing is not told rocks, refloats and falls of before.
 
 The words, each peer's in its own language:

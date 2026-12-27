@@ -1811,7 +1811,7 @@ A background whose data sets `needs_win` SHALL be offered only on an install who
 - **THEN** the profile does not hold `won`
 
 ### Requirement: A background's own spoken lines
-A background whose data names a `voice_dialogue_id` SHALL speak from that dialogue in place of the common lines: its meter lines from the state named like the meter step ("thirst_25"), by the same timing and picking rules, and its quick-chat phrases from the state `quick_chat` in wheel order. A step or slot that dialogue lacks SHALL fall back to the common line. El Recomendado's dialogue SHALL hold two or more slogans per meter step and one per quick-chat slot that says the same thing as the common phrase there, each in formal Spanish with an English translation, each invented (no real slogan, quote, person or brand), with no spoken contraction. Every other background keeps the common lines. With exactly one player, offline, he reads his slogans over his own head.
+A background whose data names a `voice_dialogue_id` SHALL speak from that dialogue in place of the common lines: its meter lines from the state named like the meter step ("thirst_25"), by the same timing and picking rules, and its quick-chat phrases from the state `quick_chat` in wheel order. A step or slot that dialogue lacks SHALL fall back to the common line. El Recomendado's dialogue SHALL hold the slogans that "Slogans for a whole run" counts for each meter step and one per quick-chat slot that says the same thing as the common phrase there, each in formal Spanish with an English translation, each invented (no real slogan, quote, person or brand), with no spoken contraction. Every other background keeps the common lines. With exactly one player, offline, he reads his slogans over his own head.
 
 #### Scenario: Solo, his thirst speaks a slogan
 - **GIVEN** exactly one offline player playing El Recomendado
@@ -2978,7 +2978,7 @@ The hurricane's lines and an island's landing line SHALL wait until this peer's 
 - **THEN** they say that it is here, once
 
 ### Requirement: The way to the place
-A landing line that speaks of a place SHALL name the way there from the landing, one of eight (north, northeast, east and so on; between two when the shorter side is at least half the longer), true on every seed: the hotel, the quarry, the blue hole, both faces of the lighthouse and a plain reef's empty raft. On the family's storm cay it says a plank house with people in it stands that way and takes a hurricane, after the storm's own warning. The same with exactly 1 player, offline.
+A landing line that speaks of a place SHALL name the way there from the landing, or from where the player stands when the line had to wait for clear air ("By then the way is from where they stand"), one of eight (north, northeast, east and so on; between two when the shorter side is at least half the longer), true on every seed: the hotel, the quarry, the blue hole, both faces of the lighthouse and a plain reef's empty raft. On the family's storm cay it says a plank house with people in it stands that way and takes a hurricane, after the storm's own warning. The same with exactly 1 player, offline.
 
 #### Scenario: Solo hears where to ride the storm out
 - **GIVEN** one offline player landing on the standard storm cay

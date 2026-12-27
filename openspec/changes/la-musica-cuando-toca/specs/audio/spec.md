@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: A phone holds only the music it plays
-- On a phone, a score (a loop on Música) SHALL be read as it is asked for, SHALL be heard in that same frame, and SHALL leave the memory 30 seconds after the last player of it is gone: not while it goes out and not while a higher turn has the word. Asked for again within those seconds it SHALL not be read again.
+- On a phone, a score (a loop on Música) SHALL be read as it is asked for, SHALL be heard in that same frame, and SHALL leave the memory 30 seconds after the last player of it is gone (while a solo run is paused they do not run): not while it goes out and not while a higher turn has the word. Asked for again within those seconds it SHALL not be read again.
 - The title's tune SHALL still be the first file read, and SHALL leave the memory as the others do once a run has begun.
 - The scores that come with no warning (a danger, the patrol, the boss: a turn of 5 or more) and every sound that is no score SHALL be in memory from the title on, and stay.
 - What a phone is SHALL be asked of the machine, and not of what is in the player's hands.

@@ -2,7 +2,7 @@
 
 Since `uno-se-apura` a friend who has done nothing at all for 90 s reads "En la luna" (daydreaming) on the others' screens, and since `seguir-sin` those who wait on the next shore may go on without them. The hurricane blows for 240 s and the goal says "Aguanta aquí a que pase". From the second minute on, everybody waiting under the family's roof read "En la luna" to everybody else, for doing what the game told them.
 
-At sea, and hidden while the guard or a raid is about, `seguir-sin` already sees to it.
+At sea, and hidden while a squad or a raid is about, `seguir-sin` already sees to it.
 
 ## What Changes
 

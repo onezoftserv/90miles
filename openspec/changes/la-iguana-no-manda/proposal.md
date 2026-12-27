@@ -2,7 +2,7 @@
 
 Read on 2026-12-27 in a whole run of the careful run bot, drawn picture by picture (seed 8812). On the rocky key the bot finished its raft on the second night, walked to it and never left. It stood there two whole days, with no squall about and no boat in sight, drank all it had and died of thirst.
 
-An iguana had been cornered two tiles from the raft. Prey at bay comes after nobody and stays at bay for as long as it sees anyone. The bot steps away from it as from a crab, when it is within 2.2 tiles. So it stepped back, walked to the raft again and stepped back again, five times a second, and the launch asks for the button held for some seconds. Nothing is wrong in the game: a person holds the button and goes. But every table of wins the bot has played since the iguanas came counts such a run as lost, and numbers are decided on those tables.
+An iguana had been cornered two tiles from the raft. Prey at bay comes after nobody and stays at bay for as long as it sees anyone. The bot steps away from it as from a crab, when it is within 2.2 tiles. So it stepped back, walked to the raft again and stepped back again, five times a second, and the launch asks for the button held for a second. Nothing is wrong in the game: a person holds the button and goes. But every table of wins the bot has played since the iguanas came counts such a run as lost, and numbers are decided on those tables.
 
 The same run had a second stand, of eight minutes, in the garden of the dark lighthouse. A boa lay on the straight way to a find inland. It rose, the bot stepped back, the boa sank, the bot came on by the same way and the boa rose again, until the errand ran out of time.
 

@@ -20,7 +20,7 @@ Twelve whole runs of the bot were read as the screen shows them (2026-12-27). Mo
 - **The opening waits for whoever is overboard** and comes back whole unless it was read.
 - **Only who needs help goes before a danger already called**: a castaway and a turtle in a net. A shoal and another raft take their turn after it.
 - **The hurricane's warning leaves out what is done**: with the raft tied it sends the player to a roof alone.
-- **A mend with its rope in it keeps the goal** until its work is done: the driftwood it may lack lies on the beach.
+- **A mend with its rope in it keeps the goal**, on a raft under 50, until its work is done: the driftwood it may lack lies on the beach.
 - **In the rain the first sight of an insect names no fire.** The guards' line, the needlefish's, the sail's hint and the worn shark's say what holds whenever they are read.
 
 ## Impact

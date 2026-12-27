@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The thumb looks for the spot
-On a phone played with fingers, while a player helps a friend from where they are (as an ánima, or alive from the next shore), the stick on the glass SHALL lean as far as the thumb is from its middle, so that any spot between the friend and the end of the reach can be looked at. The farthest spot SHALL be one that the host takes with the friend walking. On their own feet and as a crab the stick SHALL walk as ever.
+On a phone played with fingers, while a player helps a friend from where they are (as an ánima, or alive from the next shore), the stick on the glass SHALL lean as far as the thumb is from its middle, so that any spot between the friend and seven and a half tiles from them can be looked at. The farthest spot SHALL be one that the host takes with the friend walking, on a steady line of up to 200 ms there and back. On their own feet and as a crab the stick SHALL walk as ever.
 
 #### Scenario: A coconut four tiles away
 - **GIVEN** two players, one of them out of the run and on a phone, and a coconut four tiles from the friend they watch

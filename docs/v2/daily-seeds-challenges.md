@@ -35,7 +35,7 @@ The name is the ration shop's: today everybody gets the same.
 
 **What counts for the profile.** The first try earns what any run earns (Experiencia, points, practice, keepsakes); it brought nothing in, so it is as honest as a normal one. One thing needs care: `Herencia.keep` measures practice from what the profile would have brought, so in a daily it has to measure from nothing, or a veteran's practice is thrown away.
 
-**The month's page ("El mes").** Your results drawn as a stamped card, a square a day (seven a row from the 1st, not by weekdays) with its date in the corner and the mile stamped across it. A missed day is an empty square, not a punishment, and there are no streaks.
+**The month's page ("El mes").** Your results drawn as a stamped card, a square a day (seven a row from the 1st, not by weekdays) with its date at the left and the mile stamped at its right. A missed day is an empty square, not a punishment, and there are no streaks.
 
 **The text to share**, copied with one button; no server, no link, no island named:
 

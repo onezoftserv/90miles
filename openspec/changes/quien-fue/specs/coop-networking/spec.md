@@ -105,7 +105,7 @@ When the host has heard nothing from a client for 2 seconds and has not given it
 - **THEN** they are never silent and the line never shows
 
 ### Requirement: A newcomer is announced and brings their share
-When a new player joins a run under way, every other player SHALL read one line with their name, by how they came (on the island, aboard, ahead), and the newcomer one line on where they are, with the friend's name when exactly one other living player is in the run and the newcomer did not turn up aboard ("Llegaste. Papo anda por esta isla.", "Papo va por el mar. Te toca esperar en la otra orilla."). From the second island the party has reached they SHALL also carry the units a raft asks for one more player (2 driftwood, 1 rope) and read so; once in a run for each player id, and never a player whose part of a saved run is given back. Solo: no line and nothing given.
+When a new player joins a run under way, every other player SHALL read one line with their name, by how they came (on the island, aboard, ahead), and the newcomer one line on where they are, with the friend's name when exactly one other living player is in the run and the newcomer did not turn up aboard ("Llegaste. Papo anda por aquí.", "Papo va por el mar. Te toca esperar en la otra orilla."). From the second island the party has reached they SHALL also carry the units a raft asks for one more player (2 driftwood, 1 rope) and read so; once in a run for each player id, and never a player whose part of a saved run is given back. Solo: no line and nothing given.
 
 #### Scenario: On the third island
 - **GIVEN** a party of two on the third island of a run

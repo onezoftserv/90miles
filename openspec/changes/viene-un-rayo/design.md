@@ -10,8 +10,8 @@
 
 ## Decisions
 
-1. **What comes, not what crackles.** The other warnings that ask for a move are written that way ("Viene una ola"). One text for both places needs no rule about where the player is.
-2. **The id stays.** `ground_crackle` names the recording; saves and tests know it by that name.
+1. **What comes, not what crackles.** The wave's and the hurricane's warnings are written that way ("Viene una ola", "Viene el ciclón"). One text for both places needs no rule about where the player is.
+2. **The id stays.** `ground_crackle` names the recording; the island's sounds and the tests know it by that name.
 
 Reference games:
 - Shattered Pixel Dungeon: `GLog` (`utils/GLog.java`) writes what happens, with a sign for a warning. Borrowed: a warning names the danger.

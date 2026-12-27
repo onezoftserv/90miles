@@ -20,7 +20,7 @@ None.
 
 ### Modified Capabilities
 
-- `endings-progression`: a level's notice gives nobody what they had.
+- `endings-progression`: a level's notice gives nobody what their trade gave them.
 - `ui-shell`: no room for a gain, the slogans of a whole run, the warning with no raft, a mended raft's news.
 
 ## Impact

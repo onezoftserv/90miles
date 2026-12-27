@@ -27,7 +27,7 @@ Read in two windows and in runs drawn picture by picture (2026-12-23 and 2026-12
 ### Modified Capabilities
 - `survival-meters`: a new requirement beside "A day in the family's bed", "The hour a bed lets go".
 - `ui-shell`: three new requirements, "The hurricane from under a roof", "A stranger's raft is not yours" and "No sleeping tip with a hurricane on its way".
-- `inventory-hud`: "The notice row ranks its lines", how long news waits; "Pages wait their turn", how long a page is shown; its last rules stand apart as "What a page gives way to", which now names the news that waits.
+- `inventory-hud`: "The notice row ranks its lines", how long news waits; "Pages wait their turn", how long a page is shown; its last rules stand apart as "What a page gives way to"; and a new requirement, "News before the next page", for the news that waits behind a refusal.
 
 ## Impact
 

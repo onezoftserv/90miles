@@ -1,6 +1,6 @@
 # Texts of a-dos-pantallas
 
-130 texts, new or reworded, of the six changes that came out of reading whole runs of two friends on both screens: `a-dos-pantallas`, `a-bordo-con-nombre`, `la-gente-distingue`, `quien-fue`, `que-cuadre` and `al-caido-lo-suyo`. Made from the data by comparing it with main; the title of each table is its file, and "Before" is the Spanish that was there, or "new".
+131 texts, new or reworded, of the six changes that came out of reading whole runs of two friends on both screens: `a-dos-pantallas`, `a-bordo-con-nombre`, `la-gente-distingue`, `quien-fue`, `que-cuadre` and `al-caido-lo-suyo`. Made from the data by comparing it with main; the title of each table is its file, and "Before" is the Spanish that was there, or "new".
 
 ## alfredo_talk
 
@@ -251,6 +251,12 @@
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
 | `otros_balseros_robbed_notice_1` | Les robaste a los otros balseros. A nadie le cae bien. | You robbed the other balseros. Nobody feels good about it. | Les robaron a los otros balseros. A nadie le cae bien. |
+
+## overboard_tuning
+
+| Id | Spanish | English | Before |
+| --- | --- | --- | --- |
+| `whose` | {cosa} de {nombre} | {nombre}'s {cosa} | new |
 
 ## papo_talk
 

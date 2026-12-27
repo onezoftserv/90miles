@@ -10,7 +10,7 @@ The crossing's row is built on each peer from what the host already sends: every
 - **D4. Who can take the line, by the bag.** The bite's test is an item that line-fishes in the reader's own bag, which every peer knows of itself. Whoever has one but is tied or in the water is still called: they can untie. A lone rider keeps today's words even with the line gone from the bag.
 - **D5. The last who reeled.** The host clears the reeler as a fight ends, so each peer remembers the last one it saw and forgets them at the next bite. A fish nobody answered is nobody's.
 - **D6. A name on what fell, not on what was thrown.** What a rider throws over they let go. No line tells the owner that a friend has it: the friend now knows whose it is.
-- **D7. The navigator's joke.** For a navigator, or for the only rider: the GPS's reading holds the course for a lone rider who is none. The others get the plain line, which needs no name.
+- **D7. The navigator's joke.** For a navigator, or for the only rider: the GPS's reading holds the course for a lone rider who is none; or for anybody else who was in the water while nobody held the course (whoever is still in it reads neither). The others get the plain line, which needs no name.
 - **D8. Coming back.** `Crossing.restore` builds the crossing at second 0 and then moves it to now, so the row took all of it for news. The row is told to start from now, only where the crossing was just built: a peer that had it all along loses no line. What still holds (a leak, a lookout, a broken raft) is told.
 - **Solo.** Nobody else can fall, watch, fish or drop, and nothing is restored: a player alone reads what they read before, and a test says so.
 

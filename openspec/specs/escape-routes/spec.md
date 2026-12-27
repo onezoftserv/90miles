@@ -1298,7 +1298,7 @@ Once the hurricane has passed, the tied family's boat SHALL carry everyone withi
 #### Scenario: The boat waits out the storm
 - **GIVEN** exactly one offline player beside the tied boat while the hurricane is warned
 - **WHEN** they start its route
-- **THEN** it is refused with the rough-sea line, the prompt shows that line, and nothing is spent
+- **THEN** it is refused with the line that nothing leaves until the hurricane passes, the prompt shows that line, and nothing is spent
 
 ### Requirement: The cliff fire calls the fishing boat
 A lit fire on a cliff-top cell SHALL be a beacon: the rocky key's cliff fire, in both its looks. While a beacon burns, a player hailing the fishing boat at its hour SHALL meet its fire rule wherever they stand, and the boat SHALL stop whatever its hourly answer (docs/GAME_DESIGN.md §7 "Boat may not stop"; docs/ISLANDS.md §5 "visible for miles"). Without one, "Signal a fishing boat" and "Carriers that may not stop" hold. Solo: one player lights it and hails alone.

@@ -14,6 +14,6 @@
 
 **D3. It starts where the game begins to read a stick.** The game's actions ignore the first fifth of a stick's lean. Without counting that, the first millimetres of the thumb would do nothing and the rest would hurry.
 
-**D4. A step short at the end.** The host takes a spot up to nine tiles from the friend as it sees them. Exactly nine was refused about one time in four by rounding alone, and more often with a friend who walks away. The glass stops at about eight and a half.
+**D4. A step short at the end.** The host takes a spot up to nine tiles from the friend as it sees them. Exactly nine was refused about one time in four by rounding alone, and more often with a friend who walks away. The glass stopped at about eight and a half, and `el-amigo-camina` takes it to seven and a half; the mouse and a gamepad stop at eight and a half (`seguir-sin`).
 
 **D5. A crab walks.** It has a body, and its stick is a walk like the living's. Changing into one with the thumb down goes on from there.

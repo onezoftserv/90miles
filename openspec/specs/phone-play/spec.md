@@ -448,7 +448,7 @@ A phone's copy SHALL show, from its credits and with no network, the whole text 
 
 #### Scenario: A computer
 - **WHEN** the credits open on Windows
-- **THEN** they are as they were, with only "Volver" at their foot
+- **THEN** only "Volver" is at their foot
 
 #### Scenario: Looking for another one
 - **GIVEN** a long licence read halfway
@@ -465,7 +465,7 @@ A phone's copy SHALL say, from its credits and with no network, what it keeps on
 
 #### Scenario: A computer
 - **WHEN** the credits open on Windows
-- **THEN** they are as they were, with only "Volver" at their foot
+- **THEN** only "Volver" is at their foot
 
 ### Requirement: An even pace on every phone
 A phone SHALL be asked for 60 pictures a second, or for 30: until the game is closed once it has drawn fewer than 50 a second for 8 seconds in a row of play, while "Gastar menos batería" is ticked, and while nobody touches it (`telefono-humilde`). Menus and loads SHALL NOT count. The world SHALL move at the same speed at either. A computer SHALL draw as it did.

@@ -6,9 +6,9 @@ The narrator of *Solo* SHALL speak to the one player who landed ("Pisas arena"),
 #### Scenario: Solo landing
 - **GIVEN** a 1-player run that lands with no companion
 - **WHEN** *Solo* plays
-- **THEN** its piling line reads "Pisas arena. Ahora empieza la otra cola: la de los papeles."
+- **THEN** its piling line begins "Pisas arena" in each of its three ways ("Pisas arena. Ahora faltan los papeles, que nadan más despacio que tú.")
 
 #### Scenario: Landing with a companion
 - **GIVEN** a 1-player run that lands with El Chino
 - **WHEN** *Todos* plays
-- **THEN** its piling line reads "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
+- **THEN** its piling line begins "Pisamos arena" in each of its three ways ("Pisamos arena. Ahora faltan los papeles, que nadan más despacio que nosotros.")

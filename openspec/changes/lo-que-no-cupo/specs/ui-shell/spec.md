@@ -4,9 +4,9 @@
 While La captura's scene has the HUD's windows put away, no bubble, name or plate SHALL move or hide for one of them. They keep clear of what the scene itself draws: its black bars and the window of whoever speaks. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, caught
-- **GIVEN** exactly 1 player, offline, in La captura's scene, standing under the place of the clock's window
-- **WHEN** they say a line
-- **THEN** it is read whole, clear of the black bar over them and where the clock would have been
+- **GIVEN** exactly 1 player, offline, in La captura's scene, and a guard ashore under the place of the clock's window
+- **WHEN** the guard says something
+- **THEN** it is read whole, clear of the black bar over him and where the clock would have been
 
 ## MODIFIED Requirements
 

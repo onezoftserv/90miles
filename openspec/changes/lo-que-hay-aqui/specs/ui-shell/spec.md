@@ -17,7 +17,7 @@ The question the patrol plane puts to whoever sees it come (to hide, or to wave 
 - **THEN** the question leaves the row
 
 ### Requirement: Nobody thinks of a fire in the rain
-What the player says ashore of low spirits while it rains SHALL name no fire, in at least three ways for each step. The lesson of being alone in the dark, whose cure is a fire, SHALL wait while it rains, as it does while guards are about, and be said once the rain has stopped if it still holds. Solo, offline, the same.
+What the player says ashore of low spirits while it rains SHALL name no fire, in at least three ways for each step. A speaker with their own set of lines keeps it (El Recomendado's slogans name no fire). The lesson of being alone in the dark, whose cure is a fire, SHALL wait while it rains, as it does while guards are about, and be said once the rain has stopped if it still holds. Solo, offline, the same.
 
 #### Scenario: Solo at night in the rain
 - **GIVEN** one offline player alone in the dark in the rain
@@ -27,7 +27,7 @@ What the player says ashore of low spirits while it rains SHALL name no fire, in
 ## MODIFIED Requirements
 
 ### Requirement: The island's warnings stay on the island
-A player away from the island (launched by a route, at sea or waiting on the next shore, or held off it as a taken captive) SHALL NOT be shown the island's raid warning or raid line, a patrol or squad call window, or the patrol's horizon chip, and SHALL NOT hear its landing steps. A warning or call on show as they leave SHALL go. A companion's own words to whoever leaves are no such call ("A goodbye is read whole"). Teammates still on the island see and hear them as before.
+A player away from the island (launched by a route, at sea or waiting on the next shore, or held off it as a taken captive) SHALL NOT be shown the island's raid warning or raid line, a patrol or squad call window, or the patrol's horizon chip, and SHALL NOT hear its landing steps. A warning or call on show as they leave SHALL go. A companion's words on show as they leave are no such call: whatever they were about, they stay for their time ("A goodbye is read whole"). Teammates still on the island see and hear them as before.
 
 #### Scenario: Solo, launched while a raid gathers
 - **GIVEN** a 1-player run with a raid gathered at its nest and the warning on the notice row, offline

@@ -24,7 +24,7 @@ The run summary SHALL show islands reached (the islands the party stood on this 
 - **THEN** it reads "Compañeros: 1 a salvo, 0 sin llegar" and shows no "Textos" line
 
 ### Requirement: Practice feedback
-The player who gains a level SHALL read one line on the HUD's notice row for 5 s, on their own peer only: "Le vas cogiendo la vuelta: <skill> <level>", or at their last level "Ya eres {un bárbaro|una bárbara}: <skill> <level>" (la-ultima-lectura: what a run carries over stops short of that level, so many a run reads it again, each time in the next of its two ways or more), with the skill in standard menu Spanish, and after it what the levels give now, worked out from the numbers the game uses: how much faster they fish or work, how much more their remedies heal, that falling overboard tires them less, or, on the rise that reaches the level that holds the course (a lesson may lift past it), that the Gulf Stream no longer pushes them off it; the levels after it say what they give, as the others. It SHALL fit the notice's two rows at both letter sizes in both languages. A level comes in the middle of a mend or a landing: a line that the row dropped before it was read SHALL be said again, whole, as soon as the row is free and the player has nothing else to read (la-ultima-lectura). A starting level and the state a joiner receives show no line. The run menu SHALL show one row with the local player's four levels, at most 240 px wide. Solo: the same.
+The player who gains a level SHALL read one line on the HUD's notice row for 5 s, on their own peer only: "Le vas cogiendo la vuelta: <skill> <level>", or at their last level "Ya eres {un bárbaro|una bárbara}: <skill> <level>" (la-ultima-lectura: what a run carries over stops short of that level, so many a run reads it again, each time in the next of its two ways or more), with the skill in standard menu Spanish, and after it what the levels give now, worked out from the numbers the game uses: how much faster they fish or work, how much more their remedies heal, that falling overboard tires them less, or, on the rise that reaches the level that holds the course (a lesson may lift past it), for whoever does not hold it by their trade already, that the Gulf Stream no longer pushes them off it; the levels after it say what they give, as the others. It SHALL fit the notice's two rows at both letter sizes in both languages. A level comes in the middle of a mend or a landing: a line that the row dropped before it was read SHALL be said again, whole, as soon as the row is free and the player has nothing else to read (la-ultima-lectura). A starting level and the state a joiner receives show no line. The run menu SHALL show one row with the local player's four levels, at most 240 px wide. Solo: the same.
 
 #### Scenario: Solo, the line and the row
 - **GIVEN** one offline Pescador who reaches Construcción 1
@@ -42,7 +42,7 @@ The player who gains a level SHALL read one line on the HUD's notice row for 5 s
 - **THEN** the client's notice row shows no line for it
 
 #### Scenario: Navigation holds the course
-- **GIVEN** one offline player with Navegación 1
+- **GIVEN** one offline Pescador with Navegación 1
 - **WHEN** they reach Navegación 2
 - **THEN** the notice says the Gulf Stream no longer pushes them off course
 
@@ -52,6 +52,6 @@ The player who gains a level SHALL read one line on the HUD's notice row for 5 s
 - **THEN** the notice says that falling overboard tires them less, and nothing about the Gulf Stream
 
 #### Scenario: Solo, a lesson that jumps
-- **GIVEN** one offline player with Navegación 1
+- **GIVEN** one offline Pescador with Navegación 1
 - **WHEN** a lesson takes them to Navegación 3
 - **THEN** the notice says the Gulf Stream no longer pushes them off course

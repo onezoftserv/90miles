@@ -421,7 +421,7 @@
 | `burnt_nublao_2` | Le creí a una nube, y yo que no le creo ni al noticiero. Sábila, y sombra. | I believed a cloud. Me, who doesn't even believe the news. Aloe, and shade. | new |
 | `burnt_nublao_3` | La nube era de adorno: el sol pasó por la izquierda. Sábila, y sombra. | That cloud was just for show: the sun snuck in the back door. Aloe, and shade. | new |
 | `meter_heat_50_bleeding_1` | ¡Qué calor, y yo echando sangre! Al agua no, que allá ponen la mesa. Sombra. | This heat, and me bleeding! Not the water: they're setting the table. Shade. | new |
-| `meter_heat_50_bleeding_2` | Un chapuzón no, que la herida gotea y allá abajo hay quien huele. Un techo. | No dip for me: I'm dripping, and somebody down there has a nose. A roof. | new |
+| `meter_heat_50_bleeding_2` | Un chapuzón no, que la herida gotea y allá abajo hay quien huele. Un techo. | No dip for me: the cut's dripping, and somebody down there has a nose. A roof. | new |
 | `meter_heat_50_bleeding_3` | El mar me llama. El tiburón también. Mejor sombra, y sábila pa' la herida. | The sea's calling me. So's the shark. I'll take shade, and aloe for the cut. | new |
 | `meter_heat_25_bleeding_1` | ¡Un techo, ya! Entre la sangre y el sudor, me 'toy yendo por el tragante. | A roof, now! Between the blood and the sweat, I'm going down the drain. | new |
 | `meter_heat_25_bleeding_2` | Acá arriba me cocino, y allá abajo me espera el tiburón. ¡Sombra! | I'm cooking up here, and the shark's waiting down there. Shade! | new |

@@ -78,7 +78,7 @@ With "Normal" every window SHALL be the one its scene draws, also after coming b
 - **THEN** each piece of it has the place, the size and the letters of its scene
 
 ### Requirement: Large menus with keys or a gamepad
-On a computer, while "Tamaño de la letra" is "Grande", every button of a window SHALL be reached with the arrows and with a gamepad. A list or a text with more than it shows SHALL be read to its end with up and down, one step for each push of a stick and going on by itself while it is held, and only then does the press go on to the next button. In the libreta up and down are always the writing's, and left and right walk the notes and "Volver" ("Libreta page"). The map SHALL show the whole island, and a name beside it SHALL ring its marks when it is pressed. Solo: the same.
+On a computer, while "Tamaño de la letra" is "Grande", every button of a window SHALL be reached with the arrows and with a gamepad. A text, or the summary's list, with more than it shows SHALL be read to its end with up and down, one step for each push of a stick and going on by itself while it is held, and only then does the press go on to the next button. In a list of buttons each push is one row, and the row with the focus is always in sight. In the libreta up and down are always the writing's, and left and right walk the notes and "Volver" ("Libreta page"). The map SHALL show the whole island, and a name beside it SHALL ring its marks when it is pressed. Solo: the same.
 
 #### Scenario: A summary longer than its window
 - **GIVEN** "Grande" and a run of 1 player that filled the summary
@@ -91,7 +91,7 @@ On a computer, while "Tamaño de la letra" is "Grande", every button of a window
 - **THEN** the whole island is in sight and every mark of that kind is ringed
 
 ### Requirement: The size of the letters is seen as it is picked
-A change of "Tamaño de la letra" SHALL be seen at once in the window it is made in and in the ones under it, from the title and inside a run, with the focus still on the choice. Solo: the same.
+On a computer, a change of "Tamaño de la letra" SHALL be seen at once in the window it is made in and in the ones under it, from the title and inside a run, with the focus still on the choice. On a phone the menus are always in the large letters ("Menus for a finger"), and the choice is for the words of the run. Solo: the same.
 
 #### Scenario: Alone, picked in the middle of a run
 - **GIVEN** exactly 1 player, offline, in a run with "Normal"

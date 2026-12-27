@@ -1,7 +1,7 @@
 # Design
 
 ## Decisions
-- **The host ends the squall as it warns the hurricane**, by the sky's own way of starting a weather, so every client and joiner has it with the warning. Letting the squall run its course under the warning was the other choice. It would have needed two weathers at once in the sky, in its message to the others and in the saved run, for a case that the story wants to be quiet. A fog or a red tide's sky goes the same way.
+- **The host ends the squall as it warns the hurricane**, by the sky's own way of starting a weather, so every client and joiner has it with the warning. Letting the squall run its course under the warning was the other choice. It would have needed two weathers at once in the sky, in its message to the others and in the saved run, for a case that the story wants to be quiet. A fog, a heat dome or the trade wind goes the same way.
 - **Nothing is laid again for that squall's end.** A squall that ends brings new driftwood. This one ends before the cay is furnished, and the cay is new.
 - **Only a companion's words outlive the leaving.** A patrol's and a squad's calls are of the cay, and "The island's warnings stay on the island" keeps them there. A companion speaks to whoever leaves. The window stays where it was with no tail, since who spoke is no longer in the picture, and it keeps clear of the sea's own row as any window does.
 - **The launch's own fade is not its time.** The call is made just before the picture is covered, so its clock stands still until the picture is back, as for a call made under the fade. Only who left by a route has it: a captive held off the cay did not leave.
