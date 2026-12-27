@@ -391,7 +391,7 @@ func test_the_rain_lines_are_in_both_languages_and_fit_a_bubble() -> void:
 
 func test_a_first_sight_orders_nothing_that_is_not_there() -> void:
 	var needlefish := GameState.content.get_entry(&"creatures", &"agujon") as CreatureData
-	assert_string_contains(needlefish.sight_line_es, "si se prende", "there may be no stove aboard")
+	assert_string_contains(needlefish.sight_line_es, "si el fogón", "there may be no stove aboard")
 	var shark := GameState.content.get_entry(&"creatures", &"reef_shark") as CreatureData
 	for line: String in [shark.bleeding_sight_line_es, shark.worn_sight_line_es]:
 		assert_false(line.contains("Lejos del agua"), "at sea the fin's call sends them to the edge: %s" % line)

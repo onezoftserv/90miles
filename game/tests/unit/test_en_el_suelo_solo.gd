@@ -80,8 +80,8 @@ func test_alone_with_nothing_to_drink_the_row_says_that() -> void:
 	var session := _session()
 	session.body(ME).inventory.add(&"driftwood", 1)
 	_fall(session, ME)
-	assert_eq(_goal(session).line, "En el suelo y sin na' que tomar · 12 s")
-	assert_eq(_goal(session, "en").line, "Down, with nothing to drink · 12 s")
+	assert_eq(_goal(session).line, "En el suelo y sin agua limpia · 12 s")
+	assert_eq(_goal(session, "en").line, "Down, with no clean water · 12 s")
 
 
 func test_a_coconut_counts_only_with_something_to_open_it() -> void:
@@ -157,7 +157,7 @@ func test_with_everybody_on_the_ground_each_may_drink_their_own() -> void:
 	_fall(session, PAPO)
 	assert_true(me.meters.downed and papo.meters.downed)
 	assert_eq(_goal(session).line, "En el suelo: tómate algo · 90 s")
-	assert_eq(Objective.from(session, PAPO, null, text, "es").line, "En el suelo y sin na' que tomar · 90 s")
+	assert_eq(Objective.from(session, PAPO, null, text, "es").line, "En el suelo y sin agua limpia · 90 s")
 	assert_false(session.use_for(ME, 0, 0, 0), "only the use that stands them up")
 	assert_true(session.use_for(ME, 0, 1, 0))
 	assert_false(me.meters.downed)

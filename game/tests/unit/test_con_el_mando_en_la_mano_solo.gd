@@ -91,4 +91,4 @@ func test_solo_on_the_ground_the_bag_shows_only_what_gets_you_up() -> void:
 	assert_false(hud.strip.refused_now(2), "the drink does")
 	hud.strip.select(1)
 	var plan := UsePlan.choose(body, 1, shell.session)
-	assert_eq(hud.strip.refusal_line(hud.strip.use_reason(plan, 1), 1, plan.use_index), "En el suelo na' más te levanta algo de tomar.")
+	assert_eq(hud.strip.refusal_line(hud.strip.use_reason(plan, 1), 1, plan.use_index), "En el suelo na' más te levanta agua limpia, un suero o un coco que puedas abrir.")

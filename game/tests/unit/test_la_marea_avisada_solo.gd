@@ -175,6 +175,11 @@ func test_where_there_is_no_shade_the_heat_sends_you_to_the_water() -> void:
 	voices.tick(0.1)
 	assert_signal_emit_count(voices, "line_spoken", 1)
 	assert_eq(get_signal_parameters(voices, "line_spoken")[1], &"heat_50_no_shade")
+	# cinco-dias-despues: roots are shade and no roof, and the usual lines name a roof.
+	(shell.session.terrain as GridTerrain).set_cell(Vector2i.ZERO, DataEnums.Terrain.MANGROVE)
+	assert_true(shell.session.terrain.has_shade())
+	assert_eq(voices._where_key(voices.lines, &"heat_25", 1, body), &"heat_25_no_shade")
+	assert_eq(voices._where_key(voices.lines, &"burnt", 1, body), &"burnt", "a burn's own lines name no roof")
 	# The first roof over the bar, and the usual lines are true again.
 	(shell.session.terrain as GridTerrain).set_shaded(Rect2i(0, 0, 1, 1))
 	assert_true(shell.session.terrain.has_shade())
@@ -184,6 +189,19 @@ func test_where_there_is_no_shade_the_heat_sends_you_to_the_water() -> void:
 	body.meters.heat = 80.0
 	voices.tick(voices.tuning.cooldown_s)
 	assert_eq(get_signal_parameters(voices, "line_spoken")[1], &"heat_25")
+
+
+# cinco-dias-despues: landing from here ends the run, so nobody is told to pack for it.
+func test_from_the_last_island_nobody_packs_for_the_landing() -> void:
+	var shell: GameShell = await _on_the_last_island(&"")
+	assert_not_null(shell)
+	if shell == null:
+		return
+	for job: ShoreJobs.Job in [ShoreJobs.Job.DRINK, ShoreJobs.Job.FOOD] as Array[ShoreJobs.Job]:
+		for locale: String in ["es", "en"]:
+			var line: String = shell.hud.shore_jobs.line_of(job, locale)
+			assert_string_contains(line, "0/")
+			assert_false(line.contains("cuando llegues") or line.contains("land"), line)
 
 
 func test_every_no_shade_line_names_the_water_and_no_shelter() -> void:

@@ -63,3 +63,4 @@ func test_solo_waiting_for_the_dark_reads_what_one_person_can_do() -> void:
 	_wait(300.0)
 	assert_eq(jobs.told, [ShoreJobs.Job.DRINK, ShoreJobs.Job.SPARES, ShoreJobs.Job.FOOD, ShoreJobs.Job.FISH] as Array[ShoreJobs.Job], "the lone player is a fisherman, with his line")
 	assert_string_contains(jobs.line_of(ShoreJobs.Job.DRINK, "es"), "0/1")
+	assert_string_contains(jobs.line_of(ShoreJobs.Job.DRINK, "es"), "lleva pa' cuando llegues")

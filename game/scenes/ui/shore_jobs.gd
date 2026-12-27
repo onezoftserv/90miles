@@ -126,7 +126,11 @@ func next_job() -> Job:
 
 
 func line_of(job: Job, locale: String) -> String:
-	var line: String = words.line(LINES[job], locale)
+	var key: StringName = LINES[job]
+	# cinco-dias-despues: whoever leaves the last island lands with no bag to open.
+	if (job == Job.DRINK or job == Job.FOOD) and ComeBack.ends_here(session):
+		key = StringName(key + "_last")
+	var line: String = words.line(key, locale)
 	match job:
 		Job.THIRSTY:
 			return line % [session.player_name(_thirstiest()), InputLabels.label_for(GIVE, device, words, locale)]

@@ -301,8 +301,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_tip_perro_jibaro_1")])
 script = ExtResource("3_dl")
 id = &"tip_cocodrilo_1"
 speaker_id = &"narrator"
-text_es = "De noche no camines junto al agua mansa: pasa lejos, o agáchate. Si te agarra, dale al botón sin parar."
-text_en = "At night don't walk beside still water: pass wide of it or crouched. If it grabs you, mash the button."
+text_es = "De noche o con neblina no camines junto al agua mansa: pasa lejos, o agáchate. Si te agarra, dale al botón sin parar."
+text_en = "At night or in fog don't walk beside still water: pass wide of it or crouched. If it grabs you, mash the button."
 
 [sub_resource type="Resource" id="State_cocodrilo"]
 script = ExtResource("2_ds")

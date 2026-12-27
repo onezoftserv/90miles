@@ -92,8 +92,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_llegada_final_sandb
 script = ExtResource("3_dl")
 id = &"propia_llegada_rock_colony_cantera_2"
 speaker_id = &"player"
-text_es = "Tanto bloque picao y ni una casa hecha: una cantera. El hueco, allá pa'l {rumbo}, coge agua de lluvia."
-text_en = "All these cut blocks and not one house built: a quarry. The pit, off to the {rumbo}, catches the rain."
+text_es = "Tanto bloque picao y ni una casa hecha: una cantera. El hueco, allá pa'l {rumbo}, guarda agua de lluvia."
+text_en = "All these cut blocks and not one house built: a quarry. The pit, off to the {rumbo}, holds old rainwater."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_llegada_rock_colony_cantera_3"]
@@ -431,7 +431,7 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_norte_1_2"), SubRes
 script = ExtResource("3_dl")
 id = &"propia_norte_2_2"
 speaker_id = &"player"
-text_es = "El cielo se cerró como la pila en mi casa, pero este avisó. Sin sol no se saca agua, y el mar sigue creciendo."
+text_es = "El cielo se cerró como la pila en mi casa, pero este avisó. Sin sol el destilador no gotea, y el mar sigue creciendo."
 text_en = "The sky shut off like my tap back home, only with a warning. No sun, no water from the still, and the sea's building."
 emotion = 5
 
@@ -447,8 +447,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_norte_2_4"
 speaker_id = &"player"
-text_es = "Hasta el sol se fue del país. Sin él no se saca agua, y el mar sigue creciendo."
-text_en = "Even the sun's left the country. Without it, no fresh water, and the sea keeps building."
+text_es = "Hasta el sol se fue del país. Sin él, el destilador no suda, y el mar sigue creciendo."
+text_en = "Even the sun's left the country. Without it the still won't sweat, and the sea keeps building."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_2_5"]
@@ -463,8 +463,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_norte_2_6"
 speaker_id = &"player"
-text_es = "Tanto que me quejé del sol, y ahora hace falta: sin él no se saca agua. Y el mar, creciendo."
-text_en = "All that griping about the sun, and now I need it: without it, no fresh water. And the sea keeps building."
+text_es = "Tanto que me quejé del sol, y ahora hace falta: sin él, el destilador no trabaja. Y el mar, creciendo."
+text_en = "All that griping about the sun, and now I need it: without it, the still won't work. And the sea keeps building."
 emotion = 5
 
 [sub_resource type="Resource" id="State_norte_2"]
@@ -1342,7 +1342,7 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_norte_2_noche_3"
 speaker_id = &"player"
-text_es = "Las nubes se comieron la luna, y por la libre. Mañana no hay sol pa' sacar agua, y el mar, creciendo."
+text_es = "Las nubes se comieron la luna, y por la libre. Mañana no hay sol pa'l destilador, y el mar, creciendo."
 text_en = "The clouds ate the moon, no ration book needed. No sun for the still tomorrow, and the sea keeps building."
 emotion = 5
 

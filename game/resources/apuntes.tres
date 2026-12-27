@@ -148,8 +148,8 @@ mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
 [sub_resource type="Resource" id="Apunte_cocodrilo"]
 script = ExtResource("2_row")
 creature_id = &"cocodrilo"
-text_es = "El cocodrilo caza de noche y pegao a la orilla. El cangrejo o el pescao que le tires al lao se lo come primero, y mientras traga no agarra a nadie."
-text_en = "The crocodile hunts at night and hugs the bank. Throw a crab or a fish right beside it and it eats that first. With its mouth full, it can't grab anyone."
+text_es = "El cocodrilo caza de noche o con neblina, pegao a la orilla. El cangrejo o el pescao que le tires al lao se lo come primero, y mientras traga no agarra a nadie."
+text_en = "The crocodile hunts at night or in fog, and hugs the bank. Throw a crab or a fish right beside it and it eats that first. With its mouth full, it can't grab anyone."
 perk = 1
 perk_es = "Marca los ojitos del cocodrilo en el canal."
 perk_en = "Marks the crocodile's eyes in the channel."
@@ -352,8 +352,8 @@ mark_states = Array[StringName]([&"SET"])
 [sub_resource type="Resource" id="Apunte_iguana"]
 script = ExtResource("2_row")
 creature_id = &"iguana"
-text_es = "La iguana coge sol mirando pa' un lao y de vez en cuando vira la cabeza. Por el lao de la cola no ve na', y al mediodía, llena de sol, menos todavía."
-text_en = "The iguana suns itself looking one way and turns its head now and then. It sees nothing on its tail side, and at midday, full of sun, even less."
+text_es = "La iguana coge sol mirando pa' un lao y de vez en cuando vira la cabeza. Por el lao de la cola ve poquito; al mediodía, llena de sol, casi na': esa es la hora."
+text_en = "The iguana suns itself looking one way and turns its head now and then. It doesn't see much on its tail side, and at midday, full of sun, next to nothing: that's your moment."
 perk = 1
 perk_es = "Marca la iguana cuando se tira a coger sol."
 perk_en = "Marks the iguana when it lies down to sun itself."
