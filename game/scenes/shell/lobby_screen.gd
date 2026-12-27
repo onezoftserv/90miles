@@ -188,6 +188,8 @@ func show_turned_away(reason: NetFailure.Reason, who: String) -> void:
 		return
 	knock.text = NetFailure.turned_away_line(reason, who)
 	knock.visible = true
+	# quien-toca-se-oye: the host waits with the chat before them, not this window.
+	MenuSounds.say(MenuSoundTuning.Said.KNOCKED)
 
 
 # Esc leaves the lobby, as Salir does: a host with somebody aboard is asked first, since it closes for

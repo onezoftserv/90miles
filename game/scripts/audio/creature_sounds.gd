@@ -23,7 +23,8 @@ extends Node
 ##   furious (its bar has a line for it), as the blow that did it is seen to land.
 ## - con-el-oido-puesto: a creature asleep whose data says so snores now and then (CreatureData.asleep_sound_id).
 ## - A sighting's call as its carrier shows off the beach, and the turtle's care (the net cut, each
-##   fish fed); a raft stove catching.
+##   fish fed); a raft stove catching. con-el-corazon-en-la-boca: a boat bailed out sounds like a job done and one tied
+##   down against the hurricane like its rope, and one the hurricane took is heard to go.
 ## - la-botija: a noise the host told every peer of (CoopSession.noise_heard), as the sound the
 ##   tuning's `noise_sound_ids` names for its source (the botija's note).
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
@@ -58,8 +59,10 @@ var _creatures: Dictionary[int, Dictionary] = {}
 # Creatures that went with no puff yet, and puffs with no creature yet: {at, t, data}.
 var _vanished: Array[Dictionary] = []
 var _puffs: Array[Dictionary] = []
-# Each known sighting (route id -> [shown, freed, fed]).
-var _sightings: Dictionary[StringName, Array] = {}
+# Each known sighting (instance id -> [shown, freed, fed, gone]), and since when it is here: what a joiner, or a run gone
+# on with, is told of a carrier in its first moments was so before.
+var _sightings: Dictionary[int, Array] = {}
+var _carriers := ChangeWatch.new()
 # Each known raft stove (instance id -> lit).
 var _stoves: Dictionary[int, bool] = {}
 var _stove_nodes: Array[Node] = []
@@ -94,6 +97,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	local_peer = peer_id
 	if tuning == null:
 		tuning = CreatureSoundTuning.standard()
+	_carriers.settle_s = tuning.care_settle_s
 	if session.is_inside_tree() and not session.get_tree().node_added.is_connected(_on_node_added):
 		session.get_tree().node_added.connect(_on_node_added)
 	if not session.noise_heard.is_connected(_on_noise_heard):
@@ -309,24 +313,45 @@ func _on_noise_heard(at: Vector2, source: StringName) -> void:
 # --- sightings and the raft ------------------------------------------------------------------------
 
 func _step_sightings() -> void:
+	var here: Array[int] = []
 	for node: Node in session.get_tree().get_nodes_in_group(RouteSighting.SIGHTING_GROUP):
 		var sighting := node as RouteSighting
 		if sighting == null or sighting.route == null or not session.is_ancestor_of(sighting):
 			continue
-		var id: StringName = sighting.route.id
-		var now: Array = [sighting.shown(), sighting.freed, sighting.fed]
-		var was: Array = _sightings.get(id, [])
-		_sightings[id] = now
+		var key: int = sighting.get_instance_id()
+		here.append(key)
+		_carriers.observe(key, 0.0, _now_s)
+		var now: Array = [sighting.shown(), sighting.freed, sighting.fed, sighting.gone]
+		var was: Array = _sightings.get(key, [])
+		_sightings[key] = now
 		if was.is_empty():
 			continue
 		var at: Vector2 = sighting.global_position
 		if now[0] and not was[0]:
-			_place(tuning.sighting_sound_ids.get(id, &""), at)
+			_place(tuning.sighting_sound_ids.get(sighting.route.id, &""), at)
+		if not _carriers.settled(key, _now_s):
+			continue
 		if now[1] and not was[1]:
-			_place(tuning.carrier_freed_id, at)
+			_place(_freed_id(sighting.route), at)
+		if now[3] and not was[3] and sighting.route.storm_tie and not sighting.freed:
+			# The hurricane has it: one that sails off with its riders was tied down before. The camp goes at the same
+			# moment (its puffs), and one crash may not take the place of the other.
+			_place_in(tuning.carrier_lost_after_s, tuning.washed_off_id, at)
 		if int(now[2]) > int(was[2]):
 			# las-manos-suenan: a step of a repair is a job done, not a mouthful.
 			_place(tuning.repair_step_id if sighting.route.care_is_repair else tuning.carrier_fed_id, at)
+	_carriers.keep_only(here)
+	for key: int in _sightings.keys():
+		if not here.has(key):
+			_sightings.erase(key)
+
+
+# con-el-corazon-en-la-boca: what is heard as `route`'s carrier is freed: a rope snaps for the turtle in her net, and
+# nothing snaps as a boat is tied down, bailed out or put on its wheels.
+func _freed_id(route: RouteData) -> StringName:
+	if route.storm_tie:
+		return tuning.carrier_tied_id
+	return tuning.repair_step_id if route.care_is_repair else tuning.carrier_freed_id
 
 
 func _step_stoves() -> void:

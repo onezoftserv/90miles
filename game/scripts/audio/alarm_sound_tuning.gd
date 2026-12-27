@@ -58,6 +58,8 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 
 @export_group("What goes right")
 @export var skill_id: StringName = &"skill_up"
+## que-la-musica-respire: a level that a landing gave is told this long after the name of the act it opened came up.
+@export var skill_after_act_s: float = 3.0
 @export var recipe_id: StringName = &"recipe_new"
 ## lo-callado: the party knows what a plant is now: something learnt, like a recipe.
 @export var plant_id: StringName = &"recipe_new"
@@ -111,6 +113,8 @@ func problems() -> PackedStringArray:
 		found.append("a keepsake's record needs a sound, looked for sooner than it is told")
 	if mourn_s < 0.0:
 		found.append("nobody cheers just after a death")
+	if skill_after_act_s < 0.0 or skill_after_act_s >= JourneyRow.ACT_SHOW_S:
+		found.append("a level is told while the name of the act is still up")
 	if gap_s < 0.0 or settle_s < 0.0:
 		found.append("its times must not be below 0")
 	for key: StringName in boss_feats:

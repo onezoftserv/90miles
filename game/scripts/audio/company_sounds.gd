@@ -5,7 +5,9 @@ extends Node
 ## - A step for each stride of the nearest few who walk near this peer's player: a soldier's boots, a teammate's and a
 ##   companion's own feet on the ground under them, and the small feet of a dead friend who came back as a crab.
 ##   con-el-oido-puesto: and a stroke for each few tiles a teammate swims.
-## - A snore now and then for each player asleep, this one's own as well.
+## - A snore now and then for each player asleep, this one's own as well. quien-toca-se-oye: but not this one's while
+##   they lie with one eye open, waiting for a friend (con-un-ojo-abierto): the first comes as the eyes close. And nobody
+##   snores over the bells of a death.
 ## - What friends do together (entre-socios), as every peer is told of it: a throw, and the catch or the bonk where it
 ##   lands; the hand game's dare, count, hands and end; and somebody new, hidden aboard or at the door.
 ## - a-la-pelota: a game of ball on the beach (BallSounds).
@@ -111,6 +113,9 @@ var _strides: Dictionary[int, float] = {}
 var _other_foot: Dictionary[int, bool] = {}
 # By peer: seconds to a sleeper's next snore.
 var _snores: Dictionary[int, float] = {}
+# quien-toca-se-oye: how many the island's rest counted a look ago, and until when nobody snores because there are fewer.
+var _resters: int = 0
+var _hushed_until_s: float = -INF
 var _soon: Array[Later] = []
 # By peer: their meters as last seen; since when each is here; what went out of the bags; and the listener's last blow.
 var _friends: Dictionary[int, Friend] = {}
@@ -340,10 +345,21 @@ func _lying(laid: Laid) -> WorldItem:
 # --- sleep ----------------------------------------------------------------------------------------
 
 func _step_sleepers(own: PlayerBody, delta: float) -> void:
+	var rest := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	var one_eye_open: bool = rest != null and rest.waits_for_friends()
+	var resters: int = rest.needed if rest != null else 0
+	if resters < _resters:
+		# Somebody died, or left. The eyes may close by that alone, but nobody lay down: every sleeper begins again.
+		_snores.clear()
+		_hushed_until_s = _now_s + tuning.snore_after_s
+	_resters = resters
 	for peer: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer)
 		if not is_instance_valid(body) or not ASLEEP.has(body.rest_state) or (body.meters != null and body.meters.dead):
 			_snores.erase(peer)
+			continue
+		if peer == local_peer and one_eye_open:
+			_snores[peer] = maxf(tuning.eyes_shut_snore_s, _hushed_until_s - _now_s)
 			continue
 		if not _snores.has(peer):
 			_snores[peer] = tuning.snore_after_s + _dice.randf() * (tuning.snore_gap_s.y - tuning.snore_gap_s.x)

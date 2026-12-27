@@ -9,7 +9,8 @@ const STANDARD_PATH: String = "res://resources/menu_sounds.tres"
 ## the run is kept, the host's line drops, the host calls everybody to another trip, whoever was waited for has gone,
 ## something asked for came true, a key is taken, and never mind.
 ## cada-cosa-a-su-hora: whoever was still reading how it went goes to the boat.
-enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK, ABOARD }
+## quien-toca-se-oye: somebody is at the door of the lobby and cannot come in.
+enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK, ABOARD, KNOCKED }
 
 @export_group("Buttons")
 ## The highlight goes to another button; a button, a switch, a step of a slider; and back or cancel.
@@ -65,6 +66,9 @@ enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK, 
 @export var dropped_id: StringName = &"line_dropped"
 @export var called_id: StringName = &"guamo"
 @export var done_id: StringName = &"keepsake_pick"
+## quien-toca-se-oye: a knock at the lobby's door, and the seconds between two: whoever cannot come in tries again.
+@export var knocked_id: StringName = &"tun_tun"
+@export var knock_gap_s: float = 3.0
 ## "Sonido": what each volume is heard by as it is turned, by GameSettings' names; one that is not here has the
 ## button's own. The voices are the player's own instrument. In `only_waiting` the run's own is frozen with it, and
 ## over the title there is no need.
@@ -131,13 +135,15 @@ func said_id(what: Said) -> StringName:
 			return toggle_id
 		Said.ABOARD:
 			return seat_in_id
+		Said.KNOCKED:
+			return knocked_id
 	return back_id
 
 
 ## What is wrong with it, one line each.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
-	var times: Array[float] = [move_gap_s, card_wait_s, card_news_s, look_after_s, seat_after_s, level_after_s, lost_after_s, lost_after_big_s, prize_big_s]
+	var times: Array[float] = [move_gap_s, card_wait_s, card_news_s, look_after_s, seat_after_s, knock_gap_s, level_after_s, lost_after_s, lost_after_big_s, prize_big_s]
 	if times.min() < 0.0 or move_within_s <= 0.0 or prize_gap_s <= 0.0 or strum_gap_s <= 0.0:
 		found.append("its times must not be below 0")
 	if prize_steps.is_empty() or prize_steps[0] != 0.0:
