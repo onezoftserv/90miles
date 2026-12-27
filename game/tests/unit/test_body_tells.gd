@@ -360,6 +360,33 @@ func test_the_chevron_stands_over_a_friends_name() -> void:
 		assert_false(plate.intersects(Rect2(tips[0] - Vector2(4.0, 9.0), Vector2(9.0, 10.0))), "clear of %s" % plate)
 
 
+# cada-nombre-se-lee: a crab at their feet has its name a row over theirs, where the chevron went.
+func test_the_chevron_stands_over_a_crabs_name() -> void:
+	_start(3)
+	var other := session.body(2)
+	other.global_position = me.global_position + Vector2(40.0, 40.0)
+	_frames(0.1)
+	other.meters.health = 0.0
+	other.meters.downed_time_left_s = 60.0
+	other.meters.downed = true
+	session.body(3).meters._die(DeathCause.OTHER)
+	_frames(FRAME)
+	var crabs := Cangrejos.of(session)
+	assert_true(crabs.answer(3, Cangrejos.Ask.COME, 2))
+	crabs.step(0.2)
+	for _frame: int in 80:
+		crabs.looks[3]._process(FRAME)
+	await wait_process_frames(3)
+	assert_true(crabs.looks[3].is_named())
+	var names: Array[Rect2] = hud.name_rects()
+	assert_eq(names.size(), 2, "both names are read")
+	assert_false(names[0].intersects(names[1]))
+	var tips: Array[Vector2] = hud.body_tells.cue_points()
+	assert_eq(tips.size(), 1)
+	for plate: Rect2 in names:
+		assert_false(plate.intersects(Rect2(tips[0] - Vector2(4.0, 9.0), Vector2(9.0, 10.0))), "clear of %s" % plate)
+
+
 # cada-mano-con-lo-suyo: it stood over whoever was already dragging them away.
 func test_the_chevron_goes_with_the_figure_of_who_is_dragged() -> void:
 	_start(2)
