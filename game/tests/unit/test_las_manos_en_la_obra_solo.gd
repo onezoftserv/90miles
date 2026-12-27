@@ -418,16 +418,20 @@ func test_a_row_with_a_recipe_is_five_values_and_a_bad_one_is_refused() -> void:
 func _shore() -> FishingLook:
 	_start()
 	me.global_position = Vector2(8.0, 8.0)
+	me.terrain = _beach()
+	me.inventory.add(&"fishing_line", 1)
+	me.held_slot = 0
+	_fish(0.0)
+	return look.hands.fishing
+
+
+func _beach() -> GridTerrain:
 	var terrain := GridTerrain.new()
 	terrain.default_terrain = T.BEACH
 	for x: int in range(2, 9):
 		for y: int in range(-8, 9):
 			terrain.set_cell(Vector2i(x, y), T.DEEP)
-	me.terrain = terrain
-	me.inventory.add(&"fishing_line", 1)
-	me.held_slot = 0
-	_fish(0.0)
-	return look.hands.fishing
+	return terrain
 
 
 func _fish(seconds: float, held: bool = true) -> void:
@@ -485,6 +489,34 @@ func test_a_cast_is_seen_and_what_bites_only_at_the_end() -> void:
 	assert_eq(me.inventory.count_id(fish), 1)
 	assert_false(fishing.landed)
 	assert_eq(_flies(session).size(), 0, "no fish flies")
+
+
+## la-pita-en-lo-hondo: read from a cell that is deep itself, the way to the nearest deep water had no length, and the
+## search for the float's place never ended: the game stopped for good. One player, offline.
+func test_a_line_read_from_over_the_deep_still_goes_somewhere() -> void:
+	_shore()
+	var from := Vector2(72.0, 8.0)
+	assert_eq(me.terrain.terrain_at(Vector2i(4, 0)), T.DEEP)
+	var water: Vector2 = FishingLook.line_water(me, from)
+	assert_eq(me.terrain.terrain_at(Vector2i((water / 16.0).floor())), T.DEEP, "deep water")
+	assert_between(water.distance_to(from), 16.0, FishingLook.LINE_TILES * 16.0, "at the end of a line")
+	# A lone hole of deep water has none beside it: the float falls at the feet.
+	var hole := GridTerrain.new()
+	hole.default_terrain = T.SHALLOWS
+	hole.set_cell(Vector2i(4, 0), T.DEEP)
+	me.terrain = hole
+	assert_eq(FishingLook.line_water(me, from), Vector2(72.0, 24.0))
+	# And nobody throws from there: the player out of their depth has no line to cast, ashore again they have.
+	me.terrain = _beach()
+	me.global_position = from
+	_fish(0.1, false)
+	assert_eq(me.crafter.hand_work.verb_for(me), HandWork.Verb.NONE)
+	me.global_position = Vector2(24.0, 8.0)
+	_fish(0.1, false)
+	_fish(1.0)
+	assert_eq(look.hands.fishing.kind, FishingLook.Kind.LINE)
+	assert_eq(look.hands.fishing.water, FishingLook.line_water(me, me.global_position))
+	assert_eq(multiplayer.get_peers(), PackedInt32Array(), "no second peer")
 
 
 func test_only_what_the_line_caught_comes_out_of_the_water() -> void:
