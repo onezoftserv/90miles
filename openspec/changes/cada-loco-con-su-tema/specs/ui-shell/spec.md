@@ -34,14 +34,6 @@ With no raft on the beach the hurricane's warning SHALL send the player to a roo
 - **WHEN** the hurricane is warned
 - **THEN** what they say names the hurricane and a roof, and orders no raft tied
 
-### Requirement: Nobody thinks of a fire in the rain
-The lesson that a fire keeps a person company SHALL wait while the weather puts fires out, and be said once it has cleared, if it is still due. The same with exactly 1 player, offline.
-
-#### Scenario: Solo, a squall at night
-- **GIVEN** exactly one player, offline, alone at night in a squall, with the lesson still to be told
-- **WHEN** it would be due
-- **THEN** nothing is said of a fire until the squall has passed, and then it is
-
 ### Requirement: A mend takes the landing's news off the row
 Once the raft has more points than it landed with, what the landing cost it SHALL leave the notice row, on show or waiting to be read whole. The next landing is told of like the first.
 

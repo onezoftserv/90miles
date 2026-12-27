@@ -1,7 +1,7 @@
 extends GutTest
-## cada-loco-con-su-tema (skills "A level's notice gives what it gave you", ui-shell "Room for none of it is said in
-## words", "Nobody thinks of a fire under the rain", "A raft mended takes its news off the row") with exactly 1 player,
-## offline (no hosting, no port, no second peer): what a run says to a Maestro, a Médico or a Músico is true of them.
+## cada-loco-con-su-tema (endings-progression "A level gives nobody what they had", ui-shell "Room for none of it is said in
+## words", "A mend takes the landing's news off the row") with exactly 1 player, offline (no hosting, no port, no second
+## peer): what a run says to a Maestro, a Médico or a Músico is true of them.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const NOTICE_SCENE: PackedScene = preload("res://scenes/ui/hud_notice.tscn")
@@ -26,10 +26,10 @@ func after_each() -> void:
 	NetManager.leave()
 
 
-# One player on a beach at `clock_s`, under a sky of its own where the weather changes only by the test's hand.
-func _start(clock_s: float = DayClock.DAY_S * 0.3) -> void:
+# One player on a beach in the morning, under a sky of its own.
+func _start() -> void:
 	var sky := WorldSky.from_catalog(GameState.content)
-	sky.start_at(clock_s, 31)
+	sky.start_at(DayClock.DAY_S * 0.3, 31)
 	sky.weather.rolls_enabled = false
 	session = SESSION_SCENE.instantiate() as CoopSession
 	session.sky = sky
@@ -44,7 +44,6 @@ func _start(clock_s: float = DayClock.DAY_S * 0.3) -> void:
 	body.player_input.enabled = false
 	var land := GridTerrain.new()
 	land.fill_rect(Rect2i(-20, -20, 40, 40), DataEnums.Terrain.BEACH)
-	land.set_shaded(Rect2i(-20, -20, 1, 1))
 	session.terrain = land
 	body.terrain = land
 
@@ -101,30 +100,6 @@ func test_solo_in_high_spirits_the_maracas_have_no_room() -> void:
 
 func _row(id: StringName, locale: String) -> String:
 	return EffectLine.text((GameState.content.get_entry(&"items", id) as ItemData).uses[0], body, null, TEXT, locale)
-
-
-# --- a fire in the rain ---
-
-func test_solo_nobody_thinks_of_a_fire_under_a_rain_that_puts_it_out() -> void:
-	_start(DayClock.NIGHT_START_S + 5.0)
-	assert_eq(session.climate.phase, DataEnums.DayPhase.NIGHT)
-	var said: Array[StringName] = []
-	var voices := MeterVoices.new()
-	voices.set_process(false)
-	add_child_autofree(voices)
-	voices.bind(session)
-	voices.line_spoken.connect(func(_peer: int, key: StringName, _line: StringName) -> void: said.append(key))
-	session.sky.weather.start_weather(&"squall")
-	voices.tick(voices.tuning.settle_s + STEP_S)
-	for _time: int in 8:
-		AlbumRig.free_bubble_in(session)
-		voices.tick(4.0)
-	assert_does_not_have(said, MeterLessons.ALONE, "no fire stays lit")
-	session.sky.weather.start_weather(&"calm")
-	for _time: int in 8:
-		AlbumRig.free_bubble_in(session)
-		voices.tick(4.0)
-	assert_has(said, MeterLessons.ALONE, "it has cleared: now it is of use")
 
 
 # --- a raft mended with its news half read ---

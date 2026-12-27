@@ -8,8 +8,7 @@
 - [x] 2.1 `Practica.news_line`: a Maestro's level does not give the course.
 - [x] 2.2 `HudText.useful` and the line `effect_full`, for `EffectLine` and `RaftWork.does_lines`; `UseOutcome.useful_gains` reads everybody a gain lands on.
 - [x] 2.3 `HurricaneWatch`: the warning with no raft, on the notice row and in the player's own words.
-- [x] 2.4 `MeterVoices`: the fire's lesson waits for the rain to pass.
-- [x] 2.5 `LandingWear`: a mend takes the news off the row.
+- [x] 2.4 `LandingWear`: a mend takes the news off the row.
 
 ## 3. Words
 

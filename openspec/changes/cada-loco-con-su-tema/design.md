@@ -1,6 +1,6 @@
 ## Context
 
-`screen_diary.tscn` (`habla-claro`) plays runs on one profile and writes down every text with its second. Six pairs of runs were played with the trades nobody had read, three runs a pair of trades and profile, in two languages (`--oficios`, new here). Seven readers read them, two more tried to refute each find against the code: of 36, 23 held. One of those is mended by another change, two are left as they are (see Risks), and the rest are here.
+`screen_diary.tscn` (`habla-claro`) plays runs on one profile and writes down every text with its second. Four profiles played three runs each, two in Spanish and two in English, with the six trades nobody had read (`--oficios`, new here). Seven readers read them, and two more tried to refute each find against the code: of 36, 23 held. A few of those are mended by other changes of the same days (the thought of a fire in the rain by `lo-que-hay-aqui`, Yoyo's goodbye by `segunda-lectura`), two are left as they are (see Risks), and the rest are here. Three readers and two judges read the new words before they went in, and sixteen were written again.
 
 ## Decisions
 
@@ -8,9 +8,8 @@
 - **D2. "(no cabe)", two words.** "(cabían 6)" tells how much of it is useful; with nothing useful the number is a zero that reads as a fault of the game. Two words, so that the aside stays whole on a row (`HudStyle.words_of`), and shorter than what was there. Rejected: leaving the gain out, for then the row would say that aloe heals no health. "(full)" in English was rejected by a reader: "Thirst +15 (full)" says the opposite, and a starving player has no room with the bar at half. The raft has a pair of words of its own, "(ya entera)", for "Balsa +35 (no cabe)" says that the raft does not fit. What reaches everybody near (the maracas, the beer, the botija) is measured by whoever gains the most: `UseOutcome.useful_gains` read only the holder, while `changes_nothing` already read them all.
 - **D3. Slogans for a whole run.** A run says a step of thirst, hunger, heat or energy three to six times, and the common lines have six ways or more of each. El Recomendado speaks only from his own list, so two were read three times each in one run. Five of the frequent steps and four of the others; the pick already takes the one least lately read. All of them formal, invented, and each about its own meter.
 - **D4. No raft is a third way of the warning,** beside the raft tied (`a-su-hora`): the same two openings, and another end. It is asked when the warning is given, as the tied one is.
-- **D5. The fire waits for the weather,** where `la-ultima-lectura` made it wait for the guard: the same line of code, the same reason. The lesson is not used up.
-- **D6. The mended raft's news leaves the row.** A line cut before half of it was read waits and comes back whole (`en-la-mala`). `LandingWear` keeps the line it said, and takes it off, on show or waiting, once the raft has more points than it landed with.
-- **D7. Words that hold for whoever reads them.** Where a hint is read by a Maestro with the compass in the bag and by a Pescador with nothing, it says "if you're missing". The first page about somebody names them, for the page is read again when they are known.
+- **D5. The mended raft's news leaves the row.** A line cut before half of it was read waits and comes back whole (`en-la-mala`). `LandingWear` keeps the line it said, and takes it off, on show or waiting, once the raft has more points than it landed with.
+- **D6. Words that hold for whoever reads them.** Where a hint is read by a Maestro with the compass in the bag and by a Pescador with nothing, it says "if you're missing". The first page about somebody names them, for the page is read again when they are known.
 - **Solo.** `test_cada_loco_con_su_tema_solo.gd` runs with exactly 1 player, offline.
 
 ## Reference games
