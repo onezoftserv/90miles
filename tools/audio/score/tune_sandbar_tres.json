@@ -1,0 +1,218 @@
+{
+ "id": "tune_sandbar_tres",
+ "about": "The first sandbar, another morning: a son in A. The tres finds one string flat and another sharp, puts them right, looks for a riff, hits two strings at once and the guitar waits while he hunts, finds it, and hands it round: to the clarinet, to the muted trumpet and to the marimbula, who loses the last note and has to be shown. Nothing for breakfast and nobody in a hurry. At the end all four have it. Then the string slips, so it all begins once more.",
+ "bpm": 98,
+ "clave": "2-3",
+ "seed": 12,
+ "room": "patio",
+ "form": ["tuning", "tuned", "riff", "A", "share", "B", "B2", "A2", "slip"],
+ "band": {
+  "clarinet": {
+   "db": -1
+  },
+  "mute": {
+   "voice": "trumpet_mute",
+   "db": -3
+  },
+  "solo": {
+   "voice": "tres",
+   "db": 1
+  },
+  "tres": {
+   "play": "tres_guajira",
+   "db": -4,
+   "center": 66
+  },
+  "guitar": {
+   "play": "guitar_arpeggio",
+   "db": -14,
+   "center": 57
+  },
+  "marimbula": {
+   "db": 0
+  },
+  "soft": {
+   "voice": "marimbula",
+   "db": 10.5
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -14
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_martillo",
+   "db": -9
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -10
+  },
+  "claps": {
+   "voice": "clap",
+   "play": "claps_clave",
+   "db": -12
+  },
+  "box": {
+   "voice": "wood_block",
+   "play": "wood_tick",
+   "db": -9
+  }
+ },
+ "sections": {
+  "tuning": {
+   "chords": "A | A",
+   "who": [],
+   "lines": {
+    "solo": "E3q.*0.75 E3e*0.5 G#3e*0.65 A3q.*0.7 | A3e*0.65 E4e re D4e C#4q re C#4e*0.5"
+   },
+   "db": 2.3,
+   "fill": false
+  },
+  "tuned": {
+   "chords": "A | A",
+   "who": ["maracas"],
+   "lines": {
+    "solo": "A3e*0.5 C#4e*0.65 E4e*0.7 A4e re E4e*0.7 A4e C#5e*0.9 | E3+A3+C#4q*0.5 re E3+A3+C#4e*0.35 rh",
+    "box": "rw | rh re C4e*0.6 C4e*0.7 re"
+   },
+   "db": 2.3,
+   "fill": false
+  },
+  "riff": {
+   "chords": "A F#7 | Bm7 E7 | A F#7 | Bm7 E7",
+   "who": ["maracas", "clave", "guitar"],
+   "lines": {
+    "solo": "A4e re C#5e E4e re A4+A#4e*0.75 rq | rq A4e*0.45 re A4e*0.5 A#4e*0.65 re B4e*0.8 | A4e re C#5e E4e*0.6 re A#4e re B4e | re D5e re F#4e*0.6 re G#4e*0.7 re C#5e",
+    "marimbula": "rw | rh re F#2e*0.65 rq | A2q*0.55 rq. A#2e*0.8 rq | rq. F#2e*0.7 re G#2e*0.4 re A2e*0.55",
+    "soft": "rw | rh. E2q*0.45 | rq. E3e*0.45 rq. B2e*0.5 | re D3e*0.8 rh.",
+    "guitar": "E3e*0.82 A3e*0.72 C#4e*0.82 E4e*0.72 A#3e*0.82 rq. | rw | E3e*0.82 A3e*0.72 C#4e*0.82 E4e*0.72 A#3e*0.82 F#3e*0.72 A#3e*0.82 D4e*0.72 | F#3e*0.82 A3e*0.72 B3e*0.82 D4e*0.72 B3e*0.82 G#3e*0.72 B3e*0.82 E4e*0.72"
+   },
+   "db": 2,
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "A F#7 | Bm7 E7 | A F#7 | Bm7 E7",
+    "A A7 | D Dm6 | A/E F#7 | E7 A"],
+   "who": ["guitar", "maracas", "bongo", "clave"],
+   "lines": {
+    "clarinet": [
+     "rq C#5e*0.65 E5e*0.75 re G5e*0.85 F#5q | E5q. D5e*0.65 B4q rq | rq C#5e*0.65 E5e*0.75 re G5e*0.8 A#5q*0.9 | B5q. A5e*0.7 G#5e F#5e*0.65 E5q",
+     "re C#5e*0.65 E5e*0.75 A5e*0.85 G5q. E5e*0.65 | F#5q. A5e*0.75 F5q D5q*0.7 | C#5e*0.7 E5e re C#5e*0.7 A#4q C#5q*0.7 | B4e*0.7 D5e re G#4e*0.7 A4q rq"],
+    "tres": [
+     "A4e re C#5e E4e*0.6 re A#4e re B4e | re D5e re F#4e*0.6 re G#4e*0.7 re C#5e | A4e re C#5e E4e*0.6 re A#4e re B4e | re D5e re F#4e*0.6 re G#4e*0.7 re C#5e",
+     "A4e re C#5e E4e*0.6 re G4e re F#4e | re A4e re D5e re B4e*0.7 re A4e | A4e re C#5e E4e*0.6 re A#4e re B4e | re D5e re G#4e*0.7 A4e re E4e*0.6 A4e"],
+    "marimbula": [
+     "A2e*0.65 rh re F#3e*0.85 re | rq. F#2e*0.75 rq A2q*0.65 | A2e*0.55 rh re F#3e*0.85 re | rh re G#2e*0.45 A2q*0.65",
+     "A2e*0.55 rh. re | rq. A2e*0.55 re F2e*1 rq | rq. A2e*0.55 rq F#3e*0.85 re | rh. A2q*0.65"],
+    "soft": [
+     "rq. E2e*0.45 rh | rq B2e*0.6 rq E2e*0.55 rq | rq. E2e*0.45 rh | rq D3e*0.85 B2e*0.6 rh",
+     "rq. E2e*0.45 rq C#3e*0.85 re | rq D3e*0.9 rq. E2q*0.55 | E2e*0.45 rh. re | rq E2e*0.55 B2e*0.5 rh"]
+   }
+  },
+  "share": {
+   "chords": [
+    "A F#7 | Bm7 E7 | A F#7 | Bm7 E7",
+    "A F#7 | Bm7 E7",
+    "Bm7 E7 | Bm7 E7"],
+   "who": ["maracas", "clave"],
+   "lines": {
+    "clarinet": [
+     "A3e re C#4e E3e re A#3e re B3e | re D4e re F#3e*0.7 re G#3e*0.65 A3q*0.65",
+     "rw | rw",
+     "rw | rw",
+     "rw | rw"],
+    "mute": [
+     "rw | rw",
+     "A4e A4e C#5e E5e re A#4e C#5e E5e | D5e re F#5e re E5e D5e B4e G#4e",
+     "rw | rw",
+     "rw | rw"],
+    "marimbula": [
+     "A2q*0.4 rh re F#2e*0.6 | B2q*1 rq. E2e*0.9 re A2e*0.4",
+     "rh re F#2e*0.65 rq | rh re E2e*0.95 rq",
+     "A2e*0.6 rh A#2e*0.95 rq | rq. F#2e*0.8 re G#2e*0.45 rq",
+     "rw | rq. F#2e*0.8 re G#2e*0.4 A2q*0.6"],
+    "soft": [
+     "rw | rw",
+     "rh. re B2e*0.45 | rw",
+     "rq C#3e*1 E2e*0.45 rq. B2e*0.6 | re D3e*1 rh.",
+     "rw | re D3e*1 rh."],
+    "bongo": [
+     "rw | rw",
+     "rw | rw",
+     "rw | rh rq C4s*0.4 C4s*0.6 C4e*0.8",
+     "rh rq C4e*0.4 re | C4e*0.4 re C4e*0.4 re C4e*0.5 re C4e*0.8 C4e*0.6"],
+    "solo": [
+     "rw | rw",
+     "rw | rw",
+     "rw | rw",
+     "re D5e re F#4e*0.6 re G#4e*0.7 re C#5e | rw"]
+   },
+   "db": 2,
+   "levels": {"marimbula": 2.5, "soft": 2.5, "bongo": 3}
+  },
+  "B": {
+   "chords": "F#m | C#7 | C#7 | F#m",
+   "who": ["tres", "guitar", "maracas"],
+   "lines": {
+    "mute": "C#5q. B4e A4q. C#5e | B4q. G#4e F4q rq | re G#4e B4e D5e C#5q. B4e | A4q. F#4e F#4q rq",
+    "clarinet": "rw | rw | rw | rh re C#5e*0.6 D5e*0.6 E5e*0.7",
+    "marimbula": "F#2e*0.9 rq C#2e*0.7 rq F#3e*0.85 re | rq. G#2e*0.4 re F2e*1 C#2q*0.85 | C#2e*0.7 rq G#2e*0.4 rh | rq F#2e*0.85 A2e*0.55 re F#2e*0.8 rq",
+    "soft": "rw | rq C#3e*0.95 rh re | rh. C#3e*0.85 re | rh. D2q*0.5"
+   },
+   "levels": {"mute": 1.5}
+  },
+  "B2": {
+   "chords": "D | A | B7 | E7",
+   "who": ["tres", "guitar", "maracas", "bongo", "clave"],
+   "lines": {
+    "clarinet": "F#5q. E5e D5q. A4e | C#5q. B4e A4q rq | rw | rw",
+    "mute": "rw | rw | D#5q. C#5e B4e A4e F#4q | G#4e B4e re D5e E5q rq",
+    "marimbula": "rq. A2e*0.55 rh | rq A2e*0.6 rh re | rq. F#2e*0.75 rh | rh re G#2e*0.45 A2q*0.65",
+    "soft": "D2e*0.45 rh re D3e*0.8 re | rq. E2e*0.45 re C#3e*0.9 B2q*0.65 | B2e*0.55 rh re D#3e*0.65 re | rq E3e*0.55 B2e*0.5 rh"
+   },
+   "levels": {"mute": 2}
+  },
+  "A2": {
+   "chords": [
+    "A F#7 | Bm7 E7 | A F#7 | Bm7 E7",
+    "A F#7 | Bm7 E7",
+    "A/E F#7 | E7 A"],
+   "who": ["guitar", "maracas", "bongo", "clave", "claps"],
+   "lines": {
+    "clarinet": [
+     "rq C#5e*0.65 E5e*0.75 re G5e*0.85 F#5q | E5q. D5e*0.65 B4q rq | rq C#5e*0.65 E5e*0.75 re G5e*0.8 A#5q*0.9 | B5q. A5e*0.7 G#5e F#5e*0.65 E5q",
+     "A4e re C#5e E4e*0.6 re A#4e re B4e | re D5e re F#4e*0.6 re G#4e*0.7 re C#5e",
+     "C#5e*0.7 E5e re C#5e*0.7 A#4q C#5q*0.7 | B4e*0.7 D5e re G#4e*0.7 A4q rq"],
+    "mute": [
+     "rq A4e*0.65 C#5e*0.75 re E5e*0.85 C#5q | B4q. B4e*0.65 G#4q rq | rq A4e*0.65 C#5e*0.75 re E5e*0.85 E5q | F#5q. F#5e*0.7 E5e D5e*0.65 B4q",
+     "C#5e re E5e A4e*0.6 re C#5e re D5e | re F#5e re B4e*0.6 re B4e*0.7 re E5e",
+     "A4e C#5e re A4e F#4q A#4q | G#4e B4e re B4e C#5q rq"],
+    "tres": [
+     "C#4e re E4e A3e*0.6 re C#4e re D4e*0.7 | re F#4e re B3e*0.6 re B3e*0.7 re E4e | C#4e re E4e A3e*0.6 re C#4e re D4e*0.7 | re F#4e re D4e*0.6 re B3e*0.7 re E4e",
+     "A4e re C#5e E4e*0.6 re A#4e re B4e | re D5e re F#4e*0.6 re G#4e*0.7 re C#5e",
+     "A4e re C#5e E4e*0.6 re A#4e re B4e | re D5e re G#4e*0.7 A4e re E4e*0.6 A4e"],
+    "marimbula": [
+     "A2e*0.55 rh re F#3e*0.85 re | rq. F#2e*0.75 rq A2q*0.65 | A2e*0.55 rh re F#3e*0.85 re | rh re G#2e*0.45 A2q*0.65",
+     "A2e*0.6 rh A#2e*0.95 rq | rq. F#2e*0.8 re G#2e*0.45 re A2e*0.65",
+     "rq. A2e*0.55 rq F#3e*0.85 re | rh. A2q*0.65"],
+    "soft": [
+     "rq. E2e*0.45 rh | rq B2e*0.6 rq E2e*0.55 rq | rq. E2e*0.45 rh | rq D3e*0.85 B2e*0.6 rh",
+     "rq C#3e*1 E2e*0.45 rq. B2e*0.6 | re D3e*0.95 rh.",
+     "E2e*0.5 rh. re | rq E2e*0.55 B2e*0.5 rh"]
+   }
+  },
+  "slip": {
+   "chords": "A | A",
+   "who": ["maracas", "clave"],
+   "lines": {
+    "solo": "A3+E4+A4+C#5q*0.4 re A4e*0.7 re E4e*0.6 re A3e*0.45 | re A3e*0.5 G#3s*0.5 G3s*0.45 re rq re E3e*0.5",
+    "marimbula": "A2q*0.45 rh. | rw",
+    "bongo": "rw | rh C4s*0.4 C4s*0.5 C4e*0.7 rq"
+   },
+   "db": 5,
+   "fill": false
+  }
+ }
+}

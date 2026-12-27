@@ -88,6 +88,16 @@ static func of(crossing: Crossing) -> CrossingSharks:
 	return crossing.get_node_or_null(^"Sharks") as CrossingSharks if crossing != null else null
 
 
+## cuando-toca-el-agua: whether `creature` only stands for a pass drawn here: what the pass does is told by these signals,
+## and the creature's own look, which is hidden, tells the same.
+static func stands_in(session: CoopSession, creature: Creature) -> bool:
+	for crossing: Crossing in Crossing.under_way(session):
+		var sharks: CrossingSharks = of(crossing)
+		if sharks != null and sharks._is_taken(creature):
+			return true
+	return false
+
+
 ## The pass of beat `index` as it is drawn now, or null.
 func shown(index: int) -> Shown:
 	return _shown.get(index) as Shown

@@ -401,9 +401,12 @@ func test_a_stack_thrown_over_splashes() -> void:
 	_ride(crossing, 0.2)
 	ear.shots.clear()
 	crossing.session().set_down_for(1, 0)
+	# 2026-12-27, change cuando-toca-el-agua: as it is seen to land (AdriftPoint.FLY_S, 0.36 s) and no longer as it leaves the hand.
 	_ride(crossing, 0.2)
+	assert_eq(ear.ids(), [] as Array[StringName], "in the air")
+	_ride(crossing, 0.3)
 	assert_eq(ear.ids(), [&"drop_plop"] as Array[StringName], "once, as it goes in")
 	crossing.overboard.take(crossing, int(crossing.overboard.adrift[0]["id"]), 1)
 	crossing.session().set_down_for(1, 0)
-	_ride(crossing, 0.2)
+	_ride(crossing, 0.5)
 	assert_eq(ear.ids(), [&"drop_plop", &"drop_plop"] as Array[StringName])

@@ -19,6 +19,11 @@ extends Node
 ##   seen to land (SwingArc), not at the press.
 ## - quien-toca-se-oye: what a friend puts in a build or in a job on the raft, as every peer's copy of it fills up; and a
 ##   heavy find that goes in one, or that a boatman takes for his motor, falls with its weight, once, whoever brought it.
+## - cuando-toca-el-agua: anybody who goes off a cliff into the sea, as they are seen to reach it (BodyWater.plunged).
+##   Whoever steps off the sand or a rock makes no splash, and on a crossing SeaSounds has it. That splash is the whole
+##   of it for one who goes over with crouch held: no dive is heard with it.
+## - un-no-tambien-se-oye: a no to this player's press, when the screen says one or the thing beside them only waits, and to
+##   what they ask for once dead; and a drink from a friend's hand, which is a swallow and no hand-over.
 ## Solo and on the host a tap has done its work before this looks: the physics of a frame come first. So a press is
 ## judged by what the prompt offered just before it (Offer), and before the bag is read.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
@@ -49,8 +54,10 @@ class Held extends RefCounted:
 # What the prompt offered, as last seen with the button up: on what, its prompt, how long it asks for, the row of a bag
 # with no room (BagRoom.row_key), and where. con-el-oido-puesto: and for an animal that takes what is in the hand, which
 # it is, what it takes and how much of that the bag held.
+# un-no-tambien-se-oye: and whether a press on it does nothing: it only says what it lacks or waits for.
 class Offer extends RefCounted:
 	var target: Interactable = null
+	var idle: bool = false
 	var prompt_id: StringName = &""
 	var hold_s: float = 0.0
 	var room_key: StringName = &""
@@ -90,6 +97,10 @@ var _struck_s: Dictionary[int, float] = {}
 # By peer: when they stopped resting, until it is known whether they got up by themselves.
 var _woke_s: Dictionary[int, float] = {}
 var _hauled: Dictionary[int, Vector3] = {}
+# cuando-toca-el-agua: by peer: when they were last heard to hit the water under a cliff, and when one who went off one
+# (PlayerBody.fell) is heard to if their drawing has not said so by then.
+var _splashed_s: Dictionary[int, float] = {}
+var _splash_due_s: Dictionary[int, float] = {}
 # Since when each player is here.
 var _seen := ChangeWatch.new()
 # The own bag as last seen: each slot's item and uses, how many fish it held, and what is due to leave it by hand.
@@ -127,6 +138,12 @@ var _lamps: Dictionary[Vector2, float] = {}
 var _laid: Array[WeakRef] = []
 var _falling: Array[Array] = []
 var _landed_s: float = -INF
+# un-no-tambien-se-oye: when the last no was heard; what this dead player has asked for (Anima.Act) and by when it must be
+# answered; and who drinks what a friend holds out to them, on its way there, and how much softer that is heard.
+var _no_s: float = -INF
+var _asked: Dictionary[int, float] = {}
+var _drinker: PlayerBody = null
+var _drink_db: float = 0.0
 var _rest: RestKeeper = null
 var _tangled: Dictionary[int, bool] = {}
 var _dials: PackedInt32Array = PackedInt32Array()
@@ -161,7 +178,8 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 		strip.give_sent.connect(_on_give_sent)
 		strip.toss_sent.connect(_on_give_sent)
 	session.item_handed.connect(_on_handed)
-	session.item_sipped.connect(_on_handed)
+	session.item_sipped.connect(_on_sipped)
+	session.anima_shown.connect(_on_answered)
 	session.child_entered_tree.connect(_on_child)
 	session.island_travel_requested.connect(_on_travel)
 	session.pickups.child_entered_tree.connect(_on_laid)
@@ -174,6 +192,19 @@ func hat_gone(_item_id: StringName) -> void:
 	out.play(tuning.hat_id)
 
 
+## un-no-tambien-se-oye: a press was told no (`RunHud.said_no`): heard once in `no_gap_s`, however often they press.
+func refused(db_offset: float = 0.0) -> void:
+	if _now_s - _no_s >= tuning.no_gap_s:
+		_no_s = _now_s
+		out.play(tuning.no_id, db_offset)
+
+
+## un-no-tambien-se-oye: the dead player has just asked the host for `act` (`AnimaControl.asks`).
+func anima_asked(act: int) -> void:
+	if not _asked.has(act):
+		_asked[act] = _now_s + tuning.asked_wait_s
+
+
 ## One frame of reading, `delta` seconds after the last.
 func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session):
@@ -182,6 +213,7 @@ func step(delta: float) -> void:
 	_now_s += EarClock.s(delta)
 	_follow_body()
 	_step_press()
+	_step_asked()
 	var here: Dictionary[int, bool] = {}
 	for peer: int in session.peer_ids():
 		var body: PlayerBody = session.body(peer)
@@ -190,11 +222,13 @@ func step(delta: float) -> void:
 		here[peer] = true
 		_step_hold(peer, body, delta)
 		_follow_fishing(peer, body)
+		_follow_water(body)
+		_step_splash(peer, body)
 		_seen.observe(peer, 0.0, _now_s)
 		_step_moves(peer, body)
 		_step_rest(peer, body)
 		_step_hauled(peer, body)
-	for marks: Dictionary in [_held, _moves, _rests, _healths, _struck_s, _woke_s, _hauled, _fished_s]:
+	for marks: Dictionary in [_held, _moves, _rests, _healths, _struck_s, _woke_s, _hauled, _fished_s, _splashed_s, _splash_due_s]:
 		for peer: int in marks.keys():
 			if not here.has(peer):
 				marks.erase(peer)
@@ -299,16 +333,62 @@ func _on_line_splashed(at: Vector2, peer: int, fishing: FishingLook) -> void:
 
 # --- bodies ---------------------------------------------------------------------------------------
 
+# cuando-toca-el-agua: listens to how this player is drawn to go into the water, and to the word that they fell.
+func _follow_water(body: PlayerBody) -> void:
+	var water: BodyWater = BodyWater.of(body)
+	if water != null and not water.plunged.is_connected(_on_plunged):
+		water.plunged.connect(_on_plunged.bind(body))
+	if not body.fell.is_connected(_on_fell):
+		body.fell.connect(_on_fell.bind(body))
+
+
+func _on_plunged(_at: Vector2, hard: bool, body: PlayerBody) -> void:
+	if hard and is_instance_valid(session) and is_instance_valid(body):
+		_splash(session.peer_of(body), body)
+
+
+# A guest may be told that somebody fell after they were seen to.
+func _on_fell(body: PlayerBody) -> void:
+	var peer: int = session.peer_of(body) if is_instance_valid(session) and is_instance_valid(body) else 0
+	if peer > 0 and _now_s - float(_splashed_s.get(peer, -INF)) > tuning.splash_late_s:
+		_splash_due_s[peer] = _now_s + tuning.splash_late_s
+
+
+# The fall may be their last: whoever goes down is heard to (AlarmSounds), and nothing splashes over that.
+func _step_splash(peer: int, body: PlayerBody) -> void:
+	if not _splash_due_s.has(peer) or _now_s < _splash_due_s[peer]:
+		return
+	if body.downed or body.meters.dead:
+		_splash_due_s.erase(peer)
+	else:
+		_splash(peer, body)
+
+
+func _splash(peer: int, body: PlayerBody) -> void:
+	_splash_due_s.erase(peer)
+	if peer <= 0 or body.left_island or Crossing.ridden_by(session, peer) != null:
+		return
+	_splashed_s[peer] = _now_s
+	out.place(tuning.fall_in_id, body.global_position, _of(peer), 0.0, 1.0, _guard(peer, tuning.fall_in_id))
+
+
 func _step_moves(peer: int, body: PlayerBody) -> void:
 	var now: int = int(body.movement_state)
 	var was: int = _moves.get(peer, now)
 	_moves[peer] = now
-	if now == was or body.left_island or not _seen.settled(peer, _now_s):
+	if now == was or body.left_island or not _seen.settled(peer, _now_s) or _falls_in(peer, body):
 		return
 	if now == MovementStep.Move.DIVE:
 		out.place(tuning.dive_id, body.global_position, _of(peer))
 	elif was == MovementStep.Move.DIVE:
 		out.place(tuning.surface_id, body.global_position, _of(peer))
+
+
+# cuando-toca-el-agua: whether this player is in the air on the way to a splash that is heard. With crouch held they are
+# under the water to the rules already, and one splash says both.
+func _falls_in(peer: int, body: PlayerBody) -> bool:
+	var water: BodyWater = BodyWater.of(body)
+	return _splash_due_s.has(peer) or (water != null and water.passage.aloft() and water.passage.hard)
 
 
 func _step_rest(peer: int, body: PlayerBody) -> void:
@@ -367,11 +447,16 @@ func _on_ground(peer: int, body: PlayerBody) -> bool:
 
 # --- a friend's catch -----------------------------------------------------------------------------
 
-# A fish on its way to somebody's hands (TakeFly): heard as it gets there.
+# A fish on its way to somebody's hands (TakeFly): heard as it gets there. un-no-tambien-se-oye: and so is a drink.
 func _on_child(node: Node) -> void:
 	var fly := node as TakeFly
-	if fly != null and fly.fished:
+	if fly == null:
+		return
+	if fly.fished:
 		fly.arrived.connect(_on_caught)
+	elif _drinker != null and fly.target == _drinker:
+		fly.arrived.connect(_on_drunk.bind(_drink_db))
+		_drinker = null
 
 
 # This peer's own catch is told by the bag it goes into. A cup dipped in the sea flies the same way and is no fish:
@@ -585,6 +670,23 @@ func _on_handed(from_peer: int, to_peer: int, _item_id: StringName) -> void:
 		out.place(tuning.hand_over_id, giver.global_position, 0.0 if to_peer == local_peer else _of(from_peer))
 
 
+# un-no-tambien-se-oye: every peer: one player drinks what another holds out, or throws from further than a hand reaches.
+# Nothing changes hands: the swallow is heard when the cup is there (`_on_child`, told in the same breath).
+func _on_sipped(from_peer: int, to_peer: int, _item_id: StringName) -> void:
+	var giver: PlayerBody = session.body(from_peer)
+	_drinker = session.body(to_peer)
+	if not is_instance_valid(giver) or not is_instance_valid(_drinker):
+		_drinker = null
+		return
+	_drink_db = 0.0 if from_peer == local_peer or to_peer == local_peer else tuning.mate_db
+	if giver.global_position.distance_to(_drinker.global_position) > PlayerBody.HOLD_REACH_PX:
+		out.place(tuning.thrown_id, giver.global_position, _drink_db)
+
+
+func _on_drunk(target: Node2D, db_offset: float) -> void:
+	out.place(tuning.sip_id, target.global_position, db_offset)
+
+
 # The own player's press: a thing done at a tap is heard at once, and so is one the bag has no room for. What is on
 # offer once the press is seen may be what the tap has left: the way to take the thing back.
 func _step_press() -> void:
@@ -612,6 +714,9 @@ func _step_press() -> void:
 	# What goes into the dug pit is in the pit, and so it is with an open bundle and the cooler.
 	if tuning.stow_prompts.has(_offer.prompt_id):
 		_left_hand_s = _now_s
+	if _offer.idle:
+		refused()
+		return
 	if not _offer.room_key.is_empty() and _offer.room_key != BagRoom.SIP_KEY:
 		out.play(tuning.no_room_id)
 		return
@@ -622,21 +727,48 @@ func _step_press() -> void:
 		out.place(sound.done_id if not sound.done_id.is_empty() else sound.tick_id, _offer.at)
 
 
+# un-no-tambien-se-oye: what the dead ask for is seen by all, or by nobody: then it was too soon, too far or for nothing.
+func _step_asked() -> void:
+	for act: int in _asked.keys():
+		if _now_s >= _asked[act]:
+			_asked.erase(act)
+			refused(tuning.asked_no_db)
+
+
+func _on_answered(peer_id: int, act: int, _at: Vector2, _to: Vector2) -> void:
+	if peer_id == local_peer:
+		_asked.erase(act)
+
+
 func _offer_now() -> Offer:
-	if not is_instance_valid(_body) or not is_instance_valid(prompt) or not is_instance_valid(prompt.target):
+	if not is_instance_valid(_body) or not is_instance_valid(prompt):
 		return null
 	var offer := Offer.new()
+	if not is_instance_valid(prompt.target):
+		offer.idle = prompt.only_waits()
+		return offer if offer.idle else null
 	offer.target = prompt.target
 	offer.prompt_id = offer.target.prompt_id_for(_body)
 	offer.hold_s = offer.target.hold_time_for(_body)
 	offer.room_key = BagRoom.row_key(offer.target, _body)
 	offer.at = offer.target.global_position
+	offer.idle = _is_idle(offer)
 	var food: ItemData = ToolVerbs.held_item(_body) if tuning.fed_prompts.has(offer.prompt_id) else null
 	if food != null:
 		offer.eater = offer.target.get_parent() as Creature
 		offer.food_id = food.id
 		offer.food_count = _body.inventory.count_id(food.id)
 	return offer
+
+
+# un-no-tambien-se-oye: whether a press on what is offered does nothing now: its words only say what is missing, or why
+# the animal would take no notice (Creature.wait_key). A bucket that comes up while they hold on gives its cup.
+func _is_idle(offer: Offer) -> bool:
+	if tuning.idle_prompts.has(offer.prompt_id):
+		var well := offer.target as Well
+		return well == null or offer.prompt_id != Well.PROMPT_WAIT or well.wait_s > offer.hold_s
+	var animal := offer.target.get_parent() as Creature
+	return animal != null and not animal.wait_key(_body).is_empty()
 
 
 # --- heavy finds ----------------------------------------------------------------------------------

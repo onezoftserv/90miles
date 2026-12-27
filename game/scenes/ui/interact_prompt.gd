@@ -1269,6 +1269,11 @@ func _show_waiting(point: Interactable) -> void:
 	queue_redraw()
 
 
+## un-no-tambien-se-oye: whether all it shows is what the thing beside the player waits for, so that a press does nothing.
+func only_waits() -> bool:
+	return visible and not is_instance_valid(target) and is_instance_valid(_shown_on) and _shown_on is FoodPoint
+
+
 ## letra-clara: where the target mark is drawn (HUD pixels, its bottom tip), or NO_MARK when the prompt
 ## sits over its target and needs none.
 func mark_position() -> Vector2:

@@ -42,6 +42,8 @@ var _squads: Dictionary[int, int] = {}
 var _hauled: Dictionary[int, int] = {}
 # The friends aboard who were told of, or whom no boat of this island took.
 var _told: Array[int] = []
+# la-mar-con-lo-suyo: whoever went for the first time with the boat whose call was read last.
+var _went: Array[int] = []
 
 
 func bind(run_session: CoopSession, peer_id: int, now_s: float = 0.0) -> void:
@@ -95,6 +97,7 @@ func look(now_s: float) -> void:
 
 ## What `boat`'s new call is heard as, empty for nothing.
 func of_call(boat: Creature) -> StringName:
+	_went.clear()
 	if PatrolRoute.is_alert_state(boat.state_id):
 		_alert_s = _now_s
 		_shut_at_s = INF
@@ -106,6 +109,7 @@ func of_call(boat: Creature) -> StringName:
 	for peer: int in _aboard(boat):
 		if not _told.has(peer):
 			_told.append(peer)
+			_went.append(peer)
 			gone = true
 	if gone:
 		_forget_the_sea()
@@ -124,6 +128,16 @@ func of_call(boat: Creature) -> StringName:
 	if _shut_at_s == INF and _now_s - _said_s >= tuning.one_moment_s:
 		_calm_at_s = minf(_calm_at_s, _now_s + tuning.one_moment_s)
 	return &""
+
+
+## la-mar-con-lo-suyo: whether the call read last is that of the boat that goes off with this peer's own player.
+func goes_with_me() -> bool:
+	return _went.has(_peer)
+
+
+## la-mar-con-lo-suyo: the ears have left the island: an all-clear about to be heard is not kept for the landing.
+func drop_calm() -> void:
+	_calm_at_s = INF
 
 
 ## After the boats were read: what is due now, empty for nothing.

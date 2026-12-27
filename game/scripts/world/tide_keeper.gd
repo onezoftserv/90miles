@@ -391,8 +391,9 @@ func catch_takes(cell: Vector2i) -> Dictionary[DataEnums.Meter, float]:
 
 
 ## la-tierra-viva, for drawing only: the dry cells the next turn or flood step puts under water, when it
-## comes within `within_s` seconds on this peer's clock: {cells, in_s}; empty otherwise. The king tide
+## comes within `within_s` seconds on this peer's clock: {cells, in_s, king}; empty otherwise. The king tide
 ## comes with the day's own turn, so its ground is told with it; the hurricane's surge is not foreseen.
+## cuando-toca-el-agua: and for the ear, which has to know whether it is the king tide that comes (`king`).
 func coming_flood(within_s: float) -> Dictionary:
 	var found: Array[Vector2i] = []
 	if live == null or tuning == null:
@@ -416,7 +417,7 @@ func coming_flood(within_s: float) -> Dictionary:
 				if not told.has(cell) and not TerrainQuery.is_water(live.terrain_at(cell)):
 					told[cell] = true
 					found.append(cell)
-	return {"cells": found, "in_s": in_s} if not found.is_empty() else {}
+	return {"cells": found, "in_s": in_s, "king": not bar_floods and king_s <= in_s} if not found.is_empty() else {}
 
 
 ## Whether `cell` is uncovered sand of the band now.

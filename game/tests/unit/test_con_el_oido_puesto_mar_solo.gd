@@ -240,7 +240,8 @@ func test_a_gift_with_no_room_goes_over_the_side_with_one_plop() -> void:
 	_ride(crossing, 1.0)
 	body.inventory.overflowed.emit(&"caldero", 1, -1, -1.0)
 	assert_eq(crossing.overboard.adrift.size(), 1)
-	_ride(crossing, SEA.plop_after_s - 1.5 * STEP_S)
+	# 2026-12-27, change cuando-toca-el-agua: it flies over the side as a thrown thing does, and plops as it is seen to land.
+	_ride(crossing, AdriftPoint.FLY_S - 1.5 * STEP_S)
 	assert_eq(ear.count(SEA.plop_id), 0, "what it was comes first")
 	_ride(crossing, 3.0 * STEP_S)
 	assert_eq(ear.count(SEA.plop_id), 1)
@@ -271,14 +272,17 @@ func test_what_they_held_as_they_fell_in_is_still_one_plop() -> void:
 	assert_eq(ear.count(SEA.fall_id), 1)
 
 
-func test_what_is_thrown_over_is_one_plop_at_once_and_a_crossing_joined_has_none() -> void:
+func test_what_is_thrown_over_is_one_plop_and_a_crossing_joined_has_none() -> void:
 	var crossing := _aboard()
 	var body := crossing.body_of(HOST)
 	body.inventory.add(&"rope", 1)
 	_ride(crossing, 1.0)
 	crossing.session().set_down_for(HOST, 0)
+	# 2026-12-27, change cuando-toca-el-agua: not at once, out of the hand, but when its flight ends (AdriftPoint.FLY_S).
 	_step(0.01)
-	assert_eq(ear.count(SEA.plop_id), 1, "out of the hand, into the water")
+	assert_eq(ear.count(SEA.plop_id), 0, "out of the hand")
+	_ride(crossing, AdriftPoint.FLY_S + STEP_S)
+	assert_eq(ear.count(SEA.plop_id), 1, "into the water")
 	_ride(crossing, 2.0)
 	assert_eq(ear.count(SEA.plop_id), 1)
 	body.inventory.overflowed.emit(&"caldero", 1, -1, -1.0)

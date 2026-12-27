@@ -1626,6 +1626,11 @@ func _enter_run() -> void:
 	hud.add_child(hand_sounds)
 	hand_sounds.bind(session, session.multiplayer.get_unique_id(), hud.prompt, hud.strip)
 	hud.worn_watch.blown_off.connect(hand_sounds.hat_gone)
+	# un-no-tambien-se-oye: a press that got a no, and what a dead player asks for (never solo).
+	hud.said_no.connect(hand_sounds.refused)
+	var anima_keys := hud.get_node_or_null(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
+	if anima_keys != null:
+		anima_keys.asks.connect(hand_sounds.anima_asked)
 	# los-avisos: what goes wrong and what goes right with this peer's player and their party; freed with the HUD.
 	var alarm_sounds := AlarmSounds.new()
 	hud.add_child(alarm_sounds)
@@ -1652,6 +1657,7 @@ func _enter_run() -> void:
 	var vitrola := Vitrola.new()
 	if travel != null:
 		vitrola.family_source = travel.chain_family
+		vitrola.run_source = _run_number
 	hud.add_child(vitrola)
 	vitrola.bind(session, session.multiplayer.get_unique_id())
 	# work-wobble: this peer's work tells (wobble, chips, tick), drawn in the world; freed with the tint.
@@ -1671,6 +1677,12 @@ func _enter_run() -> void:
 		monte.island_source = func() -> Array[StringName]: return [travel.history.current_id(), travel.chain_variant()]
 	hud.add_child(monte)
 	monte.bind(session, session.multiplayer.get_unique_id())
+
+
+# otra-conga: which run of this install's this is, from 1, by its own profile.
+func _run_number() -> int:
+	var libreta := LibretaKeeper.of(session)
+	return libreta.perfil.run_number(travel.run_seed()) if libreta != null else 1
 
 
 # Host, una-sola-cuenta: seconds since the run began, under 0 with no run under way: nothing to tell.

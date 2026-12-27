@@ -2534,11 +2534,13 @@ func draw_kill(at: Vector2, id: String = "", who: String = "") -> void:
 	# los-rincones: with no creature's name it is a thing that came apart, and sounds like one.
 	puff.of_thing = id.is_empty()
 	# los-bichos-vivos: an animal that is seen to fall raises its own dust as it lands.
-	puff.quiet = FallenLook.lay(entities, at, StringName(id), who if not _is_unsafe_node_name(who) else "") != null
-	add_child(puff)
-	puff.global_position = at
 	# la-pantalla-responde: the body may go before its last health comes. Its bar knows how it went.
 	var gone := entities.get_node_or_null(NodePath(who)) as Creature if not _is_unsafe_node_name(who) else null
+	# cuando-toca-el-agua: one nobody counts (the shark of a crossing's pass) falls as what it is, and its pass is over.
+	var kind: StringName = gone.data.id if id == String(UNCOUNTED_KILL) and gone != null and gone.data != null else StringName(id)
+	puff.quiet = FallenLook.lay(entities, at, kind, who if not _is_unsafe_node_name(who) else "") != null
+	add_child(puff)
+	puff.global_position = at
 	if gone != null:
 		gone.slain = true
 	# The host counted it where it died. A client counts only a kind it knows.

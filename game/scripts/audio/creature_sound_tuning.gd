@@ -53,6 +53,10 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var dive_splash_id: StringName = &"bird_splash"
 @export var fall_id: StringName = &"body_fall"
 @export var fall_in_water_id: StringName = &"drop_plop"
+## cuando-toca-el-agua: a shark that hunts a swimmer (HunterSwim) as it is seen to rush; and how long after its strike its
+## jaws (CreatureData.bite_sound_id) are heard when they were not seen to shut.
+@export var lunge_id: StringName = &"shark_lunge"
+@export_range(0.0, 1.0, 0.05) var bite_late_s: float = 0.25
 
 @export_group("Boss")
 ## When a boss's bar first shows for this peer, and when it turns enraged.
@@ -103,8 +107,10 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var swell_call_id: StringName = &"swell_call"
 @export var swell_crash_id: StringName = &"swell_crash"
 @export_range(0.0, 1.0, 0.01) var swell_pan: float = 0.6
-## This peer's own player swept off the deck by the swell.
+## This peer's own player swept off the deck by the swell. cuando-toca-el-agua: heard as they are seen to reach the water,
+## or this long after the wave when their drawing shows no fall.
 @export var swell_swept_id: StringName = &"big_splash"
+@export_range(0.0, 2.0, 0.05) var splash_late_s: float = 0.6
 ## el-palo-arde: the tarp sail set or furled, torn off its yard, and crackling every `mast_crackle_s` while
 ## it burns there; and a bolt of the squall falling in the sea.
 @export var sail_cloth_id: StringName = &"sail_cloth"
@@ -147,9 +153,14 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export_group("Tide")
 ## el-repunte: the island's tide turning on this peer (TideKeeper.low): coming in, and going out.
 ## Placed at the tidal ground nearest the listener (the band, the cave's chamber, the mangrove's rim,
-## the tide pools), so an island with none, or a listener far inland, hears nothing.
+## the tide pools), so an island with none, or a listener far inland, hears nothing. cuando-toca-el-agua:
+## what comes in is heard as the water is seen to start (TideCreep.TURN_S before the turn), and what was
+## told answers for the turn until this long after the water was last on its way.
 @export var tide_flood_id: StringName = &"tide_flood"
 @export var tide_ebb_id: StringName = &"tide_ebb"
+@export_range(0.1, 10.0, 0.1) var tide_told_s: float = 2.0
+## While the water comes, seconds between two questions of how it goes: the answer names every cell.
+@export_range(0.0, 1.0, 0.05) var tide_ask_s: float = 0.25
 ## The sea rising over the land: the king tide coming in (placed at its nearest flooded cell; going
 ## out it ebbs), each step of the last tide on the final bar and each rise of the hurricane's surge
 ## (not placed: the sea is all round; the surge ebbs when it is gone). The last tide's last step is
@@ -181,8 +192,13 @@ func problems() -> PackedStringArray:
 		found.append("a voice under the fade cannot wait less than nothing")
 	if boss_again_s <= 0.0 or asleep_after_s < 0.0 or asleep_every_s <= 0.0:
 		found.append("a boss's sting and a sleeper's snores need times above 0")
+	if tide_ask_s >= tide_told_s:
+		found.append("the tide is asked for less often than what was told of it lasts")
+	if splash_late_s <= 0.0 or bite_late_s <= 0.0 or tide_told_s <= 0.0:
+		found.append("what waits to be seen needs a time above 0 to be heard without")
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
-	for id: StringName in [boss_sting_id, boss_rage_id, carrier_freed_id, carrier_fed_id, repair_step_id, carrier_tied_id, washed_off_id]:
+	for id: StringName in [boss_sting_id, boss_rage_id, carrier_freed_id, carrier_fed_id, repair_step_id, carrier_tied_id, washed_off_id,
+			lunge_id, swell_swept_id, tide_flood_id, tide_ebb_id, tide_surge_id, tide_caught_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
 	return found

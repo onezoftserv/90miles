@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `cuando-toca-el-agua`: what falls, bites and lands is heard when it is seen: the splash as a body reaches the water, the plop as a thing does, one shark with one fin and jaws that shut, each domino tile and the thrown flare in time with their picture, wading that is walked and not swum, a tide that is told once and six seconds before it turns, and one's own steps on a fast screen (2026-12-27)

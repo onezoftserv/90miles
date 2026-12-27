@@ -286,7 +286,8 @@ func test_solo_once_away_from_the_island_the_sea_is_no_news() -> void:
 	_run(0.2)
 	brain._squad_gone()
 	_run(3.0)
-	assert_eq(_heard(), [&"patrol_calm"] as Array[StringName])
+	# 2026-12-23, change la-mar-con-lo-suyo: on purpose. It was the all-clear; whoever left the island hears no boat of it.
+	assert_eq(_heard(), NONE)
 
 
 func test_solo_whoever_leaves_as_a_soldier_shouts_hears_no_door_at_sea() -> void:

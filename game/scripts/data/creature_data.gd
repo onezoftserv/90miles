@@ -435,7 +435,7 @@ enum BossKind {
 ## As its `windup` starts (the drawn tell before a hit).
 @export var windup_sound_id: StringName = &""
 ## a-su-tiempo: as its jaws, claws or teeth are seen to shut (CreatureLook.snapped), on somebody or on the air. Empty
-## for one whose state says it already (the crocodile, the sharks, the moray).
+## for one whose state says it already (the crocodile, the moray).
 @export var bite_sound_id: StringName = &""
 ## a-su-tiempo: as a run of its is seen to end in a skid. Only for what is big enough to be heard braking: a crab stops
 ## at every other step.
