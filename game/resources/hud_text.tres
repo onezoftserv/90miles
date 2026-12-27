@@ -689,7 +689,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"luna_call": PackedStringArray("¿Sigues ahí?", "Still there?"),
 &"luna_call_words": PackedStringArray("Te esperan en la otra orilla: %s. Toca lo que sea. Si no, te llevan {cargao|cargá} en %d s.", "Waiting for you on the next shore: %s. Touch anything. If you don't, you'll be carried over in %d s."),
 &"luna_brought": PackedStringArray("Te trajeron {cargao|cargá}", "You were carried over"),
-&"luna_brought_words": PackedStringArray("Estabas en la luna, y el viaje siguió contigo al hombro, como un saco de arroz. Llegas con to' lo tuyo.", "You were miles away, so the journey went on with you over a shoulder, like a sack of rice. You have everything you had."),
+&"luna_brought_words": PackedStringArray("Estabas en la luna, y el viaje siguió contigo al hombro, como un saco de arroz. Llegaste con to' lo tuyo.", "You were miles away, so the journey went on with you over a shoulder, like a sack of rice. You landed with everything you had."),
 &"luna_brought_plain": PackedStringArray("El viaje siguió contigo mientras no estabas.", "The journey went on with you while you were away."),
 &"left_behind": PackedStringArray("%s arrancó en la balsa sin ti. El mar ya trajo más cámaras y palos: arma otra.", "%s took the raft and left without you. The sea has brought more tubes and wood: build another."),
 &"left_behind_more": PackedStringArray("%s arrancaron en la balsa sin ti. El mar ya trajo más cámaras y palos: arma otra.", "%s took the raft and left without you. The sea has brought more tubes and wood: build another."),
