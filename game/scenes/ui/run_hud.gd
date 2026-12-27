@@ -411,6 +411,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	smoke.local_peer = local_peer_id
 	smoke.to_hud = world_to_hud
 	smoke.avoid = pointer_avoid_rects
+	smoke.over_heads = over_head_rects
 	# la-que-no-salio: and the rag on its pole, clear of the smoke too.
 	rag = InlandSign.new()
 	add_child(rag)
@@ -419,6 +420,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	rag.local_peer = local_peer_id
 	rag.to_hud = world_to_hud
 	rag.avoid = rag_avoid_rects
+	rag.over_heads = over_head_rects
 	craft_work = CraftWork.new()
 	add_child(craft_work)
 	move_child(craft_work, teammate_pointers.get_index())
@@ -614,10 +616,12 @@ func _ready() -> void:
 	site_arrow.to_hud = world_to_hud
 	site_arrow.avoid = arrow_avoid_rects
 	site_arrow.over_heads = name_rects.bind(true)
+	site_arrow.strips = strip_rects
 	site_arrow.covered = screen_covered
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
-	teammate_pointers.over_heads = name_rects.bind(true)
+	teammate_pointers.over_heads = mate_read_rects
+	teammate_pointers.strips = strip_rects
 	teammate_pointers.unsaid = func() -> bool: return site_arrow.shown() and not site_arrow.picture_rect().has_area()
 	floats.name = &"Floats"
 	add_child(floats)
@@ -1054,6 +1058,33 @@ func name_rects(drawn_only: bool = false) -> Array[Rect2]:
 			var on_screen: Rect2 = crab.name_on_screen()
 			var from: Vector2 = world_to_hud(on_screen.position)
 			rects.append(Rect2(from, world_to_hud(on_screen.end) - from))
+	return rects
+
+
+## cada-flecha-su-nombre: the strips of health under the friends' names that are drawn, in HUD pixels.
+func strip_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for node: Node in get_tree().get_nodes_in_group(NameTag.GROUP):
+		var tag := node as NameTag
+		if tag == null or not tag.is_visible_in_tree() or CoopSession.of(tag) != session or not tag.strip.visible:
+			continue
+		var bar: Rect2 = tag.strip_rect()
+		var on_screen: Rect2 = tag.get_global_transform_with_canvas() * Rect2(bar.position - tag.global_position, bar.size)
+		var from: Vector2 = world_to_hud(on_screen.position)
+		rects.append(Rect2(from, world_to_hud(on_screen.end) - from))
+	return rects
+
+
+## The names over the friends' heads that are drawn, and their strips.
+func over_head_rects() -> Array[Rect2]:
+	return name_rects(true) + strip_rects()
+
+
+## What the arrow to a friend steps off for its own name too: the names over the heads, and the raft's arrow.
+func mate_read_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = name_rects(true)
+	if site_arrow.shown():
+		rects.append(site_arrow.arrow_rect())
 	return rects
 
 

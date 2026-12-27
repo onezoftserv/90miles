@@ -31,6 +31,9 @@ var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 var held: bool = false
 ## The rects the sign never covers (the HUD's windows and the arrows).
 var avoid: Callable = func() -> Array[Rect2]: return []
+## cada-flecha-su-nombre: the names over the friends' heads and their strips (RunHud.over_head_rects), which it steps off
+## where there is a place for it.
+var over_heads: Callable = func() -> Array[Rect2]: return []
 
 # Seconds this island has stood, and whether the player remarked on the sign here.
 var _stood_s: float = 0.0
@@ -89,7 +92,11 @@ func _edge_rect(point: Vector2, picture_px: Vector2) -> Rect2:
 	blocked.assign(avoid.call())
 	if Letra.is_large():
 		blocked.append(LARGE_WORDS)
-	return TeammatePointers.clear_place(Rect2((centre - half).floor(), room), blocked, 8.0, SLIDE_TRIES, frame)
+	var usual := Rect2((centre - half).floor(), room)
+	var read: Array[Rect2] = []
+	read.assign(over_heads.call())
+	var aside: Rect2 = TeammatePointers.clear_place(usual, blocked + read, 8.0, SLIDE_TRIES, frame)
+	return aside if aside.has_area() else TeammatePointers.clear_place(usual, blocked, 8.0, SLIDE_TRIES, frame)
 
 
 # Draws the window and the arrow of the whole sign at `whole`; returns where the picture goes.

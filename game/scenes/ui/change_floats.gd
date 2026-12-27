@@ -432,7 +432,10 @@ func _give_way() -> void:
 		if words.is_empty():
 			words = written() + _pointed()
 		var again: bool = false
+		var a_friends: bool = _is_a_friends(followed.player)
 		for item: _Float in followed.floats:
+			# cada-flecha-su-nombre: written with no room for whoever was watched until now, it is on another's meters.
+			item.goes = item.goes or (item.crowded and a_friends)
 			if item.goes or item.crowded:
 				continue
 			var mine: Rect2 = item.label.get_rect().grow(-TOUCH_PX)
