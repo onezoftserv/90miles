@@ -17,12 +17,24 @@ const S_PER_PX: float = 0.006
 const LONG_S: float = 0.45
 ## Where on the body it ends (the hands), from the body's feet.
 const HANDS: Vector2 = Vector2(0.0, -12.0)
+## de-mano-a-mano: what comes from somebody ends in the near one, on the side they are on: the hand of a body that
+## reaches out there (gestures.txt `work`, down), from the feet.
+const NEAR_HAND: Dictionary[Vector2i, Vector2] = {
+	Vector2i.RIGHT: Vector2(5.0, -8.0),
+	Vector2i.LEFT: Vector2(-5.0, -8.0),
+	Vector2i.DOWN: Vector2(0.0, -4.0),
+	Vector2i.UP: Vector2(6.0, -9.0),
+}
 ## The hands close on it here: half its size for its last breath, never shrinking on the way, so it stays sharp.
 const HALF_FROM: float = 0.8
 const END_SCALE: float = 0.5
 const HOP_PX: float = 6.0
 const HOP_PER_PX: float = 0.18
 const HOP_MAX_PX: float = 16.0
+## de-mano-a-mano: from hand to hand it goes low, or it would cross both their faces, and gets there while whoever takes it
+## still reaches for it (BodyGesture.TAKE).
+const HAND_HOP_PX: float = 2.0
+const HAND_S: float = 0.16
 
 var from: Vector2 = Vector2.ZERO
 var target: Node2D = null
@@ -32,8 +44,17 @@ var fished: bool = false
 ## ahi-te-va: a throw brings its own time in the air and its own height; 0 is what the distance asks.
 var life_s: float = 0.0
 var hop_px: float = 0.0
+## de-mano-a-mano: the side of `target` that whoever it comes from is on; ZERO for what comes from no hand. Told once, body
+## from body, as it leaves: a throw is looked for and taken on one side.
+var side: Vector2i = Vector2i.ZERO
 
 var _age_s: float = 0.0
+## de-mano-a-mano: from one hand into another beside it. Settled as it leaves: else whoever walks on meanwhile makes a
+## throw of it half way, and it jumps back.
+var _near: bool = false
+## de-mano-a-mano: whoever hands it over with their back to us (null: nobody): it goes on the far side of them.
+var _before: PlayerBody = null
+var _off: Vector2 = Vector2.ZERO
 
 
 func _init() -> void:
@@ -41,29 +62,54 @@ func _init() -> void:
 
 
 ## `giver` hands `item_id` to `taker` in `session`: it goes from hand to hand, and each turns to the other.
+## de-mano-a-mano: out of the hand that holds it out (OfferLook) into the near one of whoever takes it.
 static func hand_over(session: Node, giver: PlayerBody, taker: PlayerBody, item_id: StringName) -> void:
 	if giver == null or taker == null:
 		return
+	# Everybody else has not heard yet that it is held out no more.
+	var run_session := session as CoopSession
+	Giving.of(run_session).show_offer(run_session.peer_of(giver), 0, "")
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData if GameState.content != null else null
+	var toward: Vector2 = taker.global_position + taker.drawn_off - giver.global_position - giver.drawn_off
 	var fly := TakeFly.new()
-	fly.from = giver.global_position + giver.drawn_off + HANDS
+	fly.from = OfferLook.hand_of(giver, toward)
+	fly.side = Facing.way_of(-toward)
+	if fly.side == Vector2i.DOWN:
+		fly._before = giver
+		fly.z_index = 0
 	fly.target = taker
 	fly.texture = PlantLooks.shown_icon(item, session) if item != null else null
 	session.add_child(fly)
 	for pair: Array in [[giver, taker], [taker, giver]]:
 		var look := (pair[0] as PlayerBody).get_node_or_null(^"Look") as PlayerLook
 		if look != null:
-			look.gesture.play(BodyGesture.TAKE, (pair[1] as PlayerBody).global_position - (pair[0] as PlayerBody).global_position)
+			var way: Vector2 = (pair[1] as PlayerBody).global_position - (pair[0] as PlayerBody).global_position
+			look.gesture.play(BodyGesture.TAKE, way)
+			# One who crouches or swims has no such gesture, and turns all the same.
+			look.look_for(way)
+
+
+## de-mano-a-mano: where what `body` throws `toward` somebody leaves their hand (global px): the one that goes back for the
+## throw. Who crouches or swims has no such stroke: there it leaves the arm put out.
+static func thrown_from(body: PlayerBody, toward: Vector2) -> Vector2:
+	var look := body.get_node_or_null(^"Look") as PlayerLook
+	var way: Vector2i = Facing.way_of(toward)
+	if look == null or way == Vector2i.ZERO or look.pose not in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK, PlayerPose.Pose.RUN]:
+		return OfferLook.hand_of(body, toward)
+	return look.global_position + SwingArc.back_hand(way) + Vector2(0.0, look.hands_drop())
 
 
 func _ready() -> void:
 	var look := target.get_node_or_null(^"Look") as PlayerLook if is_instance_valid(target) else null
 	if look != null and fished:
 		from = look.hands.fishing.caught(self, from)
-	global_position = from
+	_lay(from)
+	_near = side != Vector2i.ZERO and _gap_px() <= NEAR_PX
 	if look != null and life_s > 0.0:
+		if side == Vector2i.ZERO:
+			side = Facing.way_of(from - _hands())
 		# se-te-ve-en-el-cuerpo: whoever is thrown something looks at it coming.
-		look.look_for(from - _hands())
+		look.look_for(Vector2(side) * PlayerLook.FACE_PX * 2.0)
 
 
 func _process(delta: float) -> void:
@@ -80,25 +126,42 @@ func step(delta: float) -> void:
 			var look := target.get_node_or_null(^"Look")
 			if look != null and look.has_method(&"bounce_take"):
 				# se-te-ve-en-el-cuerpo: a throw is taken from where it came.
-				look.call(&"bounce_take", from - _hands() if life_s > 0.0 else Vector2.ZERO)
+				look.call(&"bounce_take", Vector2(side) if life_s > 0.0 else Vector2.ZERO)
 			arrived.emit(target)
 		queue_free()
 		return
 	var t: float = progress()
 	var to: Vector2 = _hands()
-	global_position = (from.lerp(to, t * t) + Vector2(0.0, -sin(PI * t) * height_px())).round()
+	_lay((from.lerp(to, t * t) + Vector2(0.0, -sin(PI * t) * height_px())).round())
 	scale = Vector2.ONE * (END_SCALE if t >= HALF_FROM else 1.0)
 	queue_redraw()
 
 
+# Draws it at `at`. Its place among the others is where it is on the ground: between whoever turns their back and the other.
+func _lay(at: Vector2) -> void:
+	global_position = at
+	if is_instance_valid(_before) and is_instance_valid(target):
+		global_position.y = minf(_before.global_position.y - 1.0, maxf(at.y, target.global_position.y + 1.0))
+	_off = at - global_position
+
+
 ## Seconds the whole flight takes: longer from further off.
 func flight_s() -> float:
-	return life_s if life_s > 0.0 else clampf(LIFE_S + (_gap_px() - NEAR_PX) * S_PER_PX, LIFE_S, LONG_S)
+	if life_s > 0.0:
+		return life_s
+	return HAND_S if _near else clampf(LIFE_S + (_gap_px() - NEAR_PX) * S_PER_PX, LIFE_S, LONG_S)
+
+
+## Where its middle is drawn now (global px).
+func drawn_at() -> Vector2:
+	return global_position + _off
 
 
 ## How high it goes.
 func height_px() -> float:
-	return hop_px if hop_px > 0.0 else clampf(_gap_px() * HOP_PER_PX, HOP_PX, HOP_MAX_PX)
+	if hop_px > 0.0:
+		return hop_px
+	return HAND_HOP_PX if _near else clampf(_gap_px() * HOP_PER_PX, HOP_PX, HOP_MAX_PX)
 
 
 ## The share of its flight done, 0 to 1.
@@ -116,11 +179,12 @@ func _hands() -> Vector2:
 	var body := target as PlayerBody
 	var off: Vector2 = body.drawn_off if body != null else Vector2.ZERO
 	# por-donde-viene-la-ola: and moved with the planks they stand on, or beside the hull they swim at.
-	return target.global_position + off + HANDS + (look.ride_px + Vector2(0.0, look.hands_drop()) if look != null else Vector2.ZERO)
+	return target.global_position + off + NEAR_HAND.get(side, HANDS) + (look.ride_px + Vector2(0.0, look.hands_drop()) if look != null else Vector2.ZERO)
 
 
 func _draw() -> void:
+	var middle: Vector2 = _off / scale
 	if texture != null:
-		draw_texture(texture, -texture.get_size() / 2.0)
+		draw_texture(texture, middle - texture.get_size() / 2.0)
 	else:
-		draw_rect(Rect2(-2.0, -2.0, 4.0, 4.0), Color(0.95, 0.92, 0.84))
+		draw_rect(Rect2(middle - Vector2(2.0, 2.0), Vector2(4.0, 4.0)), Color(0.95, 0.92, 0.84))
