@@ -16,8 +16,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"death_thirst_2"
 speaker_id = &"narrator"
-text_es = "Se secó esperando la lluvia, como quien espera la guagua: sabía que venía, pero no a qué hora."
-text_en = "Dried up waiting for the rain, like waiting for the guagua: you know it's coming, just not when."
+text_es = "Se secó esperando el agua, como quien espera la pipa: sabía que venía, pero no a qué hora."
+text_en = "Dried up waiting for water, like waiting for the water truck: it was coming, nobody knew when."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_death_thirst_3"]
@@ -488,8 +488,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_death_hurricane_1"), SubRe
 script = ExtResource("3_dl")
 id = &"death_lightning_1"
 speaker_id = &"narrator"
-text_es = "Se quedó de pie en el medio, como poste de la Empresa Eléctrica. Y le cayó lo que nunca llega: la corriente."
-text_en = "Stood there in the open like an electric company light pole. And got what never arrives: the current."
+text_es = "Se quedó ahí en el medio, como poste de la Empresa Eléctrica. Y le cayó lo que nunca llega: la corriente."
+text_en = "Stood out in the open like a light pole. And got the one thing the electric company never delivers: power."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_death_lightning_2"]

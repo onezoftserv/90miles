@@ -10,6 +10,9 @@ extends NpcRole
 ## - `<route>_chat` otherwise, by the state's pick rule.
 ## Who met him at the boat is kept here, apart from NpcTalk's record, so his ordinary first talk on
 ## another island (Ramón's greeting and favour on the first reef) still plays as a first meeting.
+## gente-con-memoria: but he remembers it: the run flag `<npc>_junto_al_bote` is up from then on, and his
+## greeting reads it. The other way round, whoever has already talked to him this run elsewhere hears
+## `<route>_greet_met` at the boat, not his name again.
 ## Anywhere else (his rule names no route, or the row names someone else) it leaves the talk alone.
 ## - Host: when his boat sails (IslandRoutes.route_started), he sails with it: he is gone from that
 ##   island (a later load does not stand him again) and every peer takes his body away (`sailed`).
@@ -23,6 +26,10 @@ const NODE_NAME: StringName = &"Carrier"
 const GREET: String = "%s_greet"
 const READY: String = "%s_ready"
 const CHAT: String = "%s_chat"
+## gente-con-memoria: the greeting at the boat for a player who met him elsewhere this run, and the run flag
+## he keeps of a talk by his boat.
+const GREET_MET: String = "%s_greet_met"
+const MET_FLAG: String = "%s_junto_al_bote"
 
 # Host: "npc id|island index|player key" -> met at his boat.
 var _met: Dictionary[String, bool] = {}
@@ -63,11 +70,16 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 		form = GREET
 	elif RouteLauncher.can_start(route, player):
 		form = READY
-	var lines: Array[StringName] = npc_talk.state_lines(StringName(form % route.id), key, player)
+	var lines: Array[StringName] = []
+	if first and npc_talk.has_met(key):
+		lines = npc_talk.state_lines(StringName(GREET_MET % route.id), key, player)
+	if lines.is_empty():
+		lines = npc_talk.state_lines(StringName(form % route.id), key, player)
 	# A skipper with no lines about his boat talks as he always does.
 	if lines.is_empty():
 		return {}
 	_met[met_key] = true
+	session().run_record.set_flag(StringName(MET_FLAG % id))
 	return {"lines": lines, "first": first, "paid": false}
 
 

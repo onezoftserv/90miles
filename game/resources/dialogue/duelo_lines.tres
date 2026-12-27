@@ -145,7 +145,7 @@ script = ExtResource("3_dl")
 id = &"duelo_cruz_visit_3"
 speaker_id = &"player"
 text_es = "Toqué la cruz antes de irme y le dejé encargao el cayo. Que me lo cuide, y que no fíe."
-text_en = "I touched the cross before I left and put them in charge of the cay. Look after it for me, and no credit for the crabs."
+text_en = "I touched their cross before I left and put them in charge of the cay. Look after it for me, and the crabs pay cash."
 
 [sub_resource type="Resource" id="State_cruz_visit"]
 script = ExtResource("2_ds")
@@ -157,15 +157,15 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_duelo_cruz_visit_1"), SubR
 script = ExtResource("3_dl")
 id = &"duelo_cruz_before_1"
 speaker_id = &"player"
-text_es = "Alguien se quedó aquí antes que yo, con un cayo entero pa' su sola persona. En La Habana aquí meten a cuatro familias. Le acomodé la cruz."
-text_en = "Someone stayed here before me, with a whole cay to themselves. In Havana they'd fit four families in here. I straightened their cross."
+text_es = "Alguien se quedó aquí antes que yo, con vista al mar pa' su sola persona. En La Habana ya le habrían metido cuatro familias. Le acomodé la cruz."
+text_en = "Someone stayed here before me, with a sea view all to themselves. In Havana they'd have moved four families in by now. I straightened the cross."
 
 [sub_resource type="Resource" id="Line_duelo_cruz_before_2"]
 script = ExtResource("3_dl")
 id = &"duelo_cruz_before_2"
 speaker_id = &"player"
 text_es = "Esta cruz ya 'taba cuando llegué. Hizo el mismo camino que yo, y seguro que también le dijeron: «Eso es ahí mismito»."
-text_en = "This cross was here when I arrived. They came the same way I did, and I bet somebody told them, too: \"It's right over there.\""
+text_en = "This cross was here before me. Whoever it's for came the way I did, and I bet somebody told them, too: \"It's right over there.\""
 
 [sub_resource type="Resource" id="Line_duelo_cruz_before_3"]
 script = ExtResource("3_dl")

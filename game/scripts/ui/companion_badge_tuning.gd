@@ -4,7 +4,7 @@ extends Resource
 ## res://resources/companion_badge_tuning.tres. Drawing only. Each words entry is (Spanish, English).
 
 const STANDARD_PATH: String = "res://resources/companion_badge_tuning.tres"
-const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt", &"fire", &"flask", &"rest", &"fled", &"patrol_in", &"patrol_here", &"dose", &"stay", &"food"]
+const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt", &"fire", &"flask", &"rest", &"fled", &"patrol_in", &"patrol_here", &"patrol_port", &"dose", &"stay", &"food"]
 
 @export_group("Needs")
 ## Thirst (0 to 100) at or under which the badge says the companion is thirsty.
@@ -14,6 +14,9 @@ const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt",
 ## la-jama: hunger (0 to 100) at or under which it says the companion is hungry; the companion calls
 ## out once as its hunger falls through it.
 @export var hunger_need_at: float = 30.0
+## en-la-cosa: how far over that line its hunger must have come back up before it calls out again; food that
+## leaves it under that was only a bite, and it says so.
+@export var hunger_rearm: float = 15.0
 
 @export_group("Layout")
 ## The most badges shown; the party's companion budget is 1 to 3.
@@ -55,6 +58,7 @@ func problems() -> PackedStringArray:
 		found.append("a badge needs room for its two lines")
 	if health_ramp == null or thirst_ramp == null or hunger_ramp == null:
 		found.append("every bar needs its ramp")
-	if thirst_need_at < 0.0 or thirst_need_at > 100.0 or health_need_at < 0.0 or health_need_at > 100.0 or hunger_need_at < 0.0 or hunger_need_at > 100.0:
+	if thirst_need_at < 0.0 or thirst_need_at > 100.0 or health_need_at < 0.0 or health_need_at > 100.0 or hunger_need_at < 0.0 or hunger_need_at > 100.0 \
+			or hunger_rearm < 0.0 or hunger_need_at + hunger_rearm > 100.0:
 		found.append("the need lines are percentages")
 	return found

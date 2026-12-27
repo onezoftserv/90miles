@@ -15,15 +15,15 @@ text_en = "Yunior. Twelve. Eats like a bird and talks like a radio."
 script = ExtResource("3_line")
 id = &"yunior_libreta_2"
 speaker_id = &"player"
-text_es = "A Yunior lo encontré solo, guardándole el puesto a un tío que llega tarde a to'. Me preguntó si he visto un tiburón."
-text_en = "Found Yunior alone, saving a spot for an uncle who's late to everything. He asked me if I've ever seen a shark."
+text_es = "Encontré a Yunior solo, guardándole el puesto a un tío que llega tarde a to'. Me preguntó el nombre y si he visto un tiburón."
+text_en = "Found Yunior alone, saving a spot for an uncle who's late to everything. He asked my name, and if I've seen a shark."
 
 [sub_resource type="Resource" id="Line_yunior_libreta_3"]
 script = ExtResource("3_line")
 id = &"yunior_libreta_3"
 speaker_id = &"player"
-text_es = "A Yunior los tiburones lo vuelven loco. Y cuando él grita, a to' el mundo se le cae el ánimo."
-text_en = "Sharks scare Yunior out of his wits. And when he screams, everybody's spirits sink."
+text_es = "Yunior, doce años, confiesa un solo miedo: los tiburones. Habla de ellos sin respirar, pa' que no le dé tiempo a asustarse."
+text_en = "Yunior's twelve and admits to one fear: sharks. He talks about them without taking a breath, so there's no time to panic."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

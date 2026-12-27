@@ -1025,6 +1025,14 @@ func discover_check() -> void:
 ## almendrón behind the hotel). el-caserio: before both, the island's own route rows (a hand-drawn
 ## island's, such as Ramón's cove, or the fishing village's almendrón behind the houses).
 func hint_of(route_id: StringName, locale: String = Habla.locale) -> String:
+	var row := hint_row(route_id)
+	if row == null:
+		return ""
+	return Habla.both(row.hint_es, row.hint_en, locale)
+
+
+## The row of a chain's routes that has `route_id`'s hint here, or null.
+func hint_row(route_id: StringName) -> ChainRouteEntryData:
 	var layout: IslandLayoutData = ChainVariants.layout_on(_session)
 	var rows: Array[ChainRouteEntryData] = []
 	if layout != null:
@@ -1038,11 +1046,9 @@ func hint_of(route_id: StringName, locale: String = Habla.locale) -> String:
 		if chain != null and chain != own:
 			rows.append_array(chain.routes)
 	for row: ChainRouteEntryData in rows:
-		if row != null and row.route_id == route_id:
-			var hint: String = Habla.both(row.hint_es, row.hint_en, locale)
-			if not hint.is_empty():
-				return hint
-	return ""
+		if row != null and row.route_id == route_id and not (row.hint_es.is_empty() and row.hint_en.is_empty()):
+			return row
+	return null
 
 
 ## rutas-claras, host: `peer` tried a care step of `route_id`'s carrier with nothing it takes in hand;

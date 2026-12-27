@@ -39,6 +39,8 @@ const REST_TABLE: int = 4
 const REST_SIESTA: int = 1
 const REST_SLEEP: int = 2
 const REST_WAIT: int = 5
+## en-la-cosa: the ones with the eyes closed: every rest but the dominoes table (`is_asleep`).
+const ASLEEP: Array[int] = [REST_SIESTA, REST_SLEEP, REST_BED, REST_WAIT]
 ## la-piedra: no step of the body's own this frame (down, captive or dragged).
 const NO_STEP: Vector2i = Vector2i(-(1 << 20), -(1 << 20))
 ## el-bote: a remainder laid at the feet is drawn dropping from the hands, this far up.
@@ -137,6 +139,9 @@ var keepsakes_heard: Array[StringName] = []
 ## te-conozco: NPC id -> the runs before this one in which this player met them (host state, set once
 ## from their profile, Conocidos), read by a RETURNING condition.
 var known_by: Dictionary[StringName, int] = {}
+## en-la-cosa: NPC id -> the runs before this one that landed with them aboard (host state, set once from this
+## player's profile beside `known_by`, Conocidos), read by a LANDED_WITH condition.
+var landed_with: Dictionary[StringName, int] = {}
 ## nadie-empieza-de-cero: what people told this player in the runs before, each line's number -> its place, 1 for the
 ## one heard longest ago (host state, set once from their profile, YaDicho), read by NpcTalk.
 var heard_before: Dictionary[int, int] = {}
@@ -268,6 +273,11 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 	_keep_in_room()
 	if stepped_from != NO_STEP:
 		_check_fall(stepped_from)
+
+
+## en-la-cosa: whether this player lies with their eyes closed, on every peer.
+func is_asleep() -> bool:
+	return ASLEEP.has(rest_state)
 
 
 ## faena-ajena: how far along this player's timed hold is, 0 to 1, or -1 when none is under way. Where

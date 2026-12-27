@@ -17,6 +17,7 @@ route_id = &"tarp_sail"
 guaranteed = true
 hint_es = "Después del ciclón sopla una brisa que es una bendición. Con una vela, esa brisa te lleva."
 hint_en = "After the hurricane comes a trade wind that's a blessing. With a sail, it carries you."
+hint_after_storm = true
 
 [sub_resource type="Resource" id="Resource_wreck"]
 script = ExtResource("2_route")
@@ -25,6 +26,7 @@ chance = 0.5
 starter_poi_id = &"varadero"
 hint_es = "Hay una lancha varada en el varadero. Los clavos, la resina y el bidón andan regaos por el cayo."
 hint_en = "A launch lies aground at the haul-out. The nails, the resin and the fuel drum are scattered around the cay."
+hint_after_storm = true
 
 [sub_resource type="Resource" id="Resource_bote"]
 script = ExtResource("2_route")
@@ -32,8 +34,9 @@ route_id = &"bote_familia"
 guaranteed = true
 starter_poi_id = &"casa_de_la_familia"
 starter_required = true
-hint_es = "El bote de la familia 'tá fondeado frente a la casa. Si ayudas a amarrarlo antes del ciclón, después el marido de Rosita te saca de aquí."
-hint_en = "The family's boat is moored off the house. Help tie it down before the hurricane, and afterwards Rosita's husband will take you off the cay."
+told_by_npc_id = &"rosita"
+hint_es = "Hay un bote de pesca suelto frente a la casa. Pregunta por él antes del ciclón, que puede ser tu salida."
+hint_en = "There's a fishing boat in front of the house, and nobody's tied it down. Ask about it before the hurricane: it could be your way off the cay."
 
 [sub_resource type="Resource" id="Resource_not_sunk"]
 script = ExtResource("90_condition")
@@ -48,7 +51,8 @@ weight = 0.8
 starter_poi_id = &"almendron_varado"
 starter_required = true
 hint_es = "Detrás de la playa del hotel hay un almendrón varao. Flotar, no flota... todavía. En la planta eléctrica hay tanques."
-hint_en = "Behind the hotel's beach an almendrón ran aground. It doesn't float... yet. The generator shed has drums."
+hint_en = "Behind the hotel's beach an old American car, an almendrón, ran aground. It doesn't float... yet. The generator shed has drums."
+hint_after_storm = true
 
 [sub_resource type="Resource" id="Resource_hotel_tabla"]
 script = ExtResource("2_route")
@@ -57,6 +61,7 @@ starter_poi_id = &"caseta_alquiler"
 starter_required = true
 hint_es = "En la caseta de alquiler del hotel queda una tabla, a lo mejor dos, con lona, madera dura y soga pa' armarle vela a una en el banco. Con la brisa de después del ciclón, el que la monte se va volando."
 hint_en = "The hotel's rental shack still has a board, maybe two, with a tarp, hardwood and rope to rig one with a sail at the workbench. In the trade wind after the hurricane, whoever rides it flies."
+hint_after_storm = true
 
 [sub_resource type="Resource" id="Resource_hotel"]
 script = ExtResource("4_variant")

@@ -9,6 +9,9 @@ extends Node
 ## client and a solo player, and never changes the simulation.
 ## las-noventa-millas: on a flooding island (the final bar) it says nothing and gives no hint: the last
 ## tide speaks there (FloodWatch), and two voices about the sea at once is one too many.
+## un-texto-a-la-vez: the rumble is heard at once; the words wait for a talk or another bubble to end, and the
+## level that takes the sun waits for the rain to stop too (nobody misses the still in a downpour) and has words of
+## its own by night. A level that rises meanwhile speaks in its place.
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -22,6 +25,8 @@ var screen_shown: bool = false
 var last_line: String = ""
 
 var _was_level: int = 0
+# un-texto-a-la-vez: the level still to be said, 0 with none.
+var _untold: int = 0
 
 
 func _init() -> void:
@@ -39,6 +44,7 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 	local_peer = peer_id
 	notice = row
 	_was_level = level()
+	_untold = 0
 
 
 ## The island's norte level as this peer's sky has it (0 calm, or with no sky).
@@ -55,9 +61,19 @@ func hint(locale: String = Habla.locale) -> String:
 ## One frame of reading: a rise is told once; a fall (a new island) is quiet.
 func step() -> void:
 	var now: int = level()
-	if now > _was_level and not floods():
-		_announce(now)
+	if now > _was_level and not floods() and is_instance_valid(session):
+		_rumble()
+		_untold = 0 if screen_shown else now
+	elif now < _was_level:
+		_untold = 0
 	_was_level = now
+	if _untold == 0 or screen_shown or not is_instance_valid(session) or OwnVoice.busy(session, local_peer):
+		return
+	if _untold == tuning.cloud_from_level and _raining():
+		return
+	var told: int = _untold
+	_untold = 0
+	_announce(told)
 
 
 ## las-noventa-millas: whether this peer's island floods (the final bar).
@@ -66,14 +82,18 @@ func floods() -> bool:
 	return keeper != null and keeper.bar_floods
 
 
-func _announce(now: int) -> void:
-	if not is_instance_valid(session):
-		return
+func _rumble() -> void:
 	var out: Node = audio if audio != null else AudioManager
 	if not tuning.sound_id.is_empty():
 		out.call(&"play_sfx", tuning.sound_id, tuning.sound_db)
-	if screen_shown:
-		return
+
+
+func _raining() -> bool:
+	var sky: WorldSky = _sky()
+	return sky != null and sky.weather.current != null and sky.weather.current.rain
+
+
+func _announce(now: int) -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and ConditionCheck.can_speak(player):

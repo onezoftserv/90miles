@@ -29,6 +29,8 @@ const WORN_BELOW: float = 50.0
 const RAFT_NAME: StringName = &"Raft"
 ## la-hazana: the note of a feat, by its key.
 const FEAT_NOTE: String = "feat_%s"
+## letra-fresca: the note of a landing on island number %d for the time number %d.
+const BACK_NOTE: String = "de_vuelta_%d_%d"
 ## lo-prometido-es-deuda: the notes about the guard, one a time.
 const CAPTURED_NOTE: String = "captured_%d"
 const LANDED_SIGNAL: StringName = &"journey_landed"
@@ -131,6 +133,8 @@ func open(hud: Node) -> void:
 	if note != null:
 		# la-cruz: a cross read by the player writes its line once its note is put away.
 		note.opened.connect(_on_note_opened.bind(note))
+		# letra-fresca: a sign with more than one thing to say says what this peer's player has not read.
+		note.opening.connect(Letreros.read.bind(session))
 		note.closed.connect(_on_note_closed)
 	if _local_body() != null:
 		_open_book()
@@ -161,6 +165,9 @@ func book() -> Libreta:
 		# te-conozco: what the runs before read is not read again while the pool has others.
 		if perfil != null:
 			libreta.read_before = perfil.read_lines.duplicate()
+			# letra-fresca: the run before ended with this player on land: the first page has something to add.
+			if not perfil.run_log.is_empty() and perfil.run_log[0]["landed"] and perfil.run_log[0]["end"] == "":
+				libreta.landings_before = perfil.landings_seen()
 		if kept_read is PackedStringArray:
 			libreta.read_before = (kept_read as PackedStringArray).duplicate()
 	return libreta
@@ -183,16 +190,66 @@ func arrive() -> Dictionary:
 
 ## first-voices: an extra line about someone met on this island (`key` names who), written once a
 ## run, shown and kept like an island's line; nothing while this peer's player is dead. Returns
-## the entry written, or an empty Dictionary.
-func note(key: StringName, line: DialogueLineData) -> Dictionary:
+## the entry written, or an empty Dictionary. lo-que-acaba-de-pasar: `aside`, it is one more of several alike and
+## stays out of the book at the end.
+func note(key: StringName, line: DialogueLineData, aside: bool = false) -> Dictionary:
 	if _local_dead():
 		return {}
-	var entry: Dictionary = book().write_note(key, travel.history.current_index(), _day(), line, _sea_progress())
+	var entry: Dictionary = book().write_note(key, travel.history.current_index(), _day(), line, _sea_progress(), aside)
 	if entry.is_empty():
 		return entry
-	_show(entry)
+	if not _opening:
+		_show(entry)
 	line_written.emit(entry)
 	return entry
+
+
+## letra-fresca (libreta "Back on the same cay", "Let go by the coast guard"): what the landing on the island the
+## party is on has to say beside its own line, as a note: that the coast guard set the party down on it, letting
+## it go, or that this is not the first time here. Returns the entry written, or an empty Dictionary.
+func note_landing() -> Dictionary:
+	var stays: Array[IslandHistory.Entry] = travel.history.entries
+	var here: IslandHistory.Entry = stays.back() if not stays.is_empty() else null
+	if here == null or here.off_graph or here.index < Libreta.FIRST_STOP:
+		return {}
+	# A capture that goes on and not back: they heard the plea, the favour or Marisol, and let the party go.
+	if session.run_record.has_flag(CaptureScene.ACTA_FLAG) and stays.size() > 1 and stays[-2].index < here.index:
+		return _note_from(Libreta.LET_GO, Libreta.LET_GO)
+	# The only way back to a cay is a capture's: it sends the party to the island before, and the raft brings it
+	# here again. So every way of the pool may speak of the coast guard.
+	var visits: int = stays.filter(func(stay: IslandHistory.Entry) -> bool:
+		return not stay.off_graph and stay.index == here.index and stay.layout_id == here.layout_id).size()
+	return _note_from(StringName(BACK_NOTE % [here.index, visits]), Libreta.BACK_AGAIN) if visits > 1 else {}
+
+
+# The note `key` in the way of `pool` this peer's player has not read.
+func _note_from(key: StringName, pool: StringName) -> Dictionary:
+	var ways: Array[DialogueLineData] = book().lines.pool(pool)
+	var ids: Array[StringName] = []
+	for line: DialogueLineData in ways:
+		ids.append(line.id)
+	return note_fresh(key, ids, func(at: int) -> DialogueLineData: return ways[at])
+
+
+## lo-que-acaba-de-pasar: whoever was pulled out of the sea on the way gets off here, and the libreta says where
+## they went: for each encounter this crossing helped that has a note, once a run. Not when the raft broke up, or
+## the cutter took it: nobody got off anything.
+func note_helped() -> void:
+	for result: CrossingResult in travel.landed_results:
+		if result.broken or result.caught:
+			continue
+		for piece: StringName in result.helped:
+			var met := EncounterTuning.of(CrossingTuning.standard(), piece)
+			var ways: PackedStringArray = met.landed_note if met != null else PackedStringArray()
+			var ids: Array[StringName] = []
+			for way: int in LineWays.count(ways):
+				ids.append(StringName("helped_%s_%d" % [piece, way + 1]))
+			note_fresh(StringName("helped_%s" % piece), ids, func(way: int) -> DialogueLineData:
+				var line := DialogueLineData.new()
+				line.id = ids[way]
+				line.text_es = LineWays.way(ways, way, "es")
+				line.text_en = LineWays.way(ways, way, "en")
+				return line)
 
 
 ## la-hazana: the party did the feat `key`: its line, once a run, otra-vez-en-la-libreta: in the words
@@ -330,7 +387,8 @@ func close_run(summary: RunSummary) -> void:
 		if not owed.is_empty():
 			summary.libreta.append(owed)
 	for entry: Dictionary in kept.entries:
-		summary.libreta.append(_page(entry, locale))
+		if not entry.get("aside", false):
+			summary.libreta.append(_page(entry, locale))
 	if kept.landed():
 		summary.ending = true
 		# otra-vez-de-este-lado: this landing is not counted yet.
@@ -357,7 +415,7 @@ func close_run(summary: RunSummary) -> void:
 	if opened_on != null:
 		said.append(String(opened_on.id))
 	perfil.keep_read(kept.read_ids() + said)
-	var last: Dictionary = kept.last_entry()
+	var last: Dictionary = kept.last_told()
 	if not last.is_empty():
 		perfil.keep_line(last["es"], last["en"])
 	# hasta-donde-llegaste: how far it got, against the best run before it.
@@ -367,7 +425,7 @@ func close_run(summary: RunSummary) -> void:
 	# la-experiencia: the run is counted in this peer's profile and the world's level moves.
 	summary.experiencia_before = perfil.experiencia_level
 	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed or summary.cut)
-	summary.has_landed = perfil.landings > 0
+	summary.landings = perfil.landings
 	summary.nth_landing = perfil.landings_seen()
 	# el-premio-en-la-mano: the album first, so a creature killed this run opens its keepsake tonight.
 	var album := AlbumKeeper.of(session)
@@ -402,6 +460,10 @@ func _on_island_loaded(_loaded: SandbarIsland) -> void:
 	# (`_take_up`), and there it says it is read.
 	if _taken_up or perfil == null or session.multiplayer.is_server() or not GuestBook.fits(travel, perfil.guest_run):
 		arrive()
+	# letra-fresca: a guest who has only just come in did not land here with the others.
+	if _taken_up or session.multiplayer.is_server():
+		note_landing()
+		note_helped()
 	_follow_lookouts()
 	put_aside.call_deferred()
 
@@ -467,6 +529,8 @@ func _open_book() -> void:
 	var last: Dictionary = book().last_entry() if _opening else {}
 	_opening = false
 	_show(last if not last.is_empty() else book().promise_entry())
+	if last.is_empty() and not book().after_landing_entry().is_empty():
+		_show(book().after_landing_entry())
 	_show_how_to_play()
 
 
@@ -556,7 +620,7 @@ static func _hut_sign(island: SandbarIsland) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-# What this peer holds on arrival: teammates dead so far, a badly worn beached raft, the night.
+# What this peer holds on arrival: teammates dead so far, a raft that broke up, a badly worn beached one, the night.
 func _facts() -> Dictionary:
 	var local: int = session.multiplayer.get_unique_id()
 	var deaths: int = 0
@@ -571,6 +635,7 @@ func _facts() -> Dictionary:
 	return {
 		"deaths": deaths,
 		"isle": LoVisto.key_of(travel.island.layout) if travel.island != null else "",
+		"wrecked": travel.came_in_pieces,
 		"worn": raft != null and raft.integrity < WORN_BELOW,
 		"night": WeatherManager.phase() == DataEnums.DayPhase.NIGHT,
 	}

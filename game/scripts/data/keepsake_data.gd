@@ -57,6 +57,9 @@ enum CountScope {
 @export var acted_es: String = ""
 ## The same in English.
 @export var acted_en: String = ""
+## letra-fresca: more ways of the same, Spanish then English of each: in another run whoever carries it reads the
+## one they have not. Add at the end.
+@export var acted_more: PackedStringArray = PackedStringArray()
 
 @export_group("Unlock")
 ## Profile event that unlocks it in user://profile.cfg; NONE: unlocked from the start. Seeded runs never unlock.

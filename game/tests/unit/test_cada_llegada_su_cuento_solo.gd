@@ -104,7 +104,7 @@ func test_everybody_in_an_ending_has_a_second_way() -> void:
 		var npc := GameState.content.get_entry(&"npcs", npc_id) as NpcData
 		for role: EndingRoleData in npc.ending_roles:
 			var ways: Array[Array] = _ways(npc, role.dialogue_state)
-			assert_eq(ways.size(), 2, "%s, %s" % [npc_id, role.dialogue_state])
+			assert_gte(ways.size(), 2, "%s, %s" % [npc_id, role.dialogue_state])
 			for way: Array in ways:
 				assert_eq(way.size(), ways[0].size(), "%s, %s: as many pages" % [npc_id, role.dialogue_state])
 				for line: DialogueLineData in way:

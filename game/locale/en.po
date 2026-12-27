@@ -25,8 +25,8 @@ msgstr " (disconnected)"
 msgid " · Álbum: %d de %d"
 msgstr " · Album: %d of %d"
 
-msgid "%d salvados, %d perdidos"
-msgstr "%d saved, %d lost"
+msgid "%d a salvo, %d sin llegar"
+msgstr "%d safe, %d lost on the way"
 
 msgid "%d · %s, día %d"
 msgstr "%d · %s, day %d"
@@ -45,6 +45,9 @@ msgstr "%d · Your people made it, day %d"
 
 msgid "%s  ({cerrado|cerrada})"
 msgstr "%s  (locked)"
+
+msgid "%s (el otro)"
+msgstr "%s (the other one)"
 
 msgid "%s niveles"
 msgstr "%s levels"
@@ -375,6 +378,9 @@ msgstr "Give or drop item"
 
 msgid "De Cuba a la Florida: 90 millas de mar."
 msgstr "From Cuba to Florida: 90 miles of sea."
+
+msgid "De lo aprendido, te llevas: %s."
+msgstr "Of what you learned, you keep: %s."
 
 msgid "Derecha"
 msgstr "Right"
@@ -819,9 +825,6 @@ msgstr "You've been on this island for %d minutes."
 
 msgid "Llevas el mismo pelo que %s: en el agua y de noche se ven iguales."
 msgstr "You have the same hair as %s: in the water and at night you look alike."
-
-msgid "Lo aprendido se queda. Ya sales con: %s."
-msgstr "What you learned stays. You now set out with: %s."
 
 msgid "Lo aprendido: %s"
 msgstr "What you learned: %s"

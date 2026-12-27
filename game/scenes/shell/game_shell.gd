@@ -1364,8 +1364,11 @@ func _give_up() -> void:
 	_keep_words()
 
 
-# el-cuerpo-no-se-repite: what was read in the run was read, whatever becomes of it.
+# el-cuerpo-no-se-repite: what was read in the run was read, and (en-la-cosa) whoever was met was met, whatever becomes of it.
 func _keep_words() -> void:
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null:
+		recuerdos.keep_people()
 	var libreta := LibretaKeeper.of(session)
 	if libreta != null:
 		libreta.give_up()
@@ -1464,6 +1467,7 @@ func _build_run(as_client: bool = false) -> void:
 		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
 		session.world_state[Finales.TELLINGS_KEY] = Finales.next_tellings(host_perfil)
+		session.world_state[CoopSession.LANDED_KEY] = Finales.landings(host_perfil)
 		if _going_on.is_empty() and saves_runs():
 			_read_before(run_save() if solo else group_save(), host_perfil)
 		session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, VoiceTurns.place_in(host_perfil), GameState.content)
@@ -1696,8 +1700,18 @@ func _on_world_state(state: Dictionary) -> void:
 func _read_before(save: RunSave, perfil: Perfil) -> void:
 	var kept: Dictionary = _kept_in(save)
 	var heard: PackedStringArray = kept.get("now", {}).get("heard", PackedStringArray())
-	if not heard.is_empty() and kept["open"]:
+	# en-la-cosa: whoever was met in it was met, however it was left.
+	var people: PackedStringArray = kept.get("now", {}).get("people", PackedStringArray())
+	# Another window may be playing it still: that one counts them as its run ends, and a count is not to be kept twice.
+	if save.in_use(kept):
+		people.clear()
+	for id: String in people:
+		if Conocidos.remembers(StringName(id)):
+			perfil.add_count(Conocidos.COUNT_KEY % id)
+	var unread: bool = not heard.is_empty() and kept["open"]
+	if unread:
 		perfil.keep_heard(heard)
+	if unread or not people.is_empty():
 		perfil.save()
 
 
@@ -1937,7 +1951,7 @@ func _check_run_over(fell: PlayerBody = null) -> void:
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
 	var tellings: Variant = session.world_state.get(Finales.TELLINGS_KEY, 0)
-	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0)
+	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0, Finales.landed_before(session.world_state.get(CoopSession.LANDED_KEY)))
 	# lo-ganado: the ending read is kept, then the summary says what is closest now.
 	var libreta := LibretaKeeper.of(session)
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))

@@ -137,7 +137,7 @@ func test_the_states_hold_what_the_spec_counts() -> void:
 	assert_gte(sizes[&"chat"], 6, "later talks rotate 6 or more")
 	assert_gte(sizes[&"ramon_la_nasa_active"], 1)
 	assert_gte(sizes[&"ramon_la_nasa_after"], 1)
-	assert_eq(talk.line(&"ramon_la_nasa_active_1").text_es, "Con eso no arreglo ni una jaula de grillos.")
+	assert_eq(talk.line(&"ramon_la_nasa_active_1").text_es, "Sin los dos palos no arreglo ni una jaula de grillos.")
 	assert_eq(talk.prompt_text("es"), "Hablar con Ramón")
 	assert_eq(talk.prompt_text("en"), "Talk to Ramón")
 	assert_eq(talk.prompt_text("es", true), "Darle la madera a Ramón")

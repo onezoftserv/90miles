@@ -263,11 +263,14 @@ func test_solo_brackish_water_says_that_it_takes_half_back() -> void:
 	assert_eq(spot.effect_text(body, words, "es"), "Sed +10 · Sed -5 a los 30 s")
 	assert_eq(spot.effect_text(body, words, "en"), "Thirst +10 · Thirst -5 after 30 s")
 	body.meters.thirst = 97.0
-	assert_string_starts_with(spot.effect_text(body, words, "es"), "Sed +10 (+3 útil)")
+	assert_string_starts_with(spot.effect_text(body, words, "es"), "Sed +10 (cabían 3)")
 
 
 func test_solo_raw_food_says_how_bad_it_is_and_its_card_how_often() -> void:
 	body.background_id = &"maestro"
+	# Hungry and tired: with nothing to gain, "(cabían 0)" twice takes the room, and the row leaves out how bad.
+	body.meters.hunger = 40.0
+	body.meters.energy = 40.0
 	var crab := GameState.content.get_entry(&"items", &"crab_raw") as ItemData
 	assert_string_contains(EffectLine.text(crab.uses[0], body, null, words, "es"), "A veces veneno (Salud -20 en 30 s)")
 	assert_string_contains(" · ".join(EffectLine.parts(crab.uses[0], body, null, words, "es", true)), "A veces veneno (30 %: Salud -20 en 30 s)")

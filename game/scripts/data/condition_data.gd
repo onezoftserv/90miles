@@ -62,6 +62,12 @@ enum Kind {
 	## las-rarezas: a heavy find `ref_id` (the truck battery) stands or is carried within `radius_tiles`
 	## of the actor: something to plug into (the GPS).
 	POWER_NEARBY,
+	## en-la-cosa: in at least `amount` finished runs before this one the actor's party landed with the NPC
+	## `ref_id` ashore beside them (PlayerBody.landed_with, from their profile).
+	LANDED_WITH,
+	## lo-que-acaba-de-pasar: the actor has talked to the NPC `ref_id` in this run (Yamilé, once Suset has told them
+	## who she is). Counted by the host, as any talk.
+	TALKED_TO,
 }
 
 enum Scope {
@@ -142,7 +148,7 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 			folder = &"chains"
 		Kind.POI_REACHED, Kind.POI_PRESENT:
 			folder = &"pois"
-		Kind.NPC_PRESENT, Kind.NPC_IN_PARTY, Kind.NPC_STATE_IS, Kind.TRUST_AT_LEAST, Kind.RETURNING:
+		Kind.NPC_PRESENT, Kind.NPC_IN_PARTY, Kind.NPC_STATE_IS, Kind.TRUST_AT_LEAST, Kind.RETURNING, Kind.LANDED_WITH, Kind.TALKED_TO:
 			folder = &"npcs"
 		Kind.BACKGROUND_PRESENT:
 			folder = &"backgrounds"

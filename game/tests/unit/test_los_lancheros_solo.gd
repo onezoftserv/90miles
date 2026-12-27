@@ -121,6 +121,7 @@ func test_solo_by_day_nobody_stands_there_and_hidden_they_never_see_you() -> voi
 	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
 	var keeper := NpcKeeper.of(shell.session)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	var body := shell.session.body(1)
 	var crew := keeper.body_of(LANCHEROS)
 	var clock: DayClock = WeatherManager.sky.clock
@@ -170,6 +171,7 @@ func test_solo_their_boat_lies_beached_beside_them_and_goes_with_them() -> void:
 	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
 	var keeper := NpcKeeper.of(shell.session)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	var crew := keeper.body_of(LANCHEROS)
 	var look := crew.get_node_or_null(NodePath(String(LanchaLook.NODE_NAME))) as LanchaLook
 	assert_not_null(look, "their boat lies beside them")
@@ -222,6 +224,7 @@ func test_solo_the_robbery_takes_all_but_keepsakes_and_they_leave() -> void:
 		return
 	var keeper := NpcKeeper.of(shell.session)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	var body := shell.session.body(1)
 	var crew := keeper.body_of(LANCHEROS)
 	var data := SmugglersData.of(LANCHEROS)
@@ -258,6 +261,7 @@ func test_solo_running_far_enough_keeps_it_all() -> void:
 		return
 	var keeper := NpcKeeper.of(shell.session)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	var body := shell.session.body(1)
 	var crew := keeper.body_of(LANCHEROS)
 	var data := SmugglersData.of(LANCHEROS)
@@ -289,6 +293,7 @@ func test_solo_the_deal_takes_all_but_keepsakes_and_tows_the_next_crossing() -> 
 		return
 	var keeper := NpcKeeper.of(shell.session)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	var body := shell.session.body(1)
 	var crew := keeper.body_of(LANCHEROS)
 	var data := SmugglersData.of(LANCHEROS)
@@ -344,6 +349,7 @@ func test_solo_a_musico_always_gets_the_deal() -> void:
 		return
 	var keeper := NpcKeeper.of(shell.session)
 	var smugglers := keeper.smugglers
+	smugglers.landed_for_s = 60.0
 	var body := shell.session.body(1)
 	var crew := keeper.body_of(LANCHEROS)
 	body.background_id = &"musico"

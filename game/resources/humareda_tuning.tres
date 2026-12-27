@@ -11,3 +11,4 @@ draw_after_s = 45.0
 burn_s = 420.0
 sea_tiles = 2.0
 unseen_beyond_tiles = 12.0
+back_after_s = 20.0

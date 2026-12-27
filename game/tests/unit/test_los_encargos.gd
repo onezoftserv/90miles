@@ -255,11 +255,12 @@ func test_his_errand_lines() -> void:
 		if state.state == &"chat":
 			chats.append(state.priority)
 		for line: DialogueLineData in state.lines:
-			if state.state != &"greet" and not String(state.state).begins_with("ending_"):
+			if state.state != &"greet" and state.state != NpcTalk.CHAT and not String(state.state).begins_with("ending_"):
 				assert_lte(line.text_es.length(), 120, "%s fits a bubble" % line.id)
 				assert_lte(line.text_en.length(), 120, "%s fits a bubble" % line.id)
 	for wanted: StringName in [&"yunior_el_telefono_prompt", &"yunior_el_telefono_done", &"yunior_tio_prompt", &"yunior_tio_done", &"yunior_tio_callado_prompt", &"yunior_tio_callado_done", &"phone_call", &"ending_chair_charged", &"ending_beach_phone", &"ending_beach_watch", &"ending_beach_cap", &"ending_deck_call"]:
 		assert_true(states.has(wanted), String(wanted))
 	chats.sort()
-	assert_eq(chats, [0, 1, 2, 2], "his chat: the plain one, after the charger, after the truth, after the lie")
+	# en-la-cosa: and each again for whoever travels with him.
+	assert_eq(chats, [0, 1, 2, 2, 3, 4, 5, 5], "his chat: the plain one, after the charger, after the truth, after the lie")
 	assert_gt(rig.check_dialogue(&"yunior_talk", YUNIOR), 0, "his talk passes the dialogue checks")

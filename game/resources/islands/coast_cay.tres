@@ -90,6 +90,8 @@ glyph = "r"
 look = &"radio"
 text_es = "Un radio ruso sin pilas. Todavía tiene puesta la emisora oficial: lo único que funcionó siempre."
 text_en = "A dead Russian radio, still tuned to the official station: the one thing that always worked."
+more_texts = PackedStringArray("Un radio ruso sin pilas. En la tapa, rayado: «El jueves dijo la verdad. Lo mandaron a arreglar».", "A Russian radio with no batteries. Scratched on the back: \"On Thursday it told the truth. They sent it in for repairs.\"")
+text_id = &"radio_ruso"
 
 [sub_resource type="Resource" id="Resource_sign_a"]
 script = ExtResource("4_sign")
@@ -97,13 +99,17 @@ glyph = "a"
 look = &"slogan"
 text_es = "«EL GUSANO SE VA, LA PATRIA SE QUEDA» — y debajo, en carbón: «Y al año vuelve de mariposa, cargao de regalos pa' los mismos que le gritaban gusano»."
 text_en = "\"THE WORM LEAVES, THE HOMELAND STAYS,\" and under it, in charcoal: \"And a year later he's back as a butterfly, loaded with presents for the same people who called him a worm.\""
+more_texts = PackedStringArray("«EL GUSANO SE VA, LA PATRIA SE QUEDA» — y debajo, en carbón: «Se fueron los dos. Aquí na' más quedó la pared».", "\"THE WORM LEAVES, THE HOMELAND STAYS,\" and under it, in charcoal: \"They both left. Only the wall stayed.\"")
+text_id = &"muro_gusano"
 
 [sub_resource type="Resource" id="Resource_sign_c"]
 script = ExtResource("4_sign")
 glyph = "c"
 look = &"muro_vigilancia"
-text_es = "«VIGILANCIA REVOLUCIONARIA» — y la garita vacía. Debajo, rayado con un clavo: «Los guardias se mudaron pa'l guardacostas. Si te alumbra, amárrate contra el piso o rema pa'l lado oscuro»."
-text_en = "\"REVOLUTIONARY VIGILANCE,\" over an empty guard post. Under it, scratched with a nail: \"The guards moved to the cutter. If its light finds you, tie yourself down flat or paddle for the dark side.\""
+text_es = "«VIGILANCIA REVOLUCIONARIA» — y la garita vacía. Debajo, rayado con un clavo: «Los guardias se mudaron pa'l guardacostas. Si te alumbra, amárrate contra el piso o rema pa' fuera de la luz»."
+text_en = "\"REVOLUTIONARY VIGILANCE,\" over an empty guard post. Under it, scratched with a nail: \"The guards moved to the cutter. If its light finds you, tie yourself down flat or paddle out of it.\""
+more_texts = PackedStringArray("«VIGILANCIA REVOLUCIONARIA» — y en la garita, na' más un jarro. Debajo, rayado con un clavo: «El del jarro anda ahora en el guardacostas. Si te alumbra, amárrate contra el piso o rema pa' fuera de la luz».", "\"REVOLUTIONARY VIGILANCE,\" and in the guard post, just a mug. Under it, scratched with a nail: \"The mug's owner shipped out on the cutter. If its light finds you, tie yourself down flat or paddle out of it.\"")
+text_id = &"muro_vigilancia"
 
 [sub_resource type="Resource" id="Resource_sign_x"]
 script = ExtResource("4_sign")
@@ -111,6 +117,8 @@ glyph = "x"
 look = &"sticks"
 text_es = "Dos palos en cruz, clavados en la arena. Alguien quiere que alguien cave aquí."
 text_en = "Two crossed sticks in the sand. Someone wants someone to dig here."
+more_texts = PackedStringArray("Dos palos en cruz en la arena. Aquí hay algo enterrao, o hay un gracioso. Con cavar se sabe.", "Two crossed sticks in the sand. Either something's buried here or somebody thinks they're funny. Dig and you'll know.")
+text_id = &"palos_en_cruz"
 
 [sub_resource type="Resource" id="Resource_parajes"]
 script = ExtResource("9_parajes")
@@ -125,8 +133,8 @@ script = ExtResource("10_route")
 route_id = &"esperanza_ii"
 chance = 0.4
 starter_npc_id = &"ramon"
-hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva, pero caben cuatro y él se cuenta."
-hint_en = "Sometimes Ramón moors La Esperanza II in the bay's cove, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
+hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva al próximo cayo."
+hint_en = "Some days Ramón ties up La Esperanza II in the cove on the bay, below the rocks. For three nails he'll take you to the next cay."
 
 [sub_resource type="Resource" id="Resource_caserio"]
 script = ExtResource("11_variant")

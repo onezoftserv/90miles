@@ -377,7 +377,7 @@ func test_at_the_last_step_a_loose_raft_leaves_with_the_player_wherever_they_are
 	assert_true(routes.has_left(1), "the tide takes the bar and the raft leaves with the lone player")
 	assert_eq(routes.route_left_by(1), &"raft", "on the raft, the calm day's route")
 	shell.hud.flood_watch.step()
-	assert_eq(shell.hud.flood_watch.last_line, "Se fue el banco. Ya no hay arena: o balsa, o agua.", "and they say what carried them off")
+	assert_eq(shell.hud.flood_watch.last_line, "El banco cerró. La balsa salió flotando y yo arriba: ¡a remar!", "and they say what carried them off")
 	assert_almost_eq(routes.departure_integrity[&"raft"], 30.0, 0.01, "a loose raft that leaves under the tide is a loose raft at sea")
 	assert_true(await wait_until(func() -> bool: return Crossing.ridden_by(shell.session, 1) != null, 5.0), "and the last crossing starts")
 

@@ -8,6 +8,12 @@ extends DataPart
 @export var glyph: String = ""
 @export_multiline var text_es: String = ""
 @export_multiline var text_en: String = ""
+## letra-fresca: what else it says to whoever reads it in another run (Letreros), Spanish then English of each
+## text, the ones above first; add at the end, since players remember a text by its place. What it teaches is in
+## every one. Written once: another sign that says the same (a variant's) shares them.
+@export var more_texts: PackedStringArray = PackedStringArray()
+## letra-fresca: what its texts are remembered by; needed with `more_texts`, and never changed.
+@export var text_id: StringName = &""
 ## How the sign is drawn (art-prop-polish D7): a key of StructureArtData.sign_looks (radio, sticks,
 ## slogan), or empty for the sign board. Drawing only.
 @export var look: StringName = &""

@@ -78,6 +78,8 @@ script = ExtResource("4_sign")
 glyph = "n"
 text_es = "Pa' quien venga detrás: la Florida 'tá a noventa millas, pa'l norte. Arma una balsa con palos, cámaras y soga, y zarpa de noche o con la turbonada: de día la lancha te ve."
 text_en = "For whoever comes next: Florida's ninety miles north. Build a raft from wood, tubes and rope, and set off at night or in a squall: by day the patrol boat sees you."
+more_texts = PackedStringArray("Pa'l que venga detrás: la Florida sigue a noventa millas, pa'l norte, que nadie la ha arrimao. Palos, cámaras y soga, y sal de noche o con la turbonada, que de día la lancha te ve. Si ya leíste esto, rema.", "For whoever comes next: Florida's still ninety miles north, nobody's moved it any closer. Wood, tubes and rope, and set off at night or in a squall: by day the patrol boat sees you. If you've read this before, start paddling.", "Aquí había otro letrero. Se lo llevó uno al que le faltaba un palo pa' la balsa. Decía lo mismo: noventa millas pa'l norte; palos, cámaras y soga; y sal de noche o con la turbonada, pa' que no te vea la lancha.", "There was another sign here. Somebody one stick short took it for their raft. It said the same: ninety miles north; wood, tubes and rope; and set off at night or in a squall, so the patrol boat doesn't see you.")
+text_id = &"letrero_primero"
 
 [sub_resource type="Resource" id="Resource_parajes"]
 script = ExtResource("9_parajes")
@@ -92,8 +94,8 @@ script = ExtResource("10_route")
 route_id = &"fishing_boat"
 chance = 0.3
 starter_npc_id = &"ramon"
-hint_es = "Hay noches que Ramón pasa con su barco por el banco: temprano y de madrugada. Candela en la orilla. Al mediodía también pasa, pero sin un espejo ni te mira."
-hint_en = "Some nights Ramón's boat passes the sandbar, right after dark and again before dawn. Light a fire on the shore. He passes at noon too, but without a mirror he won't even look."
+hint_es = "Un pescador pasa por aquí en su barco. Al mediodía, sin un espejo, ni te mira. De noche, temprano o de madrugada, te ve si prendes candela en la orilla."
+hint_en = "A fisherman takes his boat past the sandbar. At noon, without a mirror, he won't even look at you. Just after dark or just before dawn, he'll see you if you light a fire on the shore."
 
 [sub_resource type="Resource" id="Resource_gemelos"]
 script = ExtResource("11_variant")
@@ -128,8 +130,8 @@ signs = Array[ExtResource("4_sign")]([SubResource("Resource_sign_n")])
 route_ids = Array[StringName]([&"raft", &"binoculars_swim"])
 route_rows = Array[ExtResource("10_route")]([SubResource("Resource_ramon_boat")])
 next_island = &"coast_cay"
-launch_line_es = "Zarpa pa'l cayo"
-launch_line_en = "Set off for the cay"
+launch_line_es = "Zarpa pa'l próximo cayo"
+launch_line_en = "Set off for the next cay"
 pickups = Array[ExtResource("2_glyph")]([SubResource("Resource_t_hut"), SubResource("Resource_d_hut"), SubResource("Resource_k_hut"), SubResource("Resource_q_hut"), SubResource("Resource_u_flotsam"), SubResource("Resource_j_flotsam"), SubResource("Resource_r_flotsam"), SubResource("Resource_w_beach"), SubResource("Resource_y_dune")])
 parajes = SubResource("Resource_parajes")
 id = &"sandbar"

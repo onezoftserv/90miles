@@ -9,7 +9,7 @@ script = ExtResource("3_dl")
 id = &"ending_se_quedaron_title"
 speaker_id = &"narrator"
 text_es = "Los que se quedan."
-text_en = "Los que se quedan."
+text_en = "Los que se quedan (those who stay)."
 
 [sub_resource type="Resource" id="Line_plates"]
 script = ExtResource("3_dl")

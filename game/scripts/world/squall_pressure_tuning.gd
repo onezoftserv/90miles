@@ -33,6 +33,10 @@ extends Resource
 ## by index.
 @export var lines_es: PackedStringArray
 @export var lines_en: PackedStringArray
+## lo-que-acaba-de-pasar: the places among them of those that speak of still, close air, false with a norte blowing, and
+## of those that speak of a norte already here, false without one.
+@export var still_air: PackedInt32Array
+@export var in_norte: PackedInt32Array
 ## la-hija-del-diablo: what they say when the squall's first drops fall on them with the noon sun still out.
 @export var sunshower_es: PackedStringArray
 @export var sunshower_en: PackedStringArray
@@ -47,6 +51,15 @@ func rise_for(islands_reached: int) -> float:
 
 func line_count() -> int:
 	return lines_es.size()
+
+
+## lo-que-acaba-de-pasar: the places of the lines that hold with a norte `blowing` or not.
+func holding(blowing: bool) -> PackedInt32Array:
+	var found: PackedInt32Array = []
+	for at: int in line_count():
+		if not (still_air if blowing else in_norte).has(at):
+			found.append(at)
+	return found
 
 
 ## Line `index` (wrapped) in `locale`; English falls back to Spanish.

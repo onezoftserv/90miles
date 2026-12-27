@@ -114,6 +114,8 @@ func test_nobody_is_told_that_it_passed_when_it_arrives() -> void:
 	assert_eq(toll.due, [[StormToll.TOOK_KEY, 0]] as Array[Array], "and its player reads that the raft is gone")
 	_advance(host_sky, storm.duration_s + 2.0)
 	assert_true(await _told(host, client))
+	# un-texto-a-la-vez: that it passed waits for what they are saying.
+	AlbumRig.free_bubble_in(client)
 	watch.step()
 	assert_true(own.gone, "and hears the real end")
 	assert_eq(ends[0], 1)

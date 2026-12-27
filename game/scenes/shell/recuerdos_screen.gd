@@ -194,7 +194,7 @@ func show_profile(shown: Perfil) -> void:
 	perfil = shown
 	AudioManager.play_sfx(PAGE_SOUND)
 	var tuning := Experiencia.tuning()
-	level.text = Habla.t(LEVEL_LINE) % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level, Habla.locale, shown.landings > 0)]
+	level.text = Habla.t(LEVEL_LINE) % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level, Habla.locale, shown.landings)]
 	level.text += "\n" + easing_text(shown.experiencia_level, shown.landings > 0)
 	_level_bar.level = shown.experiencia_level
 	record.text = Habla.t(RECORD_LINE) % [shown.runs, shown.landings, shown.best_mile, Journey.total_miles()] if shown.runs > 0 else RECORD_NONE
@@ -509,7 +509,8 @@ static func log_text(shown: Perfil, runs: int = LOG_SHOWN, fits: Callable = Call
 	for entry: Dictionary in shown.run_log.slice(0, runs):
 		var read: String = Finales.title(StringName(entry.get("ending", "")))
 		if not read.is_empty():
-			lines.append(Habla.t(LOG_ENDING) % [entry["number"], read, entry["days"]])
+			# lo-que-acaba-de-pasar: what the name means in English is on the endings' page; here it would take a row.
+			lines.append(Habla.t(LOG_ENDING) % [entry["number"], read.get_slice(" (", 0), entry["days"]])
 		elif entry["landed"] and not (entry["end"] as String).is_empty():
 			lines.append(Habla.t(LOG_LANDED_WITHOUT) % [entry["number"], entry["days"]])
 		elif entry["landed"] and entry["days"] == 1:

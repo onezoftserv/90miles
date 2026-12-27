@@ -1,11 +1,10 @@
 class_name LureWatch
 extends Node
 ## candela-lejos (guardacostas-stealth "The guard drawn by your own fire"): this peer reads on the notice
-## row when the guard comes ashore for the players' own smoke or noise and nobody watches the sea, and when
+## row when the guard comes ashore for the players' own smoke or noise and no boat of the cay sees them set off, and when
 ## that ends (the squad back aboard, or somebody spotted). With the fire too near the built raft it says
 ## that instead. It reads synced state and writes nothing to the run. Someone else's signal fire has lines
-## of its own (Humareda) and is left to them. When it ends in a squall (the boat goes to port) or in fog, nobody
-## watches the sea: the weather's own line says so (WeatherWatch), and this says nothing.
+## of its own (Humareda) and is left to them. In a squall or in fog no boat sees a launch, and it ends with nothing said.
 
 ## recien-llegao, sound only (GuardWord): the line `key` is shown.
 signal told(key: StringName)
@@ -15,7 +14,7 @@ const SMOKE_LINE: StringName = &"humareda_busy"
 const NOISE_LINE: StringName = &"lure_noise"
 const NEAR_LINE: StringName = &"lure_near"
 const SPOTTED_LINE: StringName = &"lure_spotted"
-const WATCHING_LINE: StringName = &"humareda_watching"
+const WATCHING_LINE: StringName = Humareda.WATCHING_LINE
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -56,17 +55,18 @@ func step() -> void:
 	var was_open: bool = _open
 	_boat = LaunchSight.lured_boat(session)
 	_open = _is_open()
-	if _boat == was:
+	# In a squall or fog no boat sees a launch, whatever draws the guard: nothing of this is said.
+	if _boat == was or LaunchSight.blind_in(LaunchSight.weather_of(session)):
 		return
-	# In a squall or fog no boat sees a launch: neither that it is watched nor that the raft shows from there.
-	var blind: bool = LaunchSight.blind_in(LaunchSight.weather_of(session))
 	if _boat != null:
 		if _open:
 			_say(NOISE_LINE if PatrolData.ALERT_CAUSES[_boat.alert_cause] == &"noise" else SMOKE_LINE)
-		elif Objective.raft_built(session) and not _is_others_fire() and not blind:
+		elif Objective.raft_built(session) and not _is_others_fire():
 			_say(NEAR_LINE)
-	elif was_open and not blind:
-		_say(WATCHING_LINE if was == null or was.squad_state == PatrolRoute.Squad.NONE else SPOTTED_LINE)
+	elif was_open and (was == null or was.squad_state == PatrolRoute.Squad.NONE):
+		_say(WATCHING_LINE)
+	elif was_open:
+		_say(SPOTTED_LINE)
 
 
 # Whether the lure hides a launch of this island's raft (an island with no raft and no site has none).

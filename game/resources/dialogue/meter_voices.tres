@@ -23,8 +23,8 @@ text_en = "Thirst is already knocking on my door."
 script = ExtResource("3_dl")
 id = &"meter_thirst_50_3"
 speaker_id = &"player"
-text_es = "La vieja de al lao diría: «¡Toma agua, que el sol no perdona!»"
-text_en = "The old lady next door would say: \"Drink water, the sun doesn't forgive!\""
+text_es = "La vieja de al lao diría: «¡Toma agua, que camello ya no queda ni en la parada!»"
+text_en = "The old lady next door would say: \"Drink water, you're no camel!\""
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_thirst_50_4"]
@@ -110,7 +110,7 @@ script = ExtResource("3_dl")
 id = &"meter_thirst_25_3"
 speaker_id = &"player"
 text_es = "«¡Te vas a secar como bacalao!», diría la vieja. Y con razón."
-text_en = "\"You'll dry out like salt cod!\" the old lady would say. And she'd be right."
+text_en = "\"You'll dry out like salt cod!\" my vieja would say. And she'd be right."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_thirst_25_4"]
@@ -180,7 +180,7 @@ script = ExtResource("3_dl")
 id = &"meter_hunger_50_3"
 speaker_id = &"player"
 text_es = "«¡Con el estómago vacío no se llega a ningún lao!», diría la vieja."
-text_en = "\"Nobody gets anywhere on an empty stomach!\" the old lady would say."
+text_en = "\"Nobody gets anywhere on an empty stomach!\" my vieja would say."
 
 [sub_resource type="Resource" id="Line_meter_hunger_50_4"]
 script = ExtResource("3_dl")
@@ -316,7 +316,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_50_3"
 speaker_id = &"player"
 text_es = "«¡Sal del sol, criatura, y ponte un sombrero!», diría la vieja."
-text_en = "\"Get out of the sun, child, and put a hat on!\" the old lady would say."
+text_en = "\"Get out of the sun, child, and put a hat on!\" my vieja would say."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_heat_50_4"]
@@ -529,7 +529,7 @@ emotion = 4
 script = ExtResource("2_ds")
 state = &"heat_25"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_25_1"), SubResource("Line_meter_heat_25_2"), SubResource("Line_meter_heat_25_3"), SubResource("Line_meter_heat_25_4"), SubResource("Line_meter_heat_25_5"), SubResource("Line_meter_heat_25_6"), SubResource("Line_meter_heat_25_7"), SubResource("Line_meter_heat_25_8"), SubResource("Line_meter_heat_25_9"), SubResource("Line_meter_heat_25_10"), SubResource("Line_meter_heat_25_11"), SubResource("Line_meter_heat_25_12"), SubResource("Line_meter_heat_25_13"), SubResource("Line_meter_heat_25_14")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_25_1"), SubResource("Line_meter_heat_25_2"), SubResource("Line_meter_heat_25_3"), SubResource("Line_meter_heat_25_5"), SubResource("Line_meter_heat_25_4"), SubResource("Line_meter_heat_25_6"), SubResource("Line_meter_heat_25_7"), SubResource("Line_meter_heat_25_8"), SubResource("Line_meter_heat_25_9"), SubResource("Line_meter_heat_25_10"), SubResource("Line_meter_heat_25_11"), SubResource("Line_meter_heat_25_12"), SubResource("Line_meter_heat_25_13"), SubResource("Line_meter_heat_25_14")])
 
 [sub_resource type="Resource" id="Line_meter_energy_50_1"]
 script = ExtResource("3_dl")
@@ -668,7 +668,7 @@ script = ExtResource("3_dl")
 id = &"meter_energy_25_3"
 speaker_id = &"player"
 text_es = "«¡El que no descansa, no llega!», diría la vieja. Y hay que llegar."
-text_en = "\"If you don't rest, you don't get there!\" the old lady would say. And we have to get there."
+text_en = "\"If you don't rest, you don't get there!\" my vieja would say. And we have to get there."
 
 [sub_resource type="Resource" id="Line_meter_energy_25_4"]
 script = ExtResource("3_dl")
@@ -752,8 +752,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_energy_25_1"), SubRe
 script = ExtResource("3_dl")
 id = &"meter_morale_50_1"
 speaker_id = &"player"
-text_es = "Esto 'tá más malo que la cola del pan."
-text_en = "This is worse than the bread line."
+text_es = "Tengo el ánimo como ventilador en un apagón: le doy al botón y na' más me mira."
+text_en = "My spirits are like a fan in a blackout: I push the button and it just looks at me."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_morale_50_2"]
@@ -839,7 +839,7 @@ script = ExtResource("3_dl")
 id = &"meter_morale_25_3"
 speaker_id = &"player"
 text_es = "«¡Arriba, que llorando no se cruza el charco!», diría la vieja."
-text_en = "\"Get up, nobody crosses the pond crying!\" the old lady would say."
+text_en = "\"Up! Nobody ever cried their way across the pond!\" my vieja would say."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_meter_morale_25_4"]
@@ -1032,7 +1032,7 @@ emotion = 5
 script = ExtResource("2_ds")
 state = &"health_25"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_health_25_1"), SubResource("Line_meter_health_25_2"), SubResource("Line_meter_health_25_3"), SubResource("Line_meter_health_25_4"), SubResource("Line_meter_health_25_5"), SubResource("Line_meter_health_25_6"), SubResource("Line_meter_health_25_7"), SubResource("Line_meter_health_25_8")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_health_25_2"), SubResource("Line_meter_health_25_1"), SubResource("Line_meter_health_25_3"), SubResource("Line_meter_health_25_4"), SubResource("Line_meter_health_25_5"), SubResource("Line_meter_health_25_6"), SubResource("Line_meter_health_25_7"), SubResource("Line_meter_health_25_8")])
 
 [sub_resource type="Resource" id="Line_swim_first_1"]
 script = ExtResource("3_dl")
@@ -1138,8 +1138,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_winded_1"), SubResource("L
 script = ExtResource("3_dl")
 id = &"still_hint_1"
 speaker_id = &"player"
-text_es = "Con este nailon y un pomo el sol me da agua dulce. Lo armo al sol, no a la sombra."
-text_en = "With this plastic sheet and a jug the sun gives me fresh water. Set it in the sun, not the shade."
+text_es = "Con este nailon y un pomo saco agua dulce el día que haya sol. Lo armo en lo pelao."
+text_en = "With this plastic and a jug I can make fresh water once the sun's out. I'll set it up in the open."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_still_hint_2"]
@@ -1212,10 +1212,10 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"burnt_2"
 speaker_id = &"player"
-text_es = "Coño, quedé como un camarón. Pa' un techo, que ahora el sol me coge peor."
-text_en = "Damn, I'm red as a shrimp. Under a roof: the sun hits me worse now."
-text_es_soft = "Ay, quedé como un camarón. Pa' un techo, que ahora el sol me coge peor."
-text_en_soft = "Ugh, I'm red as a shrimp. Under a roof: the sun hits me worse now."
+text_es = "Coño, el sol me pasó la plancha. Pa' un techo, que ahora me coge peor."
+text_en = "Damn, the sun gave me a good ironing. Under a roof, then: it hits me worse now."
+text_es_soft = "Ay, el sol me pasó la plancha. Pa' un techo, que ahora me coge peor."
+text_en_soft = "Ugh, the sun gave me a good ironing. Under a roof, then: it hits me worse now."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_burnt_3"]
@@ -1325,23 +1325,23 @@ script = ExtResource("3_dl")
 id = &"thirst_0_2"
 speaker_id = &"player"
 text_es = "Se me va la vida por la boca seca. ¡Agua dulce, de donde sea!"
-text_en = "My mouth's so dry it's killing me. Fresh water, from anywhere!"
+text_en = "Any drier and I'll blow away for good. Fresh water, from anywhere!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_thirst_0_3"]
 script = ExtResource("3_dl")
 id = &"thirst_0_3"
 speaker_id = &"player"
-text_es = "La sed me 'tá matando, y sin anestesia. ¡Un coco, un pozo, ya!"
-text_en = "Thirst is killing me, and without anesthesia. A coconut, a well, now!"
+text_es = "¡De la sed ya 'toy viendo pilas, y con agua! ¡Un coco, un pozo, ya!"
+text_en = "I'm so thirsty I'm seeing faucets, and they work! A coconut, a well, now!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_thirst_0_4"]
 script = ExtResource("3_dl")
 id = &"thirst_0_4"
 speaker_id = &"player"
-text_es = "Me mata la sed al lao de un mar de adorno. ¡Un coco, un pozo, ya!"
-text_en = "Thirst is killing me beside a sea that's just for show. A coconut, a well, now!"
+text_es = "Me mata la sed al lao de un mar de adorno. ¡Agua dulce, aunque sea fiá!"
+text_en = "Thirst is killing me beside a sea that's just for show. Fresh water, put it on my tab!"
 emotion = 5
 
 [sub_resource type="Resource" id="State_thirst_0"]
@@ -1354,8 +1354,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_thirst_0_1"), SubResource(
 script = ExtResource("3_dl")
 id = &"hunger_0_1"
 speaker_id = &"player"
-text_es = "El hambre me 'tá matando. ¡Algo pa' la boca, ya!"
-text_en = "Hunger is killing me. Something to eat, now!"
+text_es = "¡La barriga ya se me 'tá comiendo el ombligo! ¡Algo pa' la boca, ya!"
+text_en = "My belly's started in on my belly button. Something to eat, now!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_hunger_0_2"]
@@ -1479,7 +1479,7 @@ script = ExtResource("3_dl")
 id = &"poisoned_3"
 speaker_id = &"player"
 text_es = "Tengo el cuerpo revuelto, y no fue el discurso. Un noni, o esperar que pase."
-text_en = "My stomach's turning, and nobody's even giving a speech. A noni, or wait it out."
+text_en = "My stomach's turning, and nobody's even giving a speech. Eat a noni, or wait it out."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_poisoned_4"]
@@ -1752,10 +1752,10 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_25_no_shade_1"), SubR
 script = ExtResource("3_dl")
 id = &"burnt_no_shade_1"
 speaker_id = &"player"
-text_es = "Coño, quedé como un camarón, y aquí no hay ni un techo. Al agua."
-text_en = "Damn, I'm red as a shrimp, and there's not one roof here. Into the water."
-text_es_soft = "Ay, quedé como un camarón, y aquí no hay ni un techo. Al agua."
-text_en_soft = "Ugh, I'm red as a shrimp, and there's not one roof here. Into the water."
+text_es = "Coño, quedé como un camarón. Al agua, antes que alguien traiga el limón."
+text_en = "Damn, I'm red as a shrimp. Into the water, before somebody brings the lime."
+text_es_soft = "Ay, quedé como un camarón. Al agua, antes que alguien traiga el limón."
+text_en_soft = "Ugh, I'm red as a shrimp. Into the water, before somebody brings the lime."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_no_shade_2"]
@@ -1770,8 +1770,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"burnt_no_shade_3"
 speaker_id = &"player"
-text_es = "Color de langosta, y aquí ni un techo. Pues al agua, con la familia."
-text_en = "Lobster red, and not one roof here. Into the water, then, with my fellow lobsters."
+text_es = "Color de langosta. Pues al agua, con la familia."
+text_en = "Lobster red. Into the water, then, with my fellow lobsters."
 emotion = 3
 
 [sub_resource type="Resource" id="State_burnt_no_shade"]
@@ -1847,6 +1847,308 @@ script = ExtResource("2_ds")
 state = &"bleeding_in_water"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_bleeding_in_water_1"), SubResource("Line_bleeding_in_water_2"), SubResource("Line_bleeding_in_water_3"), SubResource("Line_bleeding_in_water_4")])
+
+[sub_resource type="Resource" id="Line_meter_heat_50_at_sea_1"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_at_sea_1"
+speaker_id = &"player"
+text_es = "¡Qué solazo! Aquí la única sombra es la mía, y ya 'tá ocupá."
+text_en = "This sun! The only shade out here is mine, and it's taken."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_at_sea_2"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_at_sea_2"
+speaker_id = &"player"
+text_es = "En la mar el sol no tiene dónde esconderse, y yo tampoco. De noche era la cosa."
+text_en = "At sea the sun's got nowhere to hide, and neither do I. Night was the time for this."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_at_sea_3"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_at_sea_3"
+speaker_id = &"player"
+text_es = "Esto es una plancha, y yo soy el bistec que nunca me tocó."
+text_en = "This is a griddle, and I'm the steak I never got."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_at_sea_4"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_at_sea_4"
+speaker_id = &"player"
+text_es = "Mi reino por un toldo. Bueno, mi cuarto en Centro Habana, que es lo que hay."
+text_en = "My kingdom for an awning. All right, my room in Centro Habana, it's what I've got."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_at_sea_5"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_at_sea_5"
+speaker_id = &"player"
+text_es = "Qué calor. Y la brisa del mar, esa de las postales, ¿quién la tiene?"
+text_en = "This heat. And that sea breeze from the postcards, who's got it?"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_at_sea_6"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_at_sea_6"
+speaker_id = &"player"
+text_es = "Si lo llego a saber, cruzo con la sombrilla de mi vieja."
+text_en = "If I'd known, I'd have crossed with my vieja's parasol."
+emotion = 3
+
+[sub_resource type="Resource" id="State_heat_50_at_sea"]
+script = ExtResource("2_ds")
+state = &"heat_50_at_sea"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_50_at_sea_1"), SubResource("Line_meter_heat_50_at_sea_2"), SubResource("Line_meter_heat_50_at_sea_3"), SubResource("Line_meter_heat_50_at_sea_4"), SubResource("Line_meter_heat_50_at_sea_5"), SubResource("Line_meter_heat_50_at_sea_6")])
+
+[sub_resource type="Resource" id="Line_meter_heat_50_at_sea_nublao_1"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_at_sea_nublao_1"
+speaker_id = &"player"
+text_es = "Una nube más grande que Cuba, y de fresco, na'."
+text_en = "A cloud bigger than Cuba, and not a bit of cool in it."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_at_sea_nublao_2"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_at_sea_nublao_2"
+speaker_id = &"player"
+text_es = "El sol no vino, pero dejó el calor de guardia."
+text_en = "The sun didn't show, but it left the heat on duty."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_at_sea_nublao_3"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_at_sea_nublao_3"
+speaker_id = &"player"
+text_es = "Ni sol hay, y mírame: me exprimes y llenas un cubo."
+text_en = "No sun at all, and look at me: wring me out and you'd fill a bucket."
+emotion = 3
+
+[sub_resource type="Resource" id="State_heat_50_at_sea_nublao"]
+script = ExtResource("2_ds")
+state = &"heat_50_at_sea_nublao"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_50_at_sea_nublao_1"), SubResource("Line_meter_heat_50_at_sea_nublao_2"), SubResource("Line_meter_heat_50_at_sea_nublao_3")])
+
+[sub_resource type="Resource" id="Line_meter_heat_25_at_sea_1"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_at_sea_1"
+speaker_id = &"player"
+text_es = "Si me duermo del calor, me despierta el tiburón. ¡A aguantar!"
+text_en = "If the heat puts me to sleep, the shark will wake me. Hang on!"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_25_at_sea_2"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_at_sea_2"
+speaker_id = &"player"
+text_es = "Me va a dar una sirimba en medio de la mar. ¡Aguanta, cuerpo!"
+text_en = "I'm about to pass out in the middle of the sea. Hold on, body!"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_25_at_sea_3"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_at_sea_3"
+speaker_id = &"player"
+text_es = "Me 'toy derritiendo, y no traje pomo pa' recogerme."
+text_en = "I'm melting, and I didn't bring a jug to catch me in."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_25_at_sea_4"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_at_sea_4"
+speaker_id = &"player"
+text_es = "Vi la sombra de una nube y le remé atrás. Se me fue."
+text_en = "I saw a cloud's shadow and paddled after it. It got away."
+emotion = 3
+
+[sub_resource type="Resource" id="State_heat_25_at_sea"]
+script = ExtResource("2_ds")
+state = &"heat_25_at_sea"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_25_at_sea_1"), SubResource("Line_meter_heat_25_at_sea_2"), SubResource("Line_meter_heat_25_at_sea_3"), SubResource("Line_meter_heat_25_at_sea_4")])
+
+[sub_resource type="Resource" id="Line_burnt_noche_1"]
+script = ExtResource("3_dl")
+id = &"burnt_noche_1"
+speaker_id = &"player"
+text_es = "El sol me asó y se fue sin dejar dirección. Sábila, si aparece."
+text_en = "The sun roasted me and left no forwarding address. Aloe, if it turns up."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_burnt_noche_2"]
+script = ExtResource("3_dl")
+id = &"burnt_noche_2"
+speaker_id = &"player"
+text_es = "De noche me enteré: alumbro más que el bombillo de la cuadra. Sábila, si hay."
+text_en = "Found out in the dark: I'm brighter than the bulb on my street. Aloe, if there's any."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_burnt_noche_3"]
+script = ExtResource("3_dl")
+id = &"burnt_noche_3"
+speaker_id = &"player"
+text_es = "El sol se fue a dormir y me dejó esto ardiendo. Con sábila duermo yo también."
+text_en = "The sun went to bed and left me burning. With some aloe I could sleep too."
+emotion = 5
+
+[sub_resource type="Resource" id="State_burnt_noche"]
+script = ExtResource("2_ds")
+state = &"burnt_noche"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_noche_1"), SubResource("Line_burnt_noche_2"), SubResource("Line_burnt_noche_3")])
+
+[sub_resource type="Resource" id="Line_meter_heat_50_nublao_1"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_nublao_1"
+speaker_id = &"player"
+text_es = "Nublao y to', y el calor no se ha enterao. Un techo, o al agua."
+text_en = "Overcast, and nobody told the heat. A roof, or into the water."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_nublao_2"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_nublao_2"
+speaker_id = &"player"
+text_es = "El sol 'tá trabajando desde la casa, y rinde igual. Un techo, o al agua."
+text_en = "The sun's working from home and still gets it done. A roof, or into the water."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_nublao_3"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_nublao_3"
+speaker_id = &"player"
+text_es = "Ni un rayo de sol, y yo sudando como en la cola del pollo. Al agua un ratico."
+text_en = "Not one ray, and I'm sweating like I'm in line for chicken. Into the water for a bit."
+emotion = 3
+
+[sub_resource type="Resource" id="State_heat_50_nublao"]
+script = ExtResource("2_ds")
+state = &"heat_50_nublao"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_50_nublao_1"), SubResource("Line_meter_heat_50_nublao_2"), SubResource("Line_meter_heat_50_nublao_3")])
+
+[sub_resource type="Resource" id="Line_meter_heat_25_nublao_1"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_nublao_1"
+speaker_id = &"player"
+text_es = "El sol no se ve, pero me 'tá cobrando igual. ¡Un techo!"
+text_en = "Can't see the sun, but it's still charging me. A roof!"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_25_nublao_2"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_nublao_2"
+speaker_id = &"player"
+text_es = "Viene una insolación sin sol: hasta eso me lo hacen sin materia prima. ¡Al agua!"
+text_en = "Sunstroke coming, no sun: they even make that without raw materials. Into the water!"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_25_nublao_3"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_nublao_3"
+speaker_id = &"player"
+text_es = "¿Quién tapó la olla conmigo adentro? ¡Un techo o al agua, ya!"
+text_en = "Who put the lid on with me inside? A roof or the water, now!"
+emotion = 3
+
+[sub_resource type="Resource" id="State_heat_25_nublao"]
+script = ExtResource("2_ds")
+state = &"heat_25_nublao"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_25_nublao_1"), SubResource("Line_meter_heat_25_nublao_2"), SubResource("Line_meter_heat_25_nublao_3")])
+
+[sub_resource type="Resource" id="Line_burnt_nublao_1"]
+script = ExtResource("3_dl")
+id = &"burnt_nublao_1"
+speaker_id = &"player"
+text_es = "Quemarse con el cielo nublao: eso na' más me pasa a mí. Sábila, y sombra."
+text_en = "Sunburned under a cloudy sky. Only me. Aloe, and shade."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_nublao_2"]
+script = ExtResource("3_dl")
+id = &"burnt_nublao_2"
+speaker_id = &"player"
+text_es = "Le creí a una nube, y yo que no le creo ni al noticiero. Sábila, y sombra."
+text_en = "I believed a cloud. Me, who doesn't even believe the news. Aloe, and shade."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_nublao_3"]
+script = ExtResource("3_dl")
+id = &"burnt_nublao_3"
+speaker_id = &"player"
+text_es = "La nube era de adorno: el sol pasó por la izquierda. Sábila, y sombra."
+text_en = "That cloud was just for show: the sun snuck in the back door. Aloe, and shade."
+emotion = 3
+
+[sub_resource type="Resource" id="State_burnt_nublao"]
+script = ExtResource("2_ds")
+state = &"burnt_nublao"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_nublao_1"), SubResource("Line_burnt_nublao_2"), SubResource("Line_burnt_nublao_3")])
+
+[sub_resource type="Resource" id="Line_meter_heat_50_bleeding_1"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_bleeding_1"
+speaker_id = &"player"
+text_es = "¡Qué calor, y yo echando sangre! Al agua no, que allá ponen la mesa. Sombra."
+text_en = "This heat, and me bleeding! Not the water: they're setting the table. Shade."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_bleeding_2"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_bleeding_2"
+speaker_id = &"player"
+text_es = "Un chapuzón no, que la herida gotea y allá abajo hay quien huele. Un techo."
+text_en = "No dip for me: I'm dripping, and somebody down there has a nose. A roof."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_50_bleeding_3"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_bleeding_3"
+speaker_id = &"player"
+text_es = "El mar me llama. El tiburón también. Mejor sombra, y sábila pa' la herida."
+text_en = "The sea's calling me. So's the shark. I'll take shade, and aloe for the cut."
+emotion = 3
+
+[sub_resource type="Resource" id="State_heat_50_bleeding"]
+script = ExtResource("2_ds")
+state = &"heat_50_bleeding"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_50_bleeding_1"), SubResource("Line_meter_heat_50_bleeding_2"), SubResource("Line_meter_heat_50_bleeding_3")])
+
+[sub_resource type="Resource" id="Line_meter_heat_25_bleeding_1"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_bleeding_1"
+speaker_id = &"player"
+text_es = "¡Un techo, ya! Entre la sangre y el sudor, me 'toy yendo por el tragante."
+text_en = "A roof, now! Between the blood and the sweat, I'm going down the drain."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_25_bleeding_2"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_bleeding_2"
+speaker_id = &"player"
+text_es = "Acá arriba me cocino, y allá abajo me espera el tiburón. ¡Sombra!"
+text_en = "I'm cooking up here, and the shark's waiting down there. Shade!"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_meter_heat_25_bleeding_3"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_bleeding_3"
+speaker_id = &"player"
+text_es = "¡Sombra, por tu madre! Si me tiro al agua así, me reparten por la libreta."
+text_en = "Shade, for the love of God! Jump in like this and I'm on the sharks' ration book."
+emotion = 3
+
+[sub_resource type="Resource" id="State_heat_25_bleeding"]
+script = ExtResource("2_ds")
+state = &"heat_25_bleeding"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_25_bleeding_1"), SubResource("Line_meter_heat_25_bleeding_2"), SubResource("Line_meter_heat_25_bleeding_3")])
 
 [sub_resource type="Resource" id="Line_energy_50_in_water_1"]
 script = ExtResource("3_dl")
@@ -2027,6 +2329,216 @@ script = ExtResource("2_ds")
 state = &"heat_by_palm_no_shade"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_by_palm_no_shade_1"), SubResource("Line_heat_by_palm_no_shade_2"), SubResource("Line_heat_by_palm_no_shade_3")])
+
+[sub_resource type="Resource" id="Line_thirst_50_lloviendo_1"]
+script = ExtResource("3_dl")
+id = &"thirst_50_lloviendo_1"
+speaker_id = &"player"
+text_es = "Tremenda sed, y el cielo botando agua dulce. ¡Una lona, que eso no se desperdicia!"
+text_en = "So thirsty, and the sky's dumping fresh water. A tarp, a rain catcher, anything!"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_thirst_50_lloviendo_2"]
+script = ExtResource("3_dl")
+id = &"thirst_50_lloviendo_2"
+speaker_id = &"player"
+text_es = "Cae agua pa' to' el edificio y yo sin un cubo. ¡Una lona pa'rriba!"
+text_en = "Water for the whole building, and me without a bucket. Get a tarp up!"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_thirst_50_lloviendo_3"]
+script = ExtResource("3_dl")
+id = &"thirst_50_lloviendo_3"
+speaker_id = &"player"
+text_es = "Por fin vino el agua, y yo sin tanque. ¡La lona, corriendo!"
+text_en = "The water finally came on, and me with no tank. The rain catcher, quick!"
+emotion = 3
+
+[sub_resource type="Resource" id="State_thirst_50_lloviendo"]
+script = ExtResource("2_ds")
+state = &"thirst_50_lloviendo"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_thirst_50_lloviendo_1"), SubResource("Line_thirst_50_lloviendo_2"), SubResource("Line_thirst_50_lloviendo_3")])
+
+[sub_resource type="Resource" id="Line_thirst_25_lloviendo_1"]
+script = ExtResource("3_dl")
+id = &"thirst_25_lloviendo_1"
+speaker_id = &"player"
+text_es = "Me voy a secar en el medio de un aguacero. ¡Una lona, que esto escampa!"
+text_en = "I'm going to dry up in the middle of a downpour. A tarp, before it stops!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_thirst_25_lloviendo_2"]
+script = ExtResource("3_dl")
+id = &"thirst_25_lloviendo_2"
+speaker_id = &"player"
+text_es = "Agua por to's los laos, y en la boca ni gota. ¡Una lona, ya!"
+text_en = "Water everywhere, and not a drop in my mouth. A rain catcher, a tarp, now!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_thirst_25_lloviendo_3"]
+script = ExtResource("3_dl")
+id = &"thirst_25_lloviendo_3"
+speaker_id = &"player"
+text_es = "Abro la boca pa'rriba y na' más me cae en los ojos. ¡Una lona, ya!"
+text_en = "I open my mouth to the rain and it all lands in my eyes. A rain catcher, now!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_thirst_25_lloviendo"]
+script = ExtResource("2_ds")
+state = &"thirst_25_lloviendo"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_thirst_25_lloviendo_1"), SubResource("Line_thirst_25_lloviendo_2"), SubResource("Line_thirst_25_lloviendo_3")])
+
+[sub_resource type="Resource" id="Line_thirst_0_lloviendo_1"]
+script = ExtResource("3_dl")
+id = &"thirst_0_lloviendo_1"
+speaker_id = &"player"
+text_es = "La sed me 'tá matando y el agua me cae en la cabeza. ¡Una lona, ya!"
+text_en = "Thirst is killing me and the water's landing on my head. A tarp, now!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_thirst_0_lloviendo_2"]
+script = ExtResource("3_dl")
+id = &"thirst_0_lloviendo_2"
+speaker_id = &"player"
+text_es = "Lo único seco en to' el cayo es mi garganta, y la sed me 'tá matando. ¡Una lona!"
+text_en = "The only dry thing on this whole cay is my throat, and it's killing me. A rain catcher!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_thirst_0_lloviendo_3"]
+script = ExtResource("3_dl")
+id = &"thirst_0_lloviendo_3"
+speaker_id = &"player"
+text_es = "La sed acabando conmigo, y esta agua regándole las matas a nadie. ¡Una lona!"
+text_en = "Thirst is finishing me off, and this rain's watering nobody's garden. A rain catcher!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_thirst_0_lloviendo"]
+script = ExtResource("2_ds")
+state = &"thirst_0_lloviendo"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_thirst_0_lloviendo_1"), SubResource("Line_thirst_0_lloviendo_2"), SubResource("Line_thirst_0_lloviendo_3")])
+
+[sub_resource type="Resource" id="Line_thirst_50_at_sea_1"]
+script = ExtResource("3_dl")
+id = &"thirst_50_at_sea_1"
+speaker_id = &"player"
+text_es = "Extraño la pila de mi casa, y eso que na' más echaba aire. ¡A ver esa orilla!"
+text_en = "I miss my kitchen tap, and all it ever gave was air. Come on, shore!"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_thirst_50_at_sea_2"]
+script = ExtResource("3_dl")
+id = &"thirst_50_at_sea_2"
+speaker_id = &"player"
+text_es = "Noventa millas de agua, y pa' tomarse un vaso hay que bajarse."
+text_en = "Ninety miles of water, and you have to get off to drink a glass."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_thirst_50_at_sea_3"]
+script = ExtResource("3_dl")
+id = &"thirst_50_at_sea_3"
+speaker_id = &"player"
+text_es = "Le pedí agua al mar y me la trajo con sal. Aguanto hasta la orilla, qué remedio."
+text_en = "I asked the sea for water and it came salted. Guess I'm waiting for shore."
+emotion = 3
+
+[sub_resource type="Resource" id="State_thirst_50_at_sea"]
+script = ExtResource("2_ds")
+state = &"thirst_50_at_sea"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_thirst_50_at_sea_1"), SubResource("Line_thirst_50_at_sea_2"), SubResource("Line_thirst_50_at_sea_3")])
+
+[sub_resource type="Resource" id="Line_thirst_25_at_sea_1"]
+script = ExtResource("3_dl")
+id = &"thirst_25_at_sea_1"
+speaker_id = &"player"
+text_es = "La lengua se me pega como sello de correo. ¡Esa orilla, que se apure!"
+text_en = "My tongue's stuck like a postage stamp. That shore had better hurry up!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_thirst_25_at_sea_2"]
+script = ExtResource("3_dl")
+id = &"thirst_25_at_sea_2"
+speaker_id = &"player"
+text_es = "¡Agua, y que no sea de la de abajo! En tierra me tomo hasta el rocío de las matas."
+text_en = "Water, and not the kind under me! Ashore I'll drink the dew off the leaves."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_thirst_25_at_sea_3"]
+script = ExtResource("3_dl")
+id = &"thirst_25_at_sea_3"
+speaker_id = &"player"
+text_es = "Con esta sed ya le veo cara de pomo a to' lo que flota. ¿Falta mucho?"
+text_en = "I'm so thirsty everything that floats looks like a jug. Are we there yet?"
+emotion = 5
+
+[sub_resource type="Resource" id="State_thirst_25_at_sea"]
+script = ExtResource("2_ds")
+state = &"thirst_25_at_sea"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_thirst_25_at_sea_1"), SubResource("Line_thirst_25_at_sea_2"), SubResource("Line_thirst_25_at_sea_3")])
+
+[sub_resource type="Resource" id="Line_thirst_0_at_sea_1"]
+script = ExtResource("3_dl")
+id = &"thirst_0_at_sea_1"
+speaker_id = &"player"
+text_es = "Me mata la sed, y el mar brindándome caldo. ¡Tierra, ya!"
+text_en = "Thirst is killing me, and the sea keeps offering soup. Land, now!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_thirst_0_at_sea_2"]
+script = ExtResource("3_dl")
+id = &"thirst_0_at_sea_2"
+speaker_id = &"player"
+text_es = "La sed me 'tá matando, y aquí nadie reparte. ¡Que aparezca esa orilla!"
+text_en = "Thirst is killing me, and nobody delivers out here. Show me that shore!"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_thirst_0_at_sea_3"]
+script = ExtResource("3_dl")
+id = &"thirst_0_at_sea_3"
+speaker_id = &"player"
+text_es = "¡Virgencita, me mata la sed! Tráeme la orilla, y la vela te la quedo debiendo."
+text_en = "Virgencita, thirst is killing me! Bring me that shore, and I'll owe you the candle."
+emotion = 5
+
+[sub_resource type="Resource" id="State_thirst_0_at_sea"]
+script = ExtResource("2_ds")
+state = &"thirst_0_at_sea"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_thirst_0_at_sea_1"), SubResource("Line_thirst_0_at_sea_2"), SubResource("Line_thirst_0_at_sea_3")])
+
+[sub_resource type="Resource" id="Line_burnt_in_water_1"]
+script = ExtResource("3_dl")
+id = &"burnt_in_water_1"
+speaker_id = &"player"
+text_es = "Toqué el agua y sonó chsss, como un tabaco. Sábila, y aquí me quedo un rato."
+text_en = "I touched the water and went tsss, like a cigar. Aloe, and I'm staying in a while."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_in_water_2"]
+script = ExtResource("3_dl")
+id = &"burnt_in_water_2"
+speaker_id = &"player"
+text_es = "Sal en la quemadura: gracias, mar, no hacía falta. Sábila, y huirle al sol."
+text_en = "Salt on the burn: thanks, sea, you shouldn't have. Aloe, and keep out of the sun."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_in_water_3"]
+script = ExtResource("3_dl")
+id = &"burnt_in_water_3"
+speaker_id = &"player"
+text_es = "El agua me refresca, pero el colorao no destiñe. Sábila, que esto es hasta mañana."
+text_en = "The water cools me off, but the red doesn't wash out. Aloe: this lasts till tomorrow."
+emotion = 3
+
+[sub_resource type="Resource" id="State_burnt_in_water"]
+script = ExtResource("2_ds")
+state = &"burnt_in_water"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_in_water_1"), SubResource("Line_burnt_in_water_2"), SubResource("Line_burnt_in_water_3")])
 
 [sub_resource type="Resource" id="Line_energy_0_1"]
 script = ExtResource("3_dl")
@@ -2244,7 +2756,7 @@ emotion = 3
 script = ExtResource("2_ds")
 state = &"energy_50_at_sea"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_50_at_sea_1"), SubResource("Line_energy_50_at_sea_2"), SubResource("Line_energy_50_at_sea_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_50_at_sea_2"), SubResource("Line_energy_50_at_sea_1"), SubResource("Line_energy_50_at_sea_3")])
 
 [sub_resource type="Resource" id="Line_energy_25_at_sea_1"]
 script = ExtResource("3_dl")
@@ -2275,66 +2787,6 @@ script = ExtResource("2_ds")
 state = &"energy_25_at_sea"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_energy_25_at_sea_1"), SubResource("Line_energy_25_at_sea_2"), SubResource("Line_energy_25_at_sea_3")])
-
-[sub_resource type="Resource" id="Line_heat_50_at_sea_1"]
-script = ExtResource("3_dl")
-id = &"heat_50_at_sea_1"
-speaker_id = &"player"
-text_es = "Sol por arriba y sol por abajo, y ni un toldo. ¡Que aparezca esa orilla!"
-text_en = "Sun from above, sun from below, and no awning. Where's that shore?"
-emotion = 4
-
-[sub_resource type="Resource" id="Line_heat_50_at_sea_2"]
-script = ExtResource("3_dl")
-id = &"heat_50_at_sea_2"
-speaker_id = &"player"
-text_es = "Tanta agua, y yo sudando. Sobra sol y falta tierra."
-text_en = "All this water, and I'm the one sweating. Too much sun, not enough land."
-emotion = 4
-
-[sub_resource type="Resource" id="Line_heat_50_at_sea_3"]
-script = ExtResource("3_dl")
-id = &"heat_50_at_sea_3"
-speaker_id = &"player"
-text_es = "Por aquí no da sombra ni la gaviota. Pa' la próxima, un toldo."
-text_en = "Out here not even the gull gives shade. Next time, an awning."
-emotion = 4
-
-[sub_resource type="Resource" id="State_heat_50_at_sea"]
-script = ExtResource("2_ds")
-state = &"heat_50_at_sea"
-pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_50_at_sea_1"), SubResource("Line_heat_50_at_sea_2"), SubResource("Line_heat_50_at_sea_3")])
-
-[sub_resource type="Resource" id="Line_heat_25_at_sea_1"]
-script = ExtResource("3_dl")
-id = &"heat_25_at_sea_1"
-speaker_id = &"player"
-text_es = "Me va a dar una sirimba en altamar. ¡Tierra, ya!"
-text_en = "I'm about to faint on the high seas. Land, now!"
-emotion = 4
-
-[sub_resource type="Resource" id="Line_heat_25_at_sea_2"]
-script = ExtResource("3_dl")
-id = &"heat_25_at_sea_2"
-speaker_id = &"player"
-text_es = "La cabeza me echa humo, y eso se ve desde la costa. ¡Que llegue la tierra!"
-text_en = "My head's smoking, and you can see it from the coast. Bring on the land!"
-emotion = 4
-
-[sub_resource type="Resource" id="Line_heat_25_at_sea_3"]
-script = ExtResource("3_dl")
-id = &"heat_25_at_sea_3"
-speaker_id = &"player"
-text_es = "Se me ablandó el seso, y aquí sin toldo. ¡La orilla, por lo que más quieran!"
-text_en = "My brain's going soft, and no awning. The shore, for pity's sake!"
-emotion = 4
-
-[sub_resource type="Resource" id="State_heat_25_at_sea"]
-script = ExtResource("2_ds")
-state = &"heat_25_at_sea"
-pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_25_at_sea_1"), SubResource("Line_heat_25_at_sea_2"), SubResource("Line_heat_25_at_sea_3")])
 
 [sub_resource type="Resource" id="Line_swim_first_at_sea_1"]
 script = ExtResource("3_dl")
@@ -2370,38 +2822,46 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_swim_first_at_sea_1"), Sub
 script = ExtResource("3_dl")
 id = &"burnt_at_sea_1"
 speaker_id = &"player"
-text_es = "Me quemé hasta la sombra, y era la única que había. ¡Tierra, por tu madre!"
-text_en = "I burned right through my shadow, and it was the only shade here. Land, please!"
+text_es = "Me quemé hasta la sombra, y no traje otra. La próxima, con toldo."
+text_en = "I burned right through my shadow, and I didn't pack a spare. Next time, an awning."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_at_sea_2"]
 script = ExtResource("3_dl")
 id = &"burnt_at_sea_2"
 speaker_id = &"player"
-text_es = "Me doré por los dos laos, como una tostada. Ya na' más falta llegar a tierra."
-text_en = "Browned on both sides, like toast. All that's missing is the land."
+text_es = "Me doré como una tostada. En tierra me curo, si no me untan mantequilla primero."
+text_en = "Browned like toast. I'll see to it on land, if nobody butters me first."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_burnt_at_sea_3"]
 script = ExtResource("3_dl")
 id = &"burnt_at_sea_3"
 speaker_id = &"player"
-text_es = "En el mar el sol pega dos veces: de arriba y de rebote. La sábila, en tierra."
-text_en = "At sea the sun hits you twice: from above, and on the bounce. The aloe has to wait for land."
+text_es = "Este sol no perdona ni a los de tránsito. Que me selle y me deje pasar."
+text_en = "This sun won't even spare folks in transit. Stamp me and let me through."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_burnt_at_sea_4"]
+script = ExtResource("3_dl")
+id = &"burnt_at_sea_4"
+speaker_id = &"player"
+text_es = "Me 'toy pelando como una papa, y la cocina 'tá en tierra. A aguantar."
+text_en = "I'm peeling like a potato, and the kitchen's on land. Grin and bear it."
 emotion = 3
 
 [sub_resource type="Resource" id="State_burnt_at_sea"]
 script = ExtResource("2_ds")
 state = &"burnt_at_sea"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_at_sea_1"), SubResource("Line_burnt_at_sea_2"), SubResource("Line_burnt_at_sea_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_at_sea_1"), SubResource("Line_burnt_at_sea_2"), SubResource("Line_burnt_at_sea_3"), SubResource("Line_burnt_at_sea_4")])
 
 [sub_resource type="Resource" id="Line_sunstroke_at_sea_1"]
 script = ExtResource("3_dl")
 id = &"sunstroke_at_sea_1"
 speaker_id = &"player"
-text_es = "Ya no sé cuál es el cielo y cuál es el mar. Que alguien me diga cuál es la tierra."
-text_en = "I can't tell the sky from the sea anymore. Somebody tell me which one's the land."
+text_es = "Ya no sé cuál es el cielo y cuál el mar. Que alguien me diga cuál es la tierra."
+text_en = "I can't tell the sky from the sea anymore. Somebody tell me which one's land."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_sunstroke_at_sea_2"]
@@ -2409,22 +2869,30 @@ script = ExtResource("3_dl")
 id = &"sunstroke_at_sea_2"
 speaker_id = &"player"
 text_es = "Por allá viene mi abuela remando en un sillón. Que me lleve hasta la orilla."
-text_en = "Here comes my grandma, rowing a rocking chair. She can take me to the shore."
+text_en = "Here comes my grandma, rowing a rocking chair. She can take me ashore."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_sunstroke_at_sea_3"]
 script = ExtResource("3_dl")
 id = &"sunstroke_at_sea_3"
 speaker_id = &"player"
-text_es = "To' da vueltas menos el mar, que era el que debía. Que venga la tierra, y quieta."
-text_en = "Everything's spinning except the sea, and that's its job. Send some land, and make it hold still."
+text_es = "To' da vueltas menos el mar, que era el que debía. Me bajo en la próxima."
+text_en = "Everything's spinning except the sea, and that's its job. I'm getting off at the next stop."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_sunstroke_at_sea_4"]
+script = ExtResource("3_dl")
+id = &"sunstroke_at_sea_4"
+speaker_id = &"player"
+text_es = "Veo dos Miamis, y con uno me bastaba. Suave, hasta que pase."
+text_en = "I'm seeing two Miamis, and one was plenty. Easy, till it passes."
 emotion = 6
 
 [sub_resource type="Resource" id="State_sunstroke_at_sea"]
 script = ExtResource("2_ds")
 state = &"sunstroke_at_sea"
 pick = 2
-lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_at_sea_1"), SubResource("Line_sunstroke_at_sea_2"), SubResource("Line_sunstroke_at_sea_3")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_at_sea_1"), SubResource("Line_sunstroke_at_sea_2"), SubResource("Line_sunstroke_at_sea_3"), SubResource("Line_sunstroke_at_sea_4")])
 
 [sub_resource type="Resource" id="Line_stung_at_sea_1"]
 script = ExtResource("3_dl")
@@ -2649,5 +3117,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_poisoned_at_sea_1"), SubRe
 script = ExtResource("1_dd")
 name_es = "Frases de los medidores"
 kind = 7
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_burnt_sap"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade"), SubResource("State_bleeding_in_water"), SubResource("State_energy_0"), SubResource("State_breath_cap"), SubResource("State_mending"), SubResource("State_mend_hungry"), SubResource("State_mend_thirsty"), SubResource("State_alone_dark"), SubResource("State_energy_50_at_sea"), SubResource("State_energy_25_at_sea"), SubResource("State_energy_50_in_water"), SubResource("State_energy_25_in_water"), SubResource("State_health_50_in_water"), SubResource("State_health_25_in_water"), SubResource("State_health_50_at_sea"), SubResource("State_health_25_at_sea"), SubResource("State_morale_50_at_sea"), SubResource("State_morale_25_at_sea"), SubResource("State_bleeding_at_sea"), SubResource("State_bleeding_in_water_at_sea"), SubResource("State_poisoned_at_sea"), SubResource("State_heat_by_palm"), SubResource("State_heat_by_palm_no_shade"), SubResource("State_heat_50_at_sea"), SubResource("State_heat_25_at_sea"), SubResource("State_swim_first_at_sea"), SubResource("State_burnt_at_sea"), SubResource("State_sunstroke_at_sea"), SubResource("State_stung_at_sea")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade"), SubResource("State_bleeding_in_water"), SubResource("State_heat_50_at_sea"), SubResource("State_heat_25_at_sea"), SubResource("State_burnt_noche"), SubResource("State_heat_50_nublao"), SubResource("State_heat_25_nublao"), SubResource("State_burnt_nublao"), SubResource("State_heat_50_bleeding"), SubResource("State_heat_25_bleeding"), SubResource("State_burnt_sap"), SubResource("State_energy_50_in_water"), SubResource("State_energy_25_in_water"), SubResource("State_health_50_in_water"), SubResource("State_health_25_in_water"), SubResource("State_heat_by_palm"), SubResource("State_heat_by_palm_no_shade"), SubResource("State_thirst_50_lloviendo"), SubResource("State_thirst_25_lloviendo"), SubResource("State_thirst_0_lloviendo"), SubResource("State_thirst_50_at_sea"), SubResource("State_thirst_25_at_sea"), SubResource("State_thirst_0_at_sea"), SubResource("State_burnt_in_water"), SubResource("State_burnt_at_sea"), SubResource("State_sunstroke_at_sea"), SubResource("State_energy_0"), SubResource("State_breath_cap"), SubResource("State_mending"), SubResource("State_mend_hungry"), SubResource("State_mend_thirsty"), SubResource("State_alone_dark"), SubResource("State_energy_50_at_sea"), SubResource("State_energy_25_at_sea"), SubResource("State_swim_first_at_sea"), SubResource("State_stung_at_sea"), SubResource("State_health_50_at_sea"), SubResource("State_health_25_at_sea"), SubResource("State_morale_50_at_sea"), SubResource("State_morale_25_at_sea"), SubResource("State_bleeding_at_sea"), SubResource("State_bleeding_in_water_at_sea"), SubResource("State_poisoned_at_sea"), SubResource("State_heat_50_at_sea_nublao")])
 id = &"meter_voices"

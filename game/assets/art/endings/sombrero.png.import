@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5u1se50ohaq6"
-path="res://.godot/imported/gorra.png-3c9d99f8f63f22699f7879be61966f2c.ctex"
+uid="uid://c1y7188dhpigi"
+path="res://.godot/imported/sombrero.png-610be3bcef8eccfd94874c91a90e2367.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/endings/gorra.png"
-dest_files=["res://.godot/imported/gorra.png-3c9d99f8f63f22699f7879be61966f2c.ctex"]
+source_file="res://assets/art/endings/sombrero.png"
+dest_files=["res://.godot/imported/sombrero.png-610be3bcef8eccfd94874c91a90e2367.ctex"]
 
 [params]
 

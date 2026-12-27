@@ -95,6 +95,8 @@ var wheel: QuickChatWheel
 var pause_menu: PauseMenu
 # la-practica: the local player's Practica, whose level gains the notice row tells.
 var _practica: Practica = null
+# la-ultima-lectura: the levels gained that nobody has had time to read, with how long each has been on the row.
+var _levels_due: Dictionary[String, float] = {}
 ## The last device the local player used; the HUD's key labels follow it.
 var device: InputLabels.Device = InputLabels.current
 ## The refusal line above the strip.
@@ -127,6 +129,8 @@ var route_words: RouteWords = null
 var rumbo_words: RumboWords = null
 ## equipment: the local player warns before a squall takes the hat they wear, and says when it does.
 var worn_watch: WornWatch
+## en-la-cosa: the word that a companion of the party died, on the notice row.
+var mate_watch: MateWatch
 ## la-marea-roja: the line said when the red tide is on.
 var marea_watch: MareaWatch
 ## el-caloron: the weather's start line, once.
@@ -157,6 +161,8 @@ var _return_said: String = ""
 # The seconds `_return_said` still needs on the row, and whether another alert already took the row from it once.
 var _return_left_s: float = 0.0
 var _return_again: bool = false
+## la-ultima-lectura: this peer started seeing things and the notice has not said it yet.
+var _visions_untold: bool = false
 # lo-que-cuesta: this peer's player was crouching at the last look.
 var _crouched: bool = false
 ## The local player's body, or null before it spawns.
@@ -462,9 +468,14 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	rumbo_words = RumboWords.new()
 	add_child(rumbo_words)
 	rumbo_words.bind(session, notice, local_peer_id)
+	rumbo_words.route_words = route_words
 	worn_watch = WornWatch.new()
 	add_child(worn_watch)
 	worn_watch.bind(session, local_peer_id, notice)
+	mate_watch = MateWatch.new()
+	mate_watch.covered = screen_covered
+	add_child(mate_watch)
+	mate_watch.bind(session, local_peer_id, notice)
 	marea_watch = MareaWatch.new()
 	add_child(marea_watch)
 	marea_watch.bind(session, local_peer_id, notice)
@@ -514,6 +525,9 @@ func _ready() -> void:
 	notice.reparent(self, false)
 	move_child(notice, strip.get_index() + 1)
 	notice.covered = screen_covered
+	# la-ultima-lectura: what the row says in pages is no danger: it waits for a talk and for the player's own bubble.
+	notice.pages.in_talk = func() -> bool: return is_instance_valid(session) and OwnVoice.in_talk(session)
+	notice.pages.busy = func() -> bool: return is_instance_valid(session) and (OwnVoice.busy(session, local_peer) or viewer_in_trouble())
 	# en-la-mala: the Ánimo row keeps its name; its new mark is said once on the notice row.
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	meters.window_resized.connect(_stack_under_meters)
@@ -576,6 +590,8 @@ func _process(delta: float) -> void:
 	if session != null:
 		_follow_raft()
 		_say_returns(delta)
+		_say_visions()
+		_say_levels(delta)
 		_say_no_dive()
 		refresh()
 
@@ -673,6 +689,8 @@ func set_screen_shown(value: bool) -> void:
 		variant_watch.screen_shown = value
 	if worn_watch != null:
 		worn_watch.screen_shown = value
+	if mate_watch != null:
+		mate_watch.screen_shown = value
 	if marea_watch != null:
 		marea_watch.screen_shown = value
 	if perch_watch != null:
@@ -1612,7 +1630,7 @@ func _on_set_ashore(peer_id: int, nth: int, jabita: bool) -> void:
 	var locale: String = CoopSession.locale_of(session)
 	_return_lines.append(words.of_self(nth, locale) if peer_id == local_peer else words.of_them(nth, session.player_name(peer_id), locale))
 	if jabita and peer_id == local_peer:
-		_return_lines.append(words.of_jabita(locale))
+		_return_lines.append(words.of_jabita(locale, session.way_of("unidad_jabita", LineWays.count(words.jabita_line))))
 
 
 # agua-con-azucar: the whole party was sent back, and the station's cook sent nobody off empty-handed.
@@ -1624,8 +1642,8 @@ func _on_back_from_the_station() -> void:
 		if _return_lines.is_empty() and notice.shown_priority() == HudNotice.Priority.ALERT:
 			_return_said = notice.shown_text()
 			_return_left_s = RETURN_READ_S
-		_return_lines.append(words.of_party(locale))
-		_return_lines.append(words.of_jabita(locale))
+		_return_lines.append(words.of_party(locale, session.way_of("unidad_pan", LineWays.count(words.party_line))))
+		_return_lines.append(words.of_jabita(locale, session.way_of("unidad_jabita", LineWays.count(words.jabita_line))))
 
 
 func _say_return(key: StringName, named: String = "") -> void:
@@ -1662,6 +1680,7 @@ func _say_returns(delta: float = 0.0) -> void:
 # en-la-mala: the local player's own Ánimo mark, said as news when it comes or changes (a watched
 # teammate's is theirs).
 func _on_animo_mark(word: String) -> void:
+	_visions_untold = false
 	if word.is_empty() or notice == null or not is_instance_valid(session):
 		return
 	if not is_instance_valid(_local_body) or meters.shown() != _local_body.meters:
@@ -1669,14 +1688,32 @@ func _on_animo_mark(word: String) -> void:
 	var locale: String = CoopSession.locale_of(session)
 	# la-primera-pagina: visions come from the sun, a mushroom or the rum too, with Ánimo at 100: the notice
 	# says what they do, not a state of the meter.
-	var seeing: bool = word == meters.shown().animo.vision_word(locale)
-	var line: String = _text.line(&"seeing_things", locale) if seeing else _text.line(&"animo_mark", locale) % word
-	# al-despertar: a word alone is no news: what the state does, and what lifts it. Not at sea, where nobody
-	# lights a fire nor finds company.
-	var tier: AnimoTier = meters.shown().animo_tier_data()
-	if not seeing and not session.has_left(local_peer) and tier != null and tier.display_name(locale) == word and not tier.means(locale).is_empty():
-		line = "%s. %s" % [line, tier.means(locale)]
-	notice.show_line(line, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
+	if word != meters.shown().animo.vision_word(locale):
+		var line: String = _text.line(&"animo_mark", locale) % word
+		# al-despertar: a word alone is no news: what the state does, and what lifts it. Not at sea, where nobody
+		# lights a fire nor finds company.
+		var tier: AnimoTier = meters.shown().animo_tier_data()
+		if not session.has_left(local_peer) and tier != null and tier.display_name(locale) == word and not tier.means(locale).is_empty():
+			line = "%s. %s" % [line, tier.means(locale)]
+		notice.show_line(line, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
+		return
+	_visions_untold = true
+	# la-ultima-lectura: the sun's come with the stroke, which the body tells on this frame or the next.
+	if not _local_body.meters.sunstroke:
+		_say_visions()
+
+
+# la-ultima-lectura: that they see things waits until what they are saying was read, for as long as it is true (the
+# mark goes with the visions), and stays up for as long as it takes to read.
+func _say_visions() -> void:
+	if not _visions_untold or not is_instance_valid(session) or OwnVoice.busy(session, local_peer):
+		return
+	_visions_untold = false
+	var locale: String = CoopSession.locale_of(session)
+	# de-corrido: they come back two or three times a run, so the notice has more than one way to say it.
+	var ways: PackedStringArray = _text.lines.get(&"seeing_things", PackedStringArray())
+	var way: int = session.way_of("visiones", LineWays.count(ways))
+	notice.show_line(LineWays.way(ways, way, locale), HudNotice.AUTO_S, HudNotice.Priority.NEWS)
 
 
 func _on_player_rebound(_old_peer: int, new_peer: int, player: PlayerBody) -> void:
@@ -1737,8 +1774,12 @@ func _on_robbed(item_id: StringName, thief: StringName) -> void:
 
 # lo-que-pico: the local player's try at fishing brought nothing up, or more than their bag holds.
 func _on_fished(line_key: StringName) -> void:
-	if is_instance_valid(session):
-		notice.show_line(_text.line(line_key, CoopSession.locale_of(session)))
+	if not is_instance_valid(session):
+		return
+	# la-ultima-lectura: the line comes up empty many times running, so a word with several ways takes them by turns.
+	var ways: PackedStringArray = _text.lines.get(line_key, PackedStringArray())
+	var count: int = LineWays.count(ways)
+	notice.show_line(LineWays.way(ways, session.way_of("pesca_%s" % line_key, count) if count > 1 else 0, CoopSession.locale_of(session)))
 
 
 # primero-el-remiendo: the local player's press put things in a build or a raft's job, or had nothing for it.
@@ -1769,7 +1810,8 @@ func _on_free_revive_used() -> void:
 
 # los-recuerdos-hablan: a keepsake of the local player's did its work, once a run.
 func _on_keepsake_acted(id: StringName) -> void:
-	notice.show_line(Recuerdos.acted_text(id), HudNotice.AUTO_S, HudNotice.Priority.NEWS)
+	var way: int = session.way_of("recuerdo_%s" % id, Recuerdos.acted_ways(id)) if is_instance_valid(session) else 0
+	notice.show_line(Recuerdos.acted_text(id, way), HudNotice.AUTO_S, HudNotice.Priority.NEWS)
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo
@@ -1778,6 +1820,7 @@ func _follow_practica(next: Practica) -> void:
 	if is_instance_valid(_practica) and _practica.leveled.is_connected(_on_practica_leveled):
 		_practica.leveled.disconnect(_on_practica_leveled)
 	_practica = next
+	_levels_due.clear()
 	if is_instance_valid(_practica):
 		_practica.leveled.connect(_on_practica_leveled)
 
@@ -1785,9 +1828,30 @@ func _follow_practica(next: Practica) -> void:
 func _on_practica_leveled(skill: DataEnums.Skill, level: int) -> void:
 	if notice == null or not is_instance_valid(notice) or not is_instance_valid(_practica):
 		return
-	var line: String = _practica.news_line(skill, level, CoopSession.locale_of(session))
+	# la-ultima-lectura: every run reaches the last level anew, so its notice has another way each time.
+	var way: int = session.way_of("maestria", LineWays.count(_practica.tuning.top_line)) if level >= _practica.cap(skill) else 0
+	var line: String = _practica.news_line(skill, level, CoopSession.locale_of(session), way)
 	if not line.is_empty():
+		_levels_due[line] = 0.0
 		notice.show_line(line, _practica.tuning.line_s, HudNotice.Priority.NEWS)
+
+
+# la-ultima-lectura: a level comes in the middle of a mend or a landing, when the row has alerts to show, and it is said
+# once a run: one the row dropped before it could be read is said again as soon as the row is free.
+func _say_levels(delta: float) -> void:
+	if _levels_due.is_empty() or not is_instance_valid(_practica) or screen_covered():
+		return
+	var on_show: String = notice.shown_text()
+	if _levels_due.has(on_show):
+		_levels_due[on_show] += delta
+		if _levels_due[on_show] >= _practica.tuning.line_s * HudNotice.READ_SHARE:
+			_levels_due.erase(on_show)
+		return
+	if notice.shown_priority() >= 0 or not notice.waiting_text().is_empty() or notice.pages.busy.call():
+		return
+	var due: String = _levels_due.keys()[0]
+	_levels_due[due] = 0.0
+	notice.show_line(due, _practica.tuning.line_s, HudNotice.Priority.NEWS)
 
 
 # A name can arrive after its player spawned (a join during the run): the tags follow the roster.

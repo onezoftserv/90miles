@@ -20,6 +20,9 @@ extends DataPart
 @export var starter_required: bool = false
 ## NPC id of the carrier or giver here.
 @export var starter_npc_id: StringName = &""
+## la-ultima-lectura: who tells the party of this way off, when it is not the carrier: while they are at it, the notice
+## row keeps its hint to itself.
+@export var told_by_npc_id: StringName = &""
 ## Terrain anchor when there is no starter POI.
 @export var anchor_feature: DataEnums.TerrainFeature = DataEnums.TerrainFeature.NONE
 ## Added to RouteData.requirements on this chain.
@@ -33,6 +36,9 @@ extends DataPart
 @export var hint_es: String = ""
 ## English map hint.
 @export var hint_en: String = ""
+## lo-que-acaba-de-pasar: the hint speaks of what comes after the island's hurricane, so the notice row holds it
+## until the storm has passed.
+@export var hint_after_storm: bool = false
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
@@ -40,4 +46,5 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"route_id": &"routes",
 		&"starter_poi_id": &"pois",
 		&"starter_npc_id": &"npcs",
+		&"told_by_npc_id": &"npcs",
 	}

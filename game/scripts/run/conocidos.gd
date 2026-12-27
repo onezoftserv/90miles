@@ -6,6 +6,8 @@ extends RefCounted
 ## stay on the player's body on the host (`PlayerBody.known_by`), where a RETURNING condition reads
 ## them, so each player of a party is greeted by their own past. They choose words, never a price, a
 ## favour or a rule. Works the same with exactly 1 player offline.
+## en-la-cosa: the finished runs that landed with them aboard come along the same way
+## (`Perfil.NPC_LANDED_COUNT`, `PlayerBody.landed_with`, read by LANDED_WITH).
 
 ## The Perfil count key of an NPC.
 const COUNT_KEY: String = "met_%s"
@@ -22,15 +24,24 @@ static func remembers(id: StringName) -> bool:
 
 ## NPC id -> the runs before this one in which `perfil`'s player met them; only the ones met.
 static func of_profile(perfil: Perfil) -> Dictionary[StringName, int]:
+	return _counted(perfil, COUNT_KEY)
+
+
+## en-la-cosa: NPC id -> the runs before this one that landed with them aboard; only the ones who did.
+static func landed_of(perfil: Perfil) -> Dictionary[StringName, int]:
+	return _counted(perfil, Perfil.NPC_LANDED_COUNT)
+
+
+static func _counted(perfil: Perfil, key: String) -> Dictionary[StringName, int]:
 	var found: Dictionary[StringName, int] = {}
 	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
-		var times: int = perfil.count_of(COUNT_KEY % id)
+		var times: int = perfil.count_of(key % id)
 		if times > 0 and remembers(id):
 			found[id] = mini(times, MAX_TIMES)
 	return found
 
 
-## What the host keeps of a claim: `ids[i]` met in `times[i]` runs, for NPCs that remember.
+## What the host keeps of a claim: `ids[i]` met in `times[i]` runs, or landed with, for NPCs that remember.
 static func checked(ids: PackedStringArray, times: PackedInt32Array) -> Dictionary[StringName, int]:
 	var kept: Dictionary[StringName, int] = {}
 	for i: int in mini(mini(ids.size(), times.size()), GameState.content.list_ids(CONTENT_TYPE).size()):

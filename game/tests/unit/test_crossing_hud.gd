@@ -33,7 +33,7 @@ func test_the_squall_counts_down() -> void:
 	CrossingRig.run(crossing, 39.9)
 	assert_eq(hud.current_line(), "")
 	CrossingRig.run(crossing, 0.2)
-	assert_eq(hud.current_line(), "La raya negra viene pa'cá.")
+	assert_eq(hud.current_line(), "Raya negra en el horizonte: turbonada, y viene pa'cá.")
 	CrossingRig.run(crossing, 4.0)
 	assert_eq(hud.current_line(), "", "the far line stays up 3 s")
 	CrossingRig.run(crossing, 16.0)

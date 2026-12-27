@@ -376,6 +376,12 @@ var look: String = ""
 ## many game seconds, so Godot's movie writer records the run (tests/manual/run_bot_movie.tscn).
 ## 0 (the table's default) draws nothing between the bot's own pumps.
 var frame_every_s: float = 0.0
+## de-corrido: with frames drawn, the game waits after a frame while this answers true (a talk or a sign that
+## whoever lent the shell opened is being read): frames go on, nothing simulates.
+var reading: Callable = Callable()
+## de-corrido: the people who only talk (the news, what is said at sea, the signs), and the ones the bot leaves
+## out (the informer, the inspector, the smugglers...), step too: a diary of the screen is read with them.
+var with_everybody: bool = false
 ## run-bot-movie: frames drawn on the run's last screen before the bot leaves it.
 var hold_end_frames: int = 0
 
@@ -737,6 +743,8 @@ func _watch() -> void:
 		return
 	_next_frame_s = game_s + frame_every_s - 0.000001
 	await _pump(1)
+	while not _over and reading.is_valid() and reading.call():
+		await _pump(1)
 
 
 # Engine frames with the tree paused: deferred calls and queued frees run, nothing simulates.
@@ -963,6 +971,8 @@ func _step() -> void:
 	# bot neither trades, helps nor robs, so its notes count the camps and what they took from the island.
 	var keeper := NpcKeeper.of(session)
 	_step_mates(keeper, delta)
+	if with_everybody:
+		_step_everybody(keeper, delta)
 	if keeper != null and not keeper.is_queued_for_deletion() and keeper.balseros != null:
 		keeper.balseros.step(delta)
 		for id: StringName in keeper.cells_placed():
@@ -2971,6 +2981,18 @@ func _mates() -> Array[CompanionBody]:
 		if is_instance_valid(body) and not body.is_queued_for_deletion() and body.alive:
 			found.append(body)
 	return found
+
+
+# Steps every role of the keeper that no rule of the bot steps already.
+func _step_everybody(keeper: NpcKeeper, delta: float) -> void:
+	if keeper == null or keeper.is_queued_for_deletion():
+		return
+	for role: NpcRole in keeper.roles:
+		if role == keeper.balseros or (role == keeper.companions and not companions.is_empty()):
+			continue
+		if role.has_method(&"_physics_process"):
+			role.call(&"_physics_process", delta)
+	keeper.sign_talk.step(delta)
 
 
 # Joins the ones due on this island and steps the companions' keeper (the tree is paused), noting what

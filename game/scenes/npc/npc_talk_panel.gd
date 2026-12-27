@@ -80,6 +80,8 @@ var _hud_text: HudText = HudText.load_default()
 
 func _init() -> void:
 	name = "NpcTalkPanel"
+	# un-texto-a-la-vez: while it is open, what the player themselves has to say waits (OwnVoice).
+	add_to_group(OwnVoice.TALK_GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Runs while the solo pause freezes the run, so the panel closes under the run menu.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -143,6 +145,11 @@ func close() -> void:
 
 func is_open() -> bool:
 	return _open
+
+
+## la-ultima-lectura: whose talk it is (an NpcData id), or "" while closed.
+func talker_id() -> StringName:
+	return _npc.id if _open and _npc != null else &""
 
 
 ## la-gente-tambien: the NPC whose words are coming out now (their body moves its hands): none once the line

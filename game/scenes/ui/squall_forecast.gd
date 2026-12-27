@@ -7,6 +7,8 @@ extends Node
 ## no squall falls, `hint()` gives the weather window its short line. It reads the sky this peer
 ## already holds and writes nothing to the run, so it is the same on the host, a client and a
 ## solo player, and never changes the simulation.
+## un-texto-a-la-vez: the rumble is heard at once; the words wait for a talk or another bubble to end, and go
+## unsaid if the squall is here by then.
 ## la-hija-del-diablo: once a run, when the squall's first drops fall on them with the noon sun still out,
 ## the player says so: it rains, and the sun burns as before until the squall itself is here.
 
@@ -22,6 +24,8 @@ var screen_shown: bool = false
 var last_line: String = ""
 
 var _was_forecast: bool = false
+# un-texto-a-la-vez: the forecast's words are still to be said.
+var _untold: bool = false
 var _said: int = 0
 var _said_sunshower: bool = false
 
@@ -58,25 +62,36 @@ func hint(locale: String = Habla.locale) -> String:
 func step() -> void:
 	var now: bool = is_forecast()
 	if now and not _was_forecast:
-		_announce()
+		_rumble()
+		_untold = not screen_shown
 	_was_forecast = now
+	_untold = _untold and now
+	if _untold and not screen_shown and not OwnVoice.busy(session, local_peer):
+		_untold = false
+		_announce()
 	if not _said_sunshower and not screen_shown and _in_a_sunshower():
 		_say_sunshower()
 
 
 ## Which line comes next: from the run seed, the day and this player, and never the one before.
+## lo-que-acaba-de-pasar: of those true now: with a norte blowing nobody says that the air is still.
 func next_index() -> int:
-	var count: int = tuning.line_count()
+	var sky: WorldSky = _sky()
+	var holding: PackedInt32Array = tuning.holding(sky != null and sky.norte > 0)
+	var count: int = holding.size()
 	if count <= 0:
 		return 0
-	var sky: WorldSky = _sky()
 	var run_seed: Variant = session.world_state.get("run_seed", 0) if is_instance_valid(session) else 0
 	var day: int = sky.clock.day if sky != null else 1
 	var index: int = posmod(hash([run_seed if run_seed is int else 0, day, local_peer]) + _said, count)
-	if count > 1 and tuning.line(index) == last_line:
+	if count > 1 and tuning.line(holding[index]) == last_line:
 		index = posmod(index + 1, count)
 	# con-otros-ojos: one this player never said, in this run or an earlier one, or the one said longest ago.
-	return OtrosOjos.next_of(session, _ids(), index)
+	var ids: Array[StringName] = _ids()
+	var fit: Array[StringName] = []
+	for at: int in holding:
+		fit.append(ids[at])
+	return holding[OtrosOjos.next_of(session, fit, index)]
 
 
 # The ids the lines are remembered by.
@@ -87,14 +102,13 @@ func _ids() -> Array[StringName]:
 	return ids
 
 
-func _announce() -> void:
-	if not is_instance_valid(session):
-		return
+func _rumble() -> void:
 	var out: Node = audio if audio != null else AudioManager
 	if not tuning.forecast_sound_id.is_empty():
 		out.call(&"play_sfx", tuning.forecast_sound_id, tuning.forecast_sound_db)
-	if screen_shown:
-		return
+
+
+func _announce() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and ConditionCheck.can_speak(player):
@@ -113,7 +127,8 @@ func _in_a_sunshower() -> bool:
 	if sky == null or not sky.climate.midday or not sky.climate.direct_sun or not StormRamp.first_drops(sky.weather):
 		return false
 	# ni-los-cangrejos: a hurricane's first drops fall under a green sky, and what is wanted then is a roof.
-	if sky.weather.pending.id != tuning.weather_id:
+	# la-ultima-lectura: and under a norte's grey sky there is no sun to speak of.
+	if sky.weather.pending.id != tuning.weather_id or NorteTuning.standard().clouds(sky.norte):
 		return false
 	var player: PlayerBody = session.body(local_peer)
 	if player == null or player.terrain == null or not ConditionCheck.can_speak(player):

@@ -81,7 +81,7 @@ func test_solo_whoever_drowns_reads_that_and_nothing_else() -> void:
 	# With the wood in the bag it is the wood that saves them.
 	body.inventory.add(crossing.tuning.refloat_item, crossing.tuning.refloat_count)
 	assert_true(crossing.can_refloat_by(1))
-	assert_eq(_hud(crossing).current_line("es"), "¡Se desbarató la balsa! Con %d maderas se reflota, una vez na' más." % crossing.tuning.refloat_count)
+	assert_eq(_hud(crossing).current_line("es"), "¡Se desbarató la balsa! Vuelve con %d maderas y flota, una vez na' más." % crossing.tuning.refloat_count)
 
 
 func test_solo_the_warning_to_climb_goes_before_a_fin() -> void:

@@ -15,7 +15,7 @@ extends SceneTree
 ##    at the site from his own view; the host's shows none, its site in view.
 ## 5. The host builds the raft at about 14:00 with the sandbar's patrol boat out. Both rows read
 ##    "Espera la noche pa' zarpar", and Papo's arrow now points at the raft.
-## 6. The host puts the clock at 21:00. Both rows read the sandbar's launch line, "Zarpa pa'l cayo".
+## 6. The host puts the clock at 21:00. Both rows read the sandbar's launch line, "Zarpa pa'l próximo cayo".
 ## Each check prints "HUDC PASS|FAIL <mode>: <what> | <detail>", and a failed check makes the run quit
 ## non-zero. Compiled before the autoloads exist, so it names no project class.
 
@@ -31,7 +31,7 @@ const NIGHT_S: float = 450.0
 ## Papo by the hut, from the raft site: the site is out of his view to the south-west.
 const BY_THE_HUT: Vector2 = Vector2(300.0, -220.0)
 const WAIT_LINE: String = "Espera la noche pa' zarpar"
-const LAUNCH_LINE: String = "Zarpa pa'l cayo"
+const LAUNCH_LINE: String = "Zarpa pa'l próximo cayo"
 
 var mode: String = ""
 var port: int = 7800

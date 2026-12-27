@@ -17,8 +17,23 @@ extends Node2D
 ##
 ## la-vigilancia: the cone is drawn at the reach of the boat's synced `vigilance` level (the texture
 ## scaled from the base reach), and the first time the boat is in sight at a level higher than the one
-## last called, the loudhailer calls one of that level's ways (`vigil_ways`). CreatureRig processes no frames, so tests drive `step` themselves.
+## last called, the loudhailer calls one of that level's ways (`vigil_ways`).
+## un-texto-a-la-vez: it waits until that boat's last call has been read, and of several boats one calls a
+## level: the next one says it is the same (`vigil_echo_<locale>`), once an island, and the others nothing. CreatureRig processes no frames, so tests drive `step` themselves.
+## la-ultima-lectura: what it tells of the watch comes on a quiet pass: not while it is after somebody or has its
+## people ashore, nor right after it was said that all is quiet.
 
+## Every patrol look of the tree: the boats of an island ask each other who has called a level.
+const GROUP: StringName = &"patrol_looks"
+## lo-que-acaba-de-pasar, la-ultima-lectura: what a boat has called out of these is not called again by any boat of the
+## island for this long: the light turns to the next one, and nobody shouts the same thing every twenty seconds, nor
+## two boats at one swimmer.
+const ONCE_CAUSES: Array[StringName] = [&"noise", &"smoke", &"water"]
+const AGAIN_S: float = 60.0
+## la-ultima-lectura: how long after a boat said that all is quiet no other word of the watch comes, and how long ago
+## at most another's was called for it to be the same (`vigil_echo_<locale>`).
+const QUIET_S: float = 20.0
+const ECHO_S: float = 15.0
 const LIGHT_COLOR: Color = Color(1.0, 0.93, 0.72)
 const LIGHT_ENERGY: float = 1.2
 const MOVE: StringName = &"move"
@@ -44,6 +59,9 @@ var lines_shown: int = 0
 
 ## la-moto: true while the hull is drawn from the patrol's own frames (on its middle), not the launch's.
 var own_hull: bool = false
+## un-texto-a-la-vez: the level this boat has called itself, and whether it said it was the same as another's.
+var vigil_said: int = 0
+var vigil_echoed: bool = false
 
 ## del-agua-a-la-balsa: the view of the hull drawn, CreatureAnim.SIDE, UP (from its stern) or DOWN (from its bow).
 var view: StringName = CreatureAnim.SIDE
@@ -53,6 +71,18 @@ var _has_ends: bool = false
 var _serial: int = -1
 # la-vigilancia: the level whose line was called last (-1 before the first step learns it).
 var _vigil_called: int = -1
+# un-texto-a-la-vez: how long its last call still takes to read.
+var _call_left_s: float = 0.0
+# la-ultima-lectura: seconds since its last call and since it said that all was quiet, and the level that last call was
+# about (0: anything else).
+var _call_ago_s: float = INF
+var _quiet_ago_s: float = INF
+var _last_vigil: int = 0
+# lo-que-acaba-de-pasar: seconds since this boat called each cause out, whether the alert on now was called out by it, and
+# whether it was not, because of the same cause called just before.
+var _cause_ago_s: Dictionary[int, float] = {}
+var _called_out: bool = false
+var _hushed: bool = false
 var _last_position: Vector2 = Vector2.INF
 var _art: GuardacostasArt = GuardacostasArt.standard()
 
@@ -60,6 +90,7 @@ var _art: GuardacostasArt = GuardacostasArt.standard()
 func _ready() -> void:
 	# After the creature's own physics callbacks and the players' look: reads this frame's state.
 	process_priority = 1
+	add_to_group(GROUP)
 
 
 func _process(delta: float) -> void:
@@ -68,6 +99,11 @@ func _process(delta: float) -> void:
 
 ## Draws the boat as it is now, `delta` seconds after the last step.
 func step(delta: float) -> void:
+	_call_left_s = maxf(_call_left_s - delta, 0.0)
+	_call_ago_s += delta
+	_quiet_ago_s += delta
+	for cause: int in _cause_ago_s:
+		_cause_ago_s[cause] += delta
 	var creature := get_parent() as Creature
 	if creature == null or not creature.is_patrol():
 		_hide()
@@ -191,18 +227,79 @@ func _speak(creature: Creature, state: int) -> bool:
 	if session == null:
 		return false
 	var alerting: bool = PatrolRoute.is_alert_state(state)
+	if _is_known(session, creature, alerting):
+		return false
+	if alerting and PatrolData.ALERT_CAUSES[creature.alert_cause] == &"sweep" and _announces(session, creature):
+		return true
 	var text: String = session.called(_stem(creature.data, alerting, creature.alert_cause),
 			ways_for(creature.data.patrol, CoopSession.locale_of(session), alerting, creature.alert_cause))
 	if text.is_empty():
 		return false
+	_call(session, creature, text)
+	if not alerting and creature.alert_cause != PatrolData.TAKEN:
+		_quiet_ago_s = 0.0
+	return true
+
+
+# la-ultima-lectura: the squad of a sweep lands because the watch has tightened: that level's own line says that the shore
+# will be searched, so it goes in place of the sweep's and not after the search. False when the level was called already.
+func _announces(session: CoopSession, creature: Creature) -> bool:
+	var level: int = creature.vigilance
+	if _vigil_called < 0 or level <= _vigil_called:
+		return false
+	_vigil_called = level
+	if _others(session).any(func(look: PatrolLook) -> bool: return look.vigil_said >= level):
+		return false
+	return _call_level(session, creature, level)
+
+
+# lo-que-acaba-de-pasar: whether what `creature` would call out now has just been said: one of ONCE_CAUSES that a boat of
+# the island called out moments ago, the end of an alert that nobody announced, or that all is quiet while another boat
+# has its people ashore looking. la-ultima-lectura: nor that, over a call of its own that nobody has had time to read, or
+# as it leaves for port in a squall.
+# A boat that passes by calls out its report always, and so does one with somebody aboard.
+func _is_known(session: CoopSession, creature: Creature, alerting: bool) -> bool:
+	if creature.data.patrol.passes_by:
+		return false
+	if alerting:
+		var cause: int = creature.alert_cause
+		var once: bool = ONCE_CAUSES.has(PatrolData.ALERT_CAUSES[cause])
+		var again: bool = once and (_just_called(cause) or _others(session).any(func(look: PatrolLook) -> bool: return look._just_called(cause)))
+		if once and not again:
+			_cause_ago_s[cause] = 0.0
+		_called_out = _called_out or not again
+		_hushed = not _called_out
+		return again
+	var hushed: bool = _hushed
+	_hushed = false
+	_called_out = false
+	if creature.alert_cause == PatrolData.TAKEN:
+		return false
+	# la-ultima-lectura: a boat that goes back to port for the rain does not go on with its round.
+	if LaunchSight.in_port(session):
+		_quiet_ago_s = 0.0
+		return true
+	return hushed or _call_left_s > 0.0 or _others(session).any(func(look: PatrolLook) -> bool:
+		return (look.get_parent() as Creature).squad_state != PatrolRoute.Squad.NONE)
+
+
+func _just_called(cause: int) -> bool:
+	return _cause_ago_s.get(cause, INF) < AGAIN_S
+
+
+func _call(session: CoopSession, creature: Creature, text: String, vigil: int = 0) -> void:
 	last_line = text
 	lines_shown += 1
+	_call_ago_s = 0.0
+	_last_vigil = vigil
+	_call_left_s = CallWindows.show_s(text)
 	session.show_call(creature, text)
-	return true
 
 
 # la-vigilancia: the first step learns the level (a joiner hears nothing old); afterwards, the first
 # frame the boat is in sight at a higher level than the one last called, it calls that level's line.
+# un-texto-a-la-vez: once its last call has been read; and a level another boat has called is not called again.
+# la-ultima-lectura: on a quiet pass; and it is the same as what another boat said only while those are its last words.
 func _speak_vigilance(creature: Creature, in_sight: bool) -> void:
 	var level: int = creature.vigilance
 	if _vigil_called < 0:
@@ -212,17 +309,50 @@ func _speak_vigilance(creature: Creature, in_sight: bool) -> void:
 		if level < _vigil_called:
 			_vigil_called = level
 		return
-	_vigil_called = level
+	if _call_left_s > 0.0 or PatrolRoute.is_alert_state(creature.state_id) or creature.squad_state != PatrolRoute.Squad.NONE:
+		return
 	var session: CoopSession = CoopSession.of(creature)
 	if session == null:
+		_vigil_called = level
 		return
+	var others: Array[PatrolLook] = _others(session)
+	if _quiet_ago_s < QUIET_S or others.any(func(look: PatrolLook) -> bool: return look._quiet_ago_s < QUIET_S):
+		return
+	for other: PatrolLook in others:
+		if other.vigil_said < level:
+			continue
+		if other._call_left_s > 0.0:
+			return
+		_vigil_called = level
+		var echo: String = creature.data.patrol.vigil_echo(CoopSession.locale_of(session))
+		if echo.is_empty() or other._last_vigil < level or other._call_ago_s >= ECHO_S or vigil_echoed or others.any(func(look: PatrolLook) -> bool: return look.vigil_echoed):
+			return
+		vigil_echoed = true
+		_call(session, creature, echo, level)
+		return
+	_vigil_called = level
+	_call_level(session, creature, level)
+
+
+# This boat is the one that tells the island of `level`. False when that level has no words.
+func _call_level(session: CoopSession, creature: Creature, level: int) -> bool:
+	vigil_said = level
 	var text: String = session.called("%s_vigil_%d" % [creature.data.id, level],
 			creature.data.patrol.vigil_ways(level, CoopSession.locale_of(session)))
 	if text.is_empty():
-		return
-	last_line = text
-	lines_shown += 1
-	session.show_call(creature, text)
+		return false
+	_call(session, creature, text, level)
+	return true
+
+
+# The looks of the other boats in `session`.
+func _others(session: CoopSession) -> Array[PatrolLook]:
+	var found: Array[PatrolLook] = []
+	for node: Node in get_tree().get_nodes_in_group(GROUP) if is_inside_tree() else []:
+		var look := node as PatrolLook
+		if look != null and look != self and not look.is_queued_for_deletion() and CoopSession.of(look.get_parent()) == session:
+			found.append(look)
+	return found
 
 
 ## The cone texture's scale at vigilance `level`: the level's reach over the base reach it was drawn at.

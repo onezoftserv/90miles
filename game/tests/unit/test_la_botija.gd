@@ -319,7 +319,7 @@ func test_the_line_says_the_musicos_five_only_with_a_musico_near() -> void:
 	assert_eq(EffectLine.parts(use, host, null, words, "es"), PackedStringArray(["Ánimo +5", "Hace ruido"]), "6 tiles off: not near")
 	host.meters.morale = 98.0
 	musico.global_position = host.global_position + Vector2(TILE, 0.0)
-	assert_eq(EffectLine.parts(use, host, null, words, "es"), PackedStringArray(["Ánimo +10 (+2 útil)", "Hace ruido"]), "what would land, summed")
+	assert_eq(EffectLine.parts(use, host, null, words, "es"), PackedStringArray(["Ánimo +10 (cabían 2)", "Hace ruido"]), "what would land, summed")
 	host.background_id = MUSICO
 	musico.global_position = host.global_position + Vector2(9.0 * TILE, 0.0)
 	assert_eq(EffectLine.parts(use, host, null, words, "es", true), PackedStringArray(["Ánimo +10", "Hace ruido"]), "the card: the player is the Músico")

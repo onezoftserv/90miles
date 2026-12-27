@@ -61,9 +61,9 @@ func test_solo_ramon_seen_at_noon_is_told_of_at_noon() -> void:
 	assert_true(boat.visible, "Ramón is off the beach at noon")
 	await wait_physics_frames(30)
 	assert_true(routes.told.has(BOAT), "and is found then")
-	assert_string_contains(routes.hint_of(BOAT, "es"), "Ramón")
-	assert_string_contains(routes.hint_of(BOAT, "es"), "Al mediodía también pasa")
-	assert_string_contains(routes.hint_of(BOAT, "en"), "at noon too")
+	assert_string_contains(routes.hint_of(BOAT, "es"), "Un pescador", "un-texto-a-la-vez: whom the player has not met has no name")
+	assert_string_contains(routes.hint_of(BOAT, "es"), "Al mediodía, sin un espejo")
+	assert_string_contains(routes.hint_of(BOAT, "en"), "At noon, without a mirror")
 
 
 func test_every_island_that_offers_the_boat_speaks_of_noon() -> void:

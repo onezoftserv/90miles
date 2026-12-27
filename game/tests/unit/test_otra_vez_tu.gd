@@ -10,7 +10,7 @@ const TALK: String = "%s_talk"
 const NO_TALK: Array[StringName] = [&"rodriguez"]
 ## Words of the rule an old face must still be told, in every one of the greetings.
 const STILL_SAID: Dictionary[StringName, String] = {
-	&"yoyo": "tres piezas;sol toque el agua;batería",
+	&"yoyo": "tres piezas;de noche;batería",
 	&"garrido": "angosta;en la mano;lancha",
 	&"eusebio": "detallito;lancha;mano",
 	&"otros_balseros": "cambia",

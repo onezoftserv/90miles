@@ -329,6 +329,9 @@ static func pages_of(libreta: Libreta, in_locale: String = Habla.locale) -> Arra
 	var all: Array[Dictionary] = []
 	if libreta.promise() != null:
 		all.append(libreta.promise_entry())
+	# letra-fresca: the page after a landing.
+	if not libreta.after_landing_entry().is_empty():
+		all.append(libreta.after_landing_entry())
 	all.append_array(libreta.entries)
 	if libreta.landed():
 		all.append(libreta.landing)

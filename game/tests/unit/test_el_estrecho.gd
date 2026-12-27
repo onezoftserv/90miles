@@ -229,7 +229,7 @@ func test_solo_ignoring_the_last_cutter_is_caught() -> void:
 	CrossingRig.run(crossing, last_pass.time_s + cutter.sweep_s + cutter.chase_s + 0.5 - crossing.elapsed_s)
 	assert_true(crossing.finished)
 	assert_true(crossing.result.caught, "the last lancha took them")
-	assert_eq((crossing.get_node(^"Hud") as CrossingHud).current_line("es"), cutter.caught[0])
+	assert_eq((crossing.get_node(^"Hud") as CrossingHud).current_line("es"), "«%s»" % cutter.caught[0])
 
 
 func test_the_coast_warning_is_not_said_on_the_final_crossing() -> void:

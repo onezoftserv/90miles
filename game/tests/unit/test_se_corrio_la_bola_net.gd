@@ -67,7 +67,8 @@ func test_news_over_the_head_is_told_to_everybody_who_reads_it() -> void:
 func test_a_second_death_is_given_its_minute_too() -> void:
 	var news := _keeper().news
 	_friend().meters.dead = true
-	news._physics_process(NewsKeeper.FIRST_S)
+	# El Chino joined just now, so he looks round a little later (lo-que-acaba-de-pasar).
+	news._physics_process(NewsKeeper.TALKED_S)
 	assert_true(news.mourning)
 	# He comes back with the next landing, and they talk again.
 	_friend().meters.dead = false

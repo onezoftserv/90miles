@@ -6,7 +6,8 @@ extends Node
 ## hint), and a wave breaks once. `hint()` gives the weather window its text: how long the sand has left
 ## from the landing on ("Marea 6:00", la-marea-avisada), with the step that holds ("Sube la marea 3:00",
 ## "Queda el lomo 1:30"), and last "Se fue el banco". A step that comes while this peer's screen is
-## covered is told after it, as the tide then stands. It reads the keeper and writes nothing to the run,
+## covered is told after it, as the tide then stands. un-texto-a-la-vez: whoever the raft floated off with at the
+## last step reads about it aboard, so they say that, and not that it is the raft or the water. It reads the keeper and writes nothing to the run,
 ## so it is the same on the host, a client and a solo player, and never changes the simulation.
 
 var session: CoopSession = null
@@ -103,7 +104,8 @@ func _announce(now: int) -> void:
 	var player: PlayerBody = session.body(local_peer)
 	# la-boya: the keeper answers with the island's variant's own lines first (the buoy's swell).
 	if player != null and ConditionCheck.can_speak(player):
-		last_line = OtrosOjos.say(session, keeper.flood_key(now), keeper.flood_line(now, locale), locale)
+		var afloat: bool = now >= tuning.flood_at.size() and session.off_island(local_peer) and not keeper.off_line(locale).is_empty()
+		last_line = OtrosOjos.say(session, keeper.off_key() if afloat else keeper.flood_key(now), keeper.off_line(locale) if afloat else keeper.flood_line(now, locale), locale)
 		session.say_in_turn(player, last_line, tuning.flood_line_s)
 	elif is_instance_valid(notice):
 		notice.show_line(keeper.flood_hint(now, locale), tuning.flood_line_s)
