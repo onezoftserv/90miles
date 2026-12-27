@@ -86,7 +86,7 @@ func test_nobody_answers_and_he_lands_with_the_rest() -> void:
 	assert_eq(_moon(papo).shows, LunaCall.Shows.BROUGHT, "however long that takes")
 	var key := InputEventKey.new()
 	key.pressed = true
-	_moon(papo)._input(key)
+	_moon(papo)._heard(key)
 	_moon(papo)._process(1.0)
 	assert_eq(_moon(papo).shows, LunaCall.Shows.BROUGHT, "the key that wakes the screen does not take it away")
 	_moon(papo)._process(LunaCall.READ_S)
@@ -100,7 +100,7 @@ func test_any_key_of_his_stops_it() -> void:
 	_keeper(papo)._said_s = INF
 	var key := InputEventKey.new()
 	key.pressed = true
-	_moon(papo)._input(key)
+	_moon(papo)._heard(key)
 	assert_true(await shells.wait(func() -> bool: return _keeper(papo).calling.is_empty() and _keeper(chela).calling.is_empty(), SYNC_S))
 	assert_eq(_moon(papo).shows, LunaCall.Shows.NOTHING)
 	assert_false(_keeper(host).may_ask(shells.peer_id(host)), "he is here: no more offer")
@@ -148,3 +148,39 @@ func test_nobody_is_called_who_is_at_the_keys_or_without_signal() -> void:
 	host.session.set_physics_process(true)
 	host.session.body(id).meters.dead = true
 	assert_false(_keeper(host).may_ask(shells.peer_id(host)), "nobody left to wait for")
+
+
+func test_the_key_that_answers_does_nothing_else() -> void:
+	assert_true(await _two_wait())
+	var own: PlayerBody = papo.session.body(shells.peer_id(papo))
+	_keeper(host).ask()
+	assert_true(await shells.wait(func() -> bool: return _moon(papo).shows == LunaCall.Shows.CALL, SYNC_S))
+	assert_true(own.menu_holds_input, "no step and no blow")
+	assert_false(papo.hud.input_open(), "nothing used and nothing given")
+	_keeper(papo)._said_s = INF
+	Input.action_press(&"attack")
+	var key := InputEventKey.new()
+	key.pressed = true
+	_moon(papo)._heard(key)
+	assert_true(await shells.wait(func() -> bool: return _moon(papo).shows == LunaCall.Shows.NOTHING, SYNC_S))
+	assert_true(own.menu_holds_input, "not while the key is still down")
+	Input.action_release(&"attack")
+	await wait_process_frames(2)
+	assert_false(own.menu_holds_input)
+	assert_true(papo.hud.input_open())
+
+
+func test_a_word_nobody_read_waits_behind_the_next_call() -> void:
+	assert_true(await _two_wait())
+	var id: int = shells.peer_id(papo)
+	_moon(papo)._on_brought([id] as Array[int])
+	_moon(papo)._on_called([id] as Array[int], 1)
+	assert_eq(_moon(papo).shows, LunaCall.Shows.CALL)
+	_moon(papo)._on_called_off(id)
+	assert_eq(_moon(papo).shows, LunaCall.Shows.BROUGHT, "he reads that he was carried over")
+	assert_true(_moon(papo).words.text.contains("saco de arroz"))
+	papo.session.body(id).meters.dead = true
+	_moon(papo)._process(0.1)
+	assert_false(_moon(papo).words.text.contains("saco de arroz"), "no joke over his own body")
+	_moon(papo)._process(LunaCall.READ_S)
+	assert_eq(_moon(papo).shows, LunaCall.Shows.NOTHING)

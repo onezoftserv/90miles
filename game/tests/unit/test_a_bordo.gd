@@ -197,7 +197,7 @@ func test_the_stay_line_names_one_or_two_and_counts_more() -> void:
 	assert_eq(InteractPrompt.stay_line(PackedStringArray(["Papo", "Dayana"]), words, "es"), "Papo y Dayana se quedan")
 	assert_eq(InteractPrompt.stay_line(PackedStringArray(["Dayana", "El Chino"]), words, "es"), "Dayana y El Chino se quedan")
 	assert_eq(InteractPrompt.stay_line(PackedStringArray(["Dayana", "El Chino"]), words, "en"), "Dayana and El Chino stay behind", "room for both names")
-	assert_eq(InteractPrompt.stay_line(PackedStringArray(["Papo", "Dayana", "El Chino"]), words, "es"), "Se quedan 3 compañeros")
+	assert_eq(InteractPrompt.stay_line(PackedStringArray(["Papo", "Dayana", "El Chino"]), words, "es"), "Se quedan 3 en tierra")
 	for names: PackedStringArray in [PackedStringArray(["Papo"]), PackedStringArray(["Papo", "Dayana"]), PackedStringArray(["Dayana", "El Chino"]), PackedStringArray(["Papo", "Dayana", "El Chino"])]:
 		for locale: String in ["es", "en"]:
 			assert_lte(Letra.width_px(InteractPrompt.stay_line(names, words, locale)), InteractPrompt.STAY_LINE_PX, "fits the prompt line")

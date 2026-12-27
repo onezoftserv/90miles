@@ -93,6 +93,8 @@ var solo: bool = true
 ## The quick-chat wheel, or null in solo.
 var wheel: QuickChatWheel
 var pause_menu: PauseMenu
+## seguir-sin: the window that calls back whoever left the keyboard; null in solo.
+var luna: LunaCall = null
 # la-practica: the local player's Practica, whose level gains the notice row tells.
 var _practica: Practica = null
 ## The last device the local player used; the HUD's key labels follow it.
@@ -312,9 +314,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var held := TakenWait.new()
 		held.hud = self
 		add_child(held)
-		var moon := LunaCall.new()
-		moon.hud = self
-		add_child(moon)
+		luna = LunaCall.new()
+		luna.hud = self
+		add_child(luna)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -647,6 +649,9 @@ func _input(event: InputEvent) -> void:
 ## Whether the HUD takes input now: no screen over the run and no pause.
 func input_open() -> bool:
 	if screen_shown or not is_inside_tree() or get_tree().paused:
+		return false
+	# seguir-sin: the key that answers a call does nothing else.
+	if luna != null and luna.holds():
 		return false
 	return pause_menu == null or not pause_menu.visible
 
@@ -1117,7 +1122,8 @@ func refresh() -> void:
 	if wheel != null and not staged:
 		# con-un-ojo-abierto: nor over somebody lying down, whose every key gets them up.
 		prompt.modulate.a = 0.0 if wheel.visible or (_local_body != null and _local_body.rest_state != 0) else 1.0
-	note_label.cover(sign_note.is_open())
+	# lo-prometido: a note waits under the libreta too (with friends the run goes on behind it).
+	note_label.cover(sign_note.is_open() or (pause_menu != null and pause_menu.visible and pause_menu.view != null))
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:
 		meter_voices.held = screen_shown or danger_called()

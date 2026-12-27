@@ -17,7 +17,8 @@ goes on together. Rejected there and here: a vote to throw somebody out. Nothing
    call comes late and has its whole time, and a key pressed in time is sent before the word that nobody was there.
    With no word at all nothing happens, and 8 s past the time the host ends the call, which can be made again.
 3. **Any key counts, in any window.** For the call and for "En la luna" alike: reading the libreta or arranging the
-   settings is being there. The key that answers does nothing else, so it drops nothing.
+   settings is being there. The window hears it raw, before any menu can swallow it, and the body is held until the key
+   is up, so it drops nothing and strikes nobody. The mouse has to move 12 px within half a second.
 4. **He lands as if he had crossed.** The party moves on by the road it already had, so the landing, the companions and
    the last island behave as they do when the last friend crosses.
 5. **The word of what happened waits for its reader**: from the first key, 8 s more.

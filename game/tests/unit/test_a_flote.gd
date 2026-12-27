@@ -219,3 +219,35 @@ func test_a_snapshot_carries_the_float() -> void:
 	var data := CrossingSnapshot.of(crossing).to_dict()
 	data.erase("refloated")
 	assert_null(CrossingSnapshot.from_dict(data), "one without it is refused")
+
+
+# lo-prometido: the line says that two pieces float it, and two friends in the water have one each.
+func test_two_friends_with_a_piece_each_float_it() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 2, 30.0, 90.0, [CrossingBeat.create(1.0, K.ROCK, 0)] as Array[RefCounted])
+	var friend: int = crossing.peers()[1]
+	for peer: int in crossing.peers():
+		for slot: InventorySlot in crossing.body_of(peer).inventory.slots:
+			slot.clear()
+	CrossingRig.run(crossing, 1.5)
+	assert_true(crossing.integrity.broken)
+	crossing.body_of(friend).inventory.add(&"driftwood", 1)
+	assert_false(crossing.can_refloat_by(friend), "one piece between two is not enough")
+	crossing.body_of(1).inventory.add(&"driftwood", 1)
+	assert_true(crossing.can_refloat_by(friend))
+	assert_true(crossing.can_refloat_by(1))
+	CrossingRig.run(crossing, 0.1)
+	assert_eq(crossing.play_state()["wood"], 2, "and the host tells every screen")
+	_lash(crossing)
+	assert_true(crossing.integrity.intact())
+	for peer: int in crossing.peers():
+		assert_eq(crossing.body_of(peer).inventory.count_id(&"driftwood"), 0, "a piece from each")
+
+
+func test_empty_hands_float_nothing_whatever_a_friend_carries() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 2, 30.0, 90.0, [CrossingBeat.create(1.0, K.ROCK, 0)] as Array[RefCounted])
+	var friend: int = crossing.peers()[1]
+	CrossingRig.run(crossing, 1.5)
+	crossing.body_of(1).inventory.remove_id(&"driftwood", 99)
+	crossing.body_of(friend).inventory.add(&"driftwood", 2)
+	assert_false(crossing.can_refloat_by(1))
+	assert_true(crossing.refloat_by(friend), "whoever has the wood does it")

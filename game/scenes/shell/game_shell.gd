@@ -1077,7 +1077,8 @@ func _on_host_lost() -> void:
 		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED), NetFailure.Reason.JOIN_DROPPED)
 		return
 	_was_in = _request.target.label if _request != null and _request.target != null else ""
-	_way_back_until_s = float(clock.call()) + CoopSession.DISCONNECT_DOWNED_S
+	var kept_s: float = session.place_kept_s(_own_body()) if is_instance_valid(session) else CoopSession.DISCONNECT_DOWNED_S
+	_way_back_until_s = float(clock.call()) + kept_s
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
@@ -1113,7 +1114,7 @@ func _on_host_lost() -> void:
 	host_lost_screen.back_requested.connect(_leave_host_lost)
 	if way_back != null and not called_off:
 		host_lost_screen.return_requested.connect(_return_to_run.bind(way_back))
-		host_lost_screen.offer_return(dead, returns)
+		host_lost_screen.offer_return(dead, returns, kept_s)
 	if session != null and session.put_away:
 		host_lost_screen.tell_put_away(dead, returns)
 	elif called_off:
@@ -1503,6 +1504,8 @@ func _build_run(as_client: bool = false) -> void:
 	travel.leaves_threads = true
 	travel.island_loaded.connect(_on_island_loaded)
 	travel.left_the_chain.connect(_check_run_over)
+	# seguir-sin: past the last island there is no travel to wait for: the friend carried over ends the run.
+	SeguirSin.of(session).brought.connect(func(_peers: Array[int]) -> void: _check_run_over())
 	# la-travesia: this peer's libreta (its profile sits beside the settings file).
 	LibretaKeeper.attach(travel, Perfil.path_beside(settings_path))
 	# travel-fade: an island's line is also read on the fade that brings the island in.
