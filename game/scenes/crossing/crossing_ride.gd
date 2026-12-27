@@ -62,6 +62,7 @@ func _exit_tree() -> void:
 	for look: PlayerLook in _riding:
 		if is_instance_valid(look):
 			look.ride_px = Vector2.ZERO
+			look.beside_px = Vector2.ZERO
 	_riding.clear()
 
 
@@ -348,12 +349,15 @@ func _carry_riders(crossing: Crossing) -> void:
 			continue
 		var state: Crossing.Rider = crossing.rider_state(peer)
 		look.ride_px = Vector2.ZERO
+		look.beside_px = Vector2.ZERO
 		if state == Crossing.Rider.IN_WATER and crossing.sea_rect().has_point(body.global_position):
-			look.ride_px = Vector2(0.0, _swell(crossing, crossing.deck_center().x).x) + beside(crossing, peer, body.global_position)
+			look.beside_px = beside(crossing, peer, body.global_position)
+			look.ride_px = Vector2(0.0, _swell(crossing, crossing.deck_center().x).x) + look.beside_px
 		elif state != Crossing.Rider.IN_WATER and crossing.deck_rect_of(peer).grow(ABOARD_SLACK_PX).has_point(body.global_position):
 			look.ride_px = moved_at(body.global_position) if crossing.vessel_of(peer).intact() else Vector2.ZERO
 		now.append(look)
 	for look: PlayerLook in _riding:
 		if is_instance_valid(look) and not now.has(look):
 			look.ride_px = Vector2.ZERO
+			look.beside_px = Vector2.ZERO
 	_riding = now

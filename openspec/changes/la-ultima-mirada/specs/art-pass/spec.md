@@ -51,3 +51,21 @@ One answer, `CrossingRide.at(crossing, point)`, SHALL say how far a thing on the
 - **GIVEN** four riders on a row of boards and a swell called from the west
 - **WHEN** it lands and runs on
 - **THEN** the westernmost board rises as it lands, alone as with one offline player, and each of the others with the crest under it, none before
+
+## ADDED Requirements
+
+### Requirement: What is over a figure goes where the figure is
+What is written or marked over a player (the name tag, a speech bubble and its tail, the change floats, the marks over the head, a prompt over them) SHALL stand over the figure as it is drawn, not over its place in the rules, wherever the two part: dragged, on the way over the side and back, held on to a hull, or swimming beside a hull whose picture is wider than its deck. The rock of the sea is left out, so no words go up and down with it. Drawing only; the same with exactly 1 player, offline.
+
+#### Scenario: Solo, beside the raft
+- **GIVEN** one offline player in the water against the raft's side, drawn 12 px or more off their place
+- **WHEN** they say something
+- **THEN** the bubble's tail points at their head and not at the planks
+
+### Requirement: A light on the sea goes with what it is on
+By night the pool of clear water round a rock, a piece of driftwood or flotsam SHALL be where that thing is drawn: one that has struck a hull and is pushed aside takes its pool along. Drawing only; the same with exactly 1 player, offline.
+
+#### Scenario: Solo, a rock at night
+- **GIVEN** one offline player on a night crossing whose raft a rock strikes
+- **WHEN** it is thrown aside and goes on astern
+- **THEN** the pool of clear water is round it all the way, and none runs beside it over empty water

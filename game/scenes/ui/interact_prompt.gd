@@ -1230,6 +1230,8 @@ func _show(said: PackedStringArray) -> void:
 				# A small sun-yellow mark stays over the target, so it is plain what the prompt names;
 				# none where it would land on the body itself (a craft at the player's own feet).
 				_mark_at = anchor + Vector2(0.0, -MARK_RISE_PX)
+	if _mark_at != NO_MARK and _on_words(_mark_at):
+		_mark_at = NO_MARK
 	position = rect.position
 	size = rect.size
 	panel.position = Vector2.ZERO
@@ -1329,6 +1331,20 @@ func only_waits() -> bool:
 	return visible and not is_instance_valid(target) and is_instance_valid(_shown_on) and _shown_on is FoodPoint
 
 
+# la-ultima-mirada: whether the mark with its tip at `tip` would be drawn on what somebody says.
+func _on_words(tip: Vector2) -> bool:
+	var drawn := Rect2(tip + Vector2(-3.0, -4.0), Vector2(7.0, 6.0))
+	for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
+		var bubble := node as SpeechBubble
+		if bubble == null or bubble.label == null or bubble.is_queued_for_deletion() or not bubble.is_visible_in_tree() or bubble.multiplayer != body.multiplayer:
+			continue
+		var plate: Rect2 = bubble.plate_rect()
+		var from: Vector2 = to_hud.call(plate.position)
+		if Rect2(from, (to_hud.call(plate.end) as Vector2) - from).intersects(drawn):
+			return true
+	return false
+
+
 ## letra-clara: where the target mark is drawn (HUD pixels, its bottom tip), or NO_MARK when the prompt
 ## sits over its target and needs none.
 func mark_position() -> Vector2:
@@ -1355,7 +1371,7 @@ func _draw() -> void:
 func _over_player(player: PlayerBody) -> Vector2:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
 	# se-te-ve-en-el-cuerpo: over the figure, wherever it is drawn: one who is dragged lies off their place.
-	var off: Vector2 = DragLook.off_of(player)
+	var off: Vector2 = PlayerLook.off_of(player)
 	var origin: Vector2 = (to_hud.call(canvas * off) as Vector2).round()
 	var tag := player.get_node_or_null(^"NameTag") as NameTag
 	var raised: float = tag.raised_px() if tag != null and tag.visible else 0.0
@@ -1463,7 +1479,7 @@ func body_rect(player: PlayerBody) -> Rect2:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
 	var look := player.get_node_or_null(NodePath(NameTag.LOOK_NAME)) as BodyLook
 	var head: float = look.head_y() if look != null else PlayerPose.OFFSET.y
-	var off: Vector2 = DragLook.off_of(player)
+	var off: Vector2 = PlayerLook.off_of(player)
 	var top: Vector2 = to_hud.call(canvas * (Vector2(-BODY_HALF_WIDTH_PX, head) + off))
 	var feet: Vector2 = to_hud.call(canvas * (Vector2(BODY_HALF_WIDTH_PX, FEET_BELOW_PX) + off))
 	return Rect2(top, feet - top)

@@ -286,11 +286,13 @@ static func sea_glints(crossing: Crossing, light_tuning: LightTuning) -> Array[V
 	if crossing == null or crossing.plan == null or crossing.finished:
 		return found
 	var to_world: Transform2D = (crossing.get_parent() as Node2D).global_transform if crossing.get_parent() is Node2D else Transform2D.IDENTITY
+	var hits := CrossingHits.of(crossing)
 	for item: RefCounted in crossing.plan.events:
 		var beat := item as CrossingBeat
 		if beat == null or not crossing.beat_shown(beat) or not crossing.beat_on_sea(beat):
 			continue
-		var at: Vector2 = to_world * crossing.beat_center(beat)
+		# la-ultima-mirada: where it is drawn: one that has struck goes on beside its own way.
+		var at: Vector2 = to_world * (crossing.beat_center(beat) + (hits.shift_of(crossing, beat) if hits != null else Vector2.ZERO))
 		found.append(Vector3(at.x, at.y, (crossing.beat_width_tiles(beat) * 0.5 + light_tuning.glint_tiles) * TILE))
 	for child: Node in crossing.get_children():
 		if child is CrossingCutterLook:

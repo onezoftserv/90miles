@@ -110,6 +110,8 @@ var _voices: Dictionary[PlayerBody, MeterVoice] = {}
 ## winded since they last had their breath.
 var _swam: Dictionary[int, bool] = {}
 var _winded_said: Dictionary[int, bool] = {}
+## la-ultima-mirada: how long each player has been in the sea since they went over the side.
+var _overboard_s: Dictionary[int, float] = {}
 ## lo-que-te-cura: "peer/key" for each wound on now whose line has been said (or passed over).
 var _wounds_said: Dictionary[String, bool] = {}
 ## dicho-a-tiempo: what is killing each player now, once said.
@@ -175,6 +177,7 @@ func tick(delta: float) -> void:
 		if meters.dead:
 			voice.reset()
 			continue
+		_step_overboard(peer_id, delta)
 		var key: StringName = _water_key(peer_id, player)
 		if key == &"":
 			key = _wound_key(peer_id, player)
@@ -342,6 +345,15 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 		_swam[peer_id] = true
 		return SWIM_KEY
 	return &""
+
+
+# la-ultima-mirada: how long `peer_id` has been in the sea beside their vessel, or what is left of it.
+func _step_overboard(peer_id: int, delta: float) -> void:
+	var crossing: Crossing = Crossing.ridden_by(session, peer_id) if session.has_left(peer_id) else null
+	if crossing == null or crossing.rider_state(peer_id) != Crossing.Rider.IN_WATER:
+		_overboard_s.erase(peer_id)
+	else:
+		_overboard_s[peer_id] = _overboard_s[peer_id] + delta if _overboard_s.has(peer_id) else 0.0
 
 
 ## por-que-se-mueve (ui-shell "The rules of the meters are said"): what this peer's own player has just learnt of
@@ -666,7 +678,9 @@ func _quiet(player: PlayerBody, cuts_in: bool = false) -> bool:
 	var meters: SurvivalMeters = player.meters
 	var asleep: bool = player.rest_state != 0 and player.rest_state != PlayerBody.REST_TABLE
 	# te-llevan-preso: whoever the guard is taking is not where their body waits.
-	return held or asleep or meters.downed or meters.last_stand or player.led_away or not player.is_visible_in_tree() \
+	# la-ultima-mirada: nor does anybody speak while they fall into the sea.
+	var falls: bool = _overboard_s.get(session.peer_of(player), INF) < tuning.overboard_s
+	return held or asleep or falls or meters.downed or meters.last_stand or player.led_away or not player.is_visible_in_tree() \
 		or _speaking(player, cuts_in) or _waits_a_turn(player)
 
 

@@ -242,7 +242,7 @@ func _process(delta: float) -> void:
 # bob are closed in the frame they come. How far a friend is drawn from their body is no move of the plate's.
 func _walk(delta: float) -> void:
 	var speaker := get_parent() as PlayerBody
-	var at: Vector2 = position + label.position - (DragLook.off_of(speaker) if speaker != null else Vector2.ZERO)
+	var at: Vector2 = position + label.position - (PlayerLook.off_of(speaker) if speaker != null else Vector2.ZERO)
 	if _was_at != Vector2.INF and _age_s > POP_S:
 		var before: Vector2 = _behind
 		_behind += _was_at - at
@@ -599,7 +599,7 @@ func _stand(hud: InteractPrompt, windows: Array[Rect2], under: bool) -> bool:
 	label.position.x = -roundf(label.size.x / 2.0)
 	# camina-parejo: under the figure, not under the body (_over_y has it already).
 	var speaker := get_parent() as PlayerBody
-	var figure_y: float = DragLook.off_of(speaker).y if speaker != null else 0.0
+	var figure_y: float = PlayerLook.off_of(speaker).y if speaker != null else 0.0
 	position.y = figure_y + UNDER_PX + TAIL_ROWS + PLATE_PAD.y - label.position.y if under else _over_y
 	var prompt: Rect2 = hud.prompt_rect() if under and hud.visible else Rect2()
 	if not prompt.has_area():
@@ -728,7 +728,7 @@ func _place() -> void:
 		return
 	var look := player.get_node_or_null(NodePath(LOOK_NAME)) as BodyLook
 	# se-te-ve-en-el-cuerpo: over the figure of one who is dragged, or the tail pointed at whoever drags them.
-	var off: Vector2 = DragLook.off_of(player)
+	var off: Vector2 = PlayerLook.off_of(player)
 	var bottom: float = (look.head_anchor_y() if look != null else OFFSET.y) + off.y
 	var tag := player.get_node_or_null(NodePath(TAG_NAME)) as NameTag
 	if tag != null and tag.visible and tag.label != null:
@@ -764,7 +764,7 @@ func _over_marks(player: PlayerBody, marks: BodyMarks, bottom: float) -> float:
 # bottom at `bottom` (the player's own pixels): the bubble then goes above it instead of under it.
 func _in_the_way(player: PlayerBody, to_hud: Callable, rect: Rect2, bottom: float) -> bool:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
-	var centre: Vector2 = to_hud.call(canvas * Vector2(DragLook.off_of(player).x, bottom))
+	var centre: Vector2 = to_hud.call(canvas * Vector2(PlayerLook.off_of(player).x, bottom))
 	var mine := Rect2(centre.x - label.size.x / 2.0 - PLATE_PAD.x, centre.y - label.size.y - PLATE_PAD.y - FOOT_PX, label.size.x + PLATE_PAD.x * 2.0, label.size.y + PLATE_PAD.y * 2.0 + FOOT_PX)
 	return mine.intersects(rect)
 
