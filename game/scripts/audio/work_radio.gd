@@ -126,10 +126,10 @@ func _first() -> int:
 func level_now() -> float:
 	if not working() or quieted():
 		return 0.0
-	var body: PlayerBody = _listener()
-	if body == null:
+	var ear: Variant = EarSpot.at(session, local_peer)
+	if ear == null or not _hears_the_camp():
 		return 0.0
-	return tuning.level_at(body.global_position.distance_to(_camp_at) / TILE_PX)
+	return tuning.level_at((ear as Vector2).distance_to(_camp_at) / TILE_PX)
 
 
 ## True while camp work was heard within the linger.
@@ -188,13 +188,16 @@ func _out() -> Node:
 	return audio if audio != null else AudioManager
 
 
-# This peer's player while they can hear the camp: alive, with a body, on an island.
-func _listener() -> PlayerBody:
+# Whether this peer's player, or whoever they watch, can hear the camp: alive, with a body, on an island.
+# la-orilla-del-cangrejo: a crab is ashore, whomever its player watched.
+func _hears_the_camp() -> bool:
+	if EarSpot.as_crab(session, local_peer):
+		return true
 	var body: PlayerBody = EarSpot.body(session, local_peer)
 	if not is_instance_valid(body) or body.meters == null or body.meters.dead or body.left_island:
-		return null
+		return false
 	for node: Node in session.get_children():
 		var crossing := node as Crossing
 		if crossing != null and not crossing.finished and not crossing.is_queued_for_deletion() and crossing.peers().has(EarSpot.peer(session, local_peer)):
-			return null
-	return body
+			return false
+	return true

@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `la-orilla-del-cangrejo`: whoever died and walks as a crab hears all of the beach it walks on (surf, growth, fires, nightfall, hurricane, the camp's radio, the Músico's song), though the friend they had watched has sailed; a killed shark ends the danger's music as a shooed one does; and "Guardar y salir" says that thirst, hunger and energy are almost as when one last began on the island, and that sleep is kept (2026-12-27)
