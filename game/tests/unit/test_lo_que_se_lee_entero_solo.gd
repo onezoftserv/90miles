@@ -12,6 +12,7 @@ var tuning: CompanionBadgeTuning = load(CompanionBadgeTuning.STANDARD_PATH) as C
 
 
 func after_each() -> void:
+	Letra.size = Letra.Size.NORMAL
 	NetManager.leave()
 
 
@@ -44,6 +45,34 @@ func test_no_page_is_left_with_a_line_s_last_word() -> void:
 	assert_gt(paged, 0, "some lines take two pages")
 	assert_eq(RouteWords.pages_of("Corta."), PackedStringArray(["Corta."]))
 	assert_eq(RouteWords.pages_of("").size(), 0)
+
+
+# donde-se-respira: with large letters there are more pages than ends of sentences.
+func test_a_page_ends_where_one_takes_a_breath() -> void:
+	Letra.size = Letra.Size.LARGE
+	var cuts: Dictionary[String, String] = {
+		"In a channel of the mangrove lies a skiff turned on its side, and an old crocodile guards it: at dusk it goes off to hunt for a while. Bail the skiff, nail on six planks, caulk it with resin and give it an oar or a fuel drum; the parts are scattered around the cay.":
+				"In a channel of the mangrove lies a skiff turned on its side, and an old crocodile guards it:",
+		"The rowboat at the dock needs bailing and two oars shaped from hardwood (a shovel oar counts as one); the hardwood lies around the cay.":
+				"The rowboat at the dock needs bailing and two oars shaped from hardwood (a shovel oar counts as one);",
+		"El barco de pesca pasa de noche, temprano y de madrugada, por la playa de piedras. Prende candela en la orilla, o en el farallón: esa la ve seguro. Al mediodía vuelve a pasar: hazle señas.":
+				"El barco de pesca pasa de noche, temprano y de madrugada, por la playa de piedras.",
+	}
+	for line: String in cuts:
+		var pages: PackedStringArray = RouteWords.pages_of(line)
+		assert_eq(pages[0], cuts[line])
+		assert_eq(" ".join(pages), line, "no word is lost")
+	# Of the island's hints, none stops at a word with such a place within a few glyphs of it.
+	for large: bool in [false, true]:
+		Letra.size = Letra.Size.LARGE if large else Letra.Size.NORMAL
+		for line: String in _chain_lines():
+			var pages: PackedStringArray = RouteWords.pages_of(line)
+			for i: int in pages.size() - 1:
+				assert_false(pages[i + 1].begins_with("("), "%s | %s" % [pages[i], pages[i + 1]])
+				if ".!?;:,…)".contains(pages[i].right(1)):
+					continue
+				var last_words: String = pages[i].right(8)
+				assert_false(last_words.contains(",") or last_words.contains(":") or last_words.contains(";"), "%s | %s" % [pages[i], pages[i + 1]])
 
 
 func test_a_second_call_never_covers_the_note_on_show() -> void:

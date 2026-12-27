@@ -192,6 +192,23 @@ func test_the_living_laugh_once_in_a_while() -> void:
 	assert_eq(meters.morale, 40.0 + tuning.laugh_animo, "too far to hear")
 
 
+# el-letrero-vacio: with two friends dead, who was joking could not be told: the words stood right on the crab's name.
+func test_what_it_says_stands_over_its_name() -> void:
+	_tita_is_a_crab()
+	assert_true(crabs.answer(TITA, K.JOKE))
+	var look: CangrejoLook = crabs.looks[TITA]
+	var bubble := look.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	for carried: StringName in [&"", &"coco"]:
+		look.carry(carried)
+		look._process(0.0)
+		for _step: int in 12:
+			bubble._process(1.0 / 60.0)
+		var name_on_screen: Rect2 = look._name.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, look._name.size)
+		assert_true(look._name.is_visible_in_tree())
+		assert_lte(bubble.plate_rect().end.y, name_on_screen.position.y, "carrying '%s'" % carried)
+		assert_gt(bubble.plate_rect().end.y, name_on_screen.position.y - 6.0, "right over it")
+
+
 func test_it_warns_as_an_anima_does() -> void:
 	_tita_is_a_crab()
 	assert_false(crabs.answer(TITA, K.SNAP), "of nothing")

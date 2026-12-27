@@ -386,6 +386,52 @@ func test_a_bubble_keeps_its_side_and_its_rows_whatever_comes_and_goes_beside_it
 			assert_lt(bubble.plate_rect().position.distance_to(stood.position), 16.0, "it makes the few pixels of room that are asked")
 
 
+# el-letrero-vacio: with large letters the sea's own line has two rows, and hung over the first row of what the rider
+# said: over and under them there was no room for three rows, and there was for two.
+func test_a_line_cut_on_both_sides_is_read_in_fewer_rows() -> void:
+	_start()
+	await wait_process_frames(2)
+	var bubble: SpeechBubble = session.show_bubble(me, LINE)
+	bubble.set_process(false)
+	await wait_process_frames(1)
+	for _step: int in 20:
+		bubble._process(FRAME)
+	var stood: Rect2 = bubble.plate_rect()
+	var rows: int = bubble.label.get_line_count()
+	var over := Rect2(0.0, 0.0, 640.0, stood.position.y + 6.0)
+	var under := Rect2(0.0, me.get_global_transform_with_canvas().origin.y + 2.0, 640.0, 200.0)
+	hud.prompt.words_avoid = func() -> Array[Rect2]: return [over, under]
+	for _step: int in floori(SpeechBubble.CUT_S / FRAME) - 2:
+		bubble._process(FRAME)
+	assert_eq(bubble.label.get_line_count(), rows, "what passes over it for a moment does not change its rows")
+	for _step: int in 4:
+		bubble._process(FRAME)
+	assert_lt(bubble.label.get_line_count(), rows, "then in fewer rows")
+	assert_true(bubble._is_whole(), "and all of it is read: %s" % bubble._hud_rect(hud.prompt))
+	var there: Vector2 = bubble.label.size
+	hud.prompt.words_avoid = func() -> Array[Rect2]: return []
+	for _step: int in 60:
+		bubble._process(FRAME)
+	assert_eq(bubble.label.size, there, "once: it does not go back to the rows it had")
+
+
+func test_a_line_cut_on_both_sides_with_no_room_in_fewer_rows_stays_as_it_was() -> void:
+	_start()
+	await wait_process_frames(2)
+	var bubble: SpeechBubble = session.show_bubble(me, LINE)
+	bubble.set_process(false)
+	await wait_process_frames(1)
+	for _step: int in 20:
+		bubble._process(FRAME)
+	var stood: Rect2 = bubble.plate_rect()
+	var size: Vector2 = bubble.label.size
+	hud.prompt.words_avoid = func() -> Array[Rect2]: return [Rect2(0.0, 0.0, 640.0, 360.0)]
+	for _step: int in 60:
+		bubble._process(FRAME)
+		assert_eq(bubble.label.size, size, "in the rows it had")
+		assert_eq(bubble.plate_rect(), stood, "where it stood")
+
+
 func test_a_friends_line_that_was_put_away_comes_back_on_their_other_side() -> void:
 	_start()
 	session._add_player(7)
