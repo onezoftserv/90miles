@@ -78,8 +78,8 @@ func test_a_solo_player_is_slot_0() -> void:
 func test_joiners_take_the_lowest_free_slot_and_a_removed_ones_waits_while_it_can() -> void:
 	var host := net.add_host(_island)
 	assert_eq(_slot(host, CoopSession.HOST_ID), 0, "the host is slot 0")
-	var first := await net.join(_island)
-	var second := await net.join(_island)
+	var first := await net.join(_as(PlayerIdentity.create(), "Papo"))
+	var second := await net.join(_as(PlayerIdentity.create(), "Dayana"))
 	assert_not_null(first)
 	assert_not_null(second)
 	if first == null or second == null:
@@ -92,7 +92,7 @@ func test_joiners_take_the_lowest_free_slot_and_a_removed_ones_waits_while_it_ca
 	assert_true(await wait_until(func() -> bool: return host.is_dropped(first_id), TIMEOUT_S))
 	host._physics_process(CoopSession.DISCONNECT_DOWNED_S + 1.0)
 	assert_null(host.body(first_id), "the first client is removed")
-	var third := await net.join(_island)
+	var third := await net.join(_as(PlayerIdentity.create(), "Tito"))
 	assert_not_null(third)
 	if third == null:
 		return
@@ -100,7 +100,7 @@ func test_joiners_take_the_lowest_free_slot_and_a_removed_ones_waits_while_it_ca
 	# cual-es-cual: the first one's waits for them while there is another.
 	assert_eq(_slot(host, third_id), 3, "the third client gets the last slot")
 	assert_eq(_slot(host, second_id), 2, "the second keeps slot 2")
-	var fourth := await net.join(_island)
+	var fourth := await net.join(_as(PlayerIdentity.create(), "Chela"))
 	assert_not_null(fourth)
 	if fourth == null:
 		return
@@ -109,6 +109,25 @@ func test_joiners_take_the_lowest_free_slot_and_a_removed_ones_waits_while_it_ca
 	assert_true(await net.settle())
 	assert_true(await wait_until(func() -> bool: return _slots_everywhere(third_id, 3) and _slots_everywhere(second_id, 2) and _slots_everywhere(fourth_id, 1), TIMEOUT_S), "every peer draws the same slots")
 
+
+
+# A guest, whom no number tells, comes back as somebody new: nothing waits for them.
+func test_a_removed_guest_frees_their_slot() -> void:
+	var host := net.add_host(_island)
+	var first := await net.join(_island)
+	var second := await net.join(_island)
+	assert_not_null(first)
+	assert_not_null(second)
+	if first == null or second == null:
+		return
+	var first_id: int = net.peer_id(first)
+	net.drop(first)
+	assert_true(await wait_until(func() -> bool: return host.is_dropped(first_id), TIMEOUT_S))
+	host._physics_process(CoopSession.DISCONNECT_DOWNED_S + 1.0)
+	var third := await net.join(_island)
+	assert_not_null(third)
+	if third != null:
+		assert_eq(_slot(host, net.peer_id(third)), 1)
 
 func test_a_late_joiner_draws_every_body_in_the_hosts_slot() -> void:
 	var host := net.add_host(_island)
