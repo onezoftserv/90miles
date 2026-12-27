@@ -225,7 +225,7 @@ func test_who_works_the_raft_is_known_by_it_on_every_screen() -> void:
 		var worker := session.body(id)
 		assert_true(await wait_until(func() -> bool: return BodyTask.of(worker) != null, TIMEOUT_S), who)
 		var why := MeterWhy.of(worker.meters, worker)
-		assert_true(why.thirsty_work and why.tiring_work, "%s: the raft is why their meters fall" % who)
+		assert_true(why.job_thirst_per_s > 0.0 and why.tiring_work, "%s: the raft is why their meters fall" % who)
 		var fx := WorkFx.new()
 		add_child_autofree(fx)
 		fx.set_process(false)

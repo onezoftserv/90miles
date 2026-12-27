@@ -281,10 +281,10 @@ func test_solo_the_meters_say_that_the_raft_s_work_costs_them_from_every_side_of
 		_stand(session.to_global(at))
 		assert_true(body.crafter.start_work(site), str(at))
 		var why := MeterWhy.of(body.meters, body)
-		assert_true(why.thirsty_work and why.tiring_work, "at %s of %s" % [at, bed])
+		assert_true(why.job_thirst_per_s > 0.0 and why.tiring_work, "at %s of %s" % [at, bed])
 		body.crafter.cancel()
 		why = MeterWhy.of(body.meters, body)
-		assert_false(why.thirsty_work or why.tiring_work, "with their hands off it")
+		assert_false(why.job_thirst_per_s > 0.0 or why.tiring_work, "with their hands off it")
 
 
 func test_solo_the_word_beside_the_meters_is_the_work_while_the_raft_is_built() -> void:
@@ -302,7 +302,7 @@ func test_solo_the_word_beside_the_meters_is_the_work_while_the_raft_is_built() 
 	assert_true(body.crafter.start_work(site))
 	var said: Dictionary[StringName, bool] = {}
 	for i: int in 100:
-		body.crafter.advance(0.1)
+		# The body's own step works the site too.
 		body._tick_meters(0.1)
 		hud.step(0.1)
 		said[hud.why_key(DataEnums.Meter.THIRST)] = true
