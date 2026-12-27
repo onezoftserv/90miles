@@ -25,6 +25,8 @@ const BETWEEN_NAMES_PX: float = 3.0
 const LINGER_S: float = 1.0
 ## con-ojos-frescos: a sign this far into a name only touches it.
 const TOUCH_PX: float = 2.0
+## como-lo-traes: the clear pixels between a name and the edge of the picture.
+const EDGE_PX: float = 2.0
 
 ## Set again when the name reaches the host after the spawn (a join during the run).
 var player_name: String = "":
@@ -37,6 +39,8 @@ var meters: SurvivalMeters
 var lost: Callable = Callable()
 # The seconds left of a name that shows for that.
 var _lost_s: float = 0.0
+# Where name_tag.tscn puts the label's left side.
+var _label_left: float = 0.0
 
 ## A layer takes neither its parent's place nor its being shown: `refresh` gives it both.
 @onready var over: CanvasLayer = $Over
@@ -55,6 +59,7 @@ static func label_top_over(player: Node) -> float:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	_label_left = label.position.x
 	label.text = player_name
 	var body := get_parent() as PlayerBody
 	if body != null:
@@ -80,7 +85,7 @@ func refresh() -> void:
 	elif meters.dead:
 		_lost_s = 0.0
 	visible = is_hurt() or _lost_s > 0.0
-	label.position.y = LABEL_TOP_PX - _raise_px()
+	label.position = Vector2(_label_left + aside_px(), LABEL_TOP_PX - _raise_px())
 	_carry()
 	_give_way()
 	# Whole pixels, and a sliver of health is still one (SPD HealthBar.level).
@@ -98,10 +103,28 @@ func raised_px() -> float:
 	return LABEL_TOP_PX - label.position.y
 
 
+## como-lo-traes: how far to the side the name stands so that no edge of the picture cuts it: a hurt friend at the
+## edge had half a name for as long as they stood there. Whoever goes out of the picture takes their name along.
+func aside_px() -> float:
+	if not is_inside_tree():
+		return 0.0
+	var here: Transform2D = get_global_transform_with_canvas()
+	var scale_x: float = maxf(here.get_scale().x, 0.01)
+	var half: float = HudStyle.text_px(label.text) / 2.0
+	var to_left: float = here.origin.x / scale_x - EDGE_PX
+	var to_right: float = get_viewport_rect().size.x / scale_x - EDGE_PX - here.origin.x / scale_x
+	return roundf(clampf(half - to_left, 0.0, half) - clampf(half - to_right, 0.0, half))
+
+
 ## con-nombre-y-apellido: where the words of the name are, in world pixels, with the name raised `up` pixels.
 func name_rect(up: float = 0.0) -> Rect2:
 	var wide: float = HudStyle.text_px(label.text)
-	return Rect2(global_position + Vector2(-wide / 2.0, LABEL_TOP_PX - up), Vector2(wide, HudStyle.ROW_PX))
+	return Rect2(global_position + Vector2(aside_px() - wide / 2.0, LABEL_TOP_PX - up), Vector2(wide, HudStyle.ROW_PX))
+
+
+## como-lo-traes: where the strip of health is, in world pixels.
+func strip_rect() -> Rect2:
+	return Rect2(global_position + strip.position, strip.size)
 
 
 # How far the name goes up so it covers no other: whoever stands nearest the viewer keeps their place, and the
@@ -116,6 +139,11 @@ func _raise_px() -> float:
 			tags.append(tag)
 	tags.sort_custom(_stands_before)
 	var taken: Array[Rect2] = []
+	# como-lo-traes: nor does a strip lie on anybody's letters: with two people on one spot, the one behind had
+	# theirs over the name of the one in front. The clear pixels between two names are not asked of a strip.
+	for tag: NameTag in tags:
+		if tag.is_hurt():
+			taken.append(tag.strip_rect().grow_individual(-BETWEEN_NAMES_PX, 0.0, -BETWEEN_NAMES_PX, 0.0))
 	for tag: NameTag in tags:
 		var up: float = 0.0
 		var moved: bool = true
@@ -155,6 +183,8 @@ func _give_way() -> void:
 		var here: Transform2D = get_global_transform_with_canvas()
 		var words: Rect2 = here * Rect2(name_rect(raised_px()).position - global_position, name_rect().size)
 		var bar: Rect2 = here * strip.get_rect()
+		# como-lo-traes: nor is half a row of letters read along the top or the bottom of the picture.
+		name_free = words.position.y >= -TOUCH_PX and words.end.y <= get_viewport_rect().end.y + TOUCH_PX
 		for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
 			var bubble := node as SpeechBubble
 			# Their own words stand over their name already.

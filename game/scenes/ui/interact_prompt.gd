@@ -90,6 +90,9 @@ const MAX_WIDTH: float = 240.0
 const PAD_PX: float = 3.0
 const TEXT_PX: float = MAX_WIDTH - 2.0 * PAD_PX
 const RISE_PX: float = 12.0
+## como-lo-traes: over a raft or its site, the prompt's bottom lies this far into the first rows of its picture,
+## which are empty: clear of the stakes and of what has been put in.
+const RAFT_TOP_PX: float = 4.0
 ## While the local player works on the target, the prompt's top edge sits this far under it.
 const WORK_DROP_PX: float = 14.0
 ## Over a player the prompt's bottom sits this far above the top of the player's name tag label
@@ -1129,7 +1132,11 @@ func _show(said: PackedStringArray) -> void:
 		rect = place(_over_player(player), box, 0.0, avoid.call())
 	else:
 		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas() * target.to_local(target.spot_for(body.global_position))) as Vector2).round()
-		rect = place(anchor, box, -(WORK_DROP_PX + box.y) if _working else RISE_PX, avoid.call())
+		var rise: float = -(WORK_DROP_PX + box.y) if _working else _rise_over(anchor)
+		rect = place(anchor, box, rise, avoid.call())
+		if rise > RISE_PX and rect.end.y > anchor.y - rise:
+			# No room over the raft for all of it (the clock, a page of the libreta): where any prompt goes.
+			rect = place(anchor, box, RISE_PX, avoid.call())
 		# letra-clara: a prompt never covers a player's drawn body (the local one's hands on the work,
 		# a rider on the raft it names). One that would goes over the head of the body it covers,
 		# above its name tag, where a prompt over a player sits; a working prompt stays under its target.
@@ -1159,6 +1166,23 @@ func _show(said: PackedStringArray) -> void:
 	_shown_on = target
 	_mark_s += get_physics_process_delta_time()
 	queue_redraw()
+
+
+# como-lo-traes: how far over `anchor` the prompt's bottom goes. A raft and its site are three tiles deep, and
+# whoever walks up to one from the side saw the words where the raft was: there it goes over the picture.
+func _rise_over(anchor: Vector2) -> float:
+	var on := target.get_parent() as Node2D
+	var job := on as RaftJob
+	if job != null:
+		on = job.raft
+	var site := on as BuildSite
+	if not is_instance_valid(on) or not (on is Raft or (site != null and site.recipe != null and site.recipe.id == BuildSite.RAFT)):
+		return RISE_PX
+	var look := on.get_node_or_null(NodePath(StructureLook.NODE_NAME)) as StructureLook
+	if look == null or look.frame_top() >= 0.0:
+		return RISE_PX
+	var top: Vector2 = to_hud.call(look.get_global_transform_with_canvas() * Vector2(0.0, look.frame_top()))
+	return maxf(anchor.y - roundf(top.y) - RAFT_TOP_PX, RISE_PX)
 
 
 static func _free_verb() -> StringName:

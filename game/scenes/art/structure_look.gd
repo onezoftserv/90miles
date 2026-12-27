@@ -232,6 +232,12 @@ func frame() -> StringName:
 	return StructureArt.NO_FRAME
 
 
+## como-lo-traes: the top of the frame drawn now, in the look's own pixels; 0 while no frame of the kinds that
+## change as they are worked (a fire, a raft, its site) is drawn.
+func frame_top() -> float:
+	return sprite.position.y + sprite.offset.y if sprite.visible else 0.0
+
+
 ## Where a perched gull stands on this palm, in global coordinates: its look's nest point, leaning
 ## with the crown (palmas-al-viento D6).
 func nest_point() -> Vector2:

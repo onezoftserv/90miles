@@ -519,6 +519,7 @@ func _ready() -> void:
 	meters.window_resized.connect(_stack_under_meters)
 	# por-que-se-mueve: the words beside the meters are part of their window for whatever is drawn near it.
 	meters.why_tags().add_to_group(AVOID_GROUP)
+	meters.why_tags().under = func(rect: Rect2) -> bool: return _under_the_top(meters.get_global_transform() * rect)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
 	strip.danger_called = danger_called
@@ -1294,6 +1295,11 @@ func under_paper(rect: Rect2) -> bool:
 		if (child.call(&"card_rect") as Rect2).intersects(rect):
 			return true
 	return false
+
+
+# como-lo-traes: whether the note at the top, or a paper, lies on `rect`, in HUD pixels.
+func _under_the_top(rect: Rect2) -> bool:
+	return (note_label.visible and not note_label.is_covered() and note_label.get_global_rect().intersects(rect)) or under_paper(rect)
 
 
 ## The index (1-based) of the island the party is on: the island keeper's history, the same on every
