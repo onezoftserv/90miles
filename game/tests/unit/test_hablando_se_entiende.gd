@@ -136,7 +136,8 @@ func test_nobody_jokes_where_the_party_lost_somebody() -> void:
 	companions._join(&"dayana", companions.body_of(PAPO).global_position)
 	companions._lost_at_sea(companions.members[&"dayana"])
 	companions.members[&"dayana"].fate = EndingRoleData.NpcEndState.DIED
-	news._physics_process(NewsKeeper.FIRST_S)
+	# lo-que-acaba-de-pasar: whoever has just joined is left to their hello.
+	news._physics_process(NewsKeeper.TALKED_S)
 	assert_true(news.mourning)
 	assert_false(news.talk_together(), "not on this island")
 	news.island_ready()

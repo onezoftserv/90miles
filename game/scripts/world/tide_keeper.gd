@@ -594,6 +594,20 @@ func flood_key(step: int) -> StringName:
 	return StringName("marea_%d" % step)
 
 
+## un-texto-a-la-vez: what whoever the raft floats off with says of the last step, in `locale`: the variant's own
+## line first, as `flood_line`; and the name it goes by.
+func off_line(locale: String = Habla.locale) -> String:
+	if variant != null and not variant.flood_off_es.is_empty():
+		return Habla.both(variant.flood_off_es, variant.flood_off_en, locale)
+	return Habla.both(tuning.flood_off_es, tuning.flood_off_en, locale) if tuning != null else ""
+
+
+func off_key() -> StringName:
+	if variant != null and not variant.flood_off_es.is_empty():
+		return StringName("marea_%s_a_bordo" % variant.id)
+	return &"marea_a_bordo"
+
+
 ## la-boya: the weather window's text once flood step `step` has come, the variant's first.
 func flood_hint(step: int, locale: String = Habla.locale) -> String:
 	var own: String = variant.flood_text(step, locale, true) if variant != null else ""

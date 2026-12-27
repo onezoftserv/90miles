@@ -71,6 +71,22 @@ func test_solo_nothing_is_said_of_the_sun_in_the_shade_or_late_in_the_day() -> v
 	assert_eq(_said(), "", "in the shade")
 
 
+# la-ultima-lectura: a norte's grey sky leaves its light to burn, and nobody sees a sun in it.
+func test_solo_nobody_sees_the_sun_under_a_norte() -> void:
+	sky.set_norte(NorteTuning.standard().cloud_from_level)
+	_warned(20.0)
+	assert_true(sky.climate.midday and StormRamp.first_drops(sky.weather))
+	assert_eq(_said(), "")
+	sky.set_norte(0)
+	_warned(20.0)
+	assert_has(Array(TUNING.sunshower_es), _said(), "and it was not spent")
+
+
+func test_nobody_is_sent_to_a_shade_there_may_not_be() -> void:
+	for line: String in Array(TUNING.sunshower_es) + Array(TUNING.sunshower_en):
+		assert_false(line.contains("sombra") or line.contains("shade"), "said on a deck too: %s" % line)
+
+
 # ni-los-cangrejos: under the green sky of a hurricane nobody has the sun to laugh at, and what matters then is a roof.
 func test_solo_the_first_drops_of_a_hurricane_are_not_told_as_rain_with_sun() -> void:
 	sky.weather.apply(WeatherCycle.DEFAULT_ID, 0.0, &"huracan", 8.0)

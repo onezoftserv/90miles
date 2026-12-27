@@ -41,6 +41,8 @@ var _xp: Dictionary[DataEnums.Skill, int] = {}
 # shows the right levels.
 var _own: Dictionary[DataEnums.Skill, bool] = {}
 var _tells_joiners: bool = false
+# un-texto-a-la-vez: skill -> the level it last rose from (a lesson lifts two at a time), for its notice.
+var _rose_from: Dictionary[DataEnums.Skill, int] = {}
 
 
 ## The Practica of `player`, or null (a body with no crafter).
@@ -180,6 +182,7 @@ func practise(skill: DataEnums.Skill, event: StringName, length_s: float = 0.0) 
 	changed.emit()
 	var after: int = level(skill)
 	if after > before:
+		_rose_from[skill] = before
 		leveled.emit(skill, after)
 	_tell(false)
 	return after - before
@@ -205,6 +208,7 @@ func teach(skill: DataEnums.Skill, levels: int, own: bool = false) -> int:
 	changed.emit()
 	var after: int = level(skill)
 	if after > before:
+		_rose_from[skill] = before
 		leveled.emit(skill, after)
 	_tell(false)
 	return after - before
@@ -250,6 +254,7 @@ func take_state(row: PackedInt32Array, quiet: bool) -> void:
 		return
 	for skill: DataEnums.Skill in tuning.skills:
 		if level(skill) > before[skill]:
+			_rose_from[skill] = before[skill]
 			leveled.emit(skill, level(skill))
 
 
@@ -263,15 +268,15 @@ func row_text(locale: String) -> String:
 	return tuning.row_separator.join(parts)
 
 
-## The notice for `skill` reaching `reached` in `locale`.
-func gained_line(skill: DataEnums.Skill, reached: int, locale: String) -> String:
-	return tuning.gained_line(skill, reached, reached >= cap(skill), locale) if tuning != null else ""
+## The notice for `skill` reaching `reached` in `locale`, the last level in its way number `way`.
+func gained_line(skill: DataEnums.Skill, reached: int, locale: String, way: int = 0) -> String:
+	return tuning.gained_line(skill, reached, reached >= cap(skill), locale, way) if tuning != null else ""
 
 
 ## lo-que-ya-sabes: the notice whole: `gained_line`, and what the levels give this player now.
-func news_line(skill: DataEnums.Skill, reached: int, locale: String) -> String:
-	var gained: String = gained_line(skill, reached, locale)
-	return "%s. %s" % [gained, tuning.gives_line(skill, reached, locale)] if not gained.is_empty() else ""
+func news_line(skill: DataEnums.Skill, reached: int, locale: String, way: int = 0) -> String:
+	var gained: String = gained_line(skill, reached, locale, way)
+	return "%s. %s" % [gained, tuning.gives_line(skill, reached, locale, _rose_from.get(skill, reached - 1))] if not gained.is_empty() else ""
 
 
 # Host: every other peer hears this player's XP, now and whenever a peer joins. Nothing outside a

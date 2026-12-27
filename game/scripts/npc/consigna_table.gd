@@ -31,6 +31,9 @@ const PATH: String = "res://resources/consignas.tres"
 ## A slogan's sign: the painted words, then the mark (two %s).
 @export_multiline var sign_es: String = ""
 @export_multiline var sign_en: String = ""
+## letra-fresca: the same from the second slogan a player reads in a run (two %s): who paints there was said.
+@export_multiline var sign_again_es: String = ""
+@export_multiline var sign_again_en: String = ""
 ## The found note: one %s for the order. The order is said with these, each one %s for a mark
 ## ("el gallo"): the first, the ones between, the last; joined by `order_join`.
 @export_multiline var hint_es: String = ""
@@ -45,6 +48,9 @@ const PATH: String = "res://resources/consignas.tres"
 ## The libreta's entry for a slogan read: the mark ("un gallo"), then the slogan (two %s).
 @export var libreta_es: String = ""
 @export var libreta_en: String = ""
+## lo-que-acaba-de-pasar: the libreta's line for a slogan with another read before it this run.
+@export var libreta_again_es: String = ""
+@export var libreta_again_en: String = ""
 ## The libreta's entry when the order is read whole and the cache shows.
 @export_multiline var solved_es: String = ""
 @export_multiline var solved_en: String = ""
@@ -70,10 +76,13 @@ func holds_slogans(index: int) -> bool:
 	return islands.has(index) and not slogans.is_empty() and per_island > 0
 
 
-## The sign's words for slogan `row` in `locale`, as they are painted (the sign says them).
-func sign_text(row: int, locale: String) -> String:
+## The sign's words for slogan `row` in `locale`, as they are painted (the sign says them); letra-fresca: `again`,
+## with another read before it this run.
+func sign_text(row: int, locale: String, again: bool = false) -> String:
 	var slogan := slogans[row]
-	return Habla.raw(sign_es % [slogan.text_es, slogan.mark_a_es], sign_en % [slogan.text_en, slogan.mark_a_en], locale)
+	var es: String = (sign_again_es if again else sign_es) % [slogan.text_es, slogan.mark_a_es]
+	var en: String = (sign_again_en if again else sign_en) % [slogan.text_en, slogan.mark_a_en]
+	return Habla.raw(es, en, locale)
 
 
 ## The found note's words in `locale` for the slogans `rows` (table rows, in reading order), as they are written.
@@ -86,13 +95,14 @@ func hint_text(rows: PackedInt32Array, locale: String) -> String:
 	return Habla.raw(hint_es, hint_en, locale) % order_join.join(parts)
 
 
-## The libreta's line for slogan `row`: both languages, as a line the libreta can keep.
-func libreta_line(row: int) -> DialogueLineData:
+## The libreta's line for slogan `row`: both languages, as a line the libreta can keep. lo-que-acaba-de-pasar:
+## `again`, with another read before it this run, in fewer words.
+func libreta_line(row: int, again: bool = false) -> DialogueLineData:
 	var slogan := slogans[row]
 	var line := DialogueLineData.new()
 	line.id = StringName("consigna_%s" % slogan.id)
-	line.text_es = libreta_es % [slogan.mark_a_es, slogan.text_es]
-	line.text_en = libreta_en % [slogan.mark_a_en, slogan.text_en]
+	line.text_es = (libreta_again_es if again else libreta_es) % [slogan.mark_a_es, slogan.text_es]
+	line.text_en = (libreta_again_en if again else libreta_en) % [slogan.mark_a_en, slogan.text_en]
 	return line
 
 

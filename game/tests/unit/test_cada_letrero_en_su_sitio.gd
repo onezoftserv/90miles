@@ -7,8 +7,8 @@ extends GutTest
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const K := CrossingBeat.Kind
 const FRAME: float = 1.0 / 60.0
-const NOTE_ES: String = "La guardia viene a registrar la candela. Mientras buscan allá, nadie mira el mar."
-const LONG_NOTE_ES: String = "La guardia viene a registrar la candela. Mientras buscan allá, nadie mira el mar. Y si alguien pregunta, aquí nadie ha visto candela, ni humo, ni balsa, ni na' que flote."
+const NOTE_ES: String = "La guardia viene a registrar la candela. Mientras buscan allá, nadie te ve zarpar."
+const LONG_NOTE_ES: String = "La guardia viene a registrar la candela. Mientras buscan allá, nadie te ve zarpar. Y si alguien pregunta, aquí nadie ha visto candela, ni humo, ni balsa, ni na' que flote."
 
 var crossing: Crossing
 var hud: RunHud

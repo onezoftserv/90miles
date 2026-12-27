@@ -50,7 +50,8 @@ const SECONDS_PER_MINUTE: float = 60.0
 @export var skill_names: Dictionary[DataEnums.Skill, PackedStringArray] = {}
 @export var short_names: Dictionary[DataEnums.Skill, PackedStringArray] = {}
 ## Spanish then English: the notice a player reads when a level is gained ("%s %d": the skill's
-## name, the level), and the one for the last level they can reach.
+## name, the level), and the one for the last level they can reach, in ways (la-ultima-lectura; add at the end):
+## what a run carries over stops short of that level, so many a run reads it again.
 @export var level_line: PackedStringArray = PackedStringArray()
 @export var top_line: PackedStringArray = PackedStringArray()
 ## lo-que-ya-sabes: what the levels give now, under the notice, Spanish then English ("%d%%" where the skill
@@ -118,17 +119,20 @@ func short_name(skill: DataEnums.Skill, locale: String) -> String:
 	return HudText.pick(short_names.get(skill, PackedStringArray()), locale)
 
 
-## The notice for `skill` reaching `level`; `top` for the last level this player can reach.
-func gained_line(skill: DataEnums.Skill, level: int, top: bool, locale: String) -> String:
-	var format: String = HudText.pick(top_line if top else level_line, locale)
+## The notice for `skill` reaching `level`; `top` for the last level this player can reach, in its way number `way`.
+func gained_line(skill: DataEnums.Skill, level: int, top: bool, locale: String, way: int = 0) -> String:
+	var format: String = LineWays.way(top_line, way, locale) if top else HudText.pick(level_line, locale)
 	if format.is_empty() or skill_name(skill, locale).is_empty():
 		return ""
 	return format % [skill_name(skill, locale), level]
 
 
 ## lo-que-ya-sabes: what `level` levels of `skill` give, in words: the whole share over a player with none.
-func gives_line(skill: DataEnums.Skill, level: int, locale: String) -> String:
-	if skill == DataEnums.Skill.NAVIGATION and level >= DriftTuning.standard().navigator_skill_level:
+## un-texto-a-la-vez: the course held against the Stream is given once, by the rise that reaches its level (from
+## level `from`: a lesson lifts two at a time).
+func gives_line(skill: DataEnums.Skill, level: int, locale: String, from: int = level - 1) -> String:
+	var holds: int = DriftTuning.standard().navigator_skill_level
+	if skill == DataEnums.Skill.NAVIGATION and level >= holds and from < holds:
 		return HudText.pick(stream_line, locale)
 	var line: String = HudText.pick(gives_lines.get(skill, PackedStringArray()), locale)
 	return line % roundi((factor(skill, level) - 1.0) * 100.0) if line.contains("%d") else line
@@ -164,8 +168,8 @@ func problems() -> PackedStringArray:
 			found.append("skill %d: nothing says what a level gives" % skill)
 	if stream_line.size() < 2:
 		found.append("nothing says what a navigator's level gives")
-	for pair: PackedStringArray in [level_line, top_line]:
-		if pair.size() < 2 or pair[0].count("%") != 2 or pair[1].count("%") != 2:
+	for ways: PackedStringArray in [level_line, top_line]:
+		if ways.size() < 2 or ways.size() % 2 != 0 or Array(ways).any(func(text: String) -> bool: return text.count("%") != 2):
 			found.append("a notice line is missing or takes no name and level")
 	if line_s <= 0.0 or row_entry.count("%") != 2:
 		found.append("the notice has no time or the row no entry")

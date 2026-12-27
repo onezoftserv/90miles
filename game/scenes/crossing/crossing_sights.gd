@@ -4,7 +4,7 @@ extends Node2D
 ## empty raft, a made bed, the list for a line nobody stands in any more. One on a short crossing, two on
 ## a longer one, in its quiet stretches, and none twice in a run until all have been seen. It passes far
 ## to one side, with no ring round it, so it never reads as something to grab or to dodge, and one rider
-## says a line about it, unless a danger is called or they are already speaking.
+## says a line about it, unless a danger is called, somebody is met on the sea or they are already speaking.
 ##
 ## Every peer works the same ones out from the plan, the run's seed and the island left, so all see the
 ## same thing; nothing is sent and the crossing never changes. The words are, on each screen, the ones its
@@ -123,7 +123,9 @@ func _speak(crossing: Crossing) -> void:
 		var state: Crossing.Rider = crossing.rider_state(peer)
 		if speaker == null or speaker.meters.dead or speaker.downed or (state != Crossing.Rider.ABOARD and state != Crossing.Rider.TIED):
 			continue
-		if speaker.has_node(NodePath(CoopSession.BUBBLE_NAME)) or _in_danger(crossing):
+		# la-ultima-lectura: nor does anybody joke about an empty raft with a man in the water, or beside another raft.
+		var met: bool = crossing.encounters.any(func(encounter: CrossingEncounter) -> bool: return encounter.is_met_now(crossing))
+		if speaker.has_node(NodePath(CoopSession.BUBBLE_NAME)) or _in_danger(crossing) or met:
 			continue
 		var sight := entry["sight"] as SeaSightData
 		session.show_bubble(speaker, crossing.words.line(session, "sight_%s" % sight.id, sight.line, CoopSession.locale_of(session)), null, table.line_s)

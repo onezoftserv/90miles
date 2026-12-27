@@ -128,6 +128,8 @@ const INSIDE_A_HOUSE: Array[Rect2i] = [Rect2i(-2, -4, 5, 3), Rect2i(-1, -5, 3, 1
 ## flavour sign, and reading changes nothing.
 @export_multiline var sign_es: String = ""
 @export_multiline var sign_en: String = ""
+## letra-fresca: what else it says to whoever reads it in another run, as IslandSignData.more_texts.
+@export var more_signs: PackedStringArray = PackedStringArray()
 ## How the sign is drawn: a key of StructureArtData.sign_looks, or empty for the sign board.
 @export var sign_look: StringName = &""
 ## el-fallo (island-generation "A POI's sign rewards its reading"): what the host lands on a player who

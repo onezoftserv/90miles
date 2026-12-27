@@ -106,7 +106,7 @@ script = ExtResource("3_line")
 id = &"turista_el_coco_done_2"
 speaker_id = &"turista"
 text_es = "...Yo no entendí na' de lo que dijiste. Pero yo también lloré un poco. ¿Se dice así, «na'»? Suset me enseña."
-text_en = "...I understood na' of what you said. But I cried a little too. Is \"na'\" right? Suset is teaching me."
+text_en = "...I understood na' of what you said. But I cried a little too. \"Na'\" means nothing, yes? Suset is teaching me."
 emotion = 7
 
 [sub_resource type="Resource" id="State_turista_el_coco_done"]

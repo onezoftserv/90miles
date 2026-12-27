@@ -3,7 +3,7 @@ extends RefCounted
 ## el-lanchero (npcs-dialogue "The boatman's dead motor", "He leaves at dusk"): one boatman's
 ## favour in one run. Pure state the host steps: the parts given, whether the motor runs, how long
 ## he has waited, and when he goes. He leaves when dusk starts (or is already on), never sooner
-## than his minimum stay after the party lands.
+## than his minimum stay after the party lands, nor than the time he owes whoever has just met him.
 
 const EVENT_HURRY: StringName = &"hurry"
 const EVENT_LEFT: StringName = &"left"
@@ -13,11 +13,21 @@ var fixed: bool = false
 var stayed_s: float = 0.0
 var hurried: bool = false
 var gone: bool = false
+## lo-que-acaba-de-pasar: until when, of his own stay, he waits for somebody he has told what he needs.
+var kept_until_s: float = 0.0
 
 
 ## Seconds until he leaves at `time_of_day_s` of the day's clock.
 func left_s(time_of_day_s: float, data: BoatmanData) -> float:
-	return maxf(data.min_stay_s - stayed_s, until_dusk_s(time_of_day_s))
+	return maxf(maxf(data.min_stay_s, kept_until_s) - stayed_s, until_dusk_s(time_of_day_s))
+
+
+## Somebody has just met him: he told them what he needs, and gives them time to look for it. A
+## call to hurry made before that was not for them: he calls once more when that time runs out.
+func meet(data: BoatmanData) -> void:
+	kept_until_s = maxf(kept_until_s, stayed_s + data.talk_stay_s)
+	if data.talk_stay_s > data.hurry_s:
+		hurried = false
 
 
 ## Seconds from `time_of_day_s` to the start of dusk; 0 from dusk to dawn.

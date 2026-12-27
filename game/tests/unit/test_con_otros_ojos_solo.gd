@@ -25,6 +25,7 @@ func after_each() -> void:
 func _norte_line() -> String:
 	var watch: NorteWatch = shell.hud.norte_watch
 	watch.set_process(false)
+	AlbumRig.free_bubble_in(shell.session)
 	shell.session.sky.norte = 0
 	watch.step()
 	shell.session.sky.norte = 1

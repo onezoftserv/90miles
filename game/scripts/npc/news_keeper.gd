@@ -8,12 +8,16 @@ extends NpcRole
 ##   or left behind, a vessel that broke), which those lines and any other data can test.
 ## - Host: ashore, now and then, one companion says over its head what it has to say to a player near it, so
 ##   nobody needs to press a button to hear that they noticed. Everybody on the island reads it, so it has
-##   told them all. After a loss, ashore or on the way there, they give it a while.
+##   told them all. After a loss, ashore or on the way there, they give it a while. en-la-cosa: with everybody
+##   ashore asleep all of it waits, that while included.
 ##   lo-que-hicimos: one companion a topic on each island; the others have theirs on the next one, or when asked.
 ## - Host (hablando-se-entiende, npcs-dialogue "Two companions talk"): with no news, two companions who
 ##   stand together near a player say their exchange, once a run: the opener's state `con_<other>` holds
 ##   both lines, the second in the other's voice and over the other's head. Nobody jokes on an island where
 ##   the party lost somebody, and an exchange every player near knows from an earlier run is not told again.
+## - Host (lo-que-acaba-de-pasar): nobody calls anything out while the guard is on the island, for a while after
+##   somebody joined, nor while a player reads what they were just told. Whoever joined does not call out what
+##   happened before they came: they tell it when asked, as something they heard.
 ## Words only: nothing in the run changes. Works the same with exactly one player offline.
 
 const NODE_NAME: StringName = &"Noticias"
@@ -29,6 +33,8 @@ const FIRST_S: float = 10.0
 const GAP_S: float = 100.0
 const MOURN_S: float = 60.0
 const LOOK_S: float = 2.0
+## lo-que-acaba-de-pasar: seconds after a talk, or after somebody joined, before anybody calls anything out.
+const TALKED_S: float = 20.0
 ## Nobody chats while this blows.
 const QUIET_WEATHER: StringName = &"huracan"
 ## Who is near enough to be told.
@@ -50,6 +56,8 @@ var chatted: Array[String] = []
 var mourning: bool = false
 ## Host: whose loss the companions have already kept quiet for: a dead player's name, "@" and a dead companion's id.
 var gone: Array[String] = []
+## Host: "companion id|topic" of what had already happened when it joined.
+var known_before: Dictionary[String, bool] = {}
 var _wait_s: float = FIRST_S
 # Host: who opened and who is to answer, and in how long (0: nobody).
 var _answer: Array[StringName] = []
@@ -70,12 +78,13 @@ func island_ready() -> void:
 	aired.clear()
 	_look_round()
 	_hush()
-	var broke: bool = keeper.travel != null and keeper.travel.landed_results.any(func(each: CrossingResult) -> bool: return each.broken)
+	var broke: bool = keeper.travel != null and (keeper.travel.came_in_pieces or keeper.travel.landed_results.any(func(each: CrossingResult) -> bool: return each.broken))
 	_mark(BROKE_FLAG, broke)
+	_forget_the_past()
 
 
 func _physics_process(delta: float) -> void:
-	if not is_host():
+	if not is_host() or _nobody_awake():
 		return
 	if _answer_s > 0.0:
 		_answer_s = maxf(_answer_s - delta, 0.0)
@@ -89,8 +98,63 @@ func _physics_process(delta: float) -> void:
 	# With everybody at sea the loss waits for the beach: that is where they keep quiet for it.
 	if not session().peer_ids().any(_is_ashore):
 		return
-	if not _hush() and (speak_up() or talk_together()):
+	if not _hush() and not guard_ashore() and (speak_up() or talk_together()):
 		_wait_s = GAP_S
+
+
+## lo-que-acaba-de-pasar: whether a boat has its people on this island, or rowing in or out.
+func guard_ashore() -> bool:
+	return LaunchSight.squad_out(session())
+
+
+## Host: somebody is reading what they were just told: whoever has something to call out waits.
+func talked() -> void:
+	_wait_s = maxf(_wait_s, TALKED_S)
+
+
+## Host: companion `id` joined just now: what has already happened is hearsay to it.
+func joined(id: StringName) -> void:
+	_look_round()
+	talked()
+	var players := session().peer_ids().map(func(peer_id: int) -> PlayerBody: return session().body(peer_id))
+	for line: DialogueLineData in keeper.talk_of(id).news_lines():
+		if _is_past(line) and players.any(func(player: PlayerBody) -> bool: return player != null and ConditionCheck.all_hold(line.conditions, player)):
+			known_before["%s|%s" % [id, line.slot]] = true
+
+
+# Whether `line` tells of something that happened, and not of the sky or of the place.
+static func _is_past(line: DialogueLineData) -> bool:
+	return line.conditions.any(_tells_of_a_deed)
+
+
+static func _tells_of_a_deed(condition: ConditionData) -> bool:
+	return not condition.negate and (condition.kind == ConditionData.Kind.FLAG_SET or condition.children.any(func(each: DataPart) -> bool: return _tells_of_a_deed(each as ConditionData)))
+
+
+# Host: what somebody knew only from hearsay, and is over (they let the party go, there is another raft), is not
+# kept from what may happen next, with them there.
+func _forget_the_past() -> void:
+	for each: String in known_before.keys():
+		var talk := keeper.talk_of(StringName(each.get_slice("|", 0)))
+		var topic := StringName(each.get_slice("|", 1))
+		if talk == null or not talk.news_lines().any(func(line: DialogueLineData) -> bool: return line.slot == topic and _has_happened(line)):
+			known_before.erase(each)
+
+
+# Whether what `line` tells of has happened, for any player of the run.
+func _has_happened(line: DialogueLineData) -> bool:
+	var deeds: Array[ConditionData] = line.conditions.filter(_tells_of_a_deed)
+	return not deeds.is_empty() and session().peer_ids().any(func(peer_id: int) -> bool:
+		return session().body(peer_id) != null and ConditionCheck.all_hold(deeds, session().body(peer_id)))
+
+
+# The topics companion `id` does not call out: those called out on this island and those from before it came.
+func _not_for(id: StringName) -> Array[StringName]:
+	var out: Array[StringName] = aired.duplicate()
+	for each: String in known_before:
+		if each.get_slice("|", 0) == String(id):
+			out.append(StringName(each.get_slice("|", 1)))
+	return out
 
 
 ## Host: the companion with news for a player near it, the one who spoke up least first, says it over its
@@ -109,7 +173,7 @@ func speak_up() -> bool:
 		var near: Array[PlayerBody] = _near(companions.members[id].body)
 		if near.is_empty():
 			continue
-		var line := keeper.talk_of(id).fresh_news(near[0].get_instance_id(), near[0], aired)
+		var line := keeper.talk_of(id).fresh_news(near[0].get_instance_id(), near[0], _not_for(id))
 		if line != null:
 			speaker = id
 			words = line
@@ -120,7 +184,7 @@ func speak_up() -> bool:
 	var talk := keeper.talk_of(speaker)
 	for peer_id: int in session().peer_ids():
 		var player := session().body(peer_id)
-		if player != null and not session().off_island(peer_id):
+		if player != null and not session().off_island(peer_id) and not player.is_asleep():
 			talk.mark_told(words, player.get_instance_id())
 	companions.call_out.rpc(String(speaker), String(NpcTalk.NEWS), talk.news_index(words))
 	return true
@@ -157,7 +221,7 @@ func talk_together() -> bool:
 # Host: the second line of the exchange, unless either of the two is no longer there to talk.
 func _say_answer() -> void:
 	var members := keeper.companions.members
-	if _answer.all(func(id: StringName) -> bool: return members.has(id) and _can_talk(members[id])):
+	if not guard_ashore() and _answer.all(func(id: StringName) -> bool: return members.has(id) and _can_talk(members[id])):
 		keeper.companions.call_out.rpc(String(_answer[0]), NpcTalk.EXCHANGE % _answer[1], 1)
 
 
@@ -215,6 +279,13 @@ func _hush() -> bool:
 	return lost
 
 
+# en-la-cosa: whether whoever is ashore has their eyes closed. The clock runs many times faster over a sleeper, so
+# a loss would be mourned, and what the others have to say said, before anybody wakes up: it all waits.
+func _nobody_awake() -> bool:
+	var ashore: Array = session().peer_ids().filter(_is_ashore)
+	return not ashore.is_empty() and ashore.all(func(peer_id: int) -> bool: return session().body(peer_id).is_asleep())
+
+
 # Whether player `peer_id` is alive and on the island.
 func _is_ashore(peer_id: int) -> bool:
 	return session().body(peer_id) != null and CoopSession.is_alive(session().body(peer_id)) and not session().off_island(peer_id)
@@ -233,12 +304,12 @@ func _can_talk(member: CompanionKeeper.Member) -> bool:
 			and member.state != null and member.state.alive and not member.state.fled and not member.state.afraid
 
 
-# The players who can hear `body`, the nearest first.
+# The players who can hear `body`, awake, the nearest first.
 func _near(body: CompanionBody) -> Array[PlayerBody]:
 	var found: Array[PlayerBody] = []
 	for peer_id: int in session().peer_ids():
 		var player := session().body(peer_id)
-		if can_act(player) and player.global_position.distance_to(body.global_position) <= EARSHOT_TILES * PlayerBody.TILE_SIZE:
+		if can_act(player) and not player.is_asleep() and player.global_position.distance_to(body.global_position) <= EARSHOT_TILES * PlayerBody.TILE_SIZE:
 			found.append(player)
 	found.sort_custom(func(a: PlayerBody, b: PlayerBody) -> bool:
 		return a.global_position.distance_squared_to(body.global_position) < b.global_position.distance_squared_to(body.global_position))

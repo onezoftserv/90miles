@@ -228,7 +228,7 @@ func test_without_the_wood_he_refuses_with_his_own_line() -> void:
 	var before: Dictionary[StringName, int] = CaptureScene.item_counts(body.inventory)
 	var heard: Array[StringName] = _talk(shell)
 	assert_eq(heard[-1], &"ramon_la_nasa_active_1")
-	assert_eq(keeper.talk_of(RAMON).line(heard[-1]).text_es, "Con eso no arreglo ni una jaula de grillos.")
+	assert_eq(keeper.talk_of(RAMON).line(heard[-1]).text_es, "Sin los dos palos no arreglo ni una jaula de grillos.")
 	assert_eq(CaptureScene.item_counts(body.inventory), before, "nothing is taken and nothing is paid")
 	assert_false(keeper.talk_of(RAMON).quest_done)
 	assert_false(shell.session.run_record.has_flag(&"ramon_la_nasa_done"))

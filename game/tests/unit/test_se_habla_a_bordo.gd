@@ -4,7 +4,7 @@ extends GutTest
 
 const MATES: Array[StringName] = [&"papo", &"dayana", &"el_chino", &"alfredo", &"marisol", &"tania", &"tomas", &"yusnavy", &"yunior", &"ramon"]
 ## How many ways each moment has, at least: a run has five or six crossings.
-const WAYS: Dictionary[StringName, int] = {&"salida": 3, &"calma": 4, &"tiburon": 2, &"golpe": 2, &"turbonada": 1, &"tierra": 3, &"yuma": 1, &"borda": 2, &"agua": 2}
+const WAYS: Dictionary[StringName, int] = {&"salida": 4, &"calma": 5, &"tiburon": 2, &"golpe": 2, &"turbonada": 2, &"tierra": 3, &"yuma": 1, &"borda": 2, &"agua": 2, &"estrecho": 1, &"lancha": 3, &"naufrago": 1}
 const ROWS: int = 2
 
 

@@ -19,8 +19,10 @@ func after_each() -> void:
 	CrossingJobs.learned.clear()
 
 
-# A raft on a quiet sea; `lines` of its riders carry a fishing line.
+# A raft on a quiet sea; `lines` of its riders carry a fishing line. la-ultima-lectura: a rock comes at the very end, far
+# off its course, so there is always something for a watch at the bow to see.
 func _quiet(players: int = 1, lines: bool = false, beats: Array[RefCounted] = []) -> Crossing:
+	beats.append(CrossingBeat.create(88.0, K.ROCK, 9))
 	var crossing := CrossingRig.make(self, &"raft", players, 100.0, 90.0, beats)
 	for peer: int in crossing.peers():
 		var body := crossing.body_of(peer)

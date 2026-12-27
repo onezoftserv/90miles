@@ -406,9 +406,9 @@ func test_every_line_with_a_name_fits_its_row() -> void:
 	for ware: RaftWare in LaBalsa.wares().names:
 		var called: String = ware.name_es + " VIII"
 		for locale: String in ["es", "en"]:
-			assert_lte(HudStyle.text_px(HudText.pick(crossing.broke_named, locale) % [called, 2]), EffectLine.MAX_PX, "%s breaks, %s" % [called, locale])
-			assert_lte(HudStyle.text_px(HudText.pick(crossing.broke_named_no_wood, locale) % [called, 2]), EffectLine.MAX_PX, "%s breaks with no wood, %s" % [called, locale])
-			assert_lte(HudStyle.text_px(HudText.pick(crossing.refloated_named, locale) % called), EffectLine.MAX_PX, "%s floats, %s" % [called, locale])
+			# habla-claro: the crossing's row breaks a long line in two.
+			for line: String in [HudText.pick(crossing.broke_named, locale) % [called, 2], HudText.pick(crossing.broke_named_no_wood, locale) % [called, 2], HudText.pick(crossing.refloated_named, locale) % called]:
+				assert_lte(Letra.wrap(line, CrossingHud.line_width()).size(), CrossingHud.LINE_ROWS, line)
 			assert_lte(HudStyle.text_px(words.line(LaBalsa.BUILT_LINE, locale) % called), EffectLine.MAX_PX, "%s is built, %s" % [called, locale])
 
 

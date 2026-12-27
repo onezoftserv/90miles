@@ -20,6 +20,7 @@ func after_each() -> void:
 	NetManager.leave()
 	_forget()
 	RunSave.enabled = false
+	RunSave._writer = ""
 
 
 func _forget() -> void:
@@ -216,6 +217,19 @@ func test_another_copy_of_the_game_has_the_run() -> void:
 	_shell.start_solo()
 	assert_false(_kept().save())
 	assert_eq(_shell.run_save().read(), played, "a new run never takes the place of one being played")
+
+
+## lo-que-acaba-de-pasar: the window that still plays it counts them as its run ends, so they are not met twice.
+func test_another_copy_counts_whom_it_met() -> void:
+	const RAMON := &"ramon"
+	_shell.start_solo()
+	RecuerdosKeeper.of(_shell.session).met(RAMON)
+	_kept().save()
+	await _cut()
+	RunSave._writer = "another copy"
+	_shell.start_solo()
+	assert_eq(_body().known_by.get(RAMON, 0), 0)
+	assert_eq(Perfil.load_from(Perfil.path_beside(_path)).count_of(Conocidos.COUNT_KEY % RAMON), 0)
 
 
 func test_a_shell_in_a_test_keeps_nothing() -> void:

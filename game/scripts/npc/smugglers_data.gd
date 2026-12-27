@@ -19,6 +19,13 @@ const PATH: String = "res://resources/npc_smugglers_%s.tres"
 @export var deal_backgrounds: Array[StringName] = []
 ## A companion of one of these NPC ids with the party means the deal, always (El Chino).
 @export var deal_companions: Array[StringName] = []
+## lo-que-acaba-de-pasar: nobody who has just landed is seen for this many seconds, and nobody is hailed when
+## less than this is left of the night: there is time to read where one is, and to answer them.
+@export var landing_s: float = 6.0
+@export var dawn_s: float = 20.0
+## la-ultima-lectura: somebody who has just heard their offer has this long to think it over: they wait for the answer
+## past dawn, and never longer than this into the day.
+@export var offer_wait_s: float = 45.0
 ## A robbery: the players they saw are robbed this many seconds after the call.
 @export var rob_s: float = 4.0
 ## A player this many tiles from them when the robbery falls has got away.
@@ -69,3 +76,8 @@ func rolls_deal(run_seed: int, id: StringName, index: int) -> bool:
 ## Whether they are ashore in `phase`.
 func ashore(phase: DataEnums.DayPhase) -> bool:
 	return ashore_phases.has(phase)
+
+
+## lo-que-acaba-de-pasar: whether enough is left of their stay ashore at `time_of_day_s` to begin with somebody.
+func has_time(time_of_day_s: float) -> bool:
+	return ashore(DayClock.phase_at(fposmod(time_of_day_s + dawn_s, DayClock.DAY_S)))

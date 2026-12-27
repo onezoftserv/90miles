@@ -68,8 +68,8 @@ func test_the_raft_inputs_have_their_short_names() -> void:
 
 func test_the_sandbar_launch_line() -> void:
 	var sandbar := load(SANDBAR_PATH) as IslandLayoutData
-	assert_eq(sandbar.launch_line("es"), "Zarpa pa'l cayo")
-	assert_eq(sandbar.launch_line("en"), "Set off for the cay")
+	assert_eq(sandbar.launch_line("es"), "Zarpa pa'l próximo cayo")
+	assert_eq(sandbar.launch_line("en"), "Set off for the next cay")
 
 
 func test_an_empty_launch_line_is_empty_and_english_falls_back() -> void:
@@ -129,4 +129,4 @@ func test_every_clock_word_and_objective_line_has_both_languages() -> void:
 	assert_eq(text.clock_word(&"morning"), "Mañana")
 	assert_eq(text.clock_word(&"afternoon", "en"), "Afternoon")
 	assert_eq(text.objective_line(&"wait_dark"), "Espera la noche pa' zarpar")
-	assert_eq(text.objective_line(&"at_sea", "en"), "Hold on till land")
+	assert_eq(text.objective_line(&"at_sea", "en"), "Make it to land")

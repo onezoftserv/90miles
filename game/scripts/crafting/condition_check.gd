@@ -71,6 +71,19 @@ static func chain_family_of(actor: Node) -> int:
 	return -1
 
 
+## gente-con-memoria (content-data "The island index condition"): which island of the journey (1-based) the
+## party is on, or left when it is at sea (IslandTravel.journey_index, asked as chain_family is); -1 with no
+## session or keeper.
+static func journey_index_of(actor: Node) -> int:
+	var session := CoopSession.of(actor) if actor != null else null
+	if session == null:
+		return -1
+	for child: Node in session.get_children():
+		if child.has_method(&"journey_index"):
+			return child.call(&"journey_index")
+	return -1
+
+
 ## la-luz-de-caridad (content-data "The chain variant condition"): the variant of its chain the island the
 ## party is on is (IslandTravel.chain_variant, asked as chain_family is); &"" on a standard island and
 ## with no session or keeper.
@@ -138,6 +151,11 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 		K.RETURNING:
 			# te-conozco: the actor met NPC `ref_id` in at least `amount` runs before this one.
 			return actor.known_by.get(condition.ref_id, 0) >= maxi(roundi(condition.amount), 1)
+		K.LANDED_WITH:
+			# en-la-cosa: the actor reached Florida with NPC `ref_id` in at least `amount` runs before this one.
+			return actor.landed_with.get(condition.ref_id, 0) >= maxi(roundi(condition.amount), 1)
+		K.TALKED_TO:
+			return _has_talked(actor, condition.ref_id)
 		K.NPC_IN_PARTY:
 			return _companion_with(actor, condition.ref_id)
 		K.HAS_ITEM:
@@ -176,6 +194,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 			return distance_band_of(actor) == int(condition.band)
 		K.CHAIN_FAMILY_IS:
 			return chain_family_of(actor) == int(condition.chain_family)
+		K.ISLAND_INDEX_AT_LEAST:
+			return journey_index_of(actor) >= maxi(roundi(condition.amount), 1)
 		K.BEACON_LIT:
 			# la-candela-del-farallon (content-data "The beacon condition"): the island's cliff-fire keeper.
 			return CandelaKeeper.lit_on(CoopSession.of(actor))
@@ -280,6 +300,12 @@ static func _fire_within(actor: PlayerBody, within_px: float) -> bool:
 		if fire != null and actor.global_position.distance_to(fire.global_position) <= within_px:
 			return true
 	return false
+
+
+# lo-que-acaba-de-pasar: whether `actor` has talked to the NPC `id` this run, on the host (the keeper of who met whom).
+static func _has_talked(actor: PlayerBody, id: StringName) -> bool:
+	var keeper: NpcKeeper = NpcKeeper.of(CoopSession.of(actor))
+	return keeper != null and keeper.talks.has(id) and keeper.has_talked(id, actor)
 
 
 # la-farera (npcs-dialogue "A companion with the party"): whether companion `id` travels with the

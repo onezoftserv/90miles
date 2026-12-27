@@ -169,9 +169,9 @@ func test_a_lone_player_reads_the_cutters_warning_on_a_houses_wall() -> void:
 	if slogan == null:
 		return
 	assert_true(_in_a_house(_cell_of(slogan)), "on a house's wall: %s" % _cell_of(slogan))
-	for word: String in ["guardacostas", "amárrate", "oscuro"]:
+	for word: String in ["guardacostas", "amárrate", "fuera de la luz"]:
 		assert_string_contains(slogan.line_es, word, false)
-	for word: String in ["cutter", "tie yourself down", "dark side"]:
+	for word: String in ["cutter", "tie yourself down", "paddle out of it"]:
 		assert_string_contains(slogan.line_en, word, false)
 	var body := shell.session.body(1)
 	body.global_position = slogan.global_position
@@ -269,7 +269,7 @@ func test_the_almendrons_parts_lie_by_its_start_and_its_hint_is_the_villages() -
 		assert_true(near, "%s lies by the almendrón's start" % part)
 	var routes := shell.session.get_node("Routes") as IslandRoutes
 	assert_true(routes.hint_of(ALMENDRON, "es").begins_with("Los pescadores desarmaron un almendrón"), "the village's almendrón")
-	assert_true(routes.hint_of(ALMENDRON, "en").begins_with("The fishermen stripped an almendrón"))
+	assert_true(routes.hint_of(ALMENDRON, "en").begins_with("The fishermen stripped an old American car, an almendrón"))
 	assert_false(routes.sightings.has(ALMENDRON), "the village as drawn offers its rows nowhere: no car")
 
 

@@ -88,7 +88,8 @@ func test_solo_they_argue_in_turns_while_you_are_near() -> void:
 	for turn: int in 3:
 		group.step(data.argue_every_s)
 	assert_eq(heard.size(), 3)
-	assert_eq([heard[0][0], heard[1][0], heard[2][0]], [group.mate_of(GROUP, 0), group.mate_of(GROUP, 1), keeper.body_of(GROUP)], "each in turn")
+	# gente-con-memoria: the first of them, who hailed, waits for the hail to be read before the argument begins.
+	assert_eq([heard[0][0], heard[1][0], heard[2][0]], [keeper.body_of(GROUP), group.mate_of(GROUP, 0), group.mate_of(GROUP, 1)], "each in turn")
 	assert_ne(heard[0][1], heard[1][1])
 
 

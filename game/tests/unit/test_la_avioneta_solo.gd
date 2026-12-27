@@ -220,7 +220,11 @@ func test_the_reported_raft_meets_the_american_cutter_and_its_capture_lands_them
 	if beat.cutter_side() == CrossingBeat.CUTTER_IN_PORT:
 		beat = CrossingBeat.create(20.0, CrossingBeat.Kind.CUTTER, 0, CrossingBeat.CUTTER_AMERICAN)
 	crossing.plan = CrossingPlan.create(beat.time_s + 40.0, [beat] as Array[RefCounted])
-	assert_eq(crossing.cutter.line_for(crossing, "es"), CutterTuning.of_americans().warn_start[0], "they read who is looking for them")
+	assert_true(crossing.in_stream, "past the key the Stream has the first word")
+	CrossingRig.run(crossing, CrossingText.standard().stream_line_s + 0.2)
+	var sea := crossing.get_node(^"Hud") as CrossingHud
+	sea.local_peer = 1
+	assert_eq(sea.current_line("es"), CutterTuning.of_americans().warn_start[0], "and then they read who is looking for them")
 	var body := shell.session.body(1)
 	var capture := CaptureScene.of(shell.session)
 	CrossingRig.run(crossing, crossing.plan.length_s)

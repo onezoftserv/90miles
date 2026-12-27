@@ -10,7 +10,7 @@ const TALK: String = "%s_talk"
 const ASKS: Dictionary[String, String] = {
 	"ramon|ramon_la_nasa_offer": "3|dos palos",
 	"ramon|watched_ramon_la_nasa_offer": "2|os palos",
-	"ramon|esperanza_ii_greet": "2|res clavos;próximo cayo;aben cuatro;más cerca;e noche",
+	"ramon|esperanza_ii_greet": "3|res clavos;próximo cayo;aben cuatro;más cerca;e noche",
 	"otros_balseros|balseros_la_soga_offer": "3|os rollos;cámara",
 	"los_del_motor|motor_de_la_discordia_offer": "3|mecánico;cuatro clavos;dos cámaras",
 	"yamile|yamile_la_lona_offer": "3|lona;manglar;sal",
@@ -65,6 +65,8 @@ func test_a_lone_player_is_asked_in_other_words_the_next_run() -> void:
 		var opened: Array[StringName] = []
 		for run: int in int(ASKS[ask].get_slice("|", 0)):
 			var body := _listener(perfil)
+			# gente-con-memoria: whoever heard them in an earlier run has met them (Ramón at his boat reads it).
+			body.known_by = {person: run}
 			var talk := NpcTalk.create(GameState.content.get_entry(&"npcs", person) as NpcData, GameState.content, RUN_SEED)
 			var lines: Array[StringName] = talk.state_lines(state, body.get_instance_id(), body)
 			assert_gt(lines.size(), 0, ask)
@@ -88,4 +90,7 @@ func test_a_meal_and_a_drink_are_thanked_in_more_than_two_ways() -> void:
 			for way: DialogueStateData in _ways(id, state):
 				assert_gte(way.lines.size(), DAILY[state], "%s: %s" % [id, state])
 				assert_eq(way.pick, DialogueStateData.Pick.CYCLE, "%s: %s take turns" % [id, state])
+		# Whoever carries a flask says so at the prompt, thanks for the water and asks for it.
+		for state: StringName in [CompanionKeeper.PROMPT_FLASK, CompanionKeeper.FLASK_FILLED, CompanionKeeper.FLASK_FULL, CompanionKeeper.FLASK_EMPTY]:
+			assert_eq(_ways(id, state).size(), 1 if npc.companion.flask_max > 0.0 else 0, "%s has %s" % [id, state])
 	assert_eq(eaters, 10)

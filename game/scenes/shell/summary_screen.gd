@@ -105,8 +105,8 @@ const SETS_OUT_WITH: String = "En tu bulto: %s."
 const NEVER_LANDED: String = "Ese todavía no ha visto la Yuma."
 const OFICIO_SCENE: String = "res://scenes/shell/oficio_screen.tscn"
 const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
-## la-herencia: the skills this run raised for the next one.
-const CARRIED: String = "Lo aprendido se queda. Ya sales con: %s."
+## la-herencia: the skills the next run starts with, when this one raised any.
+const CARRIED: String = "De lo aprendido, te llevas: %s."
 ## los-puntos: what this run banked and what there is. cada-cosa-su-nombre: and that no more fit.
 const POINTS: String = "Puntos: +%d (tienes %d)."
 const POINTS_UP_FULL: String = "Puntos: +%d (tienes %d y no caben más)."
@@ -241,7 +241,7 @@ static func format_length(seconds: float) -> String:
 static func format_companions(saved: int, lost: int) -> String:
 	if saved == 0 and lost == 0:
 		return Habla.t("ninguno")
-	return Habla.t("%d salvados, %d perdidos") % [saved, lost]
+	return Habla.t("%d a salvo, %d sin llegar") % [saved, lost]
 
 
 ## "ninguno" until found texts exist, else how many.
@@ -821,7 +821,7 @@ static func experiencia_text(shown: RunSummary, died: bool = false) -> String:
 		if died:
 			return Habla.t(EXPERIENCIA_DOWN_WITHOUT) % [shown.experiencia_after, shown.experiencia_before]
 		return Habla.t(EXPERIENCIA_UP) % [shown.experiencia_after, shown.experiencia_before, Experiencia.tuning().win_line(shown.nth_landing)]
-	var line: String = Experiencia.tuning().level_line(shown.experiencia_after, Habla.locale, shown.has_landed)
+	var line: String = Experiencia.tuning().level_line(shown.experiencia_after, Habla.locale, shown.landings)
 	var text: String = Habla.t(EXPERIENCIA_SAME) % [shown.experiencia_after, line]
 	if shown.experiencia_after > shown.experiencia_before:
 		text = Habla.t(EXPERIENCIA_UP) % [shown.experiencia_after, shown.experiencia_before, line]

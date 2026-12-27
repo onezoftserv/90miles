@@ -331,10 +331,16 @@ func test_solo_the_loudhailer_calls_the_level_the_first_time_the_boat_is_in_sigh
 	_stay(patrol.vigil_after_s[1])
 	assert_eq(boat.state_name(), &"DOCKED", "in its lap at the sweep level it lands the squad")
 	_look().step(0.0)
-	assert_eq(_look().lines_shown, shown + 2, "the alert's line first")
+	assert_eq(_look().lines_shown, shown + 2)
+	assert_eq(_look().last_line, patrol.vigil_line(2, locale), "la-ultima-lectura: its own line says that the shore will be searched")
+	_look().step(CallWindows.show_s(_look().last_line))
+	boat.squad_state = PatrolRoute.Squad.NONE
+	boat.state_id = PatrolRoute.State.LAP
+	boat.alert_serial += 1
 	_look().step(0.0)
-	assert_eq(_look().last_line, patrol.vigil_line(2, locale), "then the level's")
-	assert_eq(_look().lines_shown, shown + 3)
+	assert_eq(_look().lines_shown, shown + 3, "it says that they are done")
+	_look().step(60.0)
+	assert_eq(_look().lines_shown, shown + 3, "and does not announce a search after it")
 
 
 func test_solo_the_cone_is_drawn_at_the_levels_reach() -> void:

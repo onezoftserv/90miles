@@ -238,7 +238,7 @@ const NEVER_FIRST: String = ".,;:!?)]"
 
 ## The words of `text`, a bracketed key's name whole and (cada-letrero-en-su-sitio) as a Label breaks them:
 ## counted as breaking where it never does, "me! ...Well" left a last row of one short word. lo-chiquito: a short
-## aside ("(+6 útil)") is whole too, and the dot between two things stays with the first, so no row starts with it.
+## aside ("(cabían 6)") is whole too, and the dot between two things stays with the first, so no row starts with it.
 static func words_of(text: String) -> PackedStringArray:
 	var words := PackedStringArray()
 	for word: String in text.split(" ", false):

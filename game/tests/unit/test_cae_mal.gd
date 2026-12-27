@@ -75,7 +75,7 @@ func test_every_raw_food_can_poison_and_says_so() -> void:
 	assert_string_contains(fish.text(), "A veces veneno", "the card says the risk")
 
 
-# el-ingles-al-dia: the notice row holds one line, and "Hunger +35 (+10 useful) · Energy +10 ·
+# el-ingles-al-dia: the notice row holds one line, and "Hunger +35 (room for 10) · Energy +10 ·
 # Sometimes p…" hid the one thing to know before eating it.
 func test_solo_the_row_over_a_raw_food_says_its_risk_whole() -> void:
 	var body := _body()

@@ -22,6 +22,8 @@ var launched: float = 0.0
 var stove: Dictionary = {}
 ## el-guardacostas: the cutter rammed the vessel and took every living rider.
 var caught: bool = false
+## lo-que-acaba-de-pasar: the encounters (their piece ids) somebody aboard helped on the way.
+var helped: Array[StringName] = []
 ## marisol, host only (never sent): a broken raft's inner tubes nobody clung to, and how many living
 ## riders wear a float of their own at the end. Each holds up one companion who cannot swim.
 var tubes_left: int = 0
@@ -36,16 +38,17 @@ func to_dict() -> Dictionary:
 		"drift": drift_offset_tiles,
 		"riders": riders.duplicate(true),
 		"maximum": maximum,
-		"fittings": _fitting_names(),
+		"fittings": _names(fittings),
 		"launched": launched,
 		"caught": caught,
+		"helped": _names(helped),
 	}
 
 
 # Plain strings, so nothing depends on how StringNames travel.
-func _fitting_names() -> Array:
+static func _names(ids: Array[StringName]) -> Array:
 	var names: Array = []
-	for id: StringName in fittings:
+	for id: StringName in ids:
 		names.append(String(id))
 	return names
 
@@ -73,6 +76,11 @@ static func from_dict(data: Dictionary) -> CrossingResult:
 	# el-guardacostas: optional, so an older result still reads.
 	var taken: Variant = data.get("caught", false)
 	result.caught = taken is bool and taken
+	var met: Variant = data.get("helped", [])
+	if met is Array:
+		for encounter: EncounterTuning in CrossingTuning.standard().encounters:
+			if encounter != null and (met as Array).has(String(encounter.piece_id)):
+				result.helped.append(encounter.piece_id)
 	for peer: Variant in data["riders"]:
 		var entry: Variant = data["riders"][peer]
 		if not peer is int or not entry is Dictionary:

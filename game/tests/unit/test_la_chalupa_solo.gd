@@ -245,7 +245,8 @@ func test_solo_rodriguez_remembers_and_the_plea_releases_nobody() -> void:
 	assert_true(lines.has(&"captura_chalupa_no_singular"), "and refused")
 	assert_false(lines.has(&"captura_release_singular_acta"), "no release")
 	assert_false(lines.has(&"captura_return_singular"), "the refusal stands for the return's apology")
-	assert_eq(lines.back(), &"captura_return_acta", "the scene ends as a failed check does")
+	# gente-con-memoria: with the act, and then his way out.
+	assert_eq(lines.slice(-2), [&"captura_return_acta", &"captura_puerto"] as Array[StringName], "the scene ends as a failed check does")
 	assert_eq(_index(), 1, "back to the sandbar")
 	assert_eq(shell.island.layout.id, SANDBAR)
 	assert_eq(body.inventory.count_id(&"lighter"), 0, "without fire sources")
