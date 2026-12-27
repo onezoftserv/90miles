@@ -93,11 +93,15 @@ static var _made: int = 0
 
 ## una-vuelta-mas: these are a friend's words, and there is no place on the picture to read them whole: the friend
 ## stands behind the meters, under the bag, or half off the view. Half a line read as litter, so none of it is
-## drawn until there is room. A quick-chat phrase is then written at the view's edge (PartyMarks).
+## drawn until there is room; its time runs meanwhile. A quick-chat phrase is then written beside them (PartyMarks).
 var tucked: bool = false
 ## una-vuelta-mas: this player's own words, when the friends' that were up already leave them no room (four on a
-## raft, all talking): they take their usual place, and the friends' move off them or wait.
+## raft, all talking): they take their usual place, and the friends' move off them or go until there is room.
 var first: bool = false
+## lo-que-no-cupo: a phrase its speaker chose from the wheel ("¡Cuidao!"): it keeps its place against a thought.
+var called: bool = false
+## lo-que-no-cupo: called once the line has been on show here, whole, for long enough to be understood.
+var when_read: Callable = Callable()
 
 # que-se-lea: the plate hangs under the speaker, its tail up.
 var _under: bool = false
@@ -111,6 +115,8 @@ var _was_at: Vector2 = Vector2.INF
 var _behind: Vector2 = Vector2.ZERO
 var _walk_px_per_s: float = WALK_PX_PER_S
 var _waits: bool = false
+# lo-que-no-cupo: how long it has really been drawn here.
+var _drawn_s: float = 0.0
 
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
@@ -138,8 +144,8 @@ func _ready() -> void:
 
 # It is seen and heard at once, or both wait (`_waits`).
 func _come_up() -> void:
-	visible = not _waits
-	if visible and voice != null:
+	visible = not _waits and not tucked
+	if not _waits and voice != null:
 		voice_player.stream = voice
 		voice_player.play()
 
@@ -183,6 +189,11 @@ func _process(delta: float) -> void:
 	_age_s += real_s
 	refresh()
 	_walk(real_s)
+	if visible:
+		_drawn_s += real_s
+		if when_read.is_valid() and _drawn_s >= read_s(text) * MOSTLY_READ:
+			when_read.call()
+			when_read = Callable()
 	_left_s -= real_s
 	modulate.a = clampf(_left_s / FADE_S, 0.0, 1.0)
 	for waiting: Waiting in after:
@@ -290,7 +301,7 @@ func _find_place() -> void:
 	_find_shape()
 	if first or _is_whole() or not _is_own():
 		return
-	var friends: Array[SpeechBubble] = _older().filter(func(other: SpeechBubble) -> bool: return other._is_a_friends())
+	var friends: Array[SpeechBubble] = _older().filter(func(other: SpeechBubble) -> bool: return other._gives_way())
 	if friends.is_empty():
 		return
 	first = true
@@ -378,26 +389,63 @@ func _find_room() -> void:
 	var windows: Array[Rect2] = hud.words_avoid.call()
 	var was := Vector2(label.position.x, position.y)
 	var was_under: bool = _under
+	var said: Array[Rect2] = []
 	for other: SpeechBubble in older:
-		windows.append(other._hud_rect(hud).grow(CLEAR_GAP_PX - 0.5))
+		said.append(other._hud_rect(hud).grow(CLEAR_GAP_PX - 0.5))
+	windows.append_array(said)
+	# The prompt hangs under a rider too, and is drawn over what is said.
+	var prompt: Rect2 = hud.prompt_rect() if hud.visible else Rect2()
+	if prompt.has_area():
+		said.append(prompt.grow(CLEAR_GAP_PX - 0.5))
 	for under: bool in [not was_under, was_under]:
-		if _stand(hud, windows, under):
+		if _stand(hud, windows, under) or (under and _go_below(hud, windows, said)):
 			return
 	_under = was_under
 	label.position.x = was.x
 	position.y = was.y
 
 
+# lo-que-no-cupo: under the speaker somebody else's words hang already: it goes on below them, as a newer line goes up
+# over the older ones; false with no room there.
+func _go_below(hud: InteractPrompt, windows: Array[Rect2], said: Array[Rect2]) -> bool:
+	var taken: Array[Rect2] = windows + said
+	label.position.x = -roundf(label.size.x / 2.0)
+	for _pass: int in said.size():
+		var mine: Rect2 = _hud_rect(hud)
+		var px: float = mine.size.x / (label.size.x + PLATE_PAD.x * 2.0)
+		var foot: float = mine.position.y
+		for theirs: Rect2 in said:
+			if theirs.intersects(mine):
+				foot = maxf(foot, theirs.end.y)
+		if px <= 0.0 or foot <= mine.position.y:
+			break
+		position.y += ceilf((foot - mine.position.y) / px)
+	return _step_aside(hud, taken)
+
+
 # Said by a player who is not this HUD's own: this player's words, and what the people of the island say, stay.
 func _is_a_friends() -> bool:
-	var speaker := get_parent() as PlayerBody
+	var speaker: PlayerBody = _speaker()
 	var hud: InteractPrompt = _hud_prompt() if speaker != null and is_inside_tree() else null
 	return hud != null and is_instance_valid(hud.body) and hud.body != speaker
 
 
 func _is_own() -> bool:
 	var hud: InteractPrompt = _hud_prompt()
-	return hud != null and is_instance_valid(hud.body) and hud.body == get_parent()
+	return hud != null and is_instance_valid(hud.body) and hud.body == _speaker()
+
+
+# Whether it makes room for this player's own words when both cannot be read.
+func _gives_way() -> bool:
+	return _is_a_friends() and not called
+
+
+# Whose words these are: the player they stand over, or the dead one whose crab says them.
+func _speaker() -> PlayerBody:
+	var crab := get_parent() as CangrejoLook
+	if crab != null:
+		return crab.player if is_instance_valid(crab.player) else null
+	return get_parent() as PlayerBody
 
 
 # dos-a-la-vez: whether all of the plate is in the picture and clear of the HUD's windows, as it stands. True
@@ -512,33 +560,33 @@ func _clear_older() -> void:
 
 
 # dos-lineas: lifted clear of what a friend is saying, the plate can end under the prompt of something farther up (a
-# palm behind them both): the prompt is drawn over the words, so they go on over it.
+# palm behind them both): the prompt is drawn over the words, so they go on over it. lo-que-no-cupo: or on below it.
 func _over_prompt() -> void:
 	var hud: InteractPrompt = _hud_prompt()
-	if hud == null or _under or not hud.visible:
+	if hud == null or not hud.visible:
 		return
 	var mine: Rect2 = _hud_rect(hud)
 	var prompt: Rect2 = hud.prompt_rect()
 	var px: float = mine.size.x / (label.size.x + PLATE_PAD.x * 2.0)
 	if px > 0.0 and mine.intersects(prompt):
-		position.y -= ceilf((mine.end.y - prompt.position.y + CLEAR_GAP_PX) / px)
+		position.y += ceilf((prompt.end.y - mine.position.y + CLEAR_GAP_PX) / px) if _under else -ceilf((mine.end.y - prompt.position.y + CLEAR_GAP_PX) / px)
 
 
 func _older() -> Array[SpeechBubble]:
-	var older: Array[SpeechBubble] = []
+	var others: Array[SpeechBubble] = []
+	var own_first: bool = first
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var other := node as SpeechBubble
 		if other == null or other == self or other.label == null or not other.visible:
 			continue
-		var before: bool = other._born < _born
-		# What the people of the island say keeps its place: a guard's "¡Alto!" is a danger.
-		if first and other._is_a_friends():
-			before = false
-		elif other.first and _is_a_friends():
-			before = true
-		if before:
-			older.append(other)
-	return older
+		others.append(other)
+		own_first = own_first or other.first
+	# One order for all, or three would chase each other round. While this player's own words are `first`, a friend's
+	# thought comes after everything else: also after what the people of the island say (a guard's "¡Alto!" is a danger).
+	return others.filter(func(other: SpeechBubble) -> bool:
+		if own_first and other._gives_way() != _gives_way():
+			return _gives_way()
+		return other._born < _born)
 
 
 func _place() -> void:

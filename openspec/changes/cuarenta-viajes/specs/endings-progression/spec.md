@@ -25,7 +25,7 @@ A death's row on the run summary SHALL say what the death could have been met wi
 - **AND** the second to the sixth open with "Otra vez la misma piedra. A ver si con esto: ", and the seventh with "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: "
 
 #### Scenario: Solo, twice by a creature with one thing to say
-- **GIVEN** a 1-player offline profile whose last run ended by `raya`, which has only its own counter text
+- **GIVEN** a 1-player offline profile whose last run ended by `raya`, which has only its own counter text, and showed its summary
 - **WHEN** the next one ends the same way
 - **THEN** the row says that text again, opening with "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: "
 
@@ -48,6 +48,20 @@ A death's row on the run summary SHALL say what the death could have been met wi
 - **GIVEN** a run in which Papo drowned and Yuni died of thirst
 - **WHEN** Yuni reads the summary
 - **THEN** her own row's tip opens with "Pa' que no te pase otra vez: " and Papo's with "Pa' que no te pase a ti: "
+
+### Requirement: Taken home from the last crossing
+On the summary of a run that a cutter ended (`devuelto`), the row of this peer's living player SHALL say how that could have been met with, as a death's row does ("What to do next time"): after "Pa' que no te pase otra vez: ", or, when their run before this one ended the same way, after "Otra vez la misma piedra. A ver si con esto: " for a tip they have not read in an earlier run and "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: " for one they have; the first tip of the state `devuelto` of `death_tips.tres` they have not read, and once all were read the one read longest ago. The row still has no line about arriving. No other row says it.
+
+#### Scenario: Solo, taken home three times
+- **GIVEN** a 1-player offline profile and two tips for being taken home
+- **WHEN** three runs in a row end that way
+- **THEN** the first says to tie down, the second to paddle for the dark side, and the third to tie down again
+- **AND** the second opens with "Otra vez la misma piedra. A ver si con esto: ", and the third with "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: "
+
+#### Scenario: Solo, arrived
+- **GIVEN** a 1-player offline run
+- **WHEN** its player lands
+- **THEN** their row has no tip
 
 ### Requirement: The closest thing to win
 The run summary SHALL show one thing to try next on a plate of its own between its list and its buttons (on a phone, beside the buttons at its foot), whole and in view whatever the list holds and wherever it is scrolled: the closed keepsake whose count is furthest along, with that count, where a keepsake or an ending that is somebody's counts as half way for three runs, from the one in which the player first met that person; with none begun, whatever is in turn among the closed keepsakes, the unread endings and, from island 3 on, a cay the player has stood on that has a way off they have never used: any such way off, another one each run and named on any of the cays it stands on that they know, so that each of them has its day; one the player uses in the run under way gives its place in the libreta to the next, and no other changes what the libreta asks for. The turn is kept in the profile and moves by one each run, once all that the run won is known and once however many windows or summaries of this install close that run, so none is skipped when another is won, and it waits while something begun is named; a thing a run named and then won before it closed for good gives its turn to the next, so winning it is never why the next run names again what this one ended on. A way off that does not stand on that cay in every run SHALL be said to be there sometimes. Where it takes no more than two rows (three on a phone's summary), the plate, there and on the title, SHALL say more: after a keepsake's hint what the keepsake does, and of a way off its own hint ("What has been seen") in place of "y no la has probao". The hint of a keepsake or of an ending that names a cay SHALL give its mile. What asks for a loss or comes by itself (the endings *Devuelto* and *Los que llegamos*, and once the player has landed the *Medalla de la Caridad* and the galleguito's feather) SHALL be named only when nothing else is left. With nothing left, no plate. Until an install's first landing it SHALL name only what the player has got far enough to try: each keepsake says from which island (its data), and what asks for a landing waits for one; with nothing in reach, the nearest. A keepsake is announced as "un recuerdo"; a player who has read no ending reads "un final", the others "otro final". The Recuerdos page SHALL show the count of a closed keepsake that is begun. Looks left to win are never named.
@@ -105,7 +119,8 @@ The run summary SHALL show one thing to try next on a plate of its own between i
 #### Scenario: Solo, every way off has its day
 - **GIVEN** exactly one player offline who has stood on every cay and only ever left by raft, with nothing else left to win
 - **WHEN** their next four hundred runs end
-- **THEN** every way off that has a hint has been named, each on a cay where it stands
+- **THEN** every way off that has a hint and stands on some cay has been named, each on a cay where it stands (the guard's dinghy, which waits on none, never is)
+- **AND** no two runs in a row name the same one while another is left
 
 #### Scenario: Solo, a way off that comes and goes
 - **GIVEN** the same player, who has used every way off that always stands

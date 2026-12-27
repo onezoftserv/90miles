@@ -55,13 +55,14 @@ func flood_step() -> int:
 	return keeper.bar_step if keeper != null and keeper.bar_floods else 0
 
 
-## The weather window's text in `locale` on an island that floods, or "".
-func hint(locale: String = Habla.locale) -> String:
+## The weather window's text in `locale` on an island that floods, or "". lo-que-no-cupo: `short`, only "Marea" and the
+## time: beside the friends' window there is no room for a step's own words.
+func hint(locale: String = Habla.locale, short: bool = false) -> String:
 	var keeper: TideKeeper = _keeper()
 	if keeper == null or not keeper.bar_floods:
 		return ""
-	var word: String = keeper.flood_hint(keeper.bar_step, locale)
 	var left: float = keeper.bar_left_s()
+	var word: String = "" if short and left >= 0.0 else keeper.flood_hint(keeper.bar_step, locale)
 	return word if left < 0.0 or keeper.tuning == null else keeper.tuning.flood_window(word, left, locale)
 
 

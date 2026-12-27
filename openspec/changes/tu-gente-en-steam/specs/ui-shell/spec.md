@@ -191,7 +191,7 @@ While the player name is "Balsero" and this install has never been asked, the ti
 - **THEN** his seat reads "Robertico", and the question waits for a later title
 
 ### Requirement: Player name
-The player name SHALL be at most 16 characters, default "Balsero". While it is the default, a name from a platform is used in its place ("The name a platform gives"). Cleaning removes control characters and the marks that change text direction or draw nothing (zero-width characters, bidi overrides and isolates). A blank or unprintable name falls back to "Balsero".
+The player name SHALL be at most 16 characters, default "Balsero". While it is the default, a name from a platform is used in its place ("The name a platform gives"). Cleaning removes control characters and the marks that change text direction or draw nothing (zero-width characters, bidi overrides and isolates), and SHALL put together a letter and an accent that come as two characters. A player's name SHALL be shown as it is in every language, also where it is a word of the menus. A blank or unprintable name falls back to "Balsero".
 
 #### Scenario: Name cleaned
 - **WHEN** the player enters a 30-character name with control characters
@@ -201,6 +201,17 @@ The player name SHALL be at most 16 characters, default "Balsero". While it is t
 - **GIVEN** a name that wraps "Yuni" in a right-to-left override
 - **WHEN** it is cleaned
 - **THEN** it reads "Yuni", with no direction marks left
+
+#### Scenario: An accent in a piece of its own
+- **GIVEN** a name whose ñ was copied as an n and a tilde
+- **WHEN** it is cleaned
+- **THEN** it has one ñ, which the game's letters can draw
+
+#### Scenario: Somebody called Salir
+- **GIVEN** a game in English and a friend called "Salir"
+- **WHEN** the lobby, the crew list and the map show their name
+- **THEN** it reads "Salir"
+
 
 #### Scenario: Exactly 1 player, with no platform
 - **GIVEN** exactly 1 player, offline, in a copy without a platform, who chose no name

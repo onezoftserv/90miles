@@ -62,3 +62,4 @@ day_rest_s = Vector2(70, 130)
 night_rest_s = Vector2(40, 80)
 sea_rest_s = Vector2(10, 20)
 after_other_s = 25.0
+heard_after_s = 20.0

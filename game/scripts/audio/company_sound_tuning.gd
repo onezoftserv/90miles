@@ -33,9 +33,13 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 
 @export_group("Sleep")
 @export var snore_id: StringName = &"snore"
-## Seconds after somebody lies down before the first snore, and between two.
+## Seconds after somebody lies down before the first snore, and between two. quien-toca-se-oye: and after one of the party
+## dies or leaves, whoever sleeps: longer than the bells of a death.
 @export var snore_after_s: float = 4.0
 @export var snore_gap_s: Vector2 = Vector2(5.0, 8.0)
+## quien-toca-se-oye: whoever lies with one eye open, waiting for a friend, does not hear themselves snore. This long after
+## the last friend lies down they do, just after the dark has closed (RestTuning.close_eyes_s).
+@export var eyes_shut_snore_s: float = 1.0
 ## The listener's own.
 @export_range(-24.0, 0.0) var own_snore_db: float = -5.0
 ## Each sleeper's own voice: the pitch of the first look and what the next adds, over four of them.
@@ -133,6 +137,8 @@ func problems() -> PackedStringArray:
 		found.append("at least one walker is heard")
 	if snore_after_s < 0.0 or snore_gap_s.x <= 0.0 or snore_gap_s.y < snore_gap_s.x:
 		found.append("the pause between snores must be above 0 and rise")
+	if eyes_shut_snore_s < RestTuning.standard().close_eyes_s:
+		found.append("nobody snores before the dark has closed")
 	if missed_after_s < 0.0:
 		found.append("nothing lands before it is thrown")
 	if laid_id.is_empty() or laid_tiles <= 0.0 or laid_within_s <= 0.0:

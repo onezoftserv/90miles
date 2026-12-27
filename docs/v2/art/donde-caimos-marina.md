@@ -65,7 +65,7 @@ The loose colours are the edges with no dark line on purpose: the water under th
 
 ## What of the spec it answers
 
-`art-pass`, "The places' pictures": a dock of planks with its lamps lit, the yachts the game has, moored, a man with a clipboard and a price board; the light before sunrise; the sand they walked up from; no vessel of theirs, no chair, no lead spot, no word, no brand, no flag. Seen with 1, 4 and 9 people: all whole and clear of the man, the props and the caption. "Solo on the dock": with one player exactly two people stand there. `EndingArtData.problems()` is empty.
+`art-pass`, "The places' pictures": a dock of planks with its lamps lit, the yachts the game has, moored, a man with a clipboard and a price board; the light of daybreak with the lamps still lit; the sand they walked up from; no vessel of theirs, no chair, no lead spot, no word, no brand, no flag. Seen with 1, 4 and 9 people: all whole and clear of the man, the props and the caption. "Solo on the dock": with one player exactly two people stand there. `EndingArtData.problems()` is empty.
 
 ## Decided here
 
