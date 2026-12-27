@@ -2039,8 +2039,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"ramon_flask_filled_3"
 speaker_id = &"ramon"
-text_es = "Pomo lleno, mijo. Con uno así salía yo tres días, y dos eran buscando petróleo."
-text_en = "Full flask, mijo. On one of these I'd go out three days, two of them looking for fuel."
+text_es = "Con un pomo así, mijo, salía yo tres días, y dos eran buscando petróleo."
+text_en = "On a flask like this, mijo, I'd go out three days, two of them looking for fuel."
 emotion = 1
 
 [sub_resource type="Resource" id="State_flask_filled"]
@@ -2611,8 +2611,8 @@ slot = &"lancha"
 script = ExtResource("3_line")
 id = &"ramon_mar_lancha_2"
 speaker_id = &"ramon"
-text_es = "Cuarenta años diciéndoles adiós, mijo. Hoy iba en serio."
-text_en = "Forty years waving them goodbye, mijo. Today I meant it."
+text_es = "Cuarenta años, mijo, y to'avía me gusta más verles la popa."
+text_en = "Forty years, mijo, and I still like them best from behind."
 emotion = 5
 slot = &"lancha"
 
@@ -3011,6 +3011,16 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta"), SubResource("Cond_noticias_caught")])
 
+[sub_resource type="Resource" id="Line_ramon_noticias_acta_juntos_b"]
+script = ExtResource("3_line")
+id = &"ramon_noticias_acta_juntos_b"
+speaker_id = &"ramon"
+text_es = "Me preguntaron la ocupación, mijo. Puse pescador. Y me preguntaron dónde 'taba el pescao."
+text_en = "They asked for my occupation, mijo. I put down fisherman. So they asked where the fish was."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta"), SubResource("Cond_noticias_caught")])
+
 [sub_resource type="Resource" id="Cond_noticias_asalto"]
 script = ExtResource("4_condition")
 kind = 5
@@ -3029,7 +3039,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_asalt
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_noticias_murio"), SubResource("Line_ramon_noticias_companero_murio"), SubResource("Line_ramon_noticias_volvio"), SubResource("Line_ramon_noticias_rota"), SubResource("Line_ramon_noticias_companero_quedo"), SubResource("Line_ramon_noticias_huracan"), SubResource("Line_ramon_noticias_cielo"), SubResource("Line_ramon_noticias_turbonada"), SubResource("Line_ramon_noticias_turbonada_b"), SubResource("Line_ramon_noticias_neblina"), SubResource("Line_ramon_noticias_neblina_b"), SubResource("Line_ramon_noticias_caloron"), SubResource("Line_ramon_noticias_caloron_b"), SubResource("Line_ramon_noticias_acta"), SubResource("Line_ramon_noticias_acta_b"), SubResource("Line_ramon_noticias_acta_juntos"), SubResource("Line_ramon_noticias_asalto"), SubResource("Line_ramon_noticias_ciclon"), SubResource("Line_ramon_noticias_tigre"), SubResource("Line_ramon_noticias_cocodrilo"), SubResource("Line_ramon_noticias_chalupa"), SubResource("Line_ramon_noticias_chapuzon"), SubResource("Line_ramon_noticias_robo"), SubResource("Line_ramon_noticias_boda"), SubResource("Line_ramon_noticias_favor"), SubResource("Line_ramon_noticias_favor_b"), SubResource("Line_ramon_noticias_concurso"), SubResource("Line_ramon_noticias_avioneta"), SubResource("Line_ramon_noticias_fardo"), SubResource("Line_ramon_noticias_nevera"), SubResource("Line_ramon_noticias_sala"), SubResource("Line_ramon_noticias_cola"), SubResource("Line_ramon_noticias_domino"), SubResource("Line_ramon_noticias_multa"), SubResource("Line_ramon_noticias_final"), SubResource("Line_ramon_noticias_final_b"), SubResource("Line_ramon_noticias_manglar"), SubResource("Line_ramon_noticias_manglar_b"), SubResource("Line_ramon_noticias_faro"), SubResource("Line_ramon_noticias_faro_b"), SubResource("Line_ramon_noticias_piedra"), SubResource("Line_ramon_noticias_piedra_b"), SubResource("Line_ramon_noticias_naufragio"), SubResource("Line_ramon_noticias_naufragio_b"), SubResource("Line_ramon_noticias_yates")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_noticias_murio"), SubResource("Line_ramon_noticias_companero_murio"), SubResource("Line_ramon_noticias_volvio"), SubResource("Line_ramon_noticias_rota"), SubResource("Line_ramon_noticias_companero_quedo"), SubResource("Line_ramon_noticias_huracan"), SubResource("Line_ramon_noticias_cielo"), SubResource("Line_ramon_noticias_turbonada"), SubResource("Line_ramon_noticias_turbonada_b"), SubResource("Line_ramon_noticias_neblina"), SubResource("Line_ramon_noticias_neblina_b"), SubResource("Line_ramon_noticias_caloron"), SubResource("Line_ramon_noticias_caloron_b"), SubResource("Line_ramon_noticias_acta"), SubResource("Line_ramon_noticias_acta_b"), SubResource("Line_ramon_noticias_acta_juntos"), SubResource("Line_ramon_noticias_acta_juntos_b"), SubResource("Line_ramon_noticias_asalto"), SubResource("Line_ramon_noticias_ciclon"), SubResource("Line_ramon_noticias_tigre"), SubResource("Line_ramon_noticias_cocodrilo"), SubResource("Line_ramon_noticias_chalupa"), SubResource("Line_ramon_noticias_chapuzon"), SubResource("Line_ramon_noticias_robo"), SubResource("Line_ramon_noticias_boda"), SubResource("Line_ramon_noticias_favor"), SubResource("Line_ramon_noticias_favor_b"), SubResource("Line_ramon_noticias_concurso"), SubResource("Line_ramon_noticias_avioneta"), SubResource("Line_ramon_noticias_fardo"), SubResource("Line_ramon_noticias_nevera"), SubResource("Line_ramon_noticias_sala"), SubResource("Line_ramon_noticias_cola"), SubResource("Line_ramon_noticias_domino"), SubResource("Line_ramon_noticias_multa"), SubResource("Line_ramon_noticias_final"), SubResource("Line_ramon_noticias_final_b"), SubResource("Line_ramon_noticias_manglar"), SubResource("Line_ramon_noticias_manglar_b"), SubResource("Line_ramon_noticias_faro"), SubResource("Line_ramon_noticias_faro_b"), SubResource("Line_ramon_noticias_piedra"), SubResource("Line_ramon_noticias_piedra_b"), SubResource("Line_ramon_noticias_naufragio"), SubResource("Line_ramon_noticias_naufragio_b"), SubResource("Line_ramon_noticias_yates")])
 
 [sub_resource type="Resource" id="Condition_llegamos"]
 script = ExtResource("4_condition")

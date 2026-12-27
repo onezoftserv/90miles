@@ -27,7 +27,7 @@ On a day after the one on which an informer first noticed the party, he SHALL ca
 - **THEN** she tells nobody until the squall is over
 
 ### Requirement: The inspector knows whom he has stopped
-Inspector Garrido SHALL greet a player he has already fined in this run, or who has run from him, as somebody he knows: he says the rule again and what paying in advance is worth, and does not introduce himself as to a stranger. Without either, his first greeting is as it was. Which of the two it is comes from the run's own flags. The same with exactly 1 player, offline.
+Inspector Garrido SHALL greet a player of a party he has already fined in this run, or from which somebody has run from him, as somebody he knows, in words true of whichever of them he speaks to: he says the rule again and what paying in advance is worth, and does not introduce himself as to a stranger. Without either, his first greeting is as it was. Which of the two it is comes from the run's own flags. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, fined and then a talk
 - **GIVEN** exactly one player, offline, whom he fined for a lobster a minute ago
@@ -48,7 +48,7 @@ Smugglers whose offer a player has heard less than 45 s ago (the file's `offer_w
 - **THEN** they are still on the beach, a second talk pays them, and with no second talk they are gone within 45 s
 
 ### Requirement: The most heard lines take turns
-What a companion says in almost every run SHALL have more than one way, and the least recently heard SHALL come first. Each of the ten companions SHALL have at least two ways of answering a bite that leaves it almost as hungry (`fed_poco`), three for Papo and Marisol; two whispers for the guard ashore (`guardia_en_tierra`); at sea two lines of the moment `turbonada` and three of `lancha`; and two lines about a favour the party did (`favor`) that hold while it travels with the party and that say what they speak of, for they may come half an hour after it. A line of `lancha` SHALL be true of the Cuban and of the American cutter, and whether it saw the raft or not; a whisper SHALL still ask for silence or stillness. Dayana SHALL thank whoever bandages her in two ways, and Ramón SHALL ask for the nails of La Esperanza II in three, each asking for the same three nails and promising the same ride. Words only. Solo: the same with exactly 1 player, offline.
+What a companion says in almost every run SHALL have more than one way, and the least recently heard SHALL come first. Each of the ten companions SHALL have at least two ways of answering a bite that leaves it almost as hungry (`fed_poco`), three for Papo and Marisol; two whispers for the guard ashore (`guardia_en_tierra`); at sea two lines of the moment `turbonada` and three of `lancha`; and two lines about a favour the party did (`favor`) that hold while it travels with the party and that say what they speak of, for they may come half an hour after it. A line of `lancha` SHALL be true of the Cuban and of the American cutter, and whether it saw the raft or not; a whisper SHALL still ask for silence, for stillness or to get down. Dayana SHALL thank whoever bandages her in two ways, and Ramón SHALL ask for the nails of La Esperanza II in three, each asking for the same three nails and promising the same ride. Words only. Solo: the same with exactly 1 player, offline.
 
 #### Scenario: Solo, three small bites
 - **GIVEN** exactly one player, offline, with a hungry Papo beside them

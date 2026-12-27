@@ -183,7 +183,8 @@ func test_solo_a_burn_told_in_the_water_sends_nobody_into_it() -> void:
 		assert_false(line.text_es.to_lower().contains("sombra"), line.text_es)
 	# Told once the stroke has passed, they may stand in the shade already: none is an order to walk there.
 	for line: DialogueLineData in _lines().pool(&"burnt"):
-		assert_false(line.text_es.contains("Pa' la sombra"), line.text_es)
+		for order: String in ["pa' la sombra", "un techo"]:
+			assert_false(line.text_es.to_lower().contains(order), line.text_es)
 
 
 # Out at sea the island the player left is still there, and its cells are water under the raft: on deck, dry, they
@@ -198,6 +199,44 @@ func test_solo_a_burn_told_at_sea_speaks_of_no_shore_nearby() -> void:
 			CrossingRig.launch_on(session, &"raft", [1] as Array[int], 100.0, 90.0, [])
 		_burn()
 		assert_eq(_next(), &"burnt_at_sea", "swims: %s" % swims)
+
+
+# The last bar has no roof: under a grey sky or with an open cut nobody is sent to one there either.
+func test_solo_where_no_cell_gives_shade_neither_cloud_nor_cut_names_a_roof() -> void:
+	_start()
+	var bar := GridTerrain.new()
+	bar.fill_rect(Rect2i(-20, -20, 40, 40), T.BEACH)
+	session.terrain = bar
+	body.terrain = bar
+	assert_false(bar.has_shade())
+	body.meters.set_status(S.BLEEDING, true)
+	assert_eq(_next(), &"bleeding")
+	body.meters.heat = 60.0
+	assert_eq(_next(), &"heat_50_bleeding_no_shade")
+	bar.set_shaded(Rect2i(-20, -20, 1, 1))
+	body.meters.heat = 80.0
+	assert_eq(_next(), &"heat_25_bleeding", "a roof goes up, and it may be named")
+	var lines := _lines()
+	var cut: Array[StringName] = [&"heat_50_bleeding_no_shade", &"heat_25_bleeding_no_shade"]
+	var grey: Array[StringName] = [&"heat_50_nublao_no_shade", &"heat_25_nublao_no_shade", &"burnt_nublao_no_shade"]
+	for key: StringName in cut + grey:
+		assert_eq(lines.count(key), 3, key)
+		for line: DialogueLineData in lines.pool(key):
+			assert_string_contains(line.text_es.to_lower(), "herida" if cut.has(key) else "al agua")
+			assert_string_contains(line.text_en.to_lower(), "the cut" if cut.has(key) else "into the water")
+
+
+func test_solo_under_a_grey_sky_on_the_bar_the_water_is_named_alone() -> void:
+	_start()
+	var bar := GridTerrain.new()
+	bar.fill_rect(Rect2i(-20, -20, 40, 40), T.BEACH)
+	session.terrain = bar
+	body.terrain = bar
+	session.sky.set_norte(NorteTuning.standard().cloud_from_level)
+	body.meters.heat = 60.0
+	assert_eq(_next(), &"heat_50_nublao_no_shade")
+	body.meters.heat = 80.0
+	assert_eq(_next(), &"heat_25_nublao_no_shade")
 
 
 func test_the_warning_of_a_stroke_under_a_grey_sky_comes_before_it() -> void:

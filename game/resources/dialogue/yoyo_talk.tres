@@ -58,8 +58,8 @@ text_en = "There are parts scattered around the cay from a launch that ran agrou
 script = ExtResource("3_line")
 id = &"yoyo_waiting_3"
 speaker_id = &"yoyo"
-text_es = "El sol no espera, y yo tampoco."
-text_en = "The sun won't wait, and neither will I."
+text_es = "La guagua no espera, y yo tampoco."
+text_en = "The guagua doesn't wait, and neither do I."
 emotion = 4
 
 [sub_resource type="Resource" id="State_waiting"]

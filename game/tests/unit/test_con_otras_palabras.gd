@@ -90,4 +90,7 @@ func test_a_meal_and_a_drink_are_thanked_in_more_than_two_ways() -> void:
 			for way: DialogueStateData in _ways(id, state):
 				assert_gte(way.lines.size(), DAILY[state], "%s: %s" % [id, state])
 				assert_eq(way.pick, DialogueStateData.Pick.CYCLE, "%s: %s take turns" % [id, state])
+		# Whoever carries a flask says so at the prompt, thanks for the water and asks for it.
+		for state: StringName in [CompanionKeeper.PROMPT_FLASK, CompanionKeeper.FLASK_FILLED, CompanionKeeper.FLASK_FULL, CompanionKeeper.FLASK_EMPTY]:
+			assert_eq(_ways(id, state).size(), 1 if npc.companion.flask_max > 0.0 else 0, "%s has %s" % [id, state])
 	assert_eq(eaters, 10)

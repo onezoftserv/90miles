@@ -31,8 +31,8 @@ What a player says of the sun, the moon or the shade SHALL be true at the hour a
 
 #### Scenario: Solo, the still under a grey sky
 - **GIVEN** one offline player, thirsty, with a nailon and a plastic jug, under the norte's closed sky
-- **WHEN** they say how to make water
-- **THEN** the line promises water for the day there is sun, set up in the open
+- **WHEN** a minute passes, and then the sun comes out
+- **THEN** they say nothing of the still while the sky is shut, and once the sun is out they say how to make water with it, set up in the open
 
 ### Requirement: The visions' notice in other words
 The notice of whoever starts to see things (`seeing_things`) SHALL have at least six ways, each of which doubts what is seen, and each player's own game SHALL show the first they have not read. The same with exactly 1 player, offline.

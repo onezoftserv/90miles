@@ -534,8 +534,8 @@ ref_id = &"inspector_fined"
 script = ExtResource("3_line")
 id = &"garrido_greet_multa_1"
 speaker_id = &"garrido"
-text_es = "Inspector Garrido. La multa ya hizo las presentaciones. Reciba, con retraso, un saludo revolucionario."
-text_en = "Inspector Garrido. The fine has already made the introductions. Receive, somewhat late, a revolutionary greeting."
+text_es = "Inspector Garrido. Ya consta una multa en mi libro, y con eso sobran las presentaciones. Reciba, con retraso, un saludo revolucionario."
+text_en = "Inspector Garrido. There is already a fine in my book, which makes introductions unnecessary. Receive, somewhat late, a revolutionary greeting."
 
 [sub_resource type="Resource" id="Line_garrido_greet_multa_2"]
 script = ExtResource("3_line")

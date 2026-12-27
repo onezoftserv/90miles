@@ -350,6 +350,13 @@ func test_solo_the_fourth_meeting_is_an_old_friend() -> void:
 		assert_string_contains(String(_greets(id)[0]), "_otra_vez_", "the third meeting with %s" % id)
 		body.known_by = {id: 3}
 		assert_string_contains(String(_greets(id)[0]), "_de_siempre_", "the fourth")
+	var known: int = 0
+	for state: DialogueStateData in (GameState.content.get_entry(&"dialogue", &"beat_la_captura") as DialogueData).states:
+		for condition: ConditionData in state.conditions:
+			if condition.kind == ConditionData.Kind.RETURNING and condition.amount > 1.0:
+				known += 1
+				assert_eq(condition.amount, 3.0, "Rodríguez counts as they do")
+	assert_gt(known, 0)
 	var lasts: Array[StringName] = []
 	for state: DialogueStateData in (GameState.content.get_entry(&"dialogue", &"ramon_talk") as DialogueData).states:
 		if state.state == NpcTalk.GREET and state.conditions.size() == 1 and state.conditions[0].kind == ConditionData.Kind.RETURNING and state.conditions[0].amount < 2.0:

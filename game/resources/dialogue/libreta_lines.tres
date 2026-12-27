@@ -189,8 +189,8 @@ text_en = "First thing, your friend's sneakers. His cap made it, more salt than 
 script = ExtResource("3_dl")
 id = &"libreta_promise_kept_8"
 speaker_id = &"player"
-text_es = "También llamaste a tu hermana, como decía la nota. Te esperó a comer igual, y pregunta quién paga la llamada."
-text_en = "You called your sister too, like the note said. She held dinner for you anyway, and asks who's paying for the call."
+text_es = "Llamaste a tu hermana, como decía la nota. Te esperó a comer igual, y pregunta quién paga la llamada."
+text_en = "You called your sister, like the note said. She held dinner for you anyway, and asks who's paying for the call."
 
 [sub_resource type="Resource" id="Line_libreta_promise_kept_9"]
 script = ExtResource("3_dl")
@@ -1536,8 +1536,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_left_default_1")])
 script = ExtResource("3_dl")
 id = &"libreta_after_landing_1"
 speaker_id = &"player"
-text_es = "Ya llegué una vez, y me gustó tanto que vine a ver si me sale de nuevo."
-text_en = "I made it once already, and liked it so much I came back to see if I can do it again."
+text_es = "Yo ya llegué, y me gustó tanto que vine a ver si me sale de nuevo."
+text_en = "I've made it before, and liked it so much I came back to see if I can do it again."
 
 [sub_resource type="Resource" id="Line_libreta_after_landing_2"]
 script = ExtResource("3_dl")

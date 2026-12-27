@@ -27,7 +27,7 @@ The notice that this peer's player sees things SHALL wait until what they are sa
 - **THEN** the row says nothing of them
 
 ### Requirement: The body knows where the water is
-While it rains a player SHALL say no Calor step. Ashore in the rain, thirst SHALL be said in words that ask for something to catch it with, a tarp or a rain catcher (sets `thirst_50_lloviendo`, `thirst_25_lloviendo`, `thirst_0_lloviendo`). At sea, where nothing can be drunk, rain or not, it SHALL be said in words that wait for the shore and name no well, tarp or catcher (`thirst_50_at_sea`, `thirst_25_at_sea`, `thirst_0_at_sea`). A burn told in the water of an island, wading too, SHALL be said in words for that (`burnt_in_water`); at sea, on a deck or in the water, in the sea's own (`burnt_at_sea`), whatever ground the island left behind had there. Solo, offline, the same.
+While it rains a player SHALL say no Calor step. Ashore in the rain, thirst SHALL be said in words that ask for something to catch it with, a tarp or a rain catcher (sets `thirst_50_lloviendo`, `thirst_25_lloviendo`, `thirst_0_lloviendo`). At sea, where nothing can be drunk, rain or not, it SHALL be said in words that wait for the shore and name no well, tarp or catcher (`thirst_50_at_sea`, `thirst_25_at_sea`, `thirst_0_at_sea`). A burn told by day in the water of an island, wading too, SHALL be said in words for that (`burnt_in_water`); by day at sea, on a deck or in the water, in the sea's own (`burnt_at_sea`), whatever ground the island left behind had there; by night the night's words (`burnt_noche`) serve in both places. A speaker with their own set of lines keeps it. Solo, offline, the same.
 
 #### Scenario: Solo, thirsty in a squall
 - **GIVEN** exactly one player, offline, ashore in a squall
@@ -82,7 +82,7 @@ What the player says of the island after its arrival page SHALL take up what tha
 - **THEN** it says that noise drives the bull shark off, and does not tell them to go in with somebody
 
 ### Requirement: Heat at sea under a grey sky
-On a crossing under the grey sky of a norte, the heat's first step SHALL be told in words that name no sun overhead (`heat_50_at_sea_nublao`, three of them), as it already is ashore. The same with exactly 1 player, offline.
+On a crossing under the grey sky of a norte, the heat's first step SHALL be told in words that name no sun overhead (`heat_50_at_sea_nublao`, three of them), as it already is ashore. A speaker with their own set of lines keeps it. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a norte at sea
 - **GIVEN** exactly one player, offline, on a raft under a norte's grey sky

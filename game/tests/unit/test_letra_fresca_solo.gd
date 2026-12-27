@@ -252,13 +252,17 @@ func test_every_text_of_a_sign_is_whole_and_fits_and_keeps_what_it_teaches() -> 
 		"palos_en_cruz": [["Dos palos en cruz", "Two crossed sticks"], ["cav", "ig"]],
 		"paso_del_canal": [["seco", "dry"], ["arrastra los pies", "shuffle your feet"], ["rayas", "stingrays"]],
 		"letrero_hoyo_azul": [["Chicho", "Chicho"], ["motor", "motor"], ["peces león", "lionfish"]],
-		"cartel_se_vende_balsa": [["Dos cámaras, palos y soga", "Two tubes, poles and rope"]],
+		"cartel_se_vende_balsa": [["Dos cámaras", "Two tubes"], ["palos", "poles"], ["soga", "rope"]],
 		"lugar_virgen_del_cayo": [["uno respira mejor", "You breathe easier"]],
 	}
 	for id: String in taught:
 		for at: int in by_id[id].size():
 			for words: Array in taught[id]:
 				assert_string_contains(by_id[id][at], words[at % 2])
+	# Half of the rafts for sale have no rope, so none of their signs swears to it.
+	for at: int in by_id["cartel_se_vende_balsa"].size():
+		var hedge: String = ["(si|según)", "(if|depending)"][at % 2]
+		assert_not_null(RegEx.create_from_string("(soga|rope)[^.]*" + hedge).search(by_id["cartel_se_vende_balsa"][at]), by_id["cartel_se_vende_balsa"][at])
 
 
 # --- the slogans -------------------------------------------------------------------------------------

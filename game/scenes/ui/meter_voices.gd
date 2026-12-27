@@ -245,22 +245,26 @@ func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: Playe
 		return afloat if spoken.count(afloat) > 0 else key
 	if swims or (spoken.count(wet) > 0 and WET_KEYS.has(key) and _wades(player)):
 		return wet
+	var open: bool = session.terrain != null and not session.terrain.has_shade()
 	var bleeding := StringName(key + BLEEDING_SUFFIX)
 	if spoken.count(bleeding) > 0 and player.meters.has_status(DataEnums.Status.BLEEDING):
-		return bleeding
+		return _open_key(spoken, bleeding, open)
 	var rained := StringName(key + RAINING_SUFFIX)
 	if spoken.count(rained) > 0 and session.climate.rain:
 		return rained
 	var clouded := StringName(key + CLOUDED_SUFFIX)
 	if spoken.count(clouded) > 0 and _overcast():
-		return clouded
+		return _open_key(spoken, clouded, open)
 	if key.begins_with(HEAT_KEYS) and spoken.count(PALM_KEY) > 0 and not _palm_said.has(peer_id) and _by_palm(peer_id, player):
 		_palm_said[peer_id] = true
 		key = PALM_KEY
+	return _open_key(spoken, key, open)
+
+
+# `key`, or on an island with no shade (`open`) the set `spoken` has for there: it names no roof to go to.
+func _open_key(spoken: DeathLines, key: StringName, open: bool) -> StringName:
 	var bare := StringName(key + NO_SHADE_SUFFIX)
-	if spoken.count(bare) > 0 and session.terrain != null and not session.terrain.has_shade():
-		return bare
-	return key
+	return bare if open and spoken.count(bare) > 0 else key
 
 
 # Whether a norte has the sky grey.

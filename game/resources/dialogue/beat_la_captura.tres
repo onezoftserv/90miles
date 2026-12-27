@@ -851,7 +851,7 @@ script = ExtResource("4_gvtwb")
 kind = 22
 ref_id = &"rodriguez"
 scope = 2
-amount = 4.0
+amount = 3.0
 
 [sub_resource type="Resource" id="Line_de_siempre_one"]
 script = ExtResource("6_ofart")
@@ -1554,8 +1554,8 @@ emotion = 6
 script = ExtResource("6_ofart")
 id = &"captura_return_d_acta"
 speaker_id = &"rodriguez"
-text_es = "Se procede a la devolución al punto de partida. Se decomisan los medios de ignición y todo objeto que flote. Queda prohibido suspirar en dirección norte."
-text_en = "The return to the point of departure is carried out. The means of ignition and anything that floats are confiscated. Sighing in a northerly direction is prohibited."
+text_es = "Se procede a la devolución al punto de partida. Se decomisan los medios de ignición y la balsa, si la hubiere. Queda prohibido suspirar en dirección norte."
+text_en = "The return to the point of departure is carried out. The means of ignition are confiscated, as is the raft, if any. Sighing in a northerly direction is prohibited."
 
 [sub_resource type="Resource" id="State_captura_return_singular_d"]
 script = ExtResource("2_tfpqk")

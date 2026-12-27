@@ -27,7 +27,7 @@ Once the favour of a balseros group is done in the run, by anybody of the party,
 - **THEN** no hail follows
 
 ### Requirement: The smugglers tell the deal once
-On the deal, the smugglers SHALL tell a player the whole of it (what they have, the price, the photo, how to accept) the first time in a run, and in two lines from then on, on whatever island, and to whoever heard the whole of it in an earlier run. When the guard brought the party back to the island where they stand and the player had heard the deal before in that run, they SHALL say that they know it, and how to accept. Every form of the deal is the offer: the next talk pays. In a robbery, whoever talks to them SHALL hear one of three lines, which take turns over the run. The host remembers whom they told, also in a run left for later. Solo: the same with exactly 1 player, offline.
+On the deal, the smugglers SHALL tell a player the whole of it (what they have, the price, the photo, how to accept) the first time in a run, and in two lines from then on, on whatever island; to whoever heard it in an earlier run, whichever of the two forms they heard longest ago. When the guard brought the party back to the island where they stand and the player had heard the deal before in that run, they SHALL say that they know it, and how to accept. Every form of the deal is the offer: the next talk pays. In a robbery, whoever talks to them SHALL hear one of three lines, which take turns over the run. The host remembers whom they told, also in a run left for later. Solo: the same with exactly 1 player, offline.
 
 #### Scenario: Solo, the second night
 - **GIVEN** one offline player who heard the whole deal on one island and did not pay

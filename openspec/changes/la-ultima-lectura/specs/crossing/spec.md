@@ -47,7 +47,7 @@ What comes out of a cutter's loudhailer (its hails, what it calls in its chase a
 #### Scenario: Solo, the light goes by
 - **GIVEN** one offline rider tied down under the sweep of either cutter
 - **WHEN** the loudhailer speaks and then the light passes
-- **THEN** the hail is in quotation marks, and "Pasó la luz. Nadie nos vio: esos regañan al mar entero, por si acaso." or its like has none
+- **THEN** the hail is in quotation marks, and "Siguieron de largo. Nadie nos vio: esos regañan al mar entero, por si acaso." or its like has none
 
 ### Requirement: A side called stays called
 The way out named for a waterspout, to a rider aboard, and for a rock, debris or a waterspout, to one in the water, SHALL stay the one named, until the other way has become shorter by 2 tiles (data in code, the rocks' own), so letting go of the paddle or one stroke back never turns it round. It is forgotten when that thing has gone or the swimmer is out of its lane, and asked anew if they come back into it. For the swimmer a side with no sea left is never named. With exactly 1 player, offline, the same.

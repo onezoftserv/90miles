@@ -30,6 +30,14 @@ Every text that is new or reworded here: 158. `%s` is filled by the game. The ei
 | `alfredo_hungry_6` | Tengo el estómago bilingüe: pide en español y protesta en inglés. Algo cocinao, please. | My stomach's bilingual: it begs in Spanish and complains in English. Something cooked, please. | hungry: over the head and when talked to | new |
 | `alfredo_hungry_7` | En la consulta yo mandaba cinco comidas al día. Hoy me conformo con una. One. | At my practice I prescribed five meals a day. Today I'd settle for one. Una. | hungry: over the head and when talked to | new |
 | `alfredo_greet_llegamos_1` | My friend! La Florida, la otra vez, me duró lo que dura un cafecito. ¿Repetimos? | My friend! Last time, Florida lasted about as long as a cafecito. Shall we have another? | the first talk of a run, once, when an earlier run landed in Florida with them aboard | new |
+| `alfredo_prompt_flask` | Darle agua a %s | Give %s water | the prompt, with something to drink in hand new |
+| `alfredo_flask_filled_1` | Thank you, mijo. En Hialeah esto viene con hielo, limoncito y la cuenta. | Thank you, mijo. In Hialeah this comes with ice, a slice of lime and the check. | something to drink was poured into the flask new |
+| `alfredo_flask_filled_2` | Agua, cada dos horas y sin receta. Doctor's orders, mijo. | Water, every two hours, no prescription. Órdenes del médico, mijo. | something to drink was poured into the flask new |
+| `alfredo_flask_filled_3` | Perfect. El corazón es una bomba, mijo, y bomba sin agua se traba. | Perfect. The heart's a pump, mijo, and a pump with no water seizes up. | something to drink was poured into the flask new |
+| `alfredo_flask_full_1` | No, no, it's full. Tómatela tú, mijo: esa consulta va por la casa. | No, no, it's full. You drink it, mijo: this visit's on the house. | offered more than the flask takes new |
+| `alfredo_flask_full_2` | Ya 'tá lleno, mijo. Take it easy, que mis riñones ya cobran horas extra. | It's full, mijo. Take it easy, my kidneys are already on overtime. | offered more than the flask takes new |
+| `alfredo_flask_empty_1` | My God, el pomo 'tá seco. Diagnóstico: sed. Tratamiento: agua, please. | My God, the flask is dry. Diagnosis: thirst. Treatment: water, please. | the flask is dry, in a talk new |
+| `alfredo_flask_empty_2` | En Hialeah me quejaba del agua de la pila, mijo. Damn it, tráeme aunque sea de esa. | In Hialeah I used to complain about the tap water, mijo. Damn it, bring me even that. | the flask is dry, in a talk new |
 
 ## Dayana
 
@@ -98,6 +106,14 @@ Every text that is new or reworded here: 158. `%s` is filled by the game. The ei
 | `marisol_hungry_6` | La barriga me crece y el plato no. Saca la cuenta, y de paso saca algo de comer. | My belly's growing and my plate isn't. Do the math, and then do some cooking. | hungry: over the head and when talked to | new |
 | `marisol_hungry_7` | Al niño lo 'toy entreteniendo con canciones hasta que aparezca un plato. Me quedan dos, y una es el himno. | I'm stalling the baby with songs till a plate turns up. I've got two left, and one's the national anthem. | hungry: over the head and when talked to | new |
 | `marisol_greet_llegamos_1` | ¡Polizón, mira quién vino! Ya una vez llegamos juntos, y naciste y to'. Vuelve pa' dentro, que hay que repetir. | Stowaway, look who's here! We made it together once already, and you were born and everything. Back inside, we're doing it again. | the first talk of a run, once, when an earlier run landed in Florida with them aboard | new |
+| `marisol_prompt_flask` | Darle agua a %s | Give %s water | the prompt, with something to drink in hand new |
+| `marisol_flask_filled_1` | Ay, gracias. Un buche pa' mí y otro pa'l polizón, que no paga pasaje pero toma. | Oh, thank you. One sip for me, one for the stowaway, who pays no fare but drinks. | something to drink was poured into the flask new |
+| `marisol_flask_filled_2` | Gracias. El polizón tiene piscina propia, y alguien tiene que echarle agua. | Thanks. The stowaway has a private pool in there, and somebody has to top it up. | something to drink was poured into the flask new |
+| `marisol_flask_filled_3` | Qué alivio. En Cienfuegos la subía yo, cuatro pisos y a cubo. Aquí me la traen. | What a relief. In Cienfuegos I carried it up four floors by the bucket. Here it's delivered. | something to drink was poured into the flask new |
+| `marisol_flask_full_1` | No le cabe más, y a mí tampoco. Tómatela tú, que tú también cuentas. | It won't hold any more, and neither will I. You drink it: you count too. | offered more than the flask takes new |
+| `marisol_flask_full_2` | Ya tenemos, el polizón y yo. Una gota más y hay que enseñarlo a nadar. | We've got plenty, the stowaway and I. One more drop and somebody has to teach him to swim. | offered more than the flask takes new |
+| `marisol_flask_empty_1` | Se me acabó el agua, y aquí la sed viene por dos. ¿Te queda un poquito? | I'm out of water, and in here the thirst comes for two. Got a little left? | the flask is dry, in a talk new |
+| `marisol_flask_empty_2` | El polizón 'tá pateando en seco, pobrecito. Un poquito de agua, por favor. | The stowaway's kicking on dry land, poor thing. A little water, please. | the flask is dry, in a talk new |
 
 ## Papo
 
@@ -142,6 +158,14 @@ Every text that is new or reworded here: 158. `%s` is filled by the game. The ei
 | `tania_forecast_here_1` | 'Tá ahí mismo, con foco y to'. Agáchate, que yo 'toy respirando en minúscula. Hashtag PrimeraFila. | It's right there, searchlight and all. Get down: I'm breathing in lowercase. Hashtag FrontRow. | talking while a patrol boat is in sight | new |
 | `tania_forecast_here_2` | La lancha 'tá aquí. Ni hables, ni respires, ni saludes. Hashtag NaturalezaMuerta. | The patrol boat's here. Don't talk, don't breathe, don't wave. Hashtag StillLife. | talking while a patrol boat is in sight | new |
 | `tania_greet_llegamos_1` | Publiqué que tú y yo habíamos llegado, y nadie me creyó. Hashtag FakeNews. | I posted that you and I had made it, and nobody believed me. Hashtag FakeNews. | the first talk of a run, once, when an earlier run landed in Florida with them aboard | new |
+| `tania_prompt_flask` | Darle agua a %s | Give %s water | the prompt, with something to drink in hand new |
+| `tania_flask_filled_1` | Agua de primera mano y sin censura. Hashtag FuenteConfiable. | Water straight from the source, uncensored. Hashtag ReliableSource. | something to drink was poured into the flask new |
+| `tania_flask_filled_2` | Gracias. En mi cuadra el agua viene un día sí y seis no. Hashtag Exclusiva. | Thanks. On my block the water comes one day yes, six days no. Hashtag Exclusive. | something to drink was poured into the flask new |
+| `tania_flask_filled_3` | Se me había secao hasta la tinta. Ya puedo seguir publicando. Hashtag DeRegreso. | Even my ink had dried up. Now I can go on posting. Hashtag ImBack. | something to drink was poured into the flask new |
+| `tania_flask_full_1` | No cabe más. Tómatela tú, que la prensa no acepta regalos. Bueno, hoy no. Hashtag Ética. | No more room. You drink it: the press takes no gifts. Well, not today. Hashtag Ethics. | offered more than the flask takes new |
+| `tania_flask_full_2` | Hasta el tope. Guárdala, que el agua no se comparte con un clic. Hashtag VidaReal. | Full to the brim. Keep it: water's not something you share with a click. Hashtag RealLife. | offered more than the flask takes new |
+| `tania_flask_empty_1` | Se me acabó el agua, y esta vez no fue que la cortaron. Hashtag PomoSeco. | I'm out of water, and this time nobody shut it off. Hashtag DryFlask. | the flask is dry, in a talk new |
+| `tania_flask_empty_2` | Garganta seca: se interrumpe la cobertura hasta que alguien me dé agua. Hashtag Sed. | Dry throat: coverage is suspended until somebody gives me water. Hashtag Thirst. | the flask is dry, in a talk new |
 
 ## Tomás
 
@@ -167,6 +191,14 @@ Every text that is new or reworded here: 158. `%s` is filled by the game. The ei
 | `tomas_hungry_6` | En el ochenta y nueve dejé medio plato de arroz. Pienso en él to's los días. Tráeme la otra mitad, mijo. | In eighty-nine I left half a plate of rice. I think about it every day. Bring me the other half, mijo. | hungry: over the head and when talked to | new |
 | `tomas_hungry_7` | La dentadura ya la tengo de adorno. Dame algo que masticar, a ver si se acuerda. | My dentures are just decoration by now. Give me something to chew, let's see if they remember how. | hungry: over the head and when talked to | new |
 | `tomas_greet_llegamos_1` | En el noventa y cuatro no llegué, en el dos mil cinco tampoco, y contigo sí, mijo. Me faltó práctica: no sabía ni qué hacer. Vamos otra vez. | In ninety-four I didn't make it, in two thousand five neither, and with you, mijo, I did. Zero practice: I didn't know what to do with myself. Let's go again. | the first talk of a run, once, when an earlier run landed in Florida with them aboard | new |
+| `tomas_prompt_flask` | Darle agua a %s | Give %s water | the prompt, with something to drink in hand new |
+| `tomas_flask_filled_1` | En el noventa y tres el agua venía los jueves. Hoy vino contigo, mijo. Gracias. | In ninety-three the water came on Thursdays. Today it came with you, mijo. Thanks. | something to drink was poured into the flask new |
+| `tomas_flask_filled_2` | Se agradece, mijo. A mi edad se pide agua y se sueña con ron. | Much obliged, mijo. At my age you ask for water and dream about rum. | something to drink was poured into the flask new |
+| `tomas_flask_filled_3` | En el sesenta yo tomaba de la manguera del patio, y mira qué bien me conservo, carajo. | In sixty I drank from the yard hose, and look how well I've kept, carajo. | something to drink was poured into the flask new |
+| `tomas_flask_full_1` | No, mijo, que se bota. En mi casa botar agua era pecao, y en el noventa y cuatro, delito. | No, mijo, it'll spill. In my house wasting water was a sin, and in ninety-four, a crime. | offered more than the flask takes new |
+| `tomas_flask_full_2` | Ya 'tá hasta la boca, mijo. Tómatela tú, que la sed no pide carné de identidad. | It's up to the brim, mijo. You drink it: thirst doesn't ask for your ID. | offered more than the flask takes new |
+| `tomas_flask_empty_1` | En el setenta y cinco hice cola dos días por un cubo de agua. ¿Dónde es la cola aquí, mijo? Tengo sed. | In seventy-five I stood in line two days for a bucket of water. Where's the line here, mijo? I'm thirsty. | the flask is dry, in a talk new |
+| `tomas_flask_empty_2` | Tengo el pomo más seco que un discurso, mijo. Un buchito de agua, carajo. | My flask's drier than a speech, mijo. A sip of water, carajo. | the flask is dry, in a talk new |
 
 ## Yunior
 
@@ -209,3 +241,11 @@ Every text that is new or reworded here: 158. `%s` is filled by the game. The ei
 | `yusnavy_hungry_6` | Con la barriga vacía la curva me sale recta, y la recta no me sale. Dame algo cocinao. | On an empty stomach my curve goes straight, and my fastball doesn't go. Get me something cooked. | hungry: over the head and when talked to | new |
 | `yusnavy_hungry_7` | Tengo la barriga como el estadio un lunes: vacía y con eco. Échale algo. | My belly's like the ballpark on a Monday: empty, with an echo. Throw something in there. | hungry: over the head and when talked to | new |
 | `yusnavy_greet_llegamos_1` | Contigo ya gané una serie, compadre. Traigo la misma gorra, así que no me toques na'. | I've already won a series with you, compadre. I've got the same cap on, so don't touch a thing. | the first talk of a run, once, when an earlier run landed in Florida with them aboard | new |
+| `yusnavy_prompt_flask` | Darle agua a %s | Give %s water | the prompt, with something to drink in hand new |
+| `yusnavy_flask_filled_1` | ¡Agua en el banco, compadre! Así da gusto esperar turno al bate. | Water in the dugout, compadre! Now I don't mind waiting for my turn at bat. | something to drink was poured into the flask new |
+| `yusnavy_flask_filled_2` | Gracias, compadre. El brazo suda y la garganta pasa la cuenta. | Thanks, compadre. The arm does the sweating and the throat sends the bill. | something to drink was poured into the flask new |
+| `yusnavy_flask_filled_3` | Buen tiro, compadre: directo al pomo. Te apunto la asistencia. | Good throw, compadre: right in the flask. I'm giving you the assist. | something to drink was poured into the flask new |
+| `yusnavy_flask_full_1` | El pomo tiene las bases llenas, compadre. Esa tómatela tú. | The flask's got the bases loaded, compadre. You drink that one. | offered more than the flask takes new |
+| `yusnavy_flask_full_2` | No le entra ni una gota más, compadre. Esa carrera la anotas tú: tómatela. | It won't take one more drop, compadre. That run's yours to score: drink up. | offered more than the flask takes new |
+| `yusnavy_flask_empty_1` | Compadre, le di tres sacudías al pomo y ponchao: ni una gota. Tírame agua. | Compadre, I shook the flask three times and struck out: not a drop. Toss me some water. | the flask is dry, in a talk new |
+| `yusnavy_flask_empty_2` | En la lomita y con la garganta seca, compadre: ni protestar puedo. Agua. | On the mound with a dry throat, compadre: I can't even argue with the ump. Water. | the flask is dry, in a talk new |

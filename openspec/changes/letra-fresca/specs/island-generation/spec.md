@@ -24,7 +24,7 @@ Whoever reads a sign with more than one text SHALL get, on their own screen, the
 - **THEN** the host's player reads the plain text, the client's the second, and nothing is sent
 
 ### Requirement: Every text of a sign says what it teaches
-A sign's further texts SHALL be data of the sign, outside the island's own text and hash, in Spanish and English, each whole in the sign note. What is painted there and what the sign teaches SHALL be in every one of them. The sandbar's first board and the Virgin's niche SHALL have three texts; the coast cay's and the fishing village's signs, the broken raft, the twin sandbars' channel, the antenna, the pole of names, the dead light, the refrigerator and the blue hole two each.
+A sign's further texts SHALL be data of the sign, outside the island's own text and hash, in Spanish and English, each whole in the sign note. What is painted there and what the sign teaches SHALL be in every one of them. The sandbar's first board, the Virgin's niche and the broken raft SHALL have three texts; the coast cay's and the fishing village's signs, the twin sandbars' channel, the antenna, the pole of names, the dead light, the refrigerator and the blue hole two each.
 
 #### Scenario: Solo, the wall that tells of the light
 - **GIVEN** one offline player who read the guard post's wall in an earlier run
@@ -34,7 +34,7 @@ A sign's further texts SHALL be data of the sign, outside the island's own text 
 ## MODIFIED Requirements
 
 ### Requirement: Another sign on the next island
-A paraje MAY list further signs, each in Spanish with its English. The run seed SHALL roll which of its signs comes first, by a seeded integer draw, and each island of the journey SHALL take the next, so two islands in a row that stand the same paraje never say the same, on every peer alike. A paraje met once a run stands with its first sign. What a player reads there is the one of its signs they have not read ("What a sign says next time"), looking from the one that stands. The camp of the ones who left, the stranded boat and the raft for sale have three signs each. The same with exactly 1 player, offline.
+A paraje MAY list further signs, each in Spanish with its English. The run seed SHALL roll which of its signs comes first, by a seeded integer draw, and each island of the journey SHALL take the next, so two islands in a row that stand the same paraje never say the same, on every peer alike. A paraje met once a run stands with its first sign. What a player reads there is the one of its signs they have not read ("What a sign says next time"), looking from the one that stands. The camp of the ones who left has five signs; the stranded boat and the raft for sale have three each. A sign SHALL promise nothing that may not lie there: the raft for sale says of its rope, which half of them have, that it may be gone. The same with exactly 1 player, offline.
 
 #### Scenario: Solo at the second camp
 - **GIVEN** one offline player who read the camp's sign on island 1

@@ -10,7 +10,7 @@ Forty runs played by the bot were written down as the screen showed them and rea
 - The smugglers tell each player the whole deal once a run and in short after that, know whom the guard brought back, and have three things to say to somebody they are robbing.
 - Ramón knows whom he knows: at his boat, on the reef after his boat, and when the trap is mended by an old hand. Six more chats, three more ways to be hungry, and something to say about the hurricane that is blowing and about the capture he was in. His chat about "this last stretch" waits for the last cay.
 - What goes on now comes before what is over in Ramón's news, and after a loss.
-- An old acquaintance (Ramón, Fefa, Tito, Caridad, Mirta, El Loco) is greeted as one at the fourth meeting, not the fifth.
+- An old acquaintance (Ramón, Fefa, Tito, Caridad, Mirta, El Loco; Rodríguez too) is greeted as one at the fourth meeting, not the fifth.
 - Caught on the first cay, the player is told they stay on it. On every return the act is read first and Rodríguez's goodbye is the last word.
 - 71 texts in Spanish and English: 47 new, 24 reworded (`lines.md`).
 

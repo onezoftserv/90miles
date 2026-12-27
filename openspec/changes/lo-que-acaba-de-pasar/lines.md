@@ -43,7 +43,7 @@
 | `captura_open_again_plural_c` | Miren, si van a venir a cada rato les hago un carné de pasajero. Al décimo viaje les toca un café. | Look, if you're all going to keep turning up, I'll make you punch cards. The tenth ride comes with coffee. | the English: Look, if you're all going to keep turning up, I'll make you passenger cards. The tenth ride comes with coffee. |
 | `captura_open_again_c` | Mira, si vas a venir a cada rato te hago un carné de pasajero. Al décimo viaje te toca un café. | Look, if you're going to keep turning up, I'll make you a punch card. The tenth ride comes with coffee. | the English: Look, if you're going to keep turning up, I'll make you a passenger card. The tenth ride comes with coffee. |
 | `captura_return_b_acta` | Se procede a la devolución al punto de partida. La balsa, si la hubiere, y los medios de ignición quedan bajo custodia del Estado, que carecía de ambos. | The return to the point of departure is carried out. The raft, if any, and the means of ignition remain in the custody of the State, which had neither. | Se procede a la devolución al punto de partida. Los medios de ignición quedan bajo custodia del Estado, que carecía de ellos. |
-| `captura_return_d_acta` | Se procede a la devolución al punto de partida. Se decomisan los medios de ignición y todo objeto que flote. Queda prohibido suspirar en dirección norte. | The return to the point of departure is carried out. The means of ignition and anything that floats are confiscated. Sighing in a northerly direction is prohibited. | Se procede a la devolución al punto de partida. Se decomisan los medios de ignición. Queda prohibido suspirar en dirección norte. |
+| `captura_return_d_acta` | Se procede a la devolución al punto de partida. Se decomisan los medios de ignición y la balsa, si la hubiere. Queda prohibido suspirar en dirección norte. | The return to the point of departure is carried out. The means of ignition are confiscated, as is the raft, if any. Sighing in a northerly direction is prohibited. | Se procede a la devolución al punto de partida. Se decomisan los medios de ignición. Queda prohibido suspirar en dirección norte. |
 
 ## cargador_solar
 
@@ -124,7 +124,7 @@
 | `called_west` | ¡La lancha, por la izquierda! ¡Amárrate o rema pa'l otro lado! | The cutter, on the left! Tie yourself down or paddle the other way! | the English: The cutter, on the left! Tie down or paddle the other way! |
 | `called_east` | ¡La lancha, por la derecha! ¡Amárrate o rema pa'l otro lado! | The cutter, on the right! Tie yourself down or paddle the other way! | the English: The cutter, on the right! Tie down or paddle the other way! |
 | `loudhailer 25` | Les habla la autoridad. Repito, por si había viento: la autoridad. | The authorities are speaking. I repeat, in case of wind: the authorities. | the English: These are the authorities. I repeat, in case of wind: the authorities. |
-| `passed 1` | Pasó la luz. Nadie nos vio: esos regañan al mar entero, por si acaso. | The light passed. Nobody saw us: they scold the whole sea, just in case. | Pasó la luz. Nadie nos vio. |
+| `passed 1` | Siguieron de largo. Nadie nos vio: esos regañan al mar entero, por si acaso. | They went right by. Nobody saw us: they scold the whole sea, just in case. | Pasó la luz. Nadie nos vio. |
 
 ## cutter_us_tuning
 
@@ -189,7 +189,7 @@
 | `el_chino_mar_salida_4` | Si nos paran, socio, tú no me conoces. Yo tampoco. | If they stop us, socio, you don't know me. Neither do I. | new |
 | `el_chino_mar_calma_5` | Ese pez nos viene siguiendo, socio. Cambia de tema. | That fish is following us, socio. Change the subject. | new |
 | `el_chino_mar_estrecho_1` | Mar abierto, socio, y ni un poste que escuche. | Open sea, socio, and not one lamppost listening in. | new |
-| `el_chino_mar_lancha_1` | Nos vieron, socio, y se hicieron los bobos. Eso es peor. | They saw us, socio, and played dumb. That's worse. | new |
+| `el_chino_mar_lancha_1` | Perdieron la cobertura, socio. Ojalá les dure. | They lost their signal, socio. May it last. | new |
 | `el_chino_mar_lancha_2` | Esos apuntaron algo, socio. Yo oí el lapicero. | They wrote something down, socio. I heard the pen. | new |
 | `el_chino_mar_naufrago_1` | Dale agua, socio, que yo le pregunto quién lo mandó. | Give him water, socio. I'll ask him who sent him. | new |
 | `el_chino_guardia_en_tierra_1` | No respires, que respirar es movimiento sospechoso. | Don't breathe. Breathing counts as suspicious movement. | new |
@@ -284,7 +284,7 @@
 | `garrido_bribed_2` | Mañana la norma vuelve a entrar en vigor. La norma descansa poco. | Tomorrow the regulation comes back into force. It takes very few days off. | the English: Tomorrow the regulation comes back into force. The regulation rests little. |
 | `garrido_greet_fuga_1` | Inspector Garrido, Inspección Pesquera. Consta una fuga, y quien huyó se le parece muchísimo. Proceda a no alarmarse: a la lancha ya se le avisó. | Inspector Garrido, Fisheries Inspection. A flight is on record, and the fugitive looks a lot like you. Do not be alarmed: the boat has been told. | new |
 | `garrido_greet_fuga_2` | La langosta es del Estado: portarla es decomiso y multa. Quien abona por adelantado, en la mano, ese día puede correr por deporte. | The lobster is State property: carrying it means confiscation and a fine. Whoever settles in advance, in hand, may run that day for exercise. | new |
-| `garrido_greet_multa_1` | Inspector Garrido. La multa ya hizo las presentaciones. Reciba, con retraso, un saludo revolucionario. | Inspector Garrido. The fine has already made the introductions. Receive, somewhat late, a revolutionary greeting. | new |
+| `garrido_greet_multa_1` | Inspector Garrido. Ya consta una multa en mi libro, y con eso sobran las presentaciones. Reciba, con retraso, un saludo revolucionario. | Inspector Garrido. There is already a fine in my book, which makes introductions unnecessary. Receive, somewhat late, a revolutionary greeting. | new |
 | `garrido_greet_multa_2` | La norma, otra vez: langosta es decomiso y multa; correr, la lancha. A quien abona por adelantado, en la mano, ese día no se le inspecciona. | The regulation, once more: lobster means confiscation and a fine; running, the patrol boat. Settle in advance, in hand, and that day I do not inspect. | new |
 
 ## hud_text
@@ -426,6 +426,21 @@
 | `meter_heat_25_bleeding_1` | ¡Un techo, ya! Entre la sangre y el sudor, me 'toy yendo por el tragante. | A roof, now! Between the blood and the sweat, I'm going down the drain. | new |
 | `meter_heat_25_bleeding_2` | Acá arriba me cocino, y allá abajo me espera el tiburón. ¡Sombra! | I'm cooking up here, and the shark's waiting down there. Shade! | new |
 | `meter_heat_25_bleeding_3` | ¡Sombra, por tu madre! Si me tiro al agua así, me reparten por la libreta. | Shade, for the love of God! Jump in like this and I'm on the sharks' ration book. | new |
+| `heat_50_nublao_no_shade_1` | El cielo cerró por inventario y el calor sigue despachando. Techo no hay: al agua. | The sky's closed for inventory and the heat's still serving. No roof here: into the water. | new: Calor past 50 under a norte's grey sky, where no cell gives shade |
+| `heat_50_nublao_no_shade_2` | Nublao y sin un techo: el calor me cogió en la calle. Al agua un ratico. | Cloudy, and not one roof: the heat caught me out in the street. Into the water for a bit. | new: Calor past 50 under a norte's grey sky, where no cell gives shade |
+| `heat_50_nublao_no_shade_3` | Nubes hay pa' repartir, y sombra ninguna. Al agua, que esa sí la dan por la libre. | Clouds enough for everybody, and no shade at all. Into the water: that one's not rationed. | new: Calor past 50 under a norte's grey sky, where no cell gives shade |
+| `heat_25_nublao_no_shade_1` | El sol no se ve, pero me 'tá cobrando igual, y techo no hay. ¡Al agua! | Can't see the sun, but it's still charging me, and there's no roof. Into the water! | new: the same, past 75 |
+| `heat_25_nublao_no_shade_2` | ¡Al agua, ya! Esto es cocina al vapor, y el plato soy yo. | Into the water, now! This is steam cooking, and I'm the dish. | new: the same, past 75 |
+| `heat_25_nublao_no_shade_3` | Me 'toy derritiendo bajo techo de nube, que es el único que hay. ¡Al agua! | I'm melting under a roof of clouds, the only roof there is. Into the water! | new: the same, past 75 |
+| `burnt_nublao_no_shade_1` | Quemarse con el cielo nublao: eso na' más me pasa a mí. Techo no hay: al agua. | Sunburned under a cloudy sky. Only me. No roof here: into the water. | new: a burn under that sky, where no cell gives shade |
+| `burnt_nublao_no_shade_2` | Le creí a una nube, y techo no hay. Al agua, que esa no promete na'. | I believed a cloud, and there's no roof. Into the water: at least it makes no promises. | new: a burn under that sky, where no cell gives shade |
+| `burnt_nublao_no_shade_3` | La nube era de adorno, y aquí ni un techo. Al agua, antes que me salgan ampollas. | That cloud was just for show, and there's not one roof here. Into the water, before I blister. | new: a burn under that sky, where no cell gives shade |
+| `heat_50_bleeding_no_shade_1` | ¡Qué calor, y yo echando sangre! Techo no hay: primero la herida, y después al agua. | This heat, and me bleeding! No roof here: the cut first, and then the water. | new: Calor past 50 while bleeding, where no cell gives shade |
+| `heat_50_bleeding_no_shade_2` | Goteo como el techo de mi casa, y aquí ni ese techo hay. La herida primero. | I'm dripping like my roof back home, and out here I don't even have that roof. The cut first. | new: Calor past 50 while bleeding, where no cell gives shade |
+| `heat_50_bleeding_no_shade_3` | Sin techo y goteando. Cierro la herida, y después hablamos del chapuzón. | No roof, and I'm dripping. I close the cut, and then we can talk about a dip. | new: Calor past 50 while bleeding, where no cell gives shade |
+| `heat_25_bleeding_no_shade_1` | ¡Me 'toy yendo en sangre y en sudor! La herida primero, ¡y de cabeza pa'l agua! | I'm leaking blood and sweat! The cut first, and then headfirst into the water! | new: the same, past 75 |
+| `heat_25_bleeding_no_shade_2` | Aquí me cocino, allá me comen, y techo no hay. ¡La herida primero, rápido! | Up here I cook, down there I get eaten, and no roof. The cut first, quick! | new: the same, past 75 |
+| `heat_25_bleeding_no_shade_3` | ¡La herida, por tu madre! Con eso cerrao, al agua, y que el tiburón coma pescao. | The cut, for the love of God! Once it's closed, into the water, and let the shark eat fish. | new: the same, past 75 |
 | `burnt_at_sea_1` | Me quemé hasta la sombra, y no traje otra. La próxima, con toldo. | I burned right through my shadow, and I didn't pack a spare. Next time, an awning. | Me quemé hasta la sombra, y era la única que había. ¡Tierra, por tu madre! |
 | `burnt_at_sea_2` | Me doré como una tostada. En tierra me curo, si no me untan mantequilla primero. | Browned like toast. I'll see to it on land, if nobody butters me first. | Me doré por los dos laos, como una tostada. Ya na' más falta llegar a tierra. |
 | `burnt_at_sea_3` | Este sol no perdona ni a los de tránsito. Que me selle y me deje pasar. | This sun won't even spare folks in transit. Stamp me and let me through. | En el mar el sol pega dos veces: de arriba y de rebote. La sábila, en tierra. |
@@ -476,7 +491,7 @@
 | `papo_mar_calma_5` | Me hace falta un fotuto, mijo. Pa' saludar na' más. | I miss my horn, mijo. Just to say hello. | new |
 | `papo_mar_estrecho_1` | Esta es la ruta larga, mijo. Y sin relevo. | This is the long route, mijo. And no relief driver. | new |
 | `papo_mar_lancha_1` | Se fue el inspector, mijo. Y no pidió ni el tique. | The inspector's gone, mijo. Didn't even ask for tickets. | new |
-| `papo_mar_lancha_2` | Así pasaba yo por las paradas, mijo: mirando pa'lante. | That's how I drove past stops, mijo: eyes straight ahead. | new |
+| `papo_mar_lancha_2` | Así dejaba yo a la gente en las paradas, mijo: diciendo adiós. | That's how I left people at bus stops, mijo: waving goodbye. | new |
 | `papo_mar_naufrago_1` | Móntate, que por ti sí paro fuera de la parada. | Hop on. For you I'll stop between stops. | new |
 | `papo_guardia_en_tierra_1` | Ni un ruido, como cuando se monta el inspector. | Not a peep, like when the inspector gets on the guagua. | new |
 
@@ -518,7 +533,7 @@
 | `ramon_noticias_piedra` | Yo a la piedra la prefiero de lejos, mijo. Del bote uno no se cae: se moja. | I like rocks better from a distance, mijo. Fall off a boat and all you get is wet. | the English: I like rock better from a distance, mijo. Fall off a boat and all you get is wet. |
 | `ramon_noticias_chapuzon` | Cuando la lancha se baña, el pescador pesca. Eso no es robar, mijo: eso es la marea. | When the patrol goes for a swim, the fisherman fishes. That's not stealing, mijo: the tide did it. | the English: When the patrol goes for a swim, the fisherman fishes. That's not stealing, mijo: it's the tide. |
 | `ramon_la_nasa_active_5` | Pasó una langosta, miró el hueco de la nasa y me dio los buenos días. Dos palos, mijo. | A lobster came by, saw the hole in the trap and told me to have a nice day. Two pieces of wood, mijo. | the English: A lobster came by, looked at the hole in the trap and told me to have a nice day. Two pieces, mijo. |
-| `ramon_flask_filled_3` | Pomo lleno, mijo. Con uno así salía yo tres días, y dos eran buscando petróleo. | Full flask, mijo. On one of these I'd go out three days, two of them looking for fuel. | the English: Full flask, mijo. With one of these I'd go out three days, and two were for finding fuel. |
+| `ramon_flask_filled_3` | Con un pomo así, mijo, salía yo tres días, y dos eran buscando petróleo. | On a flask like this, mijo, I'd go out three days, two of them looking for fuel. | the English: Full flask, mijo. With one of these I'd go out three days, and two were for finding fuel. |
 | `ramon_watched_ramon_la_nasa_offer_b_2` | Lo que te toca a ti, ni bajito. Ese na' más es sordo pa' las quejas. | Your share? I won't even whisper it. That one's only deaf to complaints. | the English: As for your share, I won't even whisper it. He's only deaf to complaints. |
 | `ramon_esperanza_ii_greet_c_1` | ¡Volviste, mijo! Yo no me he movido de aquí. El bote sí quería, pero la soga no le dio permiso. | You came back, mijo! I haven't moved from here. The boat wanted to, but the rope wouldn't give her permission. | new |
 | `ramon_esperanza_ii_greet_c_2` | La tabla de proa sigue bailando sola. Tráeme tres clavos y te llevo al próximo cayo: hay hoteles inauguraos con menos. | The bow plank's still dancing by itself. Bring me three nails and I'll take you to the next cay: hotels have opened with fewer. | new |
@@ -529,7 +544,7 @@
 | `ramon_mar_calma_5` | Callao se oye mejor el mar, mijo. Y yo hablando. | Hush, mijo, and hear the sea. Look who's talking. | new |
 | `ramon_mar_estrecho_1` | El Estrecho es largo, mijo, pero no tiene lomas. | The Straits are long, mijo, but there aren't any hills. | new |
 | `ramon_mar_lancha_1` | Esos pescan con luz, mijo, y mira: ni una picá. | They fish with a light, mijo, and look: not one bite. | new |
-| `ramon_mar_lancha_2` | Cuarenta años diciéndoles adiós, mijo. Hoy iba en serio. | Forty years waving them goodbye, mijo. Today I meant it. | new |
+| `ramon_mar_lancha_2` | Cuarenta años, mijo, y to'avía me gusta más verles la popa. | Forty years, mijo, and I still like them best from behind. | new |
 | `ramon_mar_naufrago_1` | Hoy sí picó uno grande, mijo. Hazle sitio. | A big one finally bit today, mijo. Make room for him. | new |
 | `ramon_noticias_asalto` | Se llevaron la carnada, el anzuelo y por poco al pescador. Na', se empieza otra vez. | They took the bait, the hook and almost the fisherman. Oh well. We start over. | new |
 | `ramon_guardia_en_tierra_1` | Haz como la langosta, mijo: debajo de la piedra, y la antena pa' dentro. | Do like the lobster, mijo: under the rock, antennae in. | new |
@@ -601,7 +616,7 @@
 
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
-| `lines 10` | Ya teníamos norte, y ahora agua. Completo Camagüey. | We already had the norte, and now rain. The full set. | new |
+| `lines 10` | Ya había norte, y ahora agua. Completo Camagüey. | First the norte, and now rain. The full set. | new |
 | `sunshower 2` | Cuatro goticas y el sol ahí. Eso no refresca: es el cielo sudando conmigo. | Four little drops and the sun's still out. That's no relief: the sky's sweating too. | Cuatro goticas y el sol ahí. Esto no refresca a nadie: pa' la sombra. |
 
 ## storm_family
@@ -638,7 +653,7 @@
 | `tania_mar_salida_4` | Titular: nos fuimos. Hashtag YaEraHora. | Headline: we left. Hashtag AboutTime. | new |
 | `tania_mar_calma_5` | El horizonte no da la cara. Hashtag FuenteOficial. | Horizon won't go on record. Hashtag OfficialSource. | new |
 | `tania_mar_estrecho_1` | Último capítulo, y sin censura. Hashtag FinalDeTemporada. | Last episode, uncensored. Hashtag SeasonFinale. | new |
-| `tania_mar_lancha_1` | Se fueron sin dar declaraciones. Hashtag SinComentarios. | They left without a statement. Hashtag NoComment. | new |
+| `tania_mar_lancha_1` | Se fueron, y yo sin una foto. Hashtag NoHayPruebas. | They're gone, and I never got a photo. Hashtag NoEvidence. | new |
 | `tania_mar_lancha_2` | Por poco la noticia soy yo. Hashtag ÚltimaHora. | I was almost the news. Hashtag BreakingNews. | new |
 | `tania_mar_naufrago_1` | Un testigo presencial, y mojao. Hashtag Primicia. | An eyewitness, and a wet one. Hashtag Scoop. | new |
 | `tania_guardia_en_tierra_1` | Esta entrada se publica mañana. Hoy ni tecleo. Hashtag Borrador. | This post goes up tomorrow. Right now I'm not even typing. Hashtag Draft. | new |
@@ -676,12 +691,12 @@
 | `tomas_mar_calma_5` | En el noventa y uno la bodega 'taba así de callá. | In ninety-one the bodega was this quiet. | new |
 | `tomas_mar_estrecho_1` | En el noventa y cuatro no llegué. Traje la misma camisa. | In ninety-four I didn't make it. This is the same shirt. | new |
 | `tomas_mar_lancha_1` | En el setenta y uno me escondía así de mi jefe. | In seventy-one I hid from my boss like that. | new |
-| `tomas_mar_lancha_2` | En el sesenta y uno esa guardia la hacía yo. Nunca vi na'. | In sixty-one I was the one on watch. Never saw a thing. | new |
+| `tomas_mar_lancha_2` | En el sesenta y uno yo también hacía guardia. Dormía lindo. | In sixty-one I stood watch too. Slept beautifully. | new |
 | `tomas_mar_naufrago_1` | En el noventa y cuatro me subieron a mí así. Dame la mano. | In ninety-four that was me. Give me your hand. | new |
 | `tomas_ending_chair_1_b` | En la silla vacía, el sombrero de Tomás. Por dentro: 1994, 2005 y una tercera fecha sin el día. Alguien se lo escribe: el de hoy. El sombrero llegó, y cuenta. | On the empty chair, Tomás's straw hat. Inside: 1994, 2005, and a third date with no day. Someone fills it in: today's. The hat made it, and the hat counts. | En la silla vacía, la gorra de Tomás. Por dentro dice 1994, 2005 y una tercera fecha sin el día. Alguien se lo escribe: el de hoy. Llegó la gorra, y la gorra cuenta. |
 | `tomas_ending_wave_1_b` | En el último cayo, Tomás dice adiós con el sombrero hasta que le duele el brazo. Después se quita los zapatos y les busca un clavo: ya no van a ningún lao. | On the last cay, Tomás waves his hat until his arm hurts. Then he takes off his shoes and finds them a nail to hang on: they're not going anywhere anymore. | En el último cayo, Tomás dice adiós con la gorra hasta que le duele el brazo. Después se quita los zapatos y les busca un clavo: ya no van a ningún lao. |
 | `tomas_ending_deck_b` | El oficial le pregunta a Tomás si es su primera vez. Tomás le enseña las fechas que lleva escritas en el sombrero. El oficial le trae otra galleta. | The officer asks Tomás if it's his first time. Tomás shows him the dates written inside his hat. The officer brings him another cracker. | El oficial le pregunta a Tomás si es su primera vez. Tomás le enseña las fechas que lleva escritas en la gorra. El oficial le trae otra galleta. |
-| `tomas_guardia_en_tierra_1` | En el sesenta y dos me escondí mejor, mijo. Claro, cabía en un tinajón. | In sixty-two I hid better, mijo. Of course, back then I fit inside a clay jar. | new |
+| `tomas_guardia_en_tierra_1` | Calladito, mijo. En el sesenta y dos me escondí mejor: cabía en un tinajón. | Hush, mijo. In sixty-two I hid better: I fit inside a clay jar. | new |
 
 ## turista_talk
 
@@ -759,7 +774,7 @@
 | `yusnavy_mar_salida_4` | Primer lanzamiento, compadre. Y el ampaya, dormido. | First pitch, compadre. And the ump's asleep. | new |
 | `yusnavy_mar_calma_5` | Le tiré siete bolas al mar, compadre. No devolvió ni una. | Threw the sea seven balls, compadre. It kept them all. | new |
 | `yusnavy_mar_estrecho_1` | Bases llenas, compadre. Ahora no me pidas toque. | Bases loaded, compadre. Don't ask me to bunt. | new |
-| `yusnavy_mar_lancha_1` | Nos robamos la base, compadre. Y el cácher, bobeando. | Stole second clean, compadre. Catcher never woke up. | new |
+| `yusnavy_mar_lancha_1` | Nos robamos la base, compadre. Que busquen la bola. | Stole second, compadre. Let them go look for the ball. | new |
 | `yusnavy_mar_lancha_2` | Safe, compadre. Que el mánager reclame lo que quiera. | Safe, compadre. Let their manager argue all he wants. | new |
 | `yusnavy_mar_naufrago_1` | ¡Llegó el emergente! Dale banco, compadre. | Pinch hitter's here! Scoot down the bench, compadre. | new |
 | `yusnavy_guardia_en_tierra_1` | Agáchate, que hay corredor en primera y lleva fusil. | Get down: there's a runner on first, and he's got a rifle. | new |

@@ -6,6 +6,7 @@ extends GutTest
 
 const AL_BATE: String = "res://resources/al_bate_tuning.tres"
 const NORTE: String = "res://resources/norte_tuning.tres"
+const SQUALL: String = "res://resources/squall_pressure.tres"
 ## How each language speaks for several: the words, and Spanish verbs that end in -mos.
 const WE_ES: String = "(?i)(?<!\\p{L})(nosotros|nosotras|nos|nuestr[oa]s?|vámonos|\\p{L}*[aeiáéí]mos)(?!\\p{L})"
 const WE_EN: String = "(?i)\\b(we|us|our|ours|we're|we've|we'll|let's)\\b"
@@ -51,6 +52,9 @@ func _own_lines() -> Dictionary[String, String]:
 	var norte := load(NORTE) as NorteTuning
 	for text: String in norte.lines_es + norte.lines_en:
 		lines[text] = "norte_tuning"
+	var squall := load(SQUALL) as SquallPressureTuning
+	for text: String in squall.lines_es + squall.lines_en:
+		lines[text] = "squall_pressure"
 	for id: StringName in GameState.content.list_ids(&"weather"):
 		var weather := GameState.content.get_entry(&"weather", id) as WeatherData
 		for text: String in weather.start_line + weather.ashore_line + weather.guard_away_line + weather.launch_line:

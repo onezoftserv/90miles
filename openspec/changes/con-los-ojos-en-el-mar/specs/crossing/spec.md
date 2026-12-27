@@ -57,7 +57,7 @@ On the crossing HUD's line row a danger that was called and has not landed SHALL
 - **THEN** the loose ones read "¡Amárrate, que ahí viene!" and the tied one does not
 
 ### Requirement: How an encounter ended waits its turn
-While the crossing's line row says something else, the words for how an encounter ended (taken, or left behind) SHALL keep, up to 45 s (la-ultima-lectura: news of somebody is as true half a minute later), and then be shown for the encounter's own line time, from its beginning if it was cut short; words that had been up for 2.5 s (data) count as read and do not come back. A danger called, the opening pages and the cutter's words go first; a sargassum mat and the news that asks nothing wait for these words. Shown once, they are done. A rider who joins later SHALL not read them. With exactly 1 player, offline, the same holds.
+While the crossing's line row says something else, the words for how an encounter ended (taken, or left behind) SHALL keep, up to 45 s (la-ultima-lectura: news of somebody is as true half a minute later), and then be shown for the encounter's own line time, from its beginning if it was cut short; words that had been up for 2.5 s (data) count as read and do not come back. A danger called, how a swell went, the ropes' part of a hit, the opening pages, the cutter's words, a squall still far, the lights that get no closer and the fisherman's lines go first; a sargassum mat and the rest of the news wait for these words. Shown once, they are done. A rider who joins later SHALL not read them. With exactly 1 player, offline, the same holds.
 
 #### Scenario: Solo loses the castaway as a rock hits
 - **GIVEN** one offline player on a raft crossing whose castaway has just drifted past untaken

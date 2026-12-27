@@ -410,6 +410,19 @@ func test_who_was_caught_with_the_party_does_not_tell_it_as_hearsay() -> void:
 		assert_true(said.has(StringName("%s_noticias_acta_c" % id)), "%s was there" % id)
 
 
+func test_solo_every_companion_has_two_ways_to_tell_a_capture_there_or_not() -> void:
+	var body := _open()
+	_flag(ACTA)
+	for caught: bool in [false, true]:
+		for id: StringName in MATES:
+			if caught:
+				_flag(StringName(CompanionKeeper.CAUGHT_FLAG % id))
+			var ways: int = 0
+			for line: DialogueLineData in _states(id, NpcTalk.NEWS)[0].lines:
+				ways += int(line.slot == &"acta" and ConditionCheck.all_hold(line.conditions, body))
+			assert_gte(ways, 2, "%s, caught too: %s" % [id, caught])
+
+
 func test_a_favour_has_two_ways_for_those_who_opened_alike() -> void:
 	var body := _open()
 	_flag(FAVOUR)

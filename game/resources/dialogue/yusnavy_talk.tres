@@ -1806,8 +1806,8 @@ slot = &"estrecho"
 script = ExtResource("3_line")
 id = &"yusnavy_mar_lancha_1"
 speaker_id = &"yusnavy"
-text_es = "Nos robamos la base, compadre. Y el cácher, bobeando."
-text_en = "Stole second clean, compadre. Catcher never woke up."
+text_es = "Nos robamos la base, compadre. Que busquen la bola."
+text_en = "Stole second, compadre. Let them go look for the ball."
 emotion = 5
 slot = &"lancha"
 
@@ -1955,8 +1955,94 @@ state = &"guardia_en_tierra"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_guardia_en_tierra_1"), SubResource("Line_yusnavy_guardia_en_tierra_2")])
 
+[sub_resource type="Resource" id="Line_yusnavy_prompt_flask"]
+script = ExtResource("3_line")
+id = &"yusnavy_prompt_flask"
+speaker_id = &"yusnavy"
+text_es = "Darle agua a %s"
+text_en = "Give %s water"
+
+[sub_resource type="Resource" id="State_prompt_flask"]
+script = ExtResource("2_state")
+state = &"prompt_flask"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_prompt_flask")])
+
+[sub_resource type="Resource" id="Line_yusnavy_flask_filled_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_flask_filled_1"
+speaker_id = &"yusnavy"
+text_es = "¡Agua en el banco, compadre! Así da gusto esperar turno al bate."
+text_en = "Water in the dugout, compadre! Now I don't mind waiting for my turn at bat."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yusnavy_flask_filled_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_flask_filled_2"
+speaker_id = &"yusnavy"
+text_es = "Gracias, compadre. El brazo suda y la garganta pasa la cuenta."
+text_en = "Thanks, compadre. The arm does the sweating and the throat sends the bill."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yusnavy_flask_filled_3"]
+script = ExtResource("3_line")
+id = &"yusnavy_flask_filled_3"
+speaker_id = &"yusnavy"
+text_es = "Buen tiro, compadre: directo al pomo. Te apunto la asistencia."
+text_en = "Good throw, compadre: right in the flask. I'm giving you the assist."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_flask_filled_1"), SubResource("Line_yusnavy_flask_filled_2"), SubResource("Line_yusnavy_flask_filled_3")])
+
+[sub_resource type="Resource" id="Line_yusnavy_flask_full_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_flask_full_1"
+speaker_id = &"yusnavy"
+text_es = "El pomo tiene las bases llenas, compadre. Esa tómatela tú."
+text_en = "The flask's got the bases loaded, compadre. You drink that one."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yusnavy_flask_full_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_flask_full_2"
+speaker_id = &"yusnavy"
+text_es = "No le entra ni una gota más, compadre. Esa carrera la anotas tú: tómatela."
+text_en = "It won't take one more drop, compadre. That run's yours to score: drink up."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_full"]
+script = ExtResource("2_state")
+state = &"flask_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_flask_full_1"), SubResource("Line_yusnavy_flask_full_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_flask_empty_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_flask_empty_1"
+speaker_id = &"yusnavy"
+text_es = "Compadre, le di tres sacudías al pomo y ponchao: ni una gota. Tírame agua."
+text_en = "Compadre, I shook the flask three times and struck out: not a drop. Toss me some water."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_yusnavy_flask_empty_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_flask_empty_2"
+speaker_id = &"yusnavy"
+text_es = "En la lomita y con la garganta seca, compadre: ni protestar puedo. Agua."
+text_en = "On the mound with a dry throat, compadre: I can't even argue with the ump. Water."
+emotion = 3
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_flask_empty_1"), SubResource("Line_yusnavy_flask_empty_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_el_chino"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_inning_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_ending_deck_b"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_papo"), SubResource("State_con_dayana"), SubResource("State_con_el_chino"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_con_tania"), SubResource("State_con_tomas"), SubResource("State_con_ramon"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_inning_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_ending_deck_b"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
 id = &"yusnavy_talk"

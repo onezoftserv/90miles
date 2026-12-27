@@ -1754,8 +1754,8 @@ slot = &"lancha"
 script = ExtResource("3_line")
 id = &"papo_mar_lancha_2"
 speaker_id = &"papo"
-text_es = "Así pasaba yo por las paradas, mijo: mirando pa'lante."
-text_en = "That's how I drove past stops, mijo: eyes straight ahead."
+text_es = "Así dejaba yo a la gente en las paradas, mijo: diciendo adiós."
+text_en = "That's how I left people at bus stops, mijo: waving goodbye."
 emotion = 5
 slot = &"lancha"
 

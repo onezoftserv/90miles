@@ -20,8 +20,8 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"marisol_greet_2"
 speaker_id = &"marisol"
-text_es = "Mi marido venía conmigo. La balsa se viró, y desde entonces no lo he visto. Yo digo que llegó primero y 'tá buscando parqueo. El polizón y yo, aquí, cogiendo sol."
-text_en = "My husband was with me. The raft flipped, and I haven't seen him since. I say he got there first and he's looking for parking. Meanwhile, the stowaway and I are catching some sun."
+text_es = "Mi marido venía conmigo. La balsa se viró, y desde entonces no lo he visto. Yo digo que llegó primero y 'tá buscando parqueo. El polizón y yo, aquí, cogiendo fresco."
+text_en = "My husband was with me. The raft flipped, and I haven't seen him since. I say he got there first and he's looking for parking. Meanwhile, the stowaway and I are getting some air."
 emotion = 2
 
 [sub_resource type="Resource" id="State_greet"]
@@ -1789,8 +1789,94 @@ state = &"guardia_en_tierra"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_guardia_en_tierra_1"), SubResource("Line_marisol_guardia_en_tierra_2")])
 
+[sub_resource type="Resource" id="Line_marisol_prompt_flask"]
+script = ExtResource("3_line")
+id = &"marisol_prompt_flask"
+speaker_id = &"marisol"
+text_es = "Darle agua a %s"
+text_en = "Give %s water"
+
+[sub_resource type="Resource" id="State_prompt_flask"]
+script = ExtResource("2_state")
+state = &"prompt_flask"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_prompt_flask")])
+
+[sub_resource type="Resource" id="Line_marisol_flask_filled_1"]
+script = ExtResource("3_line")
+id = &"marisol_flask_filled_1"
+speaker_id = &"marisol"
+text_es = "Ay, gracias. Un buche pa' mí y otro pa'l polizón, que no paga pasaje pero toma."
+text_en = "Oh, thank you. One sip for me, one for the stowaway, who pays no fare but drinks."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_marisol_flask_filled_2"]
+script = ExtResource("3_line")
+id = &"marisol_flask_filled_2"
+speaker_id = &"marisol"
+text_es = "Gracias. El polizón tiene piscina propia, y alguien tiene que echarle agua."
+text_en = "Thanks. The stowaway has a private pool in there, and somebody has to top it up."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_marisol_flask_filled_3"]
+script = ExtResource("3_line")
+id = &"marisol_flask_filled_3"
+speaker_id = &"marisol"
+text_es = "Qué alivio. En Cienfuegos la subía yo, cuatro pisos y a cubo. Aquí me la traen."
+text_en = "What a relief. In Cienfuegos I carried it up four floors by the bucket. Here it's delivered."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_flask_filled_1"), SubResource("Line_marisol_flask_filled_2"), SubResource("Line_marisol_flask_filled_3")])
+
+[sub_resource type="Resource" id="Line_marisol_flask_full_1"]
+script = ExtResource("3_line")
+id = &"marisol_flask_full_1"
+speaker_id = &"marisol"
+text_es = "No le cabe más, y a mí tampoco. Tómatela tú, que tú también cuentas."
+text_en = "It won't hold any more, and neither will I. You drink it: you count too."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_marisol_flask_full_2"]
+script = ExtResource("3_line")
+id = &"marisol_flask_full_2"
+speaker_id = &"marisol"
+text_es = "Ya tenemos, el polizón y yo. Una gota más y hay que enseñarlo a nadar."
+text_en = "We've got plenty, the stowaway and I. One more drop and somebody has to teach him to swim."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_full"]
+script = ExtResource("2_state")
+state = &"flask_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_flask_full_1"), SubResource("Line_marisol_flask_full_2")])
+
+[sub_resource type="Resource" id="Line_marisol_flask_empty_1"]
+script = ExtResource("3_line")
+id = &"marisol_flask_empty_1"
+speaker_id = &"marisol"
+text_es = "Se me acabó el agua, y aquí la sed viene por dos. ¿Te queda un poquito?"
+text_en = "I'm out of water, and in here the thirst comes for two. Got a little left?"
+emotion = 3
+
+[sub_resource type="Resource" id="Line_marisol_flask_empty_2"]
+script = ExtResource("3_line")
+id = &"marisol_flask_empty_2"
+speaker_id = &"marisol"
+text_es = "El polizón 'tá pateando en seco, pobrecito. Un poquito de agua, por favor."
+text_en = "The stowaway's kicking on dry land, poor thing. A little water, please."
+emotion = 3
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_flask_empty_1"), SubResource("Line_marisol_flask_empty_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_baby_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_ending_deck_b"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_food_red_tide"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_tomas"), SubResource("State_join_again_b"), SubResource("State_mar"), SubResource("State_ending_baby_b"), SubResource("State_ending_chair_b"), SubResource("State_ending_table_b"), SubResource("State_ending_alone_b"), SubResource("State_ending_deck_b"), SubResource("State_chat_companion"), SubResource("State_fed_poco"), SubResource("State_greet_llegamos"), SubResource("State_guardia_en_tierra"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
 id = &"marisol_talk"
