@@ -92,7 +92,7 @@ func test_her_ankle_and_its_cure_reach_every_peer() -> void:
 	var on_client := client_keeper.body_of(DAYANA)
 	var block: CompanionData = host_keeper.members[DAYANA].npc.companion
 	assert_eq(CompanionState.of_node(on_client).statuses, [&"tobillo"] as Array[StringName], "the client sees the ankle")
-	assert_eq(CompanionNeed.of(CompanionState.of_node(on_client), block, CompanionBadgeTuning.new()), CompanionNeed.Kind.CARRY, "and its badge")
+	assert_eq(CompanionNeed.of(CompanionState.of_node(on_client), block, CompanionBadgeTuning.new()), CompanionNeed.Kind.CURE, "and its badge asks for what mends it")
 	# The client's player holds out aloe and a rag: the client's prompt offers the splint. The host
 	# keeps that player's inventory and sends it with every state, so the cure goes in there and the
 	# client waits to see it (items added on the client alone are wiped by the next state).

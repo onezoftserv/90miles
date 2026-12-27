@@ -15,8 +15,8 @@ script = ExtResource("2_route")
 route_id = &"binoculars_swim"
 guaranteed = true
 island_lays_finds = true
-hint_es = "Los prismáticos 'tán al lado del mojón, en lo alto del risco. Con el día claro se ve la próxima cayería; nada quien tenga la energía al tope."
-hint_en = "The binoculars are beside the cairn, up on the cliff. On a clear day you can see the next cays; only those at full energy swim."
+hint_es = "Con los prismáticos del mojón, en lo alto del risco, se ve la próxima cayería si el día 'tá claro; nada quien tenga la energía al tope."
+hint_en = "With the binoculars from the cairn, up on the cliff, you can see the next cays on a clear day; only those at full energy can swim it."
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")

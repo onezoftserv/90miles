@@ -237,6 +237,7 @@ state = &"greet"
 conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_greet_otra_vez_1"), SubResource("Line_senora_del_cayo_greet_otra_vez_2")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_b_1"]
 script = ExtResource("3_line")
@@ -260,6 +261,7 @@ state = &"greet"
 conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_greet_otra_vez_b_1"), SubResource("Line_senora_del_cayo_greet_otra_vez_b_2")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_c_1"]
 script = ExtResource("3_line")
@@ -282,6 +284,7 @@ state = &"greet"
 conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_greet_otra_vez_c_1"), SubResource("Line_senora_del_cayo_greet_otra_vez_c_2")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
 
 [sub_resource type="Resource" id="Cond_noticias_turbonada"]
 script = ExtResource("4_condition")
@@ -362,6 +365,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_calor
 script = ExtResource("2_state")
 state = &"noticias"
 lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_noticias_turbonada"), SubResource("Line_senora_del_cayo_noticias_turbonada_b"), SubResource("Line_senora_del_cayo_noticias_neblina"), SubResource("Line_senora_del_cayo_noticias_neblina_b"), SubResource("Line_senora_del_cayo_noticias_caloron"), SubResource("Line_senora_del_cayo_noticias_caloron_b")])
+choices = Array[ExtResource("5_choice")]([SubResource("Choice_barrio"), SubResource("Choice_porque"), SubResource("Choice_quien")])
 
 [resource]
 script = ExtResource("1_dialogue")

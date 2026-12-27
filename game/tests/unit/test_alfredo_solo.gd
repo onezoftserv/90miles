@@ -14,7 +14,7 @@ const REEF: StringName = &"reef_traps"
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const FRAME_S: float = 1.0 / 60.0
 const SPEECH: String = "Señores, yo esto ya lo hice una vez, en el noventa y cuatro. La segunda vez duele igual. Bienvenidos a Hialeah... bueno, casi. Gracias a Dios."
-const BAG: String = "En la silla vacía, el maletín del doctor, abierto: un pomo de pastillas vencidas, una estampita de la Caridad y un mazo de tarjetas de su consulta. En Hialeah, claro."
+const BAG: String = "En la silla vacía, el maletín del doctor, abierto: el pomo de sus pastillas, una estampita de la Caridad y un mazo de tarjetas de su consulta. En Hialeah, claro."
 
 var settings_path: String = UserTmp.path("test_alfredo_solo_settings.cfg")
 var shell: GameShell
@@ -186,6 +186,15 @@ func test_solo_meets_heals_identifies_takes_his_pills_and_speaks_at_the_pier() -
 	assert_eq(String(talk.last_heard[0]), "alfredo_dose_given_1", "he reads the date and takes them")
 	assert_eq(member.state.doses, 1)
 	assert_eq(body.inventory.count_id(PILLS), 1, "one taken")
+	# hasta-en-balsa: a "not one left" still held back is no news once a pill is in his bag.
+	member.state.doses = 0
+	member.dose_call = CompanionKeeper.NO_DOSE_CALL
+	member.quiet_s = 0.0
+	_select(body, PILLS)
+	alfredo.interactable.use(body)
+	assert_eq([member.state.doses, member.dose_call], [1, &""], "handed over, it is taken back")
+	body.inventory.add(PILLS, 1)
+	_select(body, PILLS)
 	member.state.doses = block.daily_item_max
 	alfredo.interactable.use(body)
 	assert_eq(talk.last_heard[0], &"alfredo_dose_full_1", "a full bag takes no more")

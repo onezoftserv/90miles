@@ -26,7 +26,7 @@ need_color = Color(0.8745098, 0.44313725, 0.14901961, 1)
 gone_color = Color(0.60784314, 0.67843137, 0.71764706, 1)
 gone_tint = Color(0.41176471, 0.41568627, 0.41568627, 1)
 words = Dictionary[StringName, PackedStringArray]({
-&"carry": PackedStringArray("No puede caminar", "Can't walk"),
+&"carry": PackedStringArray("No puede nadar", "Can't swim"),
 &"cure": PackedStringArray("Pide %s", "Needs %s"),
 &"dose": PackedStringArray("Sin pastillas", "Out of pills"),
 &"stay": PackedStringArray("Se quiere quedar", "Wants to stay"),

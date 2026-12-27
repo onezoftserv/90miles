@@ -9,8 +9,8 @@
 script = ExtResource("3_line")
 id = &"yamile_greet_1"
 speaker_id = &"yamile"
-text_es = "¡Suset, llegó gente! Y sin guía ni sombrilla. Turistas no son."
-text_en = "Suset, we've got company! And no guide, no umbrella. They're not tourists."
+text_es = "¡Suset, llegó visita! Y sin guía ni sombrilla. Turista no es."
+text_en = "Suset, we've got company! No guide, no umbrella. Not the tourist type."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_yamile_greet_2"]

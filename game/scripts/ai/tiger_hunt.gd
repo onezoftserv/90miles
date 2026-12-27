@@ -3,7 +3,7 @@ extends PatrolCircleStrike
 ## El tigre, the reef chain's boss (el-tigre; BESTIARY "Tiger shark — reef chain boss"): the reef
 ## shark's machine with no strike conditions (any swimmer in deep water will do), a long tell, and
 ## three things of its own:
-## - A hit landed during its tell (the fin up, mouth open: the gills show) DRIVES it OFF: it swims
+## - A hit landed during its tell (the fin up, the mouth open) DRIVES it OFF: it swims
 ##   out to sea for the data's `retreat_time_s` times `DRIVE_OFF_MULT` and hunts nobody. Any other
 ##   hit only hurts it and turns it on whoever struck it, if they swim.
 ## - While it HUNTS (not driven off, not dead), a raft that launches from its island is rammed

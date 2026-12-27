@@ -133,8 +133,10 @@ func test_the_need_is_the_most_urgent_one() -> void:
 	assert_eq(CompanionNeed.line(state, npc.companion, tuning), "Pide %s" % HudText.item_name(&"aloe", "es").to_lower())
 	assert_eq(CompanionNeed.line(state, npc.companion, tuning, "en"), "Needs %s" % HudText.item_name(&"aloe", "en").to_lower())
 	state.statuses = [&"tobillo", &"no_camina"]
+	# hasta-en-balsa: what nothing cures comes first; what something cures asks for the cure (Dayana's ankle).
 	assert_eq(CompanionNeed.of(state, npc.companion, tuning), CompanionNeed.Kind.CARRY)
-	assert_eq(CompanionNeed.line(state, npc.companion, tuning), "No puede caminar")
+	assert_eq(CompanionNeed.line(state, npc.companion, tuning), "No puede nadar")
+	assert_eq(CompanionNeed.line(state, npc.companion, tuning, "en"), "Can't swim")
 	state.alive = false
 	assert_eq(CompanionNeed.of(state, npc.companion, tuning), CompanionNeed.Kind.GONE)
 	assert_eq(CompanionNeed.line(state, npc.companion, tuning), "Ya no 'tá")

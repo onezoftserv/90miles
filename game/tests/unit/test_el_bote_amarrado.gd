@@ -149,8 +149,8 @@ func test_the_storm_keys_table_holds_the_boat_at_the_house() -> void:
 	assert_eq(row.starter_poi_id, HOUSE, "started at the family's house")
 	assert_true(row.starter_required, "dropped if the house found no place")
 	# la-ultima-lectura: the notice points at the boat, and the deal is Rosita's to tell.
-	assert_string_contains(row.hint_es, "Pregunta por él antes del ciclón")
-	assert_string_contains(row.hint_en, "Ask about it before the hurricane")
+	assert_string_contains(row.hint_es, "Pregunta por él, que puede ser tu salida")
+	assert_string_contains(row.hint_en, "Ask about it: it could be your way off")
 	assert_eq(row.told_by_npc_id, &"rosita")
 	assert_false(row.island_lays_finds, "the boat lays nothing on the key")
 	# The launch's row is as it was: rolled at a chance, started at the haul-out.

@@ -533,9 +533,9 @@ func test_the_rowboats_hint_counts_its_oars() -> void:
 	assert_true(oars.item_ids.has(&"shovel_oar"), "a shovel oar is one of them")
 	for found: Array in _rows_of(&"bote_remos"):
 		var row := found[1] as ChainRouteEntryData
-		assert_string_contains(row.hint_es, "los dos remos")
+		assert_string_contains(row.hint_es, "dos remos")
 		assert_string_contains(row.hint_es, "vale por uno")
-		assert_string_contains(row.hint_en, "both oars")
+		assert_string_contains(row.hint_en, "two oars")
 		assert_string_contains(row.hint_en, "counts as one")
 
 

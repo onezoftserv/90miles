@@ -383,7 +383,7 @@ func staying(route: RouteData, anchor: Vector2, rider_count: int) -> Array[Strin
 		if body == null or not body.alive:
 			continue
 		var block: CompanionData = member.npc.companion
-		if body.global_position.distance_to(anchor) > radius_px or not may_ride(block, route, taken, CompanionState.of_node(body)):
+		if body.global_position.distance_to(anchor) > radius_px or not may_ride(block, route, taken, CompanionState.of_node(body), _talked_round(block, CompanionState.of_node(body))):
 			found.append(id)
 			continue
 		taken += block.seats
@@ -566,6 +566,9 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 		# alfredo: a pill handed over, while the bag has room.
 		if member.state.doses < block.daily_item_max and by.inventory.remove_id(item.id, 1):
 			member.state.doses = maxi(member.state.doses, 0) + 1
+			# hasta-en-balsa: that not one is left is no news any more.
+			if member.dose_call == NO_DOSE_CALL:
+				member.dose_call = &""
 			body.show_state(member.state)
 			lines = npc_talk.state_lines(DOSE_GIVEN, key)
 		else:
@@ -712,7 +715,7 @@ func board(route: RouteData, anchor: Vector2, riders: Array[PlayerBody]) -> void
 		var block: CompanionData = member.npc.companion
 		if member.body.global_position.distance_to(anchor) > radius_px:
 			continue
-		if not may_ride(block, route, taken, member.state):
+		if not may_ride(block, route, taken, member.state, _talked_round(block, member.state)):
 			# tomas: one that asked to stay waves them off; marisol: one standing by that will not
 			# ride this vessel says so as it leaves.
 			if CompanionVitals.stays(member.state, block):
@@ -743,14 +746,15 @@ func board(route: RouteData, anchor: Vector2, riders: Array[PlayerBody]) -> void
 ## Whether a companion of `block` may ride `route` with `taken` seats already taken: a vessel it is
 ## allowed on (any, when its list is empty), room for its seats on a FIXED route, and a swimmers'
 ## route only if it can swim and, in `state`, no status has it carried (dayana's broken ankle: she
-## needs a seat, and nobody carries her through the water).
-static func may_ride(block: CompanionData, route: RouteData, taken: int, state: CompanionState = null) -> bool:
+## needs a seat, and nobody carries her through the water). hasta-en-balsa: with `any_vessel` the list of vessels
+## does not count (`_talked_round`).
+static func may_ride(block: CompanionData, route: RouteData, taken: int, state: CompanionState = null, any_vessel: bool = false) -> bool:
 	if block == null or route == null:
 		return false
 	# tania: in the water, hiding from a squad, it boards nothing; tomas: nor one that asked to stay.
 	if state != null and (state.fled or CompanionVitals.stays(state, block)):
 		return false
-	if not block.allowed_vessels.is_empty() and not block.allowed_vessels.has(route.vessel):
+	if not any_vessel and not block.allowed_vessels.is_empty() and not block.allowed_vessels.has(route.vessel):
 		return false
 	# la-tabla: a board carries the one player who rigged it (one board per rider), never a companion.
 	if route.vessel == DataEnums.Vessel.BOARD:
@@ -761,6 +765,15 @@ static func may_ride(block: CompanionData, route: RouteData, taken: int, state: 
 		RouteData.CapacityMode.PER_SWIMMER:
 			return block.can_swim and not swims_too_far(block, route) and not CompanionVitals.carried(state, block)
 	return true
+
+
+## hasta-en-balsa: whether a companion of `block` in `state` asked to stay on this last island and somebody insisted
+## until it said yes. From there only rafts leave, so it comes in whatever they have. Every peer knows it: on the last
+## island it always asks, and only insisting takes that away.
+func _talked_round(block: CompanionData, state: CompanionState) -> bool:
+	if block == null or state == null or block.stay_status_id.is_empty() or keeper.travel == null:
+		return false
+	return keeper.travel.on_last_island() and not CompanionVitals.stays(state, block)
 
 
 ## alfredo: whether `route` makes a companion of `block` swim farther than its longest swim.

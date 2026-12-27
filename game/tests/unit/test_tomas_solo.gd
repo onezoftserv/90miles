@@ -184,6 +184,7 @@ func test_solo_meets_him_he_names_the_routes_insisted_he_comes_ashore() -> void:
 	assert_true(member.state.statuses.has(&"quedarse"))
 	assert_eq(CompanionNeed.of(CompanionState.of_node(landed), block, CompanionBadgeTuning.new()), CompanionNeed.Kind.STAY, "his badge says so")
 	assert_eq(keeper.staying_names(_route(&"fishing_boat"), body.global_position, 1, "es"), PackedStringArray(["El Viejo Tomás"]), "even the boat leaves without him")
+	assert_true(keeper.staying_names(_route(&"raft"), body.global_position, 1, "es").has("El Viejo Tomás"), "and a raft too")
 	# The player insists: it costs 20 morale and he comes.
 	body = shell.session.body(1)
 	var morale: float = body.meters.morale
@@ -192,8 +193,10 @@ func test_solo_meets_him_he_names_the_routes_insisted_he_comes_ashore() -> void:
 	assert_eq(talk.last_heard[0], &"tomas_insisted_1", "'tá bien, cojones")
 	assert_almost_eq(body.meters.morale, morale - 20.0, 0.5, "insisting weighs on everyone")
 	assert_false(member.state.statuses.has(&"quedarse"))
-	keeper.board(_route(&"fishing_boat"), landed.global_position, [body] as Array[PlayerBody])
-	assert_eq(member.where, CompanionKeeper.Where.ABOARD, "he boards the final crossing")
+	# hasta-en-balsa: nothing but rafts leaves the last island, and he said "voy, y hasta en balsa".
+	assert_eq(keeper.staying_names(_route(&"raft"), body.global_position, 1, "es"), PackedStringArray(), "the raft's prompt names nobody")
+	keeper.board(_route(&"raft"), landed.global_position, [body] as Array[PlayerBody])
+	assert_eq(member.where, CompanionKeeper.Where.ABOARD, "he boards the final crossing, on a raft")
 	shell.travel.landed = true
 	var made := RunSummary.collect(shell.session, 4, 1, 60.0, shell.death_lines, GameState.content, shell.arrival_lines)
 	assert_eq(made.companion_fates.get(TOMAS), EndingRoleData.NpcEndState.ARRIVED)

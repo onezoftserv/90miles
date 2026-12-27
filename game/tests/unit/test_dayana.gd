@@ -50,11 +50,12 @@ func test_the_ankle_slows_her_until_it_is_cured() -> void:
 	assert_null(CompanionVitals.status_cured_by(state, block, &"aloe"), "nothing left to cure")
 
 
-func test_the_badge_says_she_cannot_walk() -> void:
+## hasta-en-balsa: she walks at half her pace, so "she can't walk" was untrue, and it hid what mends her.
+func test_the_badge_asks_for_what_mends_her_ankle() -> void:
 	var tuning := load("res://resources/companion_badge_tuning.tres") as CompanionBadgeTuning
 	var state := CompanionState.starting(npc)
-	assert_eq(CompanionNeed.of(state, block, tuning), CompanionNeed.Kind.CARRY)
-	assert_eq(CompanionNeed.line(state, block, tuning, "es"), "No puede caminar")
+	assert_eq(CompanionNeed.of(state, block, tuning), CompanionNeed.Kind.CURE)
+	assert_eq(CompanionNeed.line(state, block, tuning, "es"), "Pide %s, %s" % [HudText.item_name(&"aloe", "es").to_lower(), HudText.item_name(&"cloth", "es").to_lower()])
 	state.statuses.clear()
 	assert_eq(CompanionNeed.of(state, block, tuning), CompanionNeed.Kind.NONE)
 

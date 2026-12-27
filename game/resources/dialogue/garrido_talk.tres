@@ -57,8 +57,8 @@ text_en = "Until payment is on record, inspection is in force here. Move along w
 script = ExtResource("3_line")
 id = &"garrido_demand_3"
 speaker_id = &"garrido"
-text_es = "Eso que ofrece no cubre el trámite. El trámite tiene su tarifa, aunque no figure en ningún papel."
-text_en = "What you offer does not cover the procedure. The procedure has its rate, even if it appears on no paper."
+text_es = "Cualquier cosa no cubre el trámite. El trámite tiene su tarifa, aunque no figure en ningún papel."
+text_en = "Not just anything covers the procedure. The procedure has its rate, even if it appears on no paper."
 
 [sub_resource type="Resource" id="State_demand"]
 script = ExtResource("2_state")
@@ -607,7 +607,7 @@ script = ExtResource("3_line")
 id = &"garrido_greet_bribed_fuga_1"
 speaker_id = &"garrido"
 text_es = "Inspector Garrido. Consta una fuga, y quien huyó se le parece muchísimo. Su grupo abonó por adelantado, así que hoy el parecido es pura casualidad."
-text_en = "Inspector Garrido. A flight is on record, and the fugitive looks a lot like you. Your group has settled in advance, so today the likeness is pure coincidence."
+text_en = "Inspector Garrido. An escape is on record, and the fugitive looks a lot like you. Your group has settled in advance, so today the likeness is pure coincidence."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_bribed_fuga"]

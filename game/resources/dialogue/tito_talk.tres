@@ -120,8 +120,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_ok_1"), SubRe
 script = ExtResource("3_line")
 id = &"tito_trade_gift_1"
 speaker_id = &"tito"
-text_es = "¡Ah, pero tú eres gente fina! Te bajo el precio."
-text_en = "Ah, a person of class! I'll drop the price."
+text_es = "¡Ah, pero tú eres gente fina! Así es como bajan los precios."
+text_en = "Ah, a person of class! That's how prices come down."
 
 [sub_resource type="Resource" id="Line_tito_trade_gift_2"]
 script = ExtResource("3_line")

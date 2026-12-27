@@ -373,8 +373,8 @@ emotion = 6
 script = ExtResource("3_line")
 id = &"dayana_fed_1"
 speaker_id = &"dayana"
-text_es = "Proteína. Con esto se cierra una herida, mi amor. Gracias."
-text_en = "Protein. That's what closes a wound, mi amor. Thanks."
+text_es = "Comida. Con esto se cierra una herida, mi amor. Gracias."
+text_en = "Food. That's what closes a wound, mi amor. Thanks."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_dayana_fed_2"]
@@ -1638,7 +1638,7 @@ script = ExtResource("3_line")
 id = &"dayana_mar_golpe_2"
 speaker_id = &"dayana"
 text_es = "Eso deja morao, mi amor. A nosotros también."
-text_en = "The raft'll bruise, mi amor. So will we."
+text_en = "That'll leave a bruise, mi amor. On us, too."
 emotion = 5
 slot = &"golpe"
 

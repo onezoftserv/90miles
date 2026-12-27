@@ -271,12 +271,15 @@ func test_her_lines_fit_and_she_speaks_like_a_teacher() -> void:
 		if dialogue == null:
 			continue
 		assert_eq(dialogue.npc_id, CARIDAD)
-		var seen: Dictionary[StringName, bool] = {}
+		var seen: Dictionary[StringName, DialogueLineData] = {}
 		for state: DialogueStateData in dialogue.states:
 			for line: DialogueLineData in state.lines:
+				# lo-nunca-leido: what she says of her lamp closes a talk after either favour (the same line, not a copy).
+				if seen.get(line.id) == line:
+					continue
 				count += 1
 				assert_false(seen.has(line.id), "%s is one line" % line.id)
-				seen[line.id] = true
+				seen[line.id] = line
 				assert_false(line.text_es.strip_edges().is_empty() or line.text_en.strip_edges().is_empty(), "%s in both languages" % line.id)
 				for text: String in [line.text_es, line.text_en]:
 					assert_null(digits.search(text), "%s says no number in digits: %s" % [line.id, text])

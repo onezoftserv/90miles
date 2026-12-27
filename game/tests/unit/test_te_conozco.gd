@@ -124,7 +124,10 @@ func test_what_happened_this_run_comes_first() -> void:
 	assert_eq(_greeting(RAMON, body)[0], &"ramon_greet_photo_1", "his son's photo")
 	session.run_record.set_flag(&"huracan_paso")
 	assert_eq(_greeting(&"rosita", body)[0], &"rosita_after_greet", "the hurricane that passed")
+	# hasta-en-balsa: a colleague's greeting introduces her, so it is for the first time only.
 	body.background_id = &"maestro"
+	assert_true(String(_greeting(&"caridad", body)[0]).begins_with("caridad_greet_de_siempre"), "%s" % [_greeting(&"caridad", body)])
+	body.known_by = {}
 	assert_eq(_greeting(&"caridad", body)[0], &"caridad_greet_maestro_1", "a colleague")
 
 

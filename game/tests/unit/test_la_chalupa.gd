@@ -260,7 +260,7 @@ func test_its_words() -> void:
 	assert_false(words.flag_line(FLAG, "en").is_empty())
 	var prompt := StringName("route_%s" % ROUTE)
 	assert_eq(words.prompt_verbs.get(prompt, PackedStringArray()), PackedStringArray(["Robar", "Steal"]))
-	assert_eq(words.prompt_labels.get(prompt, PackedStringArray()), PackedStringArray(["la chalupa de la guardia", "the guard's dinghy"]))
+	assert_eq(words.prompt_labels.get(prompt, PackedStringArray()), PackedStringArray(["la chalupa de la guardia", "the guards' dinghy"]))
 	var art := SightingArt.standard()
 	assert_true(art.drawn_elsewhere.has(ROUTE), "the squad's dinghy is its look")
 	assert_eq(art.animation_for_route(route, RouteSighting.Stage.RIDE), SightingArt.NO_ANIMATION, "its carrier draws nothing")
@@ -365,7 +365,7 @@ func test_solo_left_alone_the_route_is_granted_beside_it_and_the_player_reads_wh
 	assert_eq(squad_look.dinghy_px, IslandLayout.cell_center(landing))
 	_at_the_dinghy()
 	assert_eq(" ".join(InteractPrompt.head_parts(sighting, me, "E", words, "es")), "[E] Robar la chalupa de la guardia")
-	assert_eq(" ".join(InteractPrompt.head_parts(sighting, me, "E", words, "en")), "[E] Steal the guard's dinghy")
+	assert_eq(" ".join(InteractPrompt.head_parts(sighting, me, "E", words, "en")), "[E] Steal the guards' dinghy")
 	assert_eq(sighting.hold_time_for(me), 1.0, "a 1 s hold")
 
 

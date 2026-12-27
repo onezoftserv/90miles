@@ -69,7 +69,7 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–4: mid, 5: far, 6: 
 
 **Lore.** Four meters, one eye, a lobster-trap float tangled in its tail from 2009. Ramón calls it *la jefa*. It has sunk two rafts this season.
 
-**Behavior.** Hunts the reef around the shipwreck island while you salvage the wreck. Unlike reef sharks, it does not need blood: it strikes anyone in deep water every 20 s. 60 damage. It breaks a raft in two hits. Can be driven off for 2 minutes by: a spear hit to the gills (needs Combat ≥2), a signal fire on the water (burning tarp), or the dolphin pod arriving at dawn.
+**Behavior.** Hunts the reef around the shipwreck island while you salvage the wreck. Unlike reef sharks, it does not need blood: it strikes anyone in deep water every 20 s. 60 damage. It breaks a raft in two hits. Can be driven off for 2 minutes by: a spear hit to the snout (needs Combat ≥2), a signal fire on the water (burning tarp), or the dolphin pod arriving at dawn.
 
 **Built (`el-tigre`, 2026-12-11).** On the run's island 5 only. 300 health; any swimmer in deep water is circled and struck (60 + bleeding, 1.6 s tell). A hit landed during the tell drives it out to sea for 120 s; under half its health its circles are half as long. While it hunts, a raft launching from its island is rammed once for 25 integrity. A boss bar names it near it. It can be killed, slowly (6 raw fish).
 

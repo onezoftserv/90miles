@@ -256,8 +256,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_robbe
 script = ExtResource("3_line")
 id = &"los_del_motor_call_thieves_1"
 speaker_id = &"los_del_motor"
-text_es = "¡Esos fueron! ¡Los de las cámaras!"
-text_en = "That's them! The tube people!"
+text_es = "¡Ahí 'tá quien se llevó las cámaras!"
+text_en = "That's who took our tubes!"
 emotion = 3
 
 [sub_resource type="Resource" id="State_call_thieves"]
@@ -739,8 +739,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_robbe
 script = ExtResource("3_line")
 id = &"los_del_motor_call_thieves_b_1"
 speaker_id = &"los_del_motor"
-text_es = "¡Volvieron los de las cámaras! ¡Que conste en acta!"
-text_en = "The tube people are back! Put it in the minutes!"
+text_es = "¡Volvió quien se llevó las cámaras! ¡Que conste en acta!"
+text_en = "Whoever took our tubes is back! Put it in the minutes!"
 emotion = 3
 
 [sub_resource type="Resource" id="State_call_thieves_b"]
@@ -752,8 +752,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_thiev
 script = ExtResource("3_line")
 id = &"los_del_motor_call_storm_b_1"
 speaker_id = &"los_del_motor"
-text_es = "¡Oye! ¡Viene un ciclón! ¡Se suspende la reunión!"
-text_en = "Hey! Hurricane coming! The meeting is adjourned!"
+text_es = "¡Oye! ¡Hay ciclón! ¡Se suspende la reunión!"
+text_en = "Hey! There's a hurricane! The meeting is adjourned!"
 emotion = 4
 
 [sub_resource type="Resource" id="State_call_storm_b"]

@@ -3,7 +3,7 @@ extends RefCounted
 ## companion-badge: what a companion needs from the party now, worked out on each peer from the
 ## state it holds, most urgent first: gone; fled into the water from a squad (tania); an active
 ## status that keeps it on the island (tomas: he asks to stay); an active status that means it must
-## be carried on a crossing; an active status an item cures; an active status a night's rest cures
+## be carried on a crossing and that nothing cures (hasta-en-balsa); an active status an item cures; an active status a night's rest cures
 ## (yusnavy: his arm); thirst at or under the tuning's line; hunger at or under its line (la-jama);
 ## health at or under its line; out of its daily pills (alfredo); frightened by a fire at night
 ## (el-chino); a dry flask (papo); else nothing.
@@ -45,7 +45,8 @@ static func of(state: CompanionState, block: CompanionData, tuning: CompanionBad
 		if status.stays_behind:
 			return Kind.STAY
 	for status: CompanionStatusData in active_statuses(state, block):
-		if status.carried_on_crossings:
+		# hasta-en-balsa: what cures it is said first; that it cannot swim, its own words and the launch prompt say.
+		if status.carried_on_crossings and status.cure_item_ids.is_empty():
 			return Kind.CARRY
 		cure = cure or not status.cure_item_ids.is_empty()
 		rest = rest or status.cured_by_night_rest

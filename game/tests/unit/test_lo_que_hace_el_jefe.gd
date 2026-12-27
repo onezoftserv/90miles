@@ -53,7 +53,7 @@ func test_the_tigers_bar_warns_the_swimmer() -> void:
 	tiger.brain.enter(TigerHunt.State.CIRCLE)
 	assert_eq(_said(tiger), &"circle", "round a swimmer")
 	tiger.windup = 0.5
-	assert_eq(_said(tiger), BossBar.WINDUP, "the moment for the gills")
+	assert_eq(_said(tiger), BossBar.WINDUP, "the moment for the snout")
 	tiger.windup = 0.0
 	tiger.brain.enter(TigerHunt.State.STRIKE)
 	assert_eq(_said(tiger), &"strike")

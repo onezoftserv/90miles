@@ -2,7 +2,7 @@ class_name CompanionBadge
 extends Control
 ## companion-badge: one companion on the HUD, a thin dark window of two lines: the companion's name
 ## and, under it, a health bar over a thinner row that holds the thirst bar and, beside it, the
-## hunger bar (la-jama), next to what they need now ("Tiene sed", "No puede caminar", "Pide
+## hunger bar (la-jama), next to what they need now ("Tiene sed", "No puede nadar", "Pide
 ## sábila"). A companion with no meters shows no bars; one who is gone shows only the name, greyed,
 ## and the line. It shows what CompanionBadges hands it and reads nothing itself.
 ## lo-chiquito: their own head stands at the window's left, cut from the figure they walk the island

@@ -334,8 +334,8 @@ text_en = "The sperm whale harms nobody. When it lifts its tail, hold on: the wa
 [sub_resource type="Resource" id="Apunte_el_ciclon"]
 script = ExtResource("2_row")
 creature_id = &"el_ciclon"
-text_es = "Desde el hueco se oye primero y se ve después: el mar sube tres pasos y se lleva lo que no 'tá amarrao. A los cuatro minutos se calla de golpe. No es el ojo: es que se fue."
-text_en = "From the pit you hear it first and see it after: the sea climbs three steps and takes whatever isn't tied down. After four minutes it goes quiet all at once. That's not the eye: it's gone."
+text_es = "El ciclón se oye primero y se ve después: el mar sube tres pasos y se lleva lo que no 'tá amarrao. A los cuatro minutos se calla de golpe. No es el ojo: es que se fue."
+text_en = "You hear the hurricane first and see it after: the sea climbs three steps and takes whatever isn't tied down. After four minutes it goes quiet all at once. That's not the eye: it's gone."
 
 [sub_resource type="Resource" id="Apunte_alacran"]
 script = ExtResource("2_row")
