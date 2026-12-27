@@ -1,0 +1,17 @@
+## Why
+
+`lo-que-el-ciclon-se-lleva` was read once more against the game after it went in (2026-12-27). Five things did not do what it promises, and four of its sentences said more than is so.
+
+## What Changes
+
+- **A find that is still under the sea is not told of.** Pointing at the water named it on every screen, and a sign or a palm opened a hole round it.
+- **Whoever walks as a crab sees no find come out of nothing.** The host counted what the bodies see, and a crab goes 14 tiles from the last of them with its own view.
+- **The empty site shows once the raft has gone**, and not under the wreck halfway through.
+- **The family's boat sounds of its rope** as it is tied, without the knocks of something built on top.
+- **A tall sign stays whole for whoever stands past its top**, as the low ones did.
+- The sentences: which press is the site's, which water a wreck goes to, how long the bar waits, and which gusts are drawn when a storm breaks. They are put right in that change itself, which is not archived yet.
+
+## Impact
+
+- Specs: weather-daynight ("What the storm leaves is uncovered" modified).
+- Code: `StormFinds.in_view`, `PartyMark`, `GrowthView.thing_of`, `StormTaken`, `RouteSightingLook`, `SeeThrough.over_board`. No rule but where the crab looks, no message, no text. With one player offline the same.

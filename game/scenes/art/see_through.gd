@@ -77,15 +77,14 @@ static func over_finds(sprite: Node2D) -> SeeThrough:
 
 ## lo-que-el-ciclon-se-lleva: a sign, whatever its height: a board on a post hid the fire and the fish right behind it. It
 ## opens round whoever and whatever is behind where it is sorted, `back_px` from its foot (StructureLook.depth), a
-## fire at the first pixel, for a board is as thin as a thing on the ground. A low one is clear of whoever stands past its top.
+## fire at the first pixel, for a board is as thin as a thing on the ground. It is clear of whoever stands past its top.
 static func over_board(sprite: Node2D, back_px: float) -> void:
 	if sprite == null or sprite.has_node(NodePath(NODE)):
 		return
 	var node: SeeThrough = _on(sprite, false)
 	node.foot_px = -back_px
 	node._find_px = 0.0
-	if rect_of(sprite).size.y < TALL_PX:
-		node._over_top = 0.0
+	node._over_top = 0.0
 
 
 ## Has `sprite`, which already turns see-through, open for whoever is anywhere past its foot, or on its row.

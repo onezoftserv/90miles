@@ -166,12 +166,10 @@ func step(delta: float) -> void:
 	if _drawn < _lifts and now >= _lifts:
 		for index: int in _breaks_at.size():
 			throws.splinters(_breaks_at[index], 6, StormRampTuning.standard().wind_side, _seed + index)
-	# The place shows as the last piece leaves it.
-	if now >= _lifts + 4:
-		_unveil()
 	_drawn = now
 	if now > _last:
-		# Only its spray is left: nothing has to wait for that.
+		# The place shows once the last piece has gone. Only its spray is left: nothing has to wait for that.
+		_unveil()
 		remove_from_group(GROUP)
 		if throws.is_empty():
 			queue_free()
