@@ -107,6 +107,42 @@ func test_solo_what_changed_with_no_room_is_not_written_line_on_line() -> void:
 	assert_eq(floats.texts_over(me), PackedStringArray(texts), "all three are up")
 
 
+func test_solo_under_the_meters_the_lines_go_down_and_stay_in_the_picture() -> void:
+	var floats: ChangeFloats = hud.floats
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE] as Array[Letra.Size]:
+		Letra.size = size
+		hud.refresh()
+		await wait_process_frames(3)
+		# In the corner of the island the picture stops, and whoever stands there is under their own meters.
+		me.global_position += Vector2(60.0, 40.0) - hud.world_to_hud(me.get_global_transform_with_canvas().origin)
+		me.reset_physics_interpolation()
+		var texts: Array[String] = ["-1 Cuchillo", "+10 Energía", "+9 Hambre"]
+		for text: String in texts:
+			floats.float_over(me, text, Color.WHITE)
+			for _step: int in 10:
+				floats.step(FRAME)
+				_rows_stand_apart(floats)
+				for up: String in floats.texts_over(me):
+					assert_true(ChangeFloats.VIEW.encloses(floats.rect_of(me, up)), "%s at %s" % [up, floats.rect_of(me, up)])
+		assert_eq(floats.texts_over(me), PackedStringArray(texts), "all three are up")
+		for _step: int in 120:
+			floats.step(FRAME)
+
+
+func test_solo_a_call_from_off_the_picture_with_the_middle_full_stands_beside() -> void:
+	# As a run of four in large letters had it: the hours, the goal, two bubbles one under the other, and what the hand holds.
+	var crowd: Array[Rect2] = [Rect2(4.0, 4.0, 132.0, 142.0), Rect2(232.0, 4.0, 176.0, 24.0), Rect2(238.0, 30.0, 162.0, 20.0), Rect2(522.0, 5.0, 113.0, 98.0), Rect2(200.0, 70.0, 98.0, 65.0), Rect2(259.0, 150.0, 108.0, 133.0), Rect2(231.0, 313.0, 176.0, 14.0), Rect2(152.0, 330.0, 336.0, 26.0), Rect2(491.0, 322.0, 80.0, 33.0)]
+	var size := Vector2(249.0, 36.0)
+	var far: Rect2 = CallWindows.place_far(size, crowd)
+	var sea: Rect2 = CallWindows.place_under(Vector2(320.0, 285.0), size, crowd, true)
+	for window: Rect2 in [far, sea] as Array[Rect2]:
+		assert_true(Rect2(Vector2.ZERO, CallWindows.VIEW).encloses(window))
+		for kept: Rect2 in crowd:
+			assert_false(window.intersects(kept), "%s on %s" % [window, kept])
+	crowd.remove_at(6)
+	assert_eq(CallWindows.place_far(size, crowd).position.x, 196.0, "with room under them it is in the middle")
+
+
 # Each line that is up has a row to itself.
 func _rows_stand_apart(floats: ChangeFloats) -> void:
 	var up: PackedStringArray = floats.texts_over(me)

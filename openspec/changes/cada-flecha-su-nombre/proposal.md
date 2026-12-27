@@ -12,9 +12,9 @@
 
 ## What Changes
 
-- The false arrow asks the true one where it would stand, and goes where a window would take the true one away.
+- The false arrow asks the true one where it would stand, and goes where a window, a list or the sea would take the true one away. It steps off the friends' arrows, the names and the signs at the edge.
 - The arrows step off the strips of health too, while there is a place without them; and the raft's looks at each step on which side its picture goes.
-- An arrow to a friend steps on along its edge until its letters lie on no other arrow's, up to the steps it had. Whoever is down has their name beside it, or its first letter where the name has no room.
+- An arrow to a friend steps on along its edge until its first letter lies on no other arrow and on no other arrow's letter, up to the steps it had and no farther. Every arrow has its place before any name; whoever is down has their name beside it, or its first letter where the name has no room.
 - The smoke and the rag step off the names and the strips over the friends' heads, where there is a place for them.
 - A line written with no room goes in three steps when the meters on show are no longer that body's.
 - The tool that looks for words over words sees the smoke and the rag.
@@ -24,7 +24,7 @@
 ### Modified Capabilities
 
 - `ui-shell`: "Raft-site arrow", "Which arrow is which", "Los aparecidos", "Teammate pointers keep clear and hide", "Whose arrow it is", "Signs at the edge make room for the prompt".
-- `survival-meters`: "Change floats over the body".
+- `survival-meters`: "Change floats over the body". Its text here starts from the one in `la-carta-entera`, which is archived first.
 
 ## Impact
 

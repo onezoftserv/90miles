@@ -452,6 +452,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	move_child(aparecidos, marks.get_index())
 	aparecidos.to_hud = world_to_hud
 	aparecidos.arrow_source = site_arrow
+	aparecidos.marks = edge_mark_rects
 	aparecidos.avoid = top_window_rects
 	aparecidos.said = bubble_rects
 	aparecidos.screen_shown = screen_shown
@@ -1013,8 +1014,12 @@ func mate_avoid_rects() -> Array[Rect2]:
 ## mira-pa-lla: and a shout at the edge keeps clear of the teammates' arrows. con-ojos-frescos: and of the prompt.
 func shout_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = mate_avoid_rects() + read_windows()
-	if staged:
-		return rects
+	return rects if staged else rects + pointer_rects()
+
+
+## The arrows to the friends on show and what they say, in HUD pixels.
+func pointer_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
 	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
 		rects.append(mark.rect)
 		if mark.name_rect.has_area():
@@ -1078,6 +1083,17 @@ func strip_rects() -> Array[Rect2]:
 ## The names over the friends' heads that are drawn, and their strips.
 func over_head_rects() -> Array[Rect2]:
 	return name_rects(true) + strip_rects()
+
+
+## cada-flecha-su-nombre: what stands at the picture's edge that the false arrow steps off: the smoke, the rag, and the
+## arrows to the friends with their names.
+func edge_mark_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	if smoke != null and smoke.shown():
+		rects.append(smoke.smoke_rect())
+	if rag != null and rag.shown():
+		rects.append(rag.rag_rect())
+	return rects + pointer_rects()
 
 
 ## What the arrow to a friend steps off for its own name too: the names over the heads, and the raft's arrow.

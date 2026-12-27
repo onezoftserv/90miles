@@ -105,7 +105,7 @@ func tick() -> void:
 	if leads:
 		point = to_hud.call(session.get_canvas_transform() * shelter if sheltering else target.get_global_transform_with_canvas().origin)
 	_see_leave(leads and not VIEW.has_point(point))
-	if not held and leads and not session.has_left(local_peer):
+	if not away() and leads:
 		var over := Rect2((point - Vector2(ARROW_SIZE.x / 2.0, MARK_RISE + ARROW_SIZE.y)).floor(), ARROW_SIZE)
 		var marked: bool = sheltering and marks and frame.encloses(over)
 		# A roof behind the top windows is in the view and nobody sees it yet: the arrow still says which way.
@@ -136,10 +136,16 @@ func tick() -> void:
 		arrow_appeared.emit()
 
 
+## Whether no arrow shows wherever the site is: a list or a screen is open, or the player is at sea.
+func away() -> bool:
+	return held or (is_instance_valid(session) and session.has_left(local_peer))
+
+
 ## Where an arrow of octant `octant` whose own place is `usual` stands now, and its picture: both empty where a window or
 ## somebody's words take the arrow away, and the second where they take only that. cada-flecha-su-nombre: the false arrow
-## of whoever sees things asks it too (AparecidosView), or it would say which of the two is false.
-func places_of(usual: Rect2, octant: int) -> Array[Rect2]:
+## of whoever sees things asks it too (AparecidosView), or it would say which of the two is false. That one steps off the
+## `marks` at the edge as well, which know nothing of it, and with no place clear of them it is not there.
+func places_of(usual: Rect2, octant: int, marks: Array[Rect2] = []) -> Array[Rect2]:
 	var windows: Array[Rect2] = []
 	windows.assign(avoid.call())
 	var rect: Rect2 = usual
@@ -154,10 +160,12 @@ func places_of(usual: Rect2, octant: int) -> Array[Rect2]:
 	health.assign(strips.call())
 	var way: Vector2i = DIRECTIONS[octant]
 	for read: Array[Rect2] in [names + health, names] as Array[Array]:
-		var aside: Rect2 = _clear_of(read, rect, way, windows)
+		var aside: Rect2 = _clear_of(read + marks, rect, way, windows)
 		if aside.has_area():
 			return [aside, picture_beside(aside, way, windows)]
-	return [rect, picture_beside(rect, way, windows + names)]
+	if marks.any(rect.intersects):
+		return [Rect2(), Rect2()]
+	return [rect, picture_beside(rect, way, windows + names + marks)]
 
 
 # ni-la-flecha: the nearest place to `rect` along its edge, clear of `windows`, where neither the arrow that points `way`
@@ -197,9 +205,9 @@ func shown() -> bool:
 	return _octant >= 0
 
 
-## The arrow's rect in HUD pixels, with its picture; empty while hidden.
-func arrow_rect() -> Rect2:
-	return _rect.merge(_picture) if _picture.has_area() else _rect
+## The arrow's rect in HUD pixels, with its picture unless `whole` is false; empty while hidden.
+func arrow_rect(whole: bool = true) -> Rect2:
+	return _rect.merge(_picture) if whole and _picture.has_area() else _rect
 
 
 ## Where the arrow's picture is; empty while it has none.

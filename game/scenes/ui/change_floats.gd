@@ -294,9 +294,10 @@ func _feet(followed: _Followed) -> Vector2:
 # las-letras-en-su-sitio: a place for what was just born over one body, all of it as one block that rises together,
 # the first on top. Right over the head, or over the bubbles, the prompt and the older floats that are there; where it
 # would leave the picture or lie on a window of the HUD, under the feet by the same rule; with no room there either,
-# beside the body; and with none at all it stays over it, or is not written where the body is off the picture. It
-# never moves the older ones, and rising by the same curve it never comes up to them. tu-sed-es-tuya: a friend's with no
-# room is not written: they stand under a window of the HUD, and their "+9 Sed" over one's own meters read as one's own.
+# beside the body; and with none at all it stays over it (la-carta-entera: a row each, going down where up leaves the
+# picture), or is not written where the body is off the picture. It never moves the older ones, and rising by the same
+# curve it never comes up to them. tu-sed-es-tuya: a friend's with no room is not written: they stand under a window of
+# the HUD, and their "+9 Sed" over one's own meters read as one's own.
 func _settle(followed: _Followed) -> void:
 	var born: Array[_Float] = followed.floats.filter(func(item: _Float) -> bool: return not item.settled)
 	if born.is_empty() or not is_instance_valid(followed.player):
@@ -332,6 +333,10 @@ func _settle(followed: _Followed) -> void:
 				block.bottom = over
 				block.words = []
 				_clear_block(block, true)
+				if block.path().position.y < VIEW.position.y and VIEW.has_point(feet):
+					# Off the top of the picture nobody reads it: then under them.
+					block.bottom = maxf(over, VIEW.position.y + block.tall())
+					_clear_block(block, false)
 	# All of it off the picture it is in nobody's way, and it gives way like any other if its body comes in with it.
 	var off: bool = crowded and not VIEW.has_point(feet)
 	if (off and VIEW.intersects(block.path())) or (crowded and not off and _is_a_friends(followed.player)):

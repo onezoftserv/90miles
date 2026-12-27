@@ -35,6 +35,9 @@ var avoid: Callable = func() -> Array[Rect2]: return []
 var said: Callable = func() -> Array[Rect2]: return []
 ## The two arrow textures the false arrow borrows (the real SiteArrow, set by RunHud).
 var arrow_source: SiteArrow = null
+## cada-flecha-su-nombre: what else stands at the picture's edge, in HUD pixels: the friends' arrows and their names, the
+## smoke and the rag. The false one steps off them (RunHud).
+var marks: Callable = func() -> Array[Rect2]: return []
 var tuning: AnimoTuning = AnimoTuning.load_default()
 
 ## The figure on show; hidden while there is none.
@@ -178,12 +181,21 @@ func arrow_picture_rect() -> Rect2:
 
 
 # cada-flecha-su-nombre: the false arrow and its picture, where the real one that points that way would have them now: it
-# steps off a friend's name too.
+# steps off a friend's name too, and is away with it under a list or at sea. Where the real one points the same way there is
+# only that one: this one lies on it.
 func _arrow_places() -> Array[Rect2]:
-	if _shown == null or _shown.kind != Aparecidos.Kind.FALSE_ARROW:
+	if _shown == null or _shown.kind != Aparecidos.Kind.FALSE_ARROW or (arrow_source != null and arrow_source.away()):
 		return [Rect2(), Rect2()]
 	var usual: Rect2 = SiteArrow.place(SiteArrow.CENTRE + Vector2(SiteArrow.DIRECTIONS[_shown.octant]) * 1000.0)
-	return arrow_source.places_of(usual, _shown.octant) if arrow_source != null else [usual, Rect2()] as Array[Rect2]
+	if arrow_source == null:
+		return [usual, Rect2()]
+	var others: Array[Rect2] = []
+	others.assign(marks.call())
+	var places: Array[Rect2] = arrow_source.places_of(usual, _shown.octant, others)
+	if arrow_source.shown() and places.any(arrow_source.arrow_rect().intersects):
+		var same: bool = arrow_source.direction() == SiteArrow.DIRECTIONS[_shown.octant]
+		return [arrow_source.arrow_rect(false), arrow_source.picture_rect()] if same else [Rect2(), Rect2()] as Array[Rect2]
+	return places
 
 
 ## The false patrol chip's rect in HUD pixels; empty unless one shows.

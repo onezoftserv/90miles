@@ -204,7 +204,8 @@ static func place_under(anchor: Vector2, size: Vector2, others: Array[Rect2], we
 				spot.x = other.position.x - 1.0 - size.x if west else other.end.x + 1.0
 	if _inside(spot, size) == spot and _is_clear(spot, size, others):
 		return Rect2(spot, size)
-	return Rect2(_clear_spot(_inside(from, size), size, others), size)
+	spot = _clear_spot(_inside(from, size), size, others)
+	return Rect2(spot, size) if _is_clear(spot, size, others) else _aside(Rect2(_inside(from, size), size), others)
 
 
 ## las-letras-en-su-sitio: the window's rect for a speaker on the screen whose top is at `anchor`: `usual`, or the
@@ -251,14 +252,38 @@ static func covered_px(rect: Rect2, others: Array[Rect2]) -> float:
 
 
 ## las-letras-en-su-sitio: the one place of whoever is off the screen: at the top, in the middle, under the rows and
-## what hangs from them (`kept_clear`).
+## what hangs from them (`kept_clear`). la-carta-entera: with the middle full down to the bottom, beside what fills it.
 static func place_far(size: Vector2, kept_clear: Array[Rect2]) -> Rect2:
 	var spot := Vector2(roundf((VIEW.x - size.x) / 2.0), FAR_Y)
 	for _pass: int in kept_clear.size():
 		for other: Rect2 in kept_clear:
 			if Rect2(spot, size).intersects(other):
 				spot.y = ceilf(other.end.y) + 1.0
-	return Rect2(_inside(spot, size), size)
+	spot = _inside(spot, size)
+	return Rect2(spot, size) if _is_clear(spot, size, kept_clear) else _aside(Rect2(Vector2(spot.x, FAR_Y), size), kept_clear)
+
+
+## la-carta-entera: the nearest place to `usual` a tail's length from the sides of what is in the way (`kept_clear`), and
+## clear of all of it; `usual`, kept inside, with no such place on the picture.
+static func _aside(usual: Rect2, kept_clear: Array[Rect2]) -> Rect2:
+	var size: Vector2 = usual.size
+	var xs: PackedFloat32Array = [usual.position.x]
+	var ys: PackedFloat32Array = [usual.position.y]
+	for other: Rect2 in kept_clear:
+		xs.append(floorf(other.position.x) - TAIL_PX - size.x)
+		xs.append(ceilf(other.end.x) + TAIL_PX)
+		ys.append(floorf(other.position.y) - TAIL_PX - size.y)
+		ys.append(ceilf(other.end.y) + TAIL_PX)
+	var best := Rect2(_inside(usual.position, size), size)
+	var best_way: float = INF
+	for y: float in ys:
+		for x: float in xs:
+			var tried: Vector2 = _inside(Vector2(x, y), size)
+			var way: float = absf(tried.x - usual.position.x) + absf(tried.y - usual.position.y)
+			if way < best_way and _is_clear(tried, size, kept_clear):
+				best = Rect2(tried, size)
+				best_way = way
+	return best
 
 
 ## lo-que-se-lee-entero: `spot`, or, when a window of `size` there still covers one of `others` (a second
