@@ -232,7 +232,7 @@ Every composed figure SHALL have gestures made from its own frames, in its own s
 - **THEN** the thrower is drawn turned to the teammate
 
 ### Requirement: A swing, then its blow
-A player's swing SHALL be drawn on every peer in three steps, in time with the body's own swing gesture: what they hold goes back, the stroke crosses at once with the tool at its far end, and a thin trail hangs while the arm comes down. The tool and its trail SHALL be seen only while the body that swings is: when a blow, a fall or anything else takes the body out of the swing, both end in that frame. A blade cuts, a spear thrusts and a bare hand jabs, the way the swinger faces or towards what is struck; the tool SHALL be its own icon drawn in quarter turns, with no blurred pixel. The hit itself SHALL be dealt on the host at the moment it always was. What is seen of it on the creature (its flash, its spark, its squash, the loot flying out, the puff of its death) SHALL wait until the stroke is seen to land, about a tenth of a second; a creature killed by a swing keeps its last frame there until then. A harm that comes from no swing SHALL show at once. A weapon thrown to land SHALL leave the hand once and be drawn flying to where it lies. The same with exactly 1 player, offline.
+A player's swing SHALL be drawn on every peer in three steps, in time with the body's own swing gesture: what they hold goes back, the stroke crosses at once with the tool at its far end, and a thin trail hangs while the arm comes down. The tool and its trail SHALL be seen only while the body that swings is: when a blow, a fall or anything else takes the body out of the swing, both end in that frame. A blade cuts, a spear thrusts and a bare hand jabs, the way the swinger faces or towards what is struck; the tool SHALL be its own icon drawn in quarter turns, with no blurred pixel. The hit itself SHALL be dealt on the host at the press, or, for a swing that found nobody then, as its stroke crosses (player-movement "The attack button"); such a stroke SHALL be turned toward what it struck on every peer whose drawing of that swing is still in its stroke; an arm already on its way down stays as it is. What is seen of it on the creature (its flash, its spark, its squash, the loot flying out, the puff of its death) SHALL wait until the stroke is seen to land, about a tenth of a second; a creature killed by a swing keeps its last frame there until then. A harm that comes from no swing SHALL show at once. A weapon thrown to land SHALL leave the hand once and be drawn flying to where it lies. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a knife on a shark
 - **GIVEN** a 1-player run, offline, with a reef shark in reach
@@ -249,13 +249,18 @@ A player's swing SHALL be drawn on every peer in three steps, in time with the b
 - **WHEN** they swing a machete
 - **THEN** the sweep is drawn over their head, going up, and nothing waits for it
 
+#### Scenario: Solo, a stroke that finds its dog late
+- **GIVEN** a 1-player run, offline, and a dog that leaps into the player's reach just after they swung to the right, from the left
+- **WHEN** the blade crosses
+- **THEN** the stroke is drawn to the left, over the dog, with the spark on it
+
 #### Scenario: Solo, struck as they strike
 - **GIVEN** a solo player in the middle of a swing
 - **WHEN** a dog's bite bends their body
 - **THEN** the blade and its trail are gone in the same frame, and the swing's own hit still counts
 
 ### Requirement: What is won flies to the hands
-What a player wins SHALL be drawn flying to their hands on every peer from where it came: a coconut from the crown of its palm, a catch out of the water, what a thing gives when it is used from that thing, what is made from the bench, and an item handed over from the giver's hands to the taker's, who both reach for it. What is thrown to somebody SHALL find them already turned to it: they turn as it leaves the other's hand and reach for it as it comes. Each kind of thing SHALL be drawn once however many come, and the bag SHALL have it at once as before. A use that gives nothing SHALL show no flight. Solo alternative: nobody hands anything over; the rest is the same with exactly 1 player, offline.
+What a player wins SHALL be drawn flying to their hands on every peer from where it came: a coconut from the crown of its palm, a catch out of the water, what a thing gives when it is used from that thing, what is made from the bench, and an item handed over from the giver's hands to the taker's, who both reach for it. At sea the same holds for what is grabbed from the deck, what a swimmer touches, a fish landed at the stern, the fish of a mat of sargassum, the bale, the bottle and what an encounter gives: each SHALL come from where it is drawn floating, off the hull it goes by, off the hook or out of the weed, and SHALL NOT lie on the head of the one who takes it. What is thrown to somebody SHALL find them already turned to it: they turn as it leaves the other's hand and reach for it as it comes. Each kind of thing SHALL be drawn once however many come, and the bag SHALL have it at once as before. A use that gives nothing SHALL show no flight, what had no room in the bag does not fly but floats, and what goes into no bag, as a plank lashed onto the vessel, does not fly. Solo alternative: nobody hands anything over; the rest is the same with exactly 1 player, offline.
 
 #### Scenario: Solo, a coconut
 - **GIVEN** a 1-player run, offline, under a palm with coconuts
@@ -276,6 +281,21 @@ What a player wins SHALL be drawn flying to their hands on every peer from where
 - **GIVEN** a host and a client three tiles apart, the client looking away
 - **WHEN** the host throws them a coconut
 - **THEN** on both peers the client's player turns to the host as it leaves the hand, and takes it from that side
+
+#### Scenario: Solo, a coconut out of the sea
+- **GIVEN** a solo player, offline, on a raft with a coconut going by past its side
+- **WHEN** they grab it from the deck, or swim and touch it
+- **THEN** in the frame it is taken it is still where it floated, and flies from there to their hands
+
+#### Scenario: Solo, a fish at the stern
+- **GIVEN** a solo player who brings a fish all the way in on the stern line
+- **WHEN** it is landed
+- **THEN** it comes out of the water at the stern with a splash and flies to their hands, on the tick the bag has it
+
+#### Scenario: The third one watches
+- **GIVEN** a host, a client and another client on one raft
+- **WHEN** the first client grabs a jug
+- **THEN** all three see it fly from the water to that client's hands
 
 ### Requirement: Food and drink are seen in the hand
 While a player holds the use of something they eat or drink, their own peer SHALL draw it in their body's hand, lifted to the mouth and down again; food SHALL lose a bite twice on the way and drop crumbs, and a drink SHALL tip and drip. Letting go SHALL put it away. When it is finished its last bite SHALL be seen for half a second. A teammate's peer, which is told of the use only when it is done, SHALL draw that last bite. What is given to somebody else is seen in "Giving is seen". The use, its time and what it gives do not change. The same with exactly 1 player, offline.
