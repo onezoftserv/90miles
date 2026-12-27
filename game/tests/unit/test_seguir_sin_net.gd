@@ -184,3 +184,36 @@ func test_a_word_nobody_read_waits_behind_the_next_call() -> void:
 	assert_false(_moon(papo).words.text.contains("saco de arroz"), "no joke over his own body")
 	_moon(papo)._process(LunaCall.READ_S)
 	assert_eq(_moon(papo).shows, LunaCall.Shows.NOTHING)
+
+
+func test_the_chat_key_that_answers_neither_points_nor_opens_the_wheel() -> void:
+	assert_true(await _two_wait())
+	_keeper(host).ask()
+	assert_true(await shells.wait(func() -> bool: return _moon(papo).shows == LunaCall.Shows.CALL, SYNC_S))
+	var wheel: QuickChatWheel = papo.hud.wheel
+	watch_signals(wheel)
+	_moon(papo).set_process(false)
+	Input.action_press(QuickChatWheel.ACTION)
+	wheel._process(0.05)
+	wheel._process(QuickChatWheel.TAP_S + 0.1)
+	assert_false(wheel.visible, "no wheel under the call")
+	Input.action_release(QuickChatWheel.ACTION)
+	wheel._process(0.05)
+	assert_signal_not_emitted(wheel, "pointed")
+	_moon(papo).set_process(true)
+
+
+func test_a_menu_that_closes_by_itself_under_the_call_holds_nobody_after() -> void:
+	assert_true(await _two_wait())
+	var own: PlayerBody = papo.session.body(shells.peer_id(papo))
+	papo.hud.pause_menu.open()
+	_keeper(host).ask()
+	assert_true(await shells.wait(func() -> bool: return _moon(papo).shows == LunaCall.Shows.CALL, SYNC_S))
+	papo.hud.pause_menu.resume()
+	await wait_process_frames(2)
+	assert_true(own.menu_holds_input, "the call still holds him")
+	_keeper(papo)._said_s = INF
+	_keeper(papo).here()
+	assert_true(await shells.wait(func() -> bool: return _moon(papo).shows == LunaCall.Shows.NOTHING, SYNC_S))
+	await wait_process_frames(2)
+	assert_false(own.menu_holds_input, "and he walks again")

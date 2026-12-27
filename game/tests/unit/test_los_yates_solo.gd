@@ -139,6 +139,8 @@ func test_the_lone_player_hears_of_the_yachts_and_reads_one_from_the_shore() -> 
 	keeper.step(1.0)
 	assert_eq(keeper.told.size(), 1, "one note at a time")
 	keeper.step(SunkenVaults.NOTE_GAP_S)
+	assert_eq(keeper.told.size(), 1, "and that one has three sentences to read")
+	keeper.step(SunkenVaults.HOW_GAP_S)
 	assert_eq(keeper.told.size(), 2, "then what the nearest holds, read from the shore")
 	assert_eq(keeper.told[1], keeper.ids[nearest])
 

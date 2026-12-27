@@ -119,6 +119,37 @@ func test_a_pit_will_do_and_the_open_will_not() -> void:
 	keeper.step(STEP_S)
 	assert_eq(keeper.state_of(1), S.AWAKE, "nobody sleeps through that")
 	assert_eq(keeper.last_note, N.WAIT_STORM)
+	assert_eq(keeper.rest_for(1), N.WAIT_STORM, "and whoever asks again there is told the same")
+
+
+# aunque-entre-el-mar: the surge comes in under a roof that still shelters: they are wet, not out in the wind.
+func test_the_sea_under_a_roof_wakes_them_and_sends_nobody_out() -> void:
+	await _bare()
+	assert_eq(keeper.rest_for(1), N.NONE)
+	keeper.step(STEP_S)
+	assert_eq(keeper.state_of(1), S.WAIT)
+	ground.cells[ROOF] = DataEnums.Terrain.SHALLOWS
+	keeper.step(STEP_S)
+	assert_eq(keeper.state_of(1), S.AWAKE)
+	assert_eq(keeper.last_note, N.WET)
+
+
+# aunque-entre-el-mar: shade with no roof (the beached car) at any hour, and somebody asleep there as it comes in.
+func test_nobody_lies_in_the_wind_in_the_shade_of_a_car() -> void:
+	await _bare()
+	ground.open_shade[ROOF] = true
+	for hour: Array in [[P.DAY, MORNING_S], [P.DAY, SIESTA_S], [P.NIGHT, DayClock.NIGHT_START_S]]:
+		_clock(hour[0], hour[1])
+		assert_eq(keeper.rest_for(1), N.WAIT_STORM, "%s" % [hour])
+		assert_eq(keeper.hint_text(), "", "%s: and nothing offers it" % [hour])
+	blowing = false
+	assert_eq(keeper.rest_for(1), N.NONE, "a night with no storm")
+	keeper.step(STEP_S)
+	assert_eq(keeper.state_of(1), S.SLEEP)
+	blowing = true
+	keeper.step(STEP_S)
+	assert_eq(keeper.state_of(1), S.AWAKE, "the wind gets them up")
+	assert_eq(keeper.last_note, N.WAIT_STORM, "and says so")
 
 
 func test_not_while_it_is_only_warned() -> void:

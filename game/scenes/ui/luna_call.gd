@@ -35,9 +35,8 @@ var _read_s: float = INF
 var _unread: bool = false
 var _mouse_px: float = 0.0
 var _mouse_s: float = 0.0
-# From the call until the key that answers it is up: the own body, whose keys do nothing else, and what held it before.
+# From the call until the key that answers it is up: the own body, whose keys do nothing else.
 var _held_body: PlayerBody = null
-var _held_before: bool = false
 
 
 func _init() -> void:
@@ -126,8 +125,11 @@ func _process(delta: float) -> void:
 	if _mouse_s >= MOUSE_S:
 		_mouse_s = 0.0
 		_mouse_px = 0.0
-	if holds() and shows != Shows.CALL and not Input.is_anything_pressed():
-		_hold(false)
+	if holds():
+		# The run menu under the call may close by itself (a host's phone that rings) and let the body go.
+		_held_body.menu_holds_input = true
+		if shows != Shows.CALL and not Input.is_anything_pressed():
+			_hold(false)
 	if shows == Shows.NOTHING or hud == null or not is_instance_valid(hud.session):
 		return
 	if shows == Shows.CALL:
@@ -143,13 +145,12 @@ func _process(delta: float) -> void:
 	_write()
 
 
-# The own player stands still while the call shows, as under the pause menu.
+# The own player stands still while the call shows, as under the run menu, which holds them still if it is open after.
 func _hold(on: bool) -> void:
 	if is_instance_valid(_held_body):
-		_held_body.menu_holds_input = _held_before
+		_held_body.menu_holds_input = is_instance_valid(hud) and hud.pause_menu != null and hud.pause_menu.visible
 	_held_body = hud.session.body(hud.local_peer) if on else null
 	if _held_body != null:
-		_held_before = _held_body.menu_holds_input
 		_held_body.menu_holds_input = true
 
 
