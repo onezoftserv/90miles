@@ -38,6 +38,8 @@ const FOR_THE_RUN: int = -1
 
 const MAX_VALUE: float = 100.0
 const MAX_ENERGY: float = MAX_VALUE
+## A wound with no time of its own runs until it is cured: longer than any night.
+const UNTIL_CURED_S: float = 100000.0
 ## A value at or below this is empty: repeated float subtraction leaves crumbs like 2e-15.
 const EMPTY_EPSILON: float = 0.000001
 const ALL_METERS: Array[DataEnums.Meter] = [
@@ -492,6 +494,52 @@ func drain_boost(meter: DataEnums.Meter) -> float:
 		if held.y > 0.0:
 			strongest = maxf(strongest, held.x)
 	return strongest if strongest > 0.0 else 1.0
+
+
+## al-despertar: every boost on `meter`'s drain that runs now: how many times as fast, and for how many seconds. Host.
+func boosts_now(meter: DataEnums.Meter) -> Array[Vector2]:
+	var held: Array[Vector2] = []
+	for boosts: Dictionary[DataEnums.Meter, Vector2] in [_drain_boosts, _poison_boosts]:
+		if boosts.has(meter):
+			held.append(boosts[meter])
+	return held
+
+
+## al-despertar: copies of the changes that go on by themselves (sea water, a meal that feeds slowly). Host.
+func courses_now() -> Array[MeterOverTime]:
+	var running: Array[MeterOverTime] = []
+	for change: MeterOverTime in _timed:
+		if change.time_left_s > 0.0:
+			running.append(MeterOverTime.new(change.meter, change.left(), change.time_left_s, change.cause))
+	return running
+
+
+## al-despertar: what comes at once in a while (the thirst a swig of rum leaves a minute later), each as the seconds
+## left, the meter and the points. Host.
+func due_now() -> Array[Vector3]:
+	var coming: Array[Vector3] = []
+	for index: int in _delayed_effects.size():
+		var effect: EffectData = _delayed_effects[index]
+		if effect.kind == EffectData.Kind.METER_ADD and effect.meter != DataEnums.Meter.NONE:
+			coming.append(Vector3(maxf(_delayed_left_s[index], 2.0 * EMPTY_EPSILON), float(effect.meter), effect.amount))
+	return coming
+
+
+## al-despertar: what takes Salud down to its floor and no further, each at its own pace: the bleeding and the
+## draining statuses. Host.
+func wounds_now() -> Array[MeterOverTime]:
+	var running: Array[MeterOverTime] = []
+	if has_status(DataEnums.Status.BLEEDING):
+		_add_wound(running, tuning.bleeding_health_per_s, _status_left_s.get(DataEnums.Status.BLEEDING, UNTIL_CURED_S))
+	for status: int in _status_drain_per_s:
+		if has_status(status as DataEnums.Status):
+			_add_wound(running, _status_drain_per_s[status], _status_drain_left_s.get(status, UNTIL_CURED_S))
+	return running
+
+
+func _add_wound(to: Array[MeterOverTime], per_s: float, left_s: float) -> void:
+	if per_s > 0.0 and left_s > 0.0:
+		to.append(MeterOverTime.new(DataEnums.Meter.HEALTH, -per_s * left_s, left_s))
 
 
 func _advance_drain_boosts(delta: float) -> void:
