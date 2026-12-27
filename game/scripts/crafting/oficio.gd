@@ -320,6 +320,18 @@ func tick(delta: float) -> void:
 			body.meters.wear(meter, per_min * delta / SECONDS_PER_MINUTE)
 
 
+## al-despertar: what the manía wears off each meter where the player stands now, points a second. Every peer that
+## knows the background.
+func wear_per_s() -> Dictionary[DataEnums.Meter, float]:
+	var wears: Dictionary[DataEnums.Meter, float] = {}
+	var data := background()
+	if data == null or (data.drain_away_from_water_tiles > 0 and water_within(body, data.drain_away_from_water_tiles)):
+		return wears
+	for meter: DataEnums.Meter in data.meter_drain_per_min:
+		wears[meter] = maxf(data.meter_drain_per_min[meter], 0.0) / SECONDS_PER_MINUTE
+	return wears
+
+
 # oficio-cierto: whether a water cell lies within `tiles` of the player's cell (their own included),
 # looked at again every WATER_LOOK_S, so a tide that comes in or goes out is noticed.
 func _by_the_water(tiles: int, delta: float) -> bool:

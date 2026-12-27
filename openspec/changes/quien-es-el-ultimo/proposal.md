@@ -15,7 +15,7 @@ A new run takes any number as its seed, and the game does not remember what the 
 - **None of these is chosen:** a run that was put down and goes on, a number somebody gives (the daily; a *clave*, which is a run's number written as four words so a friend can type it; a test) and a guest's game. What comes out in them is written in the book all the same, because it was seen. A player's very first run is the number the dice gave.
 - **Solo:** the lone player is the host, and it is their own book.
 
-What it changes, on paper: the same two drawings twice running falls from 31% to 0 (careful) and 1.5% (novice). It adds almost nothing new by itself (`design.md` D8): it deals better what there is, and gives v2's new things their place in the line.
+What it changes, on paper: the same two drawings twice running falls from 31% to 0 (careful) and 1.5 to 4% (novice, by how often one dies on the first island). It adds almost nothing new by itself (`design.md` D8): it deals better what there is, and gives v2's new things their place in the line.
 
 ## Capabilities
 
@@ -32,6 +32,6 @@ None.
 ## Impact
 
 - New: `scripts/run/lo_que_trae.gd`, `scripts/run/quien_sigue.gd`, `scripts/run/quien_sigue_tuning.gd`, `scripts/run/turno_line.gd`, `resources/quien_sigue_tuning.tres`.
-- Changed: `scripts/run/perfil.gd` and `perfil_merge.gd` (the section, and a rule to merge it), `scripts/run/recuerdos_keeper.gd` (notes what came), `scripts/run/libreta_keeper.gd` (the page), `scripts/run/run_snapshot.gd` (each new variable of those two keepers has its row in `LEFT`), `scenes/shell/game_shell.gd` (`_roll_seed`, `_build_run`), `scripts/world/avioneta_keeper.gd` (a `stands` of its own, as the other keepers have), `scripts/levels/set_piece_sites.gd` (`of_ship`: the freighter's two scenes, asked without building it), `resources/hud_text.tres`, `docs/GAME_DESIGN.md` (between runs), `tests/helpers/run_bot.gd` and `tests/manual/career.gd` (an option to let the game choose), `tests/unit/test_libreta_page.gd` and `test_el_mapa_solo.gd` (they ask that a run in progress leave no profile file; now it does).
-- About 850 lines, half of them tests. No art, no sound, nothing sent over the network.
+- Changed: `scripts/run/perfil.gd` and `perfil_merge.gd` (the section, and a rule to merge it), `scripts/run/recuerdos_keeper.gd` (notes what came), `scripts/run/libreta_keeper.gd` (the page), `scripts/run/run_snapshot.gd` (each new variable of those two keepers has its row in `LEFT`), `scenes/shell/game_shell.gd` (`_roll_seed`, `_build_run`), `scripts/world/avioneta_keeper.gd` (a `stands` of its own, as the other keepers have), `scripts/levels/set_piece_sites.gd` (`of_ship`: the freighter's two scenes, asked without building it), `resources/hud_text.tres`, `docs/GAME_DESIGN.md` (between runs), `tests/helpers/run_bot.gd` and `tests/manual/career.gd` (an option to let the game choose), `tests/unit/test_libreta_page.gd`, `test_el_mapa_solo.gd` and `test_aunque_se_vaya_la_luz.gd` (they lean on a run in progress leaving no profile file; now it does).
+- About 1,600 lines, two thirds of them tests (the draft came to 1,560). No art, no sound, nothing sent over the network.
 - `docs/v2/daily-seeds-challenges.md`: a daily and a clave bring their own number, so they never pass through here.

@@ -21,7 +21,8 @@ extends Control
 ## left too, so every timed status row counts down on every peer.
 ## en-un-hilo (ui-shell "Red edges on the brink"): while the bound body's Salud is nearly gone the edges
 ## stay red and breathe, deeper the less is left, and from higher up while a drain is taking it.
-
+## con-el-corazon-en-la-boca (audio "A heart beats as life runs out", "Ánimo is heard"): a heart beats with that breath
+## while life runs out (HeartBeat), and Ánimo that climbs into a better tier by itself is heard as a jump of it is.
 ## por-que-se-mueve (ui-shell "Why a meter moves", "Rows that rest hide"): beside each row a small word
 ## (WhyTags) says why its meter moves out of the ordinary, or why it does not come back; what the word is
 ## is MeterWhy's to say, asked of the body on show every `WHY_LOOK_S`. The Ánimo row, once on show, stays
@@ -32,6 +33,8 @@ extends Control
 signal hurt_cued(id: StringName)
 ## una-vuelta-mas: the window took a row or lost one, and what stands under it moves in the same picture.
 signal window_resized
+## con-el-corazon-en-la-boca: the heart was heard, so much over the bank's level.
+signal heart_beat(db: float)
 
 ## Ánimo at this or more, and not falling, is at rest: its row hides.
 const MORALE_REST: float = 80.0
@@ -80,8 +83,13 @@ var _disheartened: bool = false
 var _animo_tier: int = -1
 var _draining: bool = false
 var _since_drain_s: float = INF
-# los-rincones: seconds of the listener's own time since the drain was last heard.
+# los-rincones: seconds of the listener's own time since the drain was last heard. con-el-corazon-en-la-boca: and since
+# morale_up was, or another sound in its place.
 var _drain_heard_s: float = INF
+var _animo_up_s: float = INF
+# con-el-corazon-en-la-boca: seconds until a drain that has begun is heard, below 0 with none to tell.
+var _drain_due_s: float = -1.0
+var _heart: HeartBeat = HeartBeat.new(_tuning)
 ## por-que-se-mueve: the words beside the rows; the key each row says and the arrow it says it for; how long
 ## each meter's arrow still speaks of a sudden change, which its own float told; how long the body on show has
 ## been still; and how long the Ánimo row has had nothing to show.
@@ -99,6 +107,8 @@ var _dark_look: bool = false
 var _sudden_s: Dictionary[int, float] = {}
 var _look_left_s: float = 0.0
 var _still_s: float = 0.0
+# How long Sed has fallen faster than what this look knows explains: what is left is a poison or the sea water drunk.
+var _salt_s: float = 0.0
 # Where the body on show was at the last look: a client is not told what a teammate's hands do, only where
 # they are.
 var _last_place: Vector2 = Vector2.INF
@@ -149,6 +159,7 @@ func _ready() -> void:
 	_burnt_row.icon.texture = StatusIcons.burn()
 	# en-la-mala: this panel's own blur material, so the clear rects it sets are its own.
 	_blur.material = (_blur.material as ShaderMaterial).duplicate() as ShaderMaterial
+	AudioManager.sfx_played.connect(_on_heard)
 
 
 func _process(delta: float) -> void:
@@ -278,7 +289,8 @@ func step(delta: float) -> void:
 		bar.step(delta)
 	if (jumped or cheered) and not gains_told.call():
 		_cue(&"use_done" if jumped else &"morale_up")
-	_step_animo_cue(shown_meters)
+	_step_animo_cue(shown_meters, cheered, EarClock.s(delta))
+	_step_drain_cue(shown_meters, EarClock.s(delta))
 	_step_morale_rest(shown_meters, delta)
 	_step_why(shown_meters, delta)
 	_fill_status_rows()
@@ -298,6 +310,7 @@ func step(delta: float) -> void:
 	if _draining and _since_drain_s >= _tuning.glow_linger_s:
 		_draining = false
 	_step_brink(shown_meters, delta)
+	_step_heart(shown_meters, EarClock.s(delta))
 
 
 ## en-la-mala: the rects the blur keeps clear now, in the blur's own pixels (none while it is off).
@@ -445,7 +458,7 @@ func _step_why(meters: SurvivalMeters, delta: float) -> void:
 	_look_left_s -= delta
 	if _look_left_s > 0.0:
 		return
-	# What really went by since the last look: a slow frame makes it longer.
+	# What really went by since the last look: a slow frame, or a phone's thirty pictures a second, makes it longer.
 	var went_s: float = WHY_LOOK_S - _look_left_s
 	_look_left_s = WHY_LOOK_S
 	var body: PlayerBody = meters.get_parent() as PlayerBody if meters != null else null
@@ -453,19 +466,23 @@ func _step_why(meters: SurvivalMeters, delta: float) -> void:
 		return
 	var look := MeterWhy.of(meters, body)
 	_dark_look = look.alone_in_the_dark()
+	# a-solas: whoever is alone in the run rests thirstier, and somebody may join it at any time.
+	if look.context != null and _trends.has(DataEnums.Meter.THIRST):
+		_trends[DataEnums.Meter.THIRST].pace_thirst(meters.tuning, look.context.lone)
 	if look.context != null and body.net != null and body.net.role == PlayerNet.Role.REMOTE:
 		look.context.still = look.context.still and body.global_position.distance_to(_last_place) < STILL_PX
 		_last_place = body.global_position
-	_still_s = _still_s + went_s if look.context != null and look.context.still else 0.0
+	# As the host counts it (SurvivalMeters._breathe): hands at a job start the wait for the breath again.
+	_still_s = _still_s + went_s if look.context != null and look.context.still and not look.working else 0.0
 	var locale: String = CoopSession.locale_of(CoopSession.of(body)) if body != null else Habla.locale
 	for bar: MeterBar in bars():
 		var trend: MeterTrend = _trends.get(bar.meter)
 		var mark: MeterTrend.Mark = trend.mark() if trend != null else MeterTrend.Mark.NONE
 		var key: StringName = &""
 		if float(_sudden_s.get(bar.meter, 0.0)) <= 0.0:
-			key = look.reason(bar.meter, mark, trend.rate() if trend != null else 0.0, _still_s)
+			key = _settled(bar.meter, look.reason(bar.meter, mark, trend.rate() if trend != null else 0.0, _still_s), went_s)
 			_why_since_s[bar.meter] = 0.0 if key != &"" else float(_why_since_s.get(bar.meter, INF)) + went_s
-			if key == &"" and mark != MeterTrend.Mark.NONE and _why_marks.get(bar.meter) == mark and _why_since_s[bar.meter] <= MeterTrend.WINDOW_S and not (meters.dead or meters.downed or meters.last_stand):
+			if key == &"" and mark != MeterTrend.Mark.NONE and _why_marks.get(bar.meter) == mark and _why_since_s[bar.meter] <= MeterTrend.WINDOW_S + WHY_LOOK_S and not (meters.dead or meters.downed or meters.last_stand):
 				key = _why_keys.get(bar.meter, &"")
 		_why_keys[bar.meter] = key
 		_why_marks[bar.meter] = mark
@@ -476,6 +493,17 @@ func _step_why(meters: SurvivalMeters, delta: float) -> void:
 			continue
 		var advice: bool = MeterWhy.ADVICE.has(key)
 		_why.say(bar.meter, MeterWhy.word(key, locale), HudStyle.CREAM if advice else bar.trend_mark.color_of(mark), advice)
+
+
+# `key`, but for the salt and a poison, which are what is left when nothing else explains how Sed falls: said only
+# once that has gone on for longer than the rate remembers, or they would be said of whoever has just left the sun, a
+# job or the sea.
+func _settled(meter: DataEnums.Meter, key: StringName, went_s: float) -> StringName:
+	if meter != DataEnums.Meter.THIRST:
+		return key
+	var unexplained: bool = key == MeterWhy.SALT or key == MeterWhy.POISON
+	_salt_s = _salt_s + went_s if unexplained else 0.0
+	return &"" if unexplained and _salt_s <= MeterTrend.WINDOW_S + WHY_LOOK_S else key
 
 
 # Each word on its row's line, out of the window's right edge.
@@ -522,6 +550,7 @@ func _sort(bar: MeterBar, meters: SurvivalMeters, delta: float) -> bool:
 		if change == MeterWatch.Change.HIT:
 			_on_hit(-watch.last_change)
 		elif change == MeterWatch.Change.DRAIN:
+			_heart.lost(old - value)
 			_on_drain()
 	elif bar.meter == DataEnums.Meter.MORALE and change == MeterWatch.Change.HIT:
 		_disheartened = true
@@ -529,12 +558,17 @@ func _sort(bar: MeterBar, meters: SurvivalMeters, delta: float) -> bool:
 
 
 # el-animo-se-oye: Ánimo lost at once, or a slow fall that has just reached a lower tier, sounds once.
-# The first tier seen of a body only sets where it starts.
-func _step_animo_cue(meters: SurvivalMeters) -> void:
+# The first tier seen of a body only sets where it starts. con-el-corazon-en-la-boca: a slow climb that has just reached a
+# better one sounds too, unless it `jumped`, which is told already.
+func _step_animo_cue(meters: SurvivalMeters, jumped: bool, delta: float) -> void:
 	var tier: int = meters.animo_tier if meters != null else -1
 	var dead: bool = meters == null or meters.dead
+	_animo_up_s = 0.0 if jumped else _animo_up_s + delta
 	if not dead and (_disheartened or (_animo_tier >= 0 and tier > _animo_tier)):
 		_cue(&"morale_down")
+	elif _on_their_feet(meters) and tier < _animo_tier and _animo_up_s >= _tuning.animo_up_gap_s:
+		_animo_up_s = 0.0
+		_cue(&"morale_up")
 	_disheartened = false
 	_animo_tier = -1 if dead else tier
 
@@ -560,8 +594,23 @@ func _on_drain() -> void:
 	if not _draining:
 		_draining = true
 		if _drain_heard_s >= _tuning.drain_sound_gap_s:
-			_drain_heard_s = 0.0
-			_cue(&"hurt_drain")
+			# Not on top of a beat; and a heart that beat for a life running out may take this up, which it knows once it
+			# has seen the pace.
+			_drain_due_s = MeterTrend.WINDOW_S if _heart.dying_ago_s < _tuning.drain_sound_gap_s else maxf(_tuning.heart_after_s - _heart.beat_ago_s, 0.0)
+
+
+# con-el-corazon-en-la-boca: a drain that began is told once, by its cue or by the heart, which is the same sound. One that
+# is over before its turn, or whose player has fallen by then, is no news.
+func _step_drain_cue(meters: SurvivalMeters, delta: float) -> void:
+	if not _draining or (_drain_due_s > 0.0 and not _on_their_feet(meters)):
+		_drain_due_s = -1.0
+	if _drain_due_s < 0.0:
+		return
+	_drain_due_s = maxf(_drain_due_s - delta, 0.0)
+	if _drain_due_s <= 0.0 and not _heart.ends_soon:
+		_drain_due_s = -1.0
+		_drain_heard_s = 0.0
+		_cue(&"hurt_drain")
 
 
 # The flash's strength now, 0 to 1, before the alpha.
@@ -588,14 +637,42 @@ func _step_brink(meters: SurvivalMeters, delta: float) -> void:
 	if meters != null and not meters.dead and meters.health <= from:
 		want = lerpf(_tuning.brink_alpha.y, _tuning.brink_alpha.x, clampf(meters.health / from, 0.0, 1.0))
 	_brink_alpha = move_toward(_brink_alpha, want, _tuning.brink_rate * delta)
-	_brink_age_s = _brink_age_s + delta if _brink_alpha > 0.0 else 0.0
+	# con-el-corazon-en-la-boca: in the player's own seconds, as the heart that beats with it: a night that goes by
+	# several times as fast does not make it pant.
+	_brink_age_s = _brink_age_s + EarClock.s(delta) if _brink_alpha > 0.0 else 0.0
 	var breath: float = 0.0
 	if not HurtCues.reduce_flashes and _tuning.brink_breath_s > 0.0:
 		breath = _tuning.brink_breath * (0.5 - 0.5 * cos(TAU * _brink_age_s / _tuning.brink_breath_s))
 	_brink.show_strength(_brink_alpha * (1.0 - breath))
 
 
+# con-el-corazon-en-la-boca: the heart, by the edge as it is with nothing turned down: "Reducir destellos" is for the eyes.
+func _step_heart(meters: SurvivalMeters, delta: float) -> void:
+	if meters == null:
+		return
+	var db: float = _heart.step(meters.health, _on_their_feet(meters), _draining, _brink_age_s, delta)
+	if db == HeartBeat.SILENT:
+		return
+	if _heart.ends_soon:
+		# It is the drain that is heard.
+		_drain_due_s = -1.0
+	AudioManager.play_sfx_at(_tuning.heart_id, db)
+	hurt_cued.emit(_tuning.heart_id)
+	heart_beat.emit(db)
+
+
+static func _on_their_feet(meters: SurvivalMeters) -> bool:
+	return meters != null and not meters.dead and not meters.downed and not meters.last_stand
+
+
+# The heart lets the other alarms of the body speak (AlarmSounds, RunSounds).
+func _on_heard(id: StringName) -> void:
+	if _tuning.heart_waits_for.has(id):
+		_heart.hush()
+
+
 func _cue(id: StringName) -> void:
+	_heart.hush()
 	AudioManager.play_sfx(id)
 	hurt_cued.emit(id)
 
@@ -612,8 +689,11 @@ func _forget() -> void:
 	_draining = false
 	_since_drain_s = INF
 	_drain_heard_s = INF
+	_drain_due_s = -1.0
 	_disheartened = false
 	_animo_tier = -1
+	_animo_up_s = INF
+	_heart.reset()
 	_brink_alpha = 0.0
 	_why.clear()
 	_bill.reset()
@@ -622,6 +702,7 @@ func _forget() -> void:
 	_sudden_s.clear()
 	_look_left_s = 0.0
 	_still_s = 0.0
+	_salt_s = 0.0
 	_last_place = Vector2.INF
 	_why_since_s.clear()
 	_morale_rested_s = INF

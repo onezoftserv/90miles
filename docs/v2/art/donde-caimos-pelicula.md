@@ -87,7 +87,7 @@ The loose colours are the edges with no dark line on purpose: the bushes' shade,
 
 ## What of the spec it answers
 
-`art-pass`, "The places' pictures": the sand higher up, a raft that has never been in the water, two lights on stands, a camera, the director in a cap, a man with a bucket and the wardrobe woman by her rack of shirts, torn all alike; the light before sunrise; the sand they walked up from, with their footprints and the sea they left; no vessel but the prop, no empty chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the three, the props and the caption. `EndingArtData.problems()` is empty.
+`art-pass`, "The places' pictures": the sand higher up, a raft that has never been in the water, two lights on stands, a camera, the director in a cap, a man with a bucket and the wardrobe woman by her rack of shirts, torn all alike; the light of daybreak with the lamps still lit; the sand they walked up from, with their footprints and the sea they left; no vessel but the prop, no empty chair, no lead spot, no word, no brand. Seen with 1, 4 and 9 people: all whole and clear of the three, the props and the caption. `EndingArtData.problems()` is empty.
 
 ## Decided here
 

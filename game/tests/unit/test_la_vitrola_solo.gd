@@ -53,6 +53,9 @@ func before_each() -> void:
 	vitrola.phase_source = func() -> DataEnums.DayPhase: return phase
 	vitrola.weather_source = func() -> StringName: return weather
 	vitrola.family_source = func() -> int: return family
+	# 2026-12-23, change que-la-musica-respire: a tune waits for a boat that is about to come, and the sandbar's stands on
+	# the horizon as a run begins. These are about the tunes alone; the boats are test_que_la_musica_respire_solo's.
+	vitrola.boats_source = func() -> Array[Node]: return []
 	vitrola.seed_dice(9)
 
 

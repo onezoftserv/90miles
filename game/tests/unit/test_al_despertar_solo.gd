@@ -1,6 +1,6 @@
 extends GutTest
 ## al-despertar with exactly 1 player, offline: a rest runs the world up to twenty times as fast behind closed
-## eyes, so what it does is said (survival-meters "What lying down does is said", ui-shell "What a rest did is said
+## eyes, so what it does is said (survival-meters "What a night's sleep pays is said", ui-shell "What a rest did is said
 ## on waking"): the offer names the energy and the Salud it gives and the Ánimo a night in the dark takes; a hurt
 ## player sees their Salud beside their energy, and why it stands still; and on waking each bar says by how much
 ## it moved.
@@ -145,6 +145,102 @@ func test_solo_the_offer_says_the_health_too() -> void:
 	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir", "and nothing on an empty one")
 
 
+func test_solo_lying_down_hungry_says_what_it_costs() -> void:
+	# Hunger ends before the night does: from there on the body holds half its energy, and loses Salud.
+	for row: Array in [[10.0, 40.0, "Energía +10, Salud -20 de hambre"], [0.0, 40.0, "Energía +10, Salud -60 de hambre"], [10.0, 80.0, "Energía -30, Salud -20 de hambre"], [16.0, 40.0, "Energía +60"]]:
+		_clock(P.NIGHT, DayClock.NIGHT_START_S)
+		var fire := _small_fire()
+		fire.burn_left_s = 400.0
+		body.meters.health = 100.0
+		body.meters.thirst = 100.0
+		body.meters.morale = 100.0
+		body.meters.hunger = row[0]
+		body.meters.energy = row[1]
+		assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (%s)" % row[2])
+		var numbers := RegEx.create_from_string("[+-]\\d+")
+		var said: Array[RegExMatch] = numbers.search_all(keeper.hint_text())
+		assert_eq(keeper.rest_for(1), N.NONE)
+		_lie(299.5, fire)
+		assert_eq(keeper.state_of(1), S.SLEEP, "hunger wakes nobody")
+		keeper.ask_wake()
+		assert_almost_eq(body.meters.energy - float(row[1]), float(said[0].get_string()), 1.0, "energy: %s" % [row])
+		assert_almost_eq(body.meters.health - 100.0, float(said[1].get_string()) if said.size() > 1 else 0.0, 1.0, "Salud: %s" % [row])
+		fire.free()
+	assert_eq(SleepLines.offer(10.0, HudText.load_default(), "en", -20.0), " (Energy +10, Health -20 from hunger)")
+
+
+func test_solo_an_oficio_that_empties_its_own_stomach_is_counted() -> void:
+	var fire := _small_fire()
+	fire.burn_left_s = 400.0
+	body.meters.hunger = 16.0
+	body.meters.energy = 40.0
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +60)")
+	body.background_id = &"maestro"
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +10, Salud -6 de hambre)")
+
+
+func test_solo_a_sunk_animo_takes_from_what_is_offered() -> void:
+	var fire := _small_fire()
+	fire.burn_left_s = 400.0
+	body.meters.set_value(DataEnums.Meter.MORALE, 5.0)
+	body.meters._retier()
+	assert_gt(body.meters.animo_tier_data().energy_per_s, 0.0)
+	body.meters.energy = 20.0
+	_clock(P.NIGHT, DayClock.DAY_S - 100.0)
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +60)")
+	keeper.rest_for(1)
+	_lie(99.5, fire)
+	assert_almost_eq(body.meters.energy, 80.0, 1.0, "and that is what comes")
+
+
+func test_solo_the_dark_that_sinks_the_animo_is_counted_too() -> void:
+	# Low Ánimo and no light: some way into the night it sinks, and from there on it saps their strength.
+	for row: Array in [[22.0, 5.0, 120.0], [22.0, 0.0, 140.0], [21.0, 25.0, 100.0], [40.0, 10.0, 120.0]]:
+		_clock(P.NIGHT, DayClock.DAY_S - float(row[2]))
+		_roof_over()
+		body.meters.set_value(DataEnums.Meter.MORALE, 100.0)
+		body.meters._retier()
+		body.meters.set_value(DataEnums.Meter.MORALE, row[0])
+		body.meters._retier()
+		assert_eq(body.meters.animo_tier_data().energy_per_s, 0.0, "not sunk yet")
+		body.meters.energy = row[1]
+		body.meters.thirst = 100.0
+		body.meters.hunger = 100.0
+		var said: RegExMatch = RegEx.create_from_string("Energía \\+(\\d+)").search(keeper.hint_text())
+		assert_not_null(said, keeper.hint_text())
+		assert_eq(keeper.rest_for(1), N.NONE)
+		_lie(float(row[2]) - 0.5)
+		keeper.ask_wake()
+		assert_almost_eq(body.meters.energy - float(row[1]), float(said.get_string(1)), 1.2, "%s" % [row])
+
+
+func test_solo_a_wound_and_hunger_are_added_up() -> void:
+	var fire := _small_fire()
+	fire.burn_left_s = 400.0
+	_clock(P.NIGHT, DayClock.DAY_S - 100.0)
+	body.meters.hunger = 0.0
+	body.meters.energy = 50.0
+	body.meters.health = 60.0
+	body.meters.set_status(DataEnums.Status.BLEEDING, true)
+	body.meters.tick(0.001, body._meter_context())
+	assert_gt(body.meters.health_owed, 0.0)
+	var worst: int = floori(-20.0 - body.meters.health_owed * 100.0 / body.meters.bleeding_left_s + 0.001)
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Salud %d)" % worst, "not hunger's alone, so it does not say so")
+	keeper.rest_for(1)
+	_lie(99.5, fire)
+	assert_gte(body.meters.health - 60.0, float(worst), "and never worse than what was said")
+	assert_almost_eq(body.meters.health - 60.0, float(worst), 1.6)
+
+
+func test_solo_with_little_salud_hunger_ends_the_rest() -> void:
+	var fire := _small_fire()
+	fire.burn_left_s = 400.0
+	body.meters.hunger = 0.0
+	body.meters.energy = 0.0
+	body.meters.health = 10.0
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +35, Salud -10 de hambre)", "fifty seconds is all they have")
+
+
 func test_solo_the_offer_warns_of_a_night_in_the_dark() -> void:
 	_roof_over()
 	body.meters.energy = 40.0
@@ -156,7 +252,7 @@ func test_solo_the_offer_warns_of_a_night_in_the_dark() -> void:
 	assert_eq(Recuerdos.equip(body, [&"foto_familia"] as Array[StringName]).size(), 1)
 	var eased: float = body.meters.morale_drain_factor
 	assert_lt(eased, 1.0)
-	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +60, Ánimo -%d a oscuras)" % roundi(SleepLines.night_left_s(session.climate.time_of_day_s) * (body.meters.tuning.morale_alone_night_per_s * eased)))
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +60, Ánimo -%d a oscuras)" % roundi(SleepLines.night_left_s(session.climate.time_of_day_s) * (body.meters.tuning.morale_alone_night_per_s * eased) + 0.001))
 	var fire := _small_fire()
 	fire.burn_left_s = 400.0
 	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +60)", "a fire that lasts the night keeps them company")
@@ -187,7 +283,7 @@ func test_solo_the_offer_is_never_better_than_the_night() -> void:
 		if float(row[1]) > 0.0:
 			body.meters.start_draining_status(DataEnums.Status.SUNBURN, 20.0, row[1])
 			body.meters.tick(0.001, body._meter_context())
-		var mended: float = SleepLines.mending(body.meters, SleepLines.night_left_s(session.climate.time_of_day_s), tuning.heal_health_per_s, tuning.heal_hunger_min)
+		var mended: float = keeper._forecast(body, false).after(SleepLines.night_left_s(session.climate.time_of_day_s)).health
 		assert_gt(mended, 0.0)
 		keeper.rest_for(1)
 		_lie(299.0, fire)
@@ -502,6 +598,9 @@ func test_solo_not_now_says_when_and_what_helps_meanwhile() -> void:
 	assert_eq(hour, hour.strip_edges())
 	body.meters.energy = 60.0
 	assert_eq(keeper.note_text(N.NOT_TIME), hour + " " + HudText.load_default().line(&"rest_meanwhile_eat", "es"), "a meal is what helps")
+	body.meters.hunger = 0.0
+	body.meters.energy = 45.0
+	assert_eq(keeper.note_text(N.NOT_TIME), hour + " " + HudText.load_default().line(&"rest_meanwhile_eat", "es"), "and most of all with an empty stomach")
 	body.meters.energy = 10.0
 	assert_eq(keeper.note_text(N.NOT_TIME), hour + " " + HudText.load_default().line(&"rest_meanwhile_still", "es"), "and standing still, for the first quarter")
 
@@ -526,3 +625,11 @@ func test_solo_the_wait_says_that_it_pays_to_whoever_needs_it() -> void:
 	body.meters.energy = 100.0
 	assert_ne(keeper.hint_text(), "")
 	assert_false(keeper.hint_text().contains(pays), "a rested one gains nothing by it")
+	# Nor does one whose stomach would be empty by nightfall, who gets up with half at most.
+	_clock(P.DAY, 100.0)
+	body.meters.hunger = 10.0
+	body.meters.energy = 60.0
+	assert_ne(keeper.hint_text(), "")
+	assert_false(keeper.hint_text().contains(pays), keeper.hint_text())
+	body.meters.energy = 30.0
+	assert_string_ends_with(keeper.hint_text(), pays)
