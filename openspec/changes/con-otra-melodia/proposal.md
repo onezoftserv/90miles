@@ -19,7 +19,7 @@ And while friends arrive in the lobby, for two minutes or for fifteen, the title
 
 ## Impact
 
-- Specs: `audio`. Six new requirements and nine that are brought up to date. Of those nine, one ("The shell's music outlives a run") has its newest text in `a-tono`, two in `que-la-musica-respire` and four in `otra-conga`, which are built and not archived, so those are archived first. `la-mar-con-lo-suyo` shares no requirement with this change.
+- Specs: `audio`. Six new requirements and twelve that are brought up to date. Of those twelve, some have their newest text in `que-la-musica-respire`, `otra-conga` and `la-mar-con-lo-suyo`, which are built and not archived, so those are archived first, in that order.
 - Code: `Vitrola`, `DangerMusic`, `DangerState` and the two tunings; one question more in `RunSounds` about the cutter, and in the three listeners that a crab is ashore; the shell's own music (`SoundBank.lobby_music`, `GameShell.play_shell_music`, `SoundWarmer`). `AudioManager` is as it was. Nothing in the simulation, the saves or the network changes.
 - Data: four scores and their files, the sound bank, the mix, licences and credits.
 - `sound_log.gd`, the tool that writes down what a run of the bot sounds like, counts a listener's seconds as the game's.
