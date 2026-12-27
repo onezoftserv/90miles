@@ -206,6 +206,47 @@ func test_solo_the_panel_follows_a_talk_and_the_host_trades() -> void:
 	assert_eq(trades.last_answer, TradeRules.Answer.NOT_NOW)
 
 
+# una-cosa-por-otra: he sells rope, and whoever holds out rope would give two for one.
+func test_solo_nobody_pays_for_a_thing_with_the_same_thing() -> void:
+	var shell := rig.shell()
+	await rig.go_to(shell, 3)
+	var trades := NpcKeeper.of(shell.session).trade
+	var body := shell.session.body(1)
+	var ramon := NpcKeeper.of(shell.session).body_of(RAMON)
+	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
+	PeopleRig.hold(body, &"rope", 5)
+	body.global_position = ramon.global_position + Vector2(8.0, 0.0)
+	ramon.interactable.use(body)
+	for press: int in 24:
+		NpcKeeper.of(shell.session).panel.press()
+	assert_true(trades.panel.is_open())
+	assert_eq(trades.panel.row_texts()[2], "Soga x1: es lo mismo")
+	trades.advance(1.0)
+	assert_false(trades.panel.choose(0), "nobody is asked")
+	assert_eq(trades.panel.answer_text(), "Eso mismo es lo que tienes en la mano.")
+	trades.send_ask(RAMON, 0, &"rope")
+	assert_eq(trades.last_answer, TradeRules.Answer.NOT_NOW, "nor does the host take it from an older panel")
+	assert_eq(body.inventory.count_id(&"rope"), 5)
+	trades.advance(1.0)
+	assert_true(trades.panel.choose(1), "for another thing he is asked as before")
+	assert_ne(trades.last_answer, TradeRules.Answer.NOT_NOW)
+
+
+func test_the_same_thing_is_told_in_one_row() -> void:
+	var words: HudText = HudText.load_default()
+	for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
+		Letra.size = size
+		for file: String in ResourceLoader.list_directory("res://resources/"):
+			if not file.begins_with("npc_trader_"):
+				continue
+			for offer: TradeOfferData in (load("res://resources/" + file) as TraderData).offers:
+				for locale: String in ["es", "en"] if not offer.is_favour() else []:
+					var row: String = words.line(&"trade_row_same", locale) % [offer.display_name(locale), offer.count]
+					assert_eq(TradePanel.wrapped(row).size(), 1, "%s: %s" % [file, row])
+		for locale: String in ["es", "en"]:
+			assert_lte(TradePanel.wrapped(words.line(&"trade_same", locale)).size(), TradePanel.ANSWER_LINES)
+
+
 func test_solo_his_favour_calms_him_and_stock_runs_out() -> void:
 	var shell := rig.shell()
 	await rig.go_to(shell, 3)

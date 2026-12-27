@@ -46,6 +46,11 @@ static func calmed(wariness: float, gift_value: int, calm_per_value: float) -> f
 	return clampf(wariness - maxf(calm_per_value, 0.0) * float(maxi(gift_value, 0)), 0.0, 1.0)
 
 
+## una-cosa-por-otra: whether `offer` gives the very thing `item_id` held out for it: two ropes for a rope.
+static func is_same(offer: TradeOfferData, item_id: StringName) -> bool:
+	return not offer.is_favour() and offer.item_id == item_id
+
+
 ## How many of `offer` the party can still take, given `sold` already; -1 for no limit.
 static func left(offer: TradeOfferData, sold: int) -> int:
 	return -1 if offer.stock <= 0 else maxi(offer.stock - sold, 0)

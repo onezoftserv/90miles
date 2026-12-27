@@ -212,6 +212,9 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 		return TradeRules.Answer.SOLD_OUT
 	if gives_nothing(offer, player):
 		return TradeRules.Answer.KNOWN
+	# The panel says so before it asks.
+	if TradeRules.is_same(offer, held.id):
+		return TradeRules.Answer.NOT_NOW
 	var units: int = TradeRules.units_for(price_of(id, offer_index), unit)
 	if not player.inventory.take_from_hand(ToolVerbs.held_slot(player), units):
 		return TradeRules.Answer.SHORT

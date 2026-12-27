@@ -989,7 +989,7 @@ script = ExtResource("3_dl")
 id = &"libreta_isle_wreck_freighter_yates_1"
 speaker_id = &"player"
 text_es = "Seis yates hundíos en un bajo. El que iba alante seguro dijo que él conocía el camino."
-text_en = "Six yachts sunk on the flats. The guy in front must have said he knew the way."
+text_en = "Six yachts sunk on the flat. The guy in front must have said he knew the way."
 
 [sub_resource type="Resource" id="Line_libreta_isle_wreck_freighter_yates_2"]
 script = ExtResource("3_dl")

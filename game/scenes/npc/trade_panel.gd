@@ -3,8 +3,8 @@ extends HudHoldPanel
 ## The trade panel (trade, npcs-dialogue "The trade panel"): opens on the HUD of the player whose
 ## talk with a trader ran to its last line. It shows what they hold out and what a unit of it is
 ## worth, a line when the trader is wary, one row per offer priced in units of the held item (a
-## row they cannot pay or that is sold out is dimmed), a last row that gives one unit as a gift,
-## the trader's short answer to the last ask, and the keys. Up and down move the highlight,
+## row they cannot pay, that is sold out or that gives what they hold out is dimmed), a last row that
+## gives one unit as a gift, the trader's short answer to the last ask, and the keys. Up and down move the highlight,
 ## interact asks the host for the highlighted row, pause leaves. The strip's own keys still change
 ## the item in hand while it is open, and the prices follow. Nothing here changes the game.
 
@@ -94,6 +94,9 @@ func choose(index: int) -> bool:
 	if held == null:
 		show_answer(text.line(&"trade_nothing", locale))
 		return false
+	if _is_same(index, held):
+		show_answer(text.line(&"trade_same", locale))
+		return false
 	trades.send_ask(npc.id, index if index < trader.offers.size() else TradeKeeper.GIFT, held.id)
 	return true
 
@@ -112,10 +115,18 @@ func _choose() -> void:
 	choose(highlighted)
 
 
-# a-la-pelota: the trader says yes or no to every ask, and that is what is heard (WorldSounds). With nothing in hand
-# nobody is asked.
+# a-la-pelota: the trader says yes or no to every ask, and that is what is heard (WorldSounds). With nothing in hand,
+# or for the same thing, nobody is asked.
 func _is_heard() -> bool:
-	return trades != null and NpcRole.held_item(_body()) != null
+	var held := NpcRole.held_item(_body())
+	return trades != null and held != null and not _is_same(highlighted, held)
+
+
+# una-cosa-por-otra: whether row `index` gives the very thing held out. A row that is sold out says that first.
+func _is_same(index: int, held: ItemData) -> bool:
+	if held == null or index < 0 or index >= trader.offers.size() or TradeValues.standard().value_of(held) <= 0:
+		return false
+	return TradeRules.is_same(trader.offers[index], held.id) and TradeRules.left(trader.offers[index], trades.sold_of(npc.id, index)) != 0
 
 
 # The item in hand as the bag names it: an unknown plant by its look (lo-de-la-mano).
@@ -145,6 +156,8 @@ func _refresh() -> void:
 			_set_row(row, text.line(&"trade_row_out", locale) % named, true, index == highlighted)
 		elif unit <= 0:
 			_set_row(row, text.line(&"trade_row_plain", locale) % [named, offer.count], true, index == highlighted)
+		elif _is_same(index, held):
+			_set_row(row, text.line(&"trade_row_same", locale) % [named, offer.count], true, index == highlighted)
 		else:
 			var units: int = TradeRules.units_for(trades.price_of(npc.id, index), unit)
 			var short: bool = body == null or body.inventory.count_id(held.id) < units
@@ -192,7 +205,7 @@ func _show_slots(body: PlayerBody, held: ItemData, unit: int) -> void:
 	if offer == null:
 		return
 	_gets.show_picture(offer.icon if offer.is_favour() else HudText.item_picture(offer.item_id), offer.count)
-	_gets.set_dimmed(TradeRules.left(offer, trades.sold_of(npc.id, highlighted)) == 0)
+	_gets.set_dimmed(TradeRules.left(offer, trades.sold_of(npc.id, highlighted)) == 0 or _is_same(highlighted, held))
 
 
 ## `line` broken at words into rows that end before the slots (la-primera-pagina).
