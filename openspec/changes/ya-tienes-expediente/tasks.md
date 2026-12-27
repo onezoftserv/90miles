@@ -16,7 +16,7 @@
 
 - [ ] 3.1 `CrossingBeat` with a pair and a pushed piece (design D13), read back by a guest. `CutterPass` with the rule on: whose they are, one or a pair, the rocks, sharks and swells put back outside the window, the driftwood left, and the pushed pieces on lane 0.
 - [ ] 3.2 `CrossingCutter`: two beams, no dark side, one only where nobody can tie down; fog, with no light and no pushed piece. The second ship, whoever holds the photo on each bow, over the rail and in its own colours at night, the light with no line in it, the log and its wave, 24 px between the circles of a pair (`docs/v2/art/ya-tienes-expediente.md`, "What the code has to give").
-- [ ] 3.3 The eyes over who is loose and who is tied while a light lies on the vessel, and the prompt over them, but the hole's own (`balsa-de-segunda-mano`), which stays under the raft.
+- [ ] 3.3 The eyes over who is loose and who is tied while a light lies on the vessel; the prompt stays in its place under the hull, as every prompt aboard since `las-letras-en-su-sitio`.
 - [ ] 3.4 Their lines before today's, the loudhailer with the file's number, the row at sea and the sound with two, the heading that sells the plane and El amarillo's line.
 - [ ] 3.5 Import, smoke and GUT pass.
 

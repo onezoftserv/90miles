@@ -435,6 +435,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	move_child(call_windows, floats.get_index() + 1)
 	call_windows.to_hud = world_to_hud
 	call_windows.avoid = call_avoid_rects
+	call_windows.bodies = call_body_rects
 	call_windows.covered = screen_covered
 	call_windows.screen_shown = screen_shown
 	call_windows.bind(session, local_peer_id)
@@ -621,6 +622,7 @@ func _ready() -> void:
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
 	floats.avoid = panel_rects
+	floats.pointing = teammate_pointers.pointers
 	_dress()
 
 
@@ -1104,6 +1106,31 @@ func call_avoid_rects() -> Array[Rect2]:
 	return rects
 
 
+## las-letras-en-su-sitio (guardacostas-stealth "Call windows"): whom a call window keeps off while it has another
+## place, in HUD pixels: the players on the island, the guards, their boat and its dinghy.
+func call_body_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
+		var player := node as PlayerBody
+		if player != null and player.is_visible_in_tree() and not player.left_island and CoopSession.of(player) == session:
+			rects.append(prompt.body_rect(player))
+	for node: Node in get_tree().get_nodes_in_group(SquadLook.GROUP):
+		var look := node as SquadLook
+		var creature := look.get_parent() as Creature if look != null else null
+		if creature == null or CoopSession.of(creature) != session:
+			continue
+		var drawn := Rect2()
+		if creature.is_patrol():
+			drawn = Hunt.drawn_rect(creature, true)
+		elif creature.is_in_group(FreeHandle.SOLDIER_GROUP):
+			drawn = Hunt.drawn_rect(creature)
+		for part: Rect2 in [drawn, Hunt.drawn_rect(look.dinghy, true)] as Array[Rect2]:
+			if part.has_area():
+				var from: Vector2 = world_to_hud(part.position)
+				rects.append(Rect2(from, world_to_hud(part.end) - from))
+	return rects
+
+
 ## ni-lo-del-otro: everything being said, in HUD pixels, which the marks at the view's edge keep clear of:
 ## every speech bubble and (lo-que-manda-el-guardia) every call of the guard.
 func said_rects() -> Array[Rect2]:
@@ -1250,9 +1277,11 @@ func refresh() -> void:
 		party_marks.tick(get_process_delta_time())
 	# lo-justo: the open quick-chat dial stands where the prompt is drawn. Hidden, not put away: a hold
 	# under way goes on.
-	if wheel != null and not staged:
-		# con-un-ojo-abierto: nor over somebody lying down, whose every key gets them up.
-		prompt.modulate.a = 0.0 if wheel.visible or (_local_body != null and _local_body.rest_state != 0) else 1.0
+	if not staged:
+		# con-un-ojo-abierto: nor over somebody lying down, whose every key gets them up. las-letras-en-su-sitio: alone
+		# too, where there is no dial: it stood in the picture that darkens as they fall asleep.
+		var dials: bool = wheel != null and wheel.visible
+		prompt.modulate.a = 0.0 if dials or (_local_body != null and _local_body.rest_state != 0) else 1.0
 	# lo-prometido: a note waits under the libreta too (with friends the run goes on behind it).
 	note_label.cover(sign_note.is_open() or (pause_menu != null and pause_menu.visible and pause_menu.view != null))
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.

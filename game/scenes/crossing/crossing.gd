@@ -1963,6 +1963,10 @@ func _make_point(kind: RescuePoint.Kind, swimmer: int, hold_s: float) -> RescueP
 func _on_point_used(by: Node, point: RescuePoint) -> void:
 	if not multiplayer.is_server() or not by is PlayerBody:
 		return
+	# las-letras-en-su-sitio: the ring of a job that this rider can no longer do is gone (PressTimer.keeps), and so is what
+	# the hold would have done: untie them under a swell that was called meanwhile, or pull with whoever fell in.
+	if not point.usable_by(by):
+		return
 	var user: int = peer_of(by as PlayerBody)
 	match point.kind:
 		RescuePoint.Kind.LASH:
@@ -1971,21 +1975,18 @@ func _on_point_used(by: Node, point: RescuePoint) -> void:
 			else:
 				tie(user)
 		RescuePoint.Kind.PADDLE:
-			if point.usable_by(by):
-				if steer.paddlers.get(user, 0) != point.side:
-					_dirty = true
-				steer.start(user, point.side)
+			if steer.paddlers.get(user, 0) != point.side:
+				_dirty = true
+			steer.start(user, point.side)
 		RescuePoint.Kind.PLUG:
-			if point.usable_by(by) and leaks.plug(point.target_id):
+			if leaks.plug(point.target_id):
 				bailers[user] = elapsed_s + tuning.achique_window_s
 				_dirty = true
 				_sync_plug_points()
 		RescuePoint.Kind.GRAB:
-			if point.usable_by(by):
-				take_flotsam(point.target_id, user)
+			take_flotsam(point.target_id, user)
 		RescuePoint.Kind.SHOO:
-			if point.usable_by(by):
-				shoo_shark(point.target_id)
+			shoo_shark(point.target_id)
 		RescuePoint.Kind.REFLOAT:
 			refloat_by(user)
 		_:

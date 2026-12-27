@@ -82,6 +82,8 @@ func test_free_hands_catch_it() -> void:
 	hud.floats.step(0.0)
 	watch_signals(session)
 	assert_eq(session.toss_for(CoopSession.HOST_ID, 0, PAPO), HandOver.Reason.OK)
+	assert_eq(hud.floats.texts_over(papo).size(), 0, "not while it is in the air (las-letras-en-su-sitio)")
+	hud.floats.step(tuning.fly_s(yuni.global_position.distance_to(papo.global_position)))
 	assert_eq(hud.floats.texts_over(papo).size(), 1, "+1 over whoever caught it")
 	assert_eq(hud.floats.texts_over(yuni).size(), 0, "and nothing over the call")
 	assert_eq(papo.inventory.slots[0].item_id, &"knife")

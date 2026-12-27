@@ -262,6 +262,9 @@ func test_eyes_closed_and_open_on_this_peer() -> void:
 	body.meters.energy = 40.0
 	keeper.rest_for(1)
 	keeper._process(0.016)
+	# las-letras-en-su-sitio: a frame for the prompt and the hint to go from the picture that darkens.
+	assert_false(fade.is_busy())
+	keeper._process(0.016)
 	assert_true(fade.is_busy(), "the eyes close")
 	assert_eq(fade.colour, tuning.siesta_color)
 	for i: int in 10:
@@ -322,6 +325,7 @@ func test_solo_sleep_by_a_fire_runs_the_night_faster() -> void:
 	assert_eq(rates, [tuning.sleep_rate] as Array[float])
 	assert_eq(keeper.asleep, 1)
 	assert_eq(keeper.needed, 1)
+	keeper._process(0.016)
 	keeper._process(0.016)
 	assert_eq(fade.colour, tuning.sleep_color, "night blue behind the eyelids")
 	assert_eq(keeper.overlay.title_shown(), "Durmiendo…")

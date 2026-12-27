@@ -5,7 +5,7 @@ extends RefCounted
 ## they are up, with InteractionHold's tolerance, so a hold the HUD times ends on the frame the
 ## host's would. An interact press also locks its target as InteractionHold does (`lock`, `keeps`):
 ## it stays on it while held, even when another comes nearer, and lets go when the target is
-## freed or disabled, or, before the hold is done, when the player is out of reach. It never uses
+## freed or disabled, or, before the hold is done, when the player is out of reach or can no longer use it. It never uses
 ## anything: the HUD sends the request and the host decides.
 
 ## A sum of frame deltas that falls this short of the duration still counts as reaching it: the
@@ -70,12 +70,17 @@ func reset() -> void:
 
 
 ## Whether the locked target still holds for `by`: it exists and is enabled, and, until the hold is
-## done, `by` is within `reach_px` of it (a finished press, such as a drag, keeps it however far).
+## done, `by` is within `reach_px` of it (a finished press, such as a drag, keeps it however far) and can use it.
+## The step of `delta` that ends the hold asks only that it exists and is in reach: solo and on the host the work was
+## done earlier in that same step, and may have used the thing up (a trap that is laid, a line that is out, a chest).
 ## A lock that no longer holds is dropped.
-func keeps(by: Node2D, reach_px: float) -> bool:
-	var holds: bool = is_instance_valid(target) and target.enabled
+func keeps(by: Node2D, reach_px: float, delta: float = 0.0) -> bool:
+	var ends: bool = not completed and elapsed_s + delta >= duration_s - TOLERANCE_S
+	var holds: bool = is_instance_valid(target) and (target.enabled or ends)
 	if holds and not completed:
-		holds = target.distance_from(by.global_position) <= reach_px
+		# las-letras-en-su-sitio: a ring over something that will not be done was a promise nobody kept: the host's hold
+		# goes on, and does nothing at its end.
+		holds = target.distance_from(by.global_position) <= reach_px and (ends or target.usable_by(by))
 	if not holds:
 		reset()
 	return holds

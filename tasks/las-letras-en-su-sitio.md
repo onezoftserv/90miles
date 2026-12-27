@@ -1,0 +1,2 @@
+## 5. Milestone C
+- [x] `las-letras-en-su-sitio`: words stay where they are read: a meter's row comes for a reason and stays 8 s; the sleeper's lines come and go with the dark; "+17 Sed" is written once in its place, beside the body when there are words over and under it, and "+1" as a throw lands; a bubble keeps its side, waits out a hunt and lets the hunter be seen; the prompt does not hop, and aboard has one place under the raft; bars and calls step out of the way (2026-12-27)

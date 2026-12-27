@@ -66,6 +66,11 @@ var _under_page: bool = false
 ## el-domino: the resting lines are on show over open eyes (the dominoes table), so the short line shows
 ## under them too.
 var _eyes_open: bool = false
+## las-letras-en-su-sitio: the eyes are opening: what lay over them is still drawn and goes down with the dark, though
+## to whoever asks it is gone.
+var _leaving: bool = false
+# las-letras-en-su-sitio: how much of it is drawn now.
+var _drawn: float = 1.0
 # How far down the picture and its rows stand now.
 var _down_px: float = 0.0
 var _title: Label
@@ -133,6 +138,7 @@ func _process(delta: float) -> void:
 		if _note_left_s <= 0.0:
 			_draw_line()
 	_place_line()
+	_follow_dark()
 	if _title.visible and not _eyes_open:
 		_z_s = fmod(_z_s + EarClock.s(delta), Z_RISE_S)
 		_draw_zs()
@@ -147,6 +153,31 @@ func _draw_zs() -> void:
 		var t: float = fmod(_z_s / Z_RISE_S + float(i) / float(_zs.size()), 1.0)
 		z.position = ((_picture.position + _picture.z_from if _picture.visible else Z_FROM) + Z_RISE * t).floor()
 		z.modulate.a = clampf(minf(t * 4.0, (1.0 - t) * 3.0), 0.0, 1.0)
+
+
+# las-letras-en-su-sitio: what is drawn over closed eyes is as strong as the dark behind it, in the fade's own steps,
+# or the sleeper and the lines stand whole over an island that is still seen. With no fade there is no dark to follow.
+func _follow_dark() -> void:
+	var fade: ScreenFade = ScreenFade.over(self)
+	var dark: float = fade.drawn_alpha() if fade != null and _title.visible and not _eyes_open else 1.0
+	if _leaving:
+		dark = minf(dark, _drawn)
+		# A cover that comes in that moment (the run's end, a trip) is not theirs: they are over with it.
+		if fade == null or fade.phase != ScreenFade.Phase.IN or dark <= 0.0:
+			show_awake()
+			dark = 1.0
+	_drawn = dark
+	for child: Node in get_children():
+		var piece := child as Control
+		if piece == null or piece == _line_panel or piece == _table:
+			continue
+		# A "z" already uses its own alpha to come and go.
+		if piece is Label and _zs.has(piece as Label):
+			piece.self_modulate.a = dark
+		else:
+			piece.modulate.a = dark
+	# What woke them is read with the light, and not whole over the dark.
+	_line_panel.modulate.a = 0.0 if _leaving else 1.0
 
 
 ## letra-clara: the line steps down under every window of this session's HUD that lies on its strip
@@ -215,6 +246,7 @@ func line_rect() -> Rect2:
 func show_resting(title: String, count: String, wake: String, clock: String = "", eyes_open: bool = false) -> void:
 	_clock.text = clock
 	_clock.visible = not clock.is_empty()
+	_leaving = false
 	if not _title.visible:
 		_z_s = 0.0
 	_title.text = title
@@ -231,6 +263,7 @@ func show_resting(title: String, count: String, wake: String, clock: String = ""
 	_place_rows()
 	_draw_zs()
 	_draw_line()
+	_follow_dark()
 
 
 ## quien-duerme: who sleeps, this player first, what they sleep by and the hour in seconds since dawn.
@@ -333,8 +366,21 @@ func show_awake() -> void:
 	_picture.visible = false
 	_table.visible = false
 	_eyes_open = false
+	_leaving = false
 	_draw_zs()
 	_draw_line()
+
+
+## las-letras-en-su-sitio: the rest is over. What lay over the closed eyes goes down with the dark, and is put away
+## when the light is there; with no dark on the screen, at once.
+func open_eyes() -> void:
+	var fade: ScreenFade = ScreenFade.over(self)
+	if not resting_shown() or _eyes_open or fade == null or fade.phase != ScreenFade.Phase.IN:
+		show_awake()
+		return
+	_leaving = true
+	_draw_line()
+	_follow_dark()
 
 
 ## One short line for `seconds`, in place of the hint.
@@ -353,42 +399,47 @@ func hint(text: String, passes: bool = false) -> void:
 	_draw_line()
 
 
+## las-letras-en-su-sitio: whether the eyes are opening, and what lay over them is still drawn.
+func is_leaving() -> bool:
+	return _leaving
+
+
 ## Whether the eyes-closed lines are on show.
 func resting_shown() -> bool:
-	return _title.visible
+	return _title.visible and not _leaving
 
 
 ## The eyes-closed title and count on show, or "".
 func title_shown() -> String:
-	return _title.text if _title.visible else ""
+	return _title.text if resting_shown() else ""
 
 
 ## el-sueno-claro: the hour on show while the eyes are closed, or "".
 func clock_shown() -> String:
-	return _clock.text if _clock.visible else ""
+	return _clock.text if _clock.visible and not _leaving else ""
 
 
 ## el-sueno-claro: how many "z" rise now.
 func zs_shown() -> int:
 	var shown: int = 0
 	for z: Label in _zs:
-		if z.visible:
+		if z.visible and not _leaving:
 			shown += 1
 	return shown
 
 
 ## el-sueno-cunde: the energy on show while the eyes are closed, or -1.
 func energy_shown() -> float:
-	return _energy.bar.value if _energy.visible else -1.0
+	return _energy.bar.value if _energy.visible and not _leaving else -1.0
 
 
 ## al-despertar: the Salud on show while the eyes are closed, or -1.
 func health_shown() -> float:
-	return _health.bar.value if _health.visible else -1.0
+	return _health.bar.value if _health.visible and not _leaving else -1.0
 
 
 func count_shown() -> String:
-	return _count_line if _count.visible else ""
+	return _count_line if _count.visible and not _leaving else ""
 
 
 ## The short line or hint on show, or "".
@@ -406,9 +457,11 @@ func _draw_line() -> void:
 # lo-justo: a hint that stands as long as the place holds waits for the window over its strip to leave,
 # instead of landing under it on top of the player and the prompt; a line with its own time steps under.
 func _line_wanted() -> bool:
-	if _line.text.is_empty() or (_title.visible and not _eyes_open):
+	if _line.text.is_empty() or (resting_shown() and not _eyes_open):
 		return false
-	return _note_left_s > 0.0 or _hint_passes or not _under_page
+	# las-letras-en-su-sitio: the cards put away for the dark come back a frame after the eyes open: the standing hint
+	# waits for the light, or it showed over their place for that one frame.
+	return _note_left_s > 0.0 or _hint_passes or not (_under_page or _leaving)
 
 
 func _centred(colour: Color) -> Label:

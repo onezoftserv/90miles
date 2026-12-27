@@ -182,11 +182,10 @@ func drawn_rect() -> Rect2:
 	return plate.get_global_rect() if shown and plate.is_visible_in_tree() else Rect2()
 
 
-## Puts `piece`, a window with room for `text` under its bar, in its place on the view.
-static func place(piece: Control, text: String) -> void:
-	var at: Rect2 = rect_of(piece.get_viewport_rect().size.x, text, top_px(piece, text))
-	piece.position = at.position
-	piece.size = at.size
+## Puts `piece`, a window with room for `text` under its bar, in its place on the view (BossPlate.stand:
+## las-letras-en-su-sitio, one that gives way to a card goes there in steps).
+static func place(piece: BossPlate, text: String) -> void:
+	piece.stand(rect_of(piece.get_viewport_rect().size.x, text, top_px(piece, text)))
 
 
 ## Where the window of `piece` starts, with room for `text` under its bar: TOP_PX, or under the libreta's card, the

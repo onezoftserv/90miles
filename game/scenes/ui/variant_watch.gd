@@ -102,7 +102,7 @@ func step(delta: float) -> void:
 		return
 	if _left_s > 0.0:
 		return
-	if screen_shown or OwnVoice.busy(session, local_peer):
+	if screen_shown or OwnVoice.must_wait(session, local_peer):
 		_held = true
 		return
 	var landed: IslandLayoutData = _pending

@@ -100,7 +100,7 @@ func _smell() -> void:
 	var family: int = ConditionCheck.chain_family_of(player)
 	if family != WeatherCycle.NO_FAMILY and not MareaRoja.standard().families.has(family):
 		return
-	if OwnVoice.busy(session, local_peer):
+	if OwnVoice.must_wait(session, local_peer):
 		return
 	_smelled = island
 	_say(player, text.line(&"marea_roja_smell", CoopSession.locale_of(session)), &"marea_roja_smell")
@@ -127,7 +127,7 @@ func _follow_cave(keeper: TideKeeper) -> void:
 			_get_out_said = true
 			_say(player, text.line(&"cave_get_out", locale), &"", true)
 		return
-	if OwnVoice.busy(session, local_peer):
+	if OwnVoice.must_wait(session, local_peer):
 		return
 	if keeper.cache.opened or player.position.distance_to(keeper.cache.position) > CAVE_TILES * float(IslandLayout.TILE):
 		return
@@ -154,7 +154,8 @@ func _on_caught(swept: StringName) -> void:
 
 
 # con-otros-ojos: `key` names the line where it has other ways; &"" for one with none. acaba-de-decirlo: it
-# waits for what the player is saying, unless the water is at their neck (`urgent`).
+# waits for what the player is saying, unless the water is at their neck (`urgent`). las-letras-en-su-sitio: no hunt holds
+# back that a king tide comes.
 func _say(player: PlayerBody, line: String, key: StringName = &"", urgent: bool = false) -> void:
 	last_line = line
 	if screen_shown or line.is_empty():
@@ -164,6 +165,6 @@ func _say(player: PlayerBody, line: String, key: StringName = &"", urgent: bool 
 		if urgent:
 			session.show_bubble(player, last_line, null, LINE_S)
 		else:
-			session.say_in_turn(player, last_line, LINE_S)
+			session.say_in_turn(player, last_line, LINE_S, key == VIVA_KEY or key == VIVA_AGAIN_KEY)
 	elif is_instance_valid(notice):
 		notice.show_line(line, LINE_S, HudNotice.Priority.ALERT)

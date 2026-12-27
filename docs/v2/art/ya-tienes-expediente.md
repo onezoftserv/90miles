@@ -119,7 +119,7 @@ Seated and tied somebody is 22 px tall, standing 28: 6 px, which nobody sees at 
 
 `BodyMarks` places both as it places them ashore: centred, 3 px over the head, or over the name when a name shows. "Lies on the raft" is `CrossingCutter.is_lit()`, for either beam, and the whole of the chase. All closed means: the light is on us and nobody sees us. For one player it answers "am I tied already?".
 
-**The prompt makes room.** "Echar el cordel al agua", "Remar a la izquierda" and the rest stand over the middle of the raft, and covered three eyes of four. While there are eyes, the prompt's foot goes 3 px over the highest of them: `has_marker()` and `marker_rect()` must count these marks, and at sea `marker_rect()` gives the highest, not the player's own. The hole's own prompt (`balsa-de-segunda-mano`) stays 32 px under the deck's middle, under the beam too, for it covers no eye; every other prompt goes over the highest eye.
+**The prompt makes room.** "Echar el cordel al agua", "Remar a la izquierda" and the rest stood over the middle of the raft as this was drawn, and covered three eyes of four. Since `las-letras-en-su-sitio` every prompt aboard stands under the hull, where it covers no eye: it stays there under the beam too, and the hole's own (`balsa-de-segunda-mano`) 32 px under the deck's middle.
 
 ## The pushed log
 

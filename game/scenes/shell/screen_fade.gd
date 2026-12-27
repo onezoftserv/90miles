@@ -154,6 +154,12 @@ func is_opaque() -> bool:
 	return alpha >= 1.0
 
 
+## las-letras-en-su-sitio: how covered the screen is drawn now, in the shade's own even steps: what comes and goes
+## with the dark takes its alpha from here.
+func drawn_alpha() -> float:
+	return roundf(alpha * SHADE_STEPS) / SHADE_STEPS
+
+
 ## de-una-pantalla-a-otra: whether what is under the fade cannot be seen yet: it still covers, or holds.
 func is_dark() -> bool:
 	return phase == Phase.OUT or phase == Phase.HOLD or phase == Phase.CLOSE
@@ -457,7 +463,7 @@ func _draw_state() -> void:
 	if shade == null:
 		return
 	visible = phase != Phase.IDLE
-	var shown: float = roundf(alpha * SHADE_STEPS) / SHADE_STEPS
+	var shown: float = drawn_alpha()
 	# A still that has a shade of its own on it takes only what is missing.
 	shade.color = Color(colour, clampf((shown - _still_alpha) / (1.0 - _still_alpha), 0.0, 1.0) if _still_alpha < 1.0 else 1.0)
 	var circle := shade.material as ShaderMaterial

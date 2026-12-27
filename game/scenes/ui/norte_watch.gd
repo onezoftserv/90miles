@@ -75,7 +75,7 @@ func step() -> void:
 	# a-su-hora: what waited is about staying or going, and they went.
 	if is_instance_valid(session) and session.off_island(local_peer):
 		_untold = 0
-	if _untold == 0 or screen_shown or covered.call() or not is_instance_valid(session) or OwnVoice.busy(session, local_peer):
+	if _untold == 0 or screen_shown or covered.call() or not is_instance_valid(session) or OwnVoice.must_wait(session, local_peer):
 		return
 	if _untold <= tuning.cloud_from_level and _raining():
 		return

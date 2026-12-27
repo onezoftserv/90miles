@@ -98,7 +98,7 @@ func step() -> void:
 		_keeper_id = id
 		_moment = &""
 	var now: StringName = moment()
-	if now == PASSED and _moment != PASSED and OwnVoice.busy(session, local_peer):
+	if now == PASSED and _moment != PASSED and OwnVoice.must_wait(session, local_peer):
 		return
 	if now != _moment and not now.is_empty():
 		_announce(keeper, now)
@@ -123,7 +123,8 @@ func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
 		elif now == WARNED and _raft_tied():
 			_way = TIED
 		last_line = OtrosOjos.say(session, StringName("ciclon_%s" % _way), tuning.line(_way, locale), locale)
-		session.say_in_turn(player, last_line, tuning.line_s)
+		# las-letras-en-su-sitio: that it comes and that it is here are a danger, which no hunt holds back.
+		session.say_in_turn(player, last_line, tuning.line_s, now != PASSED)
 		# lo-que-acaba-de-pasar: what to do about a hurricane is read whole, whatever comes into view meanwhile.
 		var up := player.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 		if now != PASSED and up != null and up.text == last_line:

@@ -1379,7 +1379,8 @@ func _draw_local(delta: float) -> void:
 			overlay.hint("")
 	elif state != State.AWAKE:
 		var screen := _fade()
-		if screen != null:
+		# las-letras-en-su-sitio: what darkens is the last picture drawn, so the prompt and the hint get one frame to go.
+		if screen != null and (_shown_state != State.AWAKE or screen.is_busy()):
 			# Asked again every frame: the fade's safety time never opens a sleeper's eyes.
 			screen.fade_out(tuning.siesta_color if state == State.SIESTA or state == State.WAIT else tuning.sleep_color, tuning.close_eyes_s)
 			_holding_fade = true
@@ -1656,7 +1657,7 @@ func _open_eyes() -> void:
 	_clear_cover()
 	_rest_trends.clear()
 	if is_instance_valid(overlay):
-		overlay.show_awake()
+		overlay.open_eyes()
 
 
 func _clear_cover() -> void:
@@ -1682,7 +1683,8 @@ func _lift_overlay() -> void:
 		overlay.reparent(beside, false)
 	# Above the fade, the hint and the short lines would show through a cover that is not ours (travel,
 	# the run's end): only our own closed eyes have lines over them.
-	overlay.visible = _holding_fade or local_state() != State.AWAKE or not screen.is_busy()
+	# las-letras-en-su-sitio: and our own opening ones, whose lines go down with the dark.
+	overlay.visible = _holding_fade or local_state() != State.AWAKE or not screen.is_busy() or (overlay.is_leaving() and screen.phase == ScreenFade.Phase.IN)
 
 
 # The shell's fade: the first ScreenFade that is a child of one of our ancestors.

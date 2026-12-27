@@ -130,6 +130,16 @@ const STAY_LINE_PX: float = TEXT_PX - 2.0
 const FITTING_LINES: int = 2
 ## la-jaba-dice-que-no: the rows a launch's prompt has room for over a player's hat with a phone's large letters.
 const PHONE_ROWS: int = 7
+## las-letras-en-su-sitio: while the player walks, another thing must have been the picker's choice this long before
+## the prompt goes to it, or walking between two things it went back and forth. Six pictures of a film, twelve steps.
+const STEADY_S: float = 0.2
+## las-letras-en-su-sitio: how far under the drawn hull the prompt of every job aboard stands.
+const DECK_GAP_PX: float = 4.0
+## las-letras-en-su-sitio: how far west of the stern line it ends while that one is out: the float darts to both sides
+## of it, and the rings of a fish that leaves the water there are 30 px wide.
+const LINE_ROOM_PX: float = 16.0
+## las-letras-en-su-sitio: how far under the feet of whoever works a prompt goes that would lie on them.
+const FEET_GAP_PX: float = 2.0
 
 ## The local player, or null.
 var body: PlayerBody = null
@@ -189,6 +199,12 @@ var _mark_s: float = 0.0
 # la-pantalla-responde: what the prompt is shown over, and how its drawing follows its place.
 var _shown_on: Node2D = null
 var _motion: PromptMotion = PromptMotion.new()
+# las-letras-en-su-sitio: whether the prompt aboard has made way for whoever swims astern.
+var _off_a_swimmer: bool = false
+# las-letras-en-su-sitio: what the picker chose on the last step with the button up, which a walker's prompt may not
+# name yet, and for how long that same thing has been its choice.
+var _nearest: Interactable = null
+var _nearest_s: float = 0.0
 
 @onready var panel: PanelContainer = $Panel
 @onready var ring: HudRing = $Ring
@@ -788,13 +804,13 @@ func tick(delta: float) -> void:
 				_tapped = target
 				_tapped_ago_s = 0.0
 		_press.reset()
-		target = _pick()
+		target = _steady(_pick(), delta)
 	elif fresh:
 		_lock_pressed()
 		# What showed a moment ago is what the press was for: picked up by it, or a hutía that ran.
 		if target == null and _offered_ago_s >= OFFER_GONE_S:
 			pressed_on_nothing.emit()
-	elif not _press.keeps(body, LOCK_REACH_PX):
+	elif not _press.keeps(body, LOCK_REACH_PX, delta):
 		target = null
 	if target == null:
 		# lo-que-espera: nothing to do here, but the thing beside them may say what it waits for.
@@ -808,7 +824,11 @@ func tick(delta: float) -> void:
 		if _press.advance(delta) and _press.duration_s > 0.0:
 			RingFinish.leave(ring)
 			hold_finished.emit()
+			_knows_hold = true
 		_pressed_s += delta
+		if _is_used_up():
+			_hide()
+			return
 		body.hud_keeps_press = _goes_on()
 		body.hud_press_lasts = body.hud_keeps_press and not _press.running
 	var shown := _lines_for(target)
@@ -952,6 +972,14 @@ func _goes_on() -> bool:
 	return target.lasts_while_held(body, _pressed_s)
 
 
+# las-letras-en-su-sitio: whether the hold that was seen through used its thing up (the trap is laid, the line is out):
+# its words would name nothing. On a guest's screen it is so once the host has answered.
+func _is_used_up() -> bool:
+	if not _press.completed or _press.duration_s <= 0.0:
+		return false
+	return not target.enabled or (not target.usable_by(body) and not target.lasts_while_held(body, _pressed_s))
+
+
 func _can_show() -> bool:
 	if not is_instance_valid(body) or body.left_island or body.downed or body.captive or screen_shown:
 		return false
@@ -964,7 +992,10 @@ func _can_show() -> bool:
 # A fresh press goes to what the prompt showed: the body moves before the HUD in a frame, so that is
 # what the host's hold picked at the press. If the host already used it up (an instant pick-up),
 # nothing is locked until release; with nothing shown, the press goes to the picker's choice now.
+# las-letras-en-su-sitio: and where a walker's prompt still names the thing before, it names from now on the one the
+# press goes to.
 func _lock_pressed() -> void:
+	target = _nearest
 	var pressed_on: Interactable = null
 	if is_instance_valid(target):
 		pressed_on = target
@@ -1014,6 +1045,17 @@ func _ringless_work(on: Interactable) -> bool:
 # What the host's press would reach now: the picker's choice among this peer's interactables.
 func _pick() -> Interactable:
 	return InteractionPicker.pick(body.global_position, _nearby(), body)
+
+
+# las-letras-en-su-sitio: what the prompt names, with `nearest` the picker's choice now. Who stands still, who has
+# nothing named, and whose thing is out of reach or done with, reads the choice at once.
+func _steady(nearest: Interactable, delta: float) -> Interactable:
+	_nearest_s = _nearest_s + delta if nearest == _nearest else 0.0
+	_nearest = nearest
+	if nearest == null or not is_instance_valid(target) or nearest == target or body.intent.direction == Vector2.ZERO or _nearest_s >= STEADY_S:
+		return nearest
+	var named: Array[Interactable] = [target]
+	return target if InteractionPicker.pick(body.global_position, named, body) == target else nearest
 
 
 # bota-algo: aboard a deck, what would have had the press with room in the bag. Asked again on every frame, a
@@ -1154,6 +1196,7 @@ func _show(said: PackedStringArray) -> void:
 		rect = place(_over_player(player), box, 0.0, avoid.call())
 	else:
 		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas() * target.to_local(target.spot_for(body.global_position))) as Vector2).round()
+		var hull: Rect2 = _hull_rect()
 		var rises: Array[float] = [-(WORK_DROP_PX + box.y)]
 		if not _working:
 			rises = _rises_over(anchor)
@@ -1163,10 +1206,18 @@ func _show(said: PackedStringArray) -> void:
 			# prompt goes.
 			if rect.end.y <= anchor.y - rise:
 				break
+		if _working and not hull.has_area():
+			rect = _under_feet(rect, box)
 		# letra-clara: a prompt never covers a player's drawn body (the local one's hands on the work,
 		# a rider on the raft it names). One that would goes over the head of the body it covers,
 		# above its name tag, where a prompt over a player sits; a working prompt stays under its target.
-		if not _working:
+		if hull.has_area():
+			# las-letras-en-su-sitio: aboard the jobs lie a tile apart and the riders among them: every job's prompt
+			# has one place, under the vessel, and the mark says which job it is.
+			rect = _under_hull(hull, box)
+			var over: Vector2 = anchor + Vector2(0.0, -MARK_RISE_PX)
+			_mark_at = over if _covered_body(Rect2(over, Vector2.ONE)) == null else NO_MARK
+		elif not _working:
 			var covered: PlayerBody = _covered_body(rect)
 			if covered != null and not vessel_key(target).is_empty():
 				# At sea what comes comes from ahead, over the rider's head (TASKS.md "hides hazards in
@@ -1327,6 +1378,81 @@ func _covered_body(rect: Rect2) -> PlayerBody:
 		if is_instance_valid(player) and player.is_inside_tree() and not player.left_island and rect.intersects(body_rect(player)):
 			return player
 	return null
+
+
+# las-letras-en-su-sitio: the vessel the player rides, as it is drawn, in HUD pixels: its place in the water, not the
+# waves it goes over, so what stands under it does not nod. Empty ashore and in the water.
+func _hull_rect() -> Rect2:
+	var crossing: Crossing = _ridden()
+	if crossing == null or crossing.route == null:
+		return Rect2()
+	var hull: Rect2 = CrossingRide.drawn_rect(crossing, maxi(CrossingRide.hull_at(crossing, body.position), 0))
+	var canvas: Transform2D = crossing.get_global_transform_with_canvas()
+	var from: Vector2 = to_hud.call(canvas * hull.position)
+	return Rect2(from, (to_hud.call(canvas * hull.end) as Vector2) - from)
+
+
+# las-letras-en-su-sitio: the crossing whose vessel this player rides now, loose or tied down to it (PlayerBody.aboard_of
+# is of the loose ones: it says who can throw a thing over the side), or null.
+func _ridden() -> Crossing:
+	var session := CoopSession.of(body)
+	if session == null:
+		return null
+	var peer: int = session.peer_of(body)
+	for child: Node in session.get_children():
+		var crossing := child as Crossing
+		if crossing != null and not crossing.finished and crossing.peers().has(peer) and crossing.rider_state(peer) in [Crossing.Rider.ABOARD, Crossing.Rider.TIED] and crossing.vessel_of(peer).intact():
+			return crossing
+	return null
+
+
+# las-letras-en-su-sitio: the place of every prompt aboard: in the middle under the drawn `hull`, or, while the stern
+# line is out, beside it, for the fight and the fish are seen there by everybody.
+func _under_hull(hull: Rect2, box: Vector2) -> Rect2:
+	var at := Vector2(hull.get_center().x, hull.end.y + DECK_GAP_PX)
+	var crossing: Crossing = _ridden()
+	var troll: CrossingTroll = crossing.troll
+	if troll.is_out():
+		var line: Vector2 = to_hud.call(troll.point.get_global_transform_with_canvas().origin)
+		at.x = minf(at.x, roundf(line.x) - LINE_ROOM_PX - box.x / 2.0)
+	var kept_clear: Array[Rect2] = avoid.call()
+	var usual: Rect2 = place(at, box, -box.y, kept_clear)
+	# Who swims astern is whoever they look for: it goes under them, and back once there is a little room, or it would
+	# hop at every stroke.
+	var swimmers: Array[Rect2] = []
+	for peer: int in crossing.peers():
+		var swimmer: PlayerBody = crossing.body_of(peer) if crossing.rider_state(peer) == Crossing.Rider.IN_WATER else null
+		if swimmer != null and swimmer.is_inside_tree():
+			swimmers.append(_drawn_rect(swimmer).grow(PANEL_GAP if _off_a_swimmer else 0.0))
+	var rect: Rect2 = place(at, box, -box.y, kept_clear + swimmers)
+	# With no room down there for all of its rows it stays, for over them is the deck and everybody on it.
+	if rect.position.y < usual.position.y:
+		rect = usual
+	_off_a_swimmer = rect != usual
+	return rect
+
+
+# las-letras-en-su-sitio: `body_rect` where the figure is drawn, which beside a hull is not where the body is.
+func _drawn_rect(player: PlayerBody) -> Rect2:
+	var rect: Rect2 = body_rect(player)
+	var look := player.get_node_or_null(^"Look") as PlayerLook
+	if look != null:
+		var canvas: Transform2D = player.get_global_transform_with_canvas()
+		rect.position += (to_hud.call(canvas * look.position) as Vector2) - (to_hud.call(canvas.origin) as Vector2)
+	return rect
+
+
+# las-letras-en-su-sitio: a working prompt off whoever it would lie on: under their feet, or over the head of the
+# local player with no room there.
+func _under_feet(rect: Rect2, box: Vector2) -> Rect2:
+	var free: Rect2 = rect
+	for _body: int in CoopSession.MAX_PLAYERS:
+		var covered: PlayerBody = _covered_body(free)
+		if covered == null:
+			return free
+		var drawn: Rect2 = body_rect(covered)
+		free = place(Vector2(drawn.get_center().x, drawn.end.y + FEET_GAP_PX), box, -box.y, avoid.call())
+	return free if _covered_body(free) == null else place(_over_head(body), box, 0.0, avoid.call())
 
 
 ## letra-clara: where `player`'s drawn body lies in HUD pixels: from the top of its drawn head in the
