@@ -38,7 +38,7 @@ Grade 1, «Aprieta poco». It goes with all of them.
 | The same, if something in it had gone bad | Cuota completa. Había algo pasao, y se lo llevaron igual: con la cuota no se escoge. | Ration paid. Some of it had gone bad, and they took it anyway. You don't get to pick with rations. |
 | Row, paid with the wave in line | Cogieron la cuota y el recargo y dieron media vuelta. Protestando, pero vuelta. | They took the ration and the late fee and turned around. Grumbling, but they turned. |
 | Refused: kicking a nest that was paid | Eso ya 'tá pagao. No lo provoques. | It's paid. Don't push it. |
-| Refused: kicking one with something already in it | Ya tiene algo adentro. No lo provoques. | There's already something in there. Don't push it. |
+| Refused: kicking one with something already on its plates | Ya tiene algo servido. No lo provoques. | He's already been served. Don't push it. |
 | Row, to the others, when somebody kicks in an empty one | %s le tumbó la oficina al cangrejo. Esta noche vienen a cobrar. | %s wrecked the crab's office. Tonight they're coming to collect. |
 | Row, the first piece of small food in the run; and refused, with fewer than three | Eso es menudo: van tres por una. El cangrejo cobra en billete grande. | That's small change: three of those count as one. The crab doesn't take coins. |
 | Refused: a plant that nobody aboard has named yet | Eso no sabes ni cómo se llama. El cangrejo no lo firma. | You don't even know what that's called. The crab won't sign for it. |

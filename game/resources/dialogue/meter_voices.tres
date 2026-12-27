@@ -668,7 +668,7 @@ script = ExtResource("3_dl")
 id = &"meter_energy_25_3"
 speaker_id = &"player"
 text_es = "«¡El que no descansa, no llega!», diría la vieja. Y hay que llegar."
-text_en = "\"If you don't rest, you don't get there!\" my vieja would say. And we have to get there."
+text_en = "\"If you don't rest, you don't get there!\" my vieja would say. And I have to get there."
 
 [sub_resource type="Resource" id="Line_meter_energy_25_4"]
 script = ExtResource("3_dl")

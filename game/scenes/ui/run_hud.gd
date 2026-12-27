@@ -536,6 +536,7 @@ func _ready() -> void:
 	meters.window_resized.connect(_stack_under_meters)
 	# por-que-se-mueve: the words beside the meters are part of their window for whatever is drawn near it.
 	meters.why_tags().add_to_group(AVOID_GROUP)
+	meters.why_tags().under = func(rect: Rect2) -> bool: return _under_the_top(meters.get_global_transform() * rect)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
 	strip.danger_called = danger_called
@@ -862,6 +863,9 @@ func pointer_avoid_rects() -> Array[Rect2]:
 		rects.append(site_arrow.arrow_rect())
 	# dicho-a-tiempo: nor over what the player is saying, nor anybody else.
 	rects.append_array(said_rects())
+	# como-lo-traes: nor under the prompt, which over a raft stands as high as the signs along the top.
+	if prompt.is_visible_in_tree() and not staged:
+		rects.append(prompt.prompt_rect())
 	return rects
 
 
@@ -886,8 +890,6 @@ func shout_avoid_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = mate_avoid_rects() + _read_windows()
 	if staged:
 		return rects
-	if prompt.is_visible_in_tree():
-		rects.append(prompt.prompt_rect())
 	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
 		rects.append(mark.rect)
 		if mark.name_rect.has_area():
@@ -1146,13 +1148,9 @@ func refresh() -> void:
 	if solo:
 		return
 	var others: Array[int] = []
-	for peer_id: int in session.peer_ids():
+	for peer_id: int in session.peers_by_place():
 		if peer_id != local_peer:
 			others.append(peer_id)
-	# cual-es-cual: by the place each has in the party, the same on every screen and in every trip.
-	others.sort_custom(func(a: int, b: int) -> bool:
-		var places: Vector2i = Vector2i(session.body(a).look_slot, session.body(b).look_slot)
-		return places.x < places.y if places.x != places.y else a < b)
 	# A host playing alone has no teammate yet: no empty window in the corner.
 	teammates_panel.visible = not others.is_empty()
 	while _teammates.get_child_count() > others.size():
@@ -1313,9 +1311,17 @@ func under_paper(rect: Rect2) -> bool:
 	for child: Node in get_children():
 		if child == sign_note or not child.has_method(&"card_rect") or not child.has_method(&"is_showing") or not child.call(&"is_showing"):
 			continue
+		# como-lo-traes: a page of the libreta that waits for a list to close is not drawn, so it lies on nothing.
+		if not (child as CanvasItem).visible:
+			continue
 		if (child.call(&"card_rect") as Rect2).intersects(rect):
 			return true
 	return false
+
+
+# como-lo-traes: whether the note at the top, or a paper, lies on `rect`, in HUD pixels.
+func _under_the_top(rect: Rect2) -> bool:
+	return (note_label.visible and not note_label.is_covered() and note_label.get_global_rect().intersects(rect)) or under_paper(rect)
 
 
 ## The index (1-based) of the island the party is on: the island keeper's history, the same on every

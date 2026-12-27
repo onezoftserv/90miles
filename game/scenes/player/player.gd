@@ -566,9 +566,13 @@ func _has_living_teammate(within_px: float) -> bool:
 	return false
 
 
-## a-solas: nobody else is in the run. A dead friend, and one who has sailed ahead, still count, so
-## nothing changes for a party while it thins out.
+## a-solas: nobody else is in the run, nor was (el-que-quedo). A friend who is dead, has sailed ahead, has left the
+## game or has not come back yet to a run kept for another day still counts, so nothing changes for a party while it
+## thins out.
 func _is_lone() -> bool:
+	var session := CoopSession.of(self)
+	if session != null and session.had_company:
+		return false
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		if node != self and node is PlayerBody and not node.is_queued_for_deletion():
 			return false

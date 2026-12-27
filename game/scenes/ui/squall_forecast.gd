@@ -4,7 +4,8 @@ extends Node
 ## line shows. When the sky's forecast flag goes up, this peer's own player says one of the
 ## tuning's lines in a bubble only this peer sees (or, with no standing player of its own, the
 ## notice row shows the short hint), and a far rumble plays once. While the forecast lasts and
-## no squall falls, `hint()` gives the weather window its short line. It reads the sky this peer
+## no squall falls, `hint()` gives the weather window its short line, shown when no countdown
+## holds that window (RunHud.refresh_weather). It reads the sky this peer
 ## already holds and writes nothing to the run, so it is the same on the host, a client and a
 ## solo player, and never changes the simulation.
 ## un-texto-a-la-vez: the rumble is heard at once; the words wait for a talk or another bubble to end, and go

@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Player identity
-Each install SHALL keep a random player id and a private key of its own, made on first launch and kept across launches. The key SHALL never leave the computer. A client's join request carries the id and the public half of the key, and the client proves that the key is its own by signing a question the host has just made up ("Join request"). What is signed SHALL name what it is for, the question, the player's id and their public half. So what a host keeps of a player opens no other party, nor the same one twice.
+Each install SHALL keep a random player id and a private key of its own, made on first launch and kept across launches. The game SHALL send the key to nobody (a phone's own backup takes it along with the rest: phone-play). A client's join request carries the id and the public half of the key, and the client proves that the key is its own by signing a question the host has just made up ("Join request"). What is signed SHALL name what it is for, the question, the player's id and their public half. So what a host keeps of a player opens no other party, nor the same one twice.
 
 For the run, and in the party's kept run, the host SHALL remember which player each id belongs to and a hash of that player's public half. It SHALL never send a player's id to anybody.
 

@@ -107,6 +107,11 @@ var _signature: Array = []
 ## takes it out. Local, like the libreta.
 var apuntes: Apuntes = null
 var _apunte_buttons: Array[Button] = []
+# la-nota-no-se-corre: the lit note of a page just written anew, how far under the top of the view it stood, and the
+# frame it was written on: the rows over it take their places a moment later.
+var _held: Button = null
+var _held_y: float = 0.0
+var _held_frame: int = 0
 # What finds a count before its thing (`_counts_kept`).
 static var _count_room: RegEx = null
 var _notes_version: int = -1
@@ -163,6 +168,7 @@ var _fork_stops: PackedInt32Array = []
 
 func _ready() -> void:
 	back_button.pressed.connect(back_requested.emit)
+	_lines.sort_children.connect(_hold_note)
 	_track.draw.connect(_draw_track)
 	_track.resized.connect(_place_labels)
 	scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: _show_more())
@@ -471,9 +477,35 @@ func route_labels() -> Array[Label]:
 	return labels
 
 
-# Before the GUI's focus moves: up and down scroll the libreta's column.
+# la-nota-no-se-corre: what is written anew over the lit note (a day, an errand, a thing to make) makes the page
+# longer, not the note go down.
+func _hold_note() -> void:
+	if not is_instance_valid(_held) or Engine.get_process_frames() - _held_frame > 1:
+		_held = null
+		return
+	scroll.scroll_vertical = roundi(_held.position.y - _held_y)
+
+
+# The lit note, when the page was scrolled away from it: too little of it in view to read, for one the page holds.
+func _note_out_of_view() -> Control:
+	var lit: Control = get_viewport().gui_get_focus_owner()
+	if lit == null or not lit.has_meta(&"apunte") or not _lines.is_ancestor_of(lit):
+		return null
+	var view: Rect2 = scroll.get_global_rect()
+	var seen: float = view.intersection(lit.get_global_rect()).size.y
+	return lit if seen < minf(lit.size.y, view.size.y) - 1.0 else null
+
+
+# Before the GUI's focus moves: up and down scroll the libreta's column, and Enter on a note they left out of view
+# brings it back; the next one ticks it.
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree():
+		return
+	if event.is_action_pressed(&"ui_accept"):
+		var away: Control = _note_out_of_view()
+		if away != null:
+			scroll.ensure_control_visible(away)
+			get_viewport().set_input_as_handled()
 		return
 	var step: int = 0
 	if event.is_action_pressed(SCROLL_DOWN, true):
@@ -496,6 +528,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _write_pages() -> void:
 	var lit: Control = get_viewport().gui_get_focus_owner() if is_inside_tree() else null
 	var lit_note: StringName = lit.get_meta(&"apunte", &"") if lit != null and _lines.is_ancestor_of(lit) else &""
+	var lit_y: float = lit.position.y - scroll.scroll_vertical if lit_note != &"" else 0.0
 	for child: Node in _lines.get_children():
 		_lines.remove_child(child)
 		child.queue_free()
@@ -515,6 +548,12 @@ func _write_pages() -> void:
 	_write_album()
 	if lit_note != &"":
 		_light(lit_note)
+		# One below what is in view is held by nothing: what goes in between is no reason to move what is read.
+		for button: Button in _apunte_buttons:
+			if button.has_focus() and lit_y < scroll.size.y:
+				_held = button
+				_held_y = lit_y
+				_held_frame = Engine.get_process_frames()
 
 
 # One headed block of `lines` at the page's foot so far, each with its own of `notes` faded under it when

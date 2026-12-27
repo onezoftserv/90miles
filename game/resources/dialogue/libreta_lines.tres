@@ -1281,8 +1281,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_captured_us_1"), S
 script = ExtResource("3_dl")
 id = &"libreta_mourning_1"
 speaker_id = &"player"
-text_es = "Hoy somos menos. Hice lo suyo y lo mío. Hasta la bronca por quién se levantaba primero se extraña."
-text_en = "There are fewer of us today. I did their chores and mine. I even miss the fights over who got up first."
+text_es = "Hoy sobra un puesto. Hice lo suyo y lo mío. Hasta la bronca por quién se levantaba primero se extraña."
+text_en = "There's an empty seat today. I did their chores and mine. I even miss the fights over who got up first."
 
 [sub_resource type="Resource" id="Line_libreta_mourning_2"]
 script = ExtResource("3_dl")

@@ -384,7 +384,7 @@ func show_side(to: PageSide) -> void:
 
 
 ## sin-regalo: what Experiencia `level` eases, in the tuning's numbers, and how a run moves it:
-## "Sed y hambre −9%, coco y madera +75% por isla, ..." at level 3. The shares are the islands'
+## "Sed y hambre −12%, coco y madera +75% por isla, ..." at level 3. The shares are the islands'
 ## own, so the late islands stay thinner than the early ones. cada-oficio-cumple: and whose level counts in
 ## somebody else's run.
 ## cada-cosa-su-nombre: at level 0, nothing of what the sea has "not yet" done to a player who has `landed`.

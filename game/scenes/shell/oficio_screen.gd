@@ -55,6 +55,7 @@ var settings: GameSettings
 ## mijo-y-mija: the look slot of whoever is asked: their own look stands in the place shown.
 var seat: int = 0
 var _her: bool = Habla.woman
+var _worn: String = ""
 ## The background ids on show, top to bottom.
 var ids: Array[StringName] = []
 ## el-recomendado: the install's profile (beside the settings file), read when the list is shown.
@@ -143,11 +144,13 @@ func _ready() -> void:
 	back_button.pressed.connect(close)
 
 
-## Shows the backgrounds, the one `source` keeps marked and focused, to whoever sits in look slot `slot`.
-func ask(source: GameSettings, slot: int = 0) -> void:
+## Shows the backgrounds, the one `source` keeps marked and focused, to whoever sits in look slot `slot`. With no look
+## picked they are in the one the host `dealt` them (cual-es-cual), in a lobby, or else in their seat's own.
+func ask(source: GameSettings, slot: int = 0, dealt: String = "") -> void:
 	settings = source
 	seat = clampi(slot, 0, NetPeers.MAX_PLAYERS - 1)
-	_her = Pinta.is_woman(settings.pinta if settings != null else "", seat)
+	_worn = settings.pinta if settings != null and not settings.pinta.is_empty() else dealt
+	_her = Pinta.is_woman(_worn, seat)
 	heading.text = heading_text
 	perfil = Perfil.load_from(Perfil.path_beside(source.path)) if source != null else null
 	# With no settings (a title on its own), the fresh install's background is the one marked.
@@ -236,7 +239,7 @@ func describe(id: StringName) -> void:
 	if data == null:
 		return
 	var shut: bool = is_locked(id)
-	place.show_place(data.portrait, settings.pinta if settings != null else "", shut, seat)
+	place.show_place(data.portrait, _worn, shut, seat)
 	var lines: Dictionary[Label, String] = lines_of(id)
 	for label: Label in lines:
 		label.text = lines[label]

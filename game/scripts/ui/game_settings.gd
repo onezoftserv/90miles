@@ -17,10 +17,11 @@ const HIDDEN_RANGES: Array[Vector2i] = [
 	Vector2i(0x200B, 0x200F), Vector2i(0x202A, 0x202E), Vector2i(0x2060, 0x206F),
 	Vector2i(0xFEFF, 0xFEFF),
 ]
-## cual-es-cual: a letter written in two pieces, as some computers and phones copy it, and the one the fonts have.
-const IN_PIECES: Dictionary[String, String] = {
-	"a\u0301": "á", "e\u0301": "é", "i\u0301": "í", "o\u0301": "ó", "u\u0301": "ú", "u\u0308": "ü", "n\u0303": "ñ",
-	"A\u0301": "Á", "E\u0301": "É", "I\u0301": "Í", "O\u0301": "Ó", "U\u0301": "Ú", "U\u0308": "Ü", "N\u0303": "Ñ",
+## cual-es-cual: the accents that come as a piece of their own after the letter, as some computers and phones copy them,
+## and by each the letters it goes on and those letters with it, which the fonts have.
+const IN_PIECES: Dictionary[String, Array] = {
+	"\u0301": ["aeiouAEIOU", "áéíóúÁÉÍÓÚ"], "\u0303": ["naoNAO", "ñãõÑÃÕ"], "\u0308": ["aeiouAEIOU", "äëïöüÄËÏÖÜ"],
+	"\u0300": ["aeiouAEIOU", "àèìòùÀÈÌÒÙ"], "\u0302": ["aeiouAEIOU", "âêîôûÂÊÎÔÛ"], "\u030a": ["aA", "åÅ"], "\u0327": ["cC", "çÇ"],
 }
 ## cual-es-cual: the letters that only an accent tells from the plain one, and the plain ones in the same order. The ñ is
 ## a letter of its own: Ñico is not Nico.
@@ -410,8 +411,10 @@ static func _plain(text: String) -> String:
 ## A name with control, text-direction and invisible characters removed, trimmed and cut to
 ## MAX_NAME_LENGTH; `fallback` when nothing printable is left.
 static func clean_name(raw: String, fallback: String = DEFAULT_NAME) -> String:
-	for pieces: String in IN_PIECES:
-		raw = raw.replace(pieces, IN_PIECES[pieces])
+	for accent: String in IN_PIECES:
+		var under: String = IN_PIECES[accent][0]
+		for i: int in under.length():
+			raw = raw.replace(under[i] + accent, (IN_PIECES[accent][1] as String)[i])
 	var kept := ""
 	for i: int in raw.length():
 		if is_printable(raw.unicode_at(i)):

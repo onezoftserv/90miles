@@ -343,7 +343,8 @@ static func _in_turn(open: Array[Goal], order: Array[StringName], start: int) ->
 	return open[0]
 
 
-# lo-visto: a way off this player has never used from a cay they have stood on, another one each run; null for none.
+# lo-visto: a way off this player has never used from a cay they have stood on, another one each turn while what is left stays the
+# same; null for none.
 # algo-que-querer: the first turn names one where it always stands, while there is any; the second, one that stands
 # only in some runs, and says so. a-las-claras: and what to look for there, in that way off's own words.
 # cuarenta-viajes: any way off, not only the first of its cay, which left eight of fourteen never named. Each of the

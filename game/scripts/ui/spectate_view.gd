@@ -68,12 +68,12 @@ static func wants_to_watch(body: PlayerBody, is_solo: bool) -> bool:
 	return body.meters.dead or body.left_island
 
 
-## Whom `body`'s player may watch, in the teammate list's order (peer id): teammates who are not dead
-## and not waiting on the shore. Disconnected ones only when no connected one is left.
+## Whom `body`'s player may watch, in the teammate list's order (CoopSession.peers_by_place): teammates who are
+## not dead and not waiting on the shore. Disconnected ones only when no connected one is left.
 static func watchable(run_session: CoopSession, body: PlayerBody) -> Array[PlayerBody]:
 	var connected: Array[PlayerBody] = []
 	var dropped: Array[PlayerBody] = []
-	for peer_id: int in run_session.peer_ids():
+	for peer_id: int in run_session.peers_by_place():
 		var other := run_session.body(peer_id)
 		if other == null or other == body or not other.is_inside_tree():
 			continue
