@@ -47,8 +47,9 @@ var _awaited: PackedStringArray = []
 
 
 func _ready() -> void:
-	# After everybody else each frame: what `bare` hides shows itself again in its own.
-	process_priority = 1000
+	# After everybody else each frame: what `bare` hides shows itself again in its own. Only the dark comes later:
+	# it leaves the plate of every line it finds on show clear, and a hidden one's was a bright box in the night.
+	process_priority = NightDarkness.PRIORITY - 1
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--toma="):
 			toma = arg.trim_prefix("--toma=")
