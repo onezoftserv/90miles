@@ -20,6 +20,9 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 ## ...); letra-entera: each page fits the crossing's line row (two rows of 40 glyphs) and the pages
 ## share `line_s` in turn.
 @export var opening: PackedStringArray = PackedStringArray()
+## la-ultima-lectura: the first page of each way of the opening (es, en, es, en, ...) on a vessel whose course
+## somebody aboard holds: the current drags whoever lets it.
+@export var held_opening: PackedStringArray = PackedStringArray()
 
 @export_group("Caridad's beam")
 ## la-farera (crossing "Caridad's beam on the final crossing"): the run flag that lights the beam
@@ -91,13 +94,13 @@ func opening_pages(lit: bool = false, met: bool = false) -> int:
 ## letra-entera: the opening's page showing `elapsed_s` into the final crossing, in `locale`, or "" once
 ## `line_s` has passed (or with no opening). la-farera: with the beam (`lit`) its page follows the
 ## others and lasts as long as each, so the opening runs that much longer. con-mas-cuento: of way number
-## `way` (0: `opening`).
-func opening_line(elapsed_s: float, locale: String = Habla.locale, lit: bool = false, met: bool = false, way: int = 0) -> String:
+## `way` (0: `opening`). la-ultima-lectura: with the course `held`, its first page is `held_opening`'s.
+func opening_line(elapsed_s: float, locale: String = Habla.locale, lit: bool = false, met: bool = false, way: int = 0, held: bool = false) -> String:
 	var own: int = opening_pages(false, met)
 	if own <= 0 or elapsed_s < 0.0:
 		return ""
 	var page_s: float = line_s / float(own)
-	var pages: PackedStringArray = _pages_of(lit, met, way)
+	var pages: PackedStringArray = _pages_of(lit, met, way, held)
 	var count: int = pages.size() / 2
 	if elapsed_s >= page_s * float(count):
 		return ""
@@ -154,14 +157,18 @@ func opening_ways() -> int:
 
 
 # The opening's pages, es then en (el-canal-68: the fisherman's when `met` and it has pages), with the
-# beam's page after them when `lit` (and it has one); con-mas-cuento: of way number `way`.
-func _pages_of(lit: bool, met: bool = false, way: int = 0) -> PackedStringArray:
+# beam's page after them when `lit` (and it has one); con-mas-cuento: of way number `way`; la-ultima-lectura: the first
+# one in its words for a course that is `held`.
+func _pages_of(lit: bool, met: bool = false, way: int = 0, held: bool = false) -> PackedStringArray:
 	var with_him: bool = met and fisherman_opening.size() >= 2
 	var source: PackedStringArray = fisherman_opening if with_him else opening
 	var more: Array[PackedStringArray] = fisherman_opening_more if with_him else opening_more
 	if way > 0 and way <= more.size():
 		source = more[way - 1]
 	var pages: PackedStringArray = source.slice(0, source.size() - source.size() % 2)
+	if held and way * 2 + 1 < held_opening.size() and not pages.is_empty():
+		pages[0] = held_opening[way * 2]
+		pages[1] = held_opening[way * 2 + 1]
 	if lit and beam_opening.size() >= 2 and not pages.is_empty():
 		pages.append_array(beam_opening.slice(0, 2))
 	return pages

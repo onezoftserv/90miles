@@ -109,7 +109,9 @@ func test_the_beacon_kind_is_appended_and_the_old_kinds_keep_their_numbers() -> 
 	assert_eq(K.BEACON_LIT, 40, "appended")
 	assert_eq(K.CHAIN_VARIANT_IS, 41, "appended after it (la-luz-de-caridad)")
 	assert_eq(K.POWER_NEARBY, 42, "and after that (las-rarezas)")
-	assert_eq(K.size(), 43)
+	assert_eq(K.LANDED_WITH, 43, "and after that (en-la-cosa)")
+	assert_eq(K.TALKED_TO, 44, "and after that (lo-que-acaba-de-pasar)")
+	assert_eq(K.size(), 45)
 
 
 func test_the_tuning_makes_the_cliff_tops_beacons_and_counts_twenty_seconds_of_night() -> void:

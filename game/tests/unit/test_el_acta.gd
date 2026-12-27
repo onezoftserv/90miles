@@ -99,9 +99,10 @@ func test_a_restart_lands_with_the_patrol_in_port_until_its_standoff_ends() -> v
 	assert_false(_boats().is_empty(), "the sandbar has its boat at the start of the run")
 	await _capture()
 	await _play_out()
-	assert_true(lines.has(&"captura_return_singular"), "sent back")
-	assert_true(lines.has(&"captura_puerto"), "Rodríguez says he is off to port")
-	assert_lt(lines.find(&"captura_puerto"), lines.find(&"captura_return_acta"), "before the act")
+	# gente-con-memoria: caught on the first cay there is no cay before to name, and he goes once the act is read.
+	assert_true(lines.has(&"captura_primer_cayo_singular"), "left on the cay it was caught on")
+	assert_lt(lines.find(&"captura_return_acta"), lines.find(&"captura_puerto"), "after the act")
+	assert_eq(lines.back(), &"captura_puerto", "Rodríguez says he is off to port")
 	assert_eq(shell.island.layout.id, SANDBAR, "island 1 restarts island 1")
 	assert_false(body.left_island, "in play")
 	assert_true(session.run_record.has_flag(CaptureScene.ACTA_FLAG), "the visit has its acta")
@@ -230,7 +231,7 @@ func test_the_outcome_that_stays_has_no_travel_and_ranks_between_the_release_and
 				returns.append(entry)
 	assert_not_null(stays, "an outcome for a visit that already has its acta")
 	assert_not_null(release)
-	assert_eq(returns.size(), 2, "the car's return and the plain one")
+	assert_eq(returns.size(), 3, "the car's return, the first cay's (gente-con-memoria) and the plain one")
 	assert_false(CaptureScene.travels(stays), "it sends the party nowhere")
 	assert_true(CaptureScene.travels(release))
 	var takes_fire: bool = stays.on_enter_effects.any(func(e: EffectData) -> bool:

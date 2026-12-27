@@ -75,7 +75,10 @@ func test_solo_the_cave_says_when_it_is_shut_and_when_it_opens() -> void:
 	_stand(4)
 	assert_eq(_said_at(MAREAS.HIGH_S), _line(&"cave_shut"))
 	assert_eq(_said_at(MAREAS.HIGH_S), "", "once")
+	assert_eq(_said_at(MAREAS.LOW_S), "", "the first line is still being read")
+	AlbumRig.free_bubble_in(session)
 	assert_eq(_said_at(MAREAS.LOW_S), _line(&"cave_open"))
+	AlbumRig.free_bubble_in(session)
 	assert_eq(_said_at(MAREAS.LOW_S), "", "once")
 	assert_eq(_said_at(tuning.turns_s[1] + 1.0), "", "and not shut again: it is known by now")
 

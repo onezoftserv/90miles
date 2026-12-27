@@ -8,7 +8,7 @@ extends GutTest
 const TOMAS: StringName = &"tomas"
 const STAY: StringName = &"quedarse"
 const WAVE: String = "Allá atrás, en el último cayo, un viejo levanta la mano y la deja levantada hasta que no se ve. Tomás se quedó donde nadie lo devuelve."
-const CAP: String = "En la silla vacía, la gorra de Tomás, con tres fechas escritas por dentro con bolígrafo: 1994, 2005, y la tercera sin el día, pero ya con la mala palabra."
+const CAP: String = "En la silla vacía, el sombrero de Tomás, con tres fechas escritas por dentro con bolígrafo: 1994, 2005, y la tercera sin el día, pero ya con la mala palabra."
 const ASHORE: String = "Noventa y cuatro, dos mil cinco, y ahora. A la tercera va la vencida, carajo."
 
 var npc: NpcData
@@ -149,7 +149,7 @@ func test_he_swears_like_a_sailor_and_starts_with_a_year() -> void:
 					swears += 1
 					assert_false(line.text_es_soft.is_empty(), "%s has a soft variant" % line.id)
 					break
-			if state.state in [&"chat", &"reveal", &"greet", &"ask_stay"] and line.speaker_id == TOMAS and line.id != &"tomas_greet_2":
+			if state.state in [&"chat", &"reveal", &"greet", &"ask_stay"] and line.speaker_id == TOMAS and not [&"tomas_greet_2", &"tomas_chat_companion_3"].has(line.id):
 				assert_true(line.text_es.begins_with("En el "), "%s starts with a year" % line.id)
 			if not String(state.state).begins_with("ending_"):
 				for text: String in [line.text_es, line.text_en]:
@@ -162,7 +162,7 @@ func test_he_swears_like_a_sailor_and_starts_with_a_year() -> void:
 	for state: DialogueStateData in talk.states:
 		if state.state == &"refuse_vessel":
 			refuse = state
-	assert_eq(refuse.lines[0].text_es, "¿En balsa? Ni muerto.")
+	assert_eq(refuse.lines[0].text_es, "¿Balsa? Yo a la madera na' más le tengo confianza en el dominó. Dale tú.")
 
 
 func _texts(pages: Array[Dictionary]) -> Array[String]:

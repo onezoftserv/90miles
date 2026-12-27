@@ -324,6 +324,10 @@ func _shared_cost() -> Dictionary:
 	return {
 		# el-cuerpo-no-se-repite: what this peer's player has read is read, also what the island takes back.
 		"heard": recuerdos.heard() if recuerdos != null else PackedStringArray(),
+		# letra-fresca: and a sign that told them something tells them the same.
+		"signs_read": recuerdos.signs_read.duplicate() if recuerdos != null else {},
+		# en-la-cosa: and whom they met, should a new run take this one's place (a run kept before does not say).
+		"people": recuerdos.people() if recuerdos != null else PackedStringArray(),
 		"storm_passed": storm != null and storm.gone,
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(),

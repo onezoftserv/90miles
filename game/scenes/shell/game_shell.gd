@@ -902,13 +902,13 @@ func _continue(request: NetRequest) -> void:
 
 # The server peer is installed: the host's run, and the lobby with the host alone. A rematch passes
 # the look slots each connected player keeps (art-pass "Look slots in a rematch").
-func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
+func _on_hosting(kept_looks: Dictionary[int, int] = {}, kept_places: Dictionary[String, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
-	if _going_on.is_empty():
-		# A kept trip deals the clothes its own people had in it, below, and nobody else's before theirs.
-		session.looks_away.assign(settings.crew)
-	else:
+	session.looks_away = kept_places
+	# A kept trip deals the clothes its own people had in it first, below.
+	session.looks_before.assign(settings.crew)
+	if not _going_on.is_empty():
 		# a-las-claras: a run left for later is still the group's, with what they had behind them.
 		var behind: Vector3i = _going_on.get("group", Vector3i.ZERO)
 		_party_runs = behind.x
@@ -1299,10 +1299,12 @@ func _rematch() -> void:
 		return
 	turn_page()
 	var kept_looks: Dictionary[int, int] = session.look_slots()
+	# cual-es-cual: and by player, for whoever left at the summary or whose line drops on the way.
+	var kept_places: Dictionary[String, int] = session.looks_away.duplicate()
 	_end_run()
 	_rematch_lobby = true
 	rematch.call_party()
-	_on_hosting(kept_looks)
+	_on_hosting(kept_looks, kept_places)
 
 
 # A client, inside the host's rematch call (design D4): the run is rebuilt now, not deferred, so the
@@ -1369,8 +1371,11 @@ func _give_up() -> void:
 	_keep_words()
 
 
-# el-cuerpo-no-se-repite: what was read in the run was read, whatever becomes of it.
+# el-cuerpo-no-se-repite: what was read in the run was read, and (en-la-cosa) whoever was met was met, whatever becomes of it.
 func _keep_words() -> void:
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null:
+		recuerdos.keep_people()
 	var libreta := LibretaKeeper.of(session)
 	if libreta != null:
 		libreta.give_up()
@@ -1469,8 +1474,11 @@ func _build_run(as_client: bool = false) -> void:
 		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
 		session.world_state[Finales.TELLINGS_KEY] = Finales.next_tellings(host_perfil)
+		session.world_state[CoopSession.LANDED_KEY] = Finales.landings(host_perfil)
 		if _going_on.is_empty() and saves_runs():
 			_read_before(run_save() if solo else group_save(), host_perfil)
+			if solo:
+				_count_met(run_save(), host_perfil)
 		session.world_state[VoiceTurns.STATE_KEY] = VoiceTurns.next(MeterVoices.CONTENT_ID, VoiceTurns.place_in(host_perfil), GameState.content)
 		# aunque-se-vaya-la-luz: how far the run had sailed before it was left for later.
 		sea_mile = _going_on.get("mile", 0)
@@ -1704,6 +1712,20 @@ func _read_before(save: RunSave, perfil: Perfil) -> void:
 		perfil.save()
 
 
+# en-la-cosa: whoever was met in the run kept in `save`, which a new one replaces, was met, however it was left.
+func _count_met(save: RunSave, perfil: Perfil) -> void:
+	var kept: Dictionary = _kept_in(save)
+	var people: PackedStringArray = kept.get("now", {}).get("people", PackedStringArray())
+	# Another window may be playing it still: that one counts them as its run ends, and a count is not to be kept twice.
+	if save.in_use(kept):
+		people.clear()
+	for id: String in people:
+		if Conocidos.remembers(StringName(id)):
+			perfil.add_count(Conocidos.COUNT_KEY % id)
+	if not people.is_empty():
+		perfil.save()
+
+
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
 # engine errors.
 func _end_run() -> void:
@@ -1731,7 +1753,6 @@ func _end_run() -> void:
 	sea_mile = 0
 	_giving_up = false
 	if session != null:
-		_remember_crew()
 		session.free()
 		session = null
 	if island != null:
@@ -1739,11 +1760,13 @@ func _end_run() -> void:
 		island = null
 
 
-# cual-es-cual, the host: the colour of everybody who played here, for the next time (a client's session holds none).
+# cual-es-cual, the host: the colour of everybody who is in the run, for the next time: as it begins and as somebody
+# comes into it, for a window that is closed or a phone that ends the game tells nobody.
 func _remember_crew() -> void:
 	var before: Dictionary[String, int] = settings.crew.duplicate()
-	for id: String in session.looks_away:
-		settings.remember_seat(id, session.looks_away[id])
+	for peer_id: int in session.peer_ids():
+		if peer_id != CoopSession.HOST_ID:
+			settings.remember_seat(session.player_id_of(peer_id), session.body(peer_id).look_slot)
 	if settings.crew != before or settings.crew.keys() != before.keys():
 		settings.save()
 
@@ -1758,10 +1781,16 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 	Experiencia.apply_to(body)
 	# The camera stays over the island, never past its edge.
 	IslandArrival.fit_camera(body, island.bounds)
+	if flow == Flow.RUN and multiplayer.is_server():
+		_remember_crew()
 	# recetas-de-oficio: this peer's own player plays the background this install saved.
 	if _peer_id == multiplayer.get_unique_id():
 		apply_own_look()
 		_choose_oficio(body)
+		# en-la-cosa: a lobby opened over a kept run and left again took nobody's place. A run that begins does, and its
+		# player comes into it knowing who they met in the one before.
+		if not (multiplayer.multiplayer_peer is OfflineMultiplayerPeer) and multiplayer.is_server() and _going_on.is_empty() and saves_runs():
+			_count_met(group_save(), Perfil.load_from(Perfil.path_beside(settings_path)))
 		# los-recuerdos: this peer's player brings the keepsakes its profile chose.
 		var recuerdos := RecuerdosKeeper.of(session)
 		if recuerdos != null:
@@ -1939,7 +1968,7 @@ func _check_run_over(fell: PlayerBody = null) -> void:
 	LibretaKeeper.close(session, made)
 	# el-estrecho: the ending and its handwritten scene.
 	var tellings: Variant = session.world_state.get(Finales.TELLINGS_KEY, 0)
-	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0)
+	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session), tellings if tellings is int else 0, Finales.landed_before(session.world_state.get(CoopSession.LANDED_KEY)))
 	# lo-ganado: the ending read is kept, then the summary says what is closest now.
 	var libreta := LibretaKeeper.of(session)
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))

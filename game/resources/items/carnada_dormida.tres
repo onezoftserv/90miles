@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 sprite = ExtResource("icon_bait")
 description_es = "Un pescado relleno de hongo de playa. No es pa' ti: llévalo en la mano y dáselo a la cangrejera, al perro del pescador, al tiburón de arrecife o al tiburón toro cuando te ronde, y se echan a dormir. Cada vez duermen menos, y el ruido los despierta."
-description_en = "A fish stuffed with beach mushroom. Not for you: carry it in your hand and give it to the crab nest, the fisherman's dog, or the reef shark or bull shark circling you, and they doze off. They sleep less each time, and noise wakes them."
+description_en = "A fish stuffed with beach mushroom. Not for you: carry it in your hand and feed it to the crab nest, the fisherman's dog, or a reef shark or bull shark that's circling you. They'll doze off. Each nap is shorter, and noise wakes them."
 category = 6
 tags = Array[int]([4])
 stack_size = 3

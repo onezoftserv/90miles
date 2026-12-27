@@ -11,7 +11,10 @@ extends Node
 ## Every peer: the pages open one at a time in this peer's sign-note card, on an unseen paper that
 ## follows the reader, each after the one before is put away with interact. Pause, going down, leaving
 ## the island or a screen ends the reading. Nobody but the reader sees the pages.
-## Solo is the same with nothing sent. Nothing is kept between runs.
+## letra-fresca: the pages this peer's player was shown go with the lines they heard (RecuerdosKeeper, the
+## profile's `heard_lines`) as `<text>_<page>`, so a text read a page at a time goes on where the runs before
+## left it, for each reader on their own.
+## Solo is the same with nothing sent.
 
 ## Every peer: this peer's player was given pages of `item_id` to read (tests read it).
 signal pages_received(item_id: StringName, entry_ids: PackedStringArray)
@@ -74,20 +77,16 @@ static func eligible(text: TextData, reader: PlayerBody) -> Array[TextEntryData]
 
 
 ## The pages a read of `text` by `reader` shows, by the text's pick mode, among the eligible pages:
-## ALL_IN_ORDER all of them; NEXT_UNREAD the first whose id is not in `seen` (the reader's pages read
-## so far), or the first again once every one is; RANDOM_ONE one drawn by weight with `rng` (a page of
-## weight 0 never).
+## ALL_IN_ORDER all of them; NEXT_UNREAD, of those whose id is not in `seen` (the reader's pages read
+## this run, all of them again once every one is), the first the reader never read in the runs before, or the
+## one read longest ago (letra-fresca); RANDOM_ONE one drawn by weight with `rng` (a page of weight 0 never).
 static func pages_for(text: TextData, reader: PlayerBody, seen: Array, rng: RandomNumberGenerator) -> Array[TextEntryData]:
 	var pages: Array[TextEntryData] = eligible(text, reader)
 	var picked: Array[TextEntryData] = []
 	if pages.is_empty() or text.pick_mode == TextData.PickMode.ALL_IN_ORDER:
 		return pages
 	if text.pick_mode == TextData.PickMode.NEXT_UNREAD:
-		for entry: TextEntryData in pages:
-			if not seen.has(entry.id):
-				picked.append(entry)
-				return picked
-		picked.append(pages[0])
+		picked.append(_next_page_of(text, reader, pages, seen))
 		return picked
 	var total: float = 0.0
 	for entry: TextEntryData in pages:
@@ -107,6 +106,24 @@ static func pages_for(text: TextData, reader: PlayerBody, seen: Array, rng: Rand
 			picked.append(pages[index])
 			return picked
 	return picked
+
+
+# letra-fresca: the page of `pages` a reader who has read `seen` this run gets next.
+static func _next_page_of(text: TextData, reader: PlayerBody, pages: Array[TextEntryData], seen: Array) -> TextEntryData:
+	var left: Array[TextEntryData] = pages.filter(func(entry: TextEntryData) -> bool: return not seen.has(entry.id))
+	if left.is_empty():
+		left = pages
+	var key: int = reader.get_instance_id() if is_instance_valid(reader) else 0
+	var next: TextEntryData = left[0]
+	for entry: TextEntryData in left:
+		if YaDicho.place_for(key, page_key(text.id, entry.id)) < YaDicho.place_for(key, page_key(text.id, next.id)):
+			next = entry
+	return next
+
+
+## letra-fresca: what page `entry_id` of the text `text_id` is remembered by.
+static func page_key(text_id: StringName, entry_id: StringName) -> StringName:
+	return StringName("%s_%s" % [text_id, entry_id])
 
 
 ## A page as the sign-note card shows it in `locale`: its heading on the first line, then its body
@@ -179,6 +196,7 @@ func show_pages(item_id: StringName, entry_ids: PackedStringArray) -> void:
 		var entry: TextEntryData = entry_of(text, StringName(id))
 		if entry != null:
 			_queue.append(page_text(entry, locale))
+			OtrosOjos.keep(session, page_key(item_id, entry.id))
 	pages_received.emit(item_id, entry_ids)
 	if not is_reading():
 		_next_page()

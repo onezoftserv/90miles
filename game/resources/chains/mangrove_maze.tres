@@ -22,14 +22,14 @@ hint_en = "In a channel of the mangrove lies a skiff turned on its side, and an 
 [sub_resource type="Resource" id="Resource_dolphins"]
 script = ExtResource("2_route")
 route_id = &"dolphins"
-hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
-hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft."
+hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa. Con fuerza pa' nadar te vas con ellos, que con esa gente no se mete ni el tiburón."
+hint_en = "At dawn, if it's clear, the dolphins pass the shore by the raft. If you've got the strength to swim, go with them: not even the sharks mess with that crew."
 
 [sub_resource type="Resource" id="Resource_boat"]
 script = ExtResource("2_route")
 route_id = &"fishing_boat"
-hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, por fuera del manglar. Candela en la playa, que entre los mangles no se ve. Y al mediodía, un espejo."
-hint_en = "The fishing boat passes at night, early and before dawn, outside the mangrove. A fire on the beach: among the mangroves nobody sees it. And at noon, a mirror."
+hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, por fuera del manglar. Prende candela en la playa, que entre los mangles no se ve. Y al mediodía vuelve a pasar: hazle señas con un espejo."
+hint_en = "The fishing boat passes outside the mangrove twice a night: just after dark and just before dawn. Light a fire on the beach: among the mangroves nobody sees it. It's back at noon: flash it with a mirror."
 
 [sub_resource type="Resource" id="Resource_tabla"]
 script = ExtResource("2_route")
@@ -38,7 +38,7 @@ weight = 0.4
 starter_poi_id = &"caseta_alquiler"
 starter_required = true
 hint_es = "En la caseta de alquiler de la excursión queda una tabla, a lo mejor dos, con lona, madera dura y soga pa' armarle vela a una en el banco. Con la brisa que deja la turbonada, el que la monte se va volando."
-hint_en = "The tour's rental shack still has a board, maybe two, with a tarp, hardwood and rope to rig one with a sail at the workbench. In the trade wind after the squall, whoever rides it flies."
+hint_en = "The tour's rental shack still has a board, maybe two, plus a tarp, hardwood and rope to rig a sail on one at the workbench. In the trade wind after the squall, whoever rides it flies."
 
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")
@@ -71,8 +71,8 @@ name_es = "La desembocadura"
 name_en = "The river mouth"
 description_es = "Un cayo de mangle con un río de verdad: agua carmelita que sale al mar por el lao de afuera, y por ella suben y bajan los tiburones toro. En el fango de la boca quedó varada una lancha de pasaje con los salvavidas a bordo, y río arriba hay un esquife virao."
 description_en = "A mangrove cay with a real river: brown water running out to sea on the far side, and bull sharks swim up and down it. A passenger launch ran aground in the mud at its mouth with its life vests still aboard, and upriver lies a skiff on its side."
-landing_line_es = "Huele a fango de río... Este cayo tiene río, y donde hay río hay toro. En esa agua nadie se mete solo."
-landing_line_en = "Smells like river mud... This cay has a river, and where there's a river there's a bull shark. Nobody goes in that water alone."
+landing_line_es = "Huele a fango de río... Este cayo tiene río, y donde hay río hay tiburón toro. Le entra al que nada solo, y el ruido lo espanta."
+landing_line_en = "Smells like river mud... This cay has a river, and where there's a river there's a bull shark. It goes for lone swimmers, and noise scares it off."
 absent_npc_ids = Array[StringName]([&"yamile", &"suset", &"turista"])
 signature_poi_id = &"lancha_de_pasaje"
 poi_walk_s = Dictionary[StringName, Vector2]({

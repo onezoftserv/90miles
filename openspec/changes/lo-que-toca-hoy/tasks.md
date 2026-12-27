@@ -24,7 +24,8 @@
 - [ ] 4.4 `ShareText.result(row, name, locale, soft)`.
 - [ ] 4.5 `Clave.read` and `ClaveScreen`: the words that are not up yet.
 - [ ] 4.6 Every text in `en_menus.json`, `build_po.py`, the consts in `test_el_ingles.gd`'s list.
-- [ ] 4.7 Import, smoke and GUT pass.
+- [ ] 4.7 The drawings (`docs/v2/art/lo-que-toca-hoy.md`): the page with its left half alone ("Built one change at a time" there says how wide); the lone player's card and what gives way in it; the slips; `menu_hoy` with its row of `ui_kit.json`, `test_ui.py` and the two `License.txt`.
+- [ ] 4.8 Import, smoke and GUT pass.
 
 ## 5. Ninety days
 

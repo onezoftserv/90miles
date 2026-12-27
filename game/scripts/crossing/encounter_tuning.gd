@@ -28,6 +28,8 @@ extends Resource
 @export var piece_name: PackedStringArray = PackedStringArray()
 @export var taken_line: PackedStringArray = PackedStringArray()
 @export var lost_line: PackedStringArray = PackedStringArray()
+## lo-que-acaba-de-pasar: what the libreta writes on the island it was brought to (empty: nothing).
+@export var landed_note: PackedStringArray = PackedStringArray()
 
 @export_group("Sounds")
 ## lo-que-trae-la-mar: heard once from where it is as it comes into sight, from whoever takes it, and as it is

@@ -116,6 +116,9 @@ var _results: Array[CrossingResult] = []
 ## marisol: the results of the crossings that ended before this island loaded (what `_results` held
 ## then), so whoever lands with the island (the companion keeper) can read how its crossing went.
 var landed_results: Array[CrossingResult] = []
+## lo-que-acaba-de-pasar (every peer): the raft that brought the party to this island is no more: it broke up at
+## sea, or came ashore whole and the landing took it apart.
+var came_in_pieces: bool = false
 # Peers a joiner or rejoined player is told are waiting; held as their bodies appear.
 var _waiting_peers: Array[int] = []
 var _travel_queued: bool = false
@@ -1094,6 +1097,12 @@ func _beach_carriers(fresh: SandbarIsland) -> void:
 			RouteFinds.lay_one(session, fresh.built, fresh.layout, fresh.journey_index, item_id, maxi(last.count, 1))
 
 
+# Whether the vessel of `result` was a raft.
+static func _is_raft(result: CrossingResult) -> bool:
+	var route := GameState.content.get_entry(&"routes", result.route_id) as RouteData
+	return route != null and route.vessel == DataEnums.Vessel.RAFT
+
+
 # The sturdiest intact raft's result that came ashore, or null.
 func _beached_result() -> CrossingResult:
 	var best: CrossingResult = null
@@ -1313,6 +1322,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			# el-almendron-flotante: the car that brought the party lies off the landing.
 			_beach_carriers(fresh)
 	landed_results = _results.duplicate()
+	came_in_pieces = (raft_integrity <= 0.0 and _beached_result() != null and not lost_since) or _results.any(func(each: CrossingResult) -> bool:
+		return each.broken and _is_raft(each))
 	_results.clear()
 	# The host's message names the island's index (0 from an older caller: the next index). An
 	# off-graph layout (the secret cay) is never an island reached (endings-progression), and the

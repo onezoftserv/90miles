@@ -125,9 +125,11 @@ func test_the_sky_waits_for_what_the_body_says() -> void:
 	session.show_bubble(body, FIRST)
 	WeatherManager.sky.weather.start_weather(&"neblina")
 	watch.step()
-	assert_ne(watch.last_line, "")
+	assert_eq(watch.last_line, "", "un-texto-a-la-vez: its words are chosen once they can be said")
 	assert_eq(_said(), FIRST, "the sun's line is still being read")
-	_read(SpeechBubble.read_s(FIRST) + 0.3)
+	_read(SpeechBubble.read_s(FIRST) + 0.1)
+	watch.step()
+	assert_ne(watch.last_line, "")
 	assert_eq(_said(), watch.last_line, "then the fog's")
 
 

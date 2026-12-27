@@ -37,8 +37,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_greet_1")
 script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_offer_1"
 speaker_id = &"otros_balseros"
-text_es = "Lo que nos tiene varados es la soga. Con dos rollos amarramos esto como Dios manda y nos vamos."
-text_en = "What's keeping us here is rope. With two coils we lash this thing like God intended and we're gone."
+text_es = "Con la soga que tenemos, de un cayo al otro y dando gracias. Con dos rollos más amarramos esto como Dios manda y nos vamos de verdad."
+text_en = "With the rope we've got, it's one cay to the next, and thank God for that. Two more coils and we lash this thing together right and go for real."
 
 [sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_offer_2"]
 script = ExtResource("3_line")
@@ -72,8 +72,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_done_1"
 speaker_id = &"otros_balseros"
-text_es = "¡Mira esto, caballero! Soga de verdad. Coge tu cámara, que te la ganaste."
-text_en = "Look at this, people! Real rope. Take your tube, you've earned it."
+text_es = "¡Mira esto, caballero! Soga de verdad, que hasta aquí vinimos con cordones de zapato. Coge tu cámara, que te la ganaste."
+text_en = "Look at this, people! Real rope. We got this far on shoelaces. Take your tube, you've earned it."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_done_2"]
@@ -962,8 +962,102 @@ script = ExtResource("2_state")
 state = &"ending_wedding"
 lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_ending_wedding_1_b")])
 
+[sub_resource type="Resource" id="Line_otros_balseros_ending_helped_1_c"]
+script = ExtResource("3_line")
+id = &"otros_balseros_ending_helped_1_c"
+speaker_id = &"otros_balseros"
+text_es = "Los otros balseros ya 'tán en Hialeah. La soga la pidieron los vecinos, pa' tender la ropa."
+text_en = "The other balseros are in Hialeah already. The neighbors borrowed the rope for their laundry."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_helped_c"]
+script = ExtResource("2_state")
+state = &"ending_helped"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_ending_helped_1_c")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_call_friends_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_call_friends_1"
+speaker_id = &"otros_balseros"
+text_es = "¡Llegó la soga! Digo, llegaste tú. ¡Ven pa'cá!"
+text_en = "The rope's here! I mean, you're here! Come on over!"
+emotion = 1
+
+[sub_resource type="Resource" id="State_call_friends"]
+script = ExtResource("2_state")
+state = &"call_friends"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_call_friends_1")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_call_friends_b_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_call_friends_b_1"
+speaker_id = &"otros_balseros"
+text_es = "¡Hagan sitio, caballero, que llegó quien nos tiene bien amarraos!"
+text_en = "Make room, everybody! Here's who's been holding us together!"
+emotion = 1
+
+[sub_resource type="Resource" id="State_call_friends_b"]
+script = ExtResource("2_state")
+state = &"call_friends"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_call_friends_b_1")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_call_friends_c_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_call_friends_c_1"
+speaker_id = &"otros_balseros"
+text_es = "¡Familia! ¡El nudo aguantó! ¡Ven a verlo, que no lo hemos tocao!"
+text_en = "Hey, family! The knot held! Come see it: we haven't laid a finger on it!"
+emotion = 1
+
+[sub_resource type="Resource" id="State_call_friends_c"]
+script = ExtResource("2_state")
+state = &"call_friends"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_call_friends_c_1")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_done_b_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_done_b_1"
+speaker_id = &"otros_balseros"
+text_es = "Dos rollos, y de los buenos. El peluquero ya la 'tá peinando."
+text_en = "Two coils, and good ones. The hairdresser is already combing it out."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_done_b_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_done_b_2"
+speaker_id = &"otros_balseros"
+text_es = "Coge tu cámara. Y si te preguntan en la aduana, es el salvavidas de tu abuela."
+text_en = "Take your tube. And if customs asks, it's your grandma's float."
+emotion = 5
+
+[sub_resource type="Resource" id="State_balseros_la_soga_done_b"]
+script = ExtResource("2_state")
+state = &"balseros_la_soga_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_la_soga_done_b_1"), SubResource("Line_otros_balseros_balseros_la_soga_done_b_2")])
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_done_c_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_done_c_1"
+speaker_id = &"otros_balseros"
+text_es = "¡Por fin! Mi socio ya quiere guardar un pedacito pa'l museo. Le dije que primero hay que llegar."
+text_en = "At last! My buddy already wants to save a little piece for the museum. I told him we have to get there first."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_done_c_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_balseros_la_soga_done_c_2"
+speaker_id = &"otros_balseros"
+text_es = "Ahí 'tá tu cámara. Allá nos vemos: el que llegue último paga el café."
+text_en = "There's your tube. See you over there: last one in buys the coffee."
+emotion = 5
+
+[sub_resource type="Resource" id="State_balseros_la_soga_done_c"]
+script = ExtResource("2_state")
+state = &"balseros_la_soga_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_la_soga_done_c_1"), SubResource("Line_otros_balseros_balseros_la_soga_done_c_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"otros_balseros"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed"), SubResource("State_ending_wedding"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm_warned"), SubResource("State_chat_storm"), SubResource("State_greet_storm_passed"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_balseros_la_soga_offer_b"), SubResource("State_balseros_la_soga_offer_c"), SubResource("State_call_hail_b"), SubResource("State_call_hail_c"), SubResource("State_call_robbed_b"), SubResource("State_call_thieves_b"), SubResource("State_call_storm_b"), SubResource("State_ending_helped_b"), SubResource("State_ending_robbed_b"), SubResource("State_ending_wedding_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_balseros_la_soga_offer"), SubResource("State_balseros_la_soga_active"), SubResource("State_balseros_la_soga_done"), SubResource("State_balseros_la_soga_after"), SubResource("State_balseros_la_soga_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_balseros_la_soga_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_helped"), SubResource("State_ending_robbed"), SubResource("State_ending_wedding"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm_warned"), SubResource("State_chat_storm"), SubResource("State_greet_storm_passed"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_balseros_la_soga_offer_b"), SubResource("State_balseros_la_soga_offer_c"), SubResource("State_call_hail_b"), SubResource("State_call_hail_c"), SubResource("State_call_robbed_b"), SubResource("State_call_thieves_b"), SubResource("State_call_storm_b"), SubResource("State_ending_helped_b"), SubResource("State_ending_robbed_b"), SubResource("State_ending_wedding_b"), SubResource("State_ending_helped_c"), SubResource("State_call_friends"), SubResource("State_call_friends_b"), SubResource("State_call_friends_c"), SubResource("State_balseros_la_soga_done_b"), SubResource("State_balseros_la_soga_done_c")])
 id = &"otros_balseros_talk"

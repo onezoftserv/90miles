@@ -19,6 +19,8 @@ const CHECK_BOX: StringName = &"HudCheckBox"
 const LEVEL: StringName = &"HudLevel"
 const RULE: StringName = &"HudRule"
 const BANDS: StringName = &"HudBands"
+## How far the focus ring stands out of its row: the ring, and the dark line round it.
+const RING_PX: float = 2.0
 
 
 ## Turns `root` and everything under it to the run look.
@@ -43,8 +45,8 @@ static func keep_rows(root: Node) -> void:
 			HudStyle.keep_rows(label)
 
 
-## con-ojos-frescos: the ring round a focused row is a pixel wider than the row, so a list that scrolls with the
-## focus goes one pixel further, and the ring shows whole. To be asked once for each row.
+## con-ojos-frescos: the ring round a focused row is wider than the row by RING_PX, so a list that scrolls with the
+## focus goes that much further, and the ring shows whole. To be asked once for each row.
 static func follow_ring(scroll: ScrollContainer, row: Control) -> void:
 	row.focus_entered.connect(show_ring.bind(scroll, row))
 
@@ -55,8 +57,8 @@ static func show_ring(scroll: ScrollContainer, row: Control) -> void:
 		return
 	var held := scroll.get_child(0) as Control
 	var top: float = row.get_global_rect().position.y - held.get_global_rect().position.y
-	var lowest: int = ceili(top + row.size.y + 1.0 - scroll.size.y)
-	scroll.scroll_vertical = clampi(scroll.scroll_vertical, lowest, maxi(floori(top - 1.0), lowest))
+	var lowest: int = ceili(top + row.size.y + RING_PX - scroll.size.y)
+	scroll.scroll_vertical = clampi(scroll.scroll_vertical, lowest, maxi(floori(top - RING_PX), lowest))
 
 
 static func _swap(node: Node) -> void:

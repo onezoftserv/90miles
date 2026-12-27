@@ -214,7 +214,7 @@ func test_a_crossing_already_at_the_floor_loses_its_worst_beat() -> void:
 # --- the calls that fit the vessel -----------------------------------------------------------------
 
 const K := CrossingBeat.Kind
-const TIE_WORDS: Array[String] = ["márrate", "Tie down"]
+const TIE_WORDS: Array[String] = ["márrate", "Tie yourself down"]
 
 
 ## One rider on `id` as the game launches it, its HUD theirs, with their energy full.

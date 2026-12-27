@@ -39,6 +39,9 @@ extends DataPart
 ## last tide on this variant's island, in order; empty keeps TideTuning's (the bar's).
 @export var flood_lines_es: PackedStringArray = PackedStringArray()
 @export var flood_lines_en: PackedStringArray = PackedStringArray()
+## un-texto-a-la-vez: the last step's line to whoever the raft floats off with ("" for the tuning's).
+@export var flood_off_es: String = ""
+@export var flood_off_en: String = ""
 ## la-boya: the weather window's text once each step has come; empty keeps TideTuning's.
 @export var flood_hints_es: PackedStringArray = PackedStringArray()
 @export var flood_hints_en: PackedStringArray = PackedStringArray()

@@ -20,7 +20,7 @@ const PLANTS: StringName = &"plants"
 const KEPT: Dictionary[StringName, Array] = {
 	WALK: [&"islands_reached", &"headings", &"needle_declined"],
 	RECORD: [&"flags", &"creature_counts", &"kills", &"launches", &"claims"],
-	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"keepsakes_heard", &"known_by", &"heard_before", &"boosts_applied", &"boost_downed_s"],
+	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"keepsakes_heard", &"known_by", &"landed_with", &"heard_before", &"boosts_applied", &"boost_downed_s"],
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
 	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_poison_boosts", &"_vision_doses",
 		&"_dose_left_s", &"_last_harm", &"_down_cause", &"luto_marks", &"morale_ceiling", &"health_max", &"promise",
@@ -32,7 +32,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	PRACTICA: [&"_xp", &"_own"],
 	SABOR: [&"value"],
 	FECHORIAS: [&"counts"],
-	LIBRETA: [&"slot", &"entries", &"read_before", &"landing", &"seen_to", &"_used", &"_mourned"],
+	LIBRETA: [&"slot", &"entries", &"read_before", &"landing", &"seen_to", &"landings_before", &"_used", &"_mourned"],
 	APUNTES: [&"written", &"in_use", &"known", &"_watched_s"],
 	PLANTS: [&"known"],
 	&"Npcs": [&"_placements", &"_stood_on", &"_met_here", &"_granted", &"offers_heard"],
@@ -45,11 +45,11 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Npcs/Comite": [&"hurried", &"signals", &"_dark_s", &"_alarms"],
 	&"Npcs/Inspector": [&"seized_units", &"fined_units", &"hurried", &"signals", &"_bribed", &"_called"],
 	&"Npcs/Consignas": [&"kept_rows", &"_placements", &"_progress"],
-	&"Npcs/Lancheros": [&"robbed_units", &"paid_units", &"arrival_notice", &"_gone", &"_ashore"],
+	&"Npcs/Lancheros": [&"robbed_units", &"paid_units", &"arrival_notice", &"_gone", &"_ashore", &"_told"],
 	&"Npcs/Balseros": [&"_told"],
 	&"Npcs/Companions": [],
 	&"Npcs/SignTalk": [&"said", &"_told"],
-	&"Npcs/Noticias": [&"spoken", &"aired", &"chatted", &"mourning", &"gone"],
+	&"Npcs/Noticias": [&"spoken", &"aired", &"chatted", &"mourning", &"gone", &"known_before"],
 	&"Npcs/CharlaDeMar": [&"said"],
 	&"Npcs/Leccion": [&"_progress", &"_charts_given"],
 	&"Npcs/Choices": [],
@@ -61,13 +61,13 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Apuntes": [],
 	&"Album": [&"said"],
 	&"Lugares": [],
-	&"Recuerdos": [&"run_counts", &"_people", &"_heard"],
+	&"Recuerdos": [&"run_counts", &"_people", &"_banked", &"_heard", &"signs_read", &"smoke"],
 }
 
 ## What is not kept: the nodes, the tables and the panels a run makes again, what each island starts anew,
 ## what is kept another way (`_talks_out`, `_members_out`), and seconds counted from the launch of the game.
 const LEFT: Dictionary[StringName, Array] = {
-	WALK: [&"island", &"session", &"history", &"landed", &"devuelto", &"stayed", &"_results", &"landed_results",
+	WALK: [&"island", &"session", &"history", &"landed", &"devuelto", &"stayed", &"_results", &"landed_results", &"came_in_pieces",
 		&"_waiting_peers", &"_travel_queued", &"is_dimming", &"_due_ms", &"_off_chain", &"chain_overrides", &"_asked", &"leaves_threads", &"_pending", &"_received", &"_cargo",
 		&"_salvage", &"brought_pickups", &"_capture_landing", &"_heading_locked",
 		&"_locked_detour"],
@@ -76,7 +76,7 @@ const LEFT: Dictionary[StringName, Array] = {
 		&"at_sea_source", &"animo_tier", &"death_cause", &"dead", &"_timed", &"_delayed_effects",
 		&"_delayed_left_s", &"_still_s"],
 	OFICIO: [&"body", &"sabor", &"practica", &"told_voice_id", &"_tells_joiners", &"_water_near", &"_water_look_s"],
-	PRACTICA: [&"body", &"tuning", &"_tells_joiners"],
+	PRACTICA: [&"body", &"tuning", &"_tells_joiners", &"_rose_from"],
 	SABOR: [&"body", &"tuning", &"song_id", &"song_left_s", &"auto", &"_idle_s", &"_sent_value", &"_sent_song",
 		&"_since_sent_s", &"_bus"],
 	FECHORIAS: [&"body", &"_tells_joiners"],
@@ -97,7 +97,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Npcs/Comite": [&"watches"],
 	&"Npcs/Inspector": [&"_books"],
 	&"Npcs/Consignas": [&"table", &"_read_at", &"_now_s", &"_waiting", &"_hud"],
-	&"Npcs/Lancheros": [&"last_notice", &"_books", &"_offered", &"_hud", &"_stood_ms"],
+	&"Npcs/Lancheros": [&"landed_for_s", &"last_notice", &"_books", &"_offered", &"_hud", &"_stood_ms"],
 	&"Npcs/Balseros": [&"last_notice", &"last_argued", &"_camps", &"_grid", &"_hud"],
 	&"Npcs/Companions": [&"members", &"last_call", &"_loads", &"_was_night", &"_badge_tuning", &"_hud_text"],
 	&"Npcs/SignTalk": [&"_readers", &"_lines", &"_npc_id", &"_reader_peer", &"_wait_s", &"_hud"],
@@ -120,15 +120,15 @@ const LEFT: Dictionary[StringName, Array] = {
 
 ## The parts that are one player's own; every other is the run's, or the host's own book.
 const OWN: Array[StringName] = [PLAYER, METERS, OFICIO, PRACTICA, SABOR, FECHORIAS]
-const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_heard", &"_asked", &"_told"]
-const JOB: Array[StringName] = [&"given", &"fixed", &"stayed_s", &"hurried", &"gone"]
-const WATCH: Array[StringName] = [&"state", &"due_s", &"day", &"tells", &"signal_s"]
+const TALK: Array[StringName] = [&"_done", &"_met", &"_visits", &"_turns", &"_heard", &"_asked", &"_told"]
+const JOB: Array[StringName] = [&"given", &"fixed", &"stayed_s", &"hurried", &"gone", &"kept_until_s"]
+const WATCH: Array[StringName] = [&"state", &"due_s", &"day", &"tells", &"signal_s", &"known", &"rained", &"wet_s"]
 const BOOK: Array[StringName] = [&"day", &"bribed", &"called", &"signal_s"]
 const MEMBER: Array[StringName] = [&"flask", &"where", &"fate", &"stays", &"route_id", &"riders", &"stone_wait_s",
-	&"rope_wait_s", &"night_ashore", &"calls", &"calmed", &"flee_to", &"stay_asked", &"chatted", &"last_called"]
+	&"rope_wait_s", &"night_ashore", &"calls", &"calmed", &"flee_to", &"stay_asked", &"chatted", &"last_called", &"hunger_said"]
 const TIMED: Array[StringName] = [&"meter", &"rate_per_s", &"time_left_s", &"cause"]
 const RESULT: Array[StringName] = [&"route_id", &"integrity", &"broken", &"drift_offset_tiles", &"riders", &"maximum",
-	&"fittings", &"launched", &"stove", &"caught", &"tubes_left", &"floats_worn"]
+	&"fittings", &"launched", &"stove", &"caught", &"helped", &"tubes_left", &"floats_worn"]
 const SLOT: Array[StringName] = [&"item_id", &"count", &"uses_left", &"spoil_left_s", &"worn"]
 ## cada-oficio-cumple: in each stack, whether its item spoiled when the run was kept.
 const SPOILS: StringName = &"spoils"
@@ -179,7 +179,7 @@ static func put_own(travel: IslandTravel, kept: Dictionary, body: PlayerBody) ->
 static func meet_again(travel: IslandTravel, old: int, new: int) -> void:
 	var keepers := NpcKeeper.of(travel.session)
 	var books: Array[Array] = [[keepers.skippers, KEPT[&"Npcs/Carrier"]], [keepers.leccion, KEPT[&"Npcs/Leccion"]],
-			[travel.session.run_record, [&"claims"]]]
+			[travel.session.run_record, [&"claims"]], [keepers.smugglers, [&"_told"]]]
 	for id: StringName in keepers.talks:
 		books.append([keepers.talks[id], TALK])
 	for book: Array in books:

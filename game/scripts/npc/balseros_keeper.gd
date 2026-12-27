@@ -21,6 +21,12 @@ extends NpcRole
 ##   else to use beside them, while the camp has such a place.
 ## - los-de-la-duna: where a hurricane comes, the camp stands above its sea, they call the storm out
 ##   instead of their hail, and no mate walks out while it blows.
+## - gente-con-memoria: once their favour is done they hail a friend, not a stranger (`call_friends`), and
+##   whoever talks to them first is not hailed after it. Their hail is read before they go on arguing; while a
+##   patrol's squad is out on the island they do not argue: a line as it lands and another once it is gone.
+## - la-ultima-lectura: an argument comes in rounds, the entries of its dialogue state: an answer follows its question
+##   as soon as that one can have been read, a round's last word is followed by a rest (`argue_rest_s`), and nobody is
+##   shouted at in the middle of a talk.
 ## Solo is the same: one player trades, helps or robs, and nothing is sent.
 
 ## Every peer: group `npc_id` stands with its mates and its pile.
@@ -37,6 +43,11 @@ const CALL_HAIL: StringName = &"call_hail"
 const CALL_STORM: StringName = &"call_storm"
 const CALL_THIEVES: StringName = &"call_thieves"
 const CALL_ROBBED: StringName = &"call_robbed"
+## gente-con-memoria: their hail once the favour is done, and what an arguing group says as a squad lands and
+## once it is gone. A group with no such lines hails as ever and goes quiet without a word.
+const CALL_FRIENDS: StringName = &"call_friends"
+const CALL_SQUAD: StringName = &"call_squad"
+const CALL_SQUAD_GONE: StringName = &"call_squad_gone"
 const ROBBED_NOTICE: StringName = &"robbed_notice"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## The mates and the pile stand at least this far from each other and from the talker, in tiles.
@@ -46,6 +57,8 @@ const APART_TILES: float = 1.5
 const PILE_CLEAR_TILES: float = 2.5
 ## The ground they camp on, where the camp has room.
 const SAND: Array[DataEnums.Terrain] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE]
+## la-ultima-lectura: no question of an argument was asked twice yet.
+const NONE_RETOLD: int = -1
 ## Sanity bounds on a host message.
 const MAX_MATES: int = 6
 ## No mate can set out: a player is beside each.
@@ -81,7 +94,13 @@ class Camp extends RefCounted:
 	var raft: PackedVector2Array = PackedVector2Array()
 	var argue_s: float = 0.0
 	var argued: int = 0
+	## lo-que-acaba-de-pasar: seconds since the last line of it.
+	var argue_ago_s: float = 0.0
+	## la-ultima-lectura: the question it went back to last, which is not asked a third time.
+	var retold: int = NONE_RETOLD
 	var hailed: bool = false
+	## gente-con-memoria: a squad is out on the island and the players near were told so.
+	var hushed: bool = false
 	## Item id -> units taken this stay.
 	var taken: Dictionary[StringName, int] = {}
 	var wait_s: float = 0.0
@@ -164,6 +183,10 @@ func favour_done(id: StringName) -> void:
 
 
 func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
+	# gente-con-memoria: whoever talks to them has found them: no hail follows.
+	var camp := camp_of(id)
+	if camp != null:
+		camp.hailed = true
 	if not was_robbed(id):
 		return {}
 	var key: int = player.get_instance_id()
@@ -412,10 +435,9 @@ func step(delta: float) -> void:
 		if body == null:
 			continue
 		var camp := _camps[id]
-		if not camp.hailed and not NpcSight.seen(session(), body.global_position, data.sight_tiles).is_empty():
+		if not camp.hailed and _has_ears_near(body, data.sight_tiles):
 			camp.hailed = true
-			var hail: StringName = CALL_STORM if storm != null and storm.sea_closed() else CALL_HAIL
-			keeper.call_out.rpc(String(id), String(CALL_THIEVES if was_robbed(id) else hail), 0)
+			_say(id, camp, _hail(id, storm != null and storm.sea_closed()))
 		_step_argument(id, data, camp, body, delta)
 		if camp.trip != null:
 			_step_trip(id, data, camp, delta)
@@ -427,26 +449,108 @@ func step(delta: float) -> void:
 				_set_out(id, data, camp, mate)
 
 
-# Host: they go on arguing while somebody they see is near, each line the next one's turn.
+# gente-con-memoria: what group `id` shouts to whoever it sees first on an island, `storm` when a hurricane shuts
+# the sea: the thieves, then the storm, then the friends who did their favour, else anybody.
+func _hail(id: StringName, storm: bool) -> StringName:
+	if was_robbed(id):
+		return CALL_THIEVES
+	if storm:
+		return CALL_STORM
+	var talk := keeper.talk_of(id)
+	return CALL_FRIENDS if talk.quest_done and not talk.ways(CALL_FRIENDS).is_empty() else CALL_HAIL
+
+
+# Host, gente-con-memoria: group `id` shouts `named`, and argues again no sooner than it can have been read.
+func _say(id: StringName, camp: Camp, named: StringName) -> void:
+	keeper.call_out.rpc(String(id), String(named), 0)
+	camp.argue_s = maxf(camp.argue_s, _read_s(keeper.talk_of(id).ways(named), 0))
+
+
+# The time to read line `at` of whichever of `ways` takes longest: each peer picks its own words.
+static func _read_s(ways: Array[DialogueStateData], at: int) -> float:
+	var longest: float = 0.0
+	for way: DialogueStateData in ways:
+		for text: String in [way.lines[at].text_es, way.lines[at].text_en]:
+			longest = maxf(longest, CallWindows.show_s(text))
+	return longest
+
+
+# Host, la-ultima-lectura: whether a player they see within `tiles` can listen. Whoever has a talk open on the host's
+# own screen reads that; a friend's screen leaves the argument out by itself (`bicker`).
+func _has_ears_near(body: NpcBody, tiles: float) -> bool:
+	var busy: PlayerBody = session().body(multiplayer.get_unique_id()) if OwnVoice.in_talk(session()) else null
+	return NpcSight.seen(session(), body.global_position, tiles).any(func(player: PlayerBody) -> bool: return player != busy)
+
+
+## gente-con-memoria: whether a patrol's squad is out on this peer's island: rowing in, ashore or rowing back.
+func squad_out() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
+		var boat := node as Creature
+		if boat != null and boat.multiplayer == multiplayer and not boat.is_queued_for_deletion() \
+				and boat.data != null and boat.data.patrol != null and boat.squad_state != PatrolRoute.Squad.NONE:
+			return true
+	return false
+
+
+# Host: they go on arguing while somebody they see is near, each line the next one's turn. gente-con-memoria: not
+# while a squad is out: whoever is near hears one line as it lands and one once it is gone. la-ultima-lectura: nor
+# while whoever is near is in a talk.
 func _step_argument(id: StringName, data: BalserosData, camp: Camp, body: NpcBody, delta: float) -> void:
 	if data.argue_state.is_empty() or was_robbed(id) or keeper.talk_of(id).quest_done:
 		return
 	camp.argue_s -= delta
-	if camp.argue_s > 0.0 or NpcSight.seen(session(), body.global_position, data.argue_tiles).is_empty():
+	camp.argue_ago_s += delta
+	var near: bool = not NpcSight.seen(session(), body.global_position, data.argue_tiles).is_empty()
+	if squad_out():
+		if near and not camp.hushed:
+			camp.hushed = true
+			_say(id, camp, CALL_SQUAD)
 		return
-	camp.argue_s = data.argue_every_s
+	if camp.hushed:
+		camp.hushed = false
+		if near:
+			_say(id, camp, CALL_SQUAD_GONE)
+			return
+	if camp.argue_s > 0.0 or not _has_ears_near(body, data.argue_tiles):
+		return
+	var ways: Array[DialogueStateData] = keeper.talk_of(id).ways(data.argue_state)
+	if ways.is_empty():
+		return
+	var in_round: int = ways[0].lines.size()
+	# lo-que-acaba-de-pasar: whoever comes back a while later did not hear the first half: it starts over there.
+	# la-ultima-lectura: once; whoever walks past again hears the next pair, not the same question a third time.
+	if _is_answer(camp.argued % in_round) and camp.argue_ago_s > 2.0 * data.argue_every_s:
+		var question: int = camp.argued - 1
+		if camp.retold == question:
+			camp.argued += 1
+		else:
+			camp.argued = question
+			camp.retold = question
+	var at: int = camp.argued % in_round
+	camp.argue_ago_s = 0.0
+	if at == in_round - 1:
+		camp.argue_s = data.argue_rest_s
+	else:
+		# la-ultima-lectura: the answer comes as soon as its question can have been read, so a passer-by gets the joke.
+		camp.argue_s = data.argue_every_s if _is_answer(at) else _read_s(ways, at)
 	bicker.rpc(String(id), camp.argued)
 	camp.argued += 1
 
 
+# la-ultima-lectura: a round is written in pairs, a line and its answer, and one more to end it.
+static func _is_answer(at: int) -> bool:
+	return at % 2 == 1
+
+
 ## Every peer, from the host: group `npc_id` calls line `turn` of its argument out, said by whoever's
 ## turn it is: the talker, then each mate. Once it is over they start another one (a-grito-limpio).
+## la-ultima-lectura: a player in a talk reads none of it.
 @rpc("authority", "call_local", "reliable")
 func bicker(npc_id: String, turn: int) -> void:
 	var id := StringName(npc_id)
 	var data := balseros_of(id)
 	var body := keeper.body_of(id)
-	if not _is_from_host() or data == null or body == null or turn < 0:
+	if not _is_from_host() or data == null or body == null or turn < 0 or OwnVoice.in_talk(session()):
 		return
 	var said := keeper.gritos.line(session(), keeper.talk_of(id), data.argue_state, turn)
 	if said == null:

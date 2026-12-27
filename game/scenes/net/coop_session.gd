@@ -37,6 +37,8 @@ signal party_pointed(peer_id: int, at: Vector2)
 ## art-guardacostas D6: a loudhailer line or a squad call is shown over `speaker` (on this peer); the
 ## HUD's call windows show it.
 signal call_shown(speaker: Node2D, text: String)
+## en-la-cosa: companion `npc_id` of the party died, ashore or at sea (on this peer, as it hears of it); the HUD tells it.
+signal companion_died(npc_id: StringName)
 ## la-habladera: `text` is shown over `speaker` in a bubble that has no recorded voice of its own (on this peer).
 signal bubble_shown(speaker: Node2D, text: String)
 ## The solo pause started or ended.
@@ -178,6 +180,10 @@ const SEA_MILE_KEY: String = "sea_mile"
 const OWN_BODY_KEY: String = "own_body"
 ## ese-ya-me-lo-se: the summary's one-liners the host had read when the run began, the last at the end.
 const TOLD_KEY: String = "told"
+## la-ultima-lectura: how often each companion had landed with the host's player when the run began (Finales.landings),
+## and how many of them there may be.
+const LANDED_KEY: String = "landed_with"
+const MAX_LANDED: int = 64
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
@@ -198,6 +204,7 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	SEA_MILE_KEY: TYPE_INT,
 	OWN_BODY_KEY: TYPE_INT,
 	TOLD_KEY: TYPE_PACKED_STRING_ARRAY,
+	LANDED_KEY: TYPE_PACKED_STRING_ARRAY,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,
 	"day": TYPE_INT,
@@ -324,14 +331,17 @@ var capture: CaptureScene = null
 var run_record: RunRecord = RunRecord.new()  # Host: this run's flags, creature counts and effect limits; a client keeps the kills it is shown (coop-full-run) and the host's flags (los-finales).
 ## los-finales, host: how many run-flag messages it has sent (a set to a joiner counts once).
 var run_flags_sent: int = 0
-## Host, in a rematch (art-pass "Look slots in a rematch"): the look slot each peer kept from the
-## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
-## start() from the old session's look_slots(); empty for any other run.
+## Host (art-pass "Look slots in a rematch", cual-es-cual): the look slot of each peer who has one, by peer id. The
+## shell sets it before start() from the old session's look_slots(), whose ids stay, or from a kept run's host; the
+## lobby adds whoever comes in (_keep_seat).
 var carried_looks: Dictionary[int, int] = {}
 ## Host (no-ha-pasado): the look slot of each player who was in this run and is away, by player id: whoever comes
 ## back, on this evening or another, is drawn as the person they were, whatever the order they come in.
-## cual-es-cual: and of everybody else this host has played with (GameSettings.crew), here or away.
+## cual-es-cual: and of everybody who has been in this lobby.
 var looks_away: Dictionary[String, int] = {}
+## Host (cual-es-cual): the look slot each friend had the last time they played with this host (GameSettings.crew), by
+## player id: theirs again unless somebody of `looks_away` has it.
+var looks_before: Dictionary[String, int] = {}
 # cual-es-cual, host: the look each player who was in the lobby goes into the run with (CrewLooks.deal).
 var _dealt: Dictionary[int, String] = {}
 ## quien-mira-oye: the teammate this peer watches while its own player is dead or waits on the shore (SpectateView), or null.
@@ -626,8 +636,11 @@ func _take_over(sender: int, player_name: String, outcome: IdentityRegistry.Outc
 # Host: the rest of a join request, once any takeover is done: the body back or a new player,
 # then the reply.
 func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Outcome) -> void:
-	if looks_away.has(player_id_of(sender)):
-		carried_looks[sender] = looks_away[player_id_of(sender)]
+	var known_as: String = player_id_of(sender)
+	if looks_away.has(known_as):
+		carried_looks[sender] = looks_away[known_as]
+	elif looks_before.has(known_as) and not looks_away.values().has(looks_before[known_as]):
+		carried_looks[sender] = looks_before[known_as]
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
 	var came: bool = false
@@ -1334,6 +1347,16 @@ func peer_ids() -> Array[int]:
 	return ids
 
 
+## cual-es-cual: the same by the place each has in the party, which is one order on every screen and in every trip: a
+## peer's number is drawn anew each time they come in.
+func peers_by_place() -> Array[int]:
+	var ids: Array[int] = peer_ids()
+	ids.sort_custom(func(a: int, b: int) -> bool:
+		var places := Vector2i(body(a).look_slot, body(b).look_slot)
+		return places.x < places.y if places.x != places.y else a < b)
+	return ids
+
+
 ## Sends one message of this peer's own player's intents to the host (PlayerNet calls it with the
 ## unacknowledged ones, oldest first). Unreliable: a lost message's intents come again with the next.
 func send_intents(intents: Array[PendingIntent]) -> void:
@@ -1545,7 +1568,7 @@ func tell_background(peer: int, id: String, learned_list: PackedStringArray) -> 
 ## taught, and (los-puntos) the boost ranks it bought. The host bounds them (Recuerdos.checked, Practica.carry, Oficio.learn) and equips the
 ## keepsakes once; like the background, the message goes through the session. A message after its
 ## run ended finds no body and is dropped.
-func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray = PackedStringArray(), known: Dictionary[StringName, int] = {}, heard: PackedInt32Array = PackedInt32Array()) -> void:
+func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray = PackedStringArray(), known: Dictionary[StringName, int] = {}, heard: PackedInt32Array = PackedInt32Array(), landed: Dictionary[StringName, int] = {}) -> void:
 	var names := PackedStringArray()
 	for id: StringName in ids:
 		names.append(String(id))
@@ -1555,11 +1578,17 @@ func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedS
 	for id: StringName in known:
 		people.append(String(id))
 		times.append(known[id])
-	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts, plants, people, times, heard)
+	# en-la-cosa: and with whom it has landed.
+	var mates := PackedStringArray()
+	var landings := PackedInt32Array()
+	for id: StringName in landed:
+		mates.append(String(id))
+		landings.append(landed[id])
+	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts, plants, people, times, heard, mates, landings)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray, people: PackedStringArray, times: PackedInt32Array, heard: PackedInt32Array) -> void:
+func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray, people: PackedStringArray, times: PackedInt32Array, heard: PackedInt32Array, mates: PackedStringArray, landings: PackedInt32Array) -> void:
 	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT or plants.size() > Perfil.MAX_PLANTS or heard.size() > YaDicho.MAX_LINES:
 		return
 	var holder := body(multiplayer.get_remote_sender_id())
@@ -1572,6 +1601,8 @@ func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: Pac
 	# te-conozco: the people the client's profile has met greet them so.
 	if holder.known_by.is_empty():
 		holder.known_by = Conocidos.checked(people, times)
+	if holder.landed_with.is_empty():
+		holder.landed_with = Conocidos.checked(mates, landings)
 	# nadie-empieza-de-cero: and start with what the client has not heard.
 	if holder.heard_before.is_empty():
 		holder.heard_before = YaDicho.places(heard)
@@ -2848,7 +2879,7 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 			TYPE_PACKED_STRING_ARRAY:
 				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
 				# lo-que-se-perdio: the history holds more than one island a stop.
-				var most: int = MAX_HISTORY if key == "history" else Perfil.MAX_READ if key == TOLD_KEY else MAX_ISLAND_INDEX
+				var most: int = MAX_HISTORY if key == "history" else Perfil.MAX_READ if key == TOLD_KEY else MAX_LANDED if key == LANDED_KEY else MAX_ISLAND_INDEX
 				if value is PackedStringArray and (value as PackedStringArray).size() <= most:
 					clean[key] = (value as PackedStringArray).duplicate()
 			TYPE_PACKED_BYTE_ARRAY:
@@ -3094,29 +3125,37 @@ func _look_worn(peer_id: int, slot: int) -> String:
 
 
 # cual-es-cual, host: the place in the lobby of `peer_id`, who has just come in: the look slot they had the last
-# time they were with this host, or the lowest that nobody here has and nobody away had (failing that, the lowest
-# free). They keep it for as long as they stay, whoever leaves: a friend who went out to change something used to
-# leave everybody after them in other clothes, and those who picked no look with another body.
+# time they were with this host, or one to spare (`_slot_to_spare`). They keep it for as long as they stay, whoever
+# leaves: a friend who went out to change something used to leave everybody after them in other clothes, and those
+# who picked no look with another body.
 func _keep_seat(peer_id: int) -> void:
 	var held: Dictionary[int, bool] = {}
 	for other: int in carried_looks:
 		if other != peer_id and _is_connected_peer(other):
 			held[carried_looks[other]] = true
 	if not carried_looks.has(peer_id) or held.has(carried_looks[peer_id]):
-		var spoken_for: Dictionary[int, bool] = held.duplicate()
-		for id: String in looks_away:
-			if peer_playing(id) == IdentityRegistry.NOBODY:
-				spoken_for[looks_away[id]] = true
-		carried_looks[peer_id] = _lowest_not_in(spoken_for if spoken_for.size() < LOOK_SLOTS else held)
+		carried_looks[peer_id] = _slot_to_spare(held)
 	_note_place(peer_id, carried_looks[peer_id])
 
 
-# Whoever came last goes last, for the settings to keep those who played last.
 func _note_place(peer_id: int, slot: int) -> void:
 	var id: String = player_id_of(peer_id)
 	if not id.is_empty():
-		looks_away.erase(id)
 		looks_away[id] = slot
+
+
+# The lowest look slot out of `held`: while there is one, none that somebody away had in this party, and then none that
+# somebody away had with this host on another evening.
+func _slot_to_spare(held: Dictionary[int, bool]) -> int:
+	var spoken_for: Dictionary[int, bool] = held.duplicate()
+	var found: int = _lowest_not_in(held)
+	for kept: Dictionary[String, int] in [looks_away, looks_before]:
+		for id: String in kept:
+			if peer_playing(id) == IdentityRegistry.NOBODY:
+				spoken_for[kept[id]] = true
+		if spoken_for.size() < LOOK_SLOTS:
+			found = _lowest_not_in(spoken_for)
+	return found
 
 
 static func _lowest_not_in(taken: Dictionary[int, bool]) -> int:
@@ -3171,7 +3210,7 @@ func look_slots() -> Dictionary[int, int]:
 
 
 # art-pass "Look slots in a rematch": the slot `peer_id` kept from the run that ended, unless a body
-# holds it; otherwise the lowest free slot.
+# holds it; otherwise the lowest that is free and waits for nobody away.
 func _look_slot_for(peer_id: int) -> int:
 	var kept: int = carried_looks.get(peer_id, -1)
 	if kept >= 0 and kept < LOOK_SLOTS:
@@ -3183,20 +3222,19 @@ func _look_slot_for(peer_id: int) -> int:
 
 
 # art-pass "Player look slots" (design.md D5): the lowest slot no body holds, skipping slots kept in
-# a rematch for connected peers not spawned yet; with every slot held (four players, one of them
+# a rematch for connected peers not spawned yet and, while there is another, those that wait for somebody
+# away (`_slot_to_spare`), as a removed friend's does; with every slot held (four players, one of them
 # dropped and waiting), the lowest slot a dropped body holds, shared until that body is removed.
-# Removing a body frees its slot.
 func _free_look_slot() -> int:
 	var held: Dictionary[int, bool] = {}
 	for peer_id: int in _bodies:
 		held[_bodies[peer_id].look_slot] = true
-	var kept: Dictionary[int, bool] = {}
+	var kept: Dictionary[int, bool] = held.duplicate()
 	for peer_id: int in carried_looks:
 		if not _bodies.has(peer_id) and _is_connected_peer(peer_id):
 			kept[carried_looks[peer_id]] = true
-	for slot: int in LOOK_SLOTS:
-		if not held.has(slot) and not kept.has(slot):
-			return slot
+	if kept.size() < LOOK_SLOTS:
+		return _slot_to_spare(kept)
 	for slot: int in LOOK_SLOTS:
 		if not held.has(slot):
 			return slot

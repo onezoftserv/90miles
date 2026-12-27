@@ -47,6 +47,7 @@ func _weather(id: StringName) -> WeatherData:
 
 # What the player says as `id` starts, after a calm.
 func _said_at(id: StringName) -> String:
+	AlbumRig.free_bubble_in(session)
 	WeatherManager.sky.weather.start_weather(&"calm")
 	watch.step()
 	watch.last_line = ""
@@ -112,7 +113,7 @@ func test_solo_at_sea_the_crossing_speaks_instead() -> void:
 func test_every_line_is_a_pair_that_a_bubble_holds() -> void:
 	for id: StringName in GameState.content.list_ids(&"weather"):
 		var weather := _weather(id)
-		for line: PackedStringArray in [weather.start_line, weather.ashore_line, weather.guard_away_line, weather.launch_line, weather.sail_line]:
+		for line: PackedStringArray in [weather.start_line, weather.ashore_line, weather.guard_away_line, weather.guard_ashore_line, weather.launch_line, weather.sail_line]:
 			if line.is_empty():
 				continue
 			assert_eq(line.size(), 2, "%s: Spanish then English" % id)

@@ -14,6 +14,10 @@ extends Node
 ##   whole time before the next, and waits while the player says something else or the shell's fade covers
 ##   the picture. Only a kind that can hurt cuts in, and never on another that can; the harmless line it cut
 ##   is said again after it. A kind whose turn has not come is not kept as seen, so nothing is lost.
+##   un-texto-a-la-vez: while somebody is talking to the player, only a kind that can hurt is said.
+##   lo-que-acaba-de-pasar: not even that one covers the hurricane's order; a line that was up for half its time
+##   was read and is not said again; and whoever has just been taken by the guard does not go on with what they
+##   were saying before it.
 ## - A kind the run's apuntes write down is kept as noted; next run it takes half the watching.
 ## - At the run's end the kinds killed this run (this peer's record: the host's, or solo) are kept.
 ## Works the same with exactly one player offline. Tests call `step` and read `said`.
@@ -98,12 +102,18 @@ func step(delta: float) -> void:
 	var watcher := _local_body()
 	if watcher == null or watcher.meters.dead:
 		return
+	if watcher.captive or watcher.taken:
+		_again = ""
+		return
 	var found: CreatureData = _next(watcher)
 	if found != null and can_hurt(found):
+		if _under_order(watcher):
+			return
 		if _line_left_s > 0.0:
 			if _line_warns or _line_up_s < GAP_S:
 				return
-			_again = _line_shown
+			if _line_up_s < show_s_for(_line_shown) * 0.5:
+				_again = _line_shown
 		_see(found, watcher)
 		return
 	if _line_left_s > 0.0 or _talking(watcher):
@@ -115,9 +125,10 @@ func step(delta: float) -> void:
 		_again = ""
 
 
-## una-a-la-vez: whether a kind's line is a warning: it bites, stings or strikes, or it is the coast guard's.
+## una-a-la-vez: whether a kind's line is a warning: it bites, stings or strikes, or it is the coast guard's boat, or
+## one of its people (lo-que-acaba-de-pasar).
 static func can_hurt(data: CreatureData) -> bool:
-	return data.damage > 0.0 or data.patrol != null
+	return data.damage > 0.0 or data.patrol != null or data.behavior == CreatureData.Behavior.SEARCH_CAPTURE
 
 
 # The kind never seen before whose turn it is, or null: one that can hurt first, then the nearest.
@@ -155,10 +166,18 @@ func _next(watcher: PlayerBody) -> CreatureData:
 	return best
 
 
-# Whether the player has something else over their head.
+# Whether the player has something else over their head, or somebody talking to them.
 func _talking(watcher: PlayerBody) -> bool:
+	if OwnVoice.in_talk(session):
+		return true
 	var over: Node = watcher.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME))
 	return over != null and not over.is_queued_for_deletion() and over != _bubble
+
+
+# lo-que-acaba-de-pasar: whether the storm has just told the player what to do (HurricaneWatch marks its bubble).
+func _under_order(watcher: PlayerBody) -> bool:
+	var over: Node = watcher.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME))
+	return over != null and not over.is_queued_for_deletion() and over.has_meta(SpeechBubble.ORDER)
 
 
 # Whether the shell's fade is over this peer's picture.

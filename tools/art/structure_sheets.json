@@ -3572,7 +3572,7 @@
       "outline": "#000000"
     },
     {
-      "out": "endings/gorra.png",
+      "out": "endings/sombrero.png",
       "frame": [
         16,
         16
@@ -3580,7 +3580,7 @@
       "frames": [
         [
           {
-            "hand": "estampa_gorra.png"
+            "hand": "estampa_sombrero.png"
           }
         ]
       ],

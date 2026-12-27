@@ -84,7 +84,7 @@ func test_the_words_come_from_the_numbers() -> void:
 	assert_eq(_does(&"raft"), PackedStringArray(), "the raft itself is no work on a raft")
 	assert_eq(_does(&"raft_mend"), PackedStringArray(["Balsa +35"]))
 	raft.integrity = 83.0
-	assert_eq(_does(&"raft_mend"), PackedStringArray(["Balsa +35 (+17 útil)"]))
+	assert_eq(_does(&"raft_mend"), PackedStringArray(["Balsa +35 (cabían 17)"]))
 
 
 func test_solo_a_finished_mend_is_said_with_what_it_added() -> void:

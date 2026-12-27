@@ -19,6 +19,8 @@ const WAY_FROM: String = "En %s hay otra manera de salir."
 const WAY_FROM_SOMETIMES: String = "En %s hay veces que aparece otra manera de salir."
 const WAY_FROM_UNSEEN: String = "Se sale así de un cayo que todavía no has visto, por la milla %s."
 const OR: String = "%s o la %s"
+## la-ultima-lectura: the name of a cay the arrow already sent this player to by that name, when it had another face.
+const OTHER_ONE: String = "%s (el otro)"
 const ISLE_TIMES: String = "Pasaste por ahí %d veces."
 const ISLE_ONCE: String = "Pasaste por ahí una vez."
 const WAY_TIMES: String = "Saliste así %d veces."

@@ -9,6 +9,8 @@ extends NpcRole
 ##   the boats of its own patrol rule, and from then on he signals
 ##   every few seconds with a noise at his feet on the session's WorldEvents, which a boat in
 ##   sight hears by the patrol's own noise rule and answers by landing its squad.
+##   la-ultima-lectura: on a later day he does not hail them as strangers (`call_morning`), and while a squall keeps the
+##   launch in port nothing of this moves (InformerWatch).
 ## - Host, a talk: the first is his demand. A player who has met him, with an item of value in
 ##   hand whose units cover the tribute, pays with the hold; that silences him for the day, even
 ##   after he informed. A new day, a new tribute.
@@ -30,6 +32,9 @@ const PAID: StringName = &"paid"
 const CHAT_PAID: StringName = &"chat_paid"
 const AFTER_INFORM: StringName = &"informed"
 const CALL_NOTICE: StringName = &"call_notice"
+## la-ultima-lectura: the same on a later day, to people he knows, and the squall that keeps the launch in port.
+const CALL_MORNING: StringName = &"call_morning"
+const CALL_RAIN: StringName = &"call_rain"
 const CALL_TELL: StringName = &"call_tell"
 const CALL_INFORM: StringName = &"call_inform"
 const TRIBUTE_PROMPT: StringName = &"tribute_prompt"
@@ -90,6 +95,7 @@ func _physics_process(delta: float) -> void:
 ## Host: one step of every informer standing on the island the party is on.
 func step(delta: float) -> void:
 	var clock: DayClock = sky().clock
+	var tied_up: bool = LaunchSight.tied_up(session())
 	for id: StringName in keeper.cells_placed():
 		var data := informer_of(id)
 		var body := keeper.body_of(id)
@@ -97,10 +103,13 @@ func step(delta: float) -> void:
 			continue
 		var watch := watch_of(id)
 		var before: InformerWatch.State = watch.state
-		for event: StringName in watch.step(delta, clock.day, _notices(body, data.notice_tiles(clock.phase())), data):
+		for event: StringName in watch.step(delta, clock.day, _notices(body, data.notice_tiles(clock.phase())), data, tied_up):
 			match event:
 				InformerWatch.EVENT_NOTICED:
-					_call(id, CALL_NOTICE, 0)
+					_call(id, CALL_MORNING if watch.known and _has(id, CALL_MORNING) else CALL_NOTICE, 0)
+				InformerWatch.EVENT_RAIN:
+					if _has(id, CALL_RAIN):
+						_call(id, CALL_RAIN, 0)
 				InformerWatch.EVENT_TELL:
 					_call(id, CALL_TELL, watch.tells - 1)
 				InformerWatch.EVENT_INFORMED:
@@ -165,6 +174,10 @@ func set_watch(npc_id: String, state: int) -> void:
 		return
 	_states[id] = state
 	watch_changed.emit(id, state)
+
+
+func _has(id: StringName, state_name: StringName) -> bool:
+	return not keeper.talk_of(id).ways(state_name).is_empty()
 
 
 func _call(id: StringName, state_name: StringName, index: int) -> void:

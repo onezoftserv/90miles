@@ -858,6 +858,8 @@ static func _check_other_ways(where: String, patrol: PatrolData) -> PackedString
 	for level: int in patrol.vigil_more_es.size():
 		if patrol.vigil_more_es[level].size() != patrol.vigil_more_en[level].size():
 			errors.append("%s: vigil_more_es and vigil_more_en need the same number of lines for level %d" % [where, level + 1])
+	if patrol.vigil_echo_es.is_empty() != patrol.vigil_echo_en.is_empty():
+		errors.append("%s: vigil_echo_es and vigil_echo_en go together" % where)
 	return errors
 
 

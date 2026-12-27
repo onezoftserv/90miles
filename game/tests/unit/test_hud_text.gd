@@ -19,6 +19,14 @@ func _both(pair: PackedStringArray) -> bool:
 	return pair.size() == 2 and not pair[0].strip_edges().is_empty() and not pair[1].strip_edges().is_empty()
 
 
+## un-texto-a-la-vez: a line said in more than one way holds a pair for each: Spanish, English, Spanish, English.
+func _both_each_way(ways: PackedStringArray) -> bool:
+	for at: int in range(0, ways.size(), 2):
+		if not _both(ways.slice(at, at + 2)):
+			return false
+	return not ways.is_empty()
+
+
 func _recipes() -> Array[RecipeData]:
 	var found: Array[RecipeData] = []
 	for id: StringName in GameState.content.list_ids(&"recipes"):
@@ -144,7 +152,7 @@ func test_refusals_and_list_lines_have_both_languages() -> void:
 	for key: StringName in HudText.REFUSALS:
 		assert_true(_both(text.refusals.get(key, PackedStringArray())), "refusal %s" % key)
 	for key: StringName in HudText.LINES:
-		assert_true(_both(text.lines.get(key, PackedStringArray())), "line %s" % key)
+		assert_true(_both_each_way(text.lines.get(key, PackedStringArray())), "line %s" % key)
 	for template: String in [text.line(&"needs_tool"), text.line(&"faster"), text.refusal(&"condition")]:
 		assert_string_contains(template, "%s")
 

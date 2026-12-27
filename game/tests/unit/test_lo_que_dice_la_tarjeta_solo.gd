@@ -203,8 +203,8 @@ func test_solo_a_maybe_says_how_much_of_it_would_land() -> void:
 	_fill(40.0)
 	body.meters.health = 90.0
 	body.meters.hunger = 96.0
-	assert_eq(_line(&"pastillas_vencidas"), "A veces Salud +30 (+10 útil) · A veces veneno (Salud -20 en 30 s)")
-	assert_eq(_line(&"hongo_playa", _eating(&"hongo_playa")), "A veces visiones · A veces Hambre +10 (+4 útil) y Energía +10")
+	assert_eq(_line(&"pastillas_vencidas"), "A veces Salud +30 (cabían 10) · A veces veneno (Salud -20 en 30 s)")
+	assert_eq(_line(&"hongo_playa", _eating(&"hongo_playa")), "A veces visiones · A veces Hambre +10 (cabían 4) y Energía +10")
 
 
 func test_solo_every_roll_of_every_item_reads_as_a_maybe() -> void:

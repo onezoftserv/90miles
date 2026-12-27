@@ -162,3 +162,12 @@ func test_solo_a_noise_does_the_same_and_a_seen_launch_does_not() -> void:
 	watch.step()
 	assert_eq(boat.called_to, SquadPlan.NO_CELL, "a squad that saw somebody is no lure")
 	assert_same(LaunchSight.seen_in(session, raft_px), boat)
+
+
+# la-ultima-lectura: nor does a far fire "open the sea" that the fog has already hidden, though it does draw them.
+func test_solo_in_fog_a_far_fire_opens_no_sea() -> void:
+	WeatherManager.sky.weather.start_weather(&"neblina")
+	_light(_fire_cell(true))
+	assert_true(brain.squad_ashore(), "fog hides no smoke")
+	assert_null(LaunchSight.seen_in(session, raft_px))
+	assert_eq(watch.said, [] as Array[StringName])

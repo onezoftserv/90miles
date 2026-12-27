@@ -156,7 +156,7 @@ func _capture_hut_note() -> void:
 	await _frames(2)
 
 
-# At 21:00 with the raft built: the top band says to set off (after the change, "Zarpa pa'l cayo").
+# At 21:00 with the raft built: the top band says to set off (after the change, "Zarpa pa'l próximo cayo").
 func _capture_night_built() -> void:
 	var site := _shell.session.get_node_or_null(^"RaftSite") as BuildSite
 	if site == null or _shell.hud.get_node_or_null(^"ObjectiveRow") == null:

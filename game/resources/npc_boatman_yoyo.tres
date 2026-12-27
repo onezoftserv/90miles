@@ -11,6 +11,7 @@ heavy_part_worth = 2
 scatter_parts = Array[StringName]([&"spark_plug", &"fuel_hose", &"spark_plug", &"fuel_hose"])
 scatter_min_tiles = 5.0
 min_stay_s = 150.0
+talk_stay_s = 90.0
 hurry_s = 60.0
 tow_flag = &"lanchero_tow"
 tow_cut = 0.35

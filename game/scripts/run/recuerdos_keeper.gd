@@ -28,8 +28,16 @@ var perfil: Perfil = null
 var run_counts: Dictionary[String, int] = {}
 ## te-conozco: the people who remember that this peer's player met this run.
 var _people: Dictionary[StringName, bool] = {}
+## en-la-cosa: of them, the ones already added to the profile when the run was given up -> whether they were new
+## to it. A guest may still come back into the run.
+var _banked: Dictionary[StringName, bool] = {}
 ## nadie-empieza-de-cero: the lines people said to this peer's player this run, in the order heard.
 var _heard: PackedStringArray = []
+## letra-fresca: which of its texts each sign read this run said to this peer's player, so it says it again.
+var signs_read: Dictionary[String, int] = {}
+## la-ultima-lectura: the people whose smoke this peer's player has no more need of, and the islands where they spoke
+## of it (SmokeSigns).
+var smoke: Dictionary[String, bool] = {}
 ## tu-parte-del-viaje: what the island the run opened on counted, until the host's first word. A client builds one
 ## before it knows which the run is on, so the host's takes its place.
 var _opening: Array[String] = []
@@ -81,8 +89,9 @@ func bring(body: PlayerBody) -> void:
 	var row: PackedInt32Array = perfil.carried_row()
 	var boosts: PackedStringArray = Puntos.to_list(perfil)
 	var known: Dictionary[StringName, int] = Conocidos.of_profile(perfil)
+	var landed: Dictionary[StringName, int] = Conocidos.landed_of(perfil)
 	var heard: PackedInt32Array = YaDicho.row(perfil)
-	if known.is_empty() and heard.is_empty() and ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
+	if known.is_empty() and landed.is_empty() and heard.is_empty() and ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
 		return
 	if session.multiplayer.is_server():
 		Recuerdos.equip(body, Recuerdos.checked(ids))
@@ -92,6 +101,7 @@ func bring(body: PlayerBody) -> void:
 		Puntos.apply(body, Puntos.checked(boosts))
 		# te-conozco: the people this profile has met greet this player so.
 		body.known_by = known
+		body.landed_with = landed
 		# nadie-empieza-de-cero: and start with what this player has not heard.
 		body.heard_before = YaDicho.places(heard)
 		# fruta-roja: the plants this profile knows, known to the party, unsaid.
@@ -99,7 +109,7 @@ func bring(body: PlayerBody) -> void:
 		if keeper != null:
 			keeper.bring(perfil.plants)
 	else:
-		session.ask_carried(Recuerdos.checked(ids), row, perfil.taught_recipes, boosts, perfil.plants, known, heard)
+		session.ask_carried(Recuerdos.checked(ids), row, perfil.taught_recipes, boosts, perfil.plants, known, heard, landed)
 
 
 ## `body` is this peer's own player: its getting up is watched, and what it learned goes to the profile at the
@@ -179,6 +189,33 @@ func keep_words() -> void:
 		perfil.keep_heard(_heard)
 
 
+## en-la-cosa: this peer gives the run up: whoever they met was met all the same, so those counts go to the profile
+## now, and once, whether or not a guest comes back into the run and it is closed later. Does not save.
+func keep_people() -> void:
+	if _closed or perfil == null:
+		return
+	# aunque-se-caiga: a guest whose host went counted the run as it stood, and came back into it.
+	var paid: Dictionary = perfil.counts_paid(LibretaKeeper.of(session).travel.run_seed())
+	for id: StringName in _people:
+		var key: String = Conocidos.COUNT_KEY % id
+		if not run_counts.has(key):
+			continue
+		if not paid.has(key):
+			_banked[id] = perfil.count_of(key) == 0
+			perfil.add_count(key, run_counts[key])
+		run_counts.erase(key)
+
+
+## en-la-cosa: who this peer's player met this run and the profile has not counted, for a kept run that is never
+## gone on with (GameShell).
+func people() -> PackedStringArray:
+	var found := PackedStringArray()
+	for id: StringName in _people:
+		if run_counts.has(Conocidos.COUNT_KEY % id):
+			found.append(String(id))
+	return found
+
+
 ## con-otros-ojos: how lately line `id` was said, this run's after every other run's: 0 for never.
 func said_place(id: StringName) -> int:
 	var at: int = _heard.find(String(id))
@@ -198,6 +235,14 @@ func turn(stem: String, count: int, from: int = 0) -> int:
 	if not ids.is_empty():
 		note_said([ids[at]])
 	return at
+
+
+## letra-fresca: which of the `count` texts of the sign standing at `key`, remembered as `stem`, this peer's
+## player reads: what it said the first time this run, or the turn's (looking from its own, `from`).
+func sign_way(key: String, stem: String, count: int, from: int) -> int:
+	if not signs_read.has(key):
+		signs_read[key] = turn(stem, count, from)
+	return signs_read[key]
 
 
 ## A crossing ended on this peer: when this peer's player rode it and is alive, it counts for its
@@ -282,7 +327,9 @@ func close_run(summary: RunSummary) -> void:
 	if _body != null and is_instance_valid(_body):
 		var carried_before: Dictionary = perfil.carried_xp.duplicate()
 		var xp_paid: Dictionary = summary.paid.get(Perfil.PAID_XP, {})
-		summary.carried = Herencia.raised_line(Herencia.keep(perfil, _body, summary.landed, xp_paid))
+		var raised: Array[Dictionary] = Herencia.keep(perfil, _body, summary.landed, xp_paid)
+		# la-ultima-lectura: it says what the next run starts with, so with one raised it names those carried before too.
+		summary.carried = Herencia.raised_line(Herencia.carried_levels(perfil)) if not raised.is_empty() else ""
 		if summary.cut:
 			summary.paid = _paid_so_far(counts_paid, Herencia.paid_by(carried_before, perfil.carried_xp, xp_paid), summary.best_mile_before)
 	# fruta-roja: every plant the party named this run, kept for good, however the run ended.
@@ -359,8 +406,14 @@ func _first_landing_as(summary: RunSummary) -> RunPrize:
 # lo-visto: what of `all` this run saw that no run before it had, in the journey's own order. The raft's way off
 # is nobody's discovery.
 func _new_sights(all: Array[Sight]) -> Array[Sight]:
-	return all.filter(func(sight: Sight) -> bool:
+	var found: Array[Sight] = all.filter(func(sight: Sight) -> bool:
 		return not sight.known_from_start and not LoVisto.seen(sight, perfil) and Array(sight.keys).any(func(key: String) -> bool: return run_counts.has(key)))
+	# la-ultima-lectura: the plain cay goes by the name the arrow gives them all, so whoever had stood on another
+	# face of it has been to "the storm cay" before.
+	for sight: Sight in found:
+		if not sight.isle.is_empty() and sight.variant.is_empty() and all.any(func(other: Sight) -> bool: return other != sight and other.isle == sight.isle and LoVisto.seen(other, perfil)):
+			sight.name = Habla.t(LoVisto.OTHER_ONE) % sight.name
+	return found
 
 
 ## lo-que-te-falta: which of the cays `offered` this player has stood on and still not seen every face of.
@@ -373,7 +426,7 @@ func with_other_faces(offered: Array[StringName]) -> Array[StringName]:
 func _new_people() -> Array[StringName]:
 	var found: Array[StringName] = []
 	for id: StringName in _people:
-		if perfil.count_of(Conocidos.COUNT_KEY % id) == 0:
+		if perfil.count_of(Conocidos.COUNT_KEY % id) == 0 or _banked.get(id, false):
 			found.append(id)
 	return found
 

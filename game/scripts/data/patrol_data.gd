@@ -261,6 +261,9 @@ const LURE_CAUSES: Array[StringName] = [&"smoke", &"noise"]
 ## atencion-atencion: the other ways of each level's line, and the same in English (add at the end).
 @export var vigil_more_es: Array[PackedStringArray] = []
 @export var vigil_more_en: Array[PackedStringArray] = []
+## un-texto-a-la-vez: what a second boat says, once an island, of a level another boat has called.
+@export var vigil_echo_es: String = ""
+@export var vigil_echo_en: String = ""
 
 ## True when this patrol lands a squad on a land alert (it names a squad creature and a size). A
 ## patrol with no squad keeps the stealth slice's plain alert.
@@ -362,6 +365,11 @@ func vigil_ways(level: int, locale: String) -> PackedStringArray:
 	if level <= more.size():
 		ways.append_array(more[level - 1])
 	return ways
+
+
+## un-texto-a-la-vez: what a second boat says of a level another has called, in `locale`; "" for nothing.
+func vigil_echo(locale: String) -> String:
+	return Habla.both(vigil_echo_es, vigil_echo_en, locale)
 
 
 # Entry level - 1 of `values`; `fallback` at level 0, and the last entry past the end.

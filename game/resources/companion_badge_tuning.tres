@@ -10,6 +10,7 @@ script = ExtResource("1_tuning")
 thirst_need_at = 30.0
 health_need_at = 40.0
 hunger_need_at = 30.0
+hunger_rearm = 15.0
 max_badges = 3
 badge_height_px = 24.0
 gap_px = 2.0
@@ -35,6 +36,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"gone": PackedStringArray("Ya no 'tá", "Gone"),
 &"hurt": PackedStringArray("'Tá mal", "In a bad way"),
 &"patrol_here": PackedStringArray("La lancha 'tá aquí", "Patrol is here"),
+&"patrol_port": PackedStringArray("Lancha en puerto", "Patrol in port"),
 &"patrol_in": PackedStringArray("Lancha en %s", "Patrol in %s"),
 &"rest": PackedStringArray("Necesita una noche", "Needs a full night"),
 &"water": PackedStringArray("Tiene sed", "Thirsty"),

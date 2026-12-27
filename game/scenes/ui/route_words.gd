@@ -6,6 +6,9 @@ extends Node
 ## finds a route on the island, the island chain's hint for it shows on the notice row, a page of two
 ## rows at a time, after whatever the row already has to say (NoticePages). It reads the session's signals and writes nothing to the run, so a solo player,
 ## the host and every client read the same; a player away from the island hears no island's hint.
+## la-ultima-lectura: a hint read whole is not said again in the run (a capture brings the party back to cays whose
+## ways off it knows), and to whoever read it whole in RUNS_TO_KNOW runs before, one line names the way off: the
+## libreta has the rest. It is dropped when the one it is about is saying it, when that boat has gone, and with the island.
 
 const REFUSE_SOUND: StringName = &"refuse"
 ## Seconds a refusal shows.
@@ -20,6 +23,13 @@ const ROUTES_PATH: NodePath = ^"Routes"
 ## end on one.
 const SENTENCE_ENDS: String = ".!?"
 const SENTENCE_PULL: float = 40.0
+## la-ultima-lectura: what a hint is remembered by among the lines this install's player was told (Perfil.heard_lines):
+## its route, its words (one that is reworded is new, and the same one of four cays is one) and which run read it.
+const READ_ID: String = "ruta_%s_%x_%d"
+const RUNS_TO_KNOW: int = 2
+## In place of the run: somebody told it, so the row did not.
+const SAID: int = 0
+const KNOWN_LINE: StringName = &"way_out_known"
 
 var session: CoopSession = null
 var notice: HudNotice = null
@@ -28,6 +38,13 @@ var local_peer: int = 0
 var text: HudText = HudText.load_default()
 ## Where the refusal sound goes: the AudioManager service unless a test hands its own.
 var audio: Node = null
+
+# lo-que-acaba-de-pasar: the routes found whose hint is for after the hurricane that is on its way.
+var _after_storm: Array[StringName] = []
+# la-ultima-lectura: the hints told in this run (`_key_of`), and what waits for the row or is on it: the line -> its row.
+var _told: Dictionary[String, bool] = {}
+var _lines: Dictionary[String, ChainRouteEntryData] = {}
+var _island: int = 0
 
 
 func _init() -> void:
@@ -41,19 +58,30 @@ func _process(_delta: float) -> void:
 ## Follows `run_session`'s route words from now on, writing on `row` for `peer_id`'s player (0: the
 ## session's own).
 func bind(run_session: CoopSession, row: HudNotice, peer_id: int = 0) -> void:
+	if session != run_session:
+		_told.clear()
 	session = run_session
 	notice = row
 	local_peer = peer_id
+	if not notice.pages.line_read.is_connected(_on_line_read):
+		notice.pages.line_read.connect(_on_line_read)
 	if not session.route_refused.is_connected(_on_refused):
 		session.route_refused.connect(_on_refused)
 	if not session.route_found.is_connected(_on_found):
 		session.route_found.connect(_on_found)
 
 
-## One frame: a player who is away from the island is told no more about it.
+## One frame: a player who is away from the island is told no more about it. lo-que-acaba-de-pasar: a way off that is
+## for after the hurricane is told once it has passed.
 func step() -> void:
-	if notice != null and is_instance_valid(session) and notice.pages.busy() and session.off_island(viewer()):
+	if notice == null or not is_instance_valid(session):
+		return
+	if session.off_island(viewer()):
 		notice.pages.clear()
+	_follow_island()
+	_drop_what_is_said()
+	if not _after_storm.is_empty() and not _storm_ahead():
+		_on_found(_after_storm.pop_front())
 
 
 ## The pages of the hint still to come (tests).
@@ -119,10 +147,112 @@ func _on_refused(_route_id: StringName, key: StringName, ref: StringName, amount
 func _on_found(route_id: StringName) -> void:
 	if notice == null or not is_instance_valid(session) or session.off_island(viewer()):
 		return
-	var routes := session.get_node_or_null(ROUTES_PATH) as IslandRoutes
-	if routes == null:
+	var routes: IslandRoutes = _follow_island()
+	if routes == null or routes.has_gone(route_id):
 		return
-	var hint: String = routes.hint_of(route_id, CoopSession.locale_of(session))
-	if hint.is_empty():
+	var row := routes.hint_row(route_id)
+	if row != null and row.hint_after_storm and _storm_ahead():
+		if not _after_storm.has(route_id):
+			_after_storm.append(route_id)
 		return
+	var locale: String = CoopSession.locale_of(session)
+	var hint: String = routes.hint_of(route_id, locale)
+	if hint.is_empty() or _is_told(row):
+		return
+	if _says_it(row):
+		_note_dropped(row)
+		return
+	if _is_known(row):
+		hint = text.line(KNOWN_LINE, locale) % (GameState.content.get_entry(&"routes", route_id) as RouteData).get_display_name(locale)
+	_lines[hint] = row
 	notice.pages.add(hint, PAGES_BY)
+
+
+## Tells of `route_id`, found on this island: also what a lookout showed (RumboWords).
+func tell(route_id: StringName) -> void:
+	_on_found(route_id)
+
+
+# la-ultima-lectura: the session's routes; those of another island take with them what was still to be said here.
+func _follow_island() -> IslandRoutes:
+	var routes := session.get_node_or_null(ROUTES_PATH) as IslandRoutes
+	var id: int = routes.get_instance_id() if routes != null else 0
+	if id != _island:
+		_island = id
+		_after_storm.clear()
+		for line: String in _lines:
+			notice.pages.drop_line(line, PAGES_BY)
+		_lines.clear()
+	return routes
+
+
+# la-ultima-lectura: a hint is late when whoever it is about is telling it, and old when that boat has gone.
+func _drop_what_is_said() -> void:
+	if _lines.is_empty():
+		return
+	var routes := session.get_node_or_null(ROUTES_PATH) as IslandRoutes
+	for line: String in _lines.keys():
+		if not notice.pages.has_line(line, PAGES_BY):
+			_lines.erase(line)
+			continue
+		var row: ChainRouteEntryData = _lines[line]
+		var said: bool = _says_it(row)
+		if said:
+			_note_dropped(row)
+		if said or (routes != null and routes.has_gone(row.route_id)):
+			_lines.erase(line)
+			notice.pages.drop_line(line, PAGES_BY)
+
+
+# Whether the one `row`'s way off is about is talking to this screen's player now.
+func _says_it(row: ChainRouteEntryData) -> bool:
+	var teller: StringName = row.told_by_npc_id if not row.told_by_npc_id.is_empty() else row.starter_npc_id
+	return not teller.is_empty() and OwnVoice.talker(session) == teller
+
+
+func _on_line_read(line: String, by: StringName) -> void:
+	if by != PAGES_BY or not _lines.has(line) or not is_instance_valid(session):
+		return
+	var row: ChainRouteEntryData = _lines[line]
+	_told[_key_of(row, 1)] = true
+	var keeper := RecuerdosKeeper.of(session)
+	if keeper == null or keeper.perfil == null:
+		return
+	# Each run that reads it adds its own mark, and the marks of the runs before stay among the last lines told.
+	var ids: Array[StringName] = []
+	for run: int in RUNS_TO_KNOW:
+		ids.append(StringName(_key_of(row, run + 1)))
+		if not keeper.perfil.heard_lines.has(String(ids[-1])):
+			break
+	keeper.note_said(ids)
+
+
+# Whether this hint was told in this run already: here, or before the run was kept for another day.
+func _is_told(row: ChainRouteEntryData) -> bool:
+	if _told.has(_key_of(row, 1)):
+		return true
+	var keeper := RecuerdosKeeper.of(session)
+	return keeper != null and (keeper.heard().has(_key_of(row, 1)) or keeper.heard().has(_key_of(row, SAID)))
+
+
+# Somebody told it: not said again in this run, one kept for another day included, and not a reading of it.
+func _note_dropped(row: ChainRouteEntryData) -> void:
+	_told[_key_of(row, 1)] = true
+	var keeper := RecuerdosKeeper.of(session)
+	if keeper != null:
+		keeper.note_said([StringName(_key_of(row, SAID))])
+
+
+func _is_known(row: ChainRouteEntryData) -> bool:
+	var keeper := RecuerdosKeeper.of(session)
+	return keeper != null and keeper.perfil != null and keeper.perfil.heard_lines.has(_key_of(row, RUNS_TO_KNOW))
+
+
+static func _key_of(row: ChainRouteEntryData, run: int) -> String:
+	return READ_ID % [row.route_id, row.hint_es.hash(), run]
+
+
+# Whether this island's hurricane is still to come or blowing.
+func _storm_ahead() -> bool:
+	var hurricane := HurricaneKeeper.of(session)
+	return hurricane != null and hurricane.sea_closed()

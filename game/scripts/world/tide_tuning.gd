@@ -64,6 +64,10 @@ const STANDARD_PATH: String = "res://resources/tide_tuning.tres"
 ## What this peer's player says at each step, in order (English falls back to Spanish).
 @export var flood_lines_es: PackedStringArray
 @export var flood_lines_en: PackedStringArray
+## un-texto-a-la-vez: the last step's line to whoever the raft floats off with, in place of its flood_lines entry:
+## they read it aboard, with nothing left to choose. A variant with lines of its own has its own (flood_off).
+@export var flood_off_es: String
+@export var flood_off_en: String
 ## The weather window's text once each step has come.
 @export var flood_hints_es: PackedStringArray
 @export var flood_hints_en: PackedStringArray

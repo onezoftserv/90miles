@@ -16,6 +16,7 @@ anchor_terrain = Array[int]([6])
 stands = true
 sign_es = "Escrito con carbón en una tabla: «CUIDAO: HOYO AZUL. EL FONDO NO SE VE.» Debajo, con otra letra: «Ahí abajo 'tá el motor de Chicho. El que lo saque, que lo use... si los peces león lo dejan»."
 sign_en = "Written in charcoal on a board: \"CAREFUL: BLUE HOLE. YOU CAN'T SEE THE BOTTOM.\" Underneath, in another hand: \"Chicho's motor is down there. Whoever gets it out can use it... if the lionfish let them.\""
+more_signs = PackedStringArray("Escrito con carbón en una tabla: «CUIDAO: HOYO AZUL. EL FONDO NO SE VE.» Debajo, con otra letra: «Sí se ve: 'tá allá abajo, con el motor de Chicho y los peces león. Chicho dice que se lo regala al que baje».", "Written in charcoal on a board: \"CAREFUL: BLUE HOLE. YOU CAN'T SEE THE BOTTOM.\" Underneath, in another hand: \"Yes you can: it's down there, with Chicho's motor and the lionfish. Chicho says whoever goes down can keep it.\"")
 dive_count = 3
 dive_s = 3.0
 dive_reach_tiles = 1.5

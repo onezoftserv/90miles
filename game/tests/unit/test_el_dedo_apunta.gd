@@ -9,6 +9,8 @@ const HOST: int = CoopSession.HOST_ID
 const TITA: int = 9
 const LAND: Rect2i = Rect2i(0, 0, 60, 60)
 const PHONES: Array[Vector2] = [Vector2(2400.0, 1080.0), Vector2(1920.0, 1080.0)]
+## How much of the reach the thumb gets to (el-amigo-camina).
+const PART: float = 0.8375
 const WAYS: Array[Vector2] = [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN, Vector2(0.6, -0.8)]
 
 var session: CoopSession
@@ -103,7 +105,7 @@ func test_the_thumb_looks_near_and_far() -> void:
 			var last: float = 0.0
 			for part: float in [0.25, 0.5, 0.75, 1.0]:
 				var now: float = _looks(way, lerpf(TouchControls.STICK_DEAD, end, part))
-				assert_almost_eq(now, reach * 0.95 * part, 0.02, "%d%% of the way %s on %s" % [part * 100.0, way, screen])
+				assert_almost_eq(now, reach * PART * part, 0.02, "%d%% of the way %s on %s" % [part * 100.0, way, screen])
 				assert_gt(now, last)
 				last = now
 			assert_almost_eq(_looks(way, end + 40.0), last, 0.02, "farther out is no farther")
@@ -121,7 +123,7 @@ func test_alive_on_the_next_shore_the_thumb_looks_the_same() -> void:
 	assert_true(_keys().from_afar())
 	controls.press(0, controls.stick_rest())
 	var end: float = controls.reach_of(Vector2.RIGHT, TouchControls.AIM_AT)
-	assert_almost_eq(_looks(Vector2.RIGHT, lerpf(TouchControls.STICK_DEAD, end, 0.5)), AnimaTuning.standard().reach_tiles * 0.95 * 0.5, 0.02)
+	assert_almost_eq(_looks(Vector2.RIGHT, lerpf(TouchControls.STICK_DEAD, end, 0.5)), AnimaTuning.standard().reach_tiles * PART * 0.5, 0.02)
 
 
 # The host refuses whatever is past nine tiles from the friend: the end of the thumb's way must not be.
@@ -138,13 +140,33 @@ func test_the_farthest_spot_is_one_the_host_takes() -> void:
 		assert_false(Anima.new().answer(session, HOST, Anima.Act.POINT, at, now_s).is_empty(), "%s" % way)
 
 
+# el-amigo-camina: on a guest's phone the friend is drawn where they were, and walks on while the ask travels.
+func test_and_takes_with_the_friend_walking_away() -> void:
+	_run_with([TITA], PHONES[1])
+	_dies()
+	controls.press(0, controls.stick_rest())
+	var friend: PlayerBody = session.body(TITA)
+	var seen_at: Vector2 = friend.position
+	# There and back, what a guest draws late, and a picture of thirty a second at each end.
+	var late_s: float = 0.2 + HostClock.DELAY_MIN_S + 2.0 / 30.0
+	var now_s: float = 100.0
+	for turn: int in 16:
+		var way: Vector2 = Vector2.UP.rotated(TAU * float(turn) / 16.0)
+		friend.position = seen_at
+		_looks(way, controls.reach_of(way, TouchControls.AIM_AT))
+		var at: Vector2 = _keys().spot(_keys()._wanted())
+		friend.position = seen_at - way * MovementModel.WALK_SPEED * late_s * Anima.TILE_PX
+		now_s += 60.0
+		assert_false(Anima.new().answer(session, HOST, Anima.Act.POINT, at, now_s).is_empty(), "%s" % way)
+
+
 func test_a_nut_between_the_friend_and_the_end_is_pushed() -> void:
 	_run_with([TITA], PHONES[1])
 	_dies()
 	var nut: WorldItem = session.spawn_pickup(&"coco", 1, session.body(TITA).position + Vector2(64.0, 0.0))
 	assert_not_null(nut)
 	controls.press(0, controls.stick_rest())
-	var part: float = 4.0 / (AnimaTuning.standard().reach_tiles * 0.95)
+	var part: float = 4.0 / (AnimaTuning.standard().reach_tiles * PART)
 	_looks(Vector2.RIGHT, lerpf(TouchControls.STICK_DEAD, controls.reach_of(Vector2.RIGHT, TouchControls.AIM_AT), part))
 	var done: Dictionary = Anima.new().answer(session, HOST, Anima.Act.NUDGE, _keys().spot(_keys()._wanted()), 100.0)
 	assert_false(done.is_empty(), "four tiles off, it is found")

@@ -303,7 +303,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_firma_b"
 speaker_id = &"rodriguez"
 text_es = "Teniente, buenas. ¿Todavía con aire acondicionado? Yo firmo despacio, si no le molesta."
-text_en = "Good day, Lieutenant. Still running the air conditioning? I'll sign slowly, if you don't mind."
+text_en = "Lieutenant, hello again. Still running the air conditioning? I'll sign slowly, if you don't mind."
 emotion = 6
 
 [sub_resource type="Resource" id="Way_us_out_b_acta"]

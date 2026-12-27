@@ -104,7 +104,7 @@ func test_everything_in_hand_then_building() -> void:
 	_fill(site, 0.4)
 	assert_eq(_goal(shell).step, Objective.Step.WORK)
 	assert_eq(_goal(shell).line, "Dale a la balsa: 40%")
-	assert_eq(_goal(shell, "en").line, "Work the raft: 40%")
+	assert_eq(_goal(shell, "en").line, "Put the raft together: 40%")
 
 
 func test_built_by_day_with_a_boat_out_waits_for_the_dark() -> void:
@@ -128,8 +128,8 @@ func test_night_opens_the_window() -> void:
 	await wait_process_frames(1)
 	assert_false(Objective.launch_waits(shell.session), "at night only the light sees")
 	assert_eq(_goal(shell).step, Objective.Step.LAUNCH)
-	assert_eq(_goal(shell).line, "Zarpa pa'l cayo")
-	assert_eq(_goal(shell, "en").line, "Set off for the cay")
+	assert_eq(_goal(shell).line, "Zarpa pa'l próximo cayo")
+	assert_eq(_goal(shell, "en").line, "Set off for the next cay")
 
 
 func test_a_squall_opens_the_window_by_day() -> void:
@@ -139,7 +139,7 @@ func test_a_squall_opens_the_window_by_day() -> void:
 	WeatherManager.sky.weather.start_weather(&"squall")
 	WeatherManager.sky.advance(0.01)
 	assert_true(shell.session.climate.weather_id == &"squall", "a squall falls")
-	assert_eq(_goal(shell).line, "Zarpa pa'l cayo", "the patrol stays in port")
+	assert_eq(_goal(shell).line, "Zarpa pa'l próximo cayo", "the patrol stays in port")
 
 
 func test_no_boat_no_wait() -> void:
@@ -149,7 +149,7 @@ func test_no_boat_no_wait() -> void:
 		boat.get_parent().remove_child(boat)
 		boat.free()
 	_fill(_site(shell), 1.0)
-	assert_eq(_goal(shell).line, "Zarpa pa'l cayo")
+	assert_eq(_goal(shell).line, "Zarpa pa'l próximo cayo")
 
 
 func test_at_sea() -> void:
@@ -159,7 +159,7 @@ func test_at_sea() -> void:
 	routes.departed[CoopSession.HOST_ID] = &"raft"
 	assert_eq(_goal(shell).step, Objective.Step.AT_SEA)
 	assert_eq(_goal(shell).line, "Aguanta hasta tierra")
-	assert_eq(_goal(shell, "en").line, "Hold on till land")
+	assert_eq(_goal(shell, "en").line, "Make it to land")
 
 
 func test_the_coast_cay_uses_the_default_line_at_night() -> void:

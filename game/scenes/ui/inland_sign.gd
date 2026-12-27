@@ -3,9 +3,13 @@ extends EdgeSign
 ## la-que-no-salio (ui-shell "A red rag inland"): what somebody left far inland (InlandPieces) flies a red
 ## rag on a pole. While this peer's player has not been to it and nobody has taken anything from it, the
 ## rag waves at the view's edge in its direction, and once an island the player says which way it is from
-## the landing. Each peer draws its own; nothing is sent. The same with 1 player.
+## the landing, in one of several ways. Each peer draws its own; nothing is sent. The same with 1 player.
 
 const LINE_KEY: StringName = &"inland_rag"
+## la-ultima-lectura: the same where the pole that a bottle's letter tells of stands too, which is another one.
+const OTHER_KEY: StringName = &"inland_rag_otro"
+## BotellaKeeper, by name: its class names the island's keeper, which preloads the island.
+const BOTTLE: NodePath = ^"Travel/Botella"
 
 var tuning: InlandPiecesTuning = InlandPiecesTuning.standard()
 
@@ -77,7 +81,9 @@ func _remark() -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var way: StringName = VariantWatch.heading_key(at.cell - CreatureNav.cell_of(player.global_position))
-	_say_once(LINE_KEY, _text.line(LINE_KEY, locale).replace(VariantWatch.HEADING, _text.line(way, locale)), tuning.line_delay_s, tuning.line_s)
+	var bottle: Node = session.get_node_or_null(BOTTLE)
+	var key: StringName = OTHER_KEY if bottle != null and bottle.call(&"on_wreck_island") == true else LINE_KEY
+	_say_once(key, _text.line(key, locale), tuning.line_delay_s, tuning.line_s, _text.line(way, locale))
 
 
 func _draw() -> void:

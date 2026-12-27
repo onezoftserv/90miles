@@ -151,6 +151,9 @@ var in_strait: bool = false
 ## la-corriente: true once this crossing rides the Gulf Stream (one that leaves a mid or far island,
 ## plan known, its vessel given the push).
 var in_stream: bool = false
+## un-texto-a-la-vez: whether the plan is known and which current it rides decided: before that the HUD opens
+## with nothing, or the line of another crossing flashed for a frame.
+var entered: bool = false
 ## la-farera: true once this crossing rides a Strait lit by Caridad's lamp (the run flag
 ## EstrechoTuning.beam_flag, read from this peer's copy of the run's flags as the Strait starts).
 var lamp_lit: bool = false
@@ -450,6 +453,7 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 func enter_strait() -> void:
 	if in_strait or in_stream or plan == null or route == null:
 		return
+	entered = true
 	if not fe.is_final(self):
 		_enter_stream()
 		return
@@ -489,8 +493,11 @@ func has_room() -> bool:
 func take_on(peer: int) -> void:
 	if finished or _peers.has(peer):
 		return
+	var spot: Vector2 = _clear_spot()
 	_peers.append(peer)
 	_enter_rider(peer, _peers.size() - 1)
+	if body_of(peer) != null and vessel_of(peer).has_integrity() and not is_board_route():
+		body_of(peer).global_position = spot
 	_dirty = true
 
 
@@ -922,14 +929,13 @@ func waterspout_coming() -> CrossingBeat:
 
 
 ## la-tromba: the riders' line while a waterspout is coming: which side it bears down on, so they
-## paddle the other way; empty with none.
-func waterspout_line(locale: String) -> String:
+## paddle the other way (CrossingSteer.EAST or WEST; 0: the one it asks for now); empty with none.
+func waterspout_line(locale: String, way: int = 0) -> String:
 	var beat := waterspout_coming()
 	if beat == null:
 		return ""
-	var east: bool = beat.lane > steer.position
-	var lines: PackedStringArray = WATERSPOUT_EAST if east else WATERSPOUT_WEST
-	return lines[0] if locale.begins_with("es") else lines[1]
+	var go: int = way if way != 0 else CrossingCourse.spout_way(self, beat)
+	return Habla.of_pair(WATERSPOUT_WEST if go == CrossingSteer.EAST else WATERSPOUT_EAST, locale)
 
 
 ## Whether a lane beat is still to be drawn: every rock and debris, and each flotsam piece nobody
@@ -1048,6 +1054,15 @@ func encounter_of(piece: StringName) -> CrossingEncounter:
 		if encounter.tuning.piece_id == piece:
 			return encounter
 	return null
+
+
+## la-ultima-lectura: the call that somebody out there needs help, the first encounter's that is due in `locale`, or "".
+func sight_call(locale: String) -> String:
+	for encounter: CrossingEncounter in encounters:
+		var line: String = encounter.sight_for(self, locale)
+		if not line.is_empty():
+			return line
+	return ""
 
 
 ## Every encounter's line now in `locale`, the first that has one, or "".
@@ -1228,7 +1243,7 @@ func bring_aboard(peer: int) -> void:
 	var body := body_of(peer)
 	if body == null or rider_state(peer) != Rider.IN_WATER or not vessel_of(peer).intact():
 		return
-	body.global_position = _spot(_peers.find(peer))
+	body.global_position = _clear_spot() if _peers.size() > 1 and not is_board_route() else _spot(_peers.find(peer))
 	_set_state(peer, Rider.ABOARD)
 
 
@@ -2338,6 +2353,9 @@ func _finish(caught: bool = false) -> void:
 	result.launched = integrity.started
 	result.fittings = fittings.duplicate()
 	result.drift_offset_tiles = drift.offset_tiles
+	for encounter: CrossingEncounter in encounters:
+		if encounter.state > 0:
+			result.helped.append(encounter.tuning.piece_id)
 	# fogon-a-bordo: what is left on the stove lands with the raft (the host's own result only).
 	result.stove = stove.to_land(self)
 	# tarp-sail, gulf-stream: carried past the next island, every living rider struggles ashore spent.
@@ -2381,6 +2399,24 @@ func _deck_cells() -> Rect2i:
 
 func _deck_spot(index: int) -> Vector2:
 	return deck_center() + Vector2(_apart(index), 0.0)
+
+
+# cual-es-cual: the place of the riders' row that is furthest from everybody aboard now: where somebody who turns up at
+# sea, or climbs back, hides nobody. The rest are no longer where they began, nor as many.
+func _clear_spot() -> Vector2:
+	var best: float = 0.0
+	var room: float = -1.0
+	for x: int in range(-int(PARTY_ROW_PX / 2.0), int(PARTY_ROW_PX / 2.0) + 1):
+		var nearest: float = INF
+		for peer: int in _peers:
+			var body: PlayerBody = body_of(peer)
+			if body != null and rider_state(peer) in [Rider.ABOARD, Rider.TIED]:
+				nearest = minf(nearest, body.global_position.distance_to(deck_center() + Vector2(x, 0.0)))
+		# The nearest to the middle, of those as good.
+		if nearest > room + 0.01 or is_equal_approx(nearest, room) and absf(x) < absf(best):
+			best = x
+			room = nearest
+	return deck_center() + Vector2(best, 0.0)
 
 
 # How far from the middle rider slot `index` starts. cual-es-cual: a party in a row round the middle, or the two in

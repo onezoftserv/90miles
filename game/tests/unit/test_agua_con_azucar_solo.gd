@@ -165,4 +165,5 @@ func test_the_line_is_in_both_languages_and_fits() -> void:
 	for locale: String in ["es", "en"]:
 		for line: String in [words.of_party(locale), words.of_jabita(locale)]:
 			assert_false(line.is_empty())
-			assert_lte(HudStyle.text_px(line), HudNotice.TEXT_PX, line)
+			# letra-entera: the row breaks a long line in two.
+			assert_lte(Letra.wrap(line, HudNotice.TEXT_PX).size(), HudNotice.ROWS_MAX, line)

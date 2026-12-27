@@ -14,7 +14,7 @@ const REEF: StringName = &"reef_traps"
 const LAST: int = 6
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const WAVE: String = "Allá atrás, en el último cayo, un viejo levanta la mano y la deja levantada hasta que no se ve. Tomás se quedó donde nadie lo devuelve."
-const CAP: String = "En la silla vacía, la gorra de Tomás, con tres fechas escritas por dentro con bolígrafo: 1994, 2005, y la tercera sin el día, pero ya con la mala palabra."
+const CAP: String = "En la silla vacía, el sombrero de Tomás, con tres fechas escritas por dentro con bolígrafo: 1994, 2005, y la tercera sin el día, pero ya con la mala palabra."
 const ASHORE: String = "Noventa y cuatro, dos mil cinco, y ahora. A la tercera va la vencida, carajo."
 
 var settings_path: String = UserTmp.path("test_tomas_solo_settings.cfg")
@@ -245,8 +245,9 @@ func test_the_raft_leaves_him_and_dead_his_cap_is_on_the_chair() -> void:
 	tomas.global_position = body.global_position + Vector2(PlayerBody.TILE_SIZE, 0.0)
 	keeper.board(_route(&"raft"), body.global_position, [body] as Array[PlayerBody])
 	# His calls take turns across his states (the reveal came first), so either refusal line.
-	assert_true(String(keeper.last_call).begins_with("tomas_refuse_vessel_"), "¿en balsa? Ni muerto.")
-	assert_true(shown[-1].contains("Ni muerto."), "he says it over his head")
+	assert_true(String(keeper.last_call).begins_with("tomas_refuse_vessel_"), "not on a raft")
+	var refusal: DialogueLineData = NpcKeeper.of(shell.session).talk_of(TOMAS).line(keeper.last_call)
+	assert_true(shown[-1].contains(refusal.text_es), "he says it over his head")
 	assert_eq(keeper.fates()[TOMAS], EndingRoleData.NpcEndState.LEFT_BEHIND, "the raft leaves him behind")
 	assert_true(shell.session.run_record.has_flag(&"companion_tomas_left_behind"))
 	var pair := RunSummary.new()
