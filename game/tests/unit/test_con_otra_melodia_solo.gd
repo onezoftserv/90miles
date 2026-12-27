@@ -106,6 +106,12 @@ func test_the_numbers_are_sound_and_bad_ones_are_named() -> void:
 	var danger := DANGER.duplicate() as DangerMusicTuning
 	danger.sea_calm_after_s = 0.0
 	assert_string_contains("\n".join(danger.problems()), "hold times")
+	danger = DANGER.duplicate() as DangerMusicTuning
+	danger.sea_next_fin_s = -1.0
+	danger.water_states = [&"ESCORT_STRIKE"]
+	found = "\n".join(danger.problems())
+	assert_string_contains(found, "hold times")
+	assert_string_contains(found, "ESCORT_STRIKE is not")
 
 
 # --- the lists that go round -----------------------------------------------------------------------------
@@ -141,6 +147,40 @@ func test_solo_each_crossing_goes_on_with_the_next_tune_of_the_sea() -> void:
 
 func test_solo_a_tune_cut_in_its_first_bars_is_still_the_next_one() -> void:
 	assert_eq(_crossings(1, [DAY, DAY], TUNES.heard_after_s - 5.0), [&"sea_day", &"sea_day"] as Array[StringName])
+
+
+## Whoever goes on with a run that was left for later has it with the number it has then: the one it had, but for the runs
+## that were counted while it waited (test_otra_conga_solo.gd, "which run this is").
+func test_solo_a_run_left_for_later_opens_its_lists_by_the_number_it_has_then() -> void:
+	var perfil := Perfil.new()
+	var kept: int = 7
+	assert_eq(_crossings(perfil.run_number(kept), [NIGHT, DAY], 40.0), [&"sea_night", &"sea_day"] as Array[StringName], "as it began")
+	assert_eq(_crossings(perfil.run_number(kept), [NIGHT, DAY], 40.0), [&"sea_night", &"sea_day"] as Array[StringName], "gone on with, and nothing counted meanwhile: from the first tune again")
+	perfil.runs = 1
+	perfil.run_key = 8
+	perfil.log_run(3, 4, false, "")
+	assert_eq(_crossings(perfil.run_number(kept), [NIGHT, DAY], 40.0), [&"sea_night_nengon", &"sea_day_punto"] as Array[StringName], "another run was counted while it waited")
+
+
+## A tune whose file is not there has had its turn, or all the crossings of its hour would be silent.
+func test_solo_a_tune_with_no_file_gives_way_to_the_next() -> void:
+	var session := CrossingRig.make_session(self, 1)
+	var vitrola := _vitrola(session)
+	vitrola.tuning = TUNES.duplicate() as VitrolaTuning
+	vitrola.tuning.sea_day = [&"no_such_tune", &"sea_day_punto"]
+	var crossing := FakeCrossing.new()
+	crossing.set_process(false)
+	crossing.set_physics_process(false)
+	session.add_child(crossing)
+	vitrola.step(STEP_S)
+	assert_eq([vitrola.place, vitrola.next_tune()], [Vitrola.Place.SEA, &"no_such_tune"])
+	for i: int in roundi((TUNES.first_rest_s + 0.5) / STEP_S):
+		vitrola.step(STEP_S)
+	assert_eq(vitrola.tune, &"", "nothing to play")
+	assert_between(vitrola.left_s, TUNES.sea_rest_s.x - 1.0, TUNES.sea_rest_s.y, "a rest, as after any tune")
+	for i: int in roundi((TUNES.sea_rest_s.y + 0.5) / STEP_S):
+		vitrola.step(STEP_S)
+	assert_eq(vitrola.tune, &"sea_day_punto")
 
 
 func test_solo_the_calm_night_has_three_and_never_the_same_twice_running() -> void:
@@ -225,6 +265,95 @@ func test_solo_a_shark_at_second_thirty_and_the_tune_goes_on_where_it_was() -> v
 	assert_eq(_tunes.next_tune(), &"sea_day_punto")
 
 
+## Most fins are shooed, and the conga is short then: nothing holds it for a minimum.
+func test_solo_a_fin_shooed_at_once_is_a_short_danger() -> void:
+	var lead_s: float = CrossingTuning.standard().shark_lead_s
+	_at_sea(300.0, [CrossingBeat.create(20.0 + lead_s, K.SHARK_PASS)])
+	_sail(20.0 + DANGER.enter_after_s + 0.2)
+	assert_true(_music.in_danger())
+	_sail(1.4)
+	assert_true(_crossing.shoo_shark(0))
+	assert_false(_music.threat_now())
+	assert_almost_eq(_sail_until(func() -> bool: return not _music.in_danger(), 20.0), DANGER.sea_calm_after_s, 0.2)
+	assert_lt(2.0 + DANGER.sea_calm_after_s, DANGER.min_danger_s, "long before the least a danger lasts ashore")
+
+
+# Each time the danger begins or ends from now on, as [on, the crossing's second].
+func _turns_of_the_danger() -> Array[Array]:
+	var turns: Array[Array] = []
+	out.loop_level_set.connect(func(id: StringName, level: float) -> void:
+		if id == DANGER.danger_id and (turns.is_empty() or turns.back()[0] != (level > 0.0)):
+			turns.append([level > 0.0, _crossing.elapsed_s]))
+	return turns
+
+
+## Two fins a breath apart are one danger; the third is far off, and the tune is back meanwhile.
+func test_solo_a_fin_right_behind_another_is_the_same_danger() -> void:
+	_at_sea(300.0, [CrossingBeat.create(30.0, K.SHARK_PASS), CrossingBeat.create(37.5, K.SHARK_PASS), CrossingBeat.create(70.0, K.SHARK_PASS)])
+	var lead_s: float = _crossing.tuning.shark_lead_s
+	_sail(24.0)
+	assert_eq(_tunes.tune, &"sea_day")
+	assert_true(DangerMusic.fin_due(_crossing, DANGER), "the first is a second away")
+	assert_false(_music.threat_now(), "and nobody is told before its fin is there")
+	var turns: Array[Array] = _turns_of_the_danger()
+	_sail(30.0 - lead_s + 2.0 - 24.0)
+	assert_true(_crossing.shoo_shark(0))
+	_sail(37.5 - lead_s - _crossing.elapsed_s - 0.5)
+	assert_false(DangerMusic.shark_near(_crossing, DANGER), "between the two there is no fin")
+	assert_true(_music.in_danger(), "and the conga goes on")
+	_sail(65.0 - DANGER.sea_next_fin_s - _crossing.elapsed_s)
+	assert_eq(turns.map(func(turn: Array) -> bool: return turn[0]), [true, false], "one conga for the two")
+	assert_almost_eq(float(turns[1][1]), 37.5 + DANGER.shark_linger_s + DANGER.sea_calm_after_s, 0.3, "until the second has gone")
+	assert_false(out.turn_taken(&"sea_day"), "and the tune is back until the third")
+	_sail(10.0)
+	assert_eq(turns.size(), 3, "the third is another")
+
+
+# A hammerhead that follows the crossing as the game's own dice would have it, moved by hand.
+func _hammerhead() -> Creature:
+	_crossing.session().creature_catalog = GameState.content
+	var data := (GameState.content.get_entry(&"creatures", &"cornuda") as CreatureData).duplicate() as CreatureData
+	var rule := data.spawn_rules[0].duplicate() as CreatureSpawnRuleData
+	rule.chance = 1.0
+	data.spawn_rules = [rule]
+	var riders := CrossingCreatures.attach(_crossing, DataEnums.ChainFamily.COAST, DataEnums.DistanceBand.FAR, [data] as Array[CreatureData])
+	var shark: Creature = riders.creatures()[0]
+	shark.set_physics_process(false)
+	return shark
+
+
+## It bites, swims off for a moment and comes back, for as long as somebody is in the water. That is one danger.
+func test_solo_a_hammerhead_after_a_swimmer_is_one_danger_from_bite_to_bite() -> void:
+	_at_sea(300.0)
+	var shark := _hammerhead()
+	var body := _crossing.body_of(HOST)
+	var step := func() -> void:
+		shark.advance(STEP_S)
+		body.meters.health = 100.0
+		body.meters.energy = 100.0
+	_sail(12.0, step)
+	assert_eq(_tunes.tune, &"sea_day")
+	assert_eq(shark.state_name(), &"ESCORT")
+	assert_false(_music.threat_now(), "it is no threat to whoever is aboard")
+	var turns: Array[Array] = _turns_of_the_danger()
+	_crossing.throw_in(HOST)
+	CrossingRig.put_beside_deck(_crossing, body, 6.0)
+	var brain := shark.brain as EscortStrike
+	_sail_until(func() -> bool:
+		step.call()
+		return brain.strikes == 2 and shark.state_name() == &"RETREAT", 60.0)
+	assert_eq(brain.strikes, 2, "it came back for a second bite")
+	_sail(2.0, step)
+	assert_eq(shark.state_name(), &"RETREAT")
+	assert_eq(turns.map(func(turn: Array) -> bool: return turn[0]), [true], "one conga over the two")
+	assert_true(_music.pursued(), "and never the hunt")
+	_crossing.bring_aboard(HOST)
+	assert_false(_music.threat_now(), "back aboard it is over")
+	assert_almost_eq(_sail_until(func() -> bool:
+		step.call()
+		return not _music.in_danger(), 20.0), DANGER.sea_calm_after_s, 0.2)
+
+
 func test_solo_the_landing_ends_a_tune_that_waits() -> void:
 	_at_sea(300.0)
 	_sail(30.0)
@@ -251,6 +380,34 @@ func test_solo_dusk_ends_a_tune_that_waits() -> void:
 	out.set_loop_level(DANGER.danger_id, 0.0)
 	_sail(TUNES.first_rest_s + 0.5)
 	assert_eq(_tunes.tune, &"sea_night")
+
+
+func test_solo_in_a_squall_too_the_tune_waits_and_one_that_breaks_ends_the_days() -> void:
+	_at_sea(300.0)
+	_sail(30.0)
+	assert_eq(_tunes.tune, &"sea_day")
+	out.set_loop_level(DANGER.danger_id, 1.0)
+	_tunes.step(STEP_S)
+	assert_eq(out.loop_target(&"sea_day"), 1.0, "it waits")
+	weather = &"squall"
+	_tunes.step(STEP_S)
+	assert_eq(out.loop_target(&"sea_day"), 0.0, "the squall ends it at once")
+	assert_eq([_tunes.place, _tunes.tune], [Vitrola.Place.SEA_SQUALL, &""])
+	out.set_loop_level(DANGER.danger_id, 0.0)
+	_sail(TUNES.first_rest_s + 25.0)
+	assert_eq(_tunes.tune, &"sea_storm")
+	var player: AudioStreamPlayer = out.loop_player(&"sea_storm")
+	out.set_loop_level(DANGER.danger_id, 1.0)
+	for i: int in 60:
+		_tunes.step(STEP_S)
+		out.step_loops(STEP_S)
+	assert_eq(_tunes.tune, &"sea_storm", "and the storm's own waits as the others do")
+	assert_eq(out.loop_target(&"sea_storm"), 1.0)
+	assert_true(player.stream_paused)
+	out.set_loop_level(DANGER.danger_id, 0.0)
+	_sail(1.0)
+	assert_same(out.loop_player(&"sea_storm"), player)
+	assert_false(player.stream_paused, "from where it was, with no quiet before it")
 
 
 func test_solo_a_rest_waits_too_and_a_last_bar_is_not_brought_back() -> void:
@@ -323,6 +480,19 @@ func test_solo_who_lands_leaves_the_shark_at_sea() -> void:
 	_music.step(STEP_S)
 	assert_false(_music.in_danger())
 	assert_eq(out.music_target(DANGER.danger_id), 0.0)
+	_chased(_crossing.session(), 4.0)
+	assert_almost_eq(_sail_until(func() -> bool: return _music.in_danger(), 10.0), DANGER.enter_after_s, 0.2, "a soldier who waits for them there is met at once")
+
+
+func test_solo_push_offs_and_landings_leave_the_turns_as_they_were() -> void:
+	_at_sea(300.0)
+	_music.begin_with(1)
+	var turns: Array[StringName] = [_music.danger_turns.now(), _music.patrol_turns.now()]
+	for i: int in 20:
+		_crossing.finished = not _crossing.finished
+		_music.step(STEP_S)
+		assert_eq(_music._at_sea, not _crossing.finished)
+		assert_eq([_music.danger_turns.now(), _music.patrol_turns.now()] as Array[StringName], turns)
 
 
 func test_solo_whoever_joins_the_run_at_sea_starts_calm_and_ashore_a_chase_holds_as_long_as_ever() -> void:
@@ -346,13 +516,14 @@ func _cutter(side: int = CrossingBeat.Side.EAST, at_s: float = SWEEP_AT_S) -> Ar
 	return [CrossingBeat.create(at_s, K.CUTTER, 0, side)] as Array[RefCounted]
 
 
-# RunSounds for `peer`, whose one-shots go to `said`.
-func _run_sounds(peer: int, into: Array[StringName]) -> RunSounds:
+# RunSounds for `peer`, whose one-shots go to `into`; it settles as on the host, or for `settle_s`, as on a guest.
+func _run_sounds(peer: int, into: Array[StringName], settle_s: float = -1.0) -> RunSounds:
 	var service: Node = _service()
 	service.clock = func() -> float: return _crossing.elapsed_s
 	service.sfx_played.connect(func(id: StringName) -> void: into.append(id))
 	var sounds := RunSounds.new()
 	sounds.audio = service
+	sounds.settle_s = settle_s
 	add_child_autofree(sounds)
 	sounds.set_process(false)
 	sounds.bind(_crossing.session(), peer)
@@ -452,6 +623,22 @@ func test_solo_whoever_comes_in_after_it_was_lost_hears_no_sigh() -> void:
 	assert_eq(_asked_march(), 0.0)
 
 
+## A guest who comes in as the chase ends has the crossing first and its cutter a moment later: that is no news.
+func test_solo_what_still_settles_is_no_sigh() -> void:
+	for since_s: float in [0.5, 2.0]:
+		_at_sea(300.0, _cutter())
+		_crossing.elapsed_s = SWEEP_AT_S + 2.0
+		_crossing.cutter.spotted_at_s = SWEEP_AT_S + 1.0
+		assert_eq(_crossing.cutter.phase(_crossing), CrossingCutter.Phase.CHASE)
+		said.clear()
+		var sounds := _run_sounds(HOST, said, RunSounds.CLIENT_SETTLE_S)
+		_sail(since_s, func() -> void: sounds.step(STEP_S))
+		_crossing.cutter.outcome = CrossingCutter.Outcome.LOST
+		_crossing.cutter.outcome_at_s = _crossing.elapsed_s
+		_sail(5.0, func() -> void: sounds.step(STEP_S))
+		assert_eq(said.count(GUARDS.lost_id), 1 if since_s > RunSounds.CLIENT_SETTLE_S else 0, "lost %.1f s after it was first seen" % since_s)
+
+
 func test_solo_no_cutter_and_one_that_stayed_in_port_have_no_march() -> void:
 	_at_sea(300.0, _cutter(CrossingBeat.CUTTER_IN_PORT, 10.0))
 	_sail(20.0, func() -> void: assert_eq(_asked_march(), 0.0))
@@ -526,6 +713,59 @@ func test_with_others_each_hears_the_crossing_they_ride() -> void:
 	assert_eq(tunes[3].place, Vitrola.Place.SEA)
 	assert_true(marches[3]._at_sea)
 	assert_eq(words[3].count(GUARDS.lost_id), 0)
+	session.watched = null
+
+
+## A crab is ashore beside somebody who stayed, though its player had watched one who sailed (la-mar-con-lo-suyo).
+func test_whoever_walks_as_a_crab_has_the_music_of_the_beach_and_nothing_of_a_friends_cutter() -> void:
+	var session := CrossingRig.make_session(self, 3)
+	var ground := GridTerrain.new()
+	ground.default_terrain = DataEnums.Terrain.BEACH
+	session.body(3).terrain = ground
+	_crossing = CrossingRig.launch_on(session, &"raft", [TITA] as Array[int], 100.0, SWEEP_AT_S + 40.0, _cutter())
+	session.body(HOST).meters.dead = true
+	session.watched = session.body(TITA)
+	_music = _danger(session)
+	_tunes = _vitrola(session)
+	var sounds := _run_sounds(HOST, said)
+	assert_eq([_tunes.place, _music._at_sea, sounds.riding()], [Vitrola.Place.SEA, true, _crossing], "a ghost hears with the friend at sea")
+	var crabs := Cangrejos.of(session)
+	crabs.set_physics_process(false)
+	assert_true(crabs.answer(HOST, Cangrejos.Ask.COME, 3))
+	crabs.step(0.0)
+	assert_true(crabs.has(HOST))
+	assert_eq(session.watched, session.body(TITA))
+	var most: Dictionary[StringName, float] = {&"march": 0.0, &"motor": 0.0}
+	var at_sea_steps: int = 0
+	for i: int in 2000:
+		if _crossing.cutter.phase(_crossing) == CrossingCutter.Phase.CHASE:
+			_paddle_away(_crossing.body_of(TITA))
+		_sail(STEP_S)
+		sounds.step(STEP_S)
+		most[&"march"] = maxf(most[&"march"], _asked_march())
+		most[&"motor"] = maxf(most[&"motor"], sounds.audio.loop_target(RunSounds.PATROL_MOTOR))
+		if _crossing.finished:
+			break
+		if _tunes.place != Vitrola.Place.ISLAND or TUNES.sea_day.has(_tunes.tune):
+			at_sea_steps += 1
+	assert_eq(at_sea_steps, 0, "the beach's own tunes all the while")
+	assert_eq([_crossing.finished, _crossing.cutter.outcome], [true, CrossingCutter.Outcome.LOST])
+	assert_eq(most, {&"march": 0.0, &"motor": 0.0} as Dictionary[StringName, float], "no boat comes to that beach")
+	assert_eq(said, [] as Array[StringName], "nobody calls, nobody sighs and nobody lands there")
+	# A real one does have its march, by how far it is from the crab, and so has a chase beside it.
+	var crab: Vector2 = EarSpot.at(session, HOST)
+	assert_lt(crab.distance_to(session.body(3).global_position), 3.0 * TILE)
+	var boat := session.spawn_creature(GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData, crab + Vector2(4.0 * TILE, 0.0))
+	boat.set_physics_process(false)
+	boat.state_id = PatrolRoute.State.LAP
+	_music.step(STEP_S)
+	assert_eq(_asked_march(), 1.0)
+	var soldier := _chased(session, 0.0)
+	soldier.global_position = crab + Vector2(4.0 * TILE, 0.0)
+	for i: int in 10:
+		_music.step(STEP_S)
+	assert_true(_music.in_danger())
+	assert_eq([out.music_target(DANGER.danger_id), _asked_march()], [DANGER.danger_level, 0.0])
 	session.watched = null
 
 

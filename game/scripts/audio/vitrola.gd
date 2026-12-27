@@ -249,7 +249,10 @@ func _silenced() -> bool:
 	return bool(_out().call(&"turn_taken", tune if not tune.is_empty() else _pool[0]))
 
 
+# Whether this peer's player is at sea. A crab is ashore, whomever its player watched.
 func _riding() -> bool:
+	if EarSpot.as_crab(session, local_peer):
+		return false
 	var ear_peer: int = EarSpot.peer(session, local_peer)
 	for node: Node in session.get_children():
 		var crossing := node as Crossing

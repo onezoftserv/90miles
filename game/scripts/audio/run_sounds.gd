@@ -425,7 +425,7 @@ func _step_cutter() -> void:
 
 func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
 	var ear_peer: int = _ear_peer if session.run_over else EarSpot.peer(session, local_peer)
-	if result == null or not result.riders.has(ear_peer):
+	if result == null or not result.riders.has(ear_peer) or EarSpot.as_crab(session, local_peer):
 		return
 	var rider: Dictionary = result.riders[ear_peer]
 	if bool(rider.get("dead", false)):
@@ -447,8 +447,11 @@ func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
 	_out().play_sfx(&"arrival")
 
 
-## The live crossing this peer's player rides, or null (on an island).
+## The live crossing this peer's player rides, or null (on an island). con-otra-melodia: a crab is ashore, whomever its
+## player watched, and hears neither the cutter of that friend's crossing nor how it ends.
 func riding() -> Crossing:
+	if EarSpot.as_crab(session, local_peer):
+		return null
 	var ear_peer: int = EarSpot.peer(session, local_peer)
 	for node: Node in session.get_children():
 		var crossing := node as Crossing

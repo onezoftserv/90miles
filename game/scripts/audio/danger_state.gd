@@ -5,7 +5,7 @@ extends RefCounted
 ## `enter_after_s` (and the calm has lasted `min_calm_s`); DANGER turns back once it has played
 ## `min_danger_s` and no threat has been seen for `calm_after_s`. A threat that comes back during
 ## the wait starts the wait again, so the music never flickers at the edge of a chase.
-## con-otra-melodia: at sea a danger is a fin, and one sees it go: `sea_calm_after_s` stands for both.
+## con-otra-melodia: at sea one sees what was after them go, and `sea_calm_after_s` stands for both.
 
 var danger: bool = false
 # Seconds in the current state; the threat's unbroken run; seconds since the last threat.

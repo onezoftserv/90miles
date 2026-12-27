@@ -24,8 +24,10 @@ extends Node
 ## - otra-conga: the danger and the patrol have more than one tune each, which take turns (TuneTurns). And while all
 ##   there is to fear is people who look for somebody, they are heard on tiptoe (`hunt_id`) in place of the danger's tune.
 ## - con-otra-melodia: what was after somebody on an island stays there: as they push off the danger is over at once, and
-##   as they land the sea's is. Out there it ends as the fin goes (`sea_calm_after_s`), and the patrol is the coast guard's
-##   cutter, which has the march from its call until it has passed or lost them.
+##   as they land the sea's is. Out there it ends as the fin goes (`sea_calm_after_s`), but not with the next one right
+##   behind it (`sea_next_fin_s`), nor between two bites at whoever swims (`water_states`). The patrol is the coast
+##   guard's cutter, which has the march from its call until it has passed or lost them.
+## - And whoever walks as a crab is ashore, whomever they watched: the threats and the boats are those near the crab.
 ## A stem the sound bank does not have stays silent (AudioManager.set_music_level).
 
 ## How a threat stands to this peer's player: none, one somewhere on the island, one within reach.
@@ -52,6 +54,7 @@ var _patrol_step: int = 0
 var _gone_s: float = 0.0
 var _far_s: float = 0.0
 var _near: Dictionary[StringName, bool] = {}
+var _water: Dictionary[StringName, bool] = {}
 var _island: Dictionary[StringName, bool] = {}
 # otra-conga: whether the hunt has the danger's place, and the seconds since anything was last after somebody.
 var _hunt: bool = false
@@ -148,7 +151,7 @@ func _step_patrol(delta: float) -> void:
 func _comes_back() -> bool:
 	var body: PlayerBody = _viewer()
 	return body != null and _riding() == null \
-			and march_due(PatrolForecast.boats_of(session), body.global_position, EarClock.world_s(tuning.patrol_hold_s - _gone_s), tuning)
+			and march_due(PatrolForecast.boats_of(session), _here(body), EarClock.world_s(tuning.patrol_hold_s - _gone_s), tuning)
 
 
 ## que-la-musica-respire: whether whoever stands at `at_px` begins to hear the march of one of `boats` in less than
@@ -215,8 +218,9 @@ func threat_kind() -> Threat:
 	if body == null:
 		return Threat.NONE
 	var crossing: Crossing = _riding()
-	if crossing != null and shark_near(crossing, tuning):
+	if _fin_near(crossing):
 		return Threat.NEAR
+	var here: Vector2 = _here(body)
 	var found: Threat = Threat.NONE
 	var lit: bool = false
 	var reach_px: float = (tuning.disengage_tiles if state.danger else tuning.engage_tiles) * TILE_PX
@@ -225,8 +229,8 @@ func threat_kind() -> Threat:
 		if creature == null or creature.is_queued_for_deletion() or creature.data == null:
 			continue
 		var key: StringName = key_of(creature)
-		var away_px: float = creature.global_position.distance_to(body.global_position)
-		if _near.has(key) and away_px <= reach_px:
+		var away_px: float = creature.global_position.distance_to(here)
+		if _hunts(key, crossing) and away_px <= reach_px:
 			return Threat.NEAR
 		if crossing == null and _island.has(key):
 			if away_px <= tuning.ease_beyond_tiles * TILE_PX:
@@ -247,8 +251,9 @@ func pursued() -> bool:
 	if body.captive or _somebody_to_free():
 		return true
 	var crossing: Crossing = _riding()
-	if crossing != null and shark_near(crossing, tuning):
+	if _fin_near(crossing):
 		return true
+	var here: Vector2 = _here(body)
 	var reach_px: float = (tuning.disengage_tiles if state.danger else tuning.engage_tiles) * TILE_PX
 	for node: Node in session.entities.get_children():
 		var creature := node as Creature
@@ -259,8 +264,8 @@ func pursued() -> bool:
 		var key: StringName = key_of(creature)
 		if tuning.search_states.has(key):
 			continue
-		var away_px: float = creature.global_position.distance_to(body.global_position)
-		if _near.has(key) and away_px <= reach_px:
+		var away_px: float = creature.global_position.distance_to(here)
+		if _hunts(key, crossing) and away_px <= reach_px:
 			return true
 		if crossing == null and _island.has(key) and (away_px <= tuning.ease_beyond_tiles * TILE_PX or not tuning.sight_states.has(key)):
 			return true
@@ -309,6 +314,38 @@ static func shark_near(crossing: Crossing, numbers: DangerMusicTuning) -> bool:
 	return false
 
 
+## con-otra-melodia: whether the next shark pass of `crossing` is warned within `sea_next_fin_s`, by the plan every peer has.
+static func fin_due(crossing: Crossing, numbers: DangerMusicTuning) -> bool:
+	if crossing.plan == null:
+		return false
+	for index: int in crossing.plan.events.size():
+		var beat := crossing.plan.events[index] as CrossingBeat
+		if beat.kind != CrossingBeat.Kind.SHARK_PASS or crossing.fins.has(index) or crossing.shooed.has(index) or crossing.elapsed_s >= beat.time_s:
+			continue
+		if beat.time_s - crossing.tuning.shark_lead_s - crossing.elapsed_s <= numbers.sea_next_fin_s:
+			return true
+	return false
+
+
+# con-otra-melodia: whether a fin is after whoever rides `crossing`. One that is about to be warned starts no danger, and
+# keeps one that plays: the tune would go again as soon as it was back.
+func _fin_near(crossing: Crossing) -> bool:
+	return crossing != null and (shark_near(crossing, tuning) or state.danger and fin_due(crossing, tuning))
+
+
+# Whether a creature in the state `key` is after somebody. con-otra-melodia: at sea so is one that has bitten and only waits
+# to bite again, while anybody is in the water.
+func _hunts(key: StringName, crossing: Crossing) -> bool:
+	return _near.has(key) or _water.has(key) and crossing != null and _somebody_in_water(crossing)
+
+
+static func _somebody_in_water(crossing: Crossing) -> bool:
+	for peer: int in crossing.peers():
+		if crossing.rider_state(peer) == Crossing.Rider.IN_WATER:
+			return true
+	return false
+
+
 ## The patrol layer's raw level (0 to 1) from the nearest patrol boat: growing over the horizon
 ## warning, by distance while a boat is in sight, full while its squad's dinghy is out. con-otra-melodia: on a crossing,
 ## from its cutter.
@@ -319,12 +356,13 @@ func patrol_raw() -> float:
 	var crossing: Crossing = _riding()
 	if crossing != null:
 		return cutter_level(crossing, tuning)
+	var here: Vector2 = _here(body)
 	var loudest: float = 0.0
 	for node: Node in session.entities.get_children():
 		var boat := node as Creature
 		if boat == null or boat.is_queued_for_deletion() or not boat.is_patrol():
 			continue
-		var tiles: float = boat.global_position.distance_to(body.global_position) / TILE_PX
+		var tiles: float = boat.global_position.distance_to(here) / TILE_PX
 		loudest = maxf(loudest, boat_level(boat.state_id, boat.squad_state, boat.route_t, boat.data.patrol.horizon_warning_s, tiles, tuning))
 	return loudest
 
@@ -390,9 +428,12 @@ func _send(danger: float, patrol: float, boss: float, hunt: float = 0.0) -> void
 
 func _index_states() -> void:
 	_near.clear()
+	_water.clear()
 	_island.clear()
 	for key: StringName in tuning.near_states:
 		_near[key] = true
+	for key: StringName in tuning.water_states:
+		_water[key] = true
 	for key: StringName in tuning.island_states:
 		_island[key] = true
 
@@ -405,8 +446,16 @@ func _viewer() -> PlayerBody:
 	return body
 
 
-# The live crossing this peer's player rides, or null (on an island).
+# Where `body`'s danger is measured from: a crab's own place while this peer's player walks as one.
+func _here(body: PlayerBody) -> Vector2:
+	var ear: Variant = EarSpot.at(session, local_peer)
+	return ear as Vector2 if ear != null else body.global_position
+
+
+# The live crossing this peer's player rides, or null (on an island, where a crab is too, whomever its player watched).
 func _riding() -> Crossing:
+	if EarSpot.as_crab(session, local_peer):
+		return null
 	var ear_peer: int = EarSpot.peer(session, local_peer)
 	for node: Node in session.get_children():
 		var crossing := node as Crossing

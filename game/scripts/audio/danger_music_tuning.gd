@@ -34,6 +34,9 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 @export var disengage_tiles: float = 11.0
 ## At sea a warned shark fin is a threat from its warning until this long after its strike time.
 @export var shark_linger_s: float = 2.0
+## con-otra-melodia: the states in which a creature at sea has bitten and waits to bite again. While anybody is in the water it
+## is as much of a threat as in `near_states`.
+@export var water_states: Array[StringName] = []
 
 @export_group("People who look")
 ## otra-conga: what plays in place of the danger's tune while all there is to fear is people who look for somebody, and
@@ -60,6 +63,9 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 ## con-otra-melodia: on a crossing, the seconds with no threat before the danger ends, however short it was. A fin goes for
 ## good when it goes, and a chase on an island comes back.
 @export var sea_calm_after_s: float = 3.0
+## con-otra-melodia: and a danger that plays there goes on when the next fin is warned within this many seconds, for the tune
+## would hardly be back.
+@export var sea_next_fin_s: float = 8.0
 
 @export_group("A danger that is far")
 ## que-la-musica-respire: a threat of the island's kind (`island_states`) farther than this from the viewer is far. After
@@ -131,13 +137,13 @@ func problems() -> PackedStringArray:
 		found.append("danger_id is empty")
 	if near_states.is_empty() and island_states.is_empty():
 		found.append("no state is a threat")
-	for key: StringName in near_states + island_states:
+	for key: StringName in near_states + water_states + island_states:
 		var parts: PackedStringArray = String(key).split(".")
 		if parts.size() != 2 or not CreatureData.Behavior.has(parts[0]) or parts[1].is_empty():
 			found.append("%s is not <Behavior>.<STATE>" % key)
 	if engage_tiles <= 0.0 or disengage_tiles < engage_tiles:
 		found.append("disengage_tiles must be at least engage_tiles, both above 0")
-	if enter_after_s < 0.0 or min_danger_s <= 0.0 or calm_after_s <= 0.0 or min_calm_s < 0.0 or sea_calm_after_s <= 0.0:
+	if enter_after_s < 0.0 or min_danger_s <= 0.0 or calm_after_s <= 0.0 or min_calm_s < 0.0 or sea_calm_after_s <= 0.0 or sea_next_fin_s < 0.0:
 		found.append("the hold times must be positive")
 	if patrol_far_tiles <= patrol_near_tiles:
 		found.append("patrol_far_tiles must be beyond patrol_near_tiles")

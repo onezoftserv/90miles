@@ -13,12 +13,13 @@ And while friends arrive in the lobby, for two minutes or for fifteen, the title
 - **The sea keeps its tune.** A shark comes, the conga plays, the shark goes, and three seconds later the same tune goes on from where it was.
 - **What was after them stays behind.** The danger of an island is over as they push off, and that of the sea as they land.
 - **The cutter has the march** from its call until it has passed or lost them, and as it loses them the sigh of "Nos perdieron" is heard, as it is ashore.
+- **Whoever walks as a crab has the music of the beach**, though the friend they had watched has sailed.
 - **The lobby has a tune of its own**, a danzón-chá at a domino table where one chair is still empty. It is long, softer than the title's, and people can talk over it.
 - Four new pieces, and no other new sound.
 
 ## Impact
 
-- Specs: `audio`. Five new requirements and eight that are brought up to date. Of those eight, one ("The shell's music outlives a run") has its newest text in `a-tono`, two in `que-la-musica-respire` and three in `otra-conga`, which are built and not archived, so those are archived first. `la-mar-con-lo-suyo` shares no requirement with this change.
-- Code: `Vitrola`, `DangerMusic`, `DangerState` and the two tunings; one question more in `RunSounds` about the cutter; the shell's own music (`SoundBank.lobby_music`, `GameShell.play_shell_music`, `SoundWarmer`). `AudioManager` is as it was. Nothing in the simulation, the saves or the network changes.
+- Specs: `audio`. Six new requirements and nine that are brought up to date. Of those nine, one ("The shell's music outlives a run") has its newest text in `a-tono`, two in `que-la-musica-respire` and four in `otra-conga`, which are built and not archived, so those are archived first. `la-mar-con-lo-suyo` shares no requirement with this change.
+- Code: `Vitrola`, `DangerMusic`, `DangerState` and the two tunings; one question more in `RunSounds` about the cutter, and in the three listeners that a crab is ashore; the shell's own music (`SoundBank.lobby_music`, `GameShell.play_shell_music`, `SoundWarmer`). `AudioManager` is as it was. Nothing in the simulation, the saves or the network changes.
 - Data: four scores and their files, the sound bank, the mix, licences and credits.
 - `sound_log.gd`, the tool that writes down what a run of the bot sounds like, counts a listener's seconds as the game's.

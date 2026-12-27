@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The sea and the night have tunes in turn
-The sea SHALL have two tunes by day (`sea_day`, `sea_day_punto`) and two by night (`sea_night`, `sea_night_nengon`), and the night on an island three (`music_night`, `music_night_criolla`, `music_night_trova`). These lists, and those of a squall, SHALL go round: each run SHALL open each of them with the tune after the one that the run before opened it with, by the number of the run ("The first beach has two mornings"), and within a run each list SHALL go on from the last tune that was heard of it, from one crossing to the next and from one night to the next. So within a run no list with more than one tune SHALL give the same one twice running, but for one that was hardly begun. A tune that was stopped before `heard_after_s`, by another music or by the place, SHALL count as not heard and SHALL be the next one still. A tune that plays to its end SHALL count as heard, and so SHALL one whose file is missing. A run that was left for later and goes on SHALL open its lists as it did at first. No list SHALL name a tune twice, and the tuning's `problems()` SHALL say so of one that does. A new tune SHALL be a word in the data (`vitrola_tuning.tres`). Each peer SHALL go by its own profile and its own ears, and this SHALL be the same with exactly one player, offline: no synced property, no RPC and none of the game's random numbers.
+The sea SHALL have two tunes by day (`sea_day`, `sea_day_punto`) and two by night (`sea_night`, `sea_night_nengon`), and the night on an island three (`music_night`, `music_night_criolla`, `music_night_trova`). These lists, and those of a squall, SHALL go round: each run SHALL open each of them with the tune after the one that the run before opened it with, by the number of the run ("The first beach has two mornings"), and within a run each list SHALL go on from the last tune that was heard of it, from one crossing to the next and from one night to the next. So within a run no list with more than one tune SHALL give the same one twice running, but for one that was hardly begun. A tune that was stopped before `heard_after_s`, by another music or by the place, SHALL count as not heard and SHALL be the next one still. A tune that plays to its end SHALL count as heard, and so SHALL one whose file is missing. A run that was left for later and goes on SHALL open its lists by the number it has then ("The first beach has two mornings"), and so as it did at first when no other run was counted meanwhile. No list SHALL name a tune twice, and the tuning's `problems()` SHALL say so of one that does. A new tune SHALL be a word in the data (`vitrola_tuning.tres`). Each peer SHALL go by its own profile and its own ears, and this SHALL be the same with exactly one player, offline: no synced property, no RPC and none of the game's random numbers.
 
 #### Scenario: Solo, the crossings of a run
 - **GIVEN** one offline player in the first run of their install
@@ -17,6 +17,16 @@ The sea SHALL have two tunes by day (`sea_day`, `sea_day_punto`) and two by nigh
 - **GIVEN** one offline player on an island through a long calm night
 - **WHEN** four songs have played
 - **THEN** all three were heard, in the order of the list from the one the run begins with, and none twice running
+
+#### Scenario: Solo, a run left for later
+- **GIVEN** one offline player who left their first run for later
+- **WHEN** they go on with it and cross by night and by day
+- **THEN** they hear `sea_night` and `sea_day`, as when it began; and if a run with friends was counted meanwhile, `sea_night_nengon` and `sea_day_punto`
+
+#### Scenario: Solo, a tune with no file
+- **GIVEN** one offline player whose list for the day at sea begins with a tune that has no file
+- **WHEN** they sail by day
+- **THEN** after one rest the second tune of the list plays
 
 #### Scenario: Solo, a crossing too short to hear it
 - **GIVEN** one offline player whose tune was cut by the landing before `heard_after_s`
@@ -41,6 +51,11 @@ On a crossing, by day, by night or in a squall, the calm music SHALL NOT stop fo
 - **WHEN** the night begins
 - **THEN** the day's tune is asked down to 0, and after the danger and the short rest one of the night's is asked for
 
+#### Scenario: Solo, a shark in the squall
+- **GIVEN** one offline player whose crossing's squall has its tune
+- **WHEN** a danger or the cutter's march takes the turn and goes
+- **THEN** the same tune goes on from where it was
+
 #### Scenario: Solo, the last bar
 - **GIVEN** one offline player whose tune has fewer than `sea_least_s` seconds left
 - **WHEN** a danger takes the turn
@@ -58,6 +73,24 @@ As this peer's player begins to ride a crossing, and as they stop riding it, the
 - **GIVEN** one offline player at sea with a shark's danger on
 - **WHEN** they land
 - **THEN** the danger's tune is asked down to 0 at once
+
+#### Scenario: Solo, somebody waits for them ashore
+- **GIVEN** the same player, and a soldier who runs after them as they land
+- **WHEN** the danger's enter delay has passed
+- **THEN** the danger's tune is asked for, and it is the one that had the turn
+
+### Requirement: A crab has the music of the beach
+A dead player who walks as a crab is ashore, beside somebody who stayed, whomever they had watched before. For them the run's tunes, the danger, the patrol's march, the beds of the sea and the weather and the motors SHALL be those of the island, and what is near SHALL be measured from where the crab is. They SHALL hear neither the march, the motor, the loudhailer, the siren nor `lost_them` of a cutter on a friend's crossing, nor how that crossing ends. A dead player who watches a friend at sea and is no crab SHALL go on hearing with that friend. Alone there is nobody to be a crab beside, and nothing changes with exactly one player, offline. It SHALL be read from what the peer already draws: no synced property and no RPC.
+
+#### Scenario: A cutter far out
+- **GIVEN** three players, of whom one is dead and had watched the second, who has sailed, and walks as a crab beside the third
+- **WHEN** a cutter comes for the second, chases them and loses them, and they land
+- **THEN** the crab's player hears none of it, and has the island's tune
+
+#### Scenario: A boat of that beach
+- **GIVEN** the same crab
+- **WHEN** a patrol boat of the island comes near it, and then a soldier runs after somebody beside it
+- **THEN** it has the boat's march, and then the danger's tune
 
 ### Requirement: The cutter has the march and leaves a sigh
 While this peer's player rides a crossing with a coast guard cutter, the raw level of the patrol layer SHALL be the cutter's: from 0 to 1 over the `lead_s` of its call, 1 while its light looks for them, while it chases them and as it rams them, and 0 before its call, in port and from the moment it has passed or lost them. The level SHALL move in the same steps as a boat's, with whichever of the marches has the turn, and a shark's danger SHALL silence it as any danger does. It SHALL be the same for the American cutter. As the cutter loses them, `lost_them` SHALL be heard once by every peer that rides the crossing. A pass that saw nobody SHALL say nothing, nor SHALL a ram, and a peer that first sees the crossing when it is already lost, or still settles, SHALL hear nothing. This SHALL work the same with exactly one player, offline. It SHALL be read from the pass as the peer holds it: no synced property, no RPC, nothing written to the crossing and none of the game's random numbers.
@@ -111,6 +144,29 @@ While the shell is in a group's lobby its loop SHALL be `music_lobby_domino`: fo
 - **THEN** the lobby's loop was never asked for
 
 ## MODIFIED Requirements
+
+### Requirement: A real threat starts the danger stem
+Each peer SHALL work out, from state the host already syncs, whether a real threat is engaged on its own player, and SHALL ask the audio service for the danger stem at its level while its danger state is on, eased as "A danger that is far eases" says, and at 0 while it is off. The danger stem is whichever of the danger's tunes has the turn ("The danger has two tunes"), or the hunt while all there is to fear is people who look ("People who look are heard on tiptoe"). A threat is: a creature in a state the tuning lists as near, within the tuning's reach of the player; a creature in a state the tuning lists as island-wide, anywhere, while the player is not riding a crossing; on the crossing the player rides, a warned shark fin that was not shooed, until the tuning's linger after its strike time; or, there too, a creature within that reach that has bitten and waits to bite again (the tuning's `water_states`), while any rider is in the water. A warning (a raid gathered at its nest, a patrol boat on its lap or on the horizon, a dinghy rowing in) SHALL NOT be a threat. A player who is dead or has no body hears no danger. This SHALL work the same with exactly one player, offline.
+
+#### Scenario: A patrol alert, solo
+- **GIVEN** one offline player on an island whose patrol boat goes on alert
+- **WHEN** the alert has lasted the enter delay
+- **THEN** the danger stem is asked for at its level: the hunt if the boat searches, a tune of the danger if its light is on the player
+
+#### Scenario: A chase out of reach
+- **GIVEN** a crab chasing someone more than the engage reach from this peer's player
+- **WHEN** the peer reads its state
+- **THEN** it is not a threat to this peer
+
+#### Scenario: A fin beside the raft
+- **GIVEN** a rider on a crossing whose shark pass was warned
+- **WHEN** the fin was not shooed and its strike is not more than the linger behind
+- **THEN** it is a threat; a shooed fin is not
+
+#### Scenario: Solo, in the water with a hammerhead
+- **GIVEN** one offline player who fell in from a raft that a hammerhead follows
+- **WHEN** it bites, swims off for its eight seconds, and comes back to bite again
+- **THEN** the danger's tune plays from its first stalk without a stop; and once the player is back aboard it is asked down to 0 `sea_calm_after_s` later
 
 ### Requirement: The shell's music outlives a run
 The title's loop SHALL play under every menu but a group's lobby, which has a loop of its own ("The lobby has a tune of its own"), and both SHALL be silent in a run and under the summary. The summary SHALL start its ending's theme, a lost run's after its falling tune ("The losing tune comes first and then its theme"). A run's end SHALL end the run's loops ("Loops end with the run") and keep the title's, the lobby's and the endings' loops.
@@ -255,7 +311,7 @@ The bank SHALL be able to say of a loop how many seconds it keeps its place (`ke
 - **THEN** it starts from its first bar
 
 ### Requirement: The danger state holds
-The danger state SHALL start only after a threat has lasted the tuning's enter delay, SHALL last at least the tuning's minimum, and SHALL end only after no threat has been read for the tuning's quiet wait; a threat that returns during the wait starts the wait again. After it ends, a new danger SHALL NOT start before the tuning's minimum calm. A near threat that started a danger SHALL keep it out to the tuning's wider reach. On a crossing the danger SHALL end once no threat has been read for the tuning's `sea_calm_after_s`, however short it was: a fin that has gone does not come back round a bush. As a crossing begins or ends it SHALL end at once ("What was after them stays behind").
+The danger state SHALL start only after a threat has lasted the tuning's enter delay, SHALL last at least the tuning's minimum, and SHALL end only after no threat has been read for the tuning's quiet wait; a threat that returns during the wait starts the wait again. After it ends, a new danger SHALL NOT start before the tuning's minimum calm. A near threat that started a danger SHALL keep it out to the tuning's wider reach. On a crossing the danger SHALL end once no threat has been read for the tuning's `sea_calm_after_s`, however short it was: a fin that has gone does not come back round a bush. But a danger that plays SHALL go on while the next shark pass of the crossing's plan will be warned within the tuning's `sea_next_fin_s`, for the tune would hardly be back; and no danger SHALL start before there is a fin. As a crossing begins or ends it SHALL end at once ("What was after them stays behind").
 
 #### Scenario: The threat ends
 - **GIVEN** a danger on an island that has played longer than its minimum
@@ -271,6 +327,16 @@ The danger state SHALL start only after a threat has lasted the tuning's enter d
 - **GIVEN** one offline player on a crossing whose shark is a threat for six seconds
 - **WHEN** it is none any more
 - **THEN** the danger's tune is asked down to 0 `sea_calm_after_s` later
+
+#### Scenario: Solo, a fin shooed at once
+- **GIVEN** one offline player who shoos a fin two seconds after it came
+- **WHEN** `sea_calm_after_s` has passed
+- **THEN** the danger's tune is asked down to 0, though it has not lasted the minimum that it has ashore
+
+#### Scenario: Solo, two fins a breath apart
+- **GIVEN** one offline player whose crossing has two shark passes 7.5 s apart
+- **WHEN** they shoo the first
+- **THEN** the danger's tune plays until `sea_calm_after_s` after the second is behind, without a stop between them
 
 ### Requirement: The patrol layer follows the boat in steps
 Each peer SHALL ask for the patrol stem at a level set by the nearest patrol boat: growing over its horizon warning to the tuning's horizon level, by distance while it is in sight (full within the near distance, 0 at the far distance), and the tuning's squad level while its squad's dinghy is out. The level SHALL move in the tuning's number of equal steps and SHALL change step only when the raw level is more than the tuning's slack past the edge of the current step. When the last boat is out of reach the stem SHALL stay at its lowest step if a boat will be heard again within `patrol_hold_s`, on its lap or from over the horizon, and for no longer than that; if none will, it SHALL be asked down to 0 at once. A boat that a squall keeps in port, or that waits there after it for its turn to come out, SHALL hold no march, for nobody can tell when it comes. While the danger state is on the level SHALL be multiplied by the tuning's factor, which is 0: the danger's music and the patrol's are whole pieces and never sound together. A player riding a crossing SHALL hear none of the island's boats, held or not: the layer is then the cutter's ("The cutter has the march and leaves a sigh"), and 0 where there is none. A player who is dead or without a body SHALL hear no patrol layer.

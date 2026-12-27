@@ -26,20 +26,23 @@ The names used here: the **punto** is `sea_day_punto`, beside `sea_day`; the **n
   Ashore the old rule stays. A march there may last for minutes, the conga and the march follow one another, and a tune taken up after all that is a scrap of one. At sea it is five seconds of conga.
 
   With fewer than `sea_least_s` (8 s) left, the tune is over. Nobody needs its last bar brought back.
-- **D6 A fin goes for good** (`sea_calm_after_s`, 3 s). Ashore the danger holds for ten seconds after the last threat and for eight at least, because a guard who has lost somebody may find them again, and music that stops and starts at every bush is worse than either. At sea the threat is a fin, and one is warned of it. It strikes, or is shooed, and has gone. The two seconds of its strike (`shark_linger_s`) are still danger. Three more are enough for the last bar, and for a second shark in the same moment to be the same danger. So the wait stands for both numbers there.
+- **D6 At sea one sees it go** (`sea_calm_after_s`, 3 s). Ashore the danger holds for ten seconds after the last threat and for eight at least, because a guard who has lost somebody may find them again, and music that stops and starts at every bush is worse than either. At sea the threat is a fin, and one is warned of it. It strikes, or is shooed, and has gone. The two seconds of its strike (`shark_linger_s`) are still danger. Three more are enough for the last bar. So the wait stands for both numbers there. Two things come back, and they stay one danger:
+  - *The hammerhead.* While somebody is in the water it bites, swims round the raft for eight seconds and comes again. With three seconds of calm the tune would say to a swimmer that it is over, eleven seconds before the next bite, and it would say so after each one. So what it does between two bites (`water_states`) is as much of a threat as its stalk, for as long as anybody swims. Once all are aboard it is none.
+  - *The next fin.* Every peer has the plan of the crossing. If its next shark will be warned within eight seconds (`sea_next_fin_s`, as long as `sea_least_s`), a danger that plays goes on until then. The tune would be back for a few bars, and cut again. So two fins with eleven seconds or less between them are one conga, as they nearly always were with the ten seconds of before. Whoever wonders why it does not stop is told that another one is coming, and it is true. No danger begins before there is a fin.
 - **D7 What was after them stays behind, both ways** (`DangerMusic._start_calm`). The list asked for the push off. The landing is the same thought: a shark does not come ashore, and with the hold of an island its conga played on for up to ten seconds of the beach. Both times the danger, the hunt and the held march go to nothing at once, as in the first moment of a run, and the fade of the bank takes them out. Whose turn it is among the tunes is left as it was. Whatever is engaged where they arrive starts the danger again in its usual 0.4 s.
 - **D8 The cutter has the march, and not the hunt.** The hunt says "they look for you and do not have you", and that is what the cutter's call says too. There are four reasons against it.
   - *It is a boat of the coast guard.* The march has meant that since the first island, and one voice for one thing is what makes it a warning.
   - *It has to grow.* The call lasts `lead_s` (8 s), and in that time they choose between the paddle and the rope. The motor grows with it. The hunt has one level and comes in whole.
-  - *It is too soft.* It is 5 LU under the conga, with bars for three instruments in it, and it would lie under the motor and the loudhailer for all of a pass, which lasts 13 to 23 seconds.
+  - *It is too soft.* In the bank it is 3 to 4 LU under the two marches (-27.5, beside -24.8 and -23.3), with bars for three instruments in it, and it would lie under the motor and the loudhailer for all of a pass, which lasts 13 to 23 seconds.
   - *It would leave the chase with nothing.* The hunt is followed by the conga, and the chase is 5 s long. The siren says already that one began. A change of tune in the same second would be two things for one moment.
 
   So the march goes from its first step to its last through the call, stays whole (`patrol_cutter_level`) through the light and the chase, and stops as the cutter stops caring. It is read from the pass (`CrossingCutter.phase`), which every peer has, by the same four steps as a boat's distance ashore. The American cutter has a motor and a siren of its own (`lo-que-trae-la-mar`) and the same march: to the raft it is the same thing. A shark's danger silences it as it does ashore. The cutter's window takes the other beats out of a plan, so all that can fall into its call is the end of a shark that came just before.
-- **D9 Losing it is a sigh, and a pass is not.** `lost_them` is what is heard ashore when a chase is given up, and its caption, "Nos perdieron", is true here. It plays the moment the phase turns to LOST. Ashore it waits a second and a half, for another guard may still be running. Nothing else sounds in that moment: the motor only begins to fade, and the loudhailer has no line for it. In the logged run that lost a cutter the sigh has a second and a half to itself but for a footstep, and stands 24 dB clear of all the rest. A pass that saw nobody ends with the march going out. Nobody was lost, so nobody lost them. Somebody who joins later hears nothing: the first look only seeds, as with every change this listener follows.
+- **D9 Losing it is a sigh, and a pass is not.** `lost_them` is what is heard ashore when a chase is given up, and its caption, "Nos perdieron", is true here. It plays the moment the phase turns to LOST. Ashore it waits a second and a half, for another guard may still be running. No signal and no alarm falls into it: the loudhailer has no line for a loss, and the motor only begins to fade. It does not have the moment to itself, for a cutter is mostly lost by paddling. In the two logged chases that were lost it lies over the strokes of the paddle, one every 0.8 s, and a footstep, and stands 24 and 25 dB clear of all that sounds with it (`run_mix.py`). A pass that saw nobody ends with the march going out. Nobody was lost, so nobody lost them. Somebody who joins later hears nothing: the first look only seeds, as with every change this listener follows.
 - **D10 The lobby has its own loop, and it is the shell's** (`SoundBank.lobby_music`, `GameShell.play_shell_music`). Only one flow of the shell has it, the lobby's, and that one is the host's, the guest's, the lobby that is still opening and a rematch's alike. Every other menu has the title's, so the way back crosses by itself, whether one leaves, is sent out or loses the host. The two fades are the same 2.5 s, and the levels of the two always add up to one. A guest who has not closed the summary yet keeps its theme until they go to the boat.
 - **D11 It is read second.** The lobby is one press from the title, and its file is the longest of the bank. Reading it takes 12 ms on the machine of this change, which is most of a frame, and more on a small one. It is now read right after the title's, on the thread that reads them all (`SoundWarmer`).
 - **D12 The volume bar needs nothing here.** The list was afraid that Ajustes, opened in the lobby, would have no music to judge by. It cannot be opened there. Its two doors are the title and the pause menu of a run. In both the music that plays is what it was.
 - **D13 The recorder counts a listener's seconds as the game's** (`tests/manual/sound_log.gd`). The bot plays with the engine's clock turned up six times. `EarClock` takes that for a party asleep and gives every listener a sixth of each frame. So every gap, rest and fade lasted six times too long in the logs, and `otra-conga` and `la-mar-con-lo-suyo` had to patch a copy of the game to get true numbers. Now the recorder puts the clock back to one while the nodes of a frame take their step, and up again after the last of them. Nothing of the game knows. Its header says what it counts and which older logs do not.
+- **D14 A crab has the beach's** (`_riding` in `DangerMusic` and `Vitrola`, `riding` in `RunSounds`). Whoever walks as a crab is ashore beside somebody who stayed, though the friend they had watched may have sailed. `la-mar-con-lo-suyo` decided that they hear the patrol of that beach. A cutter's march would have broken it at once: for a quarter of a minute the music would say that a boat is coming to a beach where none is. So to these three listeners a crab rides no crossing. It has the island's tunes and beds, its danger, and its boats with their march, all measured from where the crab is. Of a cutter out there it has neither the march, the motor, the voices nor the sigh. A ghost who is no crab hears with the friend they watch, as before.
 
 ## How often each is heard
 
@@ -47,8 +50,8 @@ A small script played ten runs in a row of one install, with the lengths and the
 
 | Tune | Before: seconds, crossings it opened | Now |
 | --- | --- | --- |
-| `sea_day` | 2111 s, 32 | 1215 s, 15 |
-| `sea_day_punto` | none | 1219 s, 15 |
+| `sea_day` | 2111 s, 32 | 1209 s, 15 |
+| `sea_day_punto` | none | 1213 s, 15 |
 | `sea_night` | 1166 s, 30 | 903 s, 16 |
 | `sea_night_nengon` | none | 929 s, 16 |
 | `music_night` | 1148 s | 872 s |
@@ -69,15 +72,16 @@ Some crossings, in seconds from the push off:
 | seed 3, second, 82 s, a shark and the cutter, which chases them and loses them | night tune 4 to 24, conga to 36, nothing to 61 with the cutter there, night tune from its first bar to 81 | nengón 4 to 24, conga to 29, march 30 to 43, the sigh at 43, nengón goes on to 81 |
 | seed 11, second, 61 s, pushing off with somebody looking for them, a pass of the cutter | the hunt of the beach 0 to 9, day tune 14 to 61 with the cutter there | nengón 4 to 9, dawn, day tune 14 to 21, march to 37, day tune goes on to 61 |
 | seed 11, fourth, 94 s, a shark | night tune 4 to 23, conga to 35, nothing to 60, night tune from its first bar to 94 | nengón 4 to 23, conga to 28, nengón goes on to 94 |
+| seed 11, sixth, 150 s, two fins thirteen seconds apart, a squall with a third, and a cutter | day tune 4 to 18, conga to 48, nothing to 71, storm tune to 89, conga to 101, nothing to 126, storm tune to the end | punto 4 to 18, conga to 40, dusk, night tune 45 to 66, storm tune 71 to 89, conga to 94, storm tune to 118, march to 134, storm tune to 147 |
 | seed 2, sixth, 150 s, a danger behind them, two sharks, a squall and a cutter | conga of the beach 0 to 10, nothing to 35, night tune to 54, conga 54 to 66, nothing to 90, conga to 102, nothing to 127, storm tune to the end | nengón 4 to 54, conga to 59, nengón to 66, storm tune 71 to 90, conga to 95, storm tune to 117, march to 134, storm tune to 147 |
 
 In all of them together (31 crossings, 3064 s):
 
 | | Before | Now |
 | --- | --- | --- |
-| Some music is heard | 2198 s | 2644 s |
-| The sea's own tunes | 1827 s | 2317 s |
-| Conga at sea | 370 s in 29 times, 12.4 s for most of them | 158 s in 26 times, 5.2 s for most of them |
+| Some music is heard | 2198 s | 2635 s |
+| The sea's own tunes | 1827 s | 2301 s |
+| Conga at sea | 370 s in 29 times, 12.4 s for most of them | 164 s in 25 times, 5.2 s for most of them |
 | March at sea | none | 169 s |
 | The sigh | none | 2 |
 
@@ -85,28 +89,28 @@ What each run hears of the calm tunes, in seconds, and in brackets how many time
 
 | Run | `sea_day` | Punto | `sea_night` | Nengón | `sea_storm` | `music_night` | Criolla | Trova |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| seed 3, alone, 2733 s | 239 (5), now 186 (3) | 90 (2) | 93 (5), now 124 (2) | 58 (1) | 58 (1), now 41 (1) | 128 (5), now 26 (1) | none, now 103 (4) | none |
-| seed 11, alone, 1976 s | 225 (5), now 120 (2) | 113 (3) | 115 (3), now 84 (2) | 103 (3) | 42 (2), now 55 (1) | 211 (5), now 133 (3) | none, now 43 (2) | 48 (1) |
-| seed 2, alone, 2111 s | 217 (3), now 158 (2) | 42 (1) | 180 (5), now 132 (2) | 117 (3) | 22 (1), now 55 (1) | 130 (3), now 68 (2) | 5 (1), now 64 (1) | none |
-| seed 5, four players, 6341 s | 190 (5), now 154 (2) | 90 (1) | 81 (4), now 63 (2) | 62 (1) | none | 321 (6), now 152 (3) | 80 (4), now 165 (4) | 90 (3) |
-| seed 5, two novices, 2511 s | 192 (6), now 148 (2) | 111 (3) | 100 (5), now 125 (2) | 26 (1) | 73 (3), now 59 (3) | 189 (4), now 130 (2) | 45 (1), now 56 (1) | 59 (2) |
+| seed 3, alone, 2733 s | 239 (5), now 184 (3) | 90 (1) | 93 (5), now 124 (2) | 58 (1) | 58 (1), now 41 (1) | 128 (5), now 26 (1) | none, now 103 (4) | none |
+| seed 11, alone, 1976 s | 225 (5), now 120 (2) | 106 (3) | 115 (3), now 84 (2) | 103 (3) | 42 (2), now 55 (1) | 211 (5), now 133 (3) | none, now 30 (1) | 48 (1) |
+| seed 2, alone, 2111 s | 217 (3), now 158 (2) | 42 (1) | 180 (5), now 132 (2) | 116 (3) | 22 (1), now 55 (1) | 130 (3), now 68 (2) | 5 (1), now 64 (1) | 14 (1) |
+| seed 5, four players, 6341 s | 190 (5), now 154 (2) | 90 (1) | 81 (4), now 63 (2) | 62 (1) | none | 321 (6), now 158 (3) | 80 (4), now 140 (4) | 123 (3) |
+| seed 5, two novices, 2511 s | 192 (6), now 148 (2) | 106 (2) | 100 (5), now 125 (2) | 26 (1) | 73 (3), now 59 (3) | 189 (4), now 130 (2) | 45 (1), now 61 (2) | 59 (2) |
 
 - **The sea is not without quiet.** After a tune that has played to its end there is still a rest of ten seconds or more, and the first five of each crossing. What is gone is the hole after each danger.
 - **The shore is as it was.** Conga, hunt and march play there for as long as before, to the second, in each of the five runs.
-- **Five times in the 31 crossings a tune began in the last ten seconds**, and twice before the change. That tune opens the next crossing (D4).
+- **Three times in the 31 crossings a tune began in the last ten seconds**, and twice before the change. That tune opens the next crossing (D4).
 
 ## Left out
 
 - **A list for the squall at sea.** There is one tune for it, and no second one was written.
-- **The turn of the lists kept with a run that is left for later.** Whoever comes back to a run hears each list from the tune that the run began with. To know better would take one more thing in the save, for which of two tunes comes first.
+- **The turn of the lists kept with a run that is left for later.** Whoever comes back to a run hears each list by the number that the run has then, as they do the first beach: from the tune it began with, or from the one after it if another run was counted meanwhile. To go on from the last one heard would take one more thing in the save, for which of two tunes comes first.
 - **No tune begun just before a landing.** `que-la-musica-respire` holds a tune back when a march is about to stop it. The same could be asked of a landing. But a crossing's end is moved by what happens on it, and a tune that has begun says that the shore is not here yet.
 - **A sigh for a pass** (D9) and **the hunt for the call** (D8).
-- **A crab's ears.** Whoever walks as a crab beside a friend who stayed, and had watched one who sailed, hears the music and the cutter of that crossing and not of the beach. `la-mar-con-lo-suyo` put the patrol's sounds right for them. The music and the cutter were already so, and the march follows the cutter's motor.
+- **What a friend's raft says of itself, to a crab** (D14): its boards, its ropes, a swell that is coming. Those are other listeners' (`SeaSounds`, `SeaSigns`, `WorldSounds`), they were so before, and nothing here is laid over them.
 
 ## Reference games
 
 - **Shattered Pixel Dungeon** (`Music.playTracks(tracks, chances, shuffle)`: two lists are the same if one is the other begun at another place, "identical or merely shifted"; `SurfaceScene.create()` begins with `THEME_2` the list that `TitleScene.create()` begins with `THEME_1`): borrowed, the list that goes round and is begun elsewhere. (`Music.play()` and `playTracks()` both call `reset()`, so when `SEWERS_TENSE` ends, `SewerLevel.playLevelMusic()` starts the sewers' list from its first track again): rejected, it is what our sea did. (`Ghost.java`: as the ghost's quest is taken the music goes out over a second, `Music.fadeOut(1f, ...)`, and only then does the other begin): rejected for the lobby, where the two cross. (`TitleScene`, `RankingsScene`, `JournalScene`, `ChangesScene` and `WelcomeScene` ask for the same list, so it goes on from one to the next): borrowed, every menu but the lobby has the title's. It has no lobby.
-- **Brogue CE** (`RogueMain.c`, `startLevel()`: a monster that tracks the player's scent and is near enough gets `STATUS_ENTERS_LEVEL_IN` and comes down the stairs behind them): rejected, and it is why D7 can be so plain. There a chase goes on through the door. Here nobody swims after a raft. (`Monsters.c`, `updateMonsterState()`: who tracks a scent and has lost it goes back to wandering on that very turn, with no wait): borrowed for the cutter, whose march stops as it loses them. It has no music.
+- **Brogue CE** (`RogueMain.c`, `startLevel()`: a monster that tracks the player's scent and has a way to the stairs gets `STATUS_ENTERS_LEVEL_IN`, the turns that its walk there takes, 150 at most, and then comes down behind them, from however far it was): rejected, and it is why D7 can be so plain. There a chase goes on through the door. Here nobody swims after a raft. (`Monsters.c`, `updateMonsterState()`: who tracks a scent and has lost it goes back to wandering on that very turn, with no wait): borrowed for the cutter, whose march stops as it loses them. It has no music.
 - **Dungeon Crawl Stone Soup** (`mon-behv.cc`, `shake_off_monsters()`: somebody who has slipped away is remembered for a little while, `foe_memory` cut to 50, so that a monster still comes to where they were): borrowed for the fin's three seconds, a short memory in place of the long one. It has no music.
 - **Don't Starve Together** (wiki "Soundtrack/DST", as `la-vitrola` read it; `docs/REFERENCE_DST.md` has no entry on music): sailing has a piece of its own. Borrowed then, and now it is two and two. A wave of hounds is announced by growls that grow ([Hound/DST](https://dontstarve.wiki.gg/wiki/Hound/DST), in `docs/REFERENCE_DST.md`). Borrowed again: the march grows through the cutter's call.
 
@@ -117,7 +121,7 @@ One offline player has all of it but the lobby: the tunes in turn, the sea that 
 ## Risks
 
 - **Nobody has listened to it.** The pieces were judged by their notes, their numbers and their pictures. Whoever plays it first with the sound on should hear three things: the nengón under the oars, a tune that comes back after a shark, and the march over the cutter's motor.
-- **The march over the motor.** Both are of the coast guard and both grow through the call. In the mix of a logged pass (`run_mix.py`) the two are as loud as each other, -25.5 and -25.7, nothing clips, and the loudhailer and the siren stand 23 dB clear. If it is too much all the same, `patrol_cutter_level` is the number to turn.
+- **The march over the motor.** Both are of the coast guard and both grow through the call. In the mix of a logged pass (`run_mix.py`) the two are as loud as each other, -25.5 and -25.4, nothing clips, and the loudhailer and the siren stand 21 dB clear. If it is too much all the same, `patrol_cutter_level` is the number to turn.
 - **A tune taken up in the middle of a bar.** It stops where the fade ends and goes on from there, not at a phrase. It comes back over three seconds, so the ear is given a tune and not a cut.
 - **The nengón falls asleep.** In the middle of the piece the oar stops and the tres with it, for a joke. Somebody who does not know it may take the bar of silence for the end.
 - **A run of the bot is no player.** It was chased and lost twice by the cutter in 31 crossings, was never quicker than it had to be, and sat in no lobby.
