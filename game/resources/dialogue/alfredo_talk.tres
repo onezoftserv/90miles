@@ -1751,7 +1751,7 @@ script = ExtResource("3_line")
 id = &"alfredo_mar_turbonada_2"
 speaker_id = &"alfredo"
 text_es = "Mojao hasta el diploma, mijo. Y 'tá en Hialeah."
-text_en = "Soaked to my diploma, mijo. And it's in Hialeah."
+text_en = "Even my diploma's soaked, mijo. And it's in Hialeah."
 emotion = 5
 slot = &"turbonada"
 

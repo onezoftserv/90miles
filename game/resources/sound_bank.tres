@@ -5604,7 +5604,7 @@ min_interval_s = 1.0
 fade_s = 1.0
 generated = true
 caption_es = "Palos alante"
-caption_en = "Sticks ahead"
+caption_en = "Debris ahead"
 
 [resource]
 script = ExtResource("1_bank")

@@ -237,7 +237,7 @@ script = ExtResource("3_line")
 id = &"ramon_la_nasa_after_1"
 speaker_id = &"ramon"
 text_es = "Anda, mijo, que a ti te queda agua por remar. La nasa que arreglamos ya cogió una. Esa te la debo."
-text_en = "Go on, mijo, you've got water left to row. The trap we mended already caught one. I owe you that one."
+text_en = "Go on, mijo, you've still got rowing to do. The trap we mended already caught a lobster. I owe you that one."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_ramon_la_nasa_after_2"]
@@ -1301,7 +1301,7 @@ script = ExtResource("3_line")
 id = &"ramon_noticias_turbonada"
 speaker_id = &"ramon"
 text_es = "Turbonada: mucho ruido y en un rato se va, como los inspectores. Tú, la lona pa'rriba."
-text_en = "A squall: lots of noise and gone in a while, like the inspectors. You get the tarp up."
+text_en = "A squall: lots of noise and then it's gone, like the inspectors. You get the tarp up."
 emotion = 5
 slot = &"turbonada"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])

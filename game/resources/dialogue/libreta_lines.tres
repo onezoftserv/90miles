@@ -1544,14 +1544,14 @@ script = ExtResource("3_dl")
 id = &"libreta_after_landing_2"
 speaker_id = &"player"
 text_es = "Allá me preguntaron de dónde venía. Me puse a hacer el cuento, y mira por dónde voy."
-text_en = "Over there they asked me where I came from. I started telling it, and look: this is as far as I've gotten."
+text_en = "Over there they asked me where I came from. I started telling the story, and look: this is as far as I've gotten."
 
 [sub_resource type="Resource" id="Line_libreta_after_landing_3"]
 script = ExtResource("3_dl")
 id = &"libreta_after_landing_3"
 speaker_id = &"player"
 text_es = "En Cayo Hueso me dijeron «'tás en tu casa». Vine a buscar las llaves."
-text_en = "In Key West they told me \"make yourself at home.\" I came back for the keys."
+text_en = "In Key West they told me, \"Make yourself at home.\" I came back for the keys."
 
 [sub_resource type="Resource" id="State_after_landing"]
 script = ExtResource("2_ds")
@@ -1612,7 +1612,7 @@ script = ExtResource("3_dl")
 id = &"libreta_soltaron_1"
 speaker_id = &"player"
 text_es = "Llegué en lancha, y de la guardia. No me lo va a creer nadie: el Estado me dejó donde yo iba."
-text_en = "Came in by boat, the guard's own. Nobody'll believe me: the State dropped me off right at my stop."
+text_en = "Came in by patrol boat, no less. Nobody'll believe me: the State dropped me off right at my stop."
 
 [sub_resource type="Resource" id="Line_libreta_soltaron_2"]
 script = ExtResource("3_dl")

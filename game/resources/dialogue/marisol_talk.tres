@@ -1650,7 +1650,7 @@ script = ExtResource("3_line")
 id = &"marisol_mar_lancha_2"
 speaker_id = &"marisol"
 text_es = "Metí la barriga to' el rato. Como si se pudiera."
-text_en = "I sucked in my belly the whole time. Like it'd go."
+text_en = "I sucked in my belly the whole time. As if I could."
 emotion = 5
 slot = &"lancha"
 
@@ -1858,7 +1858,7 @@ script = ExtResource("3_line")
 id = &"marisol_flask_empty_1"
 speaker_id = &"marisol"
 text_es = "Se me acabó el agua, y aquí la sed viene por dos. ¿Te queda un poquito?"
-text_en = "I'm out of water, and in here the thirst comes for two. Got a little left?"
+text_en = "I'm out of water, and I'm thirsty for two. Got a little left?"
 emotion = 3
 
 [sub_resource type="Resource" id="Line_marisol_flask_empty_2"]

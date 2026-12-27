@@ -34,7 +34,7 @@ script = ExtResource("3_line")
 id = &"tania_join_1"
 speaker_id = &"tania"
 text_es = "Llévame contigo. Si hay algo escrito en este mar, yo lo encuentro, y sé cuándo vuelve la lancha. Pero óyeme bien: a mí no me agarran. Un desembarco más y me tiro al agua. Hashtag PresaNo."
-text_en = "Take me with you. If there's anything written on this sea, I'll find it, and I know when the patrol boat comes back. But listen good: they don't catch me. One more landing and I'm in the water. Hashtag NeverJailed."
+text_en = "Take me with you. If there's anything written on this sea, I'll find it, and I know when the patrol boat comes back. But listen good: they don't catch me. One more raid and I'm in the water. Hashtag NeverJailed."
 emotion = 4
 
 [sub_resource type="Resource" id="Effect_come"]
@@ -464,7 +464,7 @@ script = ExtResource("3_line")
 id = &"tania_join_2"
 speaker_id = &"tania"
 text_es = "Yo voy. Te leo to' los letreros de este mar y te aviso cuándo vuelve la lancha. Pero un desembarco más y me tiro al agua: entrevistas no doy. Hashtag SinDeclaraciones."
-text_en = "I'm coming. I'll read you every sign out here and tell you when the patrol boat's due. But one more landing and I'm in the water: no interviews. Hashtag OffTheRecord."
+text_en = "I'm coming. I'll read you every sign out here and tell you when the patrol boat's due. But one more raid and I'm in the water: no interviews. Hashtag OffTheRecord."
 
 [sub_resource type="Resource" id="State_join_2"]
 script = ExtResource("2_state")
@@ -1934,7 +1934,7 @@ script = ExtResource("3_line")
 id = &"tania_forecast_anchored_1"
 speaker_id = &"tania"
 text_es = "Los guardias en calzoncillos y yo sin cámara. Hashtag ExclusivaPerdida."
-text_en = "The guards in their underwear and me without a camera. Hashtag LostExclusive."
+text_en = "The guards in their underwear and me without a camera. Hashtag MissedScoop."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_tania_forecast_anchored_2"]
@@ -1984,7 +1984,7 @@ script = ExtResource("3_line")
 id = &"tania_flask_filled_2"
 speaker_id = &"tania"
 text_es = "Gracias. En mi cuadra el agua viene un día sí y seis no. Hashtag Exclusiva."
-text_en = "Thanks. On my block the water comes one day yes, six days no. Hashtag Exclusive."
+text_en = "Thanks. On my block the water comes one day and skips six. Hashtag Exclusive."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_tania_flask_filled_3"]

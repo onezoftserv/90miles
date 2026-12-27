@@ -500,7 +500,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_acta"
 speaker_id = &"rodriguez"
 text_es = "Se procede a la devolución al punto de partida. Se decomisan los medios de ignición y la balsa, si la hubiere."
-text_en = "The return to the point of departure is carried out. The means of ignition are confiscated, as is the raft, if any."
+text_en = "The return to the point of departure will now proceed. The means of ignition are confiscated, as is the raft, if any."
 
 [sub_resource type="Resource" id="Resource_f75kx"]
 script = ExtResource("7_ove2u")
@@ -1482,7 +1482,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_b_acta"
 speaker_id = &"rodriguez"
 text_es = "Se procede a la devolución al punto de partida. La balsa, si la hubiere, y los medios de ignición quedan bajo custodia del Estado, que carecía de ambos."
-text_en = "The return to the point of departure is carried out. The raft, if any, and the means of ignition remain in the custody of the State, which had neither."
+text_en = "The return to the point of departure will now proceed. The raft, if any, and the means of ignition remain in the custody of the State, which had neither."
 
 [sub_resource type="Resource" id="State_captura_car_singular_b"]
 script = ExtResource("2_tfpqk")
@@ -1555,7 +1555,7 @@ script = ExtResource("6_ofart")
 id = &"captura_return_d_acta"
 speaker_id = &"rodriguez"
 text_es = "Se procede a la devolución al punto de partida. Se decomisan los medios de ignición y la balsa, si la hubiere. Queda prohibido suspirar en dirección norte."
-text_en = "The return to the point of departure is carried out. The means of ignition are confiscated, as is the raft, if any. Sighing in a northerly direction is prohibited."
+text_en = "The return to the point of departure will now proceed. The means of ignition are confiscated, as is the raft, if any. Sighing in a northerly direction is prohibited."
 
 [sub_resource type="Resource" id="State_captura_return_singular_d"]
 script = ExtResource("2_tfpqk")
@@ -1776,7 +1776,7 @@ script = ExtResource("6_ofart")
 id = &"captura_primer_cayo_singular"
 speaker_id = &"rodriguez"
 text_es = "¿Y en qué casilla va el que cogen sin haber salido? No tengo pa' dónde virarte: te comes un pan en la unidad y te traigo pa' este mismo cayo."
-text_en = "Which box do I check for somebody caught before they even left? I've got nowhere to send you back to: you eat a roll at the station, and I bring you to this same cay."
+text_en = "Which box do I check for somebody caught before they even left? I've got nowhere to send you back to: you eat a roll at the station, and I bring you back to this same cay."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_t0myk")])
 
@@ -1785,7 +1785,7 @@ script = ExtResource("6_ofart")
 id = &"captura_primer_cayo_plural"
 speaker_id = &"rodriguez"
 text_es = "¿Y en qué casilla van los que cogen sin haber salido? No tengo pa' dónde virarlos: se comen un pan en la unidad y los traigo pa' este mismo cayo."
-text_en = "Which box do I check for people caught before they even left? I've got nowhere to send you all back to: you eat a roll at the station, and I bring you all to this same cay."
+text_en = "Which box do I check for people caught before they even left? I've got nowhere to send you all back to: you eat a roll at the station, and I bring you all back to this same cay."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_q1dp0")])
 

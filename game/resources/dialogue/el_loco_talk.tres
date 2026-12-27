@@ -10,7 +10,7 @@ script = ExtResource("3_line")
 id = &"el_loco_greet_1"
 speaker_id = &"el_loco"
 text_es = "¡Shh! 'Tán dando el parte. ...Na', era el viento. Siéntate, que aquí la sombra es gratis. Es lo único que es gratis."
-text_en = "Shh! The forecast's on. ...Nothing, it was the wind. Sit down, the shade here is free. It's the only thing that is."
+text_en = "Shh! The forecast's on. ...Nah, it was the wind. Sit down, the shade here is free. It's the only thing that is."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_el_loco_greet_2"]
