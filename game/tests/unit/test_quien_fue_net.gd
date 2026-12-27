@@ -334,9 +334,9 @@ func test_who_joins_one_friend_reads_their_name() -> void:
 	assert_true(await shells.begin_run())
 	get_tree().process_frame.connect(_watch)
 	papo = shells.add_client("Papo")
-	await _reads(papo, "Llegaste. Yuni anda por esta isla.", LAND_S)
+	await _reads(papo, "Llegaste. Yuni anda por aquí.", LAND_S)
 	var chela := shells.add_client("chela")
-	await _reads(chela, "Llegaste. Los tuyos andan por esta isla.", LAND_S)
+	await _reads(chela, "Llegaste. Los tuyos andan por aquí.", LAND_S)
 
 
 func test_who_joins_with_the_one_friend_at_sea_reads_whom_they_wait_for() -> void:

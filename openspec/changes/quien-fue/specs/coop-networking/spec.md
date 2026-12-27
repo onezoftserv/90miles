@@ -115,7 +115,7 @@ When a new player joins a run under way, every other player SHALL read one line 
 #### Scenario: One friend to find
 - **GIVEN** a host playing alone, on an island or out at sea on a raft with no room
 - **WHEN** a friend joins
-- **THEN** the friend reads the host's name, and that the host is somewhere on this island or out at sea
+- **THEN** the friend reads the host's name, and that the host is around here or out at sea
 
 #### Scenario: In and out
 - **GIVEN** a friend who brought their share, left and was removed

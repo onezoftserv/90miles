@@ -214,7 +214,7 @@
 
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
-| `own_ashore_one` | Llegaste. %s anda por esta isla. | You made it. %s is somewhere on this island. | new |
+| `own_ashore_one` | Llegaste. %s anda por aquí. | You made it. %s is around here. | new |
 | `own_ahead_one` | %s va por el mar. Te toca esperar en la otra orilla. | %s is out at sea. You're waiting on the other shore. | new |
 
 ## los_del_motor_talk
