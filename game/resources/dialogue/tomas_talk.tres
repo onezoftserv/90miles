@@ -1956,7 +1956,7 @@ script = ExtResource("3_line")
 id = &"tomas_greet_llegamos_1"
 speaker_id = &"tomas"
 text_es = "En el noventa y cuatro no llegué, en el dos mil cinco tampoco, y contigo sí, mijo. Me faltó práctica: no sabía ni qué hacer. Vamos otra vez."
-text_en = "In ninety-four I didn't make it, in two thousand five neither, and with you, mijo, I did. Zero practice: I didn't know what to do with myself. Let's go again."
+text_en = "In ninety-four I didn't make it, in two thousand five I didn't either, and with you, mijo, I did. Zero practice: I didn't know what to do with myself. Let's go again."
 emotion = 1
 
 [sub_resource type="Resource" id="State_greet_llegamos"]
@@ -2045,7 +2045,7 @@ script = ExtResource("3_line")
 id = &"tomas_flask_full_2"
 speaker_id = &"tomas"
 text_es = "Ya 'tá hasta la boca, mijo. Tómatela tú, que la sed no pide carné de identidad."
-text_en = "It's up to the brim, mijo. You drink it: thirst doesn't ask for your ID."
+text_en = "It's full to the top, mijo. You drink it: thirst doesn't ask for your ID."
 emotion = 1
 
 [sub_resource type="Resource" id="State_flask_full"]

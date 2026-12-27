@@ -1289,7 +1289,7 @@ script = ExtResource("3_line")
 id = &"dayana_noticias_asalto"
 speaker_id = &"dayana"
 text_es = "Te dejaron como a mi hospital, mi amor: sin na' en los estantes. Y mira, seguimos abiertos."
-text_en = "They left you like my hospital, mi amor: nothing on the shelves. And look, we're still open."
+text_en = "They left you looking like my hospital, mi amor: nothing on the shelves. And look, we're still open."
 emotion = 5
 slot = &"asalto"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_asalto")])
@@ -1342,7 +1342,7 @@ script = ExtResource("3_line")
 id = &"dayana_fed_poco_2"
 speaker_id = &"dayana"
 text_es = "Eso es lo que yo doy pa' que nadie se tome la pastilla en ayunas. ¿Y la comida, mi amor?"
-text_en = "That's what I give people so they don't take a pill on an empty stomach. And the meal, mi amor?"
+text_en = "That's what I give people so they don't take a pill on an empty stomach. So where's the meal, mi amor?"
 emotion = 5
 
 [sub_resource type="Resource" id="State_fed_poco"]

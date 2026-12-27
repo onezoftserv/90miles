@@ -11,7 +11,8 @@ extends Control
 
 const PANEL_STYLE: StringName = &"HudPanelTight"
 const PAD: Vector2 = Vector2(4.0, 2.0)
-const LINE_PX: float = 10.0
+## A line's height, by the size of the letters (que-se-vea-de-lejos: Letra's for a list).
+const BARS_TOP_PX: Array[float] = [1.0, 3.0]
 const BAR_GAP_PX: float = 4.0
 ## The head: this much of the figure from just over its top, and the gap to the words.
 const HEAD_PX: Vector2 = Vector2(18.0, 18.0)
@@ -70,6 +71,8 @@ func show_state(state: CompanionState, display_name: String, kind: CompanionNeed
 	hunger_share = state.hunger_share() if bars_shown else 0.0
 	name_label.text = display_name
 	need_label.text = need_line
+	Letra.dress(name_label, true)
+	Letra.dress(need_label, true)
 	if kind == CompanionNeed.Kind.GONE:
 		name_label.add_theme_color_override(&"font_color", tuning.gone_color)
 		need_label.add_theme_color_override(&"font_color", tuning.gone_color)
@@ -90,7 +93,7 @@ func summary() -> String:
 ## thirst and hunger share the row under the health bar, a pixel apart (la-jama).
 func bar_rects() -> Array[Rect2]:
 	var left: float = _words_left()
-	var top: float = PAD.y + LINE_PX + 1.0
+	var top: float = PAD.y + Letra.list_row_px() + BARS_TOP_PX[Letra.size]
 	var row: float = top + tuning.health_bar_px + 1.0
 	var thirst_width: float = floorf((tuning.bar_width_px - 1.0) * 0.5)
 	return [
@@ -132,10 +135,10 @@ func place() -> void:
 	panel.position = Vector2.ZERO
 	panel.size = size
 	name_label.position = Vector2(_words_left(), PAD.y)
-	name_label.size = Vector2(maxf(size.x - _words_left() - PAD.x, 0.0), LINE_PX)
+	name_label.size = Vector2(maxf(size.x - _words_left() - PAD.x, 0.0), Letra.list_row_px())
 	var left: float = _need_left()
-	need_label.position = Vector2(left, PAD.y + LINE_PX)
-	need_label.size = Vector2(maxf(size.x - left - PAD.x, 0.0), LINE_PX)
+	need_label.position = Vector2(left, PAD.y + Letra.list_row_px())
+	need_label.size = Vector2(maxf(size.x - left - PAD.x, 0.0), Letra.list_row_px())
 
 
 func _draw_art() -> void:

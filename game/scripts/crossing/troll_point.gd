@@ -30,13 +30,14 @@ const FLOAT_BOB_S: float = 0.5
 const NEAR_PX: float = 10.0
 ## The float stops this far behind the hull that is drawn.
 const ASTERN_PX: float = 5.0
-const BAR_SIZE: Vector2 = Vector2(16.0, 2.0)
+## The two bars (que-se-vea-de-lejos: 4 px tall, not 2), the lower one's outline on the upper one's.
+const BAR_SIZE: Vector2 = Vector2(16.0, 4.0)
 ## Under the riders, over the deck.
 const LINE_Z: int = -18
 ## The bars are over the riders, at the feet of who holds the line, as the ropes' is (RopePoint).
 const BARS_Z: int = 20
 const BARS_AT: Vector2 = Vector2(0.0, 8.0)
-const BARS_APART_PX: float = 4.0
+const BARS_APART_PX: float = 5.0
 ## suelta-al-caer: how long past the cast's own hold its press waits for the host's answer.
 const ANSWER_S: float = 0.5
 

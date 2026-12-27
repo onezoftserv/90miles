@@ -508,7 +508,7 @@ script = ExtResource("3_line")
 id = &"garrido_greet_fuga_1"
 speaker_id = &"garrido"
 text_es = "Inspector Garrido, Inspección Pesquera. Consta una fuga, y quien huyó se le parece muchísimo. Proceda a no alarmarse: a la lancha ya se le avisó."
-text_en = "Inspector Garrido, Fisheries Inspection. A flight is on record, and the fugitive looks a lot like you. Do not be alarmed: the boat has been told."
+text_en = "Inspector Garrido, Fisheries Inspection. An escape is on record, and the fugitive looks a lot like you. Do not be alarmed: the patrol boat has been told."
 
 [sub_resource type="Resource" id="Line_garrido_greet_fuga_2"]
 script = ExtResource("3_line")

@@ -80,8 +80,13 @@ func burning() -> bool:
 
 ## The part of the bar given up, in the box's pixels (x from, x to); empty (equal) with a full maximum.
 func cut_range() -> Vector2:
-	var left: float = 1.0 + MeterBar.FILL_SIZE.x * clampf(_shown_max / SurvivalMeters.MAX_VALUE, 0.0, 1.0)
-	return Vector2(roundf(left), 1.0 + MeterBar.FILL_SIZE.x)
+	var left: float = 1.0 + _fill().x * clampf(_shown_max / SurvivalMeters.MAX_VALUE, 0.0, 1.0)
+	return Vector2(roundf(left), 1.0 + _fill().x)
+
+
+# The bar's fill area, in the letters its row has now.
+func _fill() -> Vector2:
+	return row.fill_size() if is_instance_valid(row) else MeterBar.FILL_SIZE
 
 
 ## One frame: follows the bound meters (MetersHud steps it; a freed body shows nothing new).
@@ -94,8 +99,10 @@ func step() -> void:
 			get_parent().remove_child(self)
 		row.box.add_child(self)
 		position = Vector2.ZERO
+	var taller: bool = row != null and is_instance_valid(row) and row.box != null and size != row.box.size
+	if taller:
 		size = row.box.size
-	if max_now == _shown_max and promise_now == _shown_promise:
+	if max_now == _shown_max and promise_now == _shown_promise and not taller:
 		return
 	_shown_max = max_now
 	_shown_promise = promise_now
@@ -105,14 +112,16 @@ func step() -> void:
 func _draw() -> void:
 	var cut: Vector2 = cut_range()
 	if cut.y - cut.x >= 1.0:
-		draw_rect(Rect2(cut.x, 1.0, cut.y - cut.x, MeterBar.FILL_SIZE.y), HudStyle.OUTLINE)
-		draw_rect(Rect2(cut.x, 1.0, 1.0, MeterBar.FILL_SIZE.y), EDGE)
+		draw_rect(Rect2(cut.x, 1.0, cut.y - cut.x, _fill().y), HudStyle.OUTLINE)
+		draw_rect(Rect2(cut.x, 1.0, 1.0, _fill().y), EDGE)
 	if not shows_candle():
 		return
 	# In the middle of the part given up, or at the bar's end when that part is too thin.
 	var x: float = maxf(cut.x + 2.0, floorf((cut.x + cut.y - CANDLE_WIDTH_PX) / 2.0) + 1.0)
 	x = minf(x, cut.y - CANDLE_WIDTH_PX)
-	draw_rect(Rect2(x, 4.0, CANDLE_WIDTH_PX, 2.0), WAX)
+	# que-se-vea-de-lejos: a taller bar is a taller candle, its foot on the bar's.
+	var foot: float = _fill().y - MeterBar.FILL_SIZE.y
+	draw_rect(Rect2(x, 4.0, CANDLE_WIDTH_PX, 2.0 + foot), WAX)
 	if burning():
 		draw_rect(Rect2(x, 2.0, CANDLE_WIDTH_PX, 2.0), FLAME)
 	else:

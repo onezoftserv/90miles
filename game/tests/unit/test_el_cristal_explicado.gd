@@ -90,6 +90,14 @@ func _reads_clear(picture: GlassPicture, what: String) -> void:
 		for disc: Array in discs:
 			var near: Vector2 = (disc[0] as Vector2).clamp(words.position, words.end)
 			assert_gt(near.distance_to(disc[0]), float(disc[1]), "%s is off %s, %s" % [label.text, disc[2], what])
+	for id: StringName in picture._words:
+		var line: PackedVector2Array = picture.line_of(id)
+		for disc: Array in discs:
+			if disc[2] == String(id):
+				continue
+			for index: int in range(1, line.size()):
+				var near: Vector2 = Geometry2D.get_closest_point_to_segment(disc[0], line[index - 1], line[index])
+				assert_gt(near.distance_to(disc[0]), float(disc[1]), "the line of %s is off %s, %s" % [id, disc[2], what])
 
 
 func test_every_button_of_play_is_explained_where_it_is() -> void:

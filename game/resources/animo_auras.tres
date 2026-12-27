@@ -37,7 +37,7 @@ morale_per_s = -0.1
 radius_tiles = 4.0
 keeps_company = false
 why_es = "chaleco vacío"
-why_en = "empty vest"
+why_en = "empty life vest"
 
 [sub_resource type="Resource" id="Aura_cruz"]
 script = ExtResource("2_aura")

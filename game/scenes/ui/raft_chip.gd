@@ -18,6 +18,8 @@ const GROUP: StringName = RaftReadout.CHIP_GROUP
 const RAFT_NAME: NodePath = ^"Raft"
 ## letra-clara: the words' row (10), a 1 px gap, the bar and pips' row (5), the window's 3 px edges.
 const HEIGHT_PX: float = 22.0
+## que-se-vea-de-lejos: the same with large letters, whose row is 16.
+const LARGE_HEIGHT_PX: float = 28.0
 const PIP_SIZE: Vector2 = Vector2(3.0, 5.0)
 const PIP_GAP_PX: float = 1.0
 const BAR_HEIGHT_PX: float = 5.0
@@ -109,7 +111,11 @@ func show_readout(next: RaftReadout, source: Node, top_left: Vector2, width: flo
 		_shown_key = ""
 		return
 	position = top_left
-	size = Vector2(width, HEIGHT_PX)
+	# que-se-vea-de-lejos: what does not fit in large letters ("Almendrón 160/160") is read whole in the small ones.
+	var room: float = width - get_theme_stylebox(&"panel").get_minimum_size().x - MARK_CELL_PX - MARK_GAP_PX
+	Letra.dress(_label, true, Letra.Size.NORMAL if Letra.width_px(next.label) > room else Letra.size)
+	_label.custom_minimum_size.y = Letra.row_px()
+	size = Vector2(width, LARGE_HEIGHT_PX if Letra.is_large() else HEIGHT_PX)
 	var key: String = "%s|%.2f|%.2f|%s" % [next.label, next.value, next.maximum, next.fittings]
 	if key == _shown_key:
 		return

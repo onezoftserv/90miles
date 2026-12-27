@@ -2095,7 +2095,7 @@ script = ExtResource("3_dl")
 id = &"meter_heat_50_bleeding_1"
 speaker_id = &"player"
 text_es = "¡Qué calor, y yo echando sangre! Al agua no, que allá ponen la mesa. Sombra."
-text_en = "This heat, and me bleeding! Not the water: they're setting the table. Shade."
+text_en = "This heat, and me bleeding! Not the water: they're setting the table in there. Shade."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_meter_heat_50_bleeding_2"]
@@ -2877,7 +2877,7 @@ script = ExtResource("3_dl")
 id = &"sunstroke_at_sea_3"
 speaker_id = &"player"
 text_es = "To' da vueltas menos el mar, que era el que debía. Me bajo en la próxima."
-text_en = "Everything's spinning except the sea, and that's its job. I'm getting off at the next stop."
+text_en = "Everything's spinning except the sea, the one thing that should. I'm getting off at the next stop."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_sunstroke_at_sea_4"]
@@ -3134,7 +3134,7 @@ script = ExtResource("3_dl")
 id = &"heat_50_nublao_no_shade_3"
 speaker_id = &"player"
 text_es = "Nubes hay pa' repartir, y sombra ninguna. Al agua, que esa sí la dan por la libre."
-text_en = "Clouds enough for everybody, and no shade at all. Into the water: that one's not rationed."
+text_en = "Clouds enough for everybody, and no shade at all. Into the water: nobody rations that."
 emotion = 3
 
 [sub_resource type="Resource" id="State_heat_50_nublao_no_shade"]

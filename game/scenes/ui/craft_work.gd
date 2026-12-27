@@ -80,6 +80,8 @@ func tick() -> void:
 	if not visible:
 		return
 	var locale: String = CoopSession.locale_of(session)
+	Letra.dress(_title)
+	Letra.dress(_percent)
 	_title.text = _recipe.get_display_name(locale)
 	_percent.text = _text.line(PERCENT_KEY, locale) % floori(share() * 100.0)
 	_fill.size = Vector2(roundf(BAR_PX.x * share()), BAR_PX.y)

@@ -65,6 +65,15 @@ const TRAVEL_NAME: NodePath = ^"Travel"
 const CROSSING_HUD_GROUP: StringName = &"crossing_hud"
 ## The journey row and the objective row under the clock, together: (206,17) to (434,42).
 const ROWS_BAND: Rect2 = Rect2(206.0, 17.0, 228.0, 25.0)
+## que-se-vea-de-lejos: the same with large letters: the goal's row alone, which may be wider than the window over it.
+const LARGE_ROWS_BAND: Rect2 = Rect2(206.0, 30.0, 228.0, 14.0)
+## Where the pieces of the top stand, by the size of the letters: the clock's window (left end and width), the weather's
+## and the compass's, which gives the weather its room.
+const CLOCK_SPAN: Array[Vector2] = [Vector2(206.0, 228.0), Vector2(232.0, 176.0)]
+const WEATHER_AT: Array[Vector2] = [Vector2(438.0, 6.0), Vector2(436.0, 4.0)]
+const NEEDLE_AT: Array[Vector2] = [Vector2(438.0, 20.0), Vector2(410.0, 4.0)]
+## A weather's name in large letters breaks in two rows for its window, edges and all, to end before the crew's list.
+const LARGE_WEATHER_PX: float = 77.0
 ## el-tablero: the top window's height with the journey row in it, and with the clock row alone.
 const TOP_WINDOW_PX: float = 26.0
 const CLOCK_WINDOW_PX: float = 16.0
@@ -250,6 +259,8 @@ var body_tells: BodyTells = null
 const ERRANDS_EVERY_MS: int = 400
 var _errands: Dictionary[int, String] = {}
 var _errands_at_ms: int = -1
+# que-se-vea-de-lejos: the size of letters the windows are laid out for.
+var _letters: Letra.Size = Letra.Size.NORMAL
 # la-piedra: the local body's falls already told.
 var _falls_seen: int = 0
 # el-casco-por-dentro: the deck keeper read last (its instance id, 0 for none) and the local player's
@@ -544,6 +555,8 @@ func _ready() -> void:
 	# en-la-mala: the Ánimo row keeps its name; its new mark is said once on the notice row.
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	meters.window_resized.connect(_stack_under_meters)
+	# que-se-vea-de-lejos: a window the player opened stands over the rows that large letters push down.
+	meters.foot_covered = func(y: float) -> bool: return _is_cut(meters.window_down_to(y), _opened_windows())
 	# por-que-se-mueve: the words beside the meters are part of their window for whatever is drawn near it.
 	meters.why_tags().add_to_group(AVOID_GROUP)
 	meters.why_tags().under = func(rect: Rect2) -> bool: return _under_the_top(meters.get_global_transform() * rect)
@@ -586,6 +599,41 @@ func _ready() -> void:
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
 	floats.avoid = panel_rects
+	_dress()
+
+
+# que-se-vea-de-lejos: the top of the view laid out for the letters asked for now. With large ones the clock's window
+# holds its words and under them the day's strip, and the miles stay in the libreta.
+func _dress() -> void:
+	_letters = Letra.size
+	clock.dress()
+	journey_row.dress()
+	objective_row.dress()
+	weather_panel.position = WEATHER_AT[_letters]
+	needle.position = NEEDLE_AT[_letters]
+	# After what it holds, which is as narrow as it lets it be.
+	top_window.position.x = CLOCK_SPAN[_letters].x
+	top_window.size = Vector2(CLOCK_SPAN[_letters].y, TOP_WINDOW_PX)
+	Letra.dress(weather_label, true)
+	Letra.dress(watching_label)
+	# Large rows hang under their own line, so the friends stand as close and end over a phone's buttons.
+	_teammates.add_theme_constant_override(&"separation", -2 if Letra.is_large() else 2)
+	_dress_weather()
+
+
+# As wide as its words, from its left edge; large ones break in two rows before the crew's list.
+func _dress_weather() -> void:
+	var breaks: bool = Letra.is_large() and Letra.width_px(weather_label.text) > LARGE_WEATHER_PX
+	weather_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if breaks else TextServer.AUTOWRAP_OFF
+	weather_label.custom_minimum_size.x = LARGE_WEATHER_PX if breaks else 0.0
+	weather_panel.reset_size()
+	_clear_the_weather()
+
+
+# Two rows of weather reach down beside the goal's row, which ends short of them.
+func _clear_the_weather() -> void:
+	var in_two_rows: bool = weather_label.autowrap_mode != TextServer.AUTOWRAP_OFF and not weather_label.text.is_empty()
+	objective_row.stop_at(weather_panel.position.x - CLEAR_PX if in_two_rows else INF)
 
 
 ## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
@@ -802,19 +850,9 @@ func panel_rects() -> Array[Rect2]:
 		var piece := node as Control
 		if piece != null and is_ancestor_of(piece) and piece.is_visible_in_tree() and not (staged and is_staged_hidden(piece)):
 			rects.append(piece.get_global_rect())
-	for node: Node in get_tree().get_nodes_in_group(OUTSIDE_PANEL_GROUP):
-		var box := node as Control
-		if box != null and session != null and box.is_visible_in_tree() and CoopSession.of(box) == session:
-			rects.append(box.get_global_rect())
+	rects.append_array(_outside_rects())
 	# lo-que-hace-el-jefe: and a boss's bar, or the hurricane's, whose words a bubble used to cover.
-	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
-		if session == null or (CoopSession.of(bar) != session and not is_ancestor_of(bar)):
-			continue
-		if staged and is_ancestor_of(bar) and is_staged_hidden(bar as CanvasItem):
-			continue
-		var drawn: Rect2 = bar.call(&"drawn_rect")
-		if drawn.has_area():
-			rects.append(drawn)
+	rects.append_array(_boss_rects())
 	# con-ojos-frescos: and the window of the dominoes table, whose overlay stands outside the session.
 	for node: Node in get_tree().get_nodes_in_group(RestOverlay.GROUP):
 		var rest := node as RestOverlay
@@ -825,6 +863,30 @@ func panel_rects() -> Array[Rect2]:
 		rects.append_array(capture_stage.bar_rects().filter(func(bar: Rect2) -> bool: return bar.has_area()))
 	if scene_panel != null and scene_panel.is_visible_in_tree():
 		rects.append(scene_panel.card_rect().merge(scene_panel.frame_rect()))
+	return rects
+
+
+# The windows of this session's crossing that are on show.
+func _outside_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for node: Node in get_tree().get_nodes_in_group(OUTSIDE_PANEL_GROUP):
+		var box := node as Control
+		if box != null and session != null and box.is_visible_in_tree() and CoopSession.of(box) == session:
+			rects.append(box.get_global_rect())
+	return rects
+
+
+# The windows of this session's bosses, and the hurricane's.
+func _boss_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
+		if session == null or (CoopSession.of(bar) != session and not is_ancestor_of(bar)):
+			continue
+		if staged and is_ancestor_of(bar) and is_staged_hidden(bar as CanvasItem):
+			continue
+		var drawn: Rect2 = bar.call(&"drawn_rect")
+		if drawn.has_area():
+			rects.append(drawn)
 	return rects
 
 
@@ -1122,6 +1184,8 @@ func say_again() -> void:
 
 
 func refresh() -> void:
+	if _letters != Letra.size:
+		_dress()
 	var locale: String = CoopSession.locale_of(session)
 	clock.show_climate(session.climate, _text, locale, phase_label)
 	# mareas (ui-shell "Tide mark"): the tide beside the clock, on an island.
@@ -1280,9 +1344,12 @@ func recipe_notes() -> PackedStringArray:
 ## the viewer's crossing's progress while one runs. Hidden, like the objective row, while a paper
 ## note covers it (`paper_over_rows`) or a screen is over the run.
 func refresh_journey(locale: String) -> void:
-	journey_row.visible = not screen_shown and not paper_over_rows()
+	var uncovered: bool = not screen_shown and not paper_over_rows()
 	journey_row.show_journey(journey_index(), journey_progress(), _text, locale)
-	top_window.size.y = TOP_WINDOW_PX if journey_row.visible else CLOCK_WINDOW_PX
+	# que-se-vea-de-lejos: large letters leave no row for the miles; a new act's name takes the clock's while it is said.
+	journey_row.visible = uncovered and (not Letra.is_large() or journey_row.announcing())
+	clock.words_shown(not Letra.is_large() or not journey_row.visible)
+	top_window.size.y = TOP_WINDOW_PX if uncovered or Letra.is_large() else CLOCK_WINDOW_PX
 
 
 ## The share (0 to 1) of the viewer's crossing gone by as the journey counts it, negative ashore.
@@ -1317,7 +1384,7 @@ func crossing_off_journey() -> bool:
 ## the sign note's place; under the rows it covers nothing. Asked by name, `is_showing` and
 ## `card_rect`, so this HUD does not depend on it).
 func paper_over_rows() -> bool:
-	return sign_note.is_open() or under_paper(ROWS_BAND)
+	return sign_note.is_open() or under_paper(LARGE_ROWS_BAND if Letra.is_large() else ROWS_BAND)
 
 
 ## con-ojos-frescos: whether a paper open over the run (a sign's note, the libreta's card, the night sky) lies on
@@ -1336,9 +1403,20 @@ func under_paper(rect: Rect2) -> bool:
 	return false
 
 
-# como-lo-traes: whether the note at the top, or a paper, lies on `rect`, in HUD pixels.
+# como-lo-traes: whether the note at the top, or a paper, lies on `rect`, in HUD pixels. que-se-vea-de-lejos: with large
+# letters the rows of the meters reach down to a boss's window and to what is written at sea, and a goal may reach them.
 func _under_the_top(rect: Rect2) -> bool:
-	return (note_label.visible and not note_label.is_covered() and note_label.get_global_rect().intersects(rect)) or under_paper(rect)
+	if (note_label.visible and not note_label.is_covered() and note_label.get_global_rect().intersects(rect)) or under_paper(rect):
+		return true
+	return Letra.is_large() and _written_over().any(func(box: Rect2) -> bool: return box.intersects(rect))
+
+
+# The goal's row, the windows of the crossing and the bars of the bosses that are on show.
+func _written_over() -> Array[Rect2]:
+	var rects: Array[Rect2] = _outside_rects() + _boss_rects()
+	if objective_row.is_visible_in_tree():
+		rects.append(objective_row.get_global_rect())
+	return rects
 
 
 ## The index (1-based) of the island the party is on: the island keeper's history, the same on every
@@ -1517,8 +1595,7 @@ func refresh_weather() -> void:
 		HudPop.play(weather_panel, HudPop.POP, Vector2.UP)
 	if weather_label.text != shown:
 		weather_label.text = shown
-		# As wide as its words, from its left edge.
-		weather_panel.reset_size()
+		_dress_weather()
 	weather_panel.visible = not shown.is_empty()
 
 

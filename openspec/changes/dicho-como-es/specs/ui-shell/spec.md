@@ -14,7 +14,7 @@ When the island's hurricane starts, a player who is already where it does no har
 - **THEN** they say to get inside or into a pit
 
 ### Requirement: A stranger's raft is not yours
-The word beside Ánimo that names a place SHALL NOT read as something about the player's own raft, whose window stands right under it: the wrecked raft of others is named by what lies there ("chaleco vacío" / "empty vest"). A newcomer's own line as they land SHALL be true with their party beside them or far away. The same with exactly 1 player, offline.
+The word beside Ánimo that names a place SHALL NOT read as something about the player's own raft, whose window stands right under it: the wrecked raft of others is named by what lies there ("chaleco vacío" / "empty life vest"). A newcomer's own line as they land SHALL be true with their party beside them or far away. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, by a wrecked raft
 - **GIVEN** one offline player with a sound raft of their own

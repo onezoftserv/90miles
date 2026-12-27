@@ -869,7 +869,8 @@ func _refresh() -> void:
 	_lay_out()
 	var locale: String = _locale()
 	_label.text = integrity_text(locale)
-	var words_px: float = LABEL_INSET_PX + HudStyle.text_px(_label.text) + TRACK_GAP_PX
+	Letra.dress(_label)
+	var words_px: float = LABEL_INSET_PX + Letra.width_px(_label.text) + TRACK_GAP_PX
 	_track_left_px = minf(words_px + TRACK_END_PX - FOOT_PX, STRIP_RECT.size.x - TRACK_END_PX - TRACK_MIN_PX)
 	if covered:
 		_track_left_px = TRACK_END_PX

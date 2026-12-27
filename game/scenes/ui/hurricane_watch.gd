@@ -151,13 +151,11 @@ func _raft_tied() -> bool:
 	return raft != null and raft.tied
 
 
-# Under a roof, or down where the sea does not come in: a flooded pit or back room shelters nobody.
+# Under a roof, or down where the sea does not come in: a pit or a back room that the surge takes shelters nobody
+# (aunque-entre-el-mar holds the rule, for the goal and the rest offer too).
 func _under_cover(player: PlayerBody) -> bool:
 	var cell: Vector2i = player.cell()
-	if player.terrain == null or not player.terrain.is_sheltered(cell):
-		return false
-	var tide := TideKeeper.of(session)
-	return player.terrain.is_roofed(cell) or tide == null or not tide.surge_takes(cell)
+	return player.terrain != null and player.terrain.is_sheltered(cell) and not Objective.cover_goes(session, cell)
 
 
 func _keeper() -> HurricaneKeeper:

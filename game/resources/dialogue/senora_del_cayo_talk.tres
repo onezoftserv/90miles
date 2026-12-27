@@ -145,7 +145,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_senora_cuento_barrio_2"
 speaker_id = &"senora_del_cayo"
 text_es = "Ya lo tengo. Cuando alguien me pregunte por tu calle, le digo que ahí se vivía. Toma, tu agua."
-text_en = "I'll keep this one. When someone asks me about your street, I'll say people lived there. Here's your water."
+text_en = "I'll keep this one. When someone asks me about your street, I'll say people really lived there. Here's your water."
 emotion = 7
 
 [sub_resource type="Resource" id="State_senora_cuento_barrio"]

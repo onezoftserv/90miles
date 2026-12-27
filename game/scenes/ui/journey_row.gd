@@ -18,6 +18,8 @@ extends HBoxContainer
 enum Stop { REACHED, CURRENT, AHEAD }
 
 const BAND: Rect2 = Rect2(210.0, 17.0, 220.0, 10.0)
+## que-se-vea-de-lejos: with large letters only a new act's name is said, in the clock's own row.
+const LARGE_BAND: Rect2 = Rect2(236.0, 6.0, 168.0, 16.0)
 ## The words' column, as wide as the clock's over it, so the track starts under the day's strip.
 const WORDS_WIDTH_PX: float = 94.0
 ## Seconds an act's name shows on arrival.
@@ -55,6 +57,18 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	step(delta)
+
+
+## Lays the row out for the letters asked for now: the miles and their track, or an act's name alone.
+func dress() -> void:
+	var large: bool = Letra.is_large()
+	var band: Rect2 = LARGE_BAND if large else BAND
+	Letra.dress(_label, true)
+	_track.visible = not large
+	_label.custom_minimum_size.x = band.size.x if large else WORDS_WIDTH_PX
+	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if large else HORIZONTAL_ALIGNMENT_LEFT
+	position = band.position
+	size = band.size
 
 
 ## One frame of the act's name; tests step it by hand.

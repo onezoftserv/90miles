@@ -10,15 +10,37 @@ extends Control
 const CELL: Vector2 = Vector2(5.0, 10.0)
 ## One chevron: 5 px wide, 3 rows.
 const CHEVRON_ROWS: int = 3
+## que-se-vea-de-lejos: the same beside large letters: 7 px wide, 4 rows.
+const LARGE_CELL: Vector2 = Vector2(7.0, 16.0)
+const LARGE_ROWS: int = 4
 
 ## Heat is the meter where up is the bad way (set by MeterBar).
 var rising_is_bad: bool = false
+## The size of the letters it stands beside.
+var letters: Letra.Size = Letra.Size.NORMAL
 var mark: MeterTrend.Mark = MeterTrend.Mark.NONE
 
 
 func _init() -> void:
 	custom_minimum_size = CELL
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## The cell and a chevron's rows, by the size of the letters beside it.
+func cell() -> Vector2:
+	return LARGE_CELL if letters == Letra.Size.LARGE else CELL
+
+
+func rows() -> int:
+	return LARGE_ROWS if letters == Letra.Size.LARGE else CHEVRON_ROWS
+
+
+## As large as its cell beside `beside`.
+func dress(beside: Letra.Size) -> void:
+	letters = beside
+	custom_minimum_size = cell()
+	size = cell()
+	queue_redraw()
 
 
 ## Shows `next`; redraws only on a change.
@@ -58,10 +80,12 @@ func _draw() -> void:
 	var up: bool = mark == MeterTrend.Mark.UP
 	var color: Color = color_of(mark)
 	# One chevron sits in the middle rows; two stack with 1 px between them.
-	var tops: Array[float] = [3.0]
+	var tall: int = rows()
+	var middle: float = floorf((cell().y - 1.0) / 2.0)
+	var tops: Array[float] = [middle - floorf(tall / 2.0)]
 	if count > 1:
-		tops = [1.0, 5.0]
+		tops = [middle - tall, middle + 1.0]
 	for top: float in tops:
-		for row: int in CHEVRON_ROWS:
-			var inset: float = float(CHEVRON_ROWS - 1 - row if up else row)
-			draw_rect(Rect2(inset, top + float(row), CELL.x - inset * 2.0, 1.0), color)
+		for row: int in tall:
+			var inset: float = float(tall - 1 - row if up else row)
+			draw_rect(Rect2(inset, top + float(row), cell().x - inset * 2.0, 1.0), color)
