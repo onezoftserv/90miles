@@ -84,6 +84,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"libreta_mourning_1": "even the fights over who got up first are missed",
 	&"libreta_mourning_2": "their water, drunk in their name: wasting it is a sin",
 	&"libreta_mourning_3": "shouted on landing: they never could arrive quietly",
+	&"lema_morale_25_3": "crying is frowned upon, and there is a form",
 	&"tomas_guardia_en_tierra_2": "nobody died: he played the part in a drill, and he snored",
 }
 

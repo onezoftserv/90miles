@@ -185,7 +185,7 @@ func test_with_nobody_to_call_them_in_the_weather_window_and_the_player_tell_the
 	hud.refresh()
 	assert_eq(hud.weather_label.text, "Ciclón 2:00", "the countdown in the weather window")
 	assert_eq(hud.hurricane_watch.told, [HurricaneWatch.WARNED] as Array[StringName], "the warning told once")
-	assert_eq(hud.hurricane_watch.last_line, keeper.tuning.line(HurricaneWatch.WARNED, "es"), "in the lone player's voice")
+	assert_eq(hud.hurricane_watch.last_line, keeper.tuning.line(HurricaneWatch.NO_RAFT, "es"), "in the lone player's voice, with no raft on this beach")
 
 
 func test_the_lone_player_scoops_the_pool_boils_it_on_the_sticks_and_drinks_it() -> void:

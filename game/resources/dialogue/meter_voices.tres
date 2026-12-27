@@ -1462,8 +1462,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_1"), SubResource
 script = ExtResource("3_dl")
 id = &"poisoned_1"
 speaker_id = &"player"
-text_es = "Tengo veneno en el cuerpo. El noni lo saca, feo y to'."
-text_en = "There's poison in me. Noni draws it out, nasty as it is."
+text_es = "Tengo veneno en el cuerpo. El noni lo saca, feo y to'; si no, se va solo."
+text_en = "There's poison in me. Noni draws it out, nasty as it is; if not, it passes on its own."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_poisoned_2"]
@@ -2462,8 +2462,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"thirst_0_lloviendo_2"
 speaker_id = &"player"
-text_es = "Lo único seco en to' el cayo es mi garganta, y la sed me 'tá matando. ¡Una lona!"
-text_en = "The only dry thing on this whole cay is my throat, and it's killing me. A rain catcher!"
+text_es = "Lo único seco aquí es mi garganta, y la sed me 'tá matando. ¡Una lona!"
+text_en = "The only dry thing here is my throat, and it's killing me. A rain catcher!"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_thirst_0_lloviendo_3"]

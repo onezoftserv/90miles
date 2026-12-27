@@ -145,7 +145,7 @@ Night has no sun (thirst ×0.9 beside the shade's; for a player alone, the same 
 
 **Using an item** (`damage-feedback`). The row above the selected item says what its use does, built from the item's own data:
 - "Sed +15 · Hambre +5 · Energía +10" for a coconut, which counts as a meal;
-- "Sed +15 (cabían 6)" when only part fits;
+- "Sed +15 (cabían 6)" when only part fits, and "Sed +15 (no cabe)" when none does;
 - "Cura quemadura, sangrado y picada · Salud +5" for sábila.
 
 A use that would change nothing is refused with a reason and spends nothing:

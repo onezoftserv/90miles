@@ -29,7 +29,7 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"down_drink"
 ## damage-feedback adds a cure's float ("Sin %s": the status word) and the effect line's parts
 ## (inventory-hud "Effect line"): statuses cured ("Cura %s"), the word joining them, a revive,
 ## a change over time ("%s en %d s": the change, the seconds), a delay ("%s a los %d s"), what is
-## useful of a gain ("%s (cabían %d)"), an item given or spent ("%s" its name), a route started
+## useful of a gain ("%s (cabían %d)", or "%s (no cabe)" when none of it is), an item given or spent ("%s" its name), a route started
 ## ("%s" its name), a noise and smoke (guardacostas-stealth's NOISE and SMOKE).
 ## island-pressure adds a staged build's stage line ("Etapa %d/%d: %s": the stage, the count, its
 ## name), a build that costs energy worked with none, and the launch warnings: the day's two lines and
@@ -50,7 +50,7 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"down_drink"
 ## domino padlock opened or broken, a camp robbed (BalserosData.robbed_by_line). que-cuadre adds a friend whom the
 ## smugglers robbed. al-caido-lo-suyo adds the friend who comes back no more, the one who is back to a reader on the
 ## ground, and the one who lies across the sea and will need a drink.
-const LINES: Array[StringName] = [&"craft_dropped", &"raft_loosened", &"storm_took_raft", &"storm_shook_raft", &"storm_took_gear", &"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"sail_breeze", &"sail_calm", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds", &"missing_have", &"put_in", &"put_in_more", &"raft_board", &"stage_price", &"hold_wet", &"raft_mend", &"mate_stripped", &"errand_paid_by", &"domino_opened_by", &"domino_forced_by", &"camp_robbed_by", &"motor_robbed_by", &"friend_wait_over", &"gone_without_you", &"gone_without_you_more", &"rest_at_sea_one", &"rest_party_one", &"rumbo_held_one", &"rumbo_held_needle_one", &"stay_taken_back_other", &"friend_returns_no_more", &"returned_friend_down", &"friend_across_down"]
+const LINES: Array[StringName] = [&"craft_dropped", &"raft_loosened", &"storm_took_raft", &"storm_shook_raft", &"storm_took_gear", &"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"host_silent", &"host_back", &"friend_silent", &"friend_back", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_more", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_full", &"raft_does_whole", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"sail_breeze", &"sail_calm", &"launch_day", &"launch_day_hint", &"launch_night", &"launch_tired", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count", &"raft_in_tow", &"raft_stays", &"hit", &"hold_seconds", &"seeing_things", &"takes_seconds", &"missing_have", &"put_in", &"put_in_more", &"raft_board", &"stage_price", &"hold_wet", &"raft_mend", &"mate_stripped", &"errand_paid_by", &"domino_opened_by", &"domino_forced_by", &"camp_robbed_by", &"motor_robbed_by", &"friend_wait_over", &"gone_without_you", &"gone_without_you_more", &"rest_at_sea_one", &"rest_party_one", &"rumbo_held_one", &"rumbo_held_needle_one", &"stay_taken_back_other", &"friend_returns_no_more", &"returned_friend_down", &"friend_across_down"]
 ## The clock row's words (hud-clarity, ui-shell "Clock strip" and "Phase words"): the phase words
 ## ("Amanecer", "Mañana" 08-10, "Mediodía" 10-16, "Tarde" 16-18, "Atardecer", "Noche"), the day
 ## count ("Día %d") and the time left in in-game hours and minutes ("%dh", "%dm").
@@ -209,6 +209,12 @@ func refusal(key: StringName, locale: String = Habla.locale) -> String:
 
 func line(key: StringName, locale: String = Habla.locale) -> String:
 	return pick(lines.get(key, PackedStringArray()), locale)
+
+
+## `gain` ("Sed +15") when only `fits` of it would land: "(cabían 6)". cada-loco-con-su-tema: with room for none of it
+## words say so, for "(cabían 0)" read as a fault, and it is what stands on the row of whoever starts with a kit.
+func useful(gain: String, fits: int, locale: String = Habla.locale) -> String:
+	return line(&"effect_useful", locale) % [gain, fits] if fits > 0 else line(&"effect_full", locale) % gain
 
 
 ## el-canal-68: the line run flag `id` carries in `locale`, or "" when it has none.

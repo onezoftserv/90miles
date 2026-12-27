@@ -37,7 +37,7 @@ When a line of the HUD takes more than one row, a short aside in brackets such a
 #### Scenario: A coconut when hardly thirsty
 - **GIVEN** exactly 1 player, offline, with large letters, who drinks a coconut that gives several things
 - **WHEN** the notice of what it gave takes two rows
-- **THEN** each "(cabían 0)" is whole on its row and neither row starts with "·"
+- **THEN** each "(cabían 2)" or "(no cabe)" is whole on its row and neither row starts with "·"
 
 ### Requirement: Heat where there is no shade
 On an island where no cell gives shade, a player's spoken lines for Calor, a burn and sunstroke SHALL name the water as the way to cool down, and SHALL NOT send them to a roof or to shade, under a norte's grey sky as well. As soon as any cell gives shade the usual lines are said. While the player bleeds their Calor lines name the cut first, and the water only for after it is closed (survival-meters "Heat under a grey sky, and with a wound"). A burn told by night, a plant's burn and one whose cure is in the bag keep their own words (survival-meters "A burn is said"). A speaker with their own set of lines keeps it. The same with exactly 1 player, offline.

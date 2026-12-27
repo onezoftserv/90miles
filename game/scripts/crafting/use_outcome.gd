@@ -39,6 +39,8 @@ static func changes_nothing(action: ItemUseData, actor: PlayerBody, target: Play
 ## How much of each meter gain at once in `action` would land, in order: for effect i, the gain of
 ## its own meter and, for a meal, the energy it brings. Effects that are not gains at once get
 ## Vector2.ZERO. Worked out effect by effect on scratch copies, so two gains share the headroom.
+## cada-loco-con-su-tema: of a gain for the players nearby (a maraca's cheer), what lands on whoever gains the most: with a
+## low friend beside a player in high spirits it is not said to have no room.
 static func useful_gains(action: ItemUseData, actor: PlayerBody, target: PlayerBody) -> Array[Vector2]:
 	var gains: Array[Vector2] = []
 	if action == null or actor == null:
@@ -55,19 +57,10 @@ static func useful_gains(action: ItemUseData, actor: PlayerBody, target: PlayerB
 		if not tried(effect) or not EffectApplier.still_to_be_had(effect, actor, target):
 			gains.append(Vector2.ZERO)
 			continue
-		var subject := EffectApplier.subject_of(effect, actor, target)
-		if subject == null:
-			gains.append(Vector2.ZERO)
-			continue
-		var scratch: SurvivalMeters = runs.scratch_for(subject)
-		var meter_before: float = scratch.value(effect.meter) if effect.kind == EffectData.Kind.METER_ADD else 0.0
-		var energy_before: float = scratch.energy
-		_apply(effect, scratch)
-		if effect.kind != EffectData.Kind.METER_ADD:
-			gains.append(Vector2.ZERO)
-			continue
-		var meal: float = scratch.energy - energy_before if effect.meter == DataEnums.Meter.HUNGER else 0.0
-		gains.append(Vector2(scratch.value(effect.meter) - meter_before, meal))
+		var each: Array[Vector2] = []
+		for subject: PlayerBody in EffectApplier.lands_on(effect, actor, target):
+			each.append(_gain(effect, runs.scratch_for(subject)))
+		gains.append(each.reduce(func(most: Vector2, one: Vector2) -> Vector2: return most.max(one)) if not each.is_empty() else Vector2.ZERO)
 	runs.free_all()
 	return gains
 
@@ -89,6 +82,18 @@ static func tried(effect: EffectData) -> bool:
 static func cools(effect: EffectData) -> bool:
 	return effect != null and effect.kind == EffectData.Kind.METER_ADD and effect.meter == DataEnums.Meter.HEAT \
 		and effect.amount < 0.0 and effect.duration_s <= 0.0 and effect.delay_s <= 0.0
+
+
+# Puts `effect` on `scratch`: what its meter gained and, for a meal, the energy it brought. A cure gains nothing.
+static func _gain(effect: EffectData, scratch: SurvivalMeters) -> Vector2:
+	if scratch == null:
+		return Vector2.ZERO
+	var meter_before: float = scratch.value(effect.meter) if effect.kind == EffectData.Kind.METER_ADD else 0.0
+	var energy_before: float = scratch.energy
+	_apply(effect, scratch)
+	if effect.kind != EffectData.Kind.METER_ADD:
+		return Vector2.ZERO
+	return Vector2(scratch.value(effect.meter) - meter_before, scratch.energy - energy_before if effect.meter == DataEnums.Meter.HUNGER else 0.0)
 
 
 static func _apply(effect: EffectData, scratch: SurvivalMeters) -> void:
