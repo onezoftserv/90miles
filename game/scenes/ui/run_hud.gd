@@ -613,6 +613,7 @@ func _ready() -> void:
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
 	site_arrow.avoid = arrow_avoid_rects
+	site_arrow.over_heads = name_rects.bind(true)
 	site_arrow.covered = screen_covered
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
