@@ -46,6 +46,8 @@ var spotted_at_s: float = -1.0
 var outcome: Outcome = Outcome.NONE
 ## The crossing time the outcome came, or −1.
 var outcome_at_s: float = -1.0
+# a-su-hora: the crossing's time when fog last hid them from a cutter called out, -1.0 before.
+var _blind_s: float = -1.0
 
 
 ## The plan's cutter beat, or null. la-avioneta: the numbers and lines follow whose cutter it is, on
@@ -220,12 +222,22 @@ func opening_line(crossing: Crossing, clock_s: float, locale: String, peer: int 
 	return _way(crossing, "warn_start", words, locale) if words == tuning.warn_start else CrossingText.pick(words, locale)
 
 
+# a-su-hora: when the riders call the cutter out: as it shows, and again as fog that hid them clears over it, for then
+# they were told that it sees nothing.
+func _call_from_s(crossing: Crossing) -> float:
+	var from_s: float = beat(crossing).time_s - tuning.lead_s
+	if fogged():
+		_blind_s = crossing.elapsed_s
+		return from_s
+	return maxf(from_s, _blind_s)
+
+
 ## el-aviso-primero: when the riders last called the cutter out: its light on one side, or that it has
 ## seen them; -1.0 while neither is so.
 func called_at_s(crossing: Crossing) -> float:
 	match phase(crossing):
 		Phase.CALLED, Phase.SWEEP:
-			return beat(crossing).time_s - tuning.lead_s
+			return _call_from_s(crossing)
 		Phase.CHASE:
 			return spotted_at_s
 	return -1.0
@@ -247,7 +259,7 @@ func line_for(crossing: Crossing, locale: String, peer: int = 0) -> String:
 			# un-texto-a-la-vez: the warning as they put to sea is the HUD's, with its own clock (CrossingHud._opening_line).
 			return ""
 		Phase.CALLED, Phase.SWEEP:
-			var called_at: float = at.time_s - tuning.lead_s
+			var called_at: float = _call_from_s(crossing)
 			if now < called_at + hold:
 				return CrossingText.pick(CrossingCalls.cutter_called(crossing, peer, tuning, at.cutter_side() == CrossingBeat.Side.EAST), locale)
 			return _hail(crossing, locale, floori((now - called_at - hold) / maxf(hold, 0.1)))

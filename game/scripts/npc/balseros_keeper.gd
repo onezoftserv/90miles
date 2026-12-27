@@ -529,7 +529,8 @@ func _step_argument(id: StringName, data: BalserosData, camp: Camp, body: NpcBod
 	var at: int = camp.argued % in_round
 	camp.argue_ago_s = 0.0
 	if at == in_round - 1:
-		camp.argue_s = data.argue_rest_s
+		# cuento-completo: with every round told, a good while goes by before the first one again.
+		camp.argue_s = data.argue_again_s if (camp.argued + 1) % (in_round * ways.size()) == 0 else data.argue_rest_s
 	else:
 		# la-ultima-lectura: the answer comes as soon as its question can have been read, so a passer-by gets the joke.
 		camp.argue_s = data.argue_every_s if _is_answer(at) else _read_s(ways, at)

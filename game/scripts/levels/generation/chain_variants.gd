@@ -262,6 +262,18 @@ static func landing_line(layout: IslandLayoutData, locale: String, catalog: Cont
 	return family.landing_line(locale) if family != null else ""
 
 
+## a-su-hora: whether the landing line of `layout`'s island tells of a far place by a way written in its words.
+static func landing_far(layout: IslandLayoutData, catalog: ContentCatalog = null) -> bool:
+	if layout == null:
+		return false
+	if not variant_id(layout).is_empty():
+		var chosen: ChainVariantData = variant_of(layout, catalog)
+		return chosen != null and chosen.landing_line_far
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var chain := content.get_entry(&"chains", IslandSource.source_id(layout)) as ChainData if content != null else null
+	return chain != null and chain.landing_line_far
+
+
 ## con-otros-ojos: the name the landing line of `layout`'s island goes by where its other ways are written
 ## (OtrosOjos): its island and variant, its island, or its shape family.
 static func landing_key(layout: IslandLayoutData, catalog: ContentCatalog = null) -> StringName:
