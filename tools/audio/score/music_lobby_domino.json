@@ -1,0 +1,288 @@
+{
+ "id": "music_lobby_domino",
+ "about": "The lobby: a danzón-cha in B flat at a domino table, for the ones already sitting in the boat and the one who is always on his way. The piano starts a phrase, looks at the door and starts it again. I am coming, I am coming, says a trombone, far off. The band winds up for his grand entrance and nobody comes in; the maracas are the last to notice. I am coming, I am coming, from exactly as far as before. Somebody washes the tiles, the bass tries the same phrase and looks at the door too, a vibraphone keeps the chairs warm, and in the end everybody stops to look. I said I am coming! So they deal again.",
+ "bpm": 105,
+ "clave": "2-3",
+ "seed": 95,
+ "room": "patio",
+ "loud_db": -18.5,
+ "form": ["sit", "table", "gossip", "entrance", "water", "cha", "table2", "door"],
+ "band": {
+  "piano": {
+   "db": 3,
+   "pan": 0.22
+  },
+  "clarinet": {
+   "db": -2.5
+  },
+  "vibes": {
+   "db": -2.5
+  },
+  "violins": {
+   "db": -10,
+   "gate": 0.7
+  },
+  "late": {
+   "voice": "trombone_wah",
+   "db": -4,
+   "pan": -0.6
+  },
+  "trombone": {
+   "db": -9
+  },
+  "tres": {
+   "play": "tres_guajira",
+   "db": -9,
+   "center": 64
+  },
+  "comp": {
+   "voice": "piano",
+   "play": "piano_cha",
+   "db": -15,
+   "center": 60,
+   "gate": 0.5
+  },
+  "guitar": {
+   "play": "guitar_strum",
+   "db": -23,
+   "center": 57,
+   "count": 4,
+   "gate": 0.6
+  },
+  "bass": {
+   "play": "bass_cha",
+   "db": -4,
+   "low": 34
+  },
+  "conga": {
+   "play": "conga_cha",
+   "db": -3.5
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_martillo",
+   "db": -8
+  },
+  "talk": {
+   "voice": "bongo_hi",
+   "play": "bongo_monte",
+   "db": -6
+  },
+  "guiro": {
+   "play": "guiro_cha",
+   "db": -10
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -10
+  },
+  "timbal": {
+   "voice": "timbal_hi",
+   "play": "timbal_hits",
+   "db": -9
+  },
+  "tile": {
+   "voice": "wood_block",
+   "play": "wood_tick",
+   "db": -1.5
+  },
+  "wood": {
+   "voice": "conga_heel",
+   "play": "conga_cha",
+   "db": 2,
+   "pan": 0.36
+  },
+  "rattle": {
+   "voice": "bongo_finger",
+   "play": "bongo_martillo",
+   "db": -3,
+   "pan": 0.45
+  }
+ },
+ "sections": {
+  "sit": {
+   "chords": "Bb6 | G7 | Cm7 | F7",
+   "who": ["conga", "maracas", "guitar"],
+   "levels": {"bass": 2, "conga": 1, "maracas": 4, "guitar": 5},
+   "fill": false,
+   "lines": {
+    "bass": "Bb1q.*0.8 F2e*0.65 G2q*0.75 F2q*0.65 | G2q.*0.8 D2e*0.65 F2q*0.75 D2q*0.65 | C2q.*0.8 G2e*0.65 Bb2q*0.75 A2q*0.65 | F2q.*0.8 C2e*0.65 F2e*0.7 re A1q*0.75",
+    "tile": "rw | rh C4q*0.6 rq | rw | rh rq C4e*0.5 C4e*0.65",
+    "wood": "rw | rh C4q*0.6 rq | rw | rh rq re C4e*0.6"
+   }
+  },
+  "table": {
+   "chords": [
+    "Bb6 | Bb6 | Bb6 | G7",
+    "Cm7 | F7 | Bb6 | F7",
+    "Ebmaj7 | Edim7 | Bb/F | G7 Bdim7",
+    "Cm7 | F7 | Bb6 | F6"],
+   "who": ["bass", "conga", "maracas", "guitar"],
+   "fill": false,
+   "lines": {
+    "piano": [
+     "rq F4e*0.55 G4e*0.6 Bb4+D5q*0.65 G4+C5q*0.6 | rw | rq F4e*0.55 G4e*0.6 Bb4+D5q*0.65 G4+C5q*0.6 | G4+B4q.*0.65 B4+D5e*0.55 re D5+F5e*0.65 B4+D5q*0.55",
+     "re C5+Eb5e*0.65 Bb4+D5e*0.55 G4+C5e*0.55 Eb4+G4q*0.6 G4+Bb4q*0.6 | F4+A4q.*0.6 A4+C5e*0.55 re C5+Eb5e*0.65 A4+C5q*0.55 | Bb4+D5e*0.65 G4+Bb4e*0.5 re Eb4+G4e*0.55 D4+F4h*0.55 | rw",
+     "rq G4e*0.55 Bb4e*0.6 D5+F5q*0.7 C5+Eb5q*0.6 | Bb4+Db5q.*0.65 Db5+E5e*0.6 re E5+G5e*0.7 Db5+E5q*0.6 | re D5+F5e*0.65 Bb4+D5e*0.55 F4+Bb4e*0.5 D4+F4q*0.5 F4+D5q*0.6 | F4+D5e*0.6 D4+B4e*0.55 re B3+G4e*0.5 F4+Ab4q*0.6 G4+B4q*0.6",
+     "re G4+C5e*0.55 C5+Eb5e*0.65 Bb4+D5e*0.55 G4+C5q*0.6 Eb4+G4q*0.5 | F4+A4q.*0.55 A4+C5e*0.6 re Eb5+G5e*0.7 C5+F5q*0.6 | Bb4+D5e*0.65 G4+Bb4e*0.5 re D4+G4e*0.5 D4+Bb4h*0.55 | rw"],
+    "late": [
+     "rw | rw | rw | rw",
+     "rw | rw | rw | rw",
+     "rw | rw | rw | rw",
+     "rw | rw | rw | re G3e*0.5 D4q.*0.62 F3e*0.45 C4q*0.55"],
+    "tile": [
+     "rw | rw | rw | rw",
+     "rw | rw | rw | rh rq C4q*0.6",
+     "rw | rw | rw | rw",
+     "rw | rw | rw | rw"],
+    "wood": [
+     "rw | rw | rw | rw",
+     "rw | rw | rw | rh rq C4q*0.6",
+     "rw | rw | rw | rw",
+     "rw | rw | rw | rw"]
+   }
+  },
+  "gossip": {
+   "chords": [
+    "Gm6 | D7 | D7 | Gm",
+    "Cm7 | F7 | Bb6 | Eb7",
+    "Am7b5 | D7 | Gm C7 | F7"],
+   "who": ["tres", "bongo", "maracas"],
+   "lines": {
+    "bass": [
+     "G2q.*0.8 D2e*0.6 E2q*0.7 D2q*0.6 | D2q.*0.8 A1e*0.6 D2q*0.7 E2q*0.6 | F#2q.*0.8 D2e*0.6 A1q*0.7 D2q*0.6 | G2q.*0.8 D2e*0.6 re Bb1e*0.6 B1q*0.65",
+     "C2q.*0.8 G2e*0.6 Eb2q*0.7 C2q*0.6 | F2q.*0.8 C2e*0.6 re F2e*0.65 A1q*0.65 | Bb1q.*0.8 F2e*0.6 D2q*0.7 Bb1q*0.6 | Eb2q*0.8 rq G2e*0.65 Bb1e*0.6 rq",
+     "A2q.*0.8 Eb2e*0.6 G2q*0.7 Eb2q*0.6 | D2q.*0.8 A1e*0.6 F#2q*0.7 D2q*0.6 | G2q.*0.8 D2e*0.6 C2q.*0.7 E2e*0.6 | F2q.*0.8 C2e*0.6 A1q*0.7 D2q*0.65"],
+    "clarinet": [
+     "re Bb4e*0.6 Bb4e*0.5 A4e*0.55 D5q*0.67 G4q*0.55 | F#4q.*0.6 A4e*0.55 re C5e*0.65 A4q*0.55 | re C5e*0.65 C5e*0.5 D5e*0.65 A4q*0.6 F#4q*0.55 | G4q.*0.6 Bb4e*0.6 D5q*0.65 rq",
+     "re Eb5e*0.65 Eb5e*0.55 D5e*0.6 G5q*0.7 C5q*0.57 | A4e*0.6 C5e*0.6 re Eb5e*0.65 G5e*0.7 F5e*0.6 re C5e*0.6 | D5q.*0.65 Bb4e*0.55 G4q*0.6 rq | re G4e*0.55 Bb4e*0.6 Db5e*0.65 Bb4q*0.6 G4q*0.55",
+     "re C5e*0.6 C5e*0.5 Bb4e*0.55 Eb5q*0.67 A4e*0.55 re | F#4e*0.55 A4e*0.6 re C5e*0.65 D5q*0.7 C5q*0.6 | Bb4e*0.6 G4e*0.55 re D4e*0.5 E4h*0.55 | Eb4q.*0.5 rq. rq"],
+    "tile": [
+     "rw | rw | rw | rw",
+     "rw | rw | rh rq. C4e*0.6 | rw",
+     "rw | rw | rw | rw"],
+    "wood": [
+     "rw | rw | rw | rw",
+     "rw | rw | rh rq. C4e*0.6 | rw",
+     "rw | rw | rw | rw"]
+   }
+  },
+  "entrance": {
+   "chords": [
+    "Eb6 | Edim7 | Bb/F | F7",
+    "Bb6 | Bb6 | F6 | F7"],
+   "who": [],
+   "levels": {"clarinet": -3, "maracas": 8},
+   "lines": {
+    "violins": [
+     "re G4+Bb4e*0.45 re G4+Bb4e*0.45 re G4+C5e*0.5 re G4+C5e*0.5 | re Bb4+Db5e*0.5 re Bb4+Db5e*0.55 re Db5+E5e*0.55 re Db5+E5e*0.6 | Bb4+D5e*0.6 Bb4+D5e*0.5 D5+F5e*0.65 Bb4+D5e*0.55 D5+F5e*0.7 D5+F5e*0.6 D5+G5e*0.7 D5+F5e*0.65 | Eb5+A5q.*0.8 Eb5+A5q.*0.8 Eb5+A5e*0.85 re",
+     "rw | rw | rw | rw"],
+    "clarinet": [
+     "rw | rw | rh F4e*0.5 G4e*0.55 A4e*0.6 Bb4e*0.65 | C5q.*0.7 C5q.*0.7 C5e*0.75 re",
+     "rw | rw | rw | rw"],
+    "trombone": [
+     "rw | rh Bb2q*0.4 Db3q*0.45 | D3h*0.5 F3q*0.55 D3q*0.55 | F3q.*0.65 F3q.*0.65 F3e*0.7 re",
+     "rw | rw | rw | rw"],
+    "bass": [
+     "Eb2q*0.6 Eb2q*0.55 G2q*0.6 Eb2q*0.55 | E2q*0.65 E2q*0.6 G2q*0.65 E2q*0.6 | F2q*0.7 F2q*0.7 F2e*0.7 F2e*0.7 F2e*0.75 F2e*0.75 | F2q.*0.75 F2q.*0.75 F2e*0.8 re",
+     "rw | Bb2q*0.75 rq F2q*0.7 rq | rw | rh re C2e*0.6 F2e*0.65 A1e*0.65"],
+    "conga": [
+     "C4q*0.4 rq C4q*0.45 rq | C4q*0.5 C4e*0.35 C4e*0.4 C4q*0.55 C4e*0.4 C4e*0.45 | C4e*0.5 C4e*0.5 C4e*0.55 C4e*0.55 C4e*0.6 C4e*0.6 C4s*0.6 C4s*0.6 C4s*0.65 C4s*0.7 | C4q.*0.7 C4q.*0.7 C4e*0.75 re",
+     "rw | rw | rw | rh C4e*0.4 C4e*0.45 C4e*0.5 C4e*0.6"],
+    "timbal": [
+     "rw | rh rq C4e*0.3 C4e*0.35 | rh C4s*0.35 C4s*0.3 C4s*0.4 C4s*0.35 C4s*0.5 C4s*0.4 C4s*0.55 C4s*0.5 | C4q.*0.6 C4q.*0.6 C4e*0.7 re",
+     "rw | rw | rw | rw"],
+    "tile": [
+     "rw | rw | rw | rw",
+     "rh rq C4q*0.6 | rw | rw | rq C4e*0.5 re rh"],
+    "wood": [
+     "rw | rw | rw | rw",
+     "rh rq C4q*0.6 | rw | rw | rq C4e*0.5 re rh"],
+    "maracas": [
+     "C4q*0.4 C4e*0.25 C4e*0.3 C4q*0.4 C4e*0.25 C4e*0.3 | C4q*0.45 C4e*0.25 C4e*0.3 C4q*0.45 C4e*0.3 C4e*0.35 | C4q*0.5 C4e*0.3 C4e*0.35 C4q*0.5 C4e*0.35 C4e*0.4 | C4q*0.55 C4e*0.35 C4e*0.4 C4q*0.55 C4e*0.4 C4e*0.45",
+     "C4q*0.65 C4e*0.4 C4e*0.45 C4q*0.65 C4e*0.4 C4e*0.45 | C4q*0.6 C4e*0.35 C4e*0.4 C4q*0.45 re C4e*0.3 | rw | rh C4q*0.6 C4e*0.4 C4e*0.45"],
+    "late": [
+     "rw | rw | rw | rw",
+     "rw | rw | re G3e*0.5 D4q.*0.62 F3e*0.45 C4q*0.55 | rw"]
+   }
+  },
+  "water": {
+   "chords": [
+    "Bb6 | G7 | Cm7 | F7",
+    "Bb6 | Bb6 | G7 | Cm7 F7"],
+   "who": ["conga", "talk"],
+   "levels": {"bass": 2.5, "conga": 0.5, "talk": 1, "tile": 3, "rattle": 4},
+   "lines": {
+    "bass": [
+     "Bb1q.*0.8 F2e*0.65 G2e*0.75 F2e*0.6 D2q*0.7 | G2q.*0.8 D2e*0.65 F2e*0.75 D2e*0.6 B1q*0.7 | C2q.*0.8 G2e*0.65 Bb2e*0.75 G2e*0.6 Eb2q*0.7 | F2q.*0.8 C2e*0.65 Eb2e*0.75 C2e*0.6 A1q*0.7",
+     "rq F2e*0.75 G2e*0.75 D3q*0.85 C3q*0.75 | rw | rq F2e*0.75 G2e*0.75 D3q*0.85 B2q*0.75 | C3e*0.75 Bb2e*0.65 A2e*0.7 G2e*0.65 F2q*0.75 D2q*0.75"],
+    "tile": [
+     "C4s*0.28 C4s*0.33 C4s*0.32 rs C4s*0.33 C4s*0.32 rs C4s*0.17 C4s*0.25 rs rs rs C4s*0.29 rs C4s*0.15 C4s*0.15 | rs C4s*0.14 rs C4s*0.27 rs C4s*0.21 C4s*0.14 C4s*0.24 C4s*0.28 rs rs rs rs rs rs C4s*0.10 | rh. C4q*0.5 | rw",
+     "rw | rh C4q*0.6 rq | rw | rw"],
+    "rattle": [
+     "C4et*0.37 C4et*0.50 C4et*0.37 C4et*0.47 ret C4et*0.29 C4et*0.51 ret C4et*0.38 C4et*0.28 ret ret | C4et*0.28 C4et*0.48 C4et*0.32 C4et*0.37 C4et*0.25 C4et*0.44 C4et*0.23 C4et*0.25 ret C4et*0.48 ret C4et*0.37 | rw | rw",
+     "rw | rw | rw | rw"],
+    "wood": [
+     "rw | rw | rh. C4q*0.6 | rw",
+     "rw | rh C4q*0.6 rq | rw | rw"]
+   }
+  },
+  "cha": {
+   "chords": [
+    "Ebmaj7 | Ebm6 | Dm7 | G7",
+    "Cm7 | F7 | Bbmaj7 | Bb7",
+    "Eb6 | Edim7 | Bb/F G7 | Cm7 F7"],
+   "who": ["comp", "bass", "conga", "guiro"],
+   "lines": {
+    "vibes": [
+     "rq D5q.*0.65 Bb4e*0.55 G4q*0.55 | C5q.*0.6 Bb4e*0.5 Gb4h*0.6 | rq C5e*0.6 A4e*0.55 re F4e*0.5 A4q*0.55 | B4q.*0.65 G4e*0.5 F4h*0.55",
+     "rq Bb4q.*0.6 G4e*0.5 Eb4q*0.5 | A4q.*0.55 C5e*0.6 Eb5q*0.65 G5q*0.7 | F5q.*0.65 D5e*0.55 A4h*0.6 | rh re Ab4e*0.5 Bb4e*0.55 D5e*0.6",
+     "G5q.*0.7 Eb5e*0.6 C5q*0.6 Bb4q*0.55 | Db5q.*0.65 Bb4e*0.55 G4h*0.55 | F4e*0.5 Bb4e*0.55 re D5e*0.6 B4q*0.6 D5q*0.6 | C5q.*0.6 Bb4e*0.5 A4q*0.55 rq"],
+    "violins": [
+     "rw | rh Gb4+Bb4e*0.5 Gb4+Bb4e*0.45 Gb4+Bb4q*0.6 | rw | rw",
+     "rw | rw | rw | rw",
+     "rw | rh Bb4+Db5e*0.5 Bb4+Db5e*0.45 Bb4+Db5q*0.6 | rw | rw"],
+    "tile": [
+     "rw | rw | rw | rw",
+     "rw | rw | rh rq C4e*0.5 C4e*0.6 | rw",
+     "rw | rw | rw | rw"],
+    "wood": [
+     "rw | rw | rw | rw",
+     "rw | rw | rh rq re C4e*0.6 | rw",
+     "rw | rw | rw | rw"]
+   }
+  },
+  "table2": {
+   "chords": [
+    "Bb6 | G7 | Cm7 | F7",
+    "Ebmaj7 | Edim7 | Bb/F | G7 Bdim7",
+    "C7"],
+   "who": ["bass", "conga", "maracas", "bongo", "guitar"],
+   "db": -1,
+   "fill": false,
+   "lines": {
+    "piano": [
+     "rq F4e*0.55 G4e*0.6 Bb4+D5q*0.65 G4+C5q*0.6 | G4+B4q.*0.65 B4+D5e*0.55 re D5+F5e*0.65 B4+D5q*0.55 | re C5+Eb5e*0.65 Bb4+D5e*0.55 G4+C5e*0.55 Eb4+G4q*0.6 G4+Bb4q*0.6 | F4+A4q.*0.6 A4+C5e*0.55 C5+Eb5q*0.65 A4+C5q*0.55",
+     "rq G4e*0.55 Bb4e*0.6 D5+F5q*0.7 C5+Eb5q*0.6 | Bb4+Db5q.*0.65 Db5+E5e*0.6 re E5+G5e*0.7 Db5+E5q*0.6 | D5+F5e*0.65 Bb4+D5e*0.55 re F4+Bb4e*0.5 D4+F4q*0.5 F4+D5q*0.6 | F4+D5q.*0.6 D4+B4e*0.5 re B3+G4e*0.5 F4+Ab4q*0.6",
+     "rq G4e*0.6 Bb4e*0.6 C5+E5q*0.7 Bb4+D5q*0.65"],
+    "clarinet": [
+     "D4h.*0.5 rq | F4h.*0.55 rq | Eb4h*0.5 G4h*0.55 | Eb4q.*0.5 C4e*0.45 F4q.*0.55 re",
+     "G4h*0.5 Bb4h*0.6 | Bb4h*0.55 G4q.*0.55 re | F4q.*0.5 D4e*0.45 Bb3h*0.5 | B3q*0.5 D4q*0.5 F4q.*0.55 re",
+     "E4h*0.5 G4q*0.55 Bb4q*0.6"]
+   }
+  },
+  "door": {
+   "chords": "F7 | Bb6 | F7",
+   "who": [],
+   "lines": {
+    "piano": "A4+C5q.*0.6 C5+Eb5e*0.65 rh | rw | rw",
+    "clarinet": "F4q.*0.55 A4e*0.6 rh | rw | rw",
+    "bass": "F2q.*0.7 F2e*0.6 rh | rw | rh re C2e*0.65 F2e*0.7 A1e*0.7",
+    "conga": "C4q.*0.5 C4e*0.5 rh | rw | rh rq C4e*0.4 C4e*0.5",
+    "late": "rw | re G3e*0.5 D4q.*0.62 F3e*0.45 D4e*0.6 C4e*0.48 | rw",
+    "tile": "rw | rw | C4q*0.6 rq rh",
+    "wood": "rw | rw | C4q*0.6 rq rh"
+   }
+  }
+ }
+}

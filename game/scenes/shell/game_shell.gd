@@ -1626,7 +1626,7 @@ func _enter_run() -> void:
 	hud.add_child(hand_sounds)
 	hand_sounds.bind(session, session.multiplayer.get_unique_id(), hud.prompt, hud.strip)
 	hud.worn_watch.blown_off.connect(hand_sounds.hat_gone)
-	# un-no-tambien-se-oye: a press that got a no, and what a dead player asks for (never solo).
+	# un-no-tambien-se-oye: a press that got a no, and what whoever helps from afar asks for (never solo).
 	hud.said_no.connect(hand_sounds.refused)
 	var anima_keys := hud.get_node_or_null(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
 	if anima_keys != null:
@@ -2221,19 +2221,22 @@ func _show(scene: PackedScene, next: Flow) -> Control:
 	return screen
 
 
-## la-musica: the title's loop under every menu (title, join, lobby, Ajustes, credits, controls,
+## la-musica: the title's loop under every menu (title, join, Ajustes, credits, controls,
 ## Recuerdos, the host-lost window), silent in a run and under the summary; the endings' themes
-## silent everywhere but the summary, which starts its own.
+## silent everywhere but the summary, which starts its own. con-otra-melodia: the lobby has a loop of its own, and the two
+## cross by their fades, which are as long as each other.
 func play_shell_music(next: Flow) -> void:
 	var bank: SoundBank = AudioManager.bank
 	if bank == null:
 		return
-	var menu: bool = next != Flow.RUN and next != Flow.SUMMARY
-	AudioManager.set_loop_level(bank.title_music, 1.0 if menu else 0.0)
-	if next != Flow.SUMMARY:
-		for id: StringName in bank.shell_music():
-			if id != bank.title_music:
-				AudioManager.set_loop_level(id, 0.0)
+	var here: StringName = &""
+	if next == Flow.LOBBY and not bank.lobby_music.is_empty():
+		here = bank.lobby_music
+	elif next != Flow.RUN and next != Flow.SUMMARY:
+		here = bank.title_music
+	for id: StringName in bank.shell_music():
+		if next != Flow.SUMMARY or id == bank.title_music or id == bank.lobby_music:
+			AudioManager.set_loop_level(id, 1.0 if id == here else 0.0)
 
 
 func _close_screen() -> void:

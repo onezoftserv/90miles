@@ -293,7 +293,7 @@ func _on_dived(creature: Creature) -> void:
 
 
 func _on_fell(fallen: FallenLook) -> void:
-	# Nothing is seen to fall of the small shark that stood for the tiger: she swims on (CrossingSharks).
+	# Nothing is seen to fall of the small shark that stood for the tiger: she turns and goes (CrossingSharks).
 	if fallen.death == CreatureArtEntry.Death.BIG or not fallen.visible or not is_instance_valid(session):
 		return
 	_place(tuning.fall_id if fallen.on_ground() else tuning.fall_in_water_id, fallen.global_position)

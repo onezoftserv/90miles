@@ -199,7 +199,8 @@ func refused(db_offset: float = 0.0) -> void:
 		out.play(tuning.no_id, db_offset)
 
 
-## un-no-tambien-se-oye: the dead player has just asked the host for `act` (`AnimaControl.asks`).
+## un-no-tambien-se-oye: the player, dead or waiting on the next shore, has just asked the host for `act`
+## (`AnimaControl.asks`).
 func anima_asked(act: int) -> void:
 	if not _asked.has(act):
 		_asked[act] = _now_s + tuning.asked_wait_s

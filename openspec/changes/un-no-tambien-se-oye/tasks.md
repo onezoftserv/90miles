@@ -1,6 +1,6 @@
 ## 1. A no
 
-- [x] 1.1 `HandSounds.refused()`: one no a second for the notice row's refusals (`RunHud.said_no`), what only waits (`InteractPrompt.only_waits`, `idle_prompts`, `Creature.wait_key`) and, softer, what the dead ask for in vain (`AnimaControl.asks`, a crab's claws among it).
+- [x] 1.1 `HandSounds.refused()`: one no a second for the notice row's refusals (`RunHud.said_no`), what only waits (`InteractPrompt.only_waits`, `idle_prompts`, `Creature.wait_key`) and, softer, what the dead and whoever waits on the next shore ask for in vain (`AnimaControl.asks`, a crab's claws among it).
 - [x] 1.2 A dimmed choice of a set piece and an ask with nothing in hand say no and not a press.
 - [x] 1.3 `RestKeeper.show_note` says and tells nothing when there are no words for the player.
 - [x] 1.4 `InviteScreen` says once that nobody answers, as it writes it.

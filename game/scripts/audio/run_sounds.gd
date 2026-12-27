@@ -16,9 +16,9 @@ extends Node
 ##   lives to see the landing that ends the run, que-la-musica-respire).
 ##   What the vessel itself does is SeaSounds'.
 ## - el-megafono: the coast guard cutter of the crossing this player rides (CutterSwell): its engine
-##   on the patrol_motor loop, which is its alone at sea (la-mar-con-lo-suyo; but for a crab, who hears the boats
-##   ashore too), heard from its side, the
-##   loudhailer on each of its lines, the siren once when it spots the vessel, and the arrest line in
+##   on the patrol_motor loop, which is its alone at sea (la-mar-con-lo-suyo), heard from its side, the
+##   loudhailer on each of its lines, the siren once when it spots the vessel, the sigh of whoever was not
+##   caught as it loses her (con-otra-melodia), and the arrest line in
 ##   place of the arrival when the ram ends the crossing. The American cutter has an engine and a siren
 ##   of its own (CutterTuning "Sounds", lo-que-trae-la-mar).
 ## - lo-que-trae-la-mar: a lost ship's horn now and then in fog, on an island and at sea.
@@ -73,9 +73,11 @@ var _climbed: int = 0
 var _picked_s: float = -INF
 var _tuned: float = 1.0
 var _serials := ChangeWatch.new()
-# el-megafono: each crossing's loudhailer lines started and whether its cutter has spotted the vessel.
+# el-megafono: each crossing's loudhailer lines started and whether its cutter has spotted the vessel; con-otra-melodia: and
+# whether it has lost her.
 var _hails := ChangeWatch.new()
 var _spots := ChangeWatch.new()
+var _losses := ChangeWatch.new()
 # el-megafono: the side the cutter of the crossing ridden was last heard from (for the arrest line).
 var _cutter_pan: float = 0.0
 # el-bote-del-68: whether the Miami fisherman's motor was asked for on the last step.
@@ -126,6 +128,7 @@ func bind(run_session: CoopSession, peer_id: int, needle: CompassNeedle = null) 
 	_serials.settle_s = settle_s
 	_hails.settle_s = settle_s
 	_spots.settle_s = settle_s
+	_losses.settle_s = settle_s
 	guard.bank = bank
 	guard.settle_s = settle_s
 	guard.bind(session, local_peer, _now_s)
@@ -391,7 +394,8 @@ func _step_crossings() -> void:
 
 
 # el-megafono: the cutter of the crossing this player rides: the loudhailer on each new line and the
-# siren once when it spots the vessel, both from its side. A crossing first seen (a joiner, a new
+# siren once when it spots the vessel, both from its side; and, once it has lost them in the dark, what is heard ashore
+# when the guards give a chase up. A pass that saw nobody says nothing. A crossing first seen (a joiner, a new
 # launch) only seeds, and on a client so does every change while it settles.
 func _step_cutter() -> void:
 	var seen: Array[int] = []
@@ -404,13 +408,16 @@ func _step_cutter() -> void:
 			_out().play_sfx_at(&"loudhailer", 0.0, _cutter_pan)
 		if _spots.observe(key, 1.0 if CutterSwell.spotted(ride) else 0.0, _now_s) > 0.0:
 			_out().play_sfx_at(ride.cutter.tuning.siren_sound_id, 0.0, _cutter_pan)
+		if _losses.observe(key, 1.0 if ride.cutter.phase(ride) == CrossingCutter.Phase.LOST else 0.0, _now_s) > 0.0:
+			_say(guard.tuning.lost_id)
 	_hails.keep_only(seen)
 	_spots.keep_only(seen)
+	_losses.keep_only(seen)
 
 
 func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
 	var ear_peer: int = _ear_peer if session.run_over else EarSpot.peer(session, local_peer)
-	if result == null or not result.riders.has(ear_peer):
+	if result == null or not result.riders.has(ear_peer) or EarSpot.as_crab(session, local_peer):
 		return
 	var rider: Dictionary = result.riders[ear_peer]
 	if bool(rider.get("dead", false)):
@@ -432,8 +439,11 @@ func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
 	_out().play_sfx(&"arrival")
 
 
-## The live crossing this peer's player rides, or null (on an island).
+## The live crossing this peer's player rides, or null (on an island). con-otra-melodia: a crab is ashore, whomever its
+## player watched, and hears neither the cutter of that friend's crossing nor how it ends.
 func riding() -> Crossing:
+	if EarSpot.as_crab(session, local_peer):
+		return null
 	var ear_peer: int = EarSpot.peer(session, local_peer)
 	for node: Node in session.get_children():
 		var crossing := node as Crossing
