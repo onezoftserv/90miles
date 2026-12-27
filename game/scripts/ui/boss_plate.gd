@@ -35,6 +35,10 @@ const WINDOW_WARNED: StringName = &"HudWarned"
 ## Whose bar it is, by the theme's colours: health in red, the time a storm has left in blue.
 const HEALTH_BAR: StringName = &"HudBossBar"
 const TIME_BAR: StringName = &"HudStormBar"
+## las-letras-en-su-sitio: what is left of its way to a new place, a step every GIVE_STEP_S: a quarter of a second, with
+## its largest steps in the middle, so the eye goes with a window that gives way to a card.
+const GIVE_WAY: PackedFloat32Array = [0.85, 0.6, 0.35, 0.15, 0.05]
+const GIVE_STEP_S: float = HudGhost.STEP_S
 
 var face: Texture2D = null
 var title: String = ""
@@ -81,6 +85,23 @@ func say(new_title: String, new_line: String, new_share: float, new_mood: Mood, 
 	if mood == Mood.ABOUT_TO_HURT and was != mood:
 		cue.lunge()
 	queue_redraw()
+
+
+## las-letras-en-su-sitio: its place is `at` from now on, and one that was on show goes there step by step: the drawing
+## alone, so whatever keeps clear of it does so from the first frame. Up, it lets the paper that stood there leave first
+## (HudGhost).
+func stand(at: Rect2) -> void:
+	var way: float = position.y + HudPop.offset_of(self).y - at.position.y
+	var moved: bool = position.y != at.position.y
+	position = at.position
+	size = at.size
+	if not moved or not cue.is_drawn():
+		return
+	var left: PackedFloat32Array = GIVE_WAY.duplicate()
+	if way > 0.0:
+		for _step: int in HudGhost.MOVES.size():
+			left.insert(0, 1.0)
+	HudPop.play(self, left, Vector2(0.0, way), GIVE_STEP_S)
 
 
 ## la-pantalla-responde: another window that goes on from what this one shows, for a boss that is no more.

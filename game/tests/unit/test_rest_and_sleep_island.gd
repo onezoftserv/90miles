@@ -71,6 +71,8 @@ func test_the_first_island_has_its_keeper_and_the_hut_is_a_roof() -> void:
 	keeper.step(0.1)
 	assert_eq(keeper.state_of(1), S.SLEEP)
 	assert_eq(rates, [keeper.tuning.sleep_rate] as Array[float], "solo: the whole party sleeps")
+	# las-letras-en-su-sitio: the first frame is the prompt's, to go before the picture darkens.
+	keeper._process(0.016)
 	keeper._process(0.016)
 	assert_true(shell.fade.is_busy(), "the shell's own fade closes the eyes")
 	assert_eq(shell.fade.colour, keeper.tuning.sleep_color)

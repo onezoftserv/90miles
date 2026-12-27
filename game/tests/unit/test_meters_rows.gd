@@ -58,7 +58,8 @@ func test_the_window_shrinks_to_its_rows() -> void:
 	assert_true(WINDOW_BUDGET.encloses(full))
 	meters.heat = 0.0
 	meters.morale = 100.0
-	hud.step(MeterTrend.WINDOW_S + 1.0)
+	# las-letras-en-su-sitio: a row that came stays a while.
+	hud.step(MetersHud.ROW_STAY_S)
 	hud.step(FRAME_S)
 	await wait_process_frames(2)
 	assert_eq(hud.panel_rect().size, rested.size, "and back to four")

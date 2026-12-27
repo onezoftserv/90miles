@@ -5,7 +5,7 @@ extends RefCounted
 ## they are up, with InteractionHold's tolerance, so a hold the HUD times ends on the frame the
 ## host's would. An interact press also locks its target as InteractionHold does (`lock`, `keeps`):
 ## it stays on it while held, even when another comes nearer, and lets go when the target is
-## freed or disabled, or, before the hold is done, when the player is out of reach. It never uses
+## freed or disabled, or, before the hold is done, when the player is out of reach or can no longer use it. It never uses
 ## anything: the HUD sends the request and the host decides.
 
 ## A sum of frame deltas that falls this short of the duration still counts as reaching it: the
@@ -75,7 +75,9 @@ func reset() -> void:
 func keeps(by: Node2D, reach_px: float) -> bool:
 	var holds: bool = is_instance_valid(target) and target.enabled
 	if holds and not completed:
-		holds = target.distance_from(by.global_position) <= reach_px
+		# las-letras-en-su-sitio: a ring over something that will not be done was a promise nobody kept: the host's hold
+		# goes on, and does nothing at its end.
+		holds = target.distance_from(by.global_position) <= reach_px and target.usable_by(by)
 	if not holds:
 		reset()
 	return holds

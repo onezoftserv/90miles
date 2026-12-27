@@ -69,6 +69,11 @@ func step(delta: float, on: bool, share: float, line: String) -> bool:
 	return true
 
 
+## las-letras-en-su-sitio: whether anything of the bar was drawn at its last frame.
+func is_drawn() -> bool:
+	return _drawn
+
+
 ## Whether what is drawn is still on its way somewhere.
 func is_moving() -> bool:
 	return not _on or not words() or _trail.is_running() or line_rise() > 0.0 or face_px() != 0.0

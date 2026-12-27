@@ -17,6 +17,10 @@ extends Control
 ## se-habla-a-bordo: a companion aboard a crossing is heard by its riders alone (`hears`), and its window
 ## goes under the vessel (`place_under`), out to the side it sits on, with the tail up: whatever comes at
 ## the riders comes from the north and the sides, and the words never cover it, nor what the prompt says.
+## las-letras-en-su-sitio: a window over the island keeps off the players, the guards and their boats too (`bodies`):
+## over its speaker, beside or under them, whichever is nearest and covers nobody (`place_off`), and it keeps that
+## place beside its speaker for as long as it covers nobody there. The call of a speaker who is off the screen has one
+## place, at the top in the middle under the rows (`place_far`), so nothing that happens at an edge is under it.
 
 enum Side { BOTTOM, TOP, LEFT, RIGHT }
 
@@ -49,6 +53,15 @@ const TAIL_COLOR: Color = HudStyle.OUTLINE
 const SEA_REACH_PX: float = 8.0
 ## The node that draws the companions aboard a crossing (CrossingCompanionsLook), found by its group.
 const SEA_SPEAKERS_GROUP: StringName = &"sea_speakers"
+## las-letras-en-su-sitio: the height of the place of whoever is off the screen: a boss's bar's, under the rows.
+const FAR_Y: float = BossBar.TOP_PX
+## A speaker is off the screen this far out of it, and back on it this far in, so its window never goes to and fro.
+const FAR_OUT_PX: float = 4.0
+const FAR_IN_PX: float = 12.0
+## How far from its speaker's middle the near edge of a window beside them is.
+const BESIDE_PX: float = 8.0
+## A window that covers somebody wherever it goes looks for a better place this often.
+const LOOK_AGAIN_S: float = 0.25
 ## A speaker's top over its origin when its look gives none.
 const DEFAULT_TOP_Y: float = -16.0
 
@@ -60,6 +73,9 @@ var local_peer: int = 0
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## The HUD rects a window keeps clear of: the top windows and the prompt.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## las-letras-en-su-sitio: the HUD rects of whom a window keeps off while there is a place without them: the players,
+## the guards and their boats.
+var bodies: Callable = func() -> Array[Rect2]: return []
 ## Whether the shell's fade is over this peer's picture.
 var covered: Callable = func() -> bool: return false
 ## Nothing is drawn while a screen is shown over the run.
@@ -82,6 +98,11 @@ class Shown extends RefCounted:
 	var rect: Rect2
 	var anchor: Vector2
 	var side: int = 0
+	## las-letras-en-su-sitio: its speaker is off the screen; where it stands from the speaker's top (INF: nowhere yet);
+	## and until when it bears with covering somebody.
+	var far: bool = false
+	var off: Vector2 = Vector2.INF
+	var bear_s: float = 0.0
 
 
 func _ready() -> void:
@@ -175,6 +196,58 @@ static func place_under(anchor: Vector2, size: Vector2, others: Array[Rect2], we
 	return Rect2(_clear_spot(_inside(from, size), size, others), size)
 
 
+## las-letras-en-su-sitio: the window's rect for a speaker on the screen whose top is at `anchor`: `usual`, or the
+## nearest place over, beside or under `others` (the bodies it keeps off) that covers least of them. It is always clear
+## of `kept_clear`, what a window may never cover; with no such place it is `usual`.
+static func place_off(anchor: Vector2, size: Vector2, usual: Rect2, kept_clear: Array[Rect2], others: Array[Rect2]) -> Rect2:
+	if covered_px(usual, others) <= 0.0:
+		return usual
+	var xs: PackedFloat32Array = [usual.position.x, roundf(anchor.x) + BESIDE_PX - size.x, roundf(anchor.x) - BESIDE_PX]
+	var ys: PackedFloat32Array = [usual.position.y]
+	var room: Rect2 = usual.grow_individual(size.x, size.y, size.x, size.y)
+	for other: Rect2 in others + kept_clear:
+		if other.intersects(room):
+			ys.append(roundf(other.position.y) - TAIL_PX - size.y)
+			ys.append(roundf(other.end.y) + TAIL_PX)
+	for other: Rect2 in others:
+		if other.intersects(room):
+			xs.append(roundf(other.position.x) - TAIL_PX - size.x)
+			xs.append(roundf(other.end.x) + TAIL_PX)
+	var best: Rect2 = usual
+	var best_cost: float = covered_px(usual, others)
+	for y: float in ys:
+		for x: float in xs:
+			var tried := Rect2(_inside(Vector2(x, y), size), size)
+			# A place is worth its way there: what it covers counts for much more than that.
+			var cost: float = absf(tried.position.x - usual.position.x) + absf(tried.position.y - usual.position.y)
+			if cost >= best_cost:
+				continue
+			cost += covered_px(tried, others)
+			if cost < best_cost and _is_clear(tried.position, size, kept_clear):
+				best = tried
+				best_cost = cost
+	return best
+
+
+## How much of `others` lies under `rect`, in pixels.
+static func covered_px(rect: Rect2, others: Array[Rect2]) -> float:
+	var sum: float = 0.0
+	for other: Rect2 in others:
+		sum += rect.intersection(other).get_area()
+	return sum
+
+
+## las-letras-en-su-sitio: the one place of whoever is off the screen: at the top, in the middle, under the rows and
+## what hangs from them (`kept_clear`).
+static func place_far(size: Vector2, kept_clear: Array[Rect2]) -> Rect2:
+	var spot := Vector2(roundf((VIEW.x - size.x) / 2.0), FAR_Y)
+	for _pass: int in kept_clear.size():
+		for other: Rect2 in kept_clear:
+			if Rect2(spot, size).intersects(other):
+				spot.y = ceilf(other.end.y) + 1.0
+	return Rect2(_inside(spot, size), size)
+
+
 ## lo-que-se-lee-entero: `spot`, or, when a window of `size` there still covers one of `others` (a second
 ## call stacked up into the top windows), the nearest height over or under one of them that covers none.
 ## With no such height it stays.
@@ -240,6 +313,8 @@ func show_call(speaker: Node2D, text: String) -> void:
 		_calls.erase(shown)
 		_calls.append(shown)
 	shown.text = text
+	shown.off = Vector2.INF
+	shown.far = false
 	shown.left_s = show_s(text)
 	shown.wait_s = COVER_WAIT_S if covered.call() else 0.0
 	calls_shown += 1
@@ -291,8 +366,10 @@ func tick(delta: float) -> void:
 			shown.panel.queue_free()
 			shown.panel.visible = false
 	var avoid_rects: Array[Rect2] = []
+	var body_rects: Array[Rect2] = []
 	if not _calls.is_empty():
 		avoid_rects.assign(avoid.call())
+		body_rects.assign(bodies.call())
 	var taken: Array[Rect2] = []
 	for shown: Shown in _calls:
 		shown.panel.visible = not screen_shown
@@ -302,13 +379,45 @@ func tick(delta: float) -> void:
 		var aboard := sea_look_of(shown.speaker)
 		var from: Vector2 = aboard.call(&"words_from", shown.speaker) if aboard != null else Vector2(0.0, top_of(shown.speaker))
 		shown.anchor = (to_hud.call(canvas * Vector2(0.0, from.y)) as Vector2).round()
-		shown.rect = place_under(shown.anchor, size, avoid_rects + taken, from.x < 0.0) if aboard != null else place(shown.anchor, size, avoid_rects, taken)
+		if aboard != null:
+			shown.rect = place_under(shown.anchor, size, avoid_rects + taken, from.x < 0.0)
+		else:
+			_put(shown, size, avoid_rects, taken, body_rects, delta)
 		shown.side = tail_side(shown.anchor, shown.rect) if aboard == null else Side.TOP
 		shown.panel.position = shown.rect.position
 		taken.append(shown.rect)
 	if not _calls.is_empty() or _drew:
 		queue_redraw()
 	_drew = not _calls.is_empty()
+
+
+# las-letras-en-su-sitio: a window of the island's, in its place. One that stands well stays there: it only follows its
+# speaker. One that has to go elsewhere is seen going.
+func _put(shown: Shown, size: Vector2, avoid_rects: Array[Rect2], taken: Array[Rect2], body_rects: Array[Rect2], delta: float) -> void:
+	var was: Rect2 = shown.rect
+	var stood: bool = shown.far or shown.off != Vector2.INF
+	shown.far = not Rect2(Vector2.ZERO, VIEW).grow(-FAR_IN_PX if shown.far else FAR_OUT_PX).has_point(shown.anchor)
+	shown.bear_s = maxf(shown.bear_s - delta, 0.0)
+	if shown.far:
+		shown.off = Vector2.INF
+		shown.rect = place_far(size, avoid_rects + taken)
+	else:
+		if shown.off != Vector2.INF:
+			var stays := Rect2(_inside(shown.anchor + shown.off, size), size)
+			if _is_clear(stays.position, size, avoid_rects + taken) and (shown.bear_s > 0.0 or covered_px(stays, body_rects) <= 0.0):
+				shown.rect = stays
+				return
+		shown.rect = place_off(shown.anchor, size, place(shown.anchor, size, avoid_rects, taken), avoid_rects + taken, body_rects)
+		shown.off = shown.rect.position - shown.anchor
+		shown.bear_s = LOOK_AGAIN_S
+	var way: Vector2 = was.position - shown.rect.position
+	if not stood or way.length() <= FAR_OUT_PX:
+		return
+	if way.length() <= LibretaCard.WALK_MAX_PX:
+		HudPop.walk(shown.panel, HudPop.offset_of(shown.panel) + way)
+	else:
+		HudGhost.leave(shown.panel)
+		HudPop.play(shown.panel, HudPop.SLIDE, Vector2.UP)
 
 
 func _draw() -> void:
@@ -320,7 +429,7 @@ func _draw() -> void:
 
 # A 3 px tail of 5, 3 and 1 pixels from the window's edge toward the speaker.
 func _draw_tail(shown: Shown) -> void:
-	var rect: Rect2 = shown.rect
+	var rect := Rect2(shown.rect.position + HudPop.offset_of(shown.panel), shown.rect.size)
 	for step: int in int(TAIL_PX):
 		var half: int = 2 - step
 		match shown.side:

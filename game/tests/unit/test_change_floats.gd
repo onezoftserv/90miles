@@ -2,7 +2,7 @@ extends GutTest
 ## survival-meters "Change floats over the body" (damage-feedback design D9), with exactly 1 player,
 ## offline: a solo session and its RunHud, the floats stepped by hand. A meter that jumps at once
 ## floats its signed change in the meter's colour from just above the head, rising 12 px over 1 s;
-## a cure floats "Sin" and the status; a new float pushes the older ones up 9 px; a hit (owner, Q3)
+## a cure floats "Sin" and the status; those born together stand 9 px apart; a hit (owner, Q3)
 ## and a drain float nothing.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
@@ -84,7 +84,7 @@ func test_floats_sit_above_the_head_stack_rise_and_go() -> void:
 	var canvas: Transform2D = me.get_global_transform_with_canvas()
 	var head_y: float = (hud.world_to_hud(canvas * Vector2(0.0, (me.get_node(^"BodyLook") as BodyLook).head_y()))).y
 	assert_lt(hunger.end.y, head_y, "just above the head")
-	assert_almost_eq(hunger.position.y - thirst.position.y, tuning.float_stack_px, 0.01, "the newer float pushed the older one up")
+	assert_almost_eq(hunger.position.y - thirst.position.y, tuning.float_stack_px, 0.01, "a row each, the first on top")
 	_steps(tuning.float_s / 2.0)
 	# letra-clara: the rise eases out, three quarters of it in the first half of the float's time.
 	assert_almost_eq(thirst.position.y - floats.rect_of(me, "+15 Sed").position.y, tuning.float_rise_px * 0.75, 1.0, "risen 9 px halfway")
@@ -118,7 +118,6 @@ func test_a_float_keeps_clear_of_what_the_body_says() -> void:
 	assert_lt(hud.world_to_hud(canvas.origin).y - floats.rect_of(me, "+1 Coco").end.y, 40.0, "with nothing said, right over the head again")
 	session.show_bubble(me, "¡Una jutía!")
 	await wait_process_frames(2)
-	# la-pantalla-responde: it goes there, and does not jump.
 	_steps(0.15)
 	assert_false(floats.rect_of(me, "+1 Coco").intersects(_said()), "the float makes room for a line said under it")
 
@@ -246,6 +245,36 @@ func test_a_friend_farther_off_moves_no_float() -> void:
 		floats.float_over(body, "-9 Energía", Color.WHITE)
 	_steps(tuning.float_s / 4.0)
 	assert_almost_eq(floats.rect_of(friend, "-9 Energía").position.y, floats.rect_of(me, "-9 Energía").position.y, tuning.float_stack_px / 2.0, "a name tag's height apart at most")
+
+
+# las-letras-en-su-sitio: "-10 Energía" was written on the name of the friend whom the rock had hurt.
+func test_the_name_that_comes_with_a_hurt_has_its_room_under_what_floats() -> void:
+	var friend: PlayerBody = _beside(Vector2(80.0, 0.0))
+	var tag := friend.get_node(^"NameTag") as NameTag
+	assert_false(tag.visible, "whole, they have no name over them")
+	friend.meters.health = 70.0
+	floats.float_over(friend, "-10 Energía", Color.WHITE)
+	floats.step(FRAME)
+	tag.refresh()
+	assert_true(tag.visible, "hurt, they do")
+	var name_top: Vector2 = floats.to_hud.call(friend.get_global_transform_with_canvas() * Vector2(0.0, tag.position.y + tag.label.position.y))
+	assert_lte(floats.rect_of(friend, "-10 Energía").end.y, name_top.y, "over the name from its first frame")
+
+
+# las-letras-en-su-sitio: nor is what the rider beside them lost.
+func test_a_hurt_friends_name_is_not_written_on_by_the_floats_of_who_stands_beside_them() -> void:
+	var friend: PlayerBody = _beside(Vector2(-14.0, 0.0))
+	var tag := friend.get_node(^"NameTag") as NameTag
+	friend.meters.health = 70.0
+	for body: PlayerBody in [me, friend] as Array[PlayerBody]:
+		floats.float_over(body, "-10 Energía", Color.WHITE)
+	floats.step(FRAME)
+	tag.refresh()
+	var canvas: Transform2D = tag.get_global_transform_with_canvas()
+	var words: Rect2 = canvas * Rect2(tag.name_rect().position - tag.global_position, tag.name_rect().size)
+	assert_gt(words.size.x, 10.0, "a name of some letters: %s" % tag.label.text)
+	assert_false(floats.rect_of(me, "-10 Energía").intersects(words), "%s over the name %s" % [floats.rect_of(me, "-10 Energía"), words])
+	assert_false(floats.rect_of(friend, "-10 Energía").intersects(words))
 
 
 func test_solo_nobody_beside_leaves_the_floats_over_the_head() -> void:

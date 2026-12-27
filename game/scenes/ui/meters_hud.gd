@@ -54,6 +54,11 @@ const BLUR_CLEAR_MAX: int = 8
 ## el-aviso-primero: the HUD windows the blur leaves sharp as well: the crossing's strip and its line.
 const SHARP_GROUP: StringName = &"hud_sharp_under_blur"
 const CLEAR_PAD_PX: float = 1.0
+## las-letras-en-su-sitio: a small loss from up here is no news: Ánimo at this or more does not bring its row.
+const MORALE_FULL: float = 95.0
+## las-letras-en-su-sitio: a row that has come stays this long, seconds of the reader's own time, so the window
+## under the eye does not grow and shrink with every step.
+const ROW_STAY_S: float = 8.0
 
 ## a-la-pelota: whether what a meter gains now is told by another sound (ToldGains, from the shell): then it is seen here
 ## and not heard.
@@ -62,6 +67,9 @@ var gains_told: Callable = func() -> bool: return false
 var _meters: SurvivalMeters = null
 # The recent rate of each bar's meter, by DataEnums.Meter.
 var _trends: Dictionary[int, MeterTrend] = {}
+# las-letras-en-su-sitio: how long each row that came has been on show, by DataEnums.Meter; none for one that was
+# there from the start.
+var _row_s: Dictionary[int, float] = {}
 var _tuning: HurtCueTuning = HurtCues.tuning()
 var _watches: Dictionary[int, MeterWatch] = {}
 # The value each bar's meter had on the last frame, by DataEnums.Meter.
@@ -210,6 +218,7 @@ func bind(meters: SurvivalMeters) -> void:
 	_forget()
 	_meters = meters
 	_trends.clear()
+	_row_s.clear()
 	_veil.bind(meters)
 	if _promise != null:
 		_promise.bind(meters)
@@ -259,11 +268,15 @@ func row_shown(meter: DataEnums.Meter) -> bool:
 	var bar := bar_for(meter)
 	if bar == null:
 		return false
+	if bar.visible and _row_s.get(meter, ROW_STAY_S) < ROW_STAY_S:
+		return true
 	var trend: MeterTrend = _trends.get(meter)
 	match meter:
 		DataEnums.Meter.HEAT:
 			return bar.bar.value > MeterBar.EPSILON or (trend != null and trend.rising())
 		DataEnums.Meter.MORALE:
+			if not bar.visible and bar.bar.value >= MORALE_FULL and not _morale_marked():
+				return false
 			# animo-tiers: forced visions at a resting Ánimo still show the row, which names them.
 			var seeing: bool = _meters != null and is_instance_valid(_meters) and _meters.hallucinating
 			# luto: the row stays on show while a death holds Ánimo under its ceiling.
@@ -274,6 +287,12 @@ func row_shown(meter: DataEnums.Meter) -> bool:
 			var sinks: bool = trend != null and (trend.mark() == MeterTrend.Mark.DOWN or trend.mark() == MeterTrend.Mark.DOWN_FAST)
 			return bar.bar.value < MORALE_REST - MeterBar.EPSILON or sinks or seeing or mourning or _morale_rested_s < MORALE_LINGER_S or _bill.change_of(DataEnums.Meter.MORALE) != 0
 	return true
+
+
+# las-letras-en-su-sitio: whether something besides its value holds the Ánimo row on show: visions, a mourning, what
+# a rest did to it, or a night alone in the dark, which takes from it until morning and is told beside it.
+func _morale_marked() -> bool:
+	return _bill.change_of(DataEnums.Meter.MORALE) != 0 or why_key(DataEnums.Meter.MORALE) == MeterWhy.ALONE or (is_instance_valid(_meters) and (_meters.hallucinating or Luto.carries(_meters)))
 
 
 ## The rows on show, top to bottom.
@@ -341,6 +360,8 @@ func step(delta: float) -> void:
 	_clear_bubbles()
 	if _promise != null:
 		_promise.step()
+	for meter: int in _row_s:
+		_row_s[meter] += EarClock.s(delta)
 	_refresh_rows()
 	_place_why(delta)
 	_step_flash(delta)
@@ -568,6 +589,7 @@ func _refresh_rows() -> void:
 		var shown: bool = row_shown(bar.meter)
 		if bar.visible != shown:
 			bar.visible = shown
+			_row_s[bar.meter] = 0.0
 	if _panel.size != _panel.get_combined_minimum_size():
 		_panel.reset_size()
 

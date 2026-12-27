@@ -2778,7 +2778,14 @@ func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_
 ## acaba-de-decirlo: puts `text` over `speaker` once what they are saying has been read: at once when they say
 ## nothing. For what can wait (the sky, the tide, smoke far off). A danger, an answer and a chat phrase go
 ## through show_bubble, which waits for nobody; what one of those cuts short here is said after it.
+## las-letras-en-su-sitio: and it waits while something hunts whoever would say it.
 func say_in_turn(speaker: Node2D, text: String, show_s: float = SpeechBubble.SHOW_S) -> void:
+	if Hunt.after(speaker as PlayerBody):
+		var waiting := SpeechBubble.Waiting.new()
+		waiting.text = text
+		waiting.show_s = show_s
+		HeldThoughts.of(speaker, true).lines.append(waiting)
+		return
 	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME)) as SpeechBubble
 	if up != null and not up.is_queued_for_deletion() and not (up.is_read() and up.after.is_empty()):
 		up.say_after(text, show_s)
@@ -2795,9 +2802,26 @@ func say_next(speaker: Node2D) -> void:
 	if speaker is PlayerBody and not ConditionCheck.can_speak(speaker as PlayerBody):
 		up.after.clear()
 		return
+	if Hunt.after(speaker as PlayerBody):
+		var held: HeldThoughts = HeldThoughts.of(speaker, true)
+		held.lines.append(next)
+		held.lines.append_array(up.after)
+		up.after.clear()
+		return
 	var bubble: SpeechBubble = show_bubble(speaker, next.text, null, next.show_s)
 	bubble.in_turn = true
 	bubble.seen_s = next.seen_s
+
+
+## las-letras-en-su-sitio: what `speaker` held back while something hunted them, the first of `lines` now.
+func say_waiting(speaker: Node2D, lines: Array[SpeechBubble.Waiting]) -> void:
+	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME)) as SpeechBubble
+	if up == null or up.is_queued_for_deletion():
+		var first: SpeechBubble.Waiting = lines.pop_front()
+		up = show_bubble(speaker, first.text, null, first.show_s)
+		up.in_turn = true
+		up.seen_s = first.seen_s
+	up.after.append_array(lines)
 
 
 ## acaba-de-decirlo: `speaker` is somewhere else now (taken to sea, set down on a beach): what they were saying
@@ -2807,6 +2831,9 @@ static func fall_silent(speaker: Node2D) -> void:
 	if up != null:
 		speaker.remove_child(up)
 		up.queue_free()
+	var held: HeldThoughts = HeldThoughts.of(speaker)
+	if held != null:
+		held.queue_free()
 
 
 @rpc("authority", "call_remote", "reliable")

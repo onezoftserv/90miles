@@ -48,8 +48,18 @@ const MARK_LIFT_PX: float = 28.0
 ## the raft they stand on.
 const UNDER_PX: float = 14.0
 ## que-se-lea: the side it hangs on is settled after this long; the HUD's pieces take a frame or two to
-## find their own places.
+## find their own places. las-letras-en-su-sitio: and so are its rows, for as long as it lives: nobody reads a line
+## that hops about its speaker and changes shape.
 const SETTLE_S: float = 0.25
+## las-letras-en-su-sitio: unless part of it could not be read for this long where it is, and all of it could on the
+## other side.
+const CUT_S: float = 0.5
+## las-letras-en-su-sitio: over what hunts, and over a guard, the plate is this strong, and it goes there and back in
+## so many steps of so many seconds.
+const THIN: float = 0.3
+const THIN_STEPS: int = 3
+const THIN_STEP_S: float = 0.05
+const THIN_OUTLINE_PX: int = 2
 ## la-pantalla-responde: a plate that has to move (the prompt came or went under it) walks at this speed,
 ## on its drawing only, and faster when the way is long, to be there in WALK_S.
 const WALK_PX_PER_S: float = 240.0
@@ -117,6 +127,14 @@ var _walk_px_per_s: float = WALK_PX_PER_S
 var _waits: bool = false
 # lo-que-no-cupo: how long it has really been drawn here.
 var _drawn_s: float = 0.0
+# las-letras-en-su-sitio: how long part of it has not been readable where it stands; the steps it is see-through now,
+# of THIN_STEPS, and the seconds since the last one.
+var _cut_s: float = 0.0
+var _loose: bool = false
+# How far to the side of its speaker's middle it last found room.
+var _aside_px: float = 0.0
+var _thin: int = 0
+var _thin_s: float = 0.0
 
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
@@ -134,6 +152,7 @@ func _ready() -> void:
 	bright.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
 	material = bright
 	label.use_parent_material = true
+	label.add_theme_color_override(&"font_outline_color", HudStyle.OUTLINE)
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fit(WRAP_PX)
@@ -187,13 +206,20 @@ func _process(delta: float) -> void:
 	# el-sueno-cunde: a dead host reads it while the living sleep and their world races.
 	var real_s: float = EarClock.s(delta)
 	_age_s += real_s
+	var under: bool = _under
 	refresh()
+	_mind_the_cut(real_s)
+	if _under != under:
+		# las-letras-en-su-sitio: on its speaker's other side it is there at once: on its way it would cross them.
+		_was_at = Vector2.INF
+		_behind = Vector2.ZERO
 	_walk(real_s)
 	if visible:
 		_drawn_s += real_s
 		if when_read.is_valid() and _drawn_s >= read_s(text) * MOSTLY_READ:
 			when_read.call()
 			when_read = Callable()
+	_thin_out(real_s)
 	_left_s -= real_s
 	modulate.a = clampf(_left_s / FADE_S, 0.0, 1.0)
 	for waiting: Waiting in after:
@@ -270,7 +296,8 @@ func _draw() -> void:
 	draw_set_transform(_behind.round())
 	# lo-justo: its corners cut by a pixel, as the HUD's own windows are.
 	var inner: Rect2 = plate.grow(-1.0)
-	draw_rect(inner, PLATE)
+	var fill := Color(PLATE, PLATE.a * thinness())
+	draw_rect(inner, fill)
 	for y: float in [plate.position.y, inner.end.y]:
 		draw_rect(Rect2(inner.position.x, y, inner.size.x, 1.0), PLATE_EDGE)
 	for x: float in [plate.position.x, inner.end.x]:
@@ -284,8 +311,61 @@ func _draw() -> void:
 	for row: int in TAIL_ROWS:
 		var half: float = float(TAIL_ROWS - 1 - row)
 		draw_rect(Rect2(-half - 1.0, edge + down * row, half * 2.0 + 3.0, 1.0), PLATE_EDGE)
-		draw_rect(Rect2(-half, edge + down * row, half * 2.0 + 1.0, 1.0), PLATE)
+		draw_rect(Rect2(-half, edge + down * row, half * 2.0 + 1.0, 1.0), fill)
 	draw_rect(Rect2(0.0, edge + down * TAIL_ROWS, 1.0, 1.0), PLATE_EDGE)
+
+
+## las-letras-en-su-sitio: how strong the plate is drawn now, from 1 to THIN. The night is open behind its words, so in
+## the dark it stays as strong as that is: what hunts is seen as well as it would be beside it, not in a window of day.
+func thinness() -> float:
+	if _thin == 0:
+		return 1.0
+	var night := NightDarkness.of(CoopSession.of(self))
+	return lerpf(1.0, maxf(THIN, night.level if night != null else 0.0), float(_thin) / float(THIN_STEPS))
+
+
+# las-letras-en-su-sitio: a line lies over the dog that is about to jump, and what it does is the one thing to see.
+func _thin_out(delta: float) -> void:
+	_thin_s += delta
+	if _thin_s < THIN_STEP_S - 0.001:
+		return
+	_thin_s = 0.0
+	_thin = clampi(_thin + (1 if covers_a_hunt() else -1), 0, THIN_STEPS)
+	# With so little behind them the words need an edge of their own.
+	label.add_theme_constant_override(&"outline_size", THIN_OUTLINE_PX if _thin > 0 else 0)
+
+
+## las-letras-en-su-sitio: whether it is drawn over an animal in a hunt or over a guard now.
+func covers_a_hunt() -> bool:
+	return is_visible_in_tree() and Hunt.is_under(CoopSession.of(self), plate_rect())
+
+
+# las-letras-en-su-sitio: a plate that has settled keeps its side and its rows. Only one that has been cut for a while,
+# by a window or the picture's edge, looks for a place on the other side, and takes it if all of it can be read there.
+func _mind_the_cut(delta: float) -> void:
+	if not _settled() or _is_whole():
+		_cut_s = 0.0
+		return
+	_cut_s += delta
+	if _cut_s < CUT_S:
+		return
+	_cut_s = 0.0
+	if tucked:
+		# It is not drawn: it looks for a place as a new one does.
+		_loose = true
+		_find_shape()
+		_loose = false
+		return
+	var was_under: bool = _under
+	_under = not was_under
+	_stand_clear()
+	if not _is_whole():
+		_under = was_under
+		_stand_clear()
+
+
+func _settled() -> bool:
+	return _age_s > SETTLE_S and not _loose
 
 
 ## Places the bubble over its speaker now, then above any older bubble it would cover. dos-a-la-vez: where
@@ -313,7 +393,7 @@ func _find_place() -> void:
 
 func _find_shape() -> void:
 	_stand_clear()
-	if _wide or _is_whole():
+	if _wide or _settled() or _is_whole():
 		return
 	var tall: float = label.size.y
 	_lay(maxf(_most_px, WIDE_PX))
@@ -323,6 +403,7 @@ func _find_shape() -> void:
 	if not _wide:
 		_lay(_most_px)
 		_stand_clear()
+
 
 func _stand_clear() -> void:
 	_place()
@@ -338,9 +419,12 @@ func screen_rect() -> Rect2:
 	return get_global_transform_with_canvas() * plate
 
 
-## por-encima-de-lo-dicho: the plate alone where it is drawn on screen, without its tail's rows.
+## por-encima-de-lo-dicho: the plate alone where it is drawn on screen, without its tail's rows. las-letras-en-su-sitio:
+## on its way to its place too (`_walk`): the night opens where this says.
 func plate_rect() -> Rect2:
-	return get_global_transform_with_canvas() * _plate()
+	var drawn: Rect2 = _plate()
+	drawn.position += _behind.round()
+	return get_global_transform_with_canvas() * drawn
 
 
 ## The tail on screen: its middle, where it leaves the plate, and how far it goes on (less than 0: up).
@@ -368,9 +452,19 @@ func _clear_windows() -> void:
 	if hud == null:
 		return
 	var windows: Array[Rect2] = hud.words_avoid.call()
-	for under: bool in ([true, false] if _under and _age_s > SETTLE_S else [false, true]):
+	if _settled():
+		# With no room beside the windows it stands where it did.
+		var aside: float = _aside_px
+		if _stand(hud, windows, _under):
+			_aside_px = label.position.x + roundf(label.size.x / 2.0)
+		else:
+			label.position.x = aside - roundf(label.size.x / 2.0)
+		return
+	for under: bool in [false, true]:
 		if _stand(hud, windows, under):
+			_aside_px = label.position.x + roundf(label.size.x / 2.0)
 			return
+	_aside_px = 0.0
 	_under = false
 	position.y = _over_y
 
@@ -465,6 +559,9 @@ func _is_whole() -> bool:
 # dos-a-la-vez: the interact prompt hangs under a rider too, and is drawn over what is said: a plate it
 # would cover goes on below it.
 func _stand(hud: InteractPrompt, windows: Array[Rect2], under: bool) -> bool:
+	# las-letras-en-su-sitio: only `_mind_the_cut` takes a settled plate to its speaker's other side.
+	if _settled() and under != _under:
+		return false
 	_under = under
 	label.position.x = -roundf(label.size.x / 2.0)
 	# camina-parejo: under the figure, not under the body (_over_y has it already).

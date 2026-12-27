@@ -108,20 +108,19 @@ func test_a_window_sits_over_its_speaker_with_its_tail_down() -> void:
 	assert_eq(CallWindows.tail_side(Vector2(300.0, 200.0), rect), CallWindows.Side.BOTTOM)
 
 
-func test_an_off_screen_speaker_puts_the_window_at_the_nearest_edge_pointing_at_it() -> void:
+# las-letras-en-su-sitio: it was the edge nearest to the speaker, over whoever stood there.
+func test_an_off_screen_speaker_has_one_place_at_the_top_and_the_tail_points_at_them() -> void:
 	var size := Vector2(120.0, 20.0)
-	var east: Rect2 = CallWindows.place(Vector2(900.0, 150.0), size, [], [])
-	assert_eq(east.end.x, 640.0 - CallWindows.EDGE_PX, "at the right edge")
-	assert_eq(CallWindows.tail_side(Vector2(900.0, 150.0), east), CallWindows.Side.RIGHT, "pointing right")
-	var west: Rect2 = CallWindows.place(Vector2(-50.0, 150.0), size, [], [])
-	assert_eq(west.position.x, CallWindows.EDGE_PX)
-	assert_eq(CallWindows.tail_side(Vector2(-50.0, 150.0), west), CallWindows.Side.LEFT)
-	var north: Rect2 = CallWindows.place(Vector2(320.0, -80.0), size, [], [])
-	assert_eq(north.position.y, CallWindows.EDGE_PX, "at the top edge")
-	assert_eq(CallWindows.tail_side(Vector2(320.0, -80.0), north), CallWindows.Side.TOP, "pointing up")
-	var south: Rect2 = CallWindows.place(Vector2(320.0, 500.0), size, [], [])
-	assert_eq(south.end.y, CallWindows.BOTTOM_Y, "above the bottom band")
-	assert_eq(CallWindows.tail_side(Vector2(320.0, 500.0), south), CallWindows.Side.BOTTOM)
+	var rect: Rect2 = CallWindows.place_far(size, [])
+	assert_eq(rect, Rect2(Vector2(260.0, CallWindows.FAR_Y), size), "in the middle, under the rows")
+	assert_eq(CallWindows.tail_side(Vector2(900.0, 150.0), rect), CallWindows.Side.RIGHT, "pointing right")
+	assert_eq(CallWindows.tail_side(Vector2(-50.0, 150.0), rect), CallWindows.Side.LEFT)
+	assert_eq(CallWindows.tail_side(Vector2(320.0, -80.0), rect), CallWindows.Side.TOP, "pointing up")
+	assert_eq(CallWindows.tail_side(Vector2(320.0, 500.0), rect), CallWindows.Side.BOTTOM)
+	var bar := Rect2(200.0, CallWindows.FAR_Y, 240.0, 34.0)
+	assert_eq(CallWindows.place_far(size, [bar]).position, Vector2(260.0, bar.end.y + 1.0), "and under what hangs there")
+	var at_the_edge: Rect2 = CallWindows.place(Vector2(636.0, 150.0), size, [], [])
+	assert_eq(at_the_edge.end.x, 640.0 - CallWindows.EDGE_PX, "one at the edge of the view has it inside")
 
 
 func test_a_window_keeps_clear_of_top_windows_the_prompt_and_the_bottom_band() -> void:

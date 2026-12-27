@@ -1,0 +1,103 @@
+## MODIFIED Requirements
+
+### Requirement: Interact prompt
+While the local player can act and holds no interact press, the HUD SHALL show one prompt over the interactable that the interaction picker would choose for them now (among the enabled ones within 1 tile that they may use, the highest interact priority, then the nearest; player-movement "Interaction"), as the interact key, a verb and a target: "[E] Recoger Coco". It shows nothing with no candidate in reach, while the player is down or out of play, while the crafting list is open or while a screen is shown. While the player walks, another interactable SHALL have been the picker's choice for 0.2 s before the prompt goes to it, as long as the one it names could still be used; a player who stands still, a prompt with nothing to name and one whose interactable is out of reach change at once. A press goes to the picker's choice of that moment, and the prompt names it from the same frame. This peer computes it; the host still decides. Solo the same.
+
+#### Scenario: Nearest one wins
+- **GIVEN** a solo player 0.5 tiles from a coconut and 0.9 tiles from a palm
+- **WHEN** the HUD is drawn
+- **THEN** one prompt shows, over the coconut: "[E] Recoger Coco"
+
+#### Scenario: Out of reach
+- **GIVEN** a solo player 2 tiles from every interactable
+- **WHEN** the HUD is drawn
+- **THEN** no prompt shows
+
+#### Scenario: A client's prompt
+- **GIVEN** a client whose player stands within 1 tile of the raft site
+- **WHEN** the client draws its HUD
+- **THEN** it shows "[E] Construir Balsa" over the site without waiting for the host
+
+#### Scenario: The perched gull's shoo shows over its palm
+- **GIVEN** a solo player at the foot of a nest palm whose gull is perched there
+- **WHEN** the HUD is drawn
+- **THEN** one prompt shows, the gull's shoo ("[E] Espantar …"), and not "[E] Trepar la mata de coco"
+
+#### Scenario: Solo, walking past two things
+- **GIVEN** a solo player who walks between a pick-up and a palm, the nearer of the two another at every step
+- **WHEN** neither is the nearest for 0.2 s together
+- **THEN** the prompt keeps naming the one it named
+- **AND** when the player presses interact, it names the one that the press goes to
+
+### Requirement: Hold ring
+For a candidate with a hold time above 0, a 10 px ring left of the prompt's key SHALL fill from the moment this peer's interact press starts on it until the hold time has passed. Until release the prompt and ring stay on that target even when another comes nearer, and empty once it is beyond reach and the slack, as the host's hold does, or once the target can no longer be used by this player (the rope that is too far, the tie that is done). Instant interactions show no ring. On a client the ring is timed by its own press and may fill first. In solo the ring and the hold run on the same frames.
+
+#### Scenario: Climbing a palm
+- **GIVEN** a solo player within 1 tile of a palm with a 2 s climb
+- **WHEN** they hold E for 1 s
+- **THEN** the ring is half full; at 2 s it is full and a coconut is in their inventory
+
+#### Scenario: Letting go
+- **GIVEN** a solo player whose ring over a palm is half full
+- **WHEN** they let go
+- **THEN** the ring is empty and no coconut was taken
+
+#### Scenario: Something nearer mid-climb
+- **GIVEN** a solo player holding E on a palm, the ring half full
+- **WHEN** a pick-up lands nearer to them than the palm
+- **THEN** the prompt stays on the palm, the ring keeps filling and the coconut arrives at 2 s
+
+#### Scenario: Solo, the rope that came too near the deck
+- **GIVEN** a solo player who holds interact on a rope in the water, the ring half full
+- **WHEN** the rope is no longer where it can be hauled from
+- **THEN** the ring is gone in that frame
+
+### Requirement: The prompt never covers a player
+An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, and a small sun-yellow chevron SHALL then mark the target. Whoever rides a vessel at sea reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
+
+#### Scenario: Wood at the feet
+- **WHEN** the local player stands by a piece of wood and its prompt shows
+- **THEN** the prompt is above the player's head and a chevron marks the wood
+
+#### Scenario: At sea
+- **WHEN** a lone rider on the raft is offered "Amarrarse a la balsa"
+- **THEN** the prompt is under the raft, clear of the body and the sea ahead
+
+#### Scenario: Solo at sea, from one job to the next
+- **GIVEN** a solo rider who walks the deck from the ropes to the sail and to a leak
+- **WHEN** each is offered in turn
+- **THEN** each prompt is in the same place under the raft, and the chevron is over the job it names
+
+#### Scenario: Solo, work at the feet
+- **GIVEN** a solo player who mends the raft standing under it in the picture
+- **WHEN** they hold interact
+- **THEN** the plate is under their feet, and no part of it on their body
+
+#### Scenario: Solo
+- **WHEN** one player offline reaches anything that shows a prompt
+- **THEN** the prompt does not cover that player's body
+
+### Requirement: Hand-over refusals and floats
+A refused hand-over SHALL show a line from `hud_text.tres` on the refusal line: "%s no puede con más peso." for a receiver at the weight limit and "%s no tiene dónde meterlo." for one with no slot, each naming the receiver; "Eso es tuyo, no se da." for a keepsake; "En plena travesía no se puede." on a crossing; and "Ahora no se puede." for anything else. A hand-over the host makes SHALL float "-1 <item>" over the giver and "+1 <item>" over the receiver on every peer that shows them, with the item's name from its content file, in the change floats' place and manner. A cup the receiver drinks from the hand floats "-1 <item>" over the giver and "¡Pa' dentro!" ("Down it goes!") over the receiver. Of a thing that is thrown, "+1 <item>" SHALL come as the thing lands in the receiver's hands, not as it leaves the thrower's.
+
+A stack that may not be set down SHALL say why in the same place: "Eso es tuyo, no se suelta.", "Lo llevas puesto. Quítatelo primero.", "Aquí se lo traga el mar. Suéltalo en tierra.", and on a crossing the line above for what never leaves the hand there, for a rider tied down and for one in the water. With exactly 1 player only these can appear.
+
+#### Scenario: The receiver is loaded
+- **GIVEN** a client's player with a coconut selected beside the host's player, named Yuni, who carries 30 of 30 weight
+- **WHEN** the client presses the give button
+- **THEN** the refusal line reads "Yuni no puede con más peso." and nothing is sent
+
+#### Scenario: Floats on both players
+- **GIVEN** a host and a client side by side
+- **WHEN** the host's player hands the client's a coconut
+- **THEN** the client's screen floats "+1 Coco" over its own player and "-1 Coco" over the host's
+
+#### Scenario: Solo
+- **GIVEN** a 1-player run
+- **WHEN** the player presses the give button with a coconut selected, on land
+- **THEN** no refusal line and no float shows
+
+#### Scenario: A coconut through the air
+- **GIVEN** a host and a client 4 tiles apart
+- **WHEN** the host's player throws a coconut that the client's catches
+- **THEN** on both screens "+1 Coco" comes over the client's player when the coconut reaches them, and not before
