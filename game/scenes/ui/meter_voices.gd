@@ -356,7 +356,8 @@ func _lesson_key(peer_id: int, player: PlayerBody, delta: float) -> StringName:
 	var due: StringName = _lessons.due(MeterWhy.of(player.meters, player), _lesson_look_s, _lesson_said.bind(peer_id))
 	_lesson_look_s = 0.0
 	# la-ultima-lectura: a fire is no company while the guard looks for whoever lit it: that one waits until they are gone.
-	if due == MeterLessons.ALONE and not GuardSounds.guards_about(session).is_empty():
+	# lo-que-hay-aqui: nor in the rain, which puts out a fire with no roof.
+	if due == MeterLessons.ALONE and (session.climate.rain or not GuardSounds.guards_about(session).is_empty()):
 		return &""
 	if due == &"" or _quiet(player) or _in_talk(player) or player.captive or (_since_line_s < LESSON_GAP_S and due != MeterLessons.SPENT):
 		return &""

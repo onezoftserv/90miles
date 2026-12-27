@@ -102,6 +102,10 @@ func setup(session: CoopSession, data: WeatherData, sky: WorldSky = null) -> voi
 	elif is_host() and not came:
 		# A warning the sky came back with keeps the time it had left.
 		if not is_warned():
+			# lo-que-hay-aqui: nothing else blows while it is warned, so a squall or a fog the party landed in would
+			# stand still for the whole warning, under a sky that everybody calls green and quiet. It ends here.
+			if _sky.weather.current.id != WeatherCycle.DEFAULT_ID:
+				_sky.weather.start_weather(WeatherCycle.DEFAULT_ID)
 			_sky.weather.warn_weather(weather.id)
 		_session.run_record.set_flag(WARNED_FLAG)
 		_session.run_record.clear_flag(PASSED_FLAG)

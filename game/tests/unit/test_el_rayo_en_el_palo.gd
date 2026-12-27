@@ -172,3 +172,32 @@ func test_the_same_run_draws_the_same_bolts() -> void:
 	second.tie(1)
 	CrossingRig.run(second, 38.0)
 	assert_eq(falls, kept)
+
+
+# la-ola-manda: a bolt in the water strikes nobody, so nobody is told to get down; the lesson waits for the mast.
+func test_solo_a_bolt_in_the_water_gives_no_order_and_one_on_the_mast_does() -> void:
+	var crossing := _raft(true)
+	var watch := LightningWatch.new()
+	add_child_autofree(watch)
+	watch.bind(crossing.session(), 1, null)
+	watch.step()
+	var beside: Vector2 = crossing.session().body(1).position + Vector2(64.0, 0.0)
+	assert_false(crossing.lightning.is_mast(beside))
+	var water: Array[String] = [watch.tuning.water_line("es")]
+	var in_english: Array[String] = [watch.tuning.water_line("en")]
+	for line: DialogueLineData in OtrosOjos.ways().pool(&"rayo_al_agua"):
+		water.append(line.text_es)
+		in_english.append(line.text_en)
+	assert_eq(water.size(), 3, "three ways")
+	for i: int in water.size():
+		assert_false(water[i].to_lower().contains("piso"), "no order: %s" % water[i])
+		assert_false(in_english[i].to_lower().contains("get down"), "no order: %s" % in_english[i])
+	crossing.lightning.fell.emit(beside, 1)
+	assert_has(water, watch.last_line)
+	crossing.lightning.fell.emit(beside, 2)
+	assert_eq(watch.said, 1, "a sight once a crossing")
+	crossing.lightning.fell.emit(_mast(crossing), 3)
+	assert_eq(watch.said, 2)
+	assert_does_not_have(water, watch.last_line, "the mast is another matter: get down")
+	crossing.lightning.fell.emit(beside, 4)
+	assert_eq(watch.said, 2, "and that is the last word")

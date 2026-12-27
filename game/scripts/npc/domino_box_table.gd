@@ -34,7 +34,8 @@ const PATH: String = "res://resources/npc_domino_boxes.tres"
 ## The words of the pip values 0 to 6, as the clue says them.
 @export var pip_words_es: PackedStringArray = PackedStringArray()
 @export var pip_words_en: PackedStringArray = PackedStringArray()
-## The clue's lines, each with one %s per dial; the run seed picks one. Spanish first.
+## The clue's lines, each with one %s per dial; the run seed picks the first box's, and each next island of `islands`
+## takes the next one (DominoKeeper.paper_of): keep at least as many as islands. Spanish first.
 @export var clues_es: PackedStringArray = PackedStringArray()
 @export var clues_en: PackedStringArray = PackedStringArray()
 

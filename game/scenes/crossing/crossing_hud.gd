@@ -362,14 +362,19 @@ class Call:
 	## is told, and asks nothing.
 	var way: int
 	var asks: bool
+	## la-ola-manda: a swell that sweeps off whoever does not hold on or lie tied as it lands, and the viewer is loose.
+	var grips: bool = false
+	## la-ola-manda: a call that is said once and was made as a swell came: its time starts as that lands.
+	var late: bool = false
 
 
-	func _init(called_at_s: float, lands_at_s: float, words: String, side_to_row: int = 0, asks_now: bool = true) -> void:
+	func _init(called_at_s: float, lands_at_s: float, words: String, side_to_row: int = 0, asks_now: bool = true, put_off: bool = false) -> void:
 		at_s = called_at_s
 		due_s = lands_at_s
 		line = words
 		way = side_to_row
 		asks = asks_now
+		late = put_off
 
 
 func _afloat_line(broke: bool, called: String, planks: int, locale: String) -> String:
@@ -529,7 +534,8 @@ func _far_turn(index: int) -> LineTurn:
 
 ## el-aviso-primero: what the row says of the dangers called and not landed yet, or "" with none. The
 ## newest call has the row for `line_s`; past that it goes to the one that lands soonest. So each is
-## read when it is called, and the last seconds belong to what is about to hit.
+## read when it is called, and the last seconds belong to what is about to hit. la-ola-manda: a swell about to land
+## on a loose viewer keeps them (`_first_of`).
 func danger_line(locale: String = Habla.locale) -> String:
 	var danger: Call = danger_now(locale)
 	return danger.line if danger != null else ""
@@ -547,14 +553,45 @@ func danger_now(locale: String = Habla.locale) -> Call:
 		return Call.new(now, now + crossing.strength_left_s(_viewer()), strength, 0, false)
 	var newest: Call = null
 	var soonest: Call = null
+	var wave: Call = null
 	for call: Call in _calls(crossing, locale):
 		if now < call.at_s + text.line_s - Crossing.EPSILON_S and (newest == null or call.at_s > newest.at_s \
 				or (is_equal_approx(call.at_s, newest.at_s) and call.due_s < newest.due_s)):
 			newest = call
 		if soonest == null or call.due_s < soonest.due_s or (is_equal_approx(call.due_s, soonest.due_s) and call.at_s < soonest.at_s):
 			soonest = call
-	_called = newest if newest != null else soonest
+		if call.grips and (wave == null or call.due_s < wave.due_s):
+			wave = call
+	_called = _first_of(newest, soonest, wave, now)
 	return _called
+
+
+# The call that has the row `now`. la-ola-manda: `wave`, a swell that sweeps off whoever lets go as it lands (or null),
+# has its last `grip_s`, and nothing called within `line_s` of it takes the row before: a rock is called 5 s ahead, and
+# is read as the wave has passed. A line put off by the wave leaves as much to whatever lands next.
+func _first_of(newest: Call, soonest: Call, wave: Call, now: float) -> Call:
+	if wave != null and now >= wave.due_s - text.grip_s - Crossing.EPSILON_S:
+		return wave
+	if newest == null or (wave != null and newest.at_s > wave.due_s - text.line_s):
+		return soonest
+	return soonest if newest.late and now >= soonest.due_s - text.grip_s - Crossing.EPSILON_S else newest
+
+
+# la-ola-manda: from when a call made at `at_s` that is said once (a hole, a rock that hit, a fin at a friend's board, a
+# squall that asks nothing) is read: at once, or as the swell that keeps the row from it lands.
+func _read_from_s(crossing: Crossing, at_s: float) -> float:
+	if not _is_loose(crossing):
+		return at_s
+	for item: RefCounted in crossing.plan.events:
+		var beat := item as CrossingBeat
+		if beat.kind == CrossingBeat.Kind.SWELL and beat.time_s > at_s and at_s > beat.time_s - text.line_s:
+			return beat.time_s
+	return at_s
+
+
+# Whether holding on is up to the viewer as a swell lands: aboard a deck that holds, not tied, and not lying there.
+func _is_loose(crossing: Crossing) -> bool:
+	return crossing.rider_state(_viewer()) == Crossing.Rider.ABOARD and _has_deck(crossing) and not _is_down(crossing)
 
 
 ## lo-que-falta-por-decir: whether the viewer swims, which leaves no eyes for a page (the run HUD asks by name).
@@ -586,10 +623,14 @@ func names_the_bow() -> bool:
 func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 	var calls: Array[Call] = []
 	var now: float = crossing.elapsed_s
-	if now < _leak_line_until_s:
-		calls.append(Call.new(_leak_line_until_s - text.line_s, INF, HudText.pick(text.leak, locale)))
-	if now < _struck_line_until_s:
-		calls.append(Call.new(_struck_line_until_s - text.line_s, INF, _in_other_words("piedra", text.rock_struck, locale, _times_struck - 1), 0, false))
+	var leak_s: float = _read_from_s(crossing, _leak_line_until_s - text.line_s)
+	var leak_late: bool = leak_s > _leak_line_until_s - text.line_s
+	if (_known_leaks > 0 and _is_up(now, leak_s)) if leak_late else now < _leak_line_until_s:
+		calls.append(Call.new(leak_s, INF, HudText.pick(text.leak, locale), 0, true, leak_late))
+	var struck_s: float = _read_from_s(crossing, _struck_line_until_s - text.line_s)
+	var struck_late: bool = struck_s > _struck_line_until_s - text.line_s
+	if _is_up(now, struck_s) if struck_late else now < _struck_line_until_s:
+		calls.append(Call.new(struck_s, INF, _in_other_words("piedra", text.rock_struck, locale, _times_struck - 1), 0, false, struck_late))
 	# el-guardacostas: the light on its side, and the riders' shout when it sees them.
 	var cutter_at_s: float = crossing.cutter.called_at_s(crossing)
 	var swimmer: PlayerBody = _swimmer(crossing)
@@ -618,8 +659,10 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 			CrossingBeat.Kind.SQUALL:
 				var near_s: float = maxf(beat.time_s - text.squall_near_s - lead, 0.0)
 				# lo-que-dice-la-mar: in words for what the viewer rides, and once where it asks nothing.
-				if now >= near_s - Crossing.EPSILON_S and (CrossingCalls.squall_asks(crossing, _viewer()) or _showing(now, near_s)):
-					calls.append(Call.new(near_s, beat.time_s, HudText.pick(CrossingCalls.squall(crossing, _viewer(), text), locale)))
+				var squall_asks: bool = CrossingCalls.squall_asks(crossing, _viewer())
+				var told_s: float = near_s if squall_asks else _read_from_s(crossing, near_s)
+				if now >= near_s - Crossing.EPSILON_S and (squall_asks or _showing(now, told_s)):
+					calls.append(Call.new(told_s, beat.time_s, HudText.pick(CrossingCalls.squall(crossing, _viewer(), text), locale), 0, true, told_s > near_s))
 			CrossingBeat.Kind.SHARK_PASS:
 				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
 				var fin_s: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
@@ -627,16 +670,19 @@ func _calls(crossing: Crossing, locale: String) -> Array[Call]:
 				if now >= fin_s - Crossing.EPSILON_S and not crossing.is_shooed(beat) and (not crossing.is_board_route() or crossing.fins.has(index)):
 					var mine: bool = CrossingCalls.footing(crossing, _viewer()) != CrossingCalls.Footing.BOARD or crossing.fin_is_at(index, _viewer())
 					# One that somebody else has to shoo asks nothing, so it is said once.
-					if not mine and not _showing(now, fin_s):
+					var told_s: float = fin_s if mine else _read_from_s(crossing, fin_s)
+					if not mine and not _showing(now, told_s):
 						continue
 					# la-jefa-avisa: the tiger's pass is named as hers.
 					var words: PackedStringArray = CrossingCalls.fin(crossing, _viewer(), beat.side() == CrossingBeat.Side.EAST, crossing.is_boss_pass(index), text, mine)
-					calls.append(Call.new(fin_s, beat.time_s, HudText.pick(words, locale)))
+					calls.append(Call.new(told_s, beat.time_s, HudText.pick(words, locale), 0, true, told_s > fin_s))
 			CrossingBeat.Kind.SWELL:
 				var swell_s: float = maxf(beat.time_s - crossing.swell.lead_s(crossing), 0.0)
 				# a-nado: it sweeps nobody who is in the water already.
 				if swimmer == null and now >= swell_s - Crossing.EPSILON_S and (not settled or _showing(now, swell_s)):
-					calls.append(Call.new(swell_s, beat.time_s, crossing.swell.call_line(crossing, beat, _viewer(), locale)))
+					var wave := Call.new(swell_s, beat.time_s, crossing.swell.call_line(crossing, beat, _viewer(), locale))
+					wave.grips = _is_loose(crossing)
+					calls.append(wave)
 		# piedra-al-frente: a rock or debris the vessel runs into as it goes, and the way round it. The call
 		# goes once letting go of the paddle is safe.
 		if CrossingCourse.is_obstacle(beat):
@@ -907,7 +953,12 @@ func open_leaks() -> int:
 
 
 func _showing(now: float, from_s: float) -> bool:
-	return from_s >= 0.0 and now >= from_s - 0.0001 and now < from_s + text.line_s
+	return from_s >= 0.0 and _is_up(now, from_s)
+
+
+# Whether a line up from `from_s` for its own time is up `now`.
+func _is_up(now: float, from_s: float) -> bool:
+	return now >= from_s - 0.0001 and now < from_s + text.line_s
 
 
 ## ultima-vuelta: the language was changed, perhaps in a pause: the strip and its line are written again.

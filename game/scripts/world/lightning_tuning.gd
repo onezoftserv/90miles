@@ -42,6 +42,9 @@ const PATH: String = "res://resources/lightning_tuning.tres"
 ## What the player says, es and en.
 @export var near_line_es: String
 @export var near_line_en: String
+## la-ola-manda: the same of a bolt that fell in the water round a vessel, which strikes nobody.
+@export var water_line_es: String
+@export var water_line_en: String
 
 @export_group("Drawing")
 ## Seconds the bolt is drawn.
@@ -74,3 +77,8 @@ static func standard() -> LightningTuning:
 ## The line in `locale` (English for an "en" locale that has it, else Spanish).
 func near_line(locale: String) -> String:
 	return Habla.both(near_line_es, near_line_en, locale)
+
+
+## la-ola-manda: what the player says of a bolt in the water, in `locale`.
+func water_line(locale: String) -> String:
+	return Habla.both(water_line_es, water_line_en, locale)
