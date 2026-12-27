@@ -24,6 +24,7 @@ const LEFT: float = ScenePanel.LEFT
 ## The y the card's bottom sits on: above the inventory band (the prompt's own lower bound).
 const BOTTOM: float = 298.0
 const LARGE_RISE_PX: float = 16.0
+const OVER_NOTICE_PX: float = 2.0
 const PADDING: Vector2 = ScenePanel.PADDING
 const LINE_HEIGHT: float = ScenePanel.LINE_HEIGHT
 ## The most lines a talk line may take; a data test holds every NPC line to it. The capture
@@ -325,6 +326,9 @@ func _layout(lines: int) -> void:
 	var height: float = maxf(PADDING.y * 2.0 + row * (lines + 2) + 2.0, FRAME_SIZE.y + PADDING.y * 2.0)
 	# comodidad: large notices take two taller rows under the card.
 	var bottom: float = BOTTOM - (LARGE_RISE_PX if Letra.is_large() else 0.0)
+	# la-jaba-dice-que-no: on a phone, whose letters are large, clear of a notice of two rows.
+	if TouchNames.on:
+		bottom = minf(bottom, HudNotice.two_rows_y() - OVER_NOTICE_PX)
 	var top := Vector2(LEFT, bottom - height)
 	_card.position = top
 	_card.size = Vector2(WIDTH, height)

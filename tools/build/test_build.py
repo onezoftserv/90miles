@@ -210,7 +210,7 @@ class Zips(unittest.TestCase):
             self.assertIn(menus[text], quoted, text)
         # Windows', the browser's and GitHub's words, and the button whose name goes on with the language.
         self.assertEqual(said - named, {"-windows.zip", "Extraer todo", "90 Millas.exe", "Source code", "protegió su PC", "Más información", "Ejecutar de todas formas",
-                                        "Conservar", "Mostrar más", "Conservar de todos modos", "Control inteligente de aplicaciones", "Permitir", "Issues", "Idioma: Español", "¡Alto!"})
+                                        "Conservar", "Mostrar más", "Conservar de todos modos", "Control inteligente de aplicaciones", "Permitir", "Issues", "Idioma: Español", "¡Alto!", "cuál es mi IP"})
         self.assertIn("Halt!", quoted)
         for text in (spanish, english):
             self.assertEqual(re.findall(r"^## (\d+)", text, re.M), [str(number) for number in range(1, 11)])

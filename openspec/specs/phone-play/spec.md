@@ -48,14 +48,29 @@ The controls SHALL be a stick and buttons that stand for the gamepad's inputs. T
 - **THEN** within a second no button is under the hole
 
 ### Requirement: Only the buttons that mean something
-The glass SHALL show the whole set in play; the hand, the arrows a window reads and back while one is open; back alone in a menu, and not where there is nothing to go back to. The words on screen SHALL name a button by the picture on it.
+The glass SHALL show the whole set in play; the hand, the arrows a window reads and back while one is open; back alone in a menu, and not where there is nothing to go back to. Whoever watches a friend SHALL have the arrows only with somebody else to watch, and the attack button only while it makes them a crab or ends it. A dead player's three hands SHALL always be bright, though the host may answer that there is nothing to do. The words on screen SHALL name a button by the picture on it.
 
 #### Scenario: What a button would do
-- **WHEN** nothing is in reach of the hand
+- **WHEN** a living player has nothing in reach of the hand
 - **THEN** its button is dim, and pressing it does what the same button does on a gamepad
 
+#### Scenario: Alone
+- **GIVEN** exactly 1 player in a run on a phone
+- **WHEN** they play
+- **THEN** the attack button is on the glass and there are no arrows to change friends
+
+#### Scenario: Dead, with one friend alive
+- **GIVEN** two players, one of them dead and on a phone's glass
+- **WHEN** the line says that a button makes them a crab
+- **THEN** that button is on the glass, it makes the crab and ends it, and there are no arrows beside the friend's name
+
+#### Scenario: Two friends to watch
+- **GIVEN** a dead player on a phone's glass with two friends alive
+- **WHEN** they read who they are watching
+- **THEN** the line names the two arrows by their pictures, and both are on the glass
+
 ### Requirement: Fingers press the game's own screens
-A finger that lands on no control SHALL act as a pointer on the picture, and a tap up to 14 of the picture's pixels beside a button SHALL press it. A button that cannot be pressed now SHALL take the taps on it and do nothing, and one that a window covers SHALL take none. A tap beside an open list SHALL only close it. Choosing an oficio or a recipe SHALL take two taps, the first of which shows it. The phone's keyboard SHALL come only when a text field is tapped.
+A finger that lands on no control SHALL act as a pointer on the picture, and a tap up to 14 of the picture's pixels beside a button SHALL press it, but on the cells of a volume, which take the finger that is on them. A button that cannot be pressed now SHALL take the taps on it and do nothing, and one that a window covers SHALL take none. A tap beside an open list SHALL only close it. Choosing an oficio or a recipe SHALL take two taps, the first of which shows it. The phone's keyboard SHALL come only when a text field is tapped.
 
 #### Scenario: Reading before choosing
 - **WHEN** a player taps an oficio that is not the one they have
@@ -174,16 +189,30 @@ On a phone played with fingers, each sound that shakes a gamepad SHALL shake the
 - **THEN** nothing shakes
 
 ### Requirement: Words for a phone
-On a phone played with fingers no menu line and no HUD line that can be shown SHALL name a key, a keyboard, a gamepad, a mouse or this computer, in Spanish or in English. With a gamepad or keys in hand the lines of play and "Controles" SHALL name theirs. A computer SHALL read the same lines as before.
+On a phone played with fingers no menu line and no HUD line that can be shown SHALL name a key, a keyboard, a gamepad, a mouse or this computer, or a button that the glass has not, in Spanish or in English; nor SHALL the reason why a connection failed. With a gamepad or keys in hand the lines of play and "Controles" SHALL name theirs. A computer SHALL read the same lines as before.
 
 #### Scenario: Asleep
 - **WHEN** a player on a phone sleeps, alone
-- **THEN** the line says to tap to get up, and a tap anywhere does it without pressing what is under the finger
+- **THEN** the line says to tap to get up, and a tap anywhere does it without pressing what is under the finger, also where the thumb rests; the menu and the map open with the player asleep
 
 #### Scenario: A trade with a gamepad
 - **GIVEN** exactly 1 player on a phone with a gamepad in hand
 - **WHEN** a trade opens
 - **THEN** the line on what is held out names the gamepad's buttons and nothing to tap
+
+#### Scenario: Nobody answers
+- **WHEN** a phone cannot join, and nobody has answered
+- **THEN** the join screen speaks of the same Wi-Fi first, and of Windows only for a host on a computer
+
+#### Scenario: The first run, alone
+- **GIVEN** exactly 1 player on a phone's glass, on their first run
+- **WHEN** the page on how to play opens
+- **THEN** it says that past the ring one runs, and that one tap works while "one press instead of holding" is on, and every button it names is on the glass
+
+#### Scenario: The bag under an open list, one player
+- **GIVEN** exactly 1 player on a phone's glass with a coconut picked in the bag
+- **WHEN** they open the crafting list
+- **THEN** the line over the bag says "Coco" and names no button, and the buttons are back in it when the list closes
 
 ### Requirement: Time away is not played
 The time a phone was away from the game SHALL NOT count in the length of a run it plays alone or hosts.
@@ -193,7 +222,7 @@ The time a phone was away from the game SHALL NOT count in the length of a run i
 - **THEN** the run is one minute long
 
 ### Requirement: Back from a call
-A phone that was away from a friend's game for 8 s or more SHALL join it again by itself, once, into the same body if it still waits, and SHALL say how it goes. One that was away for less SHALL go on with the same connection. Pulling down the notices SHALL NOT count as leaving.
+A phone that was away from a friend's game for 8 s or more SHALL join it again by itself, once, into the same body if it still waits, and SHALL say how it goes. If it has heard that the host's phone is away too, it SHALL wait with the others and join once the host is back; if it has not, it tries once, and the join screen says that the host does not answer, with the address written. One that was away for less SHALL go on with the same connection. Pulling down the notices SHALL NOT count as leaving.
 
 #### Scenario: A minute away
 - **WHEN** a friend's phone comes back after a minute
@@ -201,7 +230,12 @@ A phone that was away from a friend's game for 8 s or more SHALL join it again b
 
 #### Scenario: The host has closed the game meanwhile
 - **WHEN** it cannot get in
-- **THEN** the join screen says so, with the address written, and nothing is tried again by itself
+- **THEN** the join screen says so, with the address written, and nothing is tried again by itself; when the phone has heard that the run is kept for another day, or given up, the window that says it stays and nothing is tried at all
+
+#### Scenario: Two phones away at once
+- **GIVEN** a host and a friend, both on phones: the host looks at a message, and then the friend at another
+- **WHEN** the friend comes back first, after a minute
+- **THEN** they are still in the run or the lobby, under the window that says who is awaited, and in it again once the host is back
 
 ### Requirement: The picture comes back with the player
 When a phone comes back to the game and nothing has been drawn for two seconds, the game SHALL have Android make its surface again, without the player doing anything and with the run as it was. A phone that draws SHALL NOT be touched, nor one that is out of sight. On a computer nothing SHALL be asked.
@@ -241,6 +275,11 @@ On a phone, a tap on a talk's or the capture's card SHALL go on as interact does
 #### Scenario: Tapping through a talk
 - **WHEN** the last line of a talk gives way to a question under a tapping finger
 - **THEN** that tap answers nothing
+
+#### Scenario: The capture's card, one player, either hand
+- **GIVEN** exactly 1 player on a phone's glass whose capture is playing
+- **WHEN** they tap the portrait, the arrow or the picture of the button
+- **THEN** it goes on, with the stick at the left and with the stick at the right
 
 ### Requirement: Choices a finger can tell apart
 On a phone, a choice of such a window SHALL be at least 17 of the picture's pixels high, and 28 where the window has the room. The names of the crafting list SHALL be 24 high and SHALL be pulled with the finger, keeping one lit on show.
@@ -311,6 +350,11 @@ On a phone with no bars beside the picture, no button SHALL cover the bag, its w
 - **WHEN** the raft is off the right edge of a 16:9 phone
 - **THEN** the arrow that points at it stands beside the buttons, not under them
 
+#### Scenario: A long note on a recipe, one player
+- **GIVEN** exactly 1 player at the bench on a 16:9 phone with large letters
+- **WHEN** any recipe is highlighted, in Spanish or in English
+- **THEN** its note ends before the back button
+
 ### Requirement: A phone keeps the game's log
 On a phone the game SHALL keep its log and the trail of the run as on a computer, and the trail SHALL name the phone's model. A session SHALL count as a crash only when it ended with the game in sight. One that the phone ended out of sight SHALL NOT.
 
@@ -351,6 +395,10 @@ On a phone Ajustes, Sonido, Comodidad, Unirse, the credits and the lost connecti
 #### Scenario: A computer
 - **WHEN** Ajustes opens on Windows
 - **THEN** its place, its letters and its buttons are the ones they were
+
+#### Scenario: The ends of a volume
+- **WHEN** a finger lands on the last cell of a volume, or on the lowest pixels of the first
+- **THEN** it is 100 % or 10 %, and neither "+", "-" nor the box under it is pressed
 
 ### Requirement: The title, the lobby and the pause menu for a finger
 On a phone the title SHALL have what is played alone under the left thumb and with others under the right one, and the title, the lobby and the pause menu SHALL have whatever is pressed at least 32 pixels of the picture high and wide, with none over another and nothing cut, however much they hold, in Spanish and in English. On a computer they SHALL stay as their scenes draw them.
@@ -634,3 +682,33 @@ On a phone the first picture SHALL come before the game is made ready, and somet
 #### Scenario: Somebody names the island in a service
 - **WHEN** a script that an autoload brings with it names the session, a player's body or the HUD
 - **THEN** a test fails and says by which scripts it got there
+
+### Requirement: A phone with its sound off writes what is heard
+While a phone's media volume is at zero, a run SHALL write what is heard as "Escribir en pantalla lo que suena" does, with a first row that says why, in Spanish and in English, and SHALL stop when the volume is up. Once a player has ticked or unticked that box, the box alone SHALL decide. In "Sonido" the box SHALL be ticked while sounds are being written, also when the volume changes with that window open. On a computer they SHALL be written only with the box ticked.
+
+#### Scenario: On the bus
+- **GIVEN** exactly 1 player on a phone whose volume is at zero, on its first launch
+- **WHEN** a dog barks to their left
+- **THEN** the screen has "Teléfono callao" and, under it, "Ladrido" with an arrow to the left
+
+#### Scenario: Not wanted
+- **GIVEN** that player
+- **WHEN** they untick the box in Sonido
+- **THEN** no sound is written again until they tick it, whatever the phone's volume
+
+#### Scenario: Volume up
+- **WHEN** the phone's volume goes up in a run
+- **THEN** within three seconds nothing is written
+
+### Requirement: Written sounds clear of the thumbs
+On a phone's glass, what is heard SHALL be written at the edge of the picture on the walking thumb's side, clear of the stick at rest, of every button and of the bag's row, for right and left hands, at any text size. While a list or a talk is open over the run, it SHALL be written at the left under that window, clear of the buttons that are on the glass then. With a gamepad or keys in hand, and on a computer, it SHALL be in the lower left corner.
+
+#### Scenario: No bars, one player
+- **GIVEN** exactly 1 player on a 16:9 phone with large letters
+- **WHEN** two sounds are written
+- **THEN** both can be read with the thumb on the stick
+
+#### Scenario: A patrol while crafting
+- **GIVEN** exactly 1 player on a silent 16:9 phone with the crafting list open
+- **WHEN** a patrol's motor and a dog are heard
+- **THEN** both are written between the list and the bag, for either hand
