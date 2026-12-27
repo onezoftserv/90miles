@@ -430,6 +430,8 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] `la-cama-de-verdad` (2026-12-23): islands 3 to 6 played as two: the family's bed can be slept in, a hint to sleep through the hurricane, a hit ends a talk, a thirsty friend with a full bag drinks from the hand
 - [x] `sin-llamada` (2026-12-23): two friends with no voice call can say yes, give me water, watch out, come here, wait, help, thanks and let's go
 - [x] `uno-se-apura` (2026-12-23): a careless friend: a first press that only warns when somebody is still ashore, the raft's parts back with the tide, whom to set free, and "En la luna"
+- [x] `desde-la-otra-orilla` (2026-12-23): whoever waits alive on the next shore points, warns and nudges for the friend who stayed, as an ánima does
+- [x] `la-firma` (2026-12-23): whoever hosts asks each friend who comes in to prove who they are, and the friend's game signs a fresh question with a key that never leaves their computer (P-256 with SHA-256, by Godot's own `Crypto`). Until now every host was handed the id and the secret whole, and could sit down with them at somebody else's party as that friend, take their body or open their part of a kept trip. Nothing changes for the player. Ids stay, and trips, points and settings from before open as they were. The part of whoever died and left is kept in their name too. Tests `test_la_firma_net.gd`, `test_la_firma_solo.gd` (1 player)
 
 ## 6. Milestone D — Threats and stealth
 
@@ -1165,6 +1167,7 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `te-sacude`: a companion with nothing left to drink shakes the sleepers awake, and nobody dies unseen in a night that lasts fifteen seconds (2026-12-23)
 - [x] `tecla-o-boton`: asleep, a controller reads that any key or button gets you up (2026-12-23)
 - [x] `un-tiburon-y-sangrando`: whoever is bleeding when they see their first shark says so, and no longer "easy, I'm not bleeding... yet" (2026-12-23)
+- [x] `la-cuenta-da`: the offer to lie down is worked out by the rest's own rules and holds in the rare cases too, the word beside a bar is its largest cause, and Sed's arrows follow the thirst of whoever is alone in the run (2026-12-27).
 
 ### Designed, never listed (added 2026-12-22)
 
@@ -1296,6 +1299,7 @@ Both were in Milestone G:
 - [x] How the 27 achievements of v2 look, drawn before anybody builds them (2026-12-23): `docs/v2/art/los-logros.md`, with a stamp of each for when it is won and another at night for when it is not, a small one for its row in Recuerdos, the way to make the two that Steam asks of each, the rows that copy them in and the rules for drawing one more. For `los-logros` and `logros-en-steam`. Nothing is in the game
 - [x] The changes for playing through Steam, written and not built (2026-12-23): `sacar-del-grupo`, `mas-de-una-entrada`, `te-invitan-a-otra`, `lo-dicho-tarde`, `por-steam` and `tu-gente-en-steam`, with their order in `docs/v2/README.md` ("Through Steam"). `docs/v2/steam.md` was read again against the code and corrected: four messages and not two are sent "unreliable, in order", who you are is proven with a signature since v1 (`la-firma`), and how to set Steam's time limits is known
 - [ ] Before `por-steam`: read the source of GodotSteam 4.24 where a person can download it, with the list of questions of its first task
+- [x] Three of v2's changes built once as drafts, never merged, to find what their texts got wrong (2026-12-27): `la-misma-suerte`, `quien-es-el-ultimo` and `donde-caimos`. About eighty mistakes and gaps mended in the texts, and in the changes that copy or stand on them; the patches wait in the project files (`v2-specs/drafts/`) for whoever builds each. They came out at one and a half to twice the length counted, so the plans now say how far to trust the other counts
 
 ## iPhone (after v2; decided by the owner on 2026-12-22)
 

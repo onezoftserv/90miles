@@ -1,2 +1,0 @@
-## v2
-- [x] Three of v2's changes built once as drafts, never merged, to find what their texts got wrong (2026-12-27): `la-misma-suerte`, `quien-es-el-ultimo` and `donde-caimos`. About eighty mistakes and gaps mended in the texts, and in the changes that copy or stand on them; the patches wait in the project files (`v2-specs/drafts/`) for whoever builds each. They came out at one and a half to twice the length counted, so the plans now say how far to trust the other counts
