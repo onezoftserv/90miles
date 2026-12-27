@@ -768,7 +768,7 @@ func test_ajustes_and_controles_leave_out_what_a_phone_has_not() -> void:
 	for row: Control in [screen.fullscreen_box, screen.scale_picker, screen.filter_picker]:
 		assert_false(row.visible)
 	screen.hide_name()
-	assert_true(screen.comfort_button.has_focus())
+	assert_true(screen.language_picker.has_focus(), "its first row, as on a computer")
 	var comfort := (load("res://scenes/shell/comfort_screen.tscn") as PackedScene).instantiate() as ComfortScreen
 	add_child_autofree(comfort)
 	assert_false(comfort.pace_box.visible, "the glass has its own way to crouch and run")

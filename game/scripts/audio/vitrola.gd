@@ -12,7 +12,8 @@ extends Node
 ## - que-la-musica-respire: on an island it does not begin a tune that the patrol's march is about to stop, and a tune
 ##   that was stopped before anybody could hear it is still the next one.
 ## - otra-conga: a place with more than one tune of its own begins with another one each run, by turns.
-## - A player who is dead or gone hears none.
+## - Whoever watches a teammate hears that teammate's (EarSpot); a player who is dead with nobody to watch, or gone,
+##   hears none.
 ## It reads state this peer already holds, writes nothing to the session, adds no synced property or RPC, and its
 ## dice are its own, so it never changes the simulation. Solo and offline it works the same.
 

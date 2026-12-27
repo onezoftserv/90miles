@@ -80,8 +80,12 @@ func test_friends_side_by_side_have_their_names_one_over_another() -> void:
 		(tags[i].get_parent() as Node2D).position = Vector2(200.0 + 24.0 * i, 100.0 + 4.0 * i)
 	for tag: NameTag in tags:
 		tag.refresh()
-	assert_eq(tags[2].raised_px(), 0.0, "whoever stands in front keeps their place")
+	assert_lt(tags[2].raised_px(), HudStyle.ROW_PX, "whoever stands in front keeps their place, but for a strip that would lie on their name")
+	assert_lt(tags[2].raised_px(), tags[1].raised_px())
+	assert_lt(tags[1].raised_px(), tags[0].raised_px())
 	for i: int in tags.size():
+		for tag: NameTag in tags:
+			assert_false(tags[i].name_rect(tags[i].raised_px()).intersects(tag.strip_rect()), "como-lo-traes: no strip on a name")
 		assert_eq(tags[i].strip.position.y, tags[2].strip.position.y, "every strip stays on its own head")
 		for j: int in i:
 			assert_false(tags[i].name_rect(tags[i].raised_px()).intersects(tags[j].name_rect(tags[j].raised_px())), "%d on %d" % [i, j])

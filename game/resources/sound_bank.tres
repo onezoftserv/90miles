@@ -4233,7 +4233,7 @@ pitch_spread = 0.05
 min_interval_s = 0.5
 fade_s = 1.0
 generated = true
-caption_es = "Cueva inquieta"
+caption_es = "¡Cangrejera!"
 caption_en = "Nest stirring"
 
 [sub_resource type="Resource" id="Resource_crab_quit"]

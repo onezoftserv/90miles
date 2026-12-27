@@ -13,6 +13,9 @@ const PLATE: StringName = &"HudPanelThin"
 const PAD_PX: Vector2 = Vector2(3.0, 1.0)
 const FRESH_S: float = 5.0
 
+## como-lo-traes: whether a window drawn over the meters lies on a rect of the parent's; RunHud sets it. A word it
+## would cut is not drawn: its last letters stuck out from under a note at the top.
+var under: Callable = func(_rect: Rect2) -> bool: return false
 var _labels: Dictionary[int, Label] = {}
 var _colors: Dictionary[int, Color] = {}
 var _ages_s: Dictionary[int, float] = {}
@@ -88,9 +91,11 @@ func place(rows: Dictionary[int, Rect2]) -> void:
 		if label.text.is_empty() or not rows.has(meter):
 			label.visible = false
 			continue
-		label.visible = true
 		var row: Rect2 = rows[meter]
 		var plate := Rect2(row.end.x, row.position.y - PAD_PX.y, ceilf(HudStyle.text_px(label.text)) + PAD_PX.x * 2.0, row.size.y + PAD_PX.y * 2.0)
+		label.visible = not under.call(plate)
+		if not label.visible:
+			continue
 		plates[meter] = plate
 		all = plate if not all.has_area() else all.merge(plate)
 	visible = not plates.is_empty()

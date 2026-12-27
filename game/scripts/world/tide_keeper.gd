@@ -10,7 +10,7 @@ extends Node2D
 ##   so everything that places things from it (caches, food, heavy finds, NPCs, creature spawns) is
 ##   the same on every peer whatever the tide. At low tide the band (TideBand.cells) reads as
 ##   beach; at high tide it is shallows again and a player standing there is simply wading.
-## - The reef's cave gets an inner chamber (TideBand.chamber): dry rock at low tide, deep water at
+## - An island with shade of its own over rock gets an inner chamber beside it (TideBand.chamber): dry rock at low tide, deep water at
 ##   high tide. Its cache (a CaveCache) can be searched only while it is dry; the host rolls what it
 ##   holds and tells the clients it is open (a joiner hears it once its island has loaded). A player
 ##   standing in the chamber when it floods is caught, on the host: they pay `caught_meters`, the
@@ -114,7 +114,7 @@ var king: bool = false
 ## la-marea-baja: whether this island's layout is one the king tide covers (set by `furnish`; true
 ## for a keeper set up by hand, as the tests do).
 var king_ground: bool = true
-## la-proa-no-es-cueva: whether shade over rock is a cave here, with a chamber the tide floods. Not on an
+## la-proa-no-es-cueva: whether shade over rock opens a chamber here that the tide floods. Not on an
 ## island with a ship aground (set by `furnish`): what shades the rock there is her bow.
 var caves: bool = true
 ## hueco-entre-piedras: whether the chamber lies beside a cave. Beside a roof (the guard post, a village's

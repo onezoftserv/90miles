@@ -256,6 +256,70 @@ func test_a_page_written_anew_keeps_the_lit_note() -> void:
 	assert_eq(_note_lit(page, "the lit note"), creature)
 
 
+## la-nota-no-se-corre: what is written over the notes makes the page longer; the lit one stays where it is read.
+func test_what_is_written_over_the_notes_does_not_push_the_lit_one_away() -> void:
+	var page: LibretaPage = await _libreta_full_of_notes()
+	page.apunte_buttons()[-1].grab_focus()
+	await wait_process_frames(2)
+	var creature: StringName = _note_lit(page, "the last note")
+	var at: int = page.scroll.scroll_vertical
+	var stood: float = get_viewport().gui_get_focus_owner().get_global_rect().position.y
+	var libreta: Libreta = (shell.travel.get_node(^"Libreta") as LibretaKeeper).libreta
+	for day: int in 4:
+		var id := StringName("mojada_%d" % day)
+		libreta.write_note(id, 1, 1, _wet_day(id))
+		page.follow()
+		await wait_process_frames(3)
+		assert_eq(_note_lit(page, "the lit note"), creature)
+		assert_almost_eq(get_viewport().gui_get_focus_owner().get_global_rect().position.y, stood, 1.0, "day %d" % day)
+	assert_gt(page.scroll.scroll_vertical, at + 40, "the page did grow")
+	# And from then on the page goes where the player takes it.
+	page.scroll.scroll_vertical = 0
+	(page.get_node(^"%Lines") as Container).queue_sort()
+	await wait_process_frames(3)
+	assert_eq(page.scroll.scroll_vertical, 0)
+	# What is written between the top being read and the note below it moves neither.
+	libreta.write_note(&"seca", 1, 1, _wet_day(&"seca"))
+	page.follow()
+	await wait_process_frames(3)
+	assert_eq(get_viewport().gui_get_focus_owner().get_meta(&"apunte", &""), creature, "lit, out of view")
+	assert_eq(page.scroll.scroll_vertical, 0, "with the top of the page read")
+
+
+func _wet_day(id: StringName) -> DialogueLineData:
+	var line := DialogueLineData.new()
+	line.id = id
+	line.text_es = "Se me cayó la libreta al agua y la puse a secar al sol, con una piedra encima pa' que no se me fuera."
+	line.text_en = "I dropped the notebook in the water and left it out in the sun to dry, with a rock on it so it wouldn't take off."
+	return line
+
+
+func _press(action: StringName) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = down
+		get_viewport().push_input(event)
+		await wait_process_frames(2)
+
+
+func test_solo_enter_shows_a_note_scrolled_away_before_it_ticks_it() -> void:
+	var page: LibretaPage = await _libreta_full_of_notes()
+	var last: Button = page.apunte_buttons()[-1]
+	last.grab_focus()
+	await wait_process_frames(2)
+	var creature: StringName = _note_lit(page, "the last note")
+	for press: int in 6:
+		await _press(&"ui_up")
+	assert_true(last.has_focus(), "the highlight stays behind")
+	assert_false(page.scroll.get_global_rect().encloses(last.get_global_rect()))
+	await _press(&"ui_accept")
+	assert_false(page.apuntes.in_use.has(creature), "nobody saw it")
+	assert_eq(_note_lit(page, "the note, back"), creature)
+	await _press(&"ui_accept")
+	assert_true(page.apuntes.in_use.has(creature), "and now it is ticked")
+
+
 ## The last row of the summary's list ends inside it, with the pixel its "g" hangs under.
 func test_the_summary_shows_the_tail_of_its_last_line() -> void:
 	shell.start_solo()

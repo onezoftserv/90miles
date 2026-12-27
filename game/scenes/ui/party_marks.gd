@@ -6,6 +6,7 @@ extends Control
 ## plate stands at the frame's edge with an arrow. A phrase said out of view, whose bubble nobody here
 ## could read, gets the same plate and arrow. una-vuelta-mas, lo-que-no-cupo: one said in view whose bubble found no
 ## room gets them at the nearest place that is free. Phrases are told at sea too, and with a list or a sign open.
+## como-lo-traes: in La captura's scene, where nobody is drawn, they stand over the window of who speaks.
 ## One of each a player, the newest. It sends only this player's own pointing and changes nothing of the run.
 ## Solo has none.
 
@@ -24,6 +25,13 @@ const RISE_PX: float = 14.0
 const SLIDE_STEP_PX: float = 8.0
 const SLIDE_TRIES: int = 24
 const NEAR_GAP_PX: float = 2.0
+## como-lo-traes: where people are when it is no island and no crossing (those have the crossing's own id): on the
+## island, before La captura's scene, or waiting on the next shore, which is together with nobody.
+const ASHORE: int = 0
+const IN_THE_SCENE: int = -1
+const NOWHERE: int = -2
+## The middle of the scene window's top: a phrase said in the scene goes to the free place nearest it.
+const SCENE_SPOT: Vector2 = Vector2(320.0, 272.0)
 const CUE: StringName = &"ping_mark"
 
 var session: CoopSession = null
@@ -66,6 +74,8 @@ class Shout:
 	## lo-que-no-cupo: a phrase's own bubble, and whether it had no room when last seen: the plate outlives it.
 	var bubble: SpeechBubble = null
 	var tucked: bool = false
+	## como-lo-traes: the place it was said in (`_place_of`).
+	var place: int = ASHORE
 
 
 func _init() -> void:
@@ -137,11 +147,12 @@ func _on_phrase(peer_id: int, _slot: int) -> void:
 	# Whoever walks as a crab speaks from the crab, not from where they fell.
 	var speaker: Node2D = Cangrejos.figure_of(session, peer_id)
 	var bubble := speaker.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
-	if peer_id == local_peer or bubble == null:
+	# One's own words are over one's head, but in La captura's scene nobody has one.
+	if bubble == null or (peer_id == local_peer and not _in_the_scene()):
 		return
 	# Somebody in another place (at sea, on the island left behind, waiting on the next shore) is heard with no
 	# bubble in sight.
-	if not speaker.is_visible_in_tree() or not _together(peer_id):
+	if not _together(peer_id) or not (speaker.is_visible_in_tree() or _in_the_scene()):
 		said_elsewhere.emit("%s: %s" % [session.player_name(peer_id), bubble.text])
 		return
 	var shout: Shout = _add(peer_id, false, bubble.text, SHOUT_S)
@@ -160,13 +171,27 @@ func _is_ashore(peer_id: int) -> bool:
 	return Cangrejos.of(session).has(peer_id) or not session.off_island(peer_id)
 
 
+# como-lo-traes: La captura's scene holds every player out of play, on every peer: nobody is drawn, and everybody
+# watches the same window.
+func _in_the_scene() -> bool:
+	return session.capture != null and session.capture.playing
+
+
+# The place `peer_id`'s player is in: ASHORE, IN_THE_SCENE, NOWHERE or the id of the crossing they ride. An id and not
+# the crossing, which is freed when it ends.
+func _place_of(peer_id: int) -> int:
+	if _in_the_scene():
+		return IN_THE_SCENE
+	if _is_ashore(peer_id):
+		return ASHORE
+	var crossing: Crossing = Crossing.ridden_by(session, peer_id)
+	return crossing.get_instance_id() if crossing != null else NOWHERE
+
+
 # lo-que-no-cupo: whether `peer_id`'s player and `_eyes` are in one place: one island, or one crossing.
 func _together(peer_id: int) -> bool:
-	var eyes: int = _eyes()
-	if _is_ashore(peer_id) and _is_ashore(eyes):
-		return true
-	var mine: Crossing = Crossing.ridden_by(session, eyes)
-	return mine != null and mine == Crossing.ridden_by(session, peer_id)
+	var place: int = _place_of(_eyes())
+	return place != NOWHERE and place == _place_of(peer_id)
 
 
 # Whether `shout` is still about where this player is. A word said in one place is not read in the next, as with the
@@ -175,7 +200,8 @@ func _is_here(shout: Shout) -> bool:
 	if shout.marks_spot:
 		return _is_ashore(_eyes())
 	if _together(shout.peer_id):
-		return true
+		# como-lo-traes: everybody leaves an island in one call, so together is not enough: it was about there.
+		return shout.place == _place_of(shout.peer_id)
 	if _is_ashore(shout.peer_id) != _is_ashore(_eyes()) and shout.left_s > SHOUT_S / 2.0:
 		said_elsewhere.emit(shout.text)
 	return false
@@ -193,6 +219,7 @@ func _add(peer_id: int, marks_spot: bool, words: String, seconds: float) -> Shou
 	shout.text = words if peer_id == local_peer else "%s: %s" % [session.player_name(peer_id), words]
 	shout.color = TeammateBlock.chip_color(session.body(peer_id).look_slot)
 	shout.left_s = seconds
+	shout.place = _place_of(peer_id)
 	shouts.append(shout)
 	return shout
 
@@ -227,6 +254,11 @@ func _place(shout: Shout, blocked: Array[Rect2], was: Rect2) -> void:
 	shout.point = to_hud.call(session.get_global_transform_with_canvas() * shout.at)
 	var size := Vector2(ceilf(_width(shout.text)) + PAD_PX * 2.0, PLATE_HEIGHT)
 	shout.octant = -1
+	if shout.place == IN_THE_SCENE:
+		shout.plate = _near(SCENE_SPOT, size, blocked, blocked, was)
+		if shout.plate.has_area():
+			blocked.append(shout.plate)
+		return
 	# While their bubble can be read it is enough, also with their feet just out of the picture.
 	if not shout.marks_spot and not _is_tucked(shout):
 		return
@@ -339,7 +371,7 @@ func _draw() -> void:
 		if not shout.plate.has_area():
 			continue
 		var alpha: float = clampf(shout.left_s / FADE_S, 0.0, 1.0)
-		if shout.octant < 0:
+		if shout.octant < 0 and shout.marks_spot:
 			_draw_corners(shout.point.floor(), Color(shout.color, alpha), alpha)
 		draw_rect(shout.plate, Color(HudStyle.OUTLINE, 0.92 * alpha))
 		draw_rect(shout.plate.grow(-0.5), Color(shout.color, alpha), false, 1.0)

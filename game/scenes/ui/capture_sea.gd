@@ -28,6 +28,8 @@ var _t: float = 0.0
 
 func _init() -> void:
 	show_behind_parent = true
+	# como-lo-traes: under what the friends say in the scene, which this HUD draws before the stage.
+	z_index = -1
 	visible = false
 
 
