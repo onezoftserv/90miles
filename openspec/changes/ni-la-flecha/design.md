@@ -15,4 +15,5 @@
 - **D3. Only names that are drawn** (`RunHud.name_rects(true)`), as for the friends' arrows, which keep off this one: the raft's arrow finds its place first, and theirs after it.
 - **D4. Not the mark over a roof in view.** That arrow means the roof it stands on.
 - **D5. `RunHud.metered_body`** says whose meters are in the window, and what floats over a body asks it. The rule of `tu-sed-es-tuya` is about that window, not about who holds the keyboard.
+- **D6. A friend's arrow looks for a place for itself and its name together** (`TeammatePointers._place_of`), but only when the name would lie on one over a head. For a window it keeps to the old rule, the first letter or nothing: windows are wide, and an arrow far from where the way leaves the picture says the wrong way. The letter was no help here: of "Balsera" and "Balsero", the names the game gives, the letters that tell them apart are the whole name.
 - **Solo.** One player offline has no name over anybody, and the arrow is where it always was.

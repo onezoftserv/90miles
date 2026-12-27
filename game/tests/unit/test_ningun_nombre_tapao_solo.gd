@@ -48,16 +48,21 @@ func test_an_arrow_and_its_name_keep_off_the_name_over_a_friends_head() -> void:
 		var near: PlayerBody = await _friend(NEAR, "Balsera")
 		var far: PlayerBody = await _friend(FAR, "Balsero")
 		await _stand(far, Vector2(900.0, 200.0))
-		for at: Vector2 in [Vector2(610.0, 225.0), Vector2(590.0, 220.0), Vector2(622.0, 214.0), Vector2(560.0, 212.0)] as Array[Vector2]:
-			await _stand(near, at)
-			var over_head: Array[Rect2] = hud.name_rects(true)
-			assert_eq(over_head.size(), 1, "the near one's name is read")
-			var arrow: TeammatePointers.Mark = hud.teammate_pointers.pointer_of(FAR)
-			assert_not_null(arrow, "the far one always has an arrow")
-			if arrow == null or over_head.is_empty():
-				continue
-			assert_false(arrow.rect.intersects(over_head[0]), "the arrow, with %s at %s" % [near.name, at])
-			assert_false(arrow.name_rect.intersects(over_head[0]), "its name, at %s" % at)
+		for down: bool in [false, true] as Array[bool]:
+			far.meters.downed = down
+			for at: Vector2 in [Vector2(610.0, 225.0), Vector2(590.0, 220.0), Vector2(622.0, 214.0), Vector2(560.0, 212.0)] as Array[Vector2]:
+				await _stand(near, at)
+				var over_head: Array[Rect2] = hud.name_rects(true)
+				assert_eq(over_head.size(), 1, "the near one's name is read")
+				var arrow: TeammatePointers.Mark = hud.teammate_pointers.pointer_of(FAR)
+				assert_not_null(arrow, "the far one always has an arrow")
+				if arrow == null or over_head.is_empty():
+					continue
+				assert_eq(arrow.downed, down)
+				assert_false(arrow.rect.intersects(over_head[0]), "the arrow, with %s at %s" % [near.name, at])
+				assert_false(arrow.name_rect.intersects(over_head[0]), "its name, at %s" % at)
+				assert_true(arrow.name_rect.has_area(), "and it is read, %s, at %s" % ["down" if down else "standing", at])
+			far.meters.downed = false
 
 
 func test_a_name_the_side_of_the_picture_would_cut_is_not_drawn() -> void:
