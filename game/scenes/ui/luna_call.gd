@@ -17,8 +17,9 @@ const BELL_EVERY_S: float = 6.0
 const BELL: StringName = &"rite_bell"
 ## How long the word of what happened stays from the first thing they press.
 const READ_S: float = 8.0
-## A mouse that moves less than this in one go is a table that shook.
-const MOUSE_PX: float = 3.0
+## A mouse that moves less than this, in the screen's own pixels, within MOUSE_S is a table that shook.
+const MOUSE_PX: float = 12.0
+const MOUSE_S: float = 0.5
 const STICK: float = 0.5
 
 var hud: RunHud = null
@@ -30,6 +31,13 @@ var words: Label = Label.new()
 var _bell_in_s: float = 0.0
 # Seconds left to read, once they are back; INF before that.
 var _read_s: float = INF
+# They were carried over and called again before they read it.
+var _unread: bool = false
+var _mouse_px: float = 0.0
+var _mouse_s: float = 0.0
+# From the call until the key that answers it is up: the own body, whose keys do nothing else, and what held it before.
+var _held_body: PlayerBody = null
+var _held_before: bool = false
 
 
 func _init() -> void:
@@ -74,27 +82,52 @@ static func _said(keeper: SeguirSin, peers: Array[int], locale: String) -> Strin
 	return RouteStay.said(names, locale)
 
 
-## Whether `event` means that somebody is at the keys.
+## Whether `event` alone means that somebody is at the keys. The mouse is added up (`_heard`).
 static func is_somebody(event: InputEvent) -> bool:
-	if event is InputEventMouseMotion:
-		return (event as InputEventMouseMotion).relative.length() >= MOUSE_PX
 	if event is InputEventJoypadMotion:
 		return absf((event as InputEventJoypadMotion).axis_value) >= STICK
 	return event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventScreenTouch or event is InputEventScreenDrag
 
 
-func _input(event: InputEvent) -> void:
-	if not is_somebody(event) or hud == null or not is_instance_valid(hud.session):
+## Whether the player's keys answer a call now, and nothing else.
+func holds() -> bool:
+	return is_instance_valid(_held_body)
+
+
+func _enter_tree() -> void:
+	# Before any window of the game, and before the phone's glass turns a finger into a button.
+	get_window().window_input.connect(_heard)
+
+
+func _exit_tree() -> void:
+	get_window().window_input.disconnect(_heard)
+	_hold(false)
+
+
+func _heard(event: InputEvent) -> void:
+	var moved := event as InputEventMouseMotion
+	if moved != null:
+		_mouse_px += moved.screen_relative.length()
+	if hud == null or not is_instance_valid(hud.session) or not (is_somebody(event) or _mouse_px >= MOUSE_PX):
 		return
+	_mouse_px = 0.0
 	SeguirSin.of(hud.session).here()
 	if shows == Shows.BROUGHT and _read_s == INF:
 		_read_s = READ_S
-	# The key that answers is not one that drops what is in hand.
-	if shows == Shows.CALL and not event is InputEventMouseMotion:
+
+
+func _input(event: InputEvent) -> void:
+	if holds() and not event is InputEventMouseMotion:
 		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
+	_mouse_s += delta
+	if _mouse_s >= MOUSE_S:
+		_mouse_s = 0.0
+		_mouse_px = 0.0
+	if holds() and shows != Shows.CALL and not Input.is_anything_pressed():
+		_hold(false)
 	if shows == Shows.NOTHING or hud == null or not is_instance_valid(hud.session):
 		return
 	if shows == Shows.CALL:
@@ -110,6 +143,16 @@ func _process(delta: float) -> void:
 	_write()
 
 
+# The own player stands still while the call shows, as under the pause menu.
+func _hold(on: bool) -> void:
+	if is_instance_valid(_held_body):
+		_held_body.menu_holds_input = _held_before
+	_held_body = hud.session.body(hud.local_peer) if on else null
+	if _held_body != null:
+		_held_before = _held_body.menu_holds_input
+		_held_body.menu_holds_input = true
+
+
 func _write() -> void:
 	var text: HudText = HudText.load_default()
 	var locale: String = CoopSession.locale_of(hud.session)
@@ -119,7 +162,9 @@ func _write() -> void:
 		words.text = Habla.said(text.line(&"luna_call_words", locale) % [_said(keeper, _waiting(), locale), ceili(keeper.left_s)], Habla.woman)
 	else:
 		title.text = Habla.said(text.line(&"luna_brought", locale), Habla.woman)
-		words.text = Habla.said(text.line(&"luna_brought_words", locale), Habla.woman)
+		var own: PlayerBody = hud.session.body(hud.local_peer)
+		var stands: bool = own != null and not (own.meters.dead or own.downed or own.captive or own.taken)
+		words.text = Habla.said(text.line(&"luna_brought_words" if stands else &"luna_brought_plain", locale), Habla.woman)
 	panel.size = Vector2(WIDE_PX, 0.0)
 	panel.position = Vector2((panel.get_viewport_rect().size.x - WIDE_PX) / 2.0, TOP_PX).round()
 
@@ -143,13 +188,20 @@ func _on_called(peers: Array[int], _by: int) -> void:
 	if not peers.has(hud.local_peer):
 		return
 	_bell_in_s = 0.0
+	_unread = _unread or shows == Shows.BROUGHT
+	# Before any window over the HUD hears the key that answers.
+	get_parent().move_child(self, -1)
+	if not holds():
+		_hold(true)
 	_show(Shows.CALL)
 	get_window().request_attention()
 
 
 func _on_called_off(back: int) -> void:
 	if shows == Shows.CALL:
-		_show(Shows.NOTHING)
+		_show(Shows.BROUGHT if _unread else Shows.NOTHING)
+		_read_s = READ_S if back == hud.local_peer else INF
+		_unread = false
 	elif back != 0 and back != hud.local_peer:
 		hud.notice.show_line(HudText.load_default().line(&"go_on_back", CoopSession.locale_of(hud.session)) % hud.session.player_name(back), HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 
@@ -157,6 +209,7 @@ func _on_called_off(back: int) -> void:
 func _on_brought(peers: Array[int]) -> void:
 	if peers.has(hud.local_peer):
 		_read_s = INF
+		_unread = false
 		_show(Shows.BROUGHT)
 	elif shows == Shows.CALL:
 		_show(Shows.NOTHING)

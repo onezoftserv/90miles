@@ -147,16 +147,16 @@ func request_nobody() -> void:
 	for peer_id: int in calling:
 		if not _silent.has(peer_id):
 			return
-	# marisol: whoever travels with the party and stayed by them goes too.
-	var travel := IslandTravel.of(session)
-	if travel != null:
-		travel.party_moving.emit(true)
+	var keeper := CompanionKeeper.of(session)
+	if keeper != null:
+		keeper.go_along()
 	show_brought.rpc(calling)
 
 
 @rpc("authority", "call_local", "reliable")
 func show_brought(peers: Array[int]) -> void:
 	calling = []
+	_take_aboard(peers)
 	for peer_id: int in peers:
 		var body := session.body(peer_id)
 		if body != null:
@@ -164,6 +164,22 @@ func show_brought(peers: Array[int]) -> void:
 	brought.emit(peers)
 	# The island keeper asks again whether anybody still plays here.
 	session.capture_state_changed.emit()
+
+
+# On the journey's last island there is no landing to come, and the summary goes by the way each one left: whoever is
+# carried over arrived too, by the way off of a friend who waits.
+func _take_aboard(peers: Array[int]) -> void:
+	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
+	var travel := IslandTravel.of(session)
+	if routes == null or travel == null or not travel.next_id().is_empty():
+		return
+	for friend: int in session.peer_ids():
+		var way: StringName = routes.route_left_by(friend)
+		if way.is_empty() or peers.has(friend) or not Anima.waits_ashore(session.body(friend)):
+			continue
+		for peer_id: int in peers:
+			routes.join_departed(peer_id, way)
+		return
 
 
 func _process(delta: float) -> void:

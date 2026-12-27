@@ -1241,6 +1241,22 @@ func shorten_drop(peer_id: int, at_most_s: float) -> void:
 		_dropped[peer_id] = minf(_dropped[peer_id], at_most_s)
 
 
+## lo-prometido: how long the host keeps the place of `own`, whose line just went, as far as their screen can tell:
+## less when everybody else already waits on the next shore (IslandTravel cuts it then).
+func place_kept_s(own: PlayerBody) -> float:
+	var waited_for: bool = false
+	for peer_id: int in _bodies:
+		var other: PlayerBody = body(peer_id)
+		if other == null or other == own or other.meters.dead or other.net.net_dropped:
+			continue
+		if not other.left_island:
+			return DISCONNECT_DOWNED_S
+		waited_for = true
+	# Whoever is at sea has left: the host waits for them the whole time.
+	var ashore: bool = own != null and not own.left_island and not has_left(peer_of(own))
+	return IslandTravel.DROPPED_HOLD_S if waited_for and ashore else DISCONNECT_DOWNED_S
+
+
 ## Host: the difficulty for an island set up now, from the living, connected players (dropped
 ## players do not count). `alive` decides who is alive; by default every connected player is,
 ## until the meters say a player is dead.
