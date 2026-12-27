@@ -83,7 +83,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	LIBRETA: [&"lines", &"run_seed"],
 	APUNTES: [&"table", &"version"],
 	PLANTS: [&"session", &"tuning", &"seed_override", &"looks", &"_drawn", &"_drawn_seed", &"_check_left_s"],
-	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"gritos", &"_note_for", &"roles", &"trade",
+	&"Npcs": [&"travel", &"session", &"talks", &"panel", &"last_heard", &"last_call", &"gritos", &"_note_for", &"_note_state", &"roles", &"trade",
 		&"informers", &"boatmen", &"locks", &"comite", &"inspectors", &"smugglers", &"consignas", &"balseros",
 		&"companions", &"skippers", &"favour_lays", &"choices", &"leccion", &"sign_talk", &"news", &"sea_talk", &"_cells", &"_drawn", &"_pages",
 		&"_talking_to", &"_errand_text"],
@@ -125,7 +125,8 @@ const JOB: Array[StringName] = [&"given", &"fixed", &"stayed_s", &"hurried", &"g
 const WATCH: Array[StringName] = [&"state", &"due_s", &"day", &"tells", &"signal_s", &"known", &"rained", &"wet_s"]
 const BOOK: Array[StringName] = [&"day", &"bribed", &"called", &"signal_s"]
 const MEMBER: Array[StringName] = [&"flask", &"where", &"fate", &"stays", &"route_id", &"riders", &"stone_wait_s",
-	&"rope_wait_s", &"night_ashore", &"calls", &"calmed", &"flee_to", &"stay_asked", &"chatted", &"last_called", &"hunger_said"]
+	&"rope_wait_s", &"night_ashore", &"calls", &"calmed", &"flee_to", &"stay_asked", &"chatted", &"last_called", &"hunger_said",
+	&"hunger_waits"]
 const TIMED: Array[StringName] = [&"meter", &"rate_per_s", &"time_left_s", &"cause"]
 const RESULT: Array[StringName] = [&"route_id", &"integrity", &"broken", &"drift_offset_tiles", &"riders", &"maximum",
 	&"fittings", &"launched", &"stove", &"caught", &"helped", &"tubes_left", &"floats_worn"]

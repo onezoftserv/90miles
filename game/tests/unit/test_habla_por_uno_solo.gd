@@ -25,8 +25,8 @@ const OF_TWO: Dictionary[String, String] = {
 	"Vamos a ver el lao bueno. 'Tá demorao, como la guagua, pero viene.": "a turn of phrase, to oneself",
 	"Let's look on the bright side. It's running late, like the guagua, but it's coming.": "a turn of phrase, to oneself",
 	"I can't go yet, I've still got lines to stand in. Let's get this fixed!": "a turn of phrase, to oneself",
-	"Los guardias se mojan y yo también: lo primero que hacemos juntos. Que se vayan ellos.": "the guards and the player",
-	"The guards are getting wet and so am I: the first thing we've ever done together. They can leave first.": "the guards and the player",
+	"Los guardias se mojan y yo también: lo primero que hacemos juntos. Mejor que ni se enteren.": "the guards and the player",
+	"The guards are getting wet and so am I: the first thing we've ever done together. Better if they never find out.": "the guards and the player",
 	"I'm so thirsty everything that floats looks like a jug. Are we there yet?": "a turn of phrase, to oneself",
 	"Sin techo y goteando. Cierro la herida, y después hablamos del chapuzón.": "a turn of phrase, to oneself",
 	"No roof, and I'm dripping. I close the cut, and then we can talk about a dip.": "a turn of phrase, to oneself",
@@ -96,7 +96,7 @@ func _own_lines() -> Dictionary[String, String]:
 			lines[text] = "weather, %s" % id
 	for id: StringName in GameState.content.list_ids(&"creatures"):
 		var creature := GameState.content.get_entry(&"creatures", id) as CreatureData
-		for text: String in [creature.sight_line_es, creature.sight_line_en, creature.night_sight_line_es, creature.night_sight_line_en, creature.bleeding_sight_line_es, creature.bleeding_sight_line_en, creature.worn_sight_line_es, creature.worn_sight_line_en]:
+		for text: String in [creature.sight_line_es, creature.sight_line_en, creature.night_sight_line_es, creature.night_sight_line_en, creature.bleeding_sight_line_es, creature.bleeding_sight_line_en, creature.worn_sight_line_es, creature.worn_sight_line_en, creature.rain_sight_line_es, creature.rain_sight_line_en]:
 			lines[text] = "creatures, %s" % id
 	for id: StringName in GameState.content.list_ids(&"chains"):
 		var chain := GameState.content.get_entry(&"chains", id) as ChainData

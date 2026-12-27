@@ -24,6 +24,14 @@ var sessions: Array[CoopSession] = []
 var _test: GutTest
 
 
+## toc-toc: a free port for a friend to come back by. The test programs run side by side on one machine, so a
+## number written in two of them is, now and then, taken by the other.
+static func port_of_a_friend() -> int:
+	var door: FriendDoor = FriendDoor.open(null)
+	door.close()
+	return door.port
+
+
 ## Every peer of a test lives in this one process, so a machine with too much to do stops them all at once, at
 ## times for longer than ENet waits (NetPeers.TIMEOUT_MIN_MS), and a connection that nobody closed would go.
 static func wait_for_a_busy_machine(peer: MultiplayerPeer) -> void:

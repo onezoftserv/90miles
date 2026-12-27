@@ -57,8 +57,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_balseros_
 script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_active_1"
 speaker_id = &"otros_balseros"
-text_es = "¿Y la soga? Aquí seguimos, amarraos con cordones de zapato."
-text_en = "And the rope? We're still here, lashed together with shoelaces."
+text_es = "¿Y la soga? Dos rollos, asere: aquí seguimos, amarraos con cordones de zapato."
+text_en = "And the rope? Two coils, asere: we're still here, lashed together with shoelaces."
 
 [sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_active_2"]
 script = ExtResource("3_line")

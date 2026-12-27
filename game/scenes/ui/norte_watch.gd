@@ -9,9 +9,11 @@ extends Node
 ## client and a solo player, and never changes the simulation.
 ## las-noventa-millas: on a flooding island (the final bar) it says nothing and gives no hint: the last
 ## tide speaks there (FloodWatch), and two voices about the sea at once is one too many.
-## un-texto-a-la-vez: the rumble is heard at once; the words wait for a talk or another bubble to end, and the
-## level that takes the sun waits for the rain to stop too (nobody misses the still in a downpour) and has words of
-## its own by night. A level that rises meanwhile speaks in its place.
+## un-texto-a-la-vez: the rumble is heard at once; the words wait for a talk or another bubble to end, and the level
+## that takes the sun waits for the rain to stop too (nobody misses the still in a downpour) and has words of its own by
+## night. A level that rises meanwhile speaks in its place.
+## a-su-hora: they wait for a sleeper to open their eyes as well, and so does the level before the clouds for the rain:
+## nobody sees them on their way from under them.
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -21,6 +23,9 @@ var tuning: NorteTuning = NorteTuning.standard()
 var audio: Node = null
 ## Nothing is said while a screen is over the run.
 var screen_shown: bool = false
+## a-su-hora: whether this peer's screen is anything but clear now, as with a sleeper's eyes closed (RunHud answers): the
+## words wait for it.
+var covered: Callable = func() -> bool: return false
 ## The line said last ("" before the first), for tests.
 var last_line: String = ""
 
@@ -67,9 +72,12 @@ func step() -> void:
 	elif now < _was_level:
 		_untold = 0
 	_was_level = now
-	if _untold == 0 or screen_shown or not is_instance_valid(session) or OwnVoice.busy(session, local_peer):
+	# a-su-hora: what waited is about staying or going, and they went.
+	if is_instance_valid(session) and session.off_island(local_peer):
+		_untold = 0
+	if _untold == 0 or screen_shown or covered.call() or not is_instance_valid(session) or OwnVoice.busy(session, local_peer):
 		return
-	if _untold == tuning.cloud_from_level and _raining():
+	if _untold <= tuning.cloud_from_level and _raining():
 		return
 	var told: int = _untold
 	_untold = 0

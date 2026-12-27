@@ -98,7 +98,7 @@ While a patrol boat lies at anchor with its crew in the water, a talk with Tania
 - **THEN** she tells of the favour, and then three times something of the boat, never in the same words, with small talk after it
 
 ### Requirement: A quarrel comes in rounds
-The rafters' quarrel ashore SHALL be told in rounds, the lines of one entry of its state. A question SHALL be answered as soon as it can have been read (`CallWindows.show_s`, never under 3 s), the next exchange SHALL come `argue_every_s` (7 s) after an answer, and after the last word of a round they SHALL rest `argue_rest_s` (50 s), both data. They SHALL NOT go on, nor hail anybody, while the only player near who sees them has a talk open on the host's screen, and no peer SHALL be shown a line of it over a talk of their own. Solo: the same with exactly 1 player, offline.
+The rafters' quarrel ashore SHALL be told in rounds, the lines of one entry of its state. A question SHALL be answered as soon as it can have been read (`CallWindows.show_s`, never under 3 s), the next exchange SHALL come `argue_every_s` (7 s) after an answer, and after the last word of a round they SHALL rest `argue_rest_s` (50 s), both data, or longer once every round was told ("A quarrel told whole is left for a good while"). They SHALL NOT go on, nor hail anybody, while the only player near who sees them has a talk open on the host's screen, and no peer SHALL be shown a line of it over a talk of their own. Solo: the same with exactly 1 player, offline.
 
 #### Scenario: Solo, walking past
 - **GIVEN** exactly one player, offline, who comes near while they are about to ask one another something
@@ -107,7 +107,7 @@ The rafters' quarrel ashore SHALL be told in rounds, the lines of one entry of i
 
 #### Scenario: Solo, building beside them
 - **GIVEN** exactly one player, offline, who works beside their camp
-- **WHEN** a round of the quarrel is over
+- **WHEN** a round of the quarrel is over and another is still untold
 - **THEN** nobody shouts for 50 s, and then another round begins
 
 #### Scenario: Solo, in the middle of a talk

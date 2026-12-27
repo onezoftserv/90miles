@@ -300,9 +300,14 @@ func test_a_name_at_the_edge_of_the_picture_is_read_whole() -> void:
 	friend.global_position += Vector2(room.size.x / 2.0, 20.0) - friend.get_global_transform_with_canvas().origin
 	tag.refresh()
 	assert_false(tag.label.visible, "cut by the top edge")
-	# Beside the belt, under which a name goes anyway.
 	var up: float = -tag.position.y - NameTag.LABEL_TOP_PX
-	for below_px: float in [0.0, 6.0]:
+	# To the right of the clock, under which a name goes too.
+	for above_px: float in [0.0, 1.0, 2.0]:
+		friend.global_position += Vector2(room.size.x * 0.78, up - above_px) - friend.get_global_transform_with_canvas().origin
+		tag.refresh()
+		assert_eq(tag.label.visible, above_px == 0.0, "whole under the top edge, not cut by it: %s" % above_px)
+	# Beside the belt, under which a name goes anyway.
+	for below_px: float in [0.0, 1.0, 2.0, 6.0]:
 		friend.global_position += Vector2(room.size.x * 0.1, room.size.y + up - HudStyle.ROW_PX + below_px) - friend.get_global_transform_with_canvas().origin
 		tag.refresh()
 		assert_eq(tag.label.visible, below_px == 0.0, "whole over the bottom edge, not cut by it: %s" % below_px)

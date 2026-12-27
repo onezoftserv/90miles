@@ -158,6 +158,33 @@ func test_standing_in_reach_without_holding_does_not_work_a_staged_site() -> voi
 	assert_false(body.crafter.is_crafting(), "no hold, no work")
 
 
+# la-etapa-que-espera: the key still held at a stage that lacks what it is made of. Nothing goes on, so it is nobody's
+# work: no hunger of working and no hands at it. With the thing in, whoever puts it there, the same hold goes on.
+func test_a_stage_that_waits_is_nobodys_work() -> void:
+	_carry(0, 2, 3)
+	_hold(1.0)
+	assert_true(body.crafter.is_crafting(), "the first stage")
+	_hold(35.0)
+	assert_almost_eq(_work_s(), 30.0, 0.05, "it is done, and the next one lacks its wood")
+	assert_false(body.crafter.is_crafting())
+	assert_eq(WorkShown.craft_to_net(body.crafter), [], "no hands shown at it, on a friend's screen either")
+	assert_null(BodyTask.of(body))
+	var energy: float = body.meters.energy
+	var hunger: float = body.meters.hunger
+	_hold(20.0)
+	var waiting: float = hunger - body.meters.hunger
+	hunger = body.meters.hunger
+	_step(20.0, false)
+	assert_almost_eq(waiting, hunger - body.meters.hunger, 0.01, "as hungry as with the key up")
+	assert_almost_eq(body.meters.energy, energy, 0.001)
+	_hold(1.0)
+	_carry(6, 0, 0)
+	site.deposit(body)
+	_hold(1.0)
+	assert_true(body.crafter.is_crafting(), "the same hold")
+	assert_gt(_work_s(), 30.5)
+
+
 func test_a_downed_player_does_not_work() -> void:
 	_carry(6, 2, 3)
 	_hold(5.0)

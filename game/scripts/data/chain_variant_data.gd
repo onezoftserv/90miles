@@ -35,6 +35,8 @@ extends DataPart
 @export var landing_line_es: String = ""
 ## English landing line.
 @export var landing_line_en: String = ""
+## a-su-hora: whether that line tells of a far place by a way written in its words, as ChainData.landing_line_far.
+@export var landing_line_far: bool = false
 ## la-boya (weather-daynight "The last tide on a variant"): what each player says at each step of the
 ## last tide on this variant's island, in order; empty keeps TideTuning's (the bar's).
 @export var flood_lines_es: PackedStringArray = PackedStringArray()
