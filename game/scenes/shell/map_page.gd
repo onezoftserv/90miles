@@ -222,7 +222,8 @@ func art_of(kind: StringName) -> Texture2D:
 
 # `shape` with its white in `color`, `times` its size.
 static func _filled(shape: Texture2D, color: Color, times: int) -> Texture2D:
-	var picture: Image = shape.get_image()
+	# A copy: with no screen (headless) a texture gives out the very image it draws from.
+	var picture := shape.get_image().duplicate() as Image
 	if picture.is_compressed():
 		picture.decompress()
 	picture.convert(Image.FORMAT_RGBA8)

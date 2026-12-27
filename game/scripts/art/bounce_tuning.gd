@@ -41,6 +41,10 @@ const STANDARD_PATH: String = "res://resources/bounce_tuning.tres"
 ## The breath's height in pixels.
 @export var breath_px: float = 1.0
 
+static var _standard: BounceTuning = null
+
 
 static func standard() -> BounceTuning:
-	return load(STANDARD_PATH) as BounceTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as BounceTuning
+	return _standard

@@ -60,9 +60,13 @@ const STANDARD_PATH: String = "res://resources/island_sounds.tres"
 ## What an island already holds is not news for this long after this peer's player stands on it.
 @export var settle_s: float = 2.0
 
+static var _standard: IslandSoundTuning = null
+
 
 static func standard() -> IslandSoundTuning:
-	return load(STANDARD_PATH) as IslandSoundTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as IslandSoundTuning
+	return _standard
 
 
 ## What is wrong with it, one line each.

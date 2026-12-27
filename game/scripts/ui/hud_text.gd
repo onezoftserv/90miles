@@ -105,10 +105,14 @@ const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wa
 ## sets a run flag during play, by flag id (Spanish, English): the fisherman's answer on the radio.
 @export var flag_lines: Dictionary[StringName, PackedStringArray] = {}
 
+static var _standard: HudText = null
+
 
 ## The project's HUD text file.
 static func load_default() -> HudText:
-	return load(PATH) as HudText
+	if _standard == null:
+		_standard = load(PATH) as HudText
+	return _standard
 
 
 ## The text of `pair` in `locale`: English when the locale is English and the text exists,

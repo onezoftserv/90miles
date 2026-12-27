@@ -119,6 +119,10 @@ const STANDARD_PATH: String = "res://resources/creature_motion_tuning.tres"
 @export var big_death_s: float = 1.5
 @export var max_fallen: int = 8
 
+static var _standard: CreatureMotionTuning = null
+
 
 static func standard() -> CreatureMotionTuning:
-	return load(STANDARD_PATH) as CreatureMotionTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as CreatureMotionTuning
+	return _standard

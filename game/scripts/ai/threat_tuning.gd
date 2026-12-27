@@ -102,10 +102,14 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 ## los-avisos: and the end of it: the last of the wave is dead or back in the sand.
 @export var over_sound_id: StringName = &"raid_over"
 
+static var _standard: ThreatTuning = null
+
 
 ## The one the game ships: what every peer reads.
 static func standard() -> ThreatTuning:
-	return load(STANDARD_PATH) as ThreatTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as ThreatTuning
+	return _standard
 
 
 ## Whether island `index` (1-based) of the run has a nest and a raid.

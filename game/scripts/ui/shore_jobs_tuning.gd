@@ -22,6 +22,10 @@ const PATH: String = "res://resources/shore_jobs_tuning.tres"
 ## Nobody is told to play with somebody farther than this.
 @export var play_tiles: float
 
+static var _standard: ShoreJobsTuning = null
+
 
 static func standard() -> ShoreJobsTuning:
-	return load(PATH) as ShoreJobsTuning
+	if _standard == null:
+		_standard = load(PATH) as ShoreJobsTuning
+	return _standard

@@ -125,10 +125,14 @@ const PATH: String = "res://resources/food_tuning.tres"
 @export var nasa_bait_hold_s: float = 1.0
 @export var nasa_take_hold_s: float = 2.0
 
+static var _standard: FoodTuning = null
+
 
 ## The shipped numbers.
 static func standard() -> FoodTuning:
-	return load(PATH) as FoodTuning
+	if _standard == null:
+		_standard = load(PATH) as FoodTuning
+	return _standard
 
 
 ## The row for `bait_id`: its own, else the row with no bait id, else null.

@@ -15,6 +15,10 @@ const PATH: String = "res://resources/run_save_tuning.tres"
 ## again and again on one island is worth less each time.
 @export_range(0.0, 1.0) var work_back_share: float = 0.85
 
+static var _standard: RunSaveTuning = null
+
 
 static func standard() -> RunSaveTuning:
-	return load(PATH) as RunSaveTuning
+	if _standard == null:
+		_standard = load(PATH) as RunSaveTuning
+	return _standard

@@ -134,7 +134,7 @@ func _text_of(control: Control) -> String:
 
 
 # Moves the focus with the D-pad to the one control that `fits`, the way a hand does: toward where it is on
-# the screen, and through the list from the top when that leads nowhere.
+# the screen, and the other way when that leads nowhere or back to where it has been.
 func _go_to(what: String, fits: Callable) -> bool:
 	var goal: Control = null
 	for node: Node in _host.get_tree().root.find_children("*", "Control", true, false):
@@ -146,6 +146,7 @@ func _go_to(what: String, fits: Callable) -> bool:
 		_problem("nothing on the screen is %s, focus on %s" % [what, _text_of(_focused())])
 		return false
 	var other_way: bool = false
+	var been: Dictionary[Control, bool] = {}
 	for i: int in 40:
 		var on: Control = _focused()
 		if on == goal:
@@ -156,7 +157,8 @@ func _go_to(what: String, fits: Callable) -> bool:
 		var to: Vector2 = goal.get_global_rect().get_center() - on.get_global_rect().get_center()
 		var sideways: bool = (absf(to.x) > absf(to.y)) != other_way
 		await _tap((JOY_BUTTON_DPAD_RIGHT if to.x > 0.0 else JOY_BUTTON_DPAD_LEFT) if sideways else (JOY_BUTTON_DPAD_DOWN if to.y > 0.0 else JOY_BUTTON_DPAD_UP))
-		other_way = _focused() == on
+		been[on] = true
+		other_way = been.has(_focused())
 	_problem("no way to %s with the D-pad, stopped on %s" % [what, _text_of(_focused())])
 	return false
 
@@ -810,7 +812,8 @@ func _to_point(crossing: Crossing, agent: Agent, point: Interactable) -> MoveInt
 		at = _on_deck(crossing, at)
 	var to: Vector2 = at - agent.body.global_position
 	if to.length() < 3.0:
-		if not _rolled.has("offer%d" % point.get_instance_id()):
+		# The prompt keeps its thing for a moment under whoever walks (InteractPrompt.STEADY_S): it is asked standing still.
+		if agent.body.intent.direction == Vector2.ZERO and not _rolled.has("offer%d" % point.get_instance_id()):
 			_rolled["offer%d" % point.get_instance_id()] = true
 			_problem("standing on %s the prompt says %s" % [RescuePoint.Kind.keys()[(point as RescuePoint).kind] if point is RescuePoint else String(point.name), " / ".join(shell.hud.prompt.lines())])
 		return MoveIntent.new()
