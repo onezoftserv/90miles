@@ -171,7 +171,18 @@ func problems() -> PackedStringArray:
 	if weak_rearm_share <= weak_share or weak_share <= 0.0 or weak_after_s < 0.0:
 		found.append("a hull nearly gone must arm again above where it is told")
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
-	for id: StringName in [shore_seen_id, weak_id, sticks_ahead_id]:
+	for id: StringName in [shore_seen_id, weak_id, sticks_ahead_id, rope_haul_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
+	if haul_tight_pitch > haul_slack_pitch and bank.entry(rope_haul_id) != null and not _climbs(bank.entry(rope_haul_id).pitch_spread):
+		found.append("a pull must never be heard lower than the one before it")
 	return found
+
+
+# la-mar-con-lo-suyo: the bank moves each pull up or down by chance, as far as `spread`. Whether the least that a rope
+# climbs from one pull to the next is more than that, at the top of it, where a step is the smallest share.
+func _climbs(spread: float) -> bool:
+	var ropes := RopesTuning.standard()
+	var share: float = minf(haul_every_s / ropes.alone_s, haul_together_s / ropes.together_s)
+	var before: float = haul_tight_pitch - (haul_tight_pitch - haul_slack_pitch) * share
+	return haul_tight_pitch * (1.0 - spread) > before * (1.0 + spread)

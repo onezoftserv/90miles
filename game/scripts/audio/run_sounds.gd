@@ -17,10 +17,10 @@ extends Node
 ##   lives to see the landing that ends the run, que-la-musica-respire).
 ##   What the vessel itself does is SeaSounds'.
 ## - el-megafono: the coast guard cutter of the crossing this player rides (CutterSwell): its engine
-##   on the patrol_motor loop (the louder of it and the island's boats, heard from the cutter's side
-##   while it is the louder), the loudhailer on each of its lines, the siren once when it spots the
-##   vessel, and the arrest line in place of the arrival when the ram ends the crossing. The American
-##   cutter has an engine and a siren of its own (CutterTuning "Sounds", lo-que-trae-la-mar).
+##   on the patrol_motor loop, which is its alone at sea (la-mar-con-lo-suyo), heard from its side, the
+##   loudhailer on each of its lines, the siren once when it spots the vessel, and the arrest line in
+##   place of the arrival when the ram ends the crossing. The American cutter has an engine and a siren
+##   of its own (CutterTuning "Sounds", lo-que-trae-la-mar).
 ## - lo-que-trae-la-mar: a lost ship's horn now and then in fog, on an island and at sea.
 ## - con-el-corazon-en-la-boca: under a roof the rain and the wind are further away.
 ## The first state seen of a bag, thirst or boat only seeds, so a joiner hears nothing old;
@@ -346,6 +346,8 @@ func _step_patrol() -> void:
 		else:
 			others[motor] = maxf(others.get(motor, 0.0), level)
 	_serials.keep_only(seen)
+	if not near_the_boats:
+		guard.drop_calm()
 	var due: StringName = guard.due(boats)
 	if near_the_boats:
 		_say(due)
@@ -377,8 +379,10 @@ func _step_patrol() -> void:
 
 
 # Whether the ears are where the island's boats are: not on a route off it, nor waiting on the next shore. Whoever the
-# squad rowed out is aboard one of them, and hears it go.
+# squad rowed out is aboard one of them, and hears it go; and a crab is ashore, whomever its player watched.
 func _hears_the_island() -> bool:
+	if EarSpot.as_crab(session, local_peer):
+		return true
 	var peer: int = EarSpot.peer(session, local_peer)
 	if session.has_left(peer):
 		return false

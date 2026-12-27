@@ -4,7 +4,7 @@
 - While the player this peer hears with has left the island by a route, or waits on the next shore, no patrol boat of that island SHALL be heard: neither its motor, whatever loop it has, nor its horizon warning, nor what it calls out, nor the sea that opens or shuts.
 - What the boats call meanwhile SHALL be read and dropped, so that nothing of it is heard at the landing.
 - Whoever the squad rowed out is aboard one of those boats and SHALL hear it go ("A friend rowed off is no all-clear"). Whoever the cutter took at sea is not.
-- Each peer SHALL decide for its own ears: a dead player hears what the teammate they watch would. It writes nothing to the session, adds no synced property or RPC, and is the same solo and offline.
+- Each peer SHALL decide for its own ears: a dead player hears what the teammate they watch would, and one who walks as a crab hears what is heard ashore, where the crab is, though the teammate they watched has left. The steps of a landing (`PatrolCues`) SHALL go by the same rule. It writes nothing to the session, adds no synced property or RPC, and is the same solo and offline.
 
 #### Scenario: Solo, out to sea
 - **GIVEN** one offline player who launches the raft while a boat is in its horizon warning
@@ -26,8 +26,18 @@
 - **WHEN** a boat is in its horizon warning
 - **THEN** the one ashore hears it swell, and the one at sea nothing
 
+#### Scenario: Solo, an all-clear called at the last
+- **GIVEN** one offline player at sea, and a boat of the island that calls out that all is clear
+- **WHEN** they land before `one_moment_s` is over
+- **THEN** `patrol_calm` does not play
+
+#### Scenario: A crab whose friend sailed
+- **GIVEN** three players: one dead who watched a second, and a third who stays ashore
+- **WHEN** the second leaves on the raft, and the dead one walks as a crab beside the third
+- **THEN** the crab's player hears the boats of the island, what they call and their landings, from where the crab is
+
 ### Requirement: What the sea warns of is not only a noise
-The sea, the wind and the rain are noise. A sound that warns over them of water itself, or of what knocks in it (`swell_call`, `leak_run`, `palos_cerca`), SHALL have tones in its recipe that are, over 200 Hz, at least 3 dB above its own noise. The sound tool's tests SHALL fail when one has not.
+The sea, the wind and the rain are noise. The big wave, the leak and the sticks (`swell_call`, `leak_run`, `palos_cerca`) SHALL have tones in their recipes that are, over 200 Hz, at least 3 dB above their own noise, and the loudest tone of `swell_call` SHALL climb an octave or more. The sound tool's tests SHALL fail when one does not.
 
 #### Scenario: Solo, the big wave
 - **GIVEN** one offline player at the paddle in a squall
@@ -35,12 +45,12 @@ The sea, the wind and the rain are noise. A sound that warns over them of water 
 - **THEN** besides the hiss that rises, a tone is heard to climb, and the water in a leak is heard to bubble
 
 #### Scenario: A recipe goes back to noise
-- **GIVEN** `swell_call` without its climbing tone
+- **GIVEN** `swell_call` without its climbing tone, or with one that falls or stands still
 - **WHEN** the sound tool's tests run
-- **THEN** they fail and name it
+- **THEN** they fail
 
 ### Requirement: A rope is heard to tighten
-- Each pull of a rope SHALL be heard at a pitch between `haul_slack_pitch` and `haul_tight_pitch`, as far up as the rope is tight, so that no pull of a rope that is only pulled is lower than the one before.
+- Each pull of a rope SHALL be heard at a pitch between `haul_slack_pitch` and `haul_tight_pitch`, as far up as the rope is tight, so that no pull of a rope that is only pulled is heard lower than the one before: what the bank moves a pull by chance (`pitch_spread`) SHALL be less than the least that it climbs from one pull to the next while nobody lets go.
 - With hands on more than one rope the listener's own SHALL be heard as it is, or else the first of them, and any other `haul_other_db` softer. Each rope SHALL count its own repeats, so that none hides another, and SHALL keep to one of the sound's takes.
 
 #### Scenario: Solo, one rope to the end
@@ -83,12 +93,32 @@ While a patrol boat is in sight (on its lap, alerting, searching or chasing), th
 - **THEN** the `patrol_motor` loop fades to silence
 
 ### Requirement: Loudhailer
-Each time a patrol boat calls out (each new loudhailer line shown over it), every peer whose player is on that island SHALL play one sound once: `patrol_alert` while the boat is on alert, and `patrol_calm` for any other call. In place of `patrol_calm`, `rowed_off` SHALL play when the boat goes on its way with a player aboard, and `sea_shut` when the call is what ends a sea left open; during the scene of a capture that call plays nothing. The first state a peer sees of a boat plays nothing. The cutter of a crossing keeps `loudhailer`.
+Each time a patrol boat calls out (each new loudhailer line shown over it), every peer whose player is on that island SHALL play one sound once ("The patrol left behind is not heard at sea"): `patrol_alert` at once while the boat is on alert, and `patrol_calm` for any other call, `one_moment_s` later. `patrol_calm` SHALL NOT play if by then any patrol boat of the island is on alert, searching or chasing, nor if an alert was called meanwhile, nor if this peer's player is told in that time that somebody was seen (`spotted_line`), and calls of several boats in that time SHALL be one. In place of `patrol_calm`, `rowed_off` SHALL play when the boat goes on its way with a player aboard, and `sea_shut` when the call is what ends a sea left open; during the scene of a capture that call plays nothing. The first state a peer sees of a boat plays nothing. The cutter of a crossing keeps `loudhailer`, which has takes that say other words, so that the lines of one pass do not all sound alike.
 
 #### Scenario: Solo alert
 - **GIVEN** a solo player, offline, spotted by a patrol boat's searchlight
 - **WHEN** the boat calls out its alert
 - **THEN** `patrol_alert` plays once
+
+#### Scenario: Solo, all clear
+- **GIVEN** a solo player, offline, on an island with one patrol boat that has given up its search
+- **WHEN** it calls out that all is clear
+- **THEN** `patrol_calm` plays once, `one_moment_s` later
+
+#### Scenario: Solo, not so clear
+- **GIVEN** a solo player, offline, and a boat that has just called out that all is clear
+- **WHEN** it sees them 0.2 s later
+- **THEN** `patrol_alert` plays, and `patrol_calm` does not
+
+#### Scenario: Solo, all clear and a shout
+- **GIVEN** a solo player, offline, and a boat that has just called out that all is clear
+- **WHEN** they are told 0.2 s later that somebody was seen
+- **THEN** `patrol_calm` does not play
+
+#### Scenario: Solo, one gives up and another hunts
+- **GIVEN** a solo player, offline, on an island with two boats, one of them chasing
+- **WHEN** the other calls out that all is clear
+- **THEN** nothing plays
 
 ### Requirement: The cutter's engine follows its pass
 While this peer's player rides a crossing with a coast guard cutter, the patrol motor loop SHALL be the cutter's alone: the boats of the island left behind have no part in it. The cutter SHALL be silent before its call and in port. Through its call it SHALL rise steadily in dB from the bank's `motor_low_db` to `motor_high_db`, stay there through the sweep, the chase and the ram, and after a pass or a loss fade linearly to silence over the bank's `cutter_fade_s`.
@@ -192,7 +222,7 @@ What a route sounds like SHALL be data on the route, checked with the rest of th
 - **THEN** each step is heard on tin
 
 ### Requirement: Sounds heard all the time have takes
-A one-shot in the sound bank MAY list takes besides its file: other files of the same sound, made by the repository's sound generator from the same recipe, as long and as loud as it. Each time such a sound is asked for, one of them SHALL play, never the one just heard, unless whoever asks names the take: a syllable of what somebody says, or a rope of the raft, which keeps its own. The steps, the strokes, the work on wood, sand and leaf, and the knock on the raft SHALL have at least three. A loop, and a sound that warns of or announces something, SHALL have none. Asking for a sound SHALL NOT change for whoever asks, and the choice SHALL be made on each peer by the audio service's own dice, so it never changes the simulation. This SHALL work the same with exactly one player, offline.
+A one-shot in the sound bank MAY list takes besides its file: other files of the same sound, made by the repository's sound generator from the same recipe, as long and as loud as it. Each time such a sound is asked for, one of them SHALL play, never the one just heard, unless whoever asks names the take: a syllable of what somebody says, or a rope of the raft, which keeps its own. The steps, the strokes, the work on wood, sand and leaf, and the knock on the raft SHALL have at least three. A loop, and a sound that warns of or announces something, SHALL have none, but for one that speaks: the guards' `loudhailer` SHALL have three, each with other words in the same voice, which its recipe writes out. Asking for a sound SHALL NOT change for whoever asks, and the choice SHALL be made on each peer by the audio service's own dice, so it never changes the simulation. This SHALL work the same with exactly one player, offline.
 
 #### Scenario: A walk along the beach, solo
 - **GIVEN** one offline player who walks sixty steps on sand
@@ -203,7 +233,40 @@ A one-shot in the sound bank MAY list takes besides its file: other files of the
 - **WHEN** it is asked for five times
 - **THEN** the same file plays each time
 
+#### Scenario: Solo, a cutter goes by
+- **GIVEN** one offline player whose raft a cutter hails
+- **WHEN** it calls out five times
+- **THEN** no two calls running are the same file
+
 #### Scenario: A take drifts from its recipe
 - **GIVEN** a recipe whose numbers changed
 - **WHEN** the generator's tests run without the files being made again
 - **THEN** they fail and name the files, the takes included
+
+### Requirement: What was silent is heard
+Each peer SHALL play, from state it already holds: `whale_blow` as the sperm whale turns to BREATHE; `remora_suck` as the remora turns to CLING; `snake_hiss` as the boa turns to RISE and as the iguana's windup starts; `dog_growl` as a feral dog turns to GROWL and `dog_bark` as it turns to DART; `mosquito_whine` as the mosquitoes or the jejenes turn to BITE; all placed as creature cues are. A patrol SHALL be heard on the loop its `PatrolData.motor_sound_id` names (the jet-ski on `jetski_motor`, the boats and the cutter on `patrol_motor`), at the loudest level of the patrols on that loop, and silent once none is near. On the crossing its player rides neither loop SHALL have any of the island's patrols in it, but only the cutter ("The patrol left behind is not heard at sea"). `gofast_motor` SHALL play, placed at the smugglers' figure, when they come ashore, when they put out, and when they leave for good while ashore. On the crossing its player rides, `line_bite` SHALL play once as a fish takes the stern line, `line_snap` once as the line parts and `hit_fish` once as a fish is landed. A first look only seeds. Every one-shot id SHALL be a one-shot of the standard sound bank and `jetski_motor` a loop on the effects bus.
+
+#### Scenario: The whale blows
+- **GIVEN** one player offline with the sperm whale beside them
+- **WHEN** the whale turns to BREATHE
+- **THEN** `whale_blow` is played once from its side
+
+#### Scenario: The jet-ski whines
+- **GIVEN** one player offline and the jet-ski coming over the horizon
+- **WHEN** the run's cues are read
+- **THEN** the `jetski_motor` loop is asked for the jet-ski's swell level, and once it is gone for 0
+
+#### Scenario: A fish on the stern line
+- **GIVEN** a solo rider on a raft whose stern line is out
+- **WHEN** a fish bites, and the rider reels through its runs until the line parts
+- **THEN** `line_bite` is played once, then `line_snap` once
+
+#### Scenario: The go-fast boat
+- **GIVEN** a solo player hidden near the smugglers' beach by day
+- **WHEN** night falls, day comes, and night falls again, and then seen, they rob and leave
+- **THEN** `gofast_motor` is played four times
+
+#### Scenario: Solo, the jet-ski left behind
+- **GIVEN** one offline player and the jet-ski coming over the horizon
+- **WHEN** they leave the island on the raft
+- **THEN** the `jetski_motor` loop is asked for 0, and stays there

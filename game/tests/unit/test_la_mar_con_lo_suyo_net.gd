@@ -153,6 +153,8 @@ func _launch(riders: Array[int]) -> Array[Crossing]:
 		host.body(riders[0]).inventory.add(id, site.recipe.inputs[id])
 	site.deposit(host.body(riders[0]))
 	site.work(1.0)
+	if riders.size() < host.peer_ids().size():
+		host.start_route_for(riders[0], &"raft")  # the first press only warns who stays (uno-se-apura)
 	assert_true(host.start_route_for(riders[0], &"raft"), "the raft leaves")
 	var path := NodePath(Crossing.node_name_for(0))
 	var here := func() -> bool:

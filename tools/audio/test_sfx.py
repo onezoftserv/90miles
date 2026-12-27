@@ -183,7 +183,8 @@ STRUCK = ("hit_flesh", "hit_shell", "hit_fish", "hit_rock", "hit_big", "hit_meta
           "mate_hurt", "grip_tug", "anima_nudge",
           # 2026-12-23, change a-la-pelota.
           "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call")
-# la-mar-con-lo-suyo: the sea's warnings that are water themselves, or knock in it.
+# la-mar-con-lo-suyo: the warnings that must not be taken for one more wave. The rock (rompe_cerca) and the waterspout
+# (tromba) are not among them: they are loops of water that grow for seconds, and their level sets them apart (D8, D10).
 OVER_THE_SEA = ("swell_call", "leak_run", "palos_cerca")
 
 
@@ -395,6 +396,14 @@ class RecipeTest(unittest.TestCase):
                 samples = sfx.render_sound({**self.sounds[sid], "parts": parts}, normalise=False)
                 levels.append(rms(sfx._highpass(samples, 200.0, RATE)))
             self.assertGreaterEqual(20.0 * math.log10(levels[0] / levels[1]), 3.0, sid)
+
+    def test_the_big_wave_is_heard_to_climb(self):
+        # la-mar-con-lo-suyo: the loudest of its tones over 200 Hz goes up an octave at least: one that stood still, or
+        # fell, would be over the noise as well, and would not say that something rises.
+        wave_up = self.sounds["swell_call"]
+        tones = [p for p in wave_up["parts"] if p["wave"] not in ("noise", "brown")]
+        loudest = max(tones, key=lambda p: rms(sfx._highpass(sfx.render_sound({**wave_up, "parts": [p]}, normalise=False), 200.0, RATE)))
+        self.assertGreaterEqual(loudest.get("to", loudest["freq"]), 2.0 * loudest["freq"])
 
     def test_a_sound_heard_all_the_time_has_takes(self):
         """The bot's runs hear these more than ten times each (tests/manual/sound_log.tscn)."""

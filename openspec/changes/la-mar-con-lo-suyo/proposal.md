@@ -13,5 +13,5 @@ At sea the ear is told what is not so, and is not told what matters. The first c
 
 ## Impact
 
-- Specs: `audio`; eight older requirements there are brought up to date, and one of `mas-letra-chiquita`, a later change that holds one of the eight.
+- Specs: `audio`; nine older requirements there are brought up to date. Two of the nine ("Loudhailer" and "Sounds heard all the time have takes") are in `que-la-musica-respire` too, which is built and not archived: the text here is that change's own with this one's on top, so that one is archived first. One ("What to dodge is heard coming") is in `mas-letra-chiquita`, which is written and not built, and its text there is brought up to date.
 - Code: `RunSounds`, `SeaSigns`, `SeaSounds` and the sea's tuning; `launch_sound_id` and `ride_voice` of two routes; `palos_cerca` in the bank, and the recipes of `swell_call` and `leak_run`. Nothing in the simulation, the saves or the network changes.

@@ -3,7 +3,7 @@ extends GutTest
 ## heard to tighten", "The vessel is heard") with exactly 1 player, offline: no boat of the island's on the raft, and the
 ## cutter still; the sticks ahead told once, and only those that will hit; the rock louder in a squall; a rope higher at
 ## each pull; the launch and the skiff with their motor. Then, in one session with no network, a friend ashore, a dead
-## player who hears with a friend, and two pairs of hands. Sound only.
+## player who hears with a friend or as a crab, and two pairs of hands. Sound only.
 
 const SEA: SeaSoundTuning = preload("res://resources/sea_sounds.tres")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
@@ -196,6 +196,22 @@ func test_solo_what_the_boats_call_meanwhile_is_not_heard_at_sea_nor_at_the_land
 	assert_eq(ear.count(&"patrol_calm"), 1, "its next call is news")
 
 
+func test_solo_an_all_clear_called_as_they_land_is_not_heard_ashore() -> void:
+	# It comes a moment after the call (que-la-musica-respire), and by then the player may be on land.
+	var session := CrossingRig.make_session(self, 1)
+	var boat := _boat(session)
+	_hear_the_run(session)
+	var crossing := _sail(session, [HOST] as Array[int])
+	_run(1.0)
+	_calls(boat, PatrolRoute.State.AWAY)
+	_run(STEP_S)
+	crossing.free()
+	(session.get_node(^"Routes") as IslandRoutes).departed.clear()
+	assert_false(session.off_island(HOST))
+	_run(3.0)
+	assert_eq(_news(), 0)
+
+
 func test_solo_the_cutter_has_the_motor_to_itself() -> void:
 	var session := CrossingRig.make_session(self, 1)
 	_boat(session, &"patrol_boat", 0.95)
@@ -244,6 +260,53 @@ func test_the_dead_hear_the_boats_of_whoever_they_watch() -> void:
 		assert_eq(ear.level(MOTOR) > 0.0, not mate_at_sea, "dead, with the friend's")
 
 
+func test_whoever_walks_as_a_crab_hears_the_boats_ashore_though_the_friend_they_watched_sailed() -> void:
+	var session := CrossingRig.make_session(self, 3)
+	var ground := GridTerrain.new()
+	ground.default_terrain = DataEnums.Terrain.BEACH
+	session.body(3).terrain = ground
+	var boat := _boat(session)
+	session.body(HOST).meters.dead = true
+	session.watched = session.body(MATE)
+	_sail(session, [MATE] as Array[int])
+	_hear_the_run(session)
+	var cues := PatrolCues.new()
+	cues.audio = ear
+	add_child_autofree(cues)
+	cues.set_process(false)
+	cues.bind(session, HOST)
+	assert_eq(_landing(cues, boat), 0, "a ghost hears with the friend at sea")
+	_run(0.5)
+	assert_eq(ear.level(MOTOR), 0.0)
+	var crabs := Cangrejos.of(session)
+	crabs.set_physics_process(false)
+	assert_true(crabs.answer(HOST, Cangrejos.Ask.COME, MATE), "whoever they ask to go to")
+	crabs.step(0.0)
+	assert_true(crabs.has(HOST), "it comes up beside the one who stayed")
+	assert_eq(session.watched, session.body(MATE))
+	_run(0.5)
+	assert_gt(ear.level(MOTOR), 0.3, "the boat is coming there")
+	_run(3.0)
+	_calls(boat, PatrolRoute.State.ALERT_LOCK)
+	_run(0.5)
+	assert_eq(ear.count(&"patrol_alert"), 1)
+	assert_gt(_landing(cues, boat), 0, "and its squad rows in")
+	session.watched = null
+
+
+# The steps heard of `boat`'s squad as it rows in; then it is again a motor beyond the horizon.
+func _landing(cues: PatrolCues, boat: Creature) -> int:
+	var before: int = ear.shots.size()
+	boat.state_id = PatrolRoute.State.DOCKED
+	boat.squad_state = PatrolRoute.Squad.ROWING_IN
+	for t: float in [0.0, 0.3, 0.6, 0.9]:
+		boat.dinghy_t = t
+		cues.step(STEP_S)
+	boat.squad_state = PatrolRoute.Squad.NONE
+	boat.state_id = PatrolRoute.State.HORIZON
+	return ear.shots.size() - before
+
+
 func test_whoever_waits_on_the_next_shore_hears_none_and_whoever_the_squad_took_hears_its_boat() -> void:
 	var session := CrossingRig.make_session(self, 1)
 	_boat(session)
@@ -270,6 +333,15 @@ func test_every_number_and_sound_is_in_the_tuning() -> void:
 	broken.rock_from_squall = broken.rock_from - 0.1
 	broken.sticks_least_s = 0.0
 	assert_eq(broken.problems().size(), 4)
+	# What a pull climbs is more than the bank moves it by chance, or it is not heard to climb.
+	var haul := ear.bank.entry(SEA.rope_haul_id)
+	var spread: float = haul.pitch_spread
+	haul.pitch_spread = 0.06
+	assert_eq(SEA.problems().size(), 1, "the spread it had before")
+	haul.pitch_spread = spread
+	broken = SEA.duplicate() as SeaSoundTuning
+	broken.haul_every_s = broken.haul_together_s
+	assert_eq(broken.problems().size(), 1, "pulls so close that each climbs next to nothing")
 	var entry := ear.bank.entry(SEA.sticks_ahead_id)
 	assert_eq(entry.take_count(), 0, "a signal has one take")
 	assert_ne(entry.caption_es, ear.bank.entry(SEA.hit_sticks_id).caption_es, "one is ahead and the other on the hull")
@@ -388,7 +460,8 @@ func test_solo_a_rope_is_heard_higher_at_every_pull() -> void:
 		assert_almost_eq(float(pulls[at][1]), 0.0, 0.01, "one's own, as it is")
 		if at > 0:
 			assert_gt(float(pulls[at][3]), float(pulls[at - 1][3]), "pull %d" % at)
-	assert_eq(takes.size(), 1, "one rope is one voice: its takes are not all tuned alike")
+	# Asked by its number: with none (-1) AudioManager gives another each time.
+	assert_eq(takes.keys(), [1 % (ear.bank.entry(SEA.rope_haul_id).take_count() + 1)], "one rope is one voice: its takes are not all tuned alike")
 	assert_lt(float(pulls[0][3]), SEA.haul_slack_pitch + 0.02, "slack at first")
 	assert_gt(float(pulls[-1][3]), SEA.haul_tight_pitch - 0.045, "nearly fast at the last")
 	assert_eq(ear.count(SEA.rope_tight_id), 1, "and then the knot")
@@ -418,8 +491,11 @@ func test_two_ropes_at_once_are_both_heard_and_ones_own_in_front() -> void:
 	_take(crossing, HOST, 2)
 	_ride(crossing, 5.0)
 	var by_rope: Dictionary[StringName, Array] = {}
+	var takes: Dictionary[StringName, int] = {}
 	for shot: Array in ear.of(SEA.rope_haul_id):
 		by_rope.get_or_add(shot[5], []).append(float(shot[1]))
+		takes[shot[5]] = int(shot[4])
+	assert_eq([takes.get(&"rope_haul_0"), takes.get(&"rope_haul_2")], [0, 2], "each its own voice")
 	assert_eq(by_rope.size(), 2, "each counts its own repeats, or one would hide the other: %s" % [by_rope.keys()])
 	var loud: Array = by_rope[&"rope_haul_2"]
 	var soft: Array = by_rope[&"rope_haul_0"]
