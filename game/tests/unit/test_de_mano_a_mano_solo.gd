@@ -164,7 +164,7 @@ func test_one_place_says_where_a_hand_holds_it() -> void:
 		for way: Vector2i in WAYS:
 			Giving.handed(me, me.global_position + Vector2(way) * APART_PX, &"fish_raw", low)
 			_watch(0.2)
-			var beside: Vector2 = OfferLook.HELD[Vector2i.RIGHT if way.x != 0 else way][0]
+			var beside: Vector2 = OfferLook.HELD[Vector2i.RIGHT if way.x != 0 else way][1 if look.hands.offered.reaches() else 0]
 			var there := Vector2(beside.x * (way.x if way.x != 0 else 1), beside.y + (OfferLook.KNEE_PX if low else 0.0))
 			assert_eq(_held_at(look), there, "%s, low %s" % [way, low])
 			assert_eq(OfferLook.hand_of(me, Vector2.DOWN), look.global_position + there, "it leaves from there, wherever it goes")
