@@ -173,9 +173,16 @@ func still_over(point: Vector2) -> bool:
 
 
 ## la-mar-llega-primero: whether the edge of the sea that comes in has passed what lies at `point`, which goes under then.
-## hasta-el-borde: wherever in its cell that is, once none of the ground under it is drawn dry.
+## hasta-el-borde: wherever in its cell that is, once none of the ground under it that this turn takes is drawn dry. What
+## stays dry beside it is not waited for: the edge only gets to it at its very end, and the host takes the thing soon after.
 func has_covered(point: Vector2) -> bool:
-	return way == Way.COVER and _has(point) and LIES_ON.all(func(way_out: Vector2) -> bool: return height_at(point + way_out * LIES_PX) < _cut)
+	if way != Way.COVER or not _has(point):
+		return false
+	for way_out: Vector2 in LIES_ON:
+		var there: Vector2 = point + way_out * LIES_PX
+		if _has(there) and height_at(there) >= _cut:
+			return false
+	return true
 
 
 # Whether `point` is on the cells of this turn: what lies on the ground that stays is not the sea's.

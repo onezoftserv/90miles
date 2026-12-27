@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The sea takes what it reaches
-What lies on the ground that a rising sea takes for good (the hurricane's surge, the king tide, the high tide that takes a pool's catch back) SHALL be drawn where it lies, whole, for as long as the ground under it is drawn dry, and SHALL go under as the drawn edge of the water gets to it, wherever in its cell it lies, by the water or by the land: three steps of 0.15 s, lower at each, with what is under the water line cut off, its foot on that line, in whole pixels, with no shadow and no sparkle. It SHALL NOT be gone in one frame, neither from dry sand nor from the open sea. A pool is water already: its catch goes down as the tide turns. What is on its way there from a hand, or still waits for the swing that throws it, comes down first and goes under after.
+What lies on the ground that a rising sea takes for good (the hurricane's surge, the king tide, the high tide that takes a pool's catch back) SHALL be drawn where it lies, whole, for as long as any of the ground under it that the sea takes is drawn dry, and SHALL go under as the drawn edge of the water gets to it, wherever in its cell it lies, by the water or by the land; ground beside it that stays dry SHALL NOT hold it back. It goes in three steps of 0.15 s, lower at each, with what is under the water line cut off, its foot on that line, in whole pixels, with no shadow and no sparkle. It SHALL NOT be gone in one frame, neither from dry sand nor from the open sea. A pool is water already: its catch goes down as the tide turns. What is on its way there from a hand, or still waits for the swing that throws it, comes down first and goes under after.
 A lamp or a torch that burns there SHALL go out with its first step down: its flame is gone in that frame, and its pool and the clear place it opens in the night close in steps as those of any light that goes out. None of them SHALL be drawn on the open sea, nor come on again when the host takes the thing. Every rule reads the light as before, until the host takes it.
 Each peer SHALL draw this by its own edge, with nothing sent, for the things that the rules' turn found there: those that do not float. One who comes in as a ring goes under SHALL see go what that ring takes, and what lies on the rings before it stay. A thing SHALL be offered to a player until it has gone under on their own screen, and not after; whoever picks it up before has it. A guest's press is the host's to judge, by what lies there and not by its own drawing: a guest can still take a thing that has gone under on their screen until the host takes it, and only their prompt stops. What goes under and is not taken after all SHALL be seen again, whole. The everyday tide, which takes nothing from its band, and the final bar's flood leave things lying as before. The same with exactly 1 player, offline.
 
@@ -24,6 +24,11 @@ Each peer SHALL draw this by its own edge, with nothing sent, for the things tha
 - **GIVEN** one offline player on the storm key in the hurricane at night, who sets a chismosa down with their feet almost in the water, on the second ring, and another two steps farther in
 - **WHEN** the surge takes that ring
 - **THEN** the first goes under as soon as no dry ground is drawn under it, though most of its cell is still dry, and the second burns on until the edge has got to it too
+
+#### Scenario: Solo, a rope beside the ground that stays
+- **GIVEN** one offline player on the storm key in the hurricane, with a rope set down on the landward side of the last cells that the second ring takes
+- **WHEN** the surge takes that ring, and the computer stops for a second while the edge runs in
+- **THEN** the rope begins to go under as the edge gets to where it lies, though the sand behind it stays dry, and is not gone whole from the sand when the host takes it
 
 #### Scenario: Solo, a rope let go of as the sea comes
 - **GIVEN** one offline player in the king tide, with the edge of the sea just over the sand before them

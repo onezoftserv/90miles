@@ -154,8 +154,12 @@ func _is_drawn_wet(point: Vector2) -> bool:
 
 
 # Whether any of the ground under a small thing at `point` is drawn dry: at its own point, and as far round it as it lies.
+# The ground that this turn leaves dry does not count.
 func _is_drawn_dry_under(point: Vector2) -> bool:
-	return TideCreep.LIES_ON.any(func(way_out: Vector2) -> bool: return not _is_drawn_wet(point + way_out * TideCreep.LIES_PX))
+	var taken: Array[Vector2i] = _view().creep.cells
+	return TideCreep.LIES_ON.any(func(way_out: Vector2) -> bool:
+		var there: Vector2 = point + way_out * TideCreep.LIES_PX
+		return taken.has(Vector2i((there / TILE).floor())) and not _is_drawn_wet(there))
 
 
 # Dry cells of the second ring, with the way from each to the sea: on straight shores, in bays and on points.
@@ -240,6 +244,48 @@ func test_solo_the_edge_takes_a_thing_where_it_lies_in_its_cell() -> void:
 	assert_eq(early, [] as Array[String], "nothing goes from ground that is drawn dry")
 	var late: Array = wet_s.keys().map(func(what: String) -> String: return "%s: %.1f s" % [what, wet_s[what]])
 	assert_eq(late, [], "and nothing lies whole on the open sea")
+
+
+## What lies at the landward side of the last cells the ring takes: the ground behind it stays, and is not waited for.
+## So it has begun to go under before the host takes it, also where this screen stopped for a second in between, and is
+## gone by then where the ground's new picture took most of a second to work out.
+func test_solo_what_lies_beside_the_ground_that_stays_goes_under_in_time() -> void:
+	if not await _on_the_key():
+		return
+	var tide := TideKeeper.of(session)
+	STORM._turn(shell, STORM.WARNING_S + RING_2_S - 1.0)
+	await wait_process_frames(2)
+	_hold()
+	for i: int in 60:
+		await _draw_on(STEP_S)
+	var shore: Dictionary[Vector2i, Vector2i] = _shore(tide)
+	assert_gt(shore.size(), 30, "there is a shore to lay them on")
+	var things: Dictionary[WorldItem, float] = {}
+	for cell: Vector2i in shore:
+		for in_px: float in [12.0, BY_THE_LAND_PX, 15.0]:
+			things[session.spawn_pickup(&"rope", 1, IslandLayout.cell_center(cell) + Vector2(shore[cell]) * (TILE / 2.0 - in_px))] = in_px
+	STORM._turn(shell, 1.5)
+	assert_true(await _edge_sets_out())
+	# How long the edge has run by the time the host takes them: it set out 0.2 s after the turn, and of a stop of a second
+	# Godot tells the drawing eight steps; or it set out 0.8 s after the turn.
+	var after_a_stop_s: float = TideKeeper.TAKES_AFTER_S - 0.2 - 1.0 + 8.0 / 60.0
+	var set_out_late_s: float = TideKeeper.TAKES_AFTER_S - 0.8
+	var whole: Dictionary[float, int] = {}
+	var in_sight: Dictionary[float, int] = {}
+	var ran_s: float = 0.0
+	while ran_s + 0.05 <= set_out_late_s + 0.001:
+		await _draw_on(0.05)
+		ran_s += 0.05
+		if ran_s <= after_a_stop_s:
+			whole.clear()
+			for item: WorldItem in things:
+				if not item.in_sea():
+					whole[things[item]] = whole.get(things[item], 0) + 1
+	for item: WorldItem in things:
+		if not item.under_sea and things[item] < 15.0:
+			in_sight[things[item]] = in_sight.get(things[item], 0) + 1
+	assert_eq(whole, {} as Dictionary[float, int], "none is still whole on the sand after a stop (px in from the water: how many)")
+	assert_eq(in_sight, {} as Dictionary[float, int], "none is cut off half way down where the edge set out late")
 
 
 # --- on its way down ------------------------------------------------------------------------------
