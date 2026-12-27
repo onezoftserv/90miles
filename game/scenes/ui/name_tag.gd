@@ -200,8 +200,9 @@ func _give_way() -> void:
 		var here: Transform2D = get_global_transform_with_canvas()
 		var words: Rect2 = here * Rect2(name_rect(raised_px()).position - global_position, name_rect().size)
 		var bar: Rect2 = here * strip.get_rect()
-		# como-lo-traes: nor is half a row of letters read along the top or the bottom of the picture.
-		name_free = words.position.y >= -TOUCH_PX and words.end.y <= get_viewport_rect().end.y + TOUCH_PX
+		# como-lo-traes: nor is half a row of letters read along the top or the bottom of the picture. The picture is of
+		# whole pixels, and one over the edge already cuts the capitals.
+		name_free = roundf(words.position.y) >= 0.0 and roundf(words.end.y) <= get_viewport_rect().end.y
 		for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
 			var bubble := node as SpeechBubble
 			# Their own words stand over their name already.

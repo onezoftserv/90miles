@@ -100,11 +100,12 @@ func is_crafting() -> bool:
 	return _recipe != null or (_site != null and not _waits_for_things())
 
 
-# ni-una-palabra-a-medias: whether the build they are at asks for no holding and lacks something it is made of. Waiting
-# for a stick is not working: it makes nobody hungrier and shows no hands at it. They are still the ones at it: with
-# the last of it in, whoever puts it there, they go on by themselves.
+# ni-una-palabra-a-medias: whether the build they are at lacks something it is made of and cannot go on. Waiting for a
+# stick is not working: it makes nobody hungrier and shows no hands at it. They are still the ones at it: with the last
+# of it in, whoever puts it there, they go on by themselves. la-etapa-que-espera: a build with stages (the raft) too,
+# whose key is still held as one stage ends and what the next is made of is not in.
 func _waits_for_things() -> bool:
-	return is_instance_valid(_site) and _site.recipe != null and not _site.recipe.is_staged() and not _site.built and _site.work_room() <= 0.0
+	return is_instance_valid(_site) and _site.recipe != null and not _site.built and _site.work_room() <= BuildSite.STAGE_EPSILON
 
 
 ## la-gente-se-mueve: where the bench or the site worked at stands, or `body`'s own place with neither.
