@@ -87,7 +87,7 @@ func glints(step_tiles: float) -> Array[Vector3]:
 	if crossing == null:
 		return found
 	var to_world: Transform2D = (crossing.get_parent() as Node2D).global_transform if crossing.get_parent() is Node2D else Transform2D.IDENTITY
-	var sea: Rect2 = crossing.sea_rect()
+	var sea: Rect2 = _wide_sea(crossing)
 	var lamp: Vector2 = lamp_point(crossing)
 	var half: float = deg_to_rad(maxf(tuning.beam_half_width_deg, 0.0))
 	var step_px: float = maxf(step_tiles, 0.5) * Crossing.TILE_PX
@@ -112,7 +112,8 @@ func _draw() -> void:
 	var local := PackedVector2Array()
 	for point: Vector2 in wedge(crossing):
 		local.append(point - global_position)
-	# The sea's frame clips the wedge: it starts at the south edge and ends at the north one.
+	# The sea's frame clips the wedge: it starts at the south edge and ends at the north one. por-donde-viene-la-ola:
+	# to the sides it goes on to the picture's.
 	var clipped: Array[PackedVector2Array] = Geometry2D.intersect_polygons(local, _sea_polygon(crossing))
 	for part: PackedVector2Array in clipped:
 		draw_colored_polygon(part, Color(BEAM, alpha))
@@ -124,8 +125,15 @@ func _draw() -> void:
 			draw_line(core[0], core[core.size() - 1], Color(CORE, alpha * CORE_ALPHA_SHARE), 1.0)
 
 
-# The sea's rectangle in this node's coordinates.
+# The sea's rectangle in this node's coordinates, as wide as the picture.
 func _sea_polygon(crossing: Crossing) -> PackedVector2Array:
-	var sea: Rect2 = crossing.sea_rect()
+	var sea: Rect2 = _wide_sea(crossing)
 	var at: Vector2 = sea.position - global_position
 	return PackedVector2Array([at, at + Vector2(sea.size.x, 0.0), at + sea.size, at + Vector2(0.0, sea.size.y)])
+
+
+# The sea from its south edge to its north one, as wide as the picture shows it.
+static func _wide_sea(crossing: Crossing) -> Rect2:
+	var sea: Rect2 = crossing.sea_rect()
+	var picture: Rect2 = CrossingArt.picture(crossing)
+	return Rect2(picture.position.x, sea.position.y, picture.size.x, sea.size.y)

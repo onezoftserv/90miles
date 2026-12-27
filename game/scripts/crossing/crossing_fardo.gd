@@ -75,6 +75,7 @@ func take(crossing: Crossing, peer: int) -> bool:
 	var body := crossing.body_of(peer)
 	if body == null or body.inventory.add(tuning.item_id, 1) < 1:
 		return false
+	SeaTakes.show_from_piece(crossing, body, tuning.item_id, crossing.plan.find_piece(piece(crossing.tuning, tuning)))
 	_set_taker(peer, crossing.elapsed_s)
 	var session := crossing.session()
 	if session != null and not tuning.taken_flag.is_empty():

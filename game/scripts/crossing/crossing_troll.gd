@@ -324,6 +324,8 @@ func _land(crossing: Crossing, peer: int) -> void:
 	var body := crossing.body_of(peer)
 	if body != null:
 		var short: int = tuning.landed_count - body.inventory.add(tuning.landed_item, tuning.landed_count)
+		if short < tuning.landed_count and is_instance_valid(point):
+			SeaTakes.show(crossing, body, tuning.landed_item, point.hook_at())
 		if short > 0:
 			body.inventory.overflowed.emit(tuning.landed_item, short, -1, -1.0)
 		# la-practica: a fish landed on the stern line is Pesca practice.

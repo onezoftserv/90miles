@@ -1,0 +1,27 @@
+## Context
+
+A crossing's sea is a rect of 24x22 tiles (`Crossing.sea_rect`), and the rules live inside it: which beat can be met, who swims where. The picture is 640x360, forty tiles wide, with the deck in its middle, so the rect's sides lie 128 px inside the picture and its top and bottom 4 px. The looks used the rules' rect for the way in and the way out.
+
+A guest runs the host's clock forward between messages. A message is always a little old when it comes, now more and now less, so the clock it carries can lie a few frames behind the one the guest already shows.
+
+## Reference games
+
+- **Don't Starve Together** (wiki: Waves, Sea Fishing Rod, Ocean Fishes; `docs/REFERENCE_DST.md`): its waves push what they meet the way they run, and a fish that is reeled in lands beside the player as a thing one can see. Borrowed: both. Rejected: its waves are small and many and give no warning; ours is one, called six seconds ahead.
+- **Shattered Pixel Dungeon** (`sprites/ItemSprite.java`, `drop()`; `sprites/MissileSprite.java`): an item always travels from a place to a place, never appears in the bag alone. Already borrowed by `el-recogido`; this change uses the same flight at sea.
+- **Brogue CE and DCSS** scroll no sea and draw no entrances: a monster comes into view with the player's own sight. Nothing to borrow.
+
+## Decisions
+
+- **D1. The picture's edge (`CrossingArt.picture`).** The visible size, over the zoom, centred on the deck, where the camera is held (`PlayerBody.hold_inside` with the sea's rect); never smaller than the sea. It asks the viewport the crossing lies in, so a phone's or a wide window's picture is its own. It does not follow the camera itself: a blow shakes that by some pixels, and a ship 300 px away would shake with it. No rule asks it: which beat is met, taken or touched stays with the sea's rect.
+- **D2. The same moment, a longer way.** The crest starts a frame and its chevrons outside the picture and is at the deck's side on the beat, so it runs 56 px a second where it ran 27. `CrossingRide` takes the crest's pace from the same line, so a row of boards rises as it passes. The cutter's and the boat's way in take the seconds they took.
+- **D3. It goes on.** The crest used to be gone 1.8 s after it landed, a hand's breadth past the vessel. It now runs the rest of the picture, thinner in two steps so that a rock behind it shows, and is gone when no pixel of it is left inside. A swell called before the last has left does not take it away: each is drawn.
+- **D4. The cutter leaves by its bow.** Its leaving frame has a bow wave, and it slid backwards. It now turns and gathers way, from the sweep's place or, after a lost chase, from beside the vessel, over 5 s.
+- **D5. Tall things.** What comes down the lanes is drawn as long as any of it is in the picture, so a waterspout, 88 px tall over its foot, does not vanish at the bottom with most of it showing. Caridad's beam is cut by the picture's sides, not the sea's. A bird that leaves (`Ambient`) aims 14 tiles past the sea's edge: the way out is the host's, who cannot ask each peer's picture, so it goes past the widest.
+- **D6. Where a flight starts (`SeaTakes`).** The host already tells every peer of a flight (`CoopSession.show_take`: the item, the place, the taker). The place was the press's point, a tile from the player, or nothing was told at all. `SeaTakes` gives the place where the thing is drawn: a piece aside of the hull it goes by, a thing adrift, the hook at the stern, the weed at the bow. `TakeWatch` keeps its rule: a flight already told on this tick is not told twice. What does not fit in the bag floats, as before, and only what went into the bag flies.
+- **D7. The cast is the shore's (`FishingLook`).** `cast_line` is one more kind of line: arm back, float out, splash, the line from the hand. Only its water differs, straight astern. When the hold is done the stern takes the line over where the float lies, and it runs out to its trailing place in 0.4 s. Let go before that and it comes back in, as ashore. A peer who comes later finds it trailing.
+- **D8. The bars at the feet.** As `jalen-parejo`'s bar on the ropes: a child of the point, over the riders, under the feet of whoever reels; who eases keeps them, for they still fight it.
+- **D9. The guest's clock.** Ahead of the host's word by less than 0.25 s, the guest keeps its time and stands still for as long as it is ahead. Farther off, either way, it takes the host's time as before. The crossing's own step comes before `CrossingHits`, which looks for what the vessel met between the last frame's time and this one's.
+- **D10. The climb.** Position and state come in different messages. A swimmer's body is never on a deck that floats (`Crossing._edge_outside`), so one that stands there is aboard already, whatever its state still says. The way up then starts where it was last drawn, at the side.
+- **D11. The swell throws with the way it runs.** `throw_in` takes a side: the body goes into the water past that side, at the height it stood. Boards the same, each off its own. Two who are thrown from the same height come up 12 px from one another along that side, or one head would hide the other. A vessel the swell broke has no side to go over: its riders drop where they stand.
+- **Solo.** One offline player sees and does all of it; D9 and D10 are for guests alone.
+- **"Reducir destellos"** changes nothing here: nothing blinks. The splashes are the ones that already turn fainter (`SeaThrows`).
