@@ -4,7 +4,7 @@ extends RefCounted
 ## before the run begins: each peer's [look slot, pinta], dealt by the host as the spawns will be (art-pass
 ## "Player look slots", "Look slots in a rematch") and sent inside the roster under its own key. A copy that
 ## knows nothing of looks drops the key with everything else that is no peer (`CoopSession.clean_roster`), so
-## both play together. cual-es-cual: whoever picked no look never comes out with the hair of a friend. Drawing only.
+## both play together. cual-es-cual: whoever picked no look is never dealt the hair of a friend. Drawing only.
 
 const KEY: String = "looks"
 

@@ -26,6 +26,14 @@ Drawn before anything is built, so that whoever builds a change of v2 decides no
 | `un-pasito-al-fondo` | [un-pasito-al-fondo.md](un-pasito-al-fondo.md) | `bultos`, `bultos_flota`, `maletin`, `recado`, `raya`; `bultos_`, `maletin_` and `los_ex_frames.tres`; four looks |
 | `veintiseis-palmas`, `se-te-nota`, `doblando-turno` | [the hotel: begin here](hotel.md), and its six pages: [ground](hotel-piso.md), [buildings](hotel-casas.md), [beach](hotel-playa.md), [people](hotel-gente.md), [passing for a guest](hotel-huesped.md), [working there](hotel-turno.md) | `hotel_*`, `suelo_pavimento_*`, `pedraplen`; `zenaida.tres`, `yordan.tres`; the looks and the thirteen heads with a cap are on their pages |
 | `los-logros`, `logros-en-steam` | [los-logros.md](los-logros.md) | `logros`, `logros_sello` |
+| `las-medidas` (the list, and the picture and the rubber stamp of all eight) | [las-medidas.md](las-medidas.md) | `medidas`, `medidas_cuno`, `medidas_cuno_chico`, `mark_cuno` |
+| `operativo-nacional` | [operativo-nacional.md](operativo-nacional.md) | `patrol_boat_seca`, `jet_ski_seca`, `clock_fuel`, `goal_fuel` |
+| `la-venganza-del-cangrejo` | [la-venganza-del-cangrejo.md](la-venganza-del-cangrejo.md) | `crab_nest_cuota`, `cuota_plato`, `land_crab_queja` |
+| `ni-un-fosforo` | [ni-un-fosforo.md](ni-un-fosforo.md) | `palo_mano`, `palo_bajo`, `palo_suelo`, `candela_puesta` |
+| `balsa-de-segunda-mano` | [balsa-de-segunda-mano.md](balsa-de-segunda-mano.md) | `hueco_balsa` |
+| `ya-tienes-expediente` | [ya-tienes-expediente.md](ya-tienes-expediente.md) | `medidas_foto_*` |
+| `el-encargo` | [el-encargo.md](el-encargo.md) | `encargo`, `encargo_soga`, `encargo_flota` |
+| `temporada-ciclonica`, `equipaje-de-mano` | [las-medidas.md](las-medidas.md): they need no drawing but their picture and their stamp | columns 2 and 3 of its sheets |
 
 Each page has its boards, a table of cells (where in the sheet, what it stands on, frames, what goes over and under, whether it may be flipped), the rows that copy it into the game, what the code has to give, what is easy to undo by mistake, and what was decided. A sheet's PNG is in `sheets/`, a person's heads and clothes in `sheets/people/`. `data/` has the `.tres` files, and `.txt` files with lines to paste into a file of the game (`structure_art.tres` or `crossing.tscn`): the first line of each says into which, and the lines that start with `;` stay out.
 

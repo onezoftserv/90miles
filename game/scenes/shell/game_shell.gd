@@ -902,13 +902,13 @@ func _continue(request: NetRequest) -> void:
 
 # The server peer is installed: the host's run, and the lobby with the host alone. A rematch passes
 # the look slots each connected player keeps (art-pass "Look slots in a rematch").
-func _on_hosting(kept_looks: Dictionary[int, int] = {}) -> void:
+func _on_hosting(kept_looks: Dictionary[int, int] = {}, kept_places: Dictionary[String, int] = {}) -> void:
 	_build_run()
 	session.carried_looks = kept_looks
-	if _going_on.is_empty():
-		# A kept trip deals the clothes its own people had in it, below, and nobody else's before theirs.
-		session.looks_away.assign(settings.crew)
-	else:
+	session.looks_away = kept_places
+	# A kept trip deals the clothes its own people had in it first, below.
+	session.looks_before.assign(settings.crew)
+	if not _going_on.is_empty():
 		# a-las-claras: a run left for later is still the group's, with what they had behind them.
 		var behind: Vector3i = _going_on.get("group", Vector3i.ZERO)
 		_party_runs = behind.x
@@ -1299,10 +1299,12 @@ func _rematch() -> void:
 		return
 	turn_page()
 	var kept_looks: Dictionary[int, int] = session.look_slots()
+	# cual-es-cual: and by player, for whoever left at the summary or whose line drops on the way.
+	var kept_places: Dictionary[String, int] = session.looks_away.duplicate()
 	_end_run()
 	_rematch_lobby = true
 	rematch.call_party()
-	_on_hosting(kept_looks)
+	_on_hosting(kept_looks, kept_places)
 
 
 # A client, inside the host's rematch call (design D4): the run is rebuilt now, not deferred, so the
@@ -1731,7 +1733,6 @@ func _end_run() -> void:
 	sea_mile = 0
 	_giving_up = false
 	if session != null:
-		_remember_crew()
 		session.free()
 		session = null
 	if island != null:
@@ -1739,11 +1740,13 @@ func _end_run() -> void:
 		island = null
 
 
-# cual-es-cual, the host: the colour of everybody who played here, for the next time (a client's session holds none).
+# cual-es-cual, the host: the colour of everybody who is in the run, for the next time: as it begins and as somebody
+# comes into it, for a window that is closed or a phone that ends the game tells nobody.
 func _remember_crew() -> void:
 	var before: Dictionary[String, int] = settings.crew.duplicate()
-	for id: String in session.looks_away:
-		settings.remember_seat(id, session.looks_away[id])
+	for peer_id: int in session.peer_ids():
+		if peer_id != CoopSession.HOST_ID:
+			settings.remember_seat(session.player_id_of(peer_id), session.body(peer_id).look_slot)
 	if settings.crew != before or settings.crew.keys() != before.keys():
 		settings.save()
 
@@ -1758,6 +1761,8 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 	Experiencia.apply_to(body)
 	# The camera stays over the island, never past its edge.
 	IslandArrival.fit_camera(body, island.bounds)
+	if flow == Flow.RUN and multiplayer.is_server():
+		_remember_crew()
 	# recetas-de-oficio: this peer's own player plays the background this install saved.
 	if _peer_id == multiplayer.get_unique_id():
 		apply_own_look()

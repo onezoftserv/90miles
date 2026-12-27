@@ -82,7 +82,7 @@ The lines for the fire, for the neighbor's fire and for the friends are the dron
 | The two pass | Se alumbraron uno al otro y se saludaron. A ti, ni te vieron. | They lit each other up and waved. You, they never even saw. |
 | Caught | Te pusieron la foto al lao de la cara. «No se parece», dijo uno. Te subieron igual. | They held the photo up to your face. "No resemblance," one said. They took you anyway. |
 
-The medida's hails come first, once each in a pass, and the cutter's own follow them by the turn they have today. What has no line here (closing in, lost in the dark, kept in port, one of them called, the board, a swimmer) keeps today's.
+The medida's hails come first, once each in a pass, and the cutter's own follow them by the turn they have today. In fog, where no light shines, the one that says to look into the light waits. What has no line here (closing in, lost in the dark, kept in port, one of them called, the board, a swimmer) keeps today's.
 
 ## 5. A heading that sells the plane (`mas-letra-chiquita`)
 
