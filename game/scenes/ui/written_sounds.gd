@@ -128,11 +128,13 @@ func step(delta: float) -> void:
 	for i: int in range(_rows.size() - 1, -1, -1):
 		if _rows[i].left_s <= 0.0:
 			_rows.remove_at(i)
-	# A window opened, and under it there is room for fewer.
+	# A window opened, and under it there is room for fewer. The warnings that go on leave a row for the rest there too.
+	var lasting: Array[Row] = _rows.filter(func(row: Row) -> bool: return row.lasting)
+	while lasting.size() > most() - 1:
+		var gone: Row = _first_to_go(lasting)
+		lasting.erase(gone)
+		_rows.erase(gone)
 	while _rows.size() > most():
-		_rows.erase(_first_to_go(_rows))
-	# The warnings that go on leave a row for the rest there too.
-	while _rows.filter(func(row: Row) -> bool: return row.lasting).size() > most() - 1:
 		_rows.erase(_first_to_go(_rows))
 	_show()
 

@@ -113,12 +113,12 @@ Run 1 SHALL use full difficulty: no drain reductions, full patrol rate, no tutor
 - THEN meters drain at full rate, patrols run at full rate, and no tutorial plays after the intro
 
 ### Requirement: Experiencia levels (world easing)
-Each lost run (every player dead, or returned) SHALL add one Experiencia level (max 8), persisted in the install's profile (`user://perfil.cfg`, section `experiencia`). Per level the world SHALL apply: thirst and hunger drain ×0.97 (compounding, min ×0.76), patrol period +10 s, downed timer and solo last stand +5 s, and on every island of the journey a quarter more of the island's own driftwood and coconuts. The share is of what the island lays of each for this party at its stage: its pick-ups by their own count, its palms by theirs, rounded to the nearest unit. An island that lays none of an item gets none of it, so the late islands stay thinner than the early ones at every level (sin-regalo; it was one driftwood and one coconut per island, flat). Per level the party's shared raft SHALL also lose 5% less of its integrity to every hit (a rock, a waterspout, a squall, a shark, debris; not a leak, and not a board) and 10% less of its lashing wear to every landing, and the run's last island, where it is a bar or a buoy with no palms, SHALL hold a quarter of a rope for each player beside its driftwood, rounded: none at level 1, one at levels 2 to 5, two from level 6 (la-mano-del-mar). At level 0 none of this applies. A landing SHALL subtract 2 levels (min 0). Abandoning a run from the menu moves no level (what it pays: "A run that goes on without its player"). In co-op the host's level applies to the world and to every player's downed timer, because a client's profile is its own file and the host never trusts a client-reported value; the host sends the level to joiners in the world state. The secret cay is not an island for the per-island driftwood and coconuts: its contents never grow with levels, solo or co-op. Every page SHALL call the level by what it is, the sea's help ("Ayuda del mar"), and never "Experiencia" or a level of the player's. The summary SHALL show the new level and the old one, but for a level that was 0 and is 0, as when a player at level 0 lands, which it leaves out (ui-shell, "News on the summary's buttons"). A level gained, or kept above 0, adds the level's line and what it eases next run (thirst and hunger, coconuts and driftwood, the hits to the raft, in the tuning's numbers); a client reads instead that on someone else's boat the owner's help applies. A level lost to a landing says that the party landed and that the sea took it as a challenge, in the words of a player who made it or of one who had died before. At level 0 a player who has landed SHALL not be called a stranger on the Recuerdos page, nor be told that the sea has not eased anything yet. The Recuerdos page SHALL show, under the level and its line, what the level eases in the tuning's numbers (the drains, the islands' share, the patrol's and the downed seconds, what the raft's hits and landings lose) and how a run moves it (a loss adds one level, a landing takes two). Every number is data (`experiencia_tuning.tres`). (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
+Each lost run (every player dead, or returned) SHALL add one Experiencia level (max 8), persisted in the install's profile (`user://perfil.cfg`, section `experiencia`). Per level the world SHALL apply: thirst and hunger drain ×0.96 (compounding, min ×0.72; a-solas, it was ×0.97 and ×0.76), patrol period +10 s, downed timer and solo last stand +5 s, and on every island of the journey a quarter more of the island's own driftwood and coconuts. The share is of what the island lays of each for this party at its stage: its pick-ups by their own count, its palms by theirs, rounded to the nearest unit. An island that lays none of an item gets none of it, so the late islands stay thinner than the early ones at every level (sin-regalo; it was one driftwood and one coconut per island, flat). Per level the party's shared raft SHALL also lose 5% less of its integrity to every hit (a rock, a waterspout, a squall, a shark, debris; not a leak, and not a board) and 10% less of its lashing wear to every landing, and the run's last island, where it is a bar or a buoy with no palms, SHALL hold a quarter of a rope for each player beside its driftwood, rounded: none at level 1, one at levels 2 to 5, two from level 6 (la-mano-del-mar). At level 0 none of this applies. A landing SHALL subtract 2 levels (min 0). Abandoning a run from the menu moves no level (what it pays: "A run that goes on without its player"). In co-op the host's level applies to the world and to every player's downed timer, because a client's profile is its own file and the host never trusts a client-reported value; the host sends the level to joiners in the world state. The secret cay is not an island for the per-island driftwood and coconuts: its contents never grow with levels, solo or co-op. Every page SHALL call the level by what it is, the sea's help ("Ayuda del mar"), and never "Experiencia" or a level of the player's. The summary SHALL show the new level and the old one, but for a level that was 0 and is 0, as when a player at level 0 lands, which it leaves out (ui-shell, "News on the summary's buttons"). A level gained, or kept above 0, adds the level's line and what it eases next run (thirst and hunger, coconuts and driftwood, the hits to the raft, in the tuning's numbers); a client reads instead that on someone else's boat the owner's help applies. A level lost to a landing says that the party landed: to a player who made it, in a sentence that changes with their landings ("What a landing says of the sea's help"); to one who had died before, that their people arrived and that the sea took it as a challenge. At level 0 a player who has landed SHALL not be called a stranger on the Recuerdos page, nor be told that the sea has not eased anything yet. The Recuerdos page SHALL show, under the level and its line, what the level eases in the tuning's numbers (the drains, the islands' share, the patrol's and the downed seconds, what the raft's hits and landings lose) and how a run moves it (a loss adds one level, a landing takes two). Every number is data (`experiencia_tuning.tres`). (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
 
 #### Scenario: Fourth run
 - GIVEN three lost runs and no landing
 - WHEN a new run starts
-- THEN thirst and hunger drain at ×0.913, patrols loop 30 s longer, the downed timer is 15 s longer, and each island of the journey holds 3/4 more of its own driftwood and coconuts, rounded: a lone player's sandbar holds 14 driftwood (8 at level 0) and 12 coconuts (7)
+- THEN thirst and hunger drain at ×0.885, patrols loop 30 s longer, the downed timer is 15 s longer, and each island of the journey holds 3/4 more of its own driftwood and coconuts, rounded: a lone player's sandbar holds 14 driftwood (8 at level 0) and 12 coconuts (7)
 
 #### Scenario: The late islands stay thin
 - GIVEN a 1-player run at Experiencia level 8
@@ -133,7 +133,7 @@ Each lost run (every player dead, or returned) SHALL add one Experiencia level (
 #### Scenario: The page says what the level does
 - GIVEN a profile at Experiencia level 3
 - WHEN the Recuerdos page opens
-- THEN under "Ayuda del mar: 3 de 8." and its line it reads "Sed y hambre −9%, coco y madera +75% por isla", the patrol's 30 s and the downed 15 s, "La balsa pierde 15% menos con cada golpe y 30% menos al llegar.", and "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles; si lo dejas a medias, igual.", and last "En partida ajena cuenta la ayuda de quien hospeda." (`cada-oficio-cumple`)
+- THEN under "Ayuda del mar: 3 de 8." and its line it reads "Sed y hambre −12%, coco y madera +75% por isla", the patrol's 30 s and the downed 15 s, "La balsa pierde 15% menos con cada golpe y 30% menos al llegar.", and "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles; si lo dejas a medias, igual.", and last "En partida ajena cuenta la ayuda de quien hospeda." (`cada-oficio-cumple`)
 
 #### Scenario: Solo, the raft at the top level
 - GIVEN exactly one player offline at Experiencia level 8 on a raft at 100
@@ -163,7 +163,7 @@ Each lost run (every player dead, or returned) SHALL add one Experiencia level (
 #### Scenario: Solo, what a loss gives
 - **GIVEN** exactly one player offline at level 2
 - **WHEN** the run is lost
-- **THEN** the summary reads "Ayuda del mar: 3 (antes 2). Ya sabes dónde 'tá el agua. La próxima viene más suave: sed y hambre −9%, coco y madera +75% por isla, golpes a la balsa −15%."
+- **THEN** the summary reads "Ayuda del mar: 3 (antes 2). Ya sabes dónde 'tá el agua. La próxima viene más suave: sed y hambre −12%, coco y madera +75% por isla, golpes a la balsa −15%."
 
 #### Scenario: Solo, a champion
 - **GIVEN** exactly one player offline at level 0 whose run lands
@@ -335,7 +335,7 @@ For a player with no other living player (a 1-player run, or the last one alive)
 - THEN the player's last-stand window is 42 s on land and 30 s at sea
 
 ### Requirement: Cause of death on the run summary
-The run summary SHALL show one row per player: the name and fate, then a Cuban one-liner (for a player who died, the one for their cause, survival-meters "Cause ids" or `removed`; for a survivor, the one for the route they left by, "Survivor one-liners"), then, for a death, one tip line on what to do next time ("What to do next time"), hidden when there is none. Each row's entry SHALL carry the cause as the field `cause`, empty for a survivor, whose row shows the route they left by. Solo shows the one row; co-op shows the reader's own player first, then the others under what the run won: living players in peer order, then removed players in removal order.
+The run summary SHALL show one row per player: the name and fate, then a Cuban one-liner (for a player who died, the one for their cause, survival-meters "Cause ids" or `removed`; for a survivor, the one for the route they left by, "Survivor one-liners"), then, for a death, one tip line on what to do next time ("What to do next time"), hidden when there is none. Each row's entry SHALL carry the cause as the field `cause`, empty for a survivor, whose row shows the route they left by. Solo shows the one row; co-op shows the reader's own player first, then the others under what the run won: living players in peer order, then removed players in removal order. A player removed after a disconnect went home, and SHALL NOT be said to have died: their fate reads "Se desconectó".
 
 #### Scenario: A solo death by thirst
 - **GIVEN** a 1-player run with run seed 0
@@ -345,7 +345,7 @@ The run summary SHALL show one row per player: the name and fate, then a Cuban o
 #### Scenario: Every player's fate in co-op
 - **GIVEN** a run with run seed 0 in which Balsero died of thirst, a reef shark killed Dayana while she was downed, and Papo was removed after a disconnect
 - **WHEN** Balsero's summary shows
-- **THEN** the rows read "Balsero: Murió (sed)", "Dayana: Murió (Tiburón de arrecife)" and "Papo: Murió (desconexión)", in that order, with the one-liners `death_thirst_1`, `death_reef_shark_1` and `death_removed_1`
+- **THEN** the rows read "Balsero: Murió (sed)", "Dayana: Murió (Tiburón de arrecife)" and "Papo: Se desconectó", in that order, with the one-liners `death_thirst_1`, `death_reef_shark_1` and `death_removed_1`
 
 #### Scenario: A survivor
 - **GIVEN** a 1-player run with run seed 0 whose player left the coast cay by raft
@@ -463,7 +463,7 @@ A run started from the summary SHALL start as a run from the title does: full me
 - **THEN** on both peers the run is on the sandbar on day 1 with full meters, no removed player, 1 island reached and the same new run seed, different from the old one
 
 ### Requirement: Rematch from a co-op summary
-The summary of a co-op host whose run ended SHALL offer "Otra vez", with the focus, beside "Volver al inicio". It takes every player still connected to the lobby of a new run, with no one joining again (coop-networking "Rematch with the same party"). A client's summary shows the note "Esperando a quien hospeda…" instead, with "Recuerdos" in focus. When the host picks "Otra vez", a client's summary SHALL stay up, with whatever it has open (the ending's scene, Recuerdos): the note turns to "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga quien hospeda." ("Another run is getting ready. Look around, but don't doze off: it leaves when the host says.") and "Al bote" ("To the boat") shows, in focus unless a page is open; it takes that player to the lobby they are already in. Until then the host's lobby SHALL read "(mirando lo que ganó)" ("(looking at what they won)") beside their name. If the host starts the run first, they go into it with everyone. What they choose or buy on that summary SHALL count for the new run. A host alone gets the same "Otra vez" and a lobby with only themselves; a solo run keeps its own "Otra vez" ("Restart from the summary").
+The summary of a co-op host whose run ended SHALL offer "Otra vez", with the focus, beside "Volver al inicio". It takes every player still connected to the lobby of a new run, with no one joining again (coop-networking "Rematch with the same party"). A client's summary shows the note "Esperando a quien hospeda…" instead, with "Recuerdos" in focus. When the host picks "Otra vez", a client's summary SHALL stay up, with whatever it has open (the ending's scene, Recuerdos): the note turns to "Ya se está armando otro viaje. Mira lo tuyo, pero no te duermas: sale cuando diga quien hospeda." ("Another run is getting ready. See how you did, but don't doze off: it leaves when the host says.") and "Al bote" ("To the boat") shows, in focus unless a page is open; it takes that player to the lobby they are already in. Until then the host's lobby SHALL read "(mirando lo que ganó)" ("(looking at what they won)") beside their name. If the host starts the run first, they go into it with everyone. What they choose or buy on that summary SHALL count for the new run. A host alone gets the same "Otra vez" and a lobby with only themselves; a solo run keeps its own "Otra vez" ("Restart from the summary").
 
 #### Scenario: The co-op buttons
 - **GIVEN** a host and a client whose run has ended
@@ -580,7 +580,7 @@ The survivor one-liners SHALL be content: one SURVIVOR_LINES dialogue (`survivor
 - **THEN** the summary says the line the sent-back run would have, since it showed none
 
 ### Requirement: No skipping the summary
-For 0.8 s after the run summary shows, and after the fade it shows under has cleared, its buttons SHALL take no press from the keyboard, the gamepad or the mouse. The focus already sits on the first button, and presses made meanwhile are dropped, not kept for later. After that, a press made while prizes are still coming out SHALL bring them all out, act on nothing else, and start the 0.8 s again. After that the buttons work as "Restart from the summary" says. The mouse wheel, and a press on the list itself, which holds nothing to press, SHALL move the list at any time: a finger drags it while the prizes come, and that press brings them all out too. Solo and co-op are the same.
+For 0.8 s after the run summary can first be seen, its buttons SHALL take no press from the keyboard, the gamepad or the mouse: the time begins as the dark over the run's end begins to lift, or as a landing's card gives way to the totals. The focus already sits on the first button and stays there: a direction pressed meanwhile SHALL move neither it nor the list, and presses made meanwhile are dropped, not kept for later. After that, a press made while prizes are still coming out SHALL bring them all out, act on nothing else, and start the 0.8 s again. After that the buttons work as "Restart from the summary" says. The mouse wheel, and a press on the list itself, which holds nothing to press, SHALL move the list at any time: a finger drags it while the prizes come, and that press brings them all out too. Solo and co-op are the same.
 
 #### Scenario: A held A button
 - **GIVEN** a solo player, offline, holding the gamepad A button when they die
@@ -592,13 +592,18 @@ For 0.8 s after the run summary shows, and after the fade it shows under has cle
 - **WHEN** the player presses Enter
 - **THEN** a fresh solo run starts
 
+#### Scenario: Still in the dark
+- **GIVEN** a solo summary that came up 1 s ago under a screen that is still dark
+- **WHEN** the player presses Enter, and then pushes the stick to the right as they did when they died
+- **THEN** the screen clears, no button is picked, "Otra vez" keeps the focus, and a press made 0.8 s after the dark began to lift works
+
 #### Scenario: Solo, pressing on after the landing card
 - **GIVEN** exactly one player offline whose first landing won seven prizes, two of them out so far
 - **WHEN** they press A, and A again half a second later
 - **THEN** the first press brings the other five out, the second does nothing, and no run starts until they press once more
 
 ### Requirement: The landing card
-When the party lands at the end of the journey (`IslandTravel.journey_landed`, `landed`), each player who is alive SHALL see the landing card before the run summary: the libreta itself, open on a dark screen, writes that player's days back one entry at a time under their day and mile, down its left leaf and then its right, then, beginning a leaf of its own, a line written on land (the `landing` pool of 4, picked from the run seed; one of them says that arriving was the hard part and that now begins "la otra cola: la de los papeles"), then the answer to that run's promise (the `promise_kept` pool, the same position as the promise). Each entry stays for its reading time (1 s plus 1 s per 15 characters) before the next is written; a press (accept, interact or a click) writes the next at once, except in the first 0.5 s. After the last entry's reading time and 3 s more, or a press, the card ends and the summary shows with the heading "Llegaste: noventa millas", the libreta listed under the rows, and its 0.8 s press gate starting then. When the ending has a picture, a photo cut from it around whoever stands in it SHALL stand over the line written on land, drawn a pixel for a pixel. An entry with no room under the last one SHALL go whole on the next leaf, and when both are full the leaf SHALL turn to a clean pair; the landing SHALL turn it too when the days have reached the right leaf. No entry is cut and nothing stands under the hint at the screen's foot. The words SHALL be as large as the player asked in the settings, here and on the caption. The longest line of every island, with the landing and the answer, SHALL fit one open pair on the 640×360 screen with normal letters. A player who lived to land before, by their profile, SHALL read, right after the ending's scene and before the first libreta entry, one line of their own about landing again: its own line for each landing from the second to the sixth, then another pool in turn; the summary lists it over the libreta. A landing their party made without them, dead by then, is none of theirs. When the player has read this ending's scene in a run before, one press of Esc or a gamepad's B, except in the first 0.5 s, SHALL leave the card for the summary, and the hint SHALL name that button; on a scene not read before it does nothing. A player who is dead when the party lands sees no card: their summary shows their libreta unfinished. A release by capture from the last island is not a landing.
+When the party lands at the end of the journey (`IslandTravel.journey_landed`, `landed`), each player who is alive SHALL see the landing card before the run summary: the libreta itself, open on a dark screen, writes that player's days back one entry at a time under their day and mile, down its left leaf and then its right, then, beginning a leaf of its own, a line written on land (the `landing` pool of 9, one the player has not read first; one of them says that arriving was the hard part and that now begins "la otra cola: la de los papeles"), then the answer to that run's promise (the `promise_kept` pool, the same position as the promise). Each entry stays for its reading time (1 s plus 1 s per 15 characters) before the next is written; a press (accept, interact or a click) writes the next at once, except in the first 0.5 s. No time SHALL pass on the card, and no press turn an entry, while the fade of the landing still hides it. After the last entry's reading time and 3 s more, or a press, the card ends and, on a page turned (ui-shell "A run begins and ends on a page turned"), the summary shows with the heading "Llegaste: noventa millas", the libreta listed under the rows, and its 0.8 s press gate starting then. When the ending has a picture, a photo cut from it around whoever stands in it SHALL stand over the line written on land, drawn a pixel for a pixel. An entry with no room under the last one SHALL go whole on the next leaf, and when both are full the leaf SHALL turn to a clean pair; the landing SHALL turn it too when the days have reached the right leaf. No entry is cut and nothing stands under the hint at the screen's foot. The words SHALL be as large as the player asked in the settings, here and on the caption. The longest line of every island, with the landing and the answer, SHALL fit one open pair on the 640×360 screen with normal letters. A player who lived to land before, by their profile, SHALL read, right after the ending's scene and before the first libreta entry, one line of their own about landing again: its own line for each landing from the second to the tenth, then another pool in turn, most of whose lines do not open on the same words; the sizes of the pools that turn once a landing SHALL share no factor, so that no two of them come back together; the summary lists it over the libreta. A landing their party made without them, dead by then, is none of theirs. When the player has read this ending's scene in a run before, one press of Esc or a gamepad's B, except in the first 0.5 s, SHALL leave the card for the summary, and the hint SHALL name that button; on a scene not read before it does nothing. A player who is dead when the party lands sees no card: their summary shows their libreta unfinished. A release by capture from the last island is not a landing.
 
 #### Scenario: Solo landing
 - GIVEN a 1-player offline run on the journey's last island with a line for every island reached
@@ -618,7 +623,12 @@ When the party lands at the end of the journey (`IslandTravel.journey_landed`, `
 #### Scenario: Solo, landing again
 - **GIVEN** exactly one player, offline, whose profile counts one landing
 - **WHEN** they land again
-- **THEN** after the scene the card says "Segunda vez que llego. Mami no gritó: preguntó qué se me había quedao pa' tener que volver.", then reads the libreta back
+- **THEN** after the scene the card says "Segunda vez que llego. Mami no gritó: me dijo que la llamara después, que empezaba la novela.", then reads the libreta back
+
+#### Scenario: Solo, the tenth landing
+- **GIVEN** exactly one player, offline, whose profile counts nine landings
+- **WHEN** they land again
+- **THEN** the card says "Décima vez. El de la gasolinera me hizo una tarjeta: a las diez llegadas, el café va gratis. Sigue aguao."
 
 #### Scenario: The party landed without them once
 - **GIVEN** a player whose profile counts one landing, of a run in which they died and a friend arrived
@@ -649,6 +659,11 @@ When the party lands at the end of the journey (`IslandTravel.journey_landed`, `
 - **GIVEN** the large letters chosen in the settings
 - **WHEN** a player lands
 - **THEN** the caption and the libreta are written large, the caption stays in the lower half of the screen, and every entry on show is whole
+
+#### Scenario: Solo, nothing read in the white
+- GIVEN a 1-player offline run that lands, its landing fade still covering the screen
+- WHEN time passes, or the player presses a key
+- THEN the card still shows its first entry with all its reading time, and the key only clears the fade
 
 ### Requirement: The cross a run before left
 When a run of exactly one player ends with that player's death, the profile (`user://perfil.cfg`) SHALL keep one cross: the id the island's layout was built from, the island's number in the run, the cell (none when they died at sea or in the water) and the id of the epitaph. It holds no name, no cause of death and no count, and it replaces any cross kept before. In a later run, when the host's party reaches the island with that layout id and number, the cross SHALL stand there on every peer: on its cell if that is walkable land on this island, else beside the shore's rite point, else on the first landing cell. Reading it and putting the note away writes one line from its own pool in the reader's libreta, and on the peer whose profile held it the profile lets it go, so it waits for one run only. A profile with no cross, a missing file or a broken one stands nothing. Tests never touch the real profile.
@@ -1064,7 +1079,7 @@ When the run is marked by Rodríguez's favour (`captura_trato`), each of the fiv
 - **THEN** neither line is on it
 
 ### Requirement: Run log
-Each install SHALL keep its last 100 runs, newest first, in its profile: run number, islands reached, days, whether the party landed, how the run ended, and the ending its player read, if any. Each entry SHALL also keep, when known, the time it ended (UTC seconds), the game's version, the player's oficio, how many players the summary listed, the Experiencia level it was played at, how many seconds it lasted and the furthest mile the party got to. A run with an ending SHALL be listed by the ending's name. The Recuerdos page SHALL show the last 7, or as many of them as fit beside the keepsakes with every line whole (ui-shell "The logbook fills its page"), and always at least the newest. A malformed entry in the file SHALL be dropped, not shown; a malformed detail SHALL be left out and its run kept. Solo and co-op log the same way; nothing is synced between peers.
+Each install SHALL keep its last 100 runs, newest first, in its profile: run number, islands reached, days, whether the party landed, how the run ended, and the ending its player read, if any. Each entry SHALL also keep, when known, the time it ended (UTC seconds), the game's version, the player's oficio, how many players the summary listed, the Experiencia level it was played at, how many seconds it lasted and the furthest mile the party got to. A run with an ending SHALL be listed by the ending's name, and a landing the player lived to see SHALL say how long it took, but for a row beside the keepsakes that would take a second line for it. The Recuerdos page SHALL show the last 7, or as many of them as fit beside the keepsakes with every line whole (ui-shell "The logbook fills its page"), and always at least the newest. A malformed entry in the file SHALL be dropped, not shown; a malformed detail SHALL be left out and its run kept. Solo and co-op log the same way; nothing is synced between peers.
 
 #### Scenario: Solo run logged
 - GIVEN exactly one player offline
@@ -1077,9 +1092,9 @@ Each install SHALL keep its last 100 runs, newest first, in its profile: run num
 - THEN the profile still holds 100, and the oldest is gone
 
 #### Scenario: A landing is listed by its ending
-- **GIVEN** exactly one player offline whose fifth run landed alone on day 4
+- **GIVEN** exactly one player offline whose fifth run landed alone on day 4, after 41 minutes and 20 seconds
 - **WHEN** the Recuerdos page shows
-- **THEN** the Bitácora's first line reads "5 · Solo, día 4"
+- **THEN** the Bitácora's first line reads "5 · Solo, día 4 · 41:20"
 
 #### Scenario: What later versions will ask
 - **GIVEN** exactly one player offline, a *Pescador* at Experiencia level 2
@@ -1298,12 +1313,12 @@ Each install SHALL keep the endings whose scene its player has read, in `user://
 - **THEN** it is *Todos*, as its line says: "Encuentra gente por los cayos, ningún chama, y llega con to' los que se montaron contigo, sin perder a nadie."
 
 ### Requirement: The closest thing to win
-The run summary SHALL show one thing to try next on a plate of its own between its list and its buttons (on a phone, beside the buttons at its foot), whole and in view whatever the list holds and wherever it is scrolled: the closed keepsake whose count is furthest along, with that count, where a keepsake or an ending that is somebody's counts as half way for three runs, from the one in which the player first met that person; with none begun, whatever is in turn among the closed keepsakes, the unread endings and, from island 3 on, a cay the player has stood on that has a way off they have never used. The turn is kept in the profile and moves by one each run, once all that the run won is known and once however many windows or summaries of this install close that run, so none is skipped when another is won, and it waits while something begun is named. A way off that does not stand on that cay in every run SHALL be said to be there sometimes. What asks for a loss or comes by itself (the endings *Devuelto* and *Los que llegamos*, and once the player has landed the *Medalla de la Caridad* and the galleguito's feather) SHALL be named only when nothing else is left. With nothing left, no plate. Until an install's first landing it SHALL name only what the player has got far enough to try: each keepsake says from which island (its data), and what asks for a landing waits for one; with nothing in reach, the nearest. A player who has read no ending reads "un final", the others "otro final". The Recuerdos page SHALL show the count of a closed keepsake that is begun. Looks left to win are never named.
+The run summary SHALL show one thing to try next on a plate of its own between its list and its buttons (on a phone, beside the buttons at its foot), whole and in view whatever the list holds and wherever it is scrolled: the closed keepsake whose count is furthest along, with that count, where a keepsake or an ending that is somebody's counts as half way for three runs, from the one in which the player first met that person; with none begun, whatever is in turn among the closed keepsakes, the unread endings and, from island 3 on, a cay the player has stood on that has a way off they have never used: any such way off, another one each turn while what is left stays the same, and named on any of the cays it stands on that they know, so that each of them has its day; one the player uses in the run under way gives its place in the libreta to the next, and no other changes what the libreta asks for. The turn is kept in the profile and moves by one each run, once all that the run won is known and once however many windows or summaries of this install close that run, so none is skipped when another is won, and it waits while something begun is named; a thing a run named and then won before it closed for good gives its turn to the next, so winning it is never why the next run names again what this one ended on. A way off that does not stand on that cay in every run SHALL be said to be there sometimes. Where it takes no more than two rows (three on a phone's summary), the plate, there and on the title, SHALL say more: after a keepsake's hint what the keepsake does, and of a way off its own hint ("What has been seen") in place of "y no la has probao". The hint of a keepsake or of an ending that names a cay SHALL give its mile. What asks for a loss or comes by itself (the endings *Devuelto* and *Los que llegamos*, and once the player has landed the *Medalla de la Caridad* and the galleguito's feather) SHALL be named only when nothing else is left. With nothing left, no plate. Until an install's first landing it SHALL name only what the player has got far enough to try: each keepsake says from which island (its data), and what asks for a landing waits for one; with nothing in reach, the nearest. A keepsake is announced as "un recuerdo"; a player who has read no ending reads "un final", the others "otro final". The Recuerdos page SHALL show the count of a closed keepsake that is begun. Looks left to win are never named.
 
 #### Scenario: Two crossings of three
 - **GIVEN** exactly one player offline who has crossed twice by raft, with Nudo del pescador closed
 - **WHEN** the run ends
-- **THEN** the plate over the summary's buttons names Nudo del pescador and "(2 de 3)"
+- **THEN** the plate over the summary's buttons reads "Pa' la próxima, un recuerdo: Nudo del pescador." and "(2 de 3)"
 
 #### Scenario: Solo, a run that won a lot
 - **GIVEN** exactly one player offline whose run won eight prizes
@@ -1333,7 +1348,7 @@ The run summary SHALL show one thing to try next on a plate of its own between i
 #### Scenario: Solo, somebody met
 - **GIVEN** exactly one player offline who has landed and has just met Yusnavy for the first time, with nothing begun by count
 - **WHEN** the run ends
-- **THEN** the line names *Pelota firmada* and says who Yusnavy is and on which cay
+- **THEN** the line names *Pelota firmada* and says who Yusnavy is, on which cay and by which miles, and what the ball does
 
 #### Scenario: Solo, a winner
 - **GIVEN** exactly one player offline who has landed, with endings and keepsakes left
@@ -1348,12 +1363,23 @@ The run summary SHALL show one thing to try next on a plate of its own between i
 #### Scenario: Solo, another way off
 - **GIVEN** exactly one player offline who has reached island 3, with every keepsake open and every ending read, who has only ever left by raft
 - **WHEN** a run ends
-- **THEN** the line is "Pa' la próxima: en el banco de arena hay otra manera de salir, y no la has probao.", or the same of another cay they know
+- **THEN** the line is "Pa' la próxima: en el banco de arena hay otra manera de salir. Con algo pa' mirar lejos y el día claro, hay quien se tira al agua y no espera ni por la balsa.", or the same of another cay they know
+
+#### Scenario: Solo, every way off has its day
+- **GIVEN** exactly one player offline who has stood on every cay and only ever left by raft, with nothing else left to win
+- **WHEN** their next four hundred runs end
+- **THEN** every way off that has a hint and stands on some cay has been named, each on a cay where it stands (the guard's dinghy, which waits on none, never is)
+- **AND** no two runs in a row name the same one, none of them being used meanwhile
 
 #### Scenario: Solo, a way off that comes and goes
 - **GIVEN** the same player, who has used every way off that always stands
 - **WHEN** a run ends
 - **THEN** the line says "en el cayo del arrecife hay veces que aparece otra manera de salir", or the same of another cay they know
+
+#### Scenario: A guest paid twice for one run
+- **GIVEN** a guest whose run was counted when its host saved it, with the summary naming the feather, and who won it by landing another evening
+- **WHEN** that run ends and the next one after it does
+- **THEN** the two summaries name two different things
 
 ### Requirement: Everyone who came is in the ending
 Every companion who travelled with the party SHALL have at least one page of their own, about them, in the ending the run gets, whatever became of them. Arrived: in each landing they can arrive in (*Todos*, *Los que llegamos*, *El Niño*, *Los que se quedan*). Died or left behind: in *Los que llegamos*, and in *Solo*, whose `alone` slot after the call home holds what reminds the lone survivor of them (Tania and Yunior keep their `last_wall` page instead). Alive with the party when the cutter wins (`companion_<id>_alive`): on the deck in *Devuelto*. Yunior arrived has *El Niño*, whose scene is his. A companion never met SHALL not be named, and a slot nobody fills adds no page. With exactly 1 player, offline, the pages are the same.
@@ -1378,7 +1404,7 @@ Every companion who travelled with the party SHALL have at least one page of the
 - **THEN** the content test fails and names the companion and the ending
 
 ### Requirement: What to do next time
-A death's row on the run summary SHALL say what the death could have been met with, after "Pa' que no te pase otra vez: " on the reader's own row, or after "Otra vez la misma piedra. A ver si con esto: " when the run before this one, as their log keeps it, ended the same way for them, and after "Pa' que no te pase a ti: " on anybody else's. The tip is the cause's own in `game/resources/dialogue/death_tips.tres` (kind DEATH_TIPS, one state per cause, in the order they are to be learned), else the creature's counter text (`hint_es`, `hint_en`). It SHALL be the first of the cause's tips the reader has not read in an earlier run, on their own row and on a friend's, and once all were read the one read longest ago, whatever another copy of the game saves meanwhile; a run cut short whose summary never showed taught nothing. Every fixed cause except `removed` and `other`, and every creature that takes health, SHALL have one in Spanish and in English, of at most 160 characters; `thirst` and `drowning` SHALL have at least 6 and `hunger` at least 3. Players who died of the same cause hear it once, on the first of their rows shown. It is text only: each player's screen has their own, it changes no run, it is sent to nobody, and no number of deaths is written. The same with exactly 1 player offline.
+A death's row on the run summary SHALL say what the death could have been met with, after "Pa' que no te pase otra vez: " on the reader's own row, or after "Otra vez la misma piedra. A ver si con esto: " when the run before this one, as their log keeps it, ended the same way for them (and, when the tip itself is one they read in an earlier run, "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: "), and after "Pa' que no te pase a ti: " on anybody else's. The tip is the cause's own in `game/resources/dialogue/death_tips.tres` (kind DEATH_TIPS, one state per cause, in the order they are to be learned), else the creature's counter text (`hint_es`, `hint_en`). It SHALL be the first of the cause's tips the reader has not read in an earlier run, on their own row and on a friend's, and once all were read the one read longest ago, whatever another copy of the game saves meanwhile; a run cut short whose summary never showed taught nothing. Every fixed cause except `removed` and `other`, and every creature that takes health, SHALL have one in Spanish and in English, of at most 160 characters; `thirst` and `drowning` SHALL have at least 6 and `hunger` at least 3. Players who died of the same cause hear it once, on the first of their rows shown. It is text only: each player's screen has their own, it changes no run, it is sent to nobody, and no number of deaths is written. The same with exactly 1 player offline.
 
 #### Scenario: Solo, killed by the red crabs
 - **GIVEN** a 1-player run whose player was killed by `raid_crab`
@@ -1399,7 +1425,12 @@ A death's row on the run summary SHALL say what the death could have been met wi
 - **GIVEN** a 1-player offline profile and six tips for `thirst`
 - **WHEN** seven runs in a row end by thirst
 - **THEN** the first six summaries give the six tips in the file's order and the seventh the first one again
-- **AND** every one after the first opens with "Otra vez la misma piedra. A ver si con esto: "
+- **AND** the second to the sixth open with "Otra vez la misma piedra. A ver si con esto: ", and the seventh with "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: "
+
+#### Scenario: Solo, twice by a creature with one thing to say
+- **GIVEN** a 1-player offline profile whose last run ended by `raya`, which has only its own counter text, and showed its summary
+- **WHEN** the next one ends the same way
+- **THEN** the row says that text again, opening with "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: "
 
 #### Scenario: Solo, another stone
 - **GIVEN** a 1-player offline profile whose last run ended by thirst
@@ -1525,7 +1556,7 @@ The run summary SHALL say, under its heading, the furthest mile from Cuba the ru
 #### Scenario: Solo, a longer one
 - **GIVEN** one offline player whose shortest landing took 27:11, who has landed with people
 - **WHEN** they land in 35:55
-- **THEN** the summary reads "Milla 90 de 90. Tu viaje más rápido: 27:11."
+- **THEN** the summary reads "Milla 90 de 90. Tu viaje más rápido sigue siendo el de 27:11."
 
 ### Requirement: The kept run names its game
 The file of a run kept for later, solo or co-op, SHALL hold the version of the game that wrote it last. A file without one SHALL be read as before.
@@ -1574,7 +1605,7 @@ The run summary SHALL show, under the reader's own row and the heading "Lo que g
 - **THEN** "Lo que ganaste" reads "Otra manera de salir: la Vieja." and "Van 2 de 15."
 
 ### Requirement: What the next run sets out with
-"Para el próximo viaje" on the run summary SHALL open with the oficio the next run plays ("Sales de Pescador.", a lone player only, whose "Otra vez" passes no lobby) and the chosen keepsakes ("En tu bulto: Foto de la familia."), and SHALL follow what the player changes from the summary. Once the install has landed, a player whose oficio has never landed SHALL read that ("Ese todavía no ha visto la Yuma."), and one whose oficio has landed SHALL read a line of its own about another oficio that has not, a different one each run and handwritten for each (what it can do that no other can); "Tu oficio" then opens on that one and picks nothing. In a party, whose lobby asks for the oficio again, nobody reads the first of the two, and the second goes by the oficio each player has just played. Before a first landing, and with every oficio landed, there is no such line. The first landing of an install with each oficio SHALL be a prize that says how many oficios have not landed yet ("Primera llegada de Pescador."). A party's landing counts for whoever of it died on the way too, and their prize says "Primer viaje de Pescador que llega." The same with exactly 1 player, offline.
+"Para el próximo viaje" on the run summary SHALL open with the oficio the next run plays ("Sales de Pescador.", a lone player only, whose "Otra vez" passes no lobby) and the chosen keepsakes ("En tu bulto: Foto de la familia."), and SHALL follow what the player changes from the summary. Once the install has landed, a player whose oficio has never landed SHALL read that ("Ese todavía no ha visto la Yuma."), and one whose oficio has landed SHALL read a line of its own about another oficio that has not, handwritten for each (what it can do that no other can): the one the goal over the buttons asks for, while that is a keepsake won by landing with an oficio ("The closest thing to win"), and otherwise a different one each run; "Tu oficio" then opens on that one and picks nothing. In a party, whose lobby asks for the oficio again, nobody reads the first of the two, and the second goes by the oficio each player has just played. Before a first landing, and with every oficio landed, there is no such line. The first landing of an install with each oficio SHALL be a prize that says how many oficios have not landed yet ("Primera llegada de Pescador."). A party's landing counts for whoever of it died on the way too, and their prize says "Primer viaje de Pescador que llega." The same with exactly 1 player, offline.
 
 #### Scenario: Solo, another oficio
 - **GIVEN** exactly one player offline on the summary of a run played as a Pescador
@@ -1595,6 +1626,11 @@ The run summary SHALL show, under the reader's own row and the heading "Lo que g
 - **GIVEN** exactly one player offline who has landed, only ever as a Pescador, and keeps that oficio
 - **WHEN** the summary shows
 - **THEN** a line under "Sales de Pescador." names another oficio and what it can do, "Tu oficio" opens on it, and "Otra vez" still starts a Pescador's run
+
+#### Scenario: Solo, the page asks for one oficio
+- **GIVEN** exactly one player offline who has landed, never as a Músico, and whose goal is *Casete de son*
+- **WHEN** the summary shows
+- **THEN** the line under "Sales de Pescador." names the Músico and "Tu oficio" opens on them
 
 #### Scenario: Solo, every oficio landed
 - **GIVEN** exactly one player offline who has landed with all seven
@@ -1809,7 +1845,7 @@ What an install counts of its landings is runs, and its words SHALL say so: the 
 - **THEN** the prize reads "Primera llegada de Pescador."
 
 ### Requirement: A run that goes on without its player
-When a client loses the host in a run or leaves it ("Salir de la partida", "Salir" on the window of a host's call, the window closed, a way back into the run that nobody answers), when its host leaves the run for later, or when a host or a lone player gives it up ("Abandonar viaje"), and the party has reached the second island or that player is dead, what the run was worth to them SHALL be counted in their profile at once, as it stands: points, counts, carried skills, recipes, keepsakes, the album, the mile and the log, as at a run's end. It names no ending and moves no Experiencia level. On their way to the title the summary SHALL show it, with the points they have by then, no line about the way off, and no companion lost who was still travelling. Whoever is alive reads "Sigue de viaje", but for the player who left and, in a run given up, everybody: "Llegó hasta aquí". For a player who was alive the heading and the log SHALL say why:
+When a client loses the host in a run or leaves it ("Salir de la partida", "Salir" on the window of a host's call, the window closed on a computer, a way back into the run that nobody answers), when its host leaves the run for later, or when a host or a lone player gives it up ("Abandonar viaje"), and the party has reached the second island or that player is dead, what the run was worth to them SHALL be counted in their profile at once, as it stands: points, counts, carried skills, recipes, keepsakes, the album, the mile and the log, as at a run's end. It names no ending and moves no Experiencia level. On their way to the title the summary SHALL show it, with the points they have by then, no line about the way off, and no companion lost who was still travelling. Whoever is alive reads "Sigue de viaje", but for the player who left and, in a run given up, everybody, on the guests' summaries too: "Llegó hasta aquí". For a player who was alive the heading and the log SHALL say why, and so does the heading for one who had died, where the run may go on (their log says what killed them; for a run given up they read "Fin del viaje"):
 
 | | Heading | Log |
 | --- | --- | --- |
@@ -1817,10 +1853,13 @@ When a client loses the host in a run or leaves it ("Salir de la partida", "Sali
 | They left | "Hasta aquí por hoy" | "lo dejaste ahí" |
 | The host left it for later | "Hasta aquí por hoy" | "quedó pa' otro día" |
 | They gave it up | "Aquí lo dejaste" | "lo dejaste ahí" |
+| The host gave it up | "Hasta aquí llegó el viaje" | "quien hospeda lo dejó ahí" |
 
-A run given up is over: no later run takes its count's place, whatever its seed. After any other of these, should the same player be in the same run (its seed) again when it closes, for good or cut short again, that count SHALL take the place of the first: one run in the log and in the number of runs, each island paid once (the points a full bank had no room for are not paid, so they are still owed), each count added once, each person met once, and the mile weighed against the runs before it. What was learned SHALL be carried once: in the body that was counted, the run's XP is weighed whole and what was paid is taken off; a new body (the first one's 90 s were over) sets out with what the first had learned, and what it learns is added. The same SHALL hold for a guest and a host that share one computer's profile, where a run the host gave up SHALL stay over whatever the guest's window counts of it after. When the first count's summary was never shown and the game has stayed open since, the later one SHALL tell its prizes, points and skills with its own (after a closed window it tells only what is new, and what the first one opened is in Recuerdos).
+A run given up is over, for its host and for the guests who were told ("The host calls a run off"): no later run takes its count's place, whatever its seed. After any other of these, should the same player be in the same run (its seed) again when it closes, for good or cut short again, that count SHALL take the place of the first: one run in the log and in the number of runs, each island paid once (the points a full bank had no room for are not paid, so they are still owed), each count added once, each person met once, and the mile weighed against the runs before it. What was learned SHALL be carried once: in the body that was counted, the run's XP is weighed whole and what was paid is taken off; a new body (the first one's 90 s were over) sets out with what the first had learned, and what it learns is added. The same SHALL hold for a guest and a host that share one computer's profile, where a run the host gave up SHALL stay over whatever the guest's window counts of it after. When the first count's summary was never shown and the game has stayed open since, the later one SHALL tell its prizes, points and skills with its own (after a closed window it tells only what is new, and what the first one opened is in Recuerdos).
 
 In another run they set out with what this one left them. A player who was alive on the first island has nothing to count and goes to the title. For the host and for a lone player, a run left for later or whose window was closed is not one of these: it waits for them, and counts when it ends; but one that has no file, because another window's run is in it, counts as given up when its window closes. A profile that could not be saved SHALL be saved once more when the summary is left and before its player goes into a run again; a count the disk never took was not paid, and that run's end pays and tells all of it. A guest SHALL be paid however the host goes: a crash, a lost line, "Abandonar viaje", "Guardar y salir" or a closed window. Giving a run up while the word that it is kept is still on its way SHALL show its summary like any other. The summary of a run a lone player gave up SHALL have "Otra vez", as after a death; a host's has only the way home. Nobody SHALL be paid twice for one of these, whoever leaves first.
+
+A phone may end a game that is out of sight without telling it: a guest whose game goes that way has nothing counted then. What they had when they reached the last island is kept for them, and the run counts once they are in it again; on a phone "Salir de la partida" is what counts it at once.
 
 #### Scenario: The host's game crashes
 - **GIVEN** a host and a guest on the second island, the guest with two raft crossings counted
@@ -1831,6 +1870,11 @@ In another run they set out with what this one left them. A player who was alive
 - **GIVEN** the same two on the second island
 - **WHEN** the host gives the run up, or closes the window
 - **THEN** the guest's profile has the run and the points of two islands, as if the host's game had crashed
+
+#### Scenario: What the friend of a host who gave up reads
+- **GIVEN** those two on the second island
+- **WHEN** the host confirms "Abandonar" and the guest picks "Volver"
+- **THEN** the guest's summary is headed "Hasta aquí llegó el viaje" and says "Quien hospeda lo dio por terminado. Lo que ganaste es tuyo.", nobody on it is still on the way, and the log says "quien hospeda lo dejó ahí"
 
 #### Scenario: The run goes on another day
 - **GIVEN** that guest, and a host who opens the run again
@@ -1858,7 +1902,7 @@ In another run they set out with what this one left them. A player who was alive
 - **THEN** their player sets out with the skills the lost run left, and both runs count
 
 #### Scenario: Dead, and the window closed
-- **GIVEN** a guest whose player died on the second island while the others play on
+- **GIVEN** a guest on a computer whose player died on the second island while the others play on
 - **WHEN** they close the window
 - **THEN** their profile has the run, the points of two islands and what killed them
 
@@ -1980,13 +2024,13 @@ The line at the foot of an ending that says to press SHALL stand on a small dark
 - **THEN** the line that says to press stands on its plate, in the middle, and touches neither the caption nor the view's edge
 
 ### Requirement: Taken home from the last crossing
-On the summary of a run that a cutter ended (`devuelto`), the row of this peer's living player SHALL say how that could have been met with, as a death's row does ("What to do next time"): after "Pa' que no te pase otra vez: ", or after "Otra vez la misma piedra. A ver si con esto: " when their run before this one ended the same way; the first tip of the state `devuelto` of `death_tips.tres` they have not read, and once all were read the one read longest ago. The row still has no line about arriving. No other row says it.
+On the summary of a run that a cutter ended (`devuelto`), the row of this peer's living player SHALL say how that could have been met with, as a death's row does ("What to do next time"): after "Pa' que no te pase otra vez: ", or, when their run before this one ended the same way, after "Otra vez la misma piedra. A ver si con esto: " for a tip they have not read in an earlier run and "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: " for one they have; the first tip of the state `devuelto` of `death_tips.tres` they have not read, and once all were read the one read longest ago. The row still has no line about arriving. No other row says it.
 
 #### Scenario: Solo, taken home three times
 - **GIVEN** a 1-player offline profile and two tips for being taken home
 - **WHEN** three runs in a row end that way
 - **THEN** the first says to tie down, the second to paddle for the dark side, and the third to tie down again
-- **AND** the second and the third open with "Otra vez la misma piedra. A ver si con esto: "
+- **AND** the second opens with "Otra vez la misma piedra. A ver si con esto: ", and the third with "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: "
 
 #### Scenario: Solo, arrived
 - **GIVEN** a 1-player offline run
@@ -2018,3 +2062,116 @@ Each thing a nickname asks for SHALL be counted where it happens in the run, and
 - **GIVEN** one offline player who pulls six ropes tight over the run
 - **WHEN** the summary gives nicknames
 - **THEN** the one for the ropes can be theirs
+
+### Requirement: The words between two runs hold
+What the summary and the lobby say of the next run SHALL be so. When a run leaves the Experiencia level where it was (a run given up or cut short, a landing that stays with the family, the last level), the line on it SHALL say that the next one comes just as easy, and never easier; beside how a run moves the level, the Recuerdos page SHALL say that one left halfway does not. A guest whose run waits for its host SHALL read that they start on the shore, on the host-lost screen and on the summary, and that what was done or found on that island does not come back, on the first at least. One whose player had died SHALL read in place of both that they go in only to watch, under the heading of a run that goes on and not "Fin del viaje", and, if they have not come back yet in that run and there is another island ahead ("A dead friend comes back once"), that they come back on the next one. On its way home from such a summary, for a player who was alive or comes back on the next island, the title SHALL have the focus on "Unirse", with whose run waits beside it. One missing friend is named in the singular.
+
+#### Scenario: Solo, a run given up at level 1
+- **GIVEN** exactly 1 player, offline, whose level is 1
+- **WHEN** they give up a run on the second island
+- **THEN** the summary says "Ayuda del mar: 1." and "La próxima viene igual de suave", with its numbers
+
+#### Scenario: Solo, the first loss
+- **GIVEN** exactly 1 player, offline, whose level is 0
+- **WHEN** they die
+- **THEN** the summary says "La próxima viene más suave"
+
+#### Scenario: The friend's evening ends
+- **GIVEN** a host and a guest alive on the second island
+- **WHEN** the host picks "Guardar y salir" and the guest goes home
+- **THEN** the guest reads both times that they start on the shore, and the title has "Unirse" under their hand and beside it whose run it is and on which island
+
+#### Scenario: A friend who had died
+- **GIVEN** a host alive and a guest whose player died on the second island and has not come back yet in this run
+- **WHEN** the host picks "Guardar y salir" and the guest goes home
+- **THEN** the window and the summary say that they go in to watch and come back to life on the next island, neither says that they start on the shore, and the summary is headed "Hasta aquí por hoy"
+
+### Requirement: What is told between runs does not wear out
+The sentence after the count of cays seen SHALL change with the count: from the second third of the way on, no two of three counts in a row have the same. Coconuts, which every run has, SHALL have more than one nickname within reach of a short run. In English, the line that offers a name for the raft SHALL say what the name means.
+
+#### Scenario: Solo, one new cay a run
+- **GIVEN** exactly 1 player, offline, who has seen 12 of 18 cays
+- **WHEN** their next three runs each show them one more
+- **THEN** the three summaries say three different things after the count
+
+#### Scenario: Solo, coconuts twice
+- **GIVEN** exactly 1 player, offline, called "Susto del Coco" last run for six coconuts
+- **WHEN** this run brought down ten and nothing else stands out
+- **THEN** they have another nickname
+
+### Requirement: The ending's picture lives
+While the scene of an ending is read, its picture SHALL move as the game does: each person in it breathes, one whole pixel up for 0.9 s and down for 0.9 s, each 0.37 s after the one before, so no two neighbours rise or fall at the same moment; a palm's crown leans a pixel; where a coast has lamps they burn steady, as the true shore's do at sea; by day a gull crosses with its shadow under it, the first 1.6 s after the picture comes up and then one every 10 s, each the other way; and a place that is all water rides a swell of 1 px. What moves SHALL be found in the picture that was drawn (its people, its palms, its ground, its hour), so a new drawing of it lives the same. A picture kept in the Recuerdos page SHALL be still: it is a photo. Drawing only, on each peer from its own clock; solo it is the same.
+
+#### Scenario: Solo, a lone balsero at the phone
+- **GIVEN** one offline player whose final crossing ends with them alive
+- **WHEN** the scene is read over the *Solo* picture
+- **THEN** their figure breathes, the palms lean, and a gull crosses over them
+
+#### Scenario: Four who made it
+- **GIVEN** a landing in *Todos* with four figures
+- **WHEN** 9 s pass
+- **THEN** each was a pixel taller for half of them, and no two side by side moved at the same moment
+
+#### Scenario: The coast's lamps
+- **GIVEN** one offline player at an ending whose picture has a coast with lamps
+- **WHEN** it is watched
+- **THEN** every lamp stays lit: on the last crossing it is the false ones that flicker
+
+#### Scenario: The album's photo
+- **GIVEN** a solo player who opens an ending in the Recuerdos page
+- **WHEN** they look at its picture
+- **THEN** nobody in it moves
+
+### Requirement: The captions arrive one after another
+A new line on the ending's caption, or on the libreta's leaves after it, SHALL come in from 4 px under its place, faint in its first two steps, while the caption's paper grows to its new height and the lines before it walk to theirs, all within 0.15 s. When the scene is read the caption SHALL leave downwards as the libreta slides in, and the shade SHALL come down over the picture in 8 even steps. Every line has its final place, its full text and its whole reading time from the frame it is written. Solo and co-op are the same.
+
+#### Scenario: Solo, the third line of a scene
+- **GIVEN** a solo landing's scene with two lines on the caption
+- **WHEN** the third is written
+- **THEN** the first goes, the second walks up to its place, the third rises 4 px into its own, and 0.15 s later nothing moves
+
+#### Scenario: Timings are those they were
+- **GIVEN** the same pages read on the card before and after this change
+- **WHEN** each has had its reading time
+- **THEN** each page turned at the same moment
+
+### Requirement: The medal that was spent
+On the run summary, the reader's own row SHALL say, for a player who died after the Medalla de la Caridad had got them up in that run, that it already had: "La Caridad ya te había levantado una vez en este viaje. Los milagros también van por la libreta: uno por cabeza.", between the joke and the tip. Nobody reads it of anybody else, nor on a run the medal did nothing in, nor when they lived; a guest whose body was made anew after the medal was spent (they dropped out and came back, or the run was opened again another day) may read nothing of it. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, up once and down again
+- **GIVEN** exactly one player offline with the medal in the bag, whom it got up on island 2
+- **WHEN** they die on island 4 and the summary shows
+- **THEN** their row says the medal had already got them up once, over the tip
+
+#### Scenario: Solo, no medal
+- **GIVEN** exactly one player offline who died with no medal in the bag
+- **WHEN** the summary shows
+- **THEN** no row speaks of it
+
+#### Scenario: A friend's medal
+- **GIVEN** a party of two in which Papo died after his medal had got him up
+- **WHEN** Yuni's summary shows
+- **THEN** Papo's row says nothing of the medal
+
+### Requirement: What a landing says of the sea's help
+A landing that lowers the Experiencia level SHALL say so, on the summary of a player who lived to see it, in a sentence that goes by how many times they have lived to see land (at least seven, data, in Spanish and in English), and not by the level, which comes back to the same number time and again. Every one SHALL be true at any level and for a guest, so none promises what the next run brings. No percentage follows it. A player who had died before the landing reads that their people arrived ("Experiencia levels (world easing)"). The same with exactly 1 player, offline.
+
+#### Scenario: Solo, the first landing
+- **GIVEN** exactly one player offline at level 5 who has never landed
+- **WHEN** they land
+- **THEN** the summary reads "Ayuda del mar: 3 (antes 5). Llegaste, y el mar se picó: eso es respeto."
+
+#### Scenario: Solo, a loss and a landing, over and over
+- **GIVEN** exactly one player offline at level 0
+- **WHEN** they lose a run and land the next, five times
+- **THEN** the five landings lower the level from 1 to 0 in five different sentences
+
+#### Scenario: Solo, nothing left to lower
+- **GIVEN** exactly one player offline at level 0 who lands
+- **WHEN** the summary shows
+- **THEN** it says nothing of a level that fell
+
+#### Scenario: A guest
+- **GIVEN** a guest at level 4 who lands on a friend's boat
+- **WHEN** their summary shows
+- **THEN** it says that their level went down to 2 and says nothing of what the next run brings

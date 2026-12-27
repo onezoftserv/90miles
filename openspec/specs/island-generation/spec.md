@@ -58,7 +58,7 @@ The generator SHALL place the POIs of the chain's table (`docs/ISLANDS.md`), as 
 - THEN every island has the lobster traps, the limestone cave and the flotsam line, 35–65% of the islands also have a palm grove and the rest have no palms, no two POIs are of the same kind, every pair of POI anchors is at least 12 tiles apart, and no island has a set piece
 
 ### Requirement: Escape routes
-Each island SHALL expose 2–3 escape-route POIs chosen from the chain's allowed list, with at least one always-buildable route (raft) unless the chain says otherwise. An island set up for exactly one living, connected player SHALL also expose at least one reachable route that needs no background skill and no starting item (docs/GAME_DESIGN.md §10), even where the chain overrides the raft rule. Solo otherwise uses the same base numbers as co-op. An off-graph handmade layout (the secret cay, secret-cay) exposes only the routes its layout lists instead of 2–3; the cay lists only the raft, which one player with an empty inventory can gather, build and launch, so it meets the solo guarantee. (Changes docs/ISLANDS.md "Each island rolls 2–3 escape routes" for off-graph layouts.)
+Each island SHALL expose 2–3 escape-route POIs chosen from the chain's allowed list, with at least one always-buildable route (raft) unless the chain says otherwise. An island set up for exactly one living, connected player SHALL also expose at least one reachable route that needs no background skill and no starting item (docs/GAME_DESIGN.md §10), even where the chain overrides the raft rule. Solo otherwise uses the same base numbers as co-op but for thirst (survival-meters "Thirst"). An off-graph handmade layout (the secret cay, secret-cay) exposes only the routes its layout lists instead of 2–3; the cay lists only the raft, which one player with an empty inventory can gather, build and launch, so it meets the solo guarantee. (Changes docs/ISLANDS.md "Each island rolls 2–3 escape routes" for off-graph layouts.)
 
 #### Scenario: Raft always offered
 - GIVEN a chain that does not override the raft rule
@@ -178,7 +178,7 @@ The sandbar SHALL hold the ruined hut, a palm grove, the flotsam line and tide p
 #### Scenario: Two solo days on the sandbar's coconuts
 - **GIVEN** a 1-player run on the meters alone, half of each day in the sun and each night by a fire, drinking a coconut whenever thirst is under 15
 - **WHEN** two days pass
-- **THEN** thirst and hunger never reached 0 and 3 of the 7 coconuts are left
+- **THEN** hunger never reached 0, 1 of the 7 coconuts was left at the second nightfall, and thirst runs out at the end of the second night (a-solas)
 
 ### Requirement: Palm climbing
 A player SHALL gather a coconut by holding interact on a palm that still has one for the timed-interaction hold (2 s): the host puts 1 coconut in their inventory and takes 5 energy from them. A palm with no coconut left, or a player whose inventory cannot take the coconut, gains nothing and pays nothing. Climbing needs no teammate; exactly 1 player can take all 10 coconuts alone.
@@ -1079,7 +1079,7 @@ When the party is owed a wreck (crossing "Bottle with a note"), the host SHALL l
 - **THEN** the cay has no pole, no heavy find and no pick-ups of the wreck
 
 ### Requirement: Coconuts in the wind
-From the moment a squall is warned until it ends, the host SHALL now and then shake one coconut loose from a palm that still holds one, has dry walkable ground beside it and stands within the tuning's distance of a living player, at most the tuning's number per squall on an island and never two at once from one palm. Every peer SHALL see a shadow on the landing cell for the tuning's warning time before it lands. When it lands the host takes one coconut from the palm and lays one coconut pick-up there through the session's pick-up spawner; nothing is ever laid when the island is furnished, and a client lays and takes nothing. A palm stripped while the coconut fell lands nothing. In still air, with bare palms or with nobody near, nothing falls. Every number is in `coco_drops.tres`. It works the same with exactly 1 player, offline, where nothing is sent.
+From the moment a squall is warned until it ends, the host SHALL now and then shake one coconut loose from a palm that still holds one, has dry walkable ground beside it and stands within the tuning's distance of a living player, at most the tuning's number per squall on an island and never two at once from one palm. Every peer SHALL see a shadow on the landing cell for the tuning's warning time before it lands. For the last `fall_s` of it every peer SHALL see the coconut fall, faster and faster, from the crown it hung in, which draws one fewer from then on, to that cell. When it lands the host takes one coconut from the palm and lays one coconut pick-up there through the session's pick-up spawner; nothing is ever laid when the island is furnished, and a client lays and takes nothing. A palm stripped while the coconut fell lands nothing. In still air, with bare palms or with nobody near, nothing falls. Every number is in `coco_drops.tres`. It works the same with exactly 1 player, offline, where nothing is sent.
 
 #### Scenario: A shadow, then a coconut
 - **GIVEN** one offline player near a palm that holds coconuts, in a squall's gusts
@@ -1100,6 +1100,11 @@ From the moment a squall is warned until it ends, the host SHALL now and then sh
 - **GIVEN** a host and one client on an island with one palm
 - **WHEN** the host shakes it
 - **THEN** the client sees the shadow where the host said, lays no pick-up and takes no coconut from its own palm, and gets the pick-up from the host's spawner
+
+#### Scenario: It falls from its crown
+- **GIVEN** one offline player near a palm drawn with two coconuts, shaken in a squall
+- **WHEN** its shadow has shown for the warning time less `fall_s`, and then when it lands
+- **THEN** the crown is drawn with one while the palm still holds two, the coconut is drawn going from the crown to the shadow, and once it lands the crown draws what the palm holds
 
 ### Requirement: The knock
 From the tuning's island number on (the third, counting the run's first as 1), a player standing within the tuning's radius of the landing cell when the coconut lands SHALL lose the tuning's Salud, never below the tuning's floor, so a coconut never downs or kills. Before that island nobody is knocked. A player who steps out from under the shadow loses nothing. Solo: the same.
@@ -3168,7 +3173,7 @@ After it has seen the party, the plane's next pass SHALL drop a box by parachute
 - **THEN** three water pouches and two rations lie on land within a few tiles of where they stood
 
 ### Requirement: The sea brings what the next raft needs
-When a raft leaves an island with living players still on it, the host SHALL lay again, on the cells the island first laid them on, as many of its own raft materials (driftwood, inner tubes, rope) as those players fall short of a raft for them, counting what still lies where the island laid it and what they carry. A dropped player who may come back counts. Each player who stayed SHALL read once, on their own screen, that the raft left and that the sea brought more. An island that never laid all of a raft's materials (the last bar) brings nothing and says nothing. With exactly 1 player nobody stays behind, so nothing is laid and nothing is said.
+When a raft leaves an island with living players still on it, the host SHALL lay again, on the cells the island first laid them on, as many of its own raft materials (driftwood, inner tubes, rope) as those players fall short of a raft for them, counting what still lies where the island laid it and what they carry. A dropped player who may come back counts. Each player who stayed SHALL read once, on their own screen, who took the raft and that the sea brought more. An island that never laid all of a raft's materials (the last bar) brings nothing and says nothing. With exactly 1 player nobody stays behind, so nothing is laid and nothing is said.
 
 #### Scenario: Left behind on the lighthouse key
 - **GIVEN** two players whose raft took the island's only 2 inner tubes and all its driftwood and rope, one of whom carries 1 rope
@@ -3791,3 +3796,21 @@ A find that the map of a drawn island (the sandbar, the coast cay, the secret ca
 - **GIVEN** exactly one player offline on a final sandbar whose dice put a salt crust beside the raft's site
 - **WHEN** they stand at the site
 - **THEN** the words over them offer the raft, and the crust lies farther along the water
+
+### Requirement: What left in a friend's bag
+When a player leaves an island with raft materials in their bag and no raft of it goes with them (rowed away by the guard, gone from the run, or off by another route), while living players stay and no raft stands there, the host SHALL lay again as many of those materials as left, and no more than the players who stay fall short of a raft with what the site holds, what they carry and what lies on the island. One rowed away by the guard, who comes back, counts among them. The pieces SHALL lie on the cells the island first laid them on. Everybody on the island SHALL read "La marea trajo de vuelta lo que Papo llevaba pa' la balsa." when something was laid. An island that never laid all of a raft's materials brings nothing. Solo: nobody stays, so nothing is laid and nothing is said.
+
+#### Scenario: Caught with the tubes
+- **GIVEN** three friends on the lighthouse key, Papo with 2 inner tubes, chela with 1 and none on the ground
+- **WHEN** the guard rows Papo away
+- **THEN** 1 inner tube lies on the island again, and Yuni and chela read that the tide brought it back
+
+#### Scenario: Quitting with the tubes
+- **GIVEN** the same island, Papo with both tubes
+- **WHEN** Papo has left the run
+- **THEN** 2 inner tubes lie on the island again
+
+#### Scenario: Solo loses nothing to nobody
+- **GIVEN** exactly one player, offline
+- **WHEN** their run ends
+- **THEN** the island lays nothing

@@ -220,7 +220,7 @@ static func clean(text: String, names: PackedStringArray) -> String:
 static func names_of(settings: GameSettings) -> PackedStringArray:
 	var names := PackedStringArray([settings.player_name, settings.public_address, settings.last_address, settings.last_house])
 	if settings.identity != null:
-		names.append_array(PackedStringArray([settings.identity.id, settings.identity.secret]))
+		names.append_array(PackedStringArray([settings.identity.id, settings.identity.key]))
 	names.append_array(RunTrail.party_names())
 	return names
 

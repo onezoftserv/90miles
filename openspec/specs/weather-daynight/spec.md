@@ -351,7 +351,7 @@ While the screen fade fully covers the screen, the `CanvasModulate` of the run S
 - **THEN** the tint blends from the previous phase's colour as before
 
 ### Requirement: Night darkness
-In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL be darkened by `darkness` (0.8) everywhere except within `night_sight_tiles` (2.5) of that peer's own living player and within the pool of each lit fire (its company radius) and each lit light (lamp, torch, raft lamp, flare), with the dark coming on over `edge_tiles` in `edge_steps` hard steps. The dark comes down slowly, by the clock alone: a `dusk_share` of it over the last `dusk_s` seconds of the phase before, all of it by `close_s` seconds into the night, and it opens again over the first `open_s` seconds after it, never faster than `fade_s` for the whole of it. While it closes the player's own circle closes too, from `dusk_sight_tiles` to `night_sight_tiles`. It is drawing only: the host never asks what a player could see, HUD layers are not darkened, and nothing a player may do changes. A lone player's screen follows the same rule.
+In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL be darkened by `darkness` (0.8) everywhere except within `night_sight_tiles` (2.5) of that peer's own living player and within the pool of each lit fire (its company radius) and each lit light (lamp, torch, raft lamp, flare), with the dark coming on over `edge_tiles` in `edge_steps` hard steps. The dark comes down slowly, by the clock alone: a `dusk_share` of it over the last `dusk_s` seconds of the phase before, all of it by `close_s` seconds into the night, and it opens again over the first `open_s` seconds after it, never faster than `fade_s` for the whole of it. What a fade has covered SHALL come up as dark as its hour at once, as a run's first picture does, with no dark seen closing or opening behind it. While it closes the player's own circle closes too, from `dusk_sight_tiles` to `night_sight_tiles`. It is drawing only: the host never asks what a player could see, HUD layers are not darkened, and nothing a player may do changes. A lone player's screen follows the same rule.
 
 #### Scenario: A lamp shows more than bare eyes
 - **GIVEN** one offline player at night
@@ -372,6 +372,11 @@ In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL b
 - **GIVEN** a host in the last seconds of dusk
 - **WHEN** a client joins
 - **THEN** both screens are as dark as each other, for both read the same clock
+
+#### Scenario: Solo, ashore at night
+- **GIVEN** one offline player who lands on an island at 23:00, from a sea whose night is lighter
+- **WHEN** the travel's fade clears
+- **THEN** the island is as dark as its night from the first picture, and nothing is seen closing in
 
 ### Requirement: The night goes faster while the party sleeps
 While every living player on the island is asleep (dead players, players who left by a route and taken captives are not counted; a downed, captive or disconnected player is counted and is not asleep; a player at the dominoes table counts as asleep, survival-meters "A night at the dominoes table"), the host SHALL run its simulation `sleep_rate` (20) times faster, or `table_rate` (6) while anyone is at the dominoes table, whose eyes are open, and at the ordinary pace at every other time. The whole night (300 s) goes by in 15 s of the player's time. While anyone alive is out on a crossing the pace SHALL be the ordinary one, whoever sleeps: they steer with their own hands. A player asleep in a bed is asleep at any hour (survival-meters "A day in the family's bed"), so a party that all sleeps, some in a bed and the rest the night's sleep, or all in a bed in daylight, goes faster too. A player in a siesta or waiting for the dark (survival-meters "Waiting for the dark") counts as asleep too, so a party that all rests by day lets the day go by at the same pace. The faster pace is one switch on the host's time, so the clock, the weather cycle and its warnings, the raid's delay, warning and length, the patrols' laps, the fires' burn and the meters all advance through the same seconds they would have taken awake, in steps of the world no longer than `longest_step_s` (0.1 s): the host takes more steps a second instead of longer ones, and the usual number again when the pace returns. No time of day is set, no phase is skipped and no schedule is moved. The pace returns to ordinary the moment any counted player is not asleep, and when the island is left. Clients are not sped up: they follow the host's state, and the host sends the sky when the pace returns to ordinary. What waits on a person or a line on the host keeps real seconds meanwhile (coop-networking "Rest on every peer"). A party of one is everyone: a lone sleeping player's night goes faster, and so does a lone player's day in a bed (720 s of the clock in 36 s).
@@ -871,11 +876,16 @@ The night's tint and darkness SHALL NOT darken the plate or the words of a speec
 - **THEN** less than half of the dark is held off where the plate is, and none once the line is gone
 
 ### Requirement: What the weather is good for
-As a squall starts, each peer's own player ashore SHALL say one line by what is on the island: with a raft on the beach and a patrol, that the patrol does not go out and now is the time to leave, with its cost; with a patrol and no raft, that fires go out and the patrol is in port; with no patrol, that no fire will last. As the trade wind starts, a player whose raft has a sail SHALL say that now is the time where the island offers a way out on the raft that needs that wind, unless a launch there must wait for the dark. With no sail, or where no way out needs the wind, nothing is said: the sail pulls the same in any weather. At sea neither is said. It is drawing only and changes nothing in the simulation. With exactly 1 player, offline, it SHALL be the same.
+As a squall starts, each peer's own player ashore SHALL say one line by what is on the island: with a raft on the beach that may leave (one at 30 or more) and a patrol, that the patrol does not go out and now is the time to leave, with its cost; with a patrol and no raft, or one too loose to leave, that fires go out and the patrol is in port; with no patrol, that no fire will last. As the trade wind starts, a player whose raft has a sail and may leave SHALL say that now is the time where the island offers a way out on the raft that needs that wind, unless a launch there must wait for the dark, and not to a player who could ride the Gulf Stream (escape-routes "Ride the Gulf Stream"), whose crossing is shorter and whose place a breeze takes. With no sail, or where no way out needs the wind, nothing is said: the sail pulls the same in any weather. At sea neither is said. It is drawing only and changes nothing in the simulation. With exactly 1 player, offline, it SHALL be the same.
 
 #### Scenario: Solo, a raft and a patrol
 - **WHEN** a squall starts on a patrolled island where a lone player has a raft on the beach
 - **THEN** the player says the patrol does not go out in this rain and that it is now
+
+#### Scenario: Solo, a raft too loose to leave
+- **GIVEN** exactly one offline player on a patrolled island with their raft at 18 on the beach
+- **WHEN** a squall starts
+- **THEN** the player says that fires go out and the patrol is in port, and nothing of leaving
 
 #### Scenario: No patrol
 - **WHEN** a squall starts on an island with no patrol
@@ -891,6 +901,11 @@ As a squall starts, each peer's own player ashore SHALL say one line by what is 
 
 #### Scenario: Solo, a wind that opens nothing
 - **GIVEN** exactly one offline player on an island that offers no way out under sail, with a sail on the raft
+- **WHEN** the trade wind starts
+- **THEN** the player says nothing of leaving
+
+#### Scenario: Solo, one who can ride the Stream
+- **GIVEN** exactly one offline Maestro with a compass and charts, on the last bar, with a sail on the raft
 - **WHEN** the trade wind starts
 - **THEN** the player says nothing of leaving
 
@@ -947,7 +962,7 @@ Going on with a kept run SHALL not be a restart of the island. A squall SHALL co
 - **THEN** the tied boat is still tied and carries them once the storm has passed, and the lost one is still gone
 
 ### Requirement: Rain with the sun out
-When a squall's first drops are drawn while the noon sun is still out, a peer's own player who stands in it (in the open, on land or on a deck) SHALL say one of the data's handwritten lines, once a run, in turn after whatever they are saying: that it rains with sun and that the sun burns as before. It SHALL be the one this player has not heard, or heard longest ago. In the shade, in the water, outside 10:00 to 16:00 or with a screen over the run nothing is said. No meter changes. With exactly 1 player, offline, the one player says it.
+When a squall's first drops are drawn while the noon sun is still out, a peer's own player who stands in it, in the open, SHALL say one of the data's handwritten lines, once a run, in turn after whatever they are saying: that the sun burns as before. It SHALL be the one they have not heard, or heard longest ago. In the shade, in the water, outside 10:00 to 16:00, under a screen or before a hurricane nothing is said. No meter changes. With exactly 1 player, offline, the one player says it.
 
 #### Scenario: Solo, drops at noon
 - **GIVEN** one offline player in the open at 11:00 with a squall 40 s away
@@ -959,6 +974,11 @@ When a squall's first drops are drawn while the noon sun is still out, a peer's 
 - **WHEN** the first drops fall
 - **THEN** they say nothing of the sun
 
+#### Scenario: Solo, a hurricane's first drops
+- **GIVEN** one offline player in the open at noon on the storm key
+- **WHEN** the hurricane is 8 s away and its first drops fall
+- **THEN** they say nothing of the sun, and a later squall still gets its line
+
 ### Requirement: The first picture is as dark as its hour
 The first picture a player sees of a run SHALL be as dark as the clock and the sky say, with no change of its own before or after. Only what changes afterwards SHALL come little by little. The same with exactly 1 player, offline.
 
@@ -966,3 +986,29 @@ The first picture a player sees of a run SHALL be as dark as the clock and the s
 - **GIVEN** exactly one player offline whose run begins at dawn
 - **WHEN** the island is first drawn
 - **THEN** it is as dark as that hour asks for, and from there it only clears
+
+### Requirement: The norte closes the sky at night
+When the norte's level that greys the sky comes at night, the player SHALL say it in words of the night (no stars or moon, and no water from the still tomorrow), and never that the sun has gone. It SHALL have at least three ways in Spanish and in English, chosen like those of any other news. By day, and for the other levels, the usual lines are said. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, at midnight
+- **GIVEN** exactly 1 offline player on a reef, at night, with the norte at level 1
+- **WHEN** level 2 comes
+- **THEN** the player speaks of the stars or the moon, and says that the still gives no water tomorrow
+
+#### Scenario: Solo, at noon
+- **GIVEN** the same player by day
+- **WHEN** level 2 comes
+- **THEN** one of the usual lines is said
+
+### Requirement: A hollow with no cave is told as one
+Where the tide's inner chamber lies beside a roof and not a cave (the coast cay's guard post, its fishing village, the lighthouse keeper's house), what each player says of it at high and at low tide SHALL speak of a hollow in the rocks and never of a cave. On the islands with a cave (the reef, El Loco's key) it stays the cave's. When it is said, how often and to whom are as "The cave's tide is told" has them. With exactly 1 player, offline, it is the same.
+
+#### Scenario: Solo, in the fishing village
+- **GIVEN** 1 player, offline, 1 tile from the crevice by the village's houses
+- **WHEN** the tide is high, and then low
+- **THEN** they say that a hollow in the rocks is full of water, and then that it dried and has a crack at the bottom
+
+#### Scenario: Solo, on the reef
+- **GIVEN** 1 player, offline, 1 tile from the crevice by the reef's cave
+- **WHEN** the tide is high, and then low
+- **THEN** they say it of the back of the cave

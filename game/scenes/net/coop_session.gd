@@ -363,6 +363,10 @@ var _patience: LinePatience = LinePatience.new()
 var _beat_left_s: float = 0.0
 ## Host: seconds left for each connected peer to send its join request, or to hang up once refused.
 var _awaiting: Dictionary[int, float] = {}
+## Client (la-firma): it has asked to come in, and the host has not asked who they are nor let them in yet.
+var _at_the_door: bool = false
+## Host (la-firma): who has been asked to prove who they are: peer -> {question, name, id, public}.
+var _asked: Dictionary[int, Dictionary] = {}
 ## Host: which player id belongs to which peer this run.
 var _identities: IdentityRegistry = IdentityRegistry.new()
 ## Host: new peers whose takeover waits for the end of the network poll (takeover-after-poll).
@@ -458,7 +462,7 @@ func start(lobby: bool = false) -> void:
 		roster[multiplayer.get_unique_id()] = GameSettings.clean_name(local_name)
 		_pintas[multiplayer.get_unique_id()] = Pinta.checked(local_pinta)
 		if local_identity != null:
-			_identities.reserve(local_identity.id, local_identity.secret, multiplayer.get_unique_id())
+			_identities.reserve(local_identity.id, local_identity.proof(), multiplayer.get_unique_id())
 		if phase == Phase.LOBBY and not carried_looks.has(multiplayer.get_unique_id()):
 			carried_looks[multiplayer.get_unique_id()] = 0
 		multiplayer.peer_connected.connect(_on_peer_connected)
@@ -498,7 +502,10 @@ func begin_run() -> bool:
 	for peer_id: int in roster:
 		if multiplayer.get_peers().has(peer_id):
 			_admit(peer_id)
-	run_begun.rpc()
+	# la-firma: whoever is still proving who they are hears it as they are let in (receive_lobby): the party may be full.
+	for peer_id: int in roster:
+		if multiplayer.get_peers().has(peer_id):
+			run_begun.rpc_id(peer_id)
 	_catch_up_all()
 	run_started.emit()
 	return true
@@ -507,22 +514,61 @@ func begin_run() -> bool:
 ## Client: sends this peer's name and identity to the host (once; the host ignores repeats).
 func _request_join() -> void:
 	var player_id: String = local_identity.id if local_identity != null else ""
-	var player_secret: String = local_identity.secret if local_identity != null else ""
-	request_join.rpc_id(HOST_ID, local_name, player_id, player_secret, local_pinta)
+	var public_key: PackedByteArray = local_identity.public_key() if local_identity != null else PackedByteArray()
+	_at_the_door = true
+	request_join.rpc_id(HOST_ID, local_name, player_id, public_key, local_pinta)
 
 
-# Host: a joiner's name and identity, once per peer. In the run it spawns the joiner, or hands it
-# back its dropped body (coop-reconnect); in the lobby it only joins the roster.
+# Host: a joiner's name and who they say they are, once per peer. la-firma: whoever brings an id and a key is
+# asked to prove it before anything else is done about them; anybody else comes in as a guest.
 @rpc("any_peer", "call_remote", "reliable")
-func request_join(player_name: String, player_id: String, player_secret: String, pinta: String = "") -> void:
+func request_join(player_name: String, player_id: String, public_key: PackedByteArray, pinta: String = "") -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := multiplayer.get_remote_sender_id()
-	if sender == HOST_ID or roster.has(sender) or _taking_over.has(sender) or not multiplayer.get_peers().has(sender):
+	if sender == HOST_ID or roster.has(sender) or _asked.has(sender) or _taking_over.has(sender) or not multiplayer.get_peers().has(sender):
 		return
 	_pintas[sender] = Pinta.checked(pinta)
+	# Into a full party only somebody who is of it already may come, so nobody else is kept waiting for their no.
+	var is_of_it: bool = not _identities.peer_for(player_id) in [IdentityRegistry.NOBODY, HOST_ID]
+	if not PlayerIdentity.is_hex(player_id, PlayerIdentity.ID_LENGTH) or not PlayerIdentity.is_public_key(public_key) or party_full() and not is_of_it:
+		_let_in(sender, player_name, "", PackedByteArray())
+		return
+	_asked[sender] = {"question": PlayerIdentity.new_question(), "name": player_name, "id": player_id, "public": public_key}
+	_awaiting[sender] = JOIN_TIMEOUT_S
+	receive_question.rpc_id(sender, _asked[sender]["question"])
+
+
+## Client (la-firma): the host asks this player to prove who they are. The key stays here. Answered once, at the
+## door: a host who went on asking all evening could be passing on what another host asks.
+@rpc("authority", "call_remote", "reliable")
+func receive_question(question: PackedByteArray) -> void:
+	if not _is_from_host() or not _at_the_door or local_identity == null:
+		return
+	_at_the_door = false
+	var signature: PackedByteArray = local_identity.answer(question)
+	# An empty one is no question of ours; and Godot cannot send bytes that are empty and alone.
+	if not signature.is_empty():
+		answer_question.rpc_id(HOST_ID, signature)
+
+
+# Host (la-firma): the answer to its question, good for once. A wrong one is no crime: they come in as a guest.
+@rpc("any_peer", "call_remote", "reliable")
+func answer_question(signature: PackedByteArray) -> void:
+	var sender := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or not _asked.has(sender) or not multiplayer.get_peers().has(sender):
+		return
+	var asked: Dictionary = _asked[sender]
+	_asked.erase(sender)
+	var proven: bool = PlayerIdentity.is_answer(signature, asked["question"], asked["id"], asked["public"])
+	_let_in(sender, asked["name"], asked["id"], PlayerIdentity.proof_of(asked["public"]) if proven else PackedByteArray())
+
+
+# Host: `sender` is `player_id` by `proof` (empty: a guest). In the run it spawns the joiner, or hands it back its
+# dropped body (coop-reconnect); in the lobby it only joins the roster.
+func _let_in(sender: int, player_name: String, player_id: String, proof: PackedByteArray) -> void:
 	_awaiting.erase(sender)
-	var outcome := _identities.claim(player_id, player_secret, sender, _is_dropped_peer)
+	var outcome := _identities.claim(player_id, proof, sender, _is_dropped_peer)
 	# coop-party-run: the network has room for one connection past a full party, so a player whose
 	# game crashed can come back before the host notices (TAKEOVER); anyone else is told the party
 	# is full and let go.
@@ -631,19 +677,19 @@ func _catch_up(peer_id: int) -> void:
 
 
 ## seguir-juntos, host: a player of the run being gone on with who may come back, by their id.
-func remember_player(id: String, secret_hash: PackedByteArray) -> void:
-	_identities.remember(id, secret_hash)
+func remember_player(id: String, proof: PackedByteArray) -> void:
+	_identities.remember(id, proof)
 	kept_ids[id] = true
 
 
-## Host: the player id `peer_id` plays under ("" for a guest), the hash of its secret, and the peer a
+## Host: the player id `peer_id` plays under ("" for a guest), the proof an id is known by, and the peer a
 ## player id is played by (0 for nobody).
 func player_id_of(peer_id: int) -> String:
 	return _identities.id_of(peer_id)
 
 
-func player_hash_of(id: String) -> PackedByteArray:
-	return _identities.hash_of(id)
+func player_proof_of(id: String) -> PackedByteArray:
+	return _identities.proof_of(id)
 
 
 func peer_playing(id: String) -> int:
@@ -762,6 +808,7 @@ func receive_group(runs: int, mile: int, landings: int) -> void:
 func receive_lobby(roster_data: Dictionary, in_run: bool, owners: Dictionary, removed: Array, removed_causes_data: Array) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
 		return
+	_at_the_door = false
 	_take_removed(removed, removed_causes_data)
 	# Bodies re-bound before this peer joined still carry their first peer in the spawn data.
 	for spawned_as: Variant in owners:
@@ -926,6 +973,7 @@ func update_roster(roster_data: Dictionary) -> void:
 func run_begun() -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
 		return
+	_at_the_door = false
 	phase = Phase.RUN
 	run_started.emit()
 
@@ -1014,6 +1062,7 @@ func _physics_process(delta: float) -> void:
 			_awaiting[peer_id] = waiting
 		else:
 			_awaiting.erase(peer_id)
+			_asked.erase(peer_id)
 			_close_peer(peer_id)
 	for peer_id: int in _dropped.keys():
 		var left: float = _dropped[peer_id] - real_s
@@ -2930,6 +2979,7 @@ func join_state() -> Dictionary:
 # player joining again within the countdown takes it back (coop-reconnect).
 func _on_peer_disconnected(peer_id: int) -> void:
 	_awaiting.erase(peer_id)
+	_asked.erase(peer_id)
 	if phase == Phase.LOBBY:
 		# Nobody is in the world yet: the name just leaves the roster.
 		_limits.erase(peer_id)
@@ -3073,11 +3123,12 @@ func change_pinta(pinta: String) -> void:
 		request_pinta.rpc_id(HOST_ID, local_pinta)
 
 
-## Host (la-pinta): a joined peer's new pinta, kept while the lobby is open; ignored in the run.
+## Host (la-pinta): a joined peer's new pinta, or one's who is being asked who they are, kept while the lobby is
+## open; ignored in the run.
 @rpc("any_peer", "call_remote", "reliable")
 func request_pinta(pinta: String) -> void:
 	var sender := multiplayer.get_remote_sender_id()
-	if not multiplayer.is_server() or phase != Phase.LOBBY or not roster.has(sender):
+	if not multiplayer.is_server() or phase != Phase.LOBBY or not (roster.has(sender) or _asked.has(sender)):
 		return
 	_keep_pinta(sender, Pinta.checked(pinta))
 

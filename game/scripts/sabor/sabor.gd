@@ -74,6 +74,36 @@ static func work_boost(worker: PlayerBody) -> float:
 	return best
 
 
+## por-que-se-mueve: the song that lifts the Ánimo of `listener` the most of those they hear now, or null. Every
+## peer: the song and who plays it are synced.
+static func heard_by(listener: PlayerBody) -> SaborSong:
+	if listener == null or not is_instance_valid(listener):
+		return null
+	var best: SaborSong = null
+	for player: PlayerBody in _party_of(listener):
+		var sabor := of(player)
+		var song: SaborSong = sabor.song() if sabor != null else null
+		if song != null and (best == null or song.morale_per_s > best.morale_per_s) and sabor.hears(listener, song.radius_tiles):
+			best = song
+	return best
+
+
+## al-despertar: what the songs that `listener` hears now still give them, each for as long as it goes on. Every peer.
+static func courses_on(listener: PlayerBody) -> Array[MeterOverTime]:
+	var running: Array[MeterOverTime] = []
+	if listener == null or not is_instance_valid(listener):
+		return running
+	for player: PlayerBody in _party_of(listener):
+		var sabor := of(player)
+		var song: SaborSong = sabor.song() if sabor != null else null
+		if song == null or sabor.song_left_s <= 0.0 or not sabor.hears(listener, song.radius_tiles):
+			continue
+		for gives: Array in [[DataEnums.Meter.MORALE, song.morale_per_s], [DataEnums.Meter.ENERGY, song.energy_per_s]]:
+			if float(gives[1]) != 0.0:
+				running.append(MeterOverTime.new(gives[0], float(gives[1]) * sabor.song_left_s, sabor.song_left_s))
+	return running
+
+
 func _ready() -> void:
 	if tuning == null:
 		tuning = SaborTuning.standard()
@@ -158,7 +188,7 @@ static func is_working(player: PlayerBody) -> bool:
 
 ## Whether `player` is alive and within `radius_tiles` of the Músico, or rides his crossing.
 func hears(player: PlayerBody, radius_tiles: float) -> bool:
-	if player == null or not is_instance_valid(player) or body == null or player.meters.dead:
+	if player == null or not is_instance_valid(player) or body == null or player.meters.dead or body.meters.dead:
 		return false
 	if player == body:
 		return true
