@@ -2492,6 +2492,9 @@ func show_swing(peer_id: int, toward: Vector2, landed: bool, weapon_id: String) 
 		return
 	var weapon: ItemData = GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null
 	if peer_id == multiplayer.get_unique_id() and not Pelea.is_thrown(weapon) and _drew_own_swing():
+		if landed:
+			# cada-golpe-a-su-tiempo: one that found nobody on this screen: what it did waits for its stroke all the same.
+			_land_swing(player, toward, weapon)
 		return
 	_draw_swing(player, toward, landed, weapon)
 
@@ -2647,7 +2650,8 @@ func draw_kill(at: Vector2, id: String = "", who: String = "") -> void:
 	var gone := entities.get_node_or_null(NodePath(who)) as Creature if not _is_unsafe_node_name(who) else null
 	# cuando-toca-el-agua: one nobody counts (the shark of a crossing's pass) falls as what it is, and its pass is over.
 	var kind: StringName = gone.data.id if id == String(UNCOUNTED_KILL) and gone != null and gone.data != null else StringName(id)
-	puff.quiet = FallenLook.lay(entities, at, kind, who if not _is_unsafe_node_name(who) else "") != null
+	var fallen := FallenLook.lay(entities, at, kind, who if not _is_unsafe_node_name(who) else "")
+	puff.quiet = fallen != null and fallen.death != CreatureArtEntry.Death.PUFF
 	add_child(puff)
 	puff.global_position = at
 	if gone != null:

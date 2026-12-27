@@ -46,6 +46,9 @@ var line_key: StringName = DEFAULT
 
 ## la-cara-del-jefe: the window it is drawn in.
 var plate: BossPlate = BossPlate.new()
+## cada-golpe-a-su-tiempo: of a bar whose boss is gone: where the blow that ended it struck (global pixels), until it is
+## seen to land; INF: there is nothing to wait for.
+var _blow_at: Vector2 = Vector2.INF
 var _longest_by: Dictionary[String, String] = {}
 
 
@@ -73,6 +76,7 @@ func _process(delta: float) -> void:
 	var was_drawn: bool = plate.visible
 	var was_raging: bool = _raging()
 	step()
+	_see_last_blow()
 	_answer(delta, was_shown, was_drawn, was_raging)
 
 
@@ -101,12 +105,10 @@ func _exit_tree() -> void:
 	if creature == null or creature.data == null or not shown or creature.get_parent() == null:
 		return
 	var left: float = 0.0 if creature.slain else clampf(creature.health_left / maxf(float(creature.data.health), 1.0), 0.0, 1.0)
-	var last_plate: BossPlate = plate.twin()
-	last_plate.say(plate.title, line if left > 0.0 else "", left, plate.mood if left > 0.0 else BossPlate.Mood.OUT, false)
-	_say_goodbye.call_deferred(creature.get_parent().get_instance_id(), last_plate)
+	_say_goodbye.call_deferred(creature.get_parent().get_instance_id(), plate.twin(), left, creature.global_position)
 
 
-static func _say_goodbye(where_id: int, last_plate: BossPlate) -> void:
+static func _say_goodbye(where_id: int, last_plate: BossPlate, left: float, blow_at: Vector2) -> void:
 	var where := instance_from_id(where_id) as Node
 	if where == null or not where.is_inside_tree() or where.is_queued_for_deletion():
 		last_plate.free()
@@ -115,17 +117,34 @@ static func _say_goodbye(where_id: int, last_plate: BossPlate) -> void:
 	last.plate.free()
 	last.plate = last_plate
 	last.add_child(last_plate)
-	last.share = last_plate.share
-	last.line = last_plate.line
+	last.share = left
+	last.line = last_plate.line if left > 0.0 else ""
+	last._blow_at = blow_at
+	# After the arms that swing: it empties in the frame of the spark.
+	last.process_priority = 1
 	where.add_child(last, false, Node.INTERNAL_MODE_BACK)
 	# Now, not a frame later: the blow's part is drawn from the first.
-	last_plate.answer(0.0, false)
+	last._see_last_blow()
+
+
+# cada-golpe-a-su-tiempo: until the stroke that killed the boss is seen to land its bar stands as it was; then it shows
+# what that blow took, and goes.
+func _see_last_blow() -> void:
+	if not _blow_at.is_finite():
+		return
+	shown = SwingArc.until_blow(self, _blow_at) > 0.0
+	if shown:
+		return
+	_blow_at = Vector2.INF
+	plate.say(plate.title, line, share, plate.mood if share > 0.0 else BossPlate.Mood.OUT, false)
+	plate.answer(0.0, false)
 
 
 ## Reads the boss and this peer's player and redraws.
 func step() -> void:
 	var creature := get_parent() as Creature
-	if creature == null or creature.data == null:
+	# cada-golpe-a-su-tiempo: nor of one that has just been killed: its last blow is still on its way (`_see_last_blow`).
+	if creature == null or creature.data == null or creature.slain:
 		return
 	var local := _local_player(creature)
 	# que-le-falta: whoever has left the island has left its boss too (their body stays by its shore).
