@@ -812,7 +812,8 @@ func _to_point(crossing: Crossing, agent: Agent, point: Interactable) -> MoveInt
 		at = _on_deck(crossing, at)
 	var to: Vector2 = at - agent.body.global_position
 	if to.length() < 3.0:
-		if not _rolled.has("offer%d" % point.get_instance_id()):
+		# The prompt keeps its thing for a moment under whoever walks (InteractPrompt.STEADY_S): it is asked standing still.
+		if agent.body.intent.direction == Vector2.ZERO and not _rolled.has("offer%d" % point.get_instance_id()):
 			_rolled["offer%d" % point.get_instance_id()] = true
 			_problem("standing on %s the prompt says %s" % [RescuePoint.Kind.keys()[(point as RescuePoint).kind] if point is RescuePoint else String(point.name), " / ".join(shell.hud.prompt.lines())])
 		return MoveIntent.new()
