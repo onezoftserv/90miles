@@ -83,7 +83,7 @@ static func _apart(one: Control, other: Control, found: PackedStringArray) -> vo
 
 
 static func _press(control: Control, found: PackedStringArray) -> void:
-	if minf(control.size.x, control.size.y) < FingerMenus.TALL - HALF:
+	if minf(control.size.x, control.size.y) < FingerMenus.row_px() - HALF:
 		found.append("%s is %.0f by %.0f" % [named(control), control.size.x, control.size.y])
 	_place(control, found)
 	var button := control as Button
@@ -118,7 +118,7 @@ static func _place(control: Control, found: PackedStringArray) -> void:
 		if above is ScrollContainer:
 			if rect.position.x < box.position.x - HALF or rect.end.x > box.end.x + HALF:
 				found.append("%s is wider than what scrolls it" % named(control))
-			if box.size.y < FingerMenus.TALL * 2.0:
+			if box.size.y < FingerMenus.row_px() * 2.0:
 				found.append("%s scrolls in %.0f pixels" % [named(control), box.size.y])
 			rect = box
 		elif ((above is PanelContainer and not in_window) or (above as Control).clip_contents) and not box.grow(HALF).encloses(rect):

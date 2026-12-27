@@ -24,6 +24,8 @@ signal recuerdos_requested
 signal settings_requested
 ## la-otra-lengua: the first launch's name window changed the language, already saved.
 signal language_changed
+## los-menus-en-grande: it changed the size of the letters, already saved; with the name as far as it is `written`.
+signal letters_changed(written: String)
 signal controls_requested
 signal credits_requested
 signal quit_requested
@@ -380,6 +382,7 @@ func ask_name(source: GameSettings) -> void:
 	add_child(name_prompt)
 	name_prompt.closed.connect(_on_name_given)
 	name_prompt.language_changed.connect(language_changed.emit)
+	name_prompt.letters_changed.connect(func() -> void: letters_changed.emit(name_prompt.field.text))
 	name_prompt.ask(source)
 
 

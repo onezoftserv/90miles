@@ -6,7 +6,8 @@ extends Control
 ## buttons do round the middle. A tap on a mark, or on its name in the list at the side, rings every one of
 ## its kind and lights the name, and brings the nearest into sight when none is.
 ##
-## FingerMenus builds it and PhoneFrame brings the fingers, both only on a phone. It sends nothing and changes
+## FingerMenus builds it and PhoneFrame brings the fingers. los-menus-en-grande: on a computer, for whoever reads in
+## large letters, the `whole` island stands still in it and only the names are pressed. It sends nothing and changes
 ## nothing of the run.
 
 const GROUP: StringName = &"finger_map"
@@ -24,6 +25,8 @@ const EDGE_PX: float = 24.0
 ## Kept round what is known, in cells, when the chart opens on it.
 const ROUND_CELLS: int = 2
 
+## The island is never larger than the box: there is nothing to drag nor to bring nearer.
+var whole: bool = false
 var page: MapPage = null
 var chart: Control = null
 ## The kind rung now, or none.
@@ -111,7 +114,7 @@ func open() -> void:
 	_size_chart()
 	_place(Vector2.ZERO)
 	var known: Rect2i = _known()
-	if known.has_area():
+	if known.has_area() and not whole:
 		var room: Vector2 = (size - _edges()) / Vector2(known.size)
 		go_to(floori(minf(room.x, room.y)), size / 2.0)
 		_bring(Vector2(known.position) + Vector2(known.size) / 2.0, size / 2.0)
@@ -302,7 +305,7 @@ func _name_of(kind: StringName) -> Button:
 	# cual-es-cual: a friend's name is nobody's to translate.
 	made.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	made.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	made.custom_minimum_size.y = FingerMenus.TALL
+	made.custom_minimum_size.y = FingerMenus.row_px()
 	made.toggled.connect(func(_on: bool) -> void: light(kind))
 	return made
 

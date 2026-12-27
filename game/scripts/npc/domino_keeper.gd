@@ -123,10 +123,16 @@ func _place() -> void:
 		kept.append(cells[at])
 	var code: PackedInt32Array = DominoCode.roll(seed_value, table.dials)
 	_codes[index] = code
-	var pick: int = absi(seed_value) % maxi(table.clues_es.size(), 1)
+	var pick: int = paper_of(table, keeper.travel.run_seed(), index)
 	var es: String = DominoCode.clue(code, table.clues_es[pick], table.pip_words_es) if pick < table.clues_es.size() else ""
 	var en: String = DominoCode.clue(code, table.clues_en[pick], table.pip_words_en) if pick < table.clues_en.size() else ""
 	place.rpc(index, IslandLayout.cell_center(cells[0]), IslandLayout.cell_center(cells[1]), es, en, _emptied.has(index), keeper.travel.history.current_id())
+
+
+## lo-que-hay-aqui: which of `box_table`'s clues is written by the box of island `index` in the run `run_seed`: the
+## run draws the first, and each next island takes the next one, so no joke is read twice in a run.
+static func paper_of(box_table: DominoBoxTable, run_seed: int, index: int) -> int:
+	return posmod(hash(run_seed) + box_table.islands.find(index), maxi(box_table.clues_es.size(), 1))
 
 
 ## Where a box and its clue go on `built`: [box cell, clue cell], or [] on an island with fewer

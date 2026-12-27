@@ -153,12 +153,17 @@ The plain copy and the phone SHALL keep their sentences letter for letter. To ex
 - **THEN** the field read "Alguien", and the same lobby is tried again
 
 ### Requirement: First-launch name
-While the player name is "Balsero" and this install has never been asked, the title SHALL open a name window over the menu: "¿Cómo te llamas?", a text field with the focus and "Listo". With a name from a platform ("The name a platform gives") the field SHALL open with it, selected, so that writing takes its place; a gamepad's letters open with the name in them, as with the last address, where Start keeps it and X takes it out. "Listo" or Enter saves the cleaned name; a blank, or the platform's name left as it came, saves none, and the game goes on calling the player by the platform's name, or "Balsero" without one. Esc skips, with the same result. Either way the install is marked as asked and never asked again, and whatever waits for the player's name goes on once this window closes, whether or not a name was saved; "Ajustes" still changes the name. A join from outside the game goes ahead, and the window waits for a later title.
+While the player name is "Balsero" and this install has never been asked, the title SHALL open a name window over the menu: "¿Cómo te llamas?", a text field with the focus, "Listo" and, on a computer, "Letra grande", which is written in letters of 16 px with either size. The window is made again when the size changes and keeps what the field had, a platform's name too. With a name from a platform ("The name a platform gives") the field SHALL open with it, selected, so that writing takes its place; a gamepad's letters open with the name in them, as with the last address, where Start keeps it and X takes it out. "Listo" or Enter saves the cleaned name; a blank, or the platform's name left as it came, saves none, and the game goes on calling the player by the platform's name, or "Balsero" without one. Esc skips, with the same result. Either way the install is marked as asked and never asked again, and whatever waits for the player's name goes on once this window closes, whether or not a name was saved; "Ajustes" still changes the name. A join from outside the game goes ahead, and the window waits for a later title.
 
 #### Scenario: A first launch, solo
 - **GIVEN** a fresh install, offline, with exactly 1 player
 - **WHEN** the title shows
 - **THEN** the name window is open with the text field focused, and no title button has the focus
+
+#### Scenario: Large letters before anything else
+- **GIVEN** the name window on a first launch on a computer, offline, with exactly 1 player, and "Yuni" written in it
+- **WHEN** the player goes down to "Letra grande" with the arrows or the stick and presses it
+- **THEN** "Grande" is saved, the window and the title are in the large letters, "Yuni" is still written, and the same button, now "Letra normal", has the focus and takes it all back
 
 #### Scenario: A name given
 - **GIVEN** the name window on a first launch

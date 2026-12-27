@@ -45,6 +45,8 @@ const NEVER_LANDED: String = "Este todavía no ha visto la Yuma."
 ## antes-de-zarpar: the flag's node on a button of the list, and its distance from the button's end.
 const LANDED_FLAG: StringName = &"Landed"
 const FLAG_GAP: int = 6
+## Its width and the air before it. FLAG_GAP lies in the button's own margin.
+const FLAG_ROOM_PX: float = 13.0
 const CONTENT_TYPE: StringName = &"backgrounds"
 const RECIPES: StringName = &"recipes"
 ## cada-oficio-su-lugar: the window's width and the gap between the list and the words (the scene's own).
@@ -176,6 +178,7 @@ func ask(source: GameSettings, slot: int = 0, dealt: String = "") -> void:
 		_list.add_child(button)
 		if has_landed(id):
 			button.add_child(_landed_flag())
+			button.custom_minimum_size.x = button.get_combined_minimum_size().x + FLAG_ROOM_PX
 		if id == open_on or (focused == null and id == saved):
 			focused = button
 	if focused == null and _list.get_child_count() > 0:
@@ -298,9 +301,10 @@ func _show_items(box: HBoxContainer, pictures: Array[Texture2D]) -> void:
 
 
 # cada-oficio-su-lugar: gives the words the room of the longest oficio, so going down the list never
-# moves the window. On a phone the window is as big as the picture and the words scroll (FingerMenus).
+# moves the window. On a phone, and in large letters, the window is as big as the picture and the words scroll
+# (FingerMenus).
 func _keep_height() -> void:
-	if TouchNames.on:
+	if TouchNames.on or Letra.is_large():
 		return
 	var about: VBoxContainer = %About
 	var room: float = PANEL_WIDTH - _panel_padding() - _list.get_combined_minimum_size().x - LIST_GAP

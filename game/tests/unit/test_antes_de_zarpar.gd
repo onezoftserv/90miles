@@ -153,6 +153,28 @@ func test_the_oficio_window_marks_the_ones_that_landed() -> void:
 	assert_eq(asked.landings_line(&"musico"), "", "not before any run has landed")
 
 
+func test_the_flag_of_a_landed_oficio_covers_no_word_of_it() -> void:
+	for language: String in ["es", "en"]:
+		Habla.set_locale(language)
+		var asked := OFICIO_SCENE.instantiate() as OficioScreen
+		add_child_autofree(asked)
+		for id: StringName in OficioScreen.background_ids(GameState.content):
+			_perfil(func(perfil: Perfil) -> void:
+				perfil.won = true
+				perfil.landings = 1
+				perfil.add_count(Perfil.LANDED_AS_COUNT % String(id), 1))
+			var chosen := _settings()
+			chosen.background_id = id
+			asked.ask(chosen)
+			await wait_process_frames(2)
+			var button: Button = asked.buttons()[asked.ids.find(id)]
+			var flag := button.get_node(NodePath(OficioScreen.LANDED_FLAG)) as Control
+			var words: float = button.get_theme_font(&"font").get_string_size(button.text, HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size(&"font_size")).x
+			var from: float = button.get_theme_stylebox(&"normal").get_margin(SIDE_LEFT) + button.icon.get_width() + button.get_theme_constant(&"h_separation")
+			assert_lte(from + words, flag.position.x, "%s, %s" % [id, language])
+	Habla.set_locale("es")
+
+
 ## Through the shell: the first landing as each oficio is a prize, the second is not.
 func test_solo_the_first_landing_as_an_oficio_is_a_prize() -> void:
 	_settings()

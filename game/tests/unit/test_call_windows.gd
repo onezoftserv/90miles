@@ -12,6 +12,8 @@ extends GutTest
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const PATROL_DIR: String = "res://resources/creatures"
 const NIGHT_S: float = 430.0
+const CICLON: GDScript = preload("res://tests/unit/test_el_ciclon_solo.gd")
+const TOMAS: StringName = &"tomas"
 var settings_path: String = UserTmp.path("test_call_windows_settings.cfg")
 
 var shell: GameShell = null
@@ -290,3 +292,61 @@ func test_a_solo_players_own_figure_is_never_under_a_call_window() -> void:
 	hud.call_windows.tick(0.0)
 	var rect: Rect2 = hud.call_windows.rect_of(hud.call_windows.count() - 1)
 	assert_false(rect.intersects(hud.local_figure_rect()), "the window is clear of the player's figure")
+
+
+# lo-que-hay-aqui: whoever will not ride says why as the raft leaves, and a lone player leaves with it.
+func test_solo_a_goodbye_is_read_whole_at_sea_and_a_patrols_call_is_not() -> void:
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	shell.seed_source = func() -> int: return CICLON.RUN_SEED
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	var session: CoopSession = shell.session
+	var body: PlayerBody = session.body(CoopSession.HOST_ID)
+	body.player_input.enabled = false
+	shell.island.with_creatures = false
+	await wait_physics_frames(2)
+	var windows: CallWindows = shell.hud.call_windows
+	windows.set_process(false)
+	var fade: Array[bool] = [false]
+	windows.covered = func() -> bool: return fade[0]
+	var raft: Raft = CICLON._build_raft(shell)
+	assert_not_null(raft)
+	if raft == null:
+		return
+	body.global_position = raft.global_position
+	# At night, with the patrol boats sent away: one in sight refuses the launch.
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(NIGHT_S)
+	for boat: Creature in LaunchSight.boats_of(session):
+		boat.set_physics_process(false)
+		(boat.brain as PatrolRoute).enter(PatrolRoute.State.AWAY)
+		boat.state_id = PatrolRoute.State.AWAY
+	var people := NpcKeeper.of(session)
+	people.talk_of(TOMAS)
+	people.companions._join(TOMAS, session.to_local(raft.global_position) + Vector2(16.0, 0.0))
+	var guard := Node2D.new()
+	session.add_child(guard)
+	guard.global_position = raft.global_position
+	windows.show_call(guard, "¡Alto ahí!")
+	assert_true(session.start_route_for(CoopSession.HOST_ID, &"raft"), "the raft leaves without him")
+	assert_true(String(people.companions.last_call).begins_with("tomas_refuse"), "he says why: %s" % people.companions.last_call)
+	assert_true(windows.away(), "the lone player is at sea")
+	windows.tick(0.1)
+	assert_eq(windows.count(), 1, "the guard's call goes, his stays")
+	assert_true(windows.speaker_of(0) is CompanionBody)
+	var goodbye: String = windows.text_of(0)
+	assert_eq(windows.side_of(0), CallWindows.Side.NONE, "with no tail: he is not in the picture")
+	var at: Rect2 = windows.rect_of(0)
+	assert_true(Rect2(Vector2.ZERO, CallWindows.VIEW).encloses(at), "inside the view: %s" % at)
+	# The launch covers the picture for about a second: that is not his time.
+	fade[0] = true
+	windows.tick(0.9)
+	fade[0] = false
+	windows.speaker_of(0).free()
+	windows.tick(CallWindows.show_s(goodbye) - 0.2)
+	assert_eq(windows.count(), 1, "his whole time after it, whatever became of his cay")
+	assert_eq(windows.text_of(0), goodbye)
+	assert_eq(windows.rect_of(0).size, at.size)
+	windows.tick(0.2)
+	assert_eq(windows.count(), 0, "and then it goes")

@@ -45,6 +45,7 @@ func _ready() -> void:
 	back_button.pressed.connect(closed.emit)
 	room.resized.connect(_keep_whole_rows, CONNECT_DEFERRED)
 	_keep_whole_rows.call_deferred()
+	ReadOn.hold(scroll, is_visible_in_tree)
 
 
 func _row_px() -> int:
@@ -92,10 +93,8 @@ func _say(line: String, style: StringName) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		closed.emit()
-	elif event.is_action_pressed(&"ui_down", true):
-		scroll.scroll_vertical += SCROLL_ROWS * _row_px()
-	elif event.is_action_pressed(&"ui_up", true):
-		scroll.scroll_vertical -= SCROLL_ROWS * _row_px()
+	elif ReadOn.takes(event):
+		scroll.scroll_vertical += ReadOn.way_of(event) * SCROLL_ROWS * _row_px()
 	else:
 		return
 	if is_inside_tree():

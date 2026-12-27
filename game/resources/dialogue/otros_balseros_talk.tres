@@ -25,8 +25,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"otros_balseros_greet_3"
 speaker_id = &"otros_balseros"
-text_es = "Las matas de coco son del que llegue primero, eso queda claro. Pero lo que tenemos ahí amontonao se cambia, si traes algo."
-text_en = "The coconut palms belong to whoever gets there first, let's be clear. But what's in that pile we'll swap, if you've got something."
+text_es = "Lo que trae el mar es del que llegue primero, eso queda claro. Pero lo que tenemos ahí amontonao se cambia, si traes algo."
+text_en = "Whatever the sea brings belongs to whoever gets there first, let's be clear. But what's in that pile we'll swap, if you've got something."
 
 [sub_resource type="Resource" id="State_greet"]
 script = ExtResource("2_state")
@@ -605,8 +605,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"otros_balseros_greet_otra_vez_2"
 speaker_id = &"otros_balseros"
-text_es = "Lo mismo de siempre: los cocos son del que llegue primero, y lo que tenemos ahí amontonao se cambia, si traes algo."
-text_en = "Same as always: the coconuts belong to whoever gets there first, and what's in that pile we'll swap, if you've got something."
+text_es = "Lo mismo de siempre: lo que trae el mar es del que llegue primero, y lo que tenemos ahí amontonao se cambia, si traes algo."
+text_en = "Same as always: whatever the sea brings belongs to whoever gets there first, and what's in that pile we'll swap, if you've got something."
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
 script = ExtResource("2_state")
@@ -627,8 +627,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"otros_balseros_greet_otra_vez_b_2"
 speaker_id = &"otros_balseros"
-text_es = "Los cocos, del que llegue primero. Lo del montón se cambia, no se fía, que aquí to' el mundo 'tá de paso. ¿Qué traes?"
-text_en = "Coconuts: first come, first served. The pile's for trade, no credit: we're all just passing through. What have you got?"
+text_es = "Lo que trae el mar, del que llegue primero. Lo del montón se cambia, no se fía, que aquí to' el mundo 'tá de paso. ¿Qué traes?"
+text_en = "What the sea brings: first come, first served. The pile's for trade, no credit: we're all just passing through. What have you got?"
 
 [sub_resource type="Resource" id="State_greet_otra_vez_b"]
 script = ExtResource("2_state")
@@ -649,8 +649,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"otros_balseros_greet_otra_vez_c_2"
 speaker_id = &"otros_balseros"
-text_es = "Si traes algo, lo que 'tá ahí amontonao se cambia. Los cocos no, que esos son del que llegue primero, y mi socio duerme debajo de la mata."
-text_en = "If you've got something, we'll swap for what's in that pile. Not the coconuts: those go to whoever gets there first, and my buddy sleeps under the palm."
+text_es = "Si traes algo, lo que 'tá ahí amontonao se cambia. Lo que trae el mar no, que eso es del que llegue primero, y mi socio duerme en la orilla."
+text_en = "If you've got something, we'll swap for what's in that pile. Not what the sea brings: that goes to whoever gets there first, and my buddy sleeps on the shore."
 
 [sub_resource type="Resource" id="State_greet_otra_vez_c"]
 script = ExtResource("2_state")
@@ -1019,7 +1019,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_balseros_la_soga_done_b_1"
 speaker_id = &"otros_balseros"
 text_es = "Dos rollos, y de los buenos. El peluquero ya la 'tá peinando."
-text_en = "Two coils, and good ones. The hairdresser is already combing it out."
+text_en = "Two coils, and good ones. The hairdresser is already combing them out."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_otros_balseros_balseros_la_soga_done_b_2"]

@@ -12,6 +12,8 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## How long each warning line has the row to itself; one that asks something of the reader stays past
 ## it until it lands or is done (el-aviso-primero).
 @export var line_s: float
+## la-ola-manda: how long before it lands a swell takes the row back from any newer call, for whoever is loose.
+@export var grip_s: float = 1.5
 ## con-los-ojos-en-el-mar: how long a line of two rows must have been up to count as read: one cut shorter by a
 ## danger comes back whole after it, one read this long does not come back.
 @export var read_s: float = 2.5

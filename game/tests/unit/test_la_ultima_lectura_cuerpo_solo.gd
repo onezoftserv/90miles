@@ -403,6 +403,21 @@ func test_solo_thirsty_in_the_rain_they_look_for_something_to_catch_it_with() ->
 			assert_true(line.text_en.to_lower().contains("tarp") or line.text_en.contains("rain catcher"), "%s: %s" % [line.id, line.text_en])
 
 
+# lo-que-hay-aqui: low spirits in the rain ask for no fire.
+func test_solo_with_low_spirits_in_the_rain_they_ask_for_no_fire() -> void:
+	_start()
+	session.sky.weather.start_weather(&"squall")
+	body.meters.morale = 45.0
+	assert_eq(_next(), &"morale_50_lloviendo")
+	body.meters.morale = 20.0
+	assert_eq(_next(), &"morale_25_lloviendo")
+	for key: StringName in [&"morale_50_lloviendo", &"morale_25_lloviendo"]:
+		assert_gte(_lines().count(key), 3, String(key))
+		for line: DialogueLineData in _lines().pool(key):
+			assert_false(line.text_es.to_lower().contains("candela"), "%s: %s" % [line.id, line.text_es])
+			assert_false(line.text_en.to_lower().contains("fire"), "%s: %s" % [line.id, line.text_en])
+
+
 func test_solo_at_sea_nobody_asks_for_a_well() -> void:
 	_start()
 	body.left_island = true

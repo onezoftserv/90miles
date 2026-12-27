@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/shell/name_prompt.gd" id="1_prompt"]
+[ext_resource type="FontVariation" path="res://assets/fonts/menu_font.tres" id="2_large"]
 
 [node name="NamePrompt" type="Control"]
 layout_mode = 3
@@ -67,3 +68,11 @@ text = "Listo"
 unique_name_in_owner = true
 auto_translate_mode = 2
 layout_mode = 2
+
+[node name="Letters" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_fonts/font = ExtResource("2_large")
+theme_override_font_sizes/font_size = 16
+text = "Letra grande"

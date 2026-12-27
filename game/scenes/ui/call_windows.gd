@@ -13,7 +13,8 @@ extends Control
 ## call. It reads the speakers' positions and draws; it never writes game state. Quick chat and signs
 ## keep their world speech bubbles.
 ## letra-entera: a player away from the island (at sea, or waiting on the next shore) gets no window of a
-## speaker on it, and those on show close as they leave.
+## speaker on it, and those on show close as they leave. lo-que-hay-aqui: but for a companion's: whoever stays
+## behind calls out as the party puts to sea, and that is read whole, where it was, with no tail.
 ## se-habla-a-bordo: a companion aboard a crossing is heard by its riders alone (`hears`), and its window
 ## goes under the vessel (`place_under`), out to the side it sits on, with the tail up: whatever comes at
 ## the riders comes from the north and the sides, and the words never cover it, nor what the prompt says.
@@ -22,7 +23,7 @@ extends Control
 ## place beside its speaker for as long as it covers nobody there. The call of a speaker who is off the screen has one
 ## place, at the top in the middle under the rows (`place_far`), so nothing that happens at an edge is under it.
 
-enum Side { BOTTOM, TOP, LEFT, RIGHT }
+enum Side { BOTTOM, TOP, LEFT, RIGHT, NONE }
 
 ## The window's theme variation: the `window_thin` stylebox with content margins 4/1/4/1.
 const VARIATION: StringName = &"HudCall"
@@ -103,6 +104,11 @@ class Shown extends RefCounted:
 	var far: bool = false
 	var off: Vector2 = Vector2.INF
 	var bear_s: float = 0.0
+	## lo-que-hay-aqui: a companion's; whether the viewer has put to sea with it still on show; and whether it has
+	## waited for the picture that a launch covers.
+	var of_friend: bool = false
+	var parted: bool = false
+	var waited: bool = false
 
 
 func _ready() -> void:
@@ -126,6 +132,11 @@ func away() -> bool:
 	if not is_instance_valid(session):
 		return false
 	return session.off_island(local_peer if local_peer != 0 else session.multiplayer.get_unique_id())
+
+
+# lo-que-hay-aqui: whether the viewing player left the island by a route. A captive held off it did not.
+func _has_sailed() -> bool:
+	return is_instance_valid(session) and session.has_left(local_peer if local_peer != 0 else session.multiplayer.get_unique_id())
 
 
 ## se-habla-a-bordo: whether the viewing player hears `speaker`: one aboard a crossing if they ride it, any
@@ -312,6 +323,9 @@ func show_call(speaker: Node2D, text: String) -> void:
 		# A replaced call is the latest: it stacks over the others.
 		_calls.erase(shown)
 		_calls.append(shown)
+	shown.of_friend = speaker is CompanionBody and sea_look_of(speaker) == null
+	shown.parted = false
+	shown.waited = false
 	shown.text = text
 	shown.off = Vector2.INF
 	shown.far = false
@@ -355,13 +369,19 @@ func side_of(index: int) -> int:
 ## Runs the calls' clocks `delta` seconds on and places the windows for this frame.
 func tick(delta: float) -> void:
 	var under_fade: bool = covered.call()
+	var sailed: bool = _has_sailed()
 	for shown: Shown in _calls.duplicate():
+		var here: bool = is_instance_valid(shown.speaker) and shown.speaker.is_inside_tree() and hears(shown.speaker)
+		shown.parted = not here and shown.of_friend and sailed
+		if shown.parted and under_fade and not shown.waited:
+			shown.waited = true
+			shown.wait_s = COVER_WAIT_S
 		if under_fade and shown.wait_s > 0.0:
 			shown.wait_s -= delta
 		else:
 			shown.wait_s = 0.0
 			shown.left_s -= delta
-		if shown.left_s <= 0.0 or not is_instance_valid(shown.speaker) or not shown.speaker.is_inside_tree() or not hears(shown.speaker):
+		if shown.left_s <= 0.0 or not (here or shown.parted):
 			_calls.erase(shown)
 			shown.panel.queue_free()
 			shown.panel.visible = false
@@ -375,6 +395,12 @@ func tick(delta: float) -> void:
 		shown.panel.visible = not screen_shown
 		var size: Vector2 = shown.panel.get_combined_minimum_size()
 		shown.panel.size = size
+		if shown.parted:
+			shown.rect = place(Vector2(shown.rect.position.x + floorf(size.x / 2.0), shown.rect.end.y + TAIL_PX), size, avoid_rects, taken)
+			shown.side = Side.NONE
+			shown.panel.position = shown.rect.position
+			taken.append(shown.rect)
+			continue
 		var canvas: Transform2D = shown.speaker.get_global_transform_with_canvas()
 		var aboard := sea_look_of(shown.speaker)
 		var from: Vector2 = aboard.call(&"words_from", shown.speaker) if aboard != null else Vector2(0.0, top_of(shown.speaker))

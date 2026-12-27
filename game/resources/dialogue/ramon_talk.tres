@@ -19,8 +19,8 @@ text_en_soft = "Easy, mijo, you'll scare off the lobsters. And the lobsters are 
 script = ExtResource("3_line")
 id = &"ramon_greet_2"
 speaker_id = &"ramon"
-text_es = "Ramón, pescador. Si la lancha pregunta, 'toy cuidando mis nasas. Y es verdad: la mitad de las que ves son mías."
-text_en = "Ramón, fisherman. If the patrol boat asks, I'm minding my traps. And it's true: half the ones you see are mine."
+text_es = "Ramón, pescador. Si la lancha pregunta, 'toy cuidando mis nasas. Y es verdad: la mitad de las que hay por estos cayos son mías."
+text_en = "Ramón, fisherman. If the patrol boat asks, I'm minding my traps. And it's true: half the ones around these cays are mine."
 
 [sub_resource type="Resource" id="Line_ramon_greet_3"]
 script = ExtResource("3_line")
@@ -68,8 +68,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"ramon_greet_rode_2"
 speaker_id = &"ramon"
-text_es = "De lo del viaje, ni una palabra. Aquí 'toy con mis nasas, y la mitad de las que ves son mías."
-text_en = "Not a word about the trip. I'm here with my traps, and half the ones you see are mine."
+text_es = "De lo del viaje, ni una palabra. Yo sigo en lo de las nasas, y la mitad de las que hay por estos cayos son mías."
+text_en = "Not a word about the trip. I'm still in the trap business, and half the ones around these cays are mine."
 
 [sub_resource type="Resource" id="State_greet_rode"]
 script = ExtResource("2_state")
@@ -1234,8 +1234,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_greet_de_siempre_c
 script = ExtResource("3_line")
 id = &"ramon_greet_otra_vez_b_1"
 speaker_id = &"ramon"
-text_es = "Volviste, mijo. Pisa suave, que la mitad de esas nasas son mías y la otra mitad me las achacan."
-text_en = "You're back, mijo. Step lightly: half those traps are mine, and the other half get blamed on me."
+text_es = "Volviste, mijo. Pisa suave por estos cayos, que la mitad de las nasas son mías y la otra mitad me las achacan."
+text_en = "You're back, mijo. Step lightly around these cays: half the traps are mine, and the other half get blamed on me."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_ramon_greet_otra_vez_b_2"]

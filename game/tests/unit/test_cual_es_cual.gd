@@ -24,6 +24,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	Habla.set_locale("es")
+	TouchNames.on = false
 	WeatherManager.stop()
 	NetManager.leave()
 	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
@@ -240,6 +241,7 @@ func test_the_note_names_two_and_three_friends_as_one_says_them() -> void:
 
 
 func test_on_a_phone_the_look_window_fits_with_friends_aboard() -> void:
+	TouchNames.on = true
 	for language: String in ["es", "en"]:
 		Habla.set_locale(language)
 		var window := PINTA_SCENE.instantiate() as PintaScreen

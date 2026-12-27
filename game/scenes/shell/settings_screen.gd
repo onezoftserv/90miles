@@ -17,6 +17,9 @@ signal language_changed
 signal volume_changed
 ## mijo-y-mija: the player picked a look, already saved: a man's words or a woman's go with it.
 signal pinta_changed
+## los-menus-en-grande: the size of the letters was changed in "Comodidad", already applied: whoever opened this window
+## opens it again.
+signal letters_changed
 
 const SCALE_LABELS: Array[String] = ["Automática", "1×", "2×", "3×", "4×"]
 ## recetas-de-oficio: the row that opens the oficio window, with the background's Spanish name.
@@ -261,11 +264,18 @@ func open_comfort() -> void:
 	comfort_screen = (load(COMFORT_SCENE) as PackedScene).instantiate() as ComfortScreen
 	add_child(comfort_screen)
 	MenuLook.hold_behind(panel, true)
-	comfort_screen.changed.connect(comfort_changed.emit)
+	comfort_screen.changed.connect(_on_comfort_changed)
 	comfort_screen.closed.connect(_on_comfort_closed)
 	comfort_screen.ask(settings)
 	if _in_run:
 		MenuLook.to_run(comfort_screen)
+
+
+func _on_comfort_changed() -> void:
+	var before: Letra.Size = Letra.size
+	comfort_changed.emit()
+	if Letra.size != before and not TouchNames.on:
+		letters_changed.emit()
 
 
 func _on_comfort_closed() -> void:

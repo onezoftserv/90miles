@@ -198,6 +198,7 @@ func _init() -> void:
 # la-experiencia: a shell freed mid-run takes its run's level with it, so nothing after it
 # (another shell, a test) starts on a level it never chose.
 func _exit_tree() -> void:
+	get_tree().node_added.disconnect(_on_node_added)
 	IslandSource.give_up()
 	Habla.woman = false
 	GameState.experiencia_level = 0
@@ -225,6 +226,7 @@ func _notification(what: int) -> void:
 
 func _ready() -> void:
 	settings = GameSettings.load_from(settings_path)
+	get_tree().node_added.connect(_on_node_added)
 	# The player id is kept from the first launch on (coop-reconnect).
 	if not settings.identity_stored:
 		# como-un-extrano: and so is the whole screen, on one too small for a window with its bar.
@@ -426,6 +428,7 @@ func show_title() -> void:
 	title.recuerdos_requested.connect(show_recuerdos)
 	title.settings_requested.connect(show_settings)
 	title.language_changed.connect(apply_language)
+	title.letters_changed.connect(_title_in_other_letters, CONNECT_DEFERRED)
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
 	title.go_on_requested.connect(_on_go_on)
@@ -457,6 +460,20 @@ func show_title() -> void:
 	# A join from outside the game kept during a lobby or a run (or one from the launch line)
 	# starts now. Deferred: the title may show inside a NetManager signal.
 	_take_outside_join.call_deferred()
+
+
+# los-menus-en-grande: the size of the letters was picked in the first window: it and the title are made again, with the
+# name as far as it was written.
+func _title_in_other_letters(written: String) -> void:
+	# The line about a crash is given once a launch, and nobody has read it under this window.
+	var told: String = (screen as TitleScreen).status.text
+	apply_comfort()
+	show_title()
+	(screen as TitleScreen).show_error(told)
+	# Esc in the same frame closed it.
+	var prompt: NamePrompt = (screen as TitleScreen).name_prompt
+	if prompt != null:
+		prompt.go_on(written)
 
 
 # un-momentico: loads a run, in this same call unless every load is covered.
@@ -596,6 +613,12 @@ func show_settings() -> void:
 	settings_screen.language_changed.connect(apply_language)
 	settings_screen.volume_changed.connect(apply_volume)
 	settings_screen.pinta_changed.connect(apply_own_look)
+	# los-menus-en-grande: the size was picked in it: the window is made again, where the player was.
+	settings_screen.letters_changed.connect(func() -> void:
+		if flow != Flow.SETTINGS:
+			return
+		show_settings()
+		(screen as SettingsScreen).open_comfort(), CONNECT_DEFERRED)
 
 
 ## art-pass "Credits screen": who made the art and fonts, offline; Volver and Esc go back to the
@@ -626,6 +649,7 @@ func show_recuerdos() -> void:
 
 ## comodidad: what every cue, window and grip on this screen reads.
 func apply_comfort() -> void:
+	var before: Letra.Size = Letra.size
 	HurtCues.reduce_flashes = settings.reduce_flashes
 	HurtCues.shake_share = SHAKE_SHARES[settings.screen_shake]
 	Letra.size = settings.text_size
@@ -635,6 +659,16 @@ func apply_comfort() -> void:
 	PadShake.on = settings.vibration
 	if hud != null and hud.strip != null:
 		hud.strip.refresh()
+	# The run's menu is made once a run.
+	if hud != null and hud.pause_menu != null and Letra.size != before and not TouchNames.on:
+		FingerMenus.follow(hud.pause_menu)
+
+
+# los-menus-en-grande: a computer's windows for whoever picked the large letters, each as it is ready (on a phone they
+# are all laid out for a finger, by PhoneFrame).
+func _on_node_added(node: Node) -> void:
+	if Letra.is_large() and not TouchNames.on and FingerMenus.knows(node):
+		node.ready.connect(FingerMenus.lay_out.bind(node), CONNECT_ONE_SHOT)
 
 
 ## las-malas-palabras "Sin malas palabras": every line and found text reads it from Habla.
