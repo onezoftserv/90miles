@@ -30,6 +30,8 @@ const OWN_NOTE: String = "Ahora: tu pinta. La ropa lleva el color de tu puesto."
 ## picked the hair of a friend.
 const DEALT_NOTE: String = "Ahora: la pinta de siempre con otro pelo, para que nadie te confunda."
 const SAME_HAIR_NOTE: String = "Llevas el mismo pelo que %s: en el agua y de noche se ven iguales."
+const AND_NOTE: String = "%s y %s"
+const AND_NOTE_BEFORE_I: String = "%s e %s"
 const TO_WIN_NOTE: String = "Hay pelos y sombreros que se ganan en el camino."
 const LOOK_SCENE: String = "res://scenes/art/player_look.tscn"
 ## The preview's scale.
@@ -223,7 +225,7 @@ func _show() -> void:
 	var own: bool = settings != null and not settings.pinta.is_empty()
 	var alike: PackedStringArray = same_hair()
 	if own and not alike.is_empty():
-		note.text = Habla.t(SAME_HAIR_NOTE) % ", ".join(alike)
+		note.text = Habla.t(SAME_HAIR_NOTE) % _together(alike)
 	else:
 		note.text = Habla.t(OWN_NOTE if own else DEALT_NOTE if pinta != Pinta.from_look(BodyArt.standard().look_for_slot(seat)) else SLOT_NOTE)
 		if Estrenos.left_to_win(perfil):
@@ -234,6 +236,15 @@ func _show() -> void:
 	if preview != null and composed != null and composed.frames != null:
 		preview.sprite_frames = composed.frames
 		_walk()
+
+
+# "José", "José y Dayana", "José, Dayana e Iván".
+static func _together(names: PackedStringArray) -> String:
+	if names.size() < 2:
+		return "".join(names)
+	var sounds: String = names[-1].to_lower().replace("í", "i").trim_prefix("h")
+	var before_i: bool = sounds.begins_with("i") and not sounds.begins_with("ie") and not sounds.begins_with("ia")
+	return Habla.t(AND_NOTE_BEFORE_I if before_i else AND_NOTE) % [", ".join(names.slice(0, -1)), names[-1]]
 
 
 func _walk() -> void:

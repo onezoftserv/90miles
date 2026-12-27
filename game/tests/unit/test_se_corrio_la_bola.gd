@@ -12,11 +12,12 @@ const RUN_SEED: int = 7
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const MATES: Array[StringName] = [&"papo", &"dayana", &"el_chino", &"alfredo", &"marisol", &"tania", &"tomas", &"yusnavy", &"yunior", &"ramon"]
 ## What a companion has something to say about, and what everybody else has.
-const MATE_TOPICS: Array[StringName] = [&"murio", &"companero_murio", &"volvio", &"turbonada", &"neblina", &"caloron", &"rota",
-	&"companero_quedo", &"acta", &"ciclon",
+## en-la-cosa: who is missing, then what is going on now, then what already happened.
+const MATE_TOPICS: Array[StringName] = [&"murio", &"companero_murio", &"volvio", &"rota", &"companero_quedo",
+	&"huracan", &"cielo", &"turbonada", &"neblina", &"caloron", &"acta", &"asalto", &"ciclon",
 	# lo-que-hicimos: what the party did.
 	&"tigre", &"cocodrilo", &"chalupa", &"chapuzon", &"robo", &"boda", &"favor", &"concurso", &"avioneta", &"fardo", &"nevera", &"sala",
-	&"cola", &"domino", &"multa", &"final", &"cielo", &"manglar", &"faro", &"piedra", &"naufragio"]
+	&"cola", &"domino", &"multa", &"final", &"manglar", &"faro", &"piedra", &"naufragio"]
 ## Who says little: Rosita's talk is all about her hurricane, and la señora is met before any trouble.
 const FEW: Dictionary[StringName, int] = {&"rosita": 2, &"senora_del_cayo": 3}
 const OTHER_TOPICS: int = 5
@@ -194,7 +195,8 @@ func test_nobody_chats_in_the_hurricane_nor_right_after_a_loss() -> void:
 	assert_false(news.speak_up(), "not while it blows")
 	shell.session.climate.weather_id = &"calm"
 	companions._lost_at_sea(companions.members[&"papo"])
-	news._physics_process(NewsKeeper.FIRST_S)
+	# lo-que-acaba-de-pasar: whoever joined a moment ago is still being read.
+	news._physics_process(NewsKeeper.TALKED_S)
 	assert_true(shell.session.run_record.has_flag(NewsKeeper.MATE_DIED_FLAG))
 	assert_eq(companions.last_call, &"", "a while in peace first")
 	news._physics_process(NewsKeeper.MOURN_S)

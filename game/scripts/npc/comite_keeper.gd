@@ -92,6 +92,8 @@ func _physics_process(delta: float) -> void:
 ## Host: one step of every post on the island the party is on.
 func step(delta: float) -> void:
 	var clock: DayClock = sky().clock
+	# la-ultima-lectura: as Eusebio's: with the launch tied up by a squall there is nobody to tell.
+	var tied_up: bool = LaunchSight.tied_up(session())
 	for id: StringName in keeper.cells_placed():
 		var data := post_of(id)
 		if data == null or data.watch == null or keeper.body_of(id) == null:
@@ -106,13 +108,15 @@ func step(delta: float) -> void:
 			_tell_if_changed(id, before)
 			continue
 		var in_light: bool = not NpcSight.seen(session(), lamp_at(id), tiles).is_empty()
-		for event: StringName in watch.step(delta, _night_of(clock), in_light, data.watch):
+		for event: StringName in watch.step(delta, _night_of(clock), in_light, data.watch, tied_up):
 			match event:
 				InformerWatch.EVENT_NOTICED:
 					_dark_s[id] = 0.0
 					_call(id, CALL_NOTICE, 0)
 				InformerWatch.EVENT_TELL:
-					_call(id, CALL_TELL, watch.tells - 1)
+					# lo-que-acaba-de-pasar: whoever has left the light already is not told to.
+					if in_light:
+						_call(id, CALL_TELL, watch.tells - 1)
 				InformerWatch.EVENT_INFORMED:
 					_call(id, CALL_INFORM, 0)
 					_inform(id)

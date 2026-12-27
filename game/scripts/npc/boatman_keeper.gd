@@ -186,6 +186,7 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	var state: StringName = WAITING
 	if first:
 		state = GREET
+		job.meet(data)
 	elif job.fixed:
 		state = AFTER
 	elif parts_carried(id, player) > 0 or not heavy_near(id).is_empty():
@@ -232,6 +233,9 @@ func leave(npc_id: String, fixed: bool) -> void:
 	var npc_talk := keeper.talk_of(id)
 	keeper.withdraw(id)
 	last_notice = npc_talk.form_text(LEFT_FIXED_NOTICE if fixed else LEFT_NOTICE, CoopSession.locale_of(session())) if npc_talk != null else ""
+	# lo-que-acaba-de-pasar: whoever is at sea by now cannot do anything about it.
+	if session().off_island(multiplayer.get_unique_id()):
+		last_notice = ""
 	if not last_notice.is_empty() and _hud != null and is_instance_valid(_hud) and _hud.notice != null:
 		_hud.notice.show_line(last_notice, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 	left.emit(id, fixed)

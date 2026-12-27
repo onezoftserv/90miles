@@ -61,9 +61,9 @@ func _ready() -> void:
 
 
 ## vuelve-a-entrar: the run may still be on: the way back shows, with the focus. `dead`: the player had died, and
-## `returns` at the next landing.
-func offer_return(dead: bool = false, returns: bool = false) -> void:
-	next_step.text = dead_line(DEAD_NEXT, returns) if dead else "%s %s" % [Habla.t(NEXT_STEP_IN_RUN) % roundi(CoopSession.DISCONNECT_DOWNED_S), Habla.t(RUN_WAITS)]
+## `returns` at the next landing. `waits_s`: how long their place is kept.
+func offer_return(dead: bool = false, returns: bool = false, waits_s: float = CoopSession.DISCONNECT_DOWNED_S) -> void:
+	next_step.text = dead_line(DEAD_NEXT, returns) if dead else "%s %s" % [Habla.t(NEXT_STEP_IN_RUN) % roundi(waits_s), Habla.t(RUN_WAITS)]
 	return_button.visible = true
 	return_button.grab_focus()
 

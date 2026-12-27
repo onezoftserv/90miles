@@ -3,15 +3,20 @@ extends Node
 ## la-marea-roja: this peer's own player says that the water smells of the red tide, once on each island
 ## that has it (palabra-de-balsero): the run flag MareaRoja.FLAG is on (the host sets it on a covered reef;
 ## it reaches every client), and stays on from one reef to the next,
-## and (la-marea-viva) once before each king tide comes in on this peer's island (TideKeeper).
+## and (la-marea-viva) once before each king tide comes in on this peer's island (TideKeeper): it comes every day,
+## so from the second on the same island in other words (la-ultima-lectura): the full moon was last night only once.
 ## la-cueva-avisa (weather-daynight "The cave's tide is told"): near a cave with an inner chamber the
 ## player says, once an island each, that it is under water or that the low tide opened it; in there, that
 ## the water is coming in; and, caught by it, what it took. hueco-entre-piedras: where there is no cave (the
 ## coast cay, the lighthouse) the chamber is told as what it is there, a hollow in the rocks.
+## un-texto-a-la-vez: the smell and what the cave looks like wait for a talk or another bubble to end; the king
+## tide, the way out of the cave and what the flood took do not.
 ## In a bubble only this peer sees, or on the notice row when the player cannot speak. Drawing only:
 ## it writes nothing to the run.
 
 const LINE_S: float = 5.0
+const VIVA_KEY: StringName = &"marea_viva_coming"
+const VIVA_AGAIN_KEY: StringName = &"marea_viva_again"
 ## How near the chamber is told, in tiles.
 const CAVE_TILES: float = 5.0
 
@@ -27,6 +32,8 @@ var last_line: String = ""
 ## The island the smell was told on last (its terrain's instance id), 0 before the first.
 var _smelled: int = 0
 var _viva_was: bool = false
+## la-ultima-lectura: the islands of the journey, by their number, whose first king tide was told in this run.
+var _viva_at: Dictionary[int, bool] = {}
 ## la-cueva-avisa: the island's keeper heard now, and what was said of its cave.
 var _keeper: TideKeeper = null
 var _cave_shut_said: bool = false
@@ -45,6 +52,8 @@ func _process(_delta: float) -> void:
 ## Follows `run_session` as `peer_id`'s player from now on, writing on `row` when that player
 ## cannot speak.
 func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
+	if session != run_session:
+		_viva_at.clear()
 	session = run_session
 	local_peer = peer_id
 	notice = row
@@ -57,14 +66,20 @@ func step() -> void:
 	if not is_instance_valid(session) or session.run_record == null:
 		return
 	_smell()
-	# la-marea-viva: once before each king tide comes in, on this peer's island.
+	# la-marea-viva: once before each king tide comes in, on this peer's island: not out at sea, nor under a screen
+	# that would hide it, where it waits.
 	var keeper := TideKeeper.of(session)
-	var coming: bool = keeper != null and keeper.king_coming()
-	if coming and not _viva_was:
+	var coming: bool = keeper != null and keeper.king_coming() and not session.off_island(local_peer)
+	if not coming:
+		_viva_was = false
+	elif not _viva_was and not screen_shown:
+		_viva_was = true
 		var body: PlayerBody = session.body(local_peer)
 		if body != null:
-			_say(body, text.line(&"marea_viva_coming", CoopSession.locale_of(session)), &"marea_viva_coming")
-	_viva_was = coming
+			var island: int = ConditionCheck.journey_index_of(body)
+			var key: StringName = VIVA_AGAIN_KEY if _viva_at.has(island) else VIVA_KEY
+			_viva_at[island] = true
+			_say(body, text.line(key, CoopSession.locale_of(session)), key)
 	_follow_cave(keeper)
 
 
@@ -79,6 +94,8 @@ func _smell() -> void:
 		return
 	var family: int = ConditionCheck.chain_family_of(player)
 	if family != WeatherCycle.NO_FAMILY and not MareaRoja.standard().families.has(family):
+		return
+	if OwnVoice.busy(session, local_peer):
 		return
 	_smelled = island
 	_say(player, text.line(&"marea_roja_smell", CoopSession.locale_of(session)), &"marea_roja_smell")
@@ -104,6 +121,8 @@ func _follow_cave(keeper: TideKeeper) -> void:
 		if not _get_out_said and keeper.chamber.has(player.cell()):
 			_get_out_said = true
 			_say(player, text.line(&"cave_get_out", locale), &"", true)
+		return
+	if OwnVoice.busy(session, local_peer):
 		return
 	if keeper.cache.opened or player.position.distance_to(keeper.cache.position) > CAVE_TILES * float(IslandLayout.TILE):
 		return

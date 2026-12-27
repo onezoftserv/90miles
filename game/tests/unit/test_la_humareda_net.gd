@@ -22,7 +22,7 @@ const TILE: float = 16.0
 const DAY_S: float = 240.0
 const LINES: Array[StringName] = [
 	Humareda.LIT_NORTH, Humareda.LIT_SOUTH, Humareda.LIT_EAST, Humareda.LIT_WEST,
-	Humareda.BUSY_LINE, Humareda.WATCHING_LINE, Humareda.UNSEEN_LINE,
+	Humareda.BUSY_LINE, Humareda.LIT_BUSY_LINE, Humareda.WATCHING_LINE, Humareda.UNSEEN_LINE,
 ]
 
 var shells: ShellHarness
@@ -171,7 +171,7 @@ func test_papo_reads_the_smoke_and_launches_while_the_squad_searches_the_point()
 	# A boat docks for the fire's smoke and lands its squad.
 	assert_true(await _a_boat_docks_for_it(host, papo), "the guard is busy on both peers")
 	assert_true(await shells.wait(func() -> bool: return papos.said.has(Humareda.BUSY_LINE), SYNC_S), "Papo reads it")
-	assert_eq(papo.hud.note_label.shown_text(), words.line(Humareda.BUSY_LINE, "es"))
+	assert_string_ends_with(papo.hud.note_label.shown_text(), words.line(Humareda.LIT_BUSY_LINE, "es").trim_prefix("%s"), "on from the line of where it rose")
 	assert_eq(InteractPrompt.launch_lines(papos_raft, mine, papo.session, words, "es"), PackedStringArray(), "no warning on Papo's prompt")
 	assert_null(LaunchSight.seen_in(host.session, papo_on_host.global_position), "nobody watches the sea on the host either")
 	var near: Vector2 = hosts.fire_px + Vector2(5.0 * TILE, 0.0)

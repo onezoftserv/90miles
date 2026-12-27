@@ -192,7 +192,8 @@ func test_its_words() -> void:
 	for row: SpawnEntryData in piece.contents:
 		var item := catalog.get_entry(&"items", row.ref_id) as ItemData
 		assert_string_contains(taken, item.name_es.to_lower(), "the theft's line names what lies at the stern")
-	assert_string_contains(words.line(&"chapuzon_anchor", "es"), "Rodríguez")
+	assert_string_contains(words.line(&"chapuzon_anchor", "es"), "el capitán")
+	assert_false(words.line(&"chapuzon_anchor", "es").contains("Rodríguez"), "nobody has told the player his name yet")
 	assert_eq(words.prompt_verbs.get(ChapuzonGrab.PROMPT_ID, PackedStringArray()), PackedStringArray(["Registrar", "Search"]))
 	assert_eq(words.prompt_labels.get(ChapuzonGrab.PROMPT_ID, PackedStringArray()), PackedStringArray(["la lancha de la guardia", "the patrol boat"]))
 

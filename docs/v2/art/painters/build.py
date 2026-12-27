@@ -23,6 +23,11 @@ ROUNDS = (
     ("hotel_huesped",),
     ("hotel_turno",),
     ("hotel_playa", "hotel_casas", "hotel_piso"),
+    # The challenges. The raft's hole first: what burns puts it on its board.
+    ("medidas_hueco", "medidas_caja", "medidas_foto", "medidas_lancha", "medidas_cunos"),
+    ("medidas_palo",),
+    # The day's trip, a friend's trip and the raised hands. `ventana_kit` has the windows all three stand in.
+    ("hoy", "clave", "mano"),
 )
 
 
@@ -38,6 +43,10 @@ def told(name, done):
 
 
 def main(names):
+    unknown = sorted(set(names) - {name for round_names in ROUNDS for name in round_names})
+    if unknown:
+        print(f"no painter called {', '.join(unknown)}: they are {', '.join(sorted(sum(ROUNDS, ())))}")
+        return 2
     broken = 0
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as pool:
         for round_names in ROUNDS:

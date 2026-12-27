@@ -109,6 +109,7 @@ func test_a_player_who_cannot_speak_gets_no_bubble() -> void:
 func test_no_line_twice_in_a_row() -> void:
 	var said: Array[String] = []
 	for i: int in 4:
+		AlbumRig.free_bubble_in(session)
 		_until_forecast()
 		said.append(forecast.last_line)
 		sky.weather.start_weather(&"squall")

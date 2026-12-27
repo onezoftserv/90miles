@@ -524,7 +524,7 @@ static func mend_lines(raft: Raft, player: PlayerBody, run_session: CoopSession,
 ## leave a companion who joined the party on the island ("Papo se queda"): the ones standing beyond
 ## the boarding radius or with no room after the players who would ride (RouteLauncher.riders). Two
 ## are named ("Papo y Dayana se quedan"); more, or two whose line would not fit STAY_LINE_PX, are
-## counted ("Se quedan 3 compañeros"). uno-se-apura: the friends who play and would stay are named before
+## counted ("Se quedan 3 en tierra"). uno-se-apura: the friends who play and would stay are named before
 ## them, wherever they are on the island. None when everyone boards. The keeper is found by its group.
 ## It never refuses the launch.
 static func companion_lines(route: RouteData, anchor: Vector2, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
@@ -556,7 +556,7 @@ static func companion_lines(route: RouteData, anchor: Vector2, player: PlayerBod
 
 
 ## a-bordo: "Papo se queda", "Papo y Dayana se quedan" or, for more or a line too long, "Se quedan 3
-## compañeros"; "" for nobody.
+## en tierra"; "" for nobody.
 static func stay_line(names: PackedStringArray, words: HudText, locale: String) -> String:
 	if names.is_empty():
 		return ""

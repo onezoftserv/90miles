@@ -147,7 +147,8 @@ func test_ramon_remembers_the_boat_in_his_greeting() -> void:
 			if state.conditions.is_empty():
 				plain = state
 			# la-foto: another variant greets the photo in hand; this one reads the ride's flag.
-			elif state.conditions[0].kind == ConditionData.Kind.FLAG_SET:
+			# gente-con-memoria: and another, a talk by his boat.
+			elif state.conditions[0].kind == ConditionData.Kind.FLAG_SET and state.conditions[0].ref_id == IslandRoutes.rode_flag(&"ramon"):
 				remembers = state
 	assert_not_null(plain)
 	assert_not_null(remembers, "a greeting for the party his boat carried")

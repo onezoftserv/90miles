@@ -109,7 +109,7 @@ func test_a_use_on_a_teammate_is_listed_only_with_teammates() -> void:
 	assert_false(solo.text().contains("A otro: "), "nobody to give it to:\n%s" % solo.text())
 	assert_string_contains(coop.text(), "A otro: Beber: Levanta")
 	assert_string_contains(solo.text(), "Beber: Sed +10 · Calor -10", "the use without a blade, on one row")
-	assert_false(solo.text().contains("útil"), "the card says what the item is worth, not what would land now")
+	assert_false(solo.text().contains("cabían"), "the card says what the item is worth, not what would land now")
 
 
 func test_one_unit_shows_its_weight_against_the_limit() -> void:

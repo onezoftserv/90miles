@@ -6,6 +6,7 @@
 - `chart_sheet.png` (580x322): a chart that was folded in eight, with its frame marked off in degrees.
 - `chart_rose.png` (31x31): the rose that says where north is.
 - `chart_*.png` and `route_*.png`: what stands on the chart and on the route.
+- `chart_ground_*.png` (8x8, repeated): the pattern over the grounds that matter and that not every eye tells apart.
 - `route_cuba.png` (96x14) and `route_land.png` (96x14): the two shores of the route, as seen from above.
 
 No outside pack. Usage: python3 -I tools/art/libreta.py [--out FOLDER]
@@ -265,6 +266,93 @@ MARKS = {
 }
 
 
+# sin-fiarse-del-color: a friend on the chart, a shape for each of the four places in the party: a square, a disc, a
+# diamond, a triangle, of about as much colour each. The page fills the white with the colour of their clothes.
+MATES = {
+    "chart_mate_1.png": (
+        "nnnnnnnn",
+        "nwwwwwwn",
+        "nwwwwwwn",
+        "nwwwwwwn",
+        "nwwwwwwn",
+        "nwwwwwwn",
+        "nwwwwwwn",
+        "nnnnnnnn",
+    ),
+    "chart_mate_2.png": (
+        "..nnnnn..",
+        ".nwwwwwn.",
+        "nwwwwwwwn",
+        "nwwwwwwwn",
+        "nwwwwwwwn",
+        "nwwwwwwwn",
+        "nwwwwwwwn",
+        ".nwwwwwn.",
+        "..nnnnn..",
+    ),
+    "chart_mate_3.png": (
+        ".....n.....",
+        "....nwn....",
+        "...nwwwn...",
+        "..nwwwwwn..",
+        ".nwwwwwwwn.",
+        "nwwwwwwwwwn",
+        ".nwwwwwwwn.",
+        "..nwwwwwn..",
+        "...nwwwn...",
+        "....nwn....",
+        ".....n.....",
+    ),
+    "chart_mate_4.png": (
+        "....nnn....",
+        "....nwn....",
+        "...nwwwn...",
+        "...nwwwn...",
+        "..nwwwwwn..",
+        "..nwwwwwn..",
+        ".nwwwwwwwn.",
+        ".nwwwwwwwn.",
+        "nwwwwwwwwwn",
+        "nnnnnnnnnnn",
+    ),
+}
+# How a paper chart says which ground is which without its colours, 8x8 px that repeat: dots
+# for the brush, little crowns for the trees, strokes that lean for a cliff. White: the page draws them dark on a light
+# ground and light on a dark one.
+GROUNDS = {
+    "chart_ground_brush.png": (
+        "........",
+        ".w......",
+        "........",
+        ".....w..",
+        "........",
+        ".w......",
+        "........",
+        ".....w..",
+    ),
+    "chart_ground_trees.png": (
+        "..w.....",
+        ".w.w....",
+        "........",
+        "........",
+        "......w.",
+        ".....w.w",
+        "........",
+        "........",
+    ),
+    "chart_ground_cliff.png": (
+        "w...w...",
+        "w...w...",
+        ".w...w..",
+        "........",
+        "w...w...",
+        "w...w...",
+        ".w...w..",
+        "........",
+    ),
+}
+
+
 def mark(rows):
     image = canvas(len(rows[0]), len(rows))
     stamp(image, rows, 0, 0)
@@ -278,7 +366,7 @@ PICTURES = {
     "route_cuba.png": lambda: shore(True),
     "route_land.png": lambda: shore(False),
 }
-PICTURES.update({name: (lambda rows=rows: mark(rows)) for name, rows in MARKS.items()})
+PICTURES.update({name: (lambda rows=rows: mark(rows)) for name, rows in {**MARKS, **MATES, **GROUNDS}.items()})
 
 
 def main(argv=None):

@@ -80,6 +80,7 @@ var _now_s: float = 100.0
 
 
 func before_each() -> void:
+	WrittenSounds.corner = WrittenSounds.CORNER
 	WrittenSounds.on = true
 	AudioManager.stop_run_loops()
 	AudioManager.reset_guard()

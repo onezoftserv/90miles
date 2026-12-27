@@ -42,8 +42,8 @@ text_en = "Ay, mijo, you picked a bad day! Look at the sky, green as an avocado,
 script = ExtResource("3_line")
 id = &"rosita_greet_2"
 speaker_id = &"rosita"
-text_es = "Amarra la balsa a los palos gordos de la orilla, con dos sogas. Si no, mañana la buscas en Bimini."
-text_en = "Tie the raft to the thick posts on the shore, with two ropes. If not, tomorrow you'll be looking for it in Bimini."
+text_es = "¿Ya amarraste la balsa? A los palos gordos de la orilla, con dos sogas. Si no, mañana la buscas en Bimini."
+text_en = "Did you tie up the raft? To the thick posts on the shore, with two ropes. If not, tomorrow you'll be looking for it in Bimini."
 
 [sub_resource type="Resource" id="Line_rosita_greet_3"]
 script = ExtResource("3_line")

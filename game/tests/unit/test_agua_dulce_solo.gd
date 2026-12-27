@@ -422,6 +422,40 @@ func test_solo_thirsty_with_the_still_parts_says_how_once() -> void:
 	assert_false(said.has(MeterVoices.STILL_HINT_KEY), "once per island")
 
 
+## habla-claro: at sea there is no sand to build it on, so the hint waits for land and is not spent.
+func test_solo_thirsty_at_sea_keeps_the_hint_for_land() -> void:
+	await reef.land(self, settings_path)
+	var body := reef.body
+	var said: Array[StringName] = []
+	var voices := _voices(reef.session, said)
+	body.inventory.add(JUG, 1)
+	body.inventory.add(NAILON, 1)
+	body.left_island = true
+	body.meters.thirst = 45.0
+	voices.tick(0.1)
+	_hush(body)
+	voices.tick(30.0)
+	assert_false(said.has(MeterVoices.STILL_HINT_KEY), "not between two rocks")
+	_hush(body)
+	body.left_island = false
+	voices.tick(30.0)
+	assert_true(said.has(MeterVoices.STILL_HINT_KEY), "ashore, still thirsty")
+
+
+## habla-claro (ui-shell "Heat at sea"): the same mark, other words.
+func test_solo_the_heat_at_sea_has_its_own_words() -> void:
+	await reef.land(self, settings_path)
+	var said: Array[StringName] = []
+	var voices := _voices(reef.session, said)
+	voices.tick(voices.tuning.settle_s + 0.1)
+	_hush(reef.body)
+	reef.body.left_island = true
+	reef.body.meters.heat = 60.0
+	voices.tick(30.0)
+	assert_true(said.has(&"heat_50_at_sea"), str(said))
+	assert_false(said.has(&"heat_50"), "not the palm's")
+
+
 func test_a_still_already_up_says_nothing() -> void:
 	await reef.land(self, settings_path)
 	var body := reef.body

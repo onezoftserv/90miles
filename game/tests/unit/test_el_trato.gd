@@ -13,7 +13,9 @@ const CONTRACTIONS: Array[String] = ["pa'", "'tá", "'toy", "na'", "to'", "sacao
 const STAR_ES: String = "Esa noche, en su puente, Rodríguez abre el libro viejo de la maestra y dibuja una estrellita en el margen, como las que ella les ponía a los que aprendían."
 const STAR_EN: String = "That night on his bridge, Rodríguez opens his teacher's old book and draws a little star in the margin, like the ones she gave the students who learned."
 const BOAT_ES: String = "Esta vez no hay letra que valga: en este barco nadie estudió con la maestra Caridad."
-const PILOTE_ES: String = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
+const PILOTE_ES: String = "Pisamos arena. Ahora faltan los papeles, que nadan más despacio que nosotros."
+## letra-fresca: whoever lands alone is told so.
+const PILOTE_SOLO_ES: String = "Pisas arena. Ahora faltan los papeles, que nadan más despacio que tú."
 const NEXT_TIME_ES: String = "La próxima vez."
 const LANDINGS: Array[int] = [DataEnums.Ending.TODOS, DataEnums.Ending.LOS_QUE_LLEGAMOS, DataEnums.Ending.SOLO, DataEnums.Ending.EL_NINO]
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -241,7 +243,7 @@ func test_a_card_shows_the_line_only_after_the_favour() -> void:
 		var marked := _pages(ending, _flags(true))
 		assert_false(plain.has(STAR_ES), "%s: no favour, no line" % EndingScene.IDS[ending])
 		assert_eq(marked.size(), plain.size() + 1, "%s: one more page" % EndingScene.IDS[ending])
-		assert_eq(marked.find(STAR_ES), marked.find(PILOTE_ES) + 1, "%s: after the piling" % EndingScene.IDS[ending])
+		assert_eq(marked.find(STAR_ES), marked.find(PILOTE_SOLO_ES if ending == DataEnums.Ending.SOLO else PILOTE_ES) + 1, "%s: after the piling" % EndingScene.IDS[ending])
 		assert_false(marked.has(BOAT_ES))
 	var returned := _pages(DataEnums.Ending.DEVUELTO, _flags(true))
 	assert_eq(returned.slice(-2), [BOAT_ES, NEXT_TIME_ES] as Array[String], "the boat's line, then La próxima vez")

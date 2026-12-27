@@ -82,9 +82,9 @@ func test_a_lone_player_reads_the_warning_at_the_post() -> void:
 	assert_not_null(slogan, "the post's slogan is on the cay")
 	if slogan == null:
 		return
-	for word: String in ["guardacostas", "amárrate", "oscuro"]:
+	for word: String in ["guardacostas", "amárrate", "fuera de la luz"]:
 		assert_string_contains(slogan.line_es, word, false)
-	for word: String in ["cutter", "tie yourself down", "dark side"]:
+	for word: String in ["cutter", "tie yourself down", "paddle out of it"]:
 		assert_string_contains(slogan.line_en, word, false)
 	var body := shell.session.body(1)
 	# On the slogan's own cell: a pick-up of the post lies on the cell below it.

@@ -20,7 +20,7 @@ script = ExtResource("3_dl")
 id = &"ending_el_nino_title"
 speaker_id = &"narrator"
 text_es = "El Niño."
-text_en = "El Niño."
+text_en = "El Niño (the kid)."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_wave"]
@@ -83,8 +83,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"ending_el_nino_epilogue_galleguito"
 speaker_id = &"narrator"
-text_es = "El galleguito se baja primero y sube la playa caminando, como si la playa fuera suya."
-text_en = "The gull gets off first and walks up the beach, as if the beach were his."
+text_es = "El galleguito ni saluda: sube la playa caminando, como si fuera suya."
+text_en = "The gull doesn't even say hello: he strolls up the beach like he owns it."
 emotion = 1
 conditions = Array[ExtResource("4_cd")]([SubResource("Cond_galleguito")])
 
@@ -101,8 +101,8 @@ conditions = Array[ExtResource("4_cd")]([SubResource("Cond_almendron")])
 script = ExtResource("3_dl")
 id = &"ending_el_nino_epilogue_pilote"
 speaker_id = &"narrator"
-text_es = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
-text_en = "We're on the sand. Now the other line starts: the one for papers."
+text_es = "Pisamos arena. Ahora faltan los papeles, que nadan más despacio que nosotros."
+text_en = "We're on the sand. Now for the papers: they swim slower than we do."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_credits"]
@@ -343,8 +343,8 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"ending_el_nino_epilogue_pilote_2"
 speaker_id = &"narrator"
-text_es = "Pisamos arena: con los dos pies, y con testigos. Los pilotes, pa' los pelícanos."
-text_en = "We're standing on sand: both feet, with witnesses. The pilings out there are for pelicans."
+text_es = "Pisamos arena: con los dos pies, y con un pelícano de testigo. Que firme él."
+text_en = "We're standing on sand: both feet, and a pelican for a witness. Let him sign."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_epilogue_pilote_3"]

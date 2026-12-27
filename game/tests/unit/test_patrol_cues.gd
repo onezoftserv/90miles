@@ -294,7 +294,8 @@ func test_the_loudhailer_calls_a_formal_spanish_alert_line_and_then_a_give_up_li
 	_run(22.0)
 	assert_eq(boat.state_name(), &"LAP")
 	assert_eq(boat.alert_serial, 2)
-	_look().step(0.0)
+	# la-ultima-lectura: the end is not said over a call nobody has had time to read.
+	_look().step(CallWindows.show_s(text))
 	assert_eq(_look().lines_shown, 2)
 	assert_true(patrol.give_up_lines_es.has(_look().last_line), "a give-up line")
 
@@ -618,6 +619,8 @@ func test_both_peers_show_a_loudhailer_line_at_an_alerts_start_and_end() -> void
 	assert_eq(client_hud.call_windows.speaker_of(0), theirs)
 	assert_eq(client_hud.call_windows.text_of(0), host_hud.call_windows.text_of(0))
 	# The lock breaks and the 20 s search is run out: the give-up line.
+	for look: PatrolLook in [host_look, client_look]:
+		look.step(CallWindows.show_s(look.last_line))
 	brain.forget_lock()
 	brain._search_s = patrol.alert_s - 0.05
 	made.advance(0.1)

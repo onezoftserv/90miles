@@ -7,7 +7,7 @@ const PATH: String = "res://resources/dialogue/voz_propia.tres"
 const MOST_CHARS: int = 120
 ## The longest word {rumbo} becomes.
 const LONGEST_WAY: String = "noroeste"
-const WEATHERS: Array[StringName] = [&"start_line", &"ashore_line", &"launch_line", &"guard_away_line", &"sail_line"]
+const WEATHERS: Array[StringName] = [&"start_line", &"ashore_line", &"launch_line", &"guard_away_line", &"guard_ashore_line", &"sail_line"]
 
 var data: DialogueData = load(PATH) as DialogueData
 
@@ -25,6 +25,8 @@ func _first_ways() -> Dictionary[StringName, String]:
 				out[StringName("llegada_%s_%s" % [id, variant.id])] = variant.landing_line_es
 				for step: int in range(1, variant.flood_lines_es.size() + 1):
 					out[StringName("marea_%s_%d" % [variant.id, step])] = variant.flood_text(step, "es")
+				if not variant.flood_off_es.is_empty():
+					out[StringName("marea_%s_a_bordo" % variant.id)] = variant.flood_off_es
 	for row: IslandShapeRow in (load("res://resources/island_shapes.tres") as Resource).get(&"rows"):
 		out[StringName("llegada_%s" % row.id)] = row.landing_line_es
 	var norte := NorteTuning.standard()
@@ -34,6 +36,7 @@ func _first_ways() -> Dictionary[StringName, String]:
 	var tide := load("res://resources/tide_tuning.tres") as TideTuning
 	for step: int in range(1, tide.flood_lines_es.size() + 1):
 		out[StringName("marea_%d" % step)] = tide.flood_line(step, "es")
+	out[&"marea_a_bordo"] = tide.flood_off_es
 	for id: StringName in content.list_ids(&"weather"):
 		for field: StringName in WEATHERS:
 			var line: PackedStringArray = content.get_entry(&"weather", id).get(field)
@@ -42,10 +45,14 @@ func _first_ways() -> Dictionary[StringName, String]:
 	for moment: StringName in [HurricaneWatch.WARNED, HurricaneWatch.STARTED, HurricaneWatch.PASSED]:
 		out[StringName("ciclon_%s" % moment)] = storm.line(moment, "es")
 	out[&"rayo"] = (load("res://resources/lightning_tuning.tres") as LightningTuning).near_line("es")
-	for key: StringName in [&"marea_roja_smell", &"marea_viva_coming", &"smoke_sign", &"cave_shut", &"cave_open", &"hollow_shut", &"hollow_open"]:
+	for key: StringName in [&"marea_roja_smell", &"marea_viva_coming", &"marea_viva_again", &"smoke_sign", &"inland_rag", &"cave_shut", &"cave_open", &"hollow_shut", &"hollow_open"]:
 		out[key] = HudText.load_default().line(key, "es")
 	# con-mas-cuento: the crabs' raid and the gull that rides a head.
-	out[&"cangrejos"] = (load("res://resources/threat_tuning.tres") as ThreatTuning).raid_line("es")
+	var threat := load("res://resources/threat_tuning.tres") as ThreatTuning
+	out[&"cangrejos"] = threat.raid_line("es")
+	# la-ultima-lectura: the same raid in the rain and in the hurricane.
+	out[&"cangrejos_lluvia"] = Habla.of_pair(threat.raid_rain_line, "es")
+	out[&"cangrejos_ciclon"] = Habla.of_pair(threat.raid_storm_line, "es")
 	var gull := content.get_entry(&"creatures", &"galleguito") as CreatureData
 	for line: DialogueLineData in [gull.perch_rider_line, gull.perch_seen_line, gull.perch_theft_line, gull.perch_dropping_line]:
 		out[line.id] = line.text_es

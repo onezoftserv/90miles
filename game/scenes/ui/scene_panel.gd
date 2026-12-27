@@ -95,6 +95,8 @@ func _init() -> void:
 		add_child(node)
 	for label: Label in [_name, _text, _key]:
 		label.theme_type_variation = NAME_VARIATION if label == _name else TEXT_VARIATION
+	# cual-es-cual: a player speaks too, and one may be called as a word of the menus.
+	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_layout(1)

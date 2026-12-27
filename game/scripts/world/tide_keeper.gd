@@ -376,10 +376,18 @@ func dry_left_s(cell: Vector2i) -> float:
 			if rings.has(cell) and rings[cell] <= ring_cut(step, bar_steps(), deepest_ring):
 				return maxf(0.0, tuning.flood_at[step - 1] * bar_limit_s - bar_clock_s)
 		return INF
-	var left_s: float = next_turn_in_s() if low and (band.has(cell) or _rim_set.has(cell)) else INF
+	var left_s: float = next_turn_in_s() if low and (band.has(cell) or _rim_set.has(cell) or chamber.has(cell)) else INF
 	if _flood_set.has(cell) and king_flag() and not king:
 		left_s = minf(left_s, fposmod(viva.from_s - time_s(), DayClock.DAY_S))
 	return left_s
+
+
+## What the flood takes from whoever it catches at `cell`, by meter: nothing outside the chamber.
+func catch_takes(cell: Vector2i) -> Dictionary[DataEnums.Meter, float]:
+	var takes: Dictionary[DataEnums.Meter, float] = {}
+	if chamber.has(cell):
+		takes.assign(tuning.caught_meters)
+	return takes
 
 
 ## la-tierra-viva, for drawing only: the dry cells the next turn or flood step puts under water, when it
@@ -585,6 +593,20 @@ func flood_key(step: int) -> StringName:
 	if variant != null and not variant.flood_text(step, "es").is_empty():
 		return StringName("marea_%s_%d" % [variant.id, step])
 	return StringName("marea_%d" % step)
+
+
+## un-texto-a-la-vez: what whoever the raft floats off with says of the last step, in `locale`: the variant's own
+## line first, as `flood_line`; and the name it goes by.
+func off_line(locale: String = Habla.locale) -> String:
+	if variant != null and not variant.flood_off_es.is_empty():
+		return Habla.both(variant.flood_off_es, variant.flood_off_en, locale)
+	return Habla.both(tuning.flood_off_es, tuning.flood_off_en, locale) if tuning != null else ""
+
+
+func off_key() -> StringName:
+	if variant != null and not variant.flood_off_es.is_empty():
+		return StringName("marea_%s_a_bordo" % variant.id)
+	return &"marea_a_bordo"
 
 
 ## la-boya: the weather window's text once flood step `step` has come, the variant's first.

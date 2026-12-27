@@ -541,10 +541,22 @@ static func tell_riders(riders: Array, stat: ModifierData.Stat) -> void:
 					body.hear_keepsake(keepsake.id)
 
 
-## los-recuerdos-hablan: what keepsake `id` says when it has done its work ("" for one that has nothing to say).
-static func acted_text(id: StringName) -> String:
+## los-recuerdos-hablan: what keepsake `id` says when it has done its work ("" for one that has nothing to say);
+## letra-fresca: in the way of place `nth`.
+static func acted_text(id: StringName, nth: int = 0) -> String:
+	return LineWays.way(_acted(id), nth, Habla.locale)
+
+
+## letra-fresca: how many ways `acted_text` has.
+static func acted_ways(id: StringName) -> int:
+	return LineWays.count(_acted(id))
+
+
+static func _acted(id: StringName) -> PackedStringArray:
 	var keepsake := data(id)
-	return Habla.field(keepsake, "acted") if keepsake != null else ""
+	if keepsake == null or keepsake.acted_es.is_empty():
+		return PackedStringArray()
+	return PackedStringArray([keepsake.acted_es, keepsake.acted_en]) + keepsake.acted_more
 
 
 static func _factor(body: PlayerBody, stat: ModifierData.Stat, scope: ModifierData.Scope) -> float:

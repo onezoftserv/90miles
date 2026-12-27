@@ -44,16 +44,20 @@ extends Resource
 ## una-meta-a-tu-alcance: the line of level 0 for a player who has landed, whom the sea does know.
 @export var landed_line_es: String = ""
 @export var landed_line_en: String = ""
+## lo-que-acaba-de-pasar: its other ways, in pairs, Spanish then English: each landing reads the next one.
+@export var landed_more: PackedStringArray = []
 ## cuarenta-viajes: what a landing that lowered the level says, one after another, Spanish and English. True of any
 ## level and of a guest, whose next run may be on somebody else's: they promise nothing.
 @export var win_lines_es: PackedStringArray = []
 @export var win_lines_en: PackedStringArray = []
 
 
-## The line for `level` in `locale`; "" with no lines. `landed`: some run of this player's has landed.
-func level_line(level: int, locale: String = Habla.locale, landed: bool = false) -> String:
-	if landed and level <= 0 and not landed_line_es.is_empty():
-		return Habla.both(landed_line_es, landed_line_en, locale)
+## The line for `level` in `locale`; "" with no lines. `landings`: how many runs of this player's have landed.
+func level_line(level: int, locale: String = Habla.locale, landings: int = 0) -> String:
+	if landings > 0 and level <= 0 and not landed_line_es.is_empty():
+		var ways: PackedStringArray = PackedStringArray([landed_line_es, landed_line_en]) + landed_more
+		var at: int = posmod(landings - 1, floori(ways.size() / 2.0)) * 2
+		return Habla.both(ways[at], ways[at + 1], locale)
 	return Habla.of_lists(level_lines_es, level_lines_en, clampi(level, 0, level_lines_es.size() - 1), locale)
 
 

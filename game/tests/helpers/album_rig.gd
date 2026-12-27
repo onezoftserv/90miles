@@ -19,7 +19,12 @@ static func hush(album: AlbumKeeper) -> void:
 
 
 static func free_bubble(album: AlbumKeeper) -> void:
-	var body := album.session.body(album.session.multiplayer.get_unique_id())
+	free_bubble_in(album.session)
+
+
+## The same with no album: whatever `session`'s own player was saying is over.
+static func free_bubble_in(session: CoopSession) -> void:
+	var body := session.body(session.multiplayer.get_unique_id())
 	var bubble: Node = body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) if body != null else null
 	if bubble != null:
 		bubble.free()

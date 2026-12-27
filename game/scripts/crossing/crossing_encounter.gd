@@ -8,20 +8,22 @@ extends RefCounted
 ## joiner or a rider who comes back reads no old line as new (lo-ya-dicho).
 
 const LOST: int = -1
-## por-que-se-puso-triste: how long how it ended may wait for the line row at most.
-const WAIT_MAX_S: float = 20.0
+## la-ultima-lectura: how long how it ended may wait for the row. It is news of somebody, as true half a minute later.
+const ENDING_WAIT_S: float = 45.0
 
 var tuning: EncounterTuning
 ## The rider who took it, LOST, or 0; and when (crossing time).
 var state: int = 0
 var since_s: float = -1.0
-## por-que-se-puso-triste: how long how it ended has waited on this peer's screen while the line row was
-## another's (a danger called). Never sent.
-var waited_s: float = 0.0
+## la-ultima-lectura: the call that it is out there waits for this peer's row, as how it ended does
+## (por-que-se-puso-triste).
+var sight: LineTurn = LineTurn.new()
+var ending: LineTurn = LineTurn.new()
 
 
 func _init(from: EncounterTuning) -> void:
 	tuning = from
+	ending.wait_max_s = ENDING_WAIT_S
 
 
 ## The crossing's encounters, one for each of `tuning`'s, in its order.
@@ -114,33 +116,51 @@ func rebind(old_peer: int, new_peer: int) -> void:
 ## The line every rider reads now in `locale`, or "": of its ways, the one this peer's player has not read or
 ## read longest ago (lo-que-trae-el-mar).
 func line_for(crossing: Crossing, locale: String) -> String:
-	var now: float = crossing.elapsed_s
+	if state == 0:
+		return sight_for(crossing, locale)
+	if since_s < 0.0 or not ending.is_due(crossing.elapsed_s, since_s, tuning.line_s):
+		return ""
 	var how := mood(crossing)
-	if since_s >= 0.0 and now >= since_s and now < since_s + waited_s + tuning.line_s:
-		if state == LOST:
-			return _words(crossing, "lost", how.lost_line if how != null else tuning.lost_line, locale)
-		return _words(crossing, "taken", how.taken_line if how != null else tuning.taken_line, locale)
-	if state != 0 or tuning.sight_line.is_empty() or crossing.plan == null:
-		return ""
-	# la-balsa-de-al-lao: as it comes into sight.
-	var index: int = piece(crossing.tuning)
+	if state == LOST:
+		return _words(crossing, "lost", how.lost_line if how != null else tuning.lost_line, locale)
+	return _words(crossing, "taken", how.taken_line if how != null else tuning.taken_line, locale)
+
+
+## la-ultima-lectura: whether this is what everybody aboard has their eyes on: its piece is on the sea, or how it ended is
+## still to be read.
+func is_met_now(crossing: Crossing) -> bool:
+	if state != 0:
+		return since_s >= 0.0 and ending.is_due(crossing.elapsed_s, since_s, tuning.line_s)
+	var beat := _beat(crossing)
+	return beat != null and crossing.beat_on_sea(beat)
+
+
+# Its beat in the plan of `crossing`, or null.
+func _beat(crossing: Crossing) -> CrossingBeat:
+	var index: int = piece(crossing.tuning) if crossing.plan != null else -1
 	var at: int = crossing.plan.find_piece(index) if index >= 0 else -1
-	if at < 0:
+	return crossing.plan.beat_at(at) if at >= 0 else null
+
+
+## la-balsa-de-al-lao: the call as it comes into sight, or "" with none. la-ultima-lectura: it waits for the row while
+## the piece is still on the sea.
+func sight_for(crossing: Crossing, locale: String) -> String:
+	if state != 0 or tuning.sight_line.is_empty():
 		return ""
-	var shows: float = crossing.plan.beat_at(at).time_s - crossing.tuning.hazard_lead_s
-	if now >= shows - Crossing.EPSILON_S and now < shows + tuning.line_s:
-		return _words(crossing, "sight", how.sight_line if how != null else tuning.sight_line, locale)
-	return ""
+	var beat := _beat(crossing)
+	if beat == null or not sight.is_due(crossing.elapsed_s, beat.time_s - crossing.tuning.hazard_lead_s, tuning.line_s) or not crossing.beat_on_sea(beat):
+		return ""
+	var how := mood(crossing)
+	return _words(crossing, "sight", how.sight_line if how != null else tuning.sight_line, locale)
 
 
-## por-que-se-puso-triste: `passed_s` went by with the row saying `said`. While that is not how this one
-## ended, the words wait, so a call that comes at the same moment never takes them away for good.
-func wait_turn(crossing: Crossing, said: String, locale: String, passed_s: float) -> void:
-	if state == 0 or passed_s <= 0.0 or waited_s >= WAIT_MAX_S:
-		return
+## por-que-se-puso-triste: `passed_s` went by with the row saying `said`. While that is not this one's line, the
+## words wait, so a call that comes at the same moment never takes them away for good (LineTurn). `before` is what
+## the row said until now.
+func wait_turn(crossing: Crossing, said: String, locale: String, passed_s: float, before: String) -> void:
 	var words: String = line_for(crossing, locale)
-	if not words.is_empty() and words != said:
-		waited_s = minf(waited_s + passed_s, WAIT_MAX_S)
+	if not words.is_empty():
+		(sight if state == 0 else ending).step(words == said, words == before, passed_s)
 
 
 # lo-que-trae-el-mar: the way of `pairs` this peer shows for `what`; a mood's lines are remembered apart.

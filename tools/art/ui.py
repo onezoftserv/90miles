@@ -167,14 +167,22 @@ def draw_selected(piece):
 
 
 def draw_focus(piece):
+    """A ring of the colour with a dark line round its outside: on paper the two are told by how light they are,
+    whatever colours an eye mixes up (sin-fiarse-del-color)."""
     w, h = size_of(piece)
-    colour = rgba(need(piece, "colour"))
+    o, colour = rgba(need(piece, "outline")), rgba(need(piece, "colour"))
     image = png.blank(w, h)
     diag = diagonals(w, h)
     cut = corners_of(w, h)
+    inner = {(2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)}
     for y in range(h):
         for x in range(w):
-            if (x, y) not in cut and (ring_of(x, y, w, h) == 0 or (x, y) in diag):
+            if (x, y) in cut:
+                continue
+            r = ring_of(x, y, w, h)
+            if r == 0 or (x, y) in diag:
+                image.set(x, y, o)
+            elif r == 1 or (x, y) in inner:
                 image.set(x, y, colour)
     return image
 

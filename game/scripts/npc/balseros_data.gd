@@ -32,7 +32,10 @@ const PATH: String = "res://resources/npc_balseros_%s.tres"
 ## la-balsa-del-motor: the dialogue state whose lines they call out one after another, each its next
 ## speaker, while a player they see is within `argue_tiles` and their favour is not done. Empty: none.
 @export var argue_state: StringName = &""
+## Seconds from an answer to what is said next; a question is answered as soon as it can have been read.
 @export var argue_every_s: float = 7.0
+## la-ultima-lectura: and from the last word of a round (an entry of that state) to the next round.
+@export var argue_rest_s: float = 50.0
 @export var argue_tiles: float = 7.0
 
 @export_group("Competing")

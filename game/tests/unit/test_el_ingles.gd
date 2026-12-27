@@ -140,7 +140,7 @@ func test_every_entry_keeps_its_placeholders() -> void:
 
 func test_formatted_menu_lines_read_in_english() -> void:
 	Habla.set_locale("en")
-	assert_eq(SummaryScreen.format_companions(2, 1), "2 saved, 1 lost")
+	assert_eq(SummaryScreen.format_companions(2, 1), "2 safe, 1 lost on the way")
 	assert_eq(SummaryScreen.format_texts(0), "none")
 	assert_eq(DeathCause.label(DeathCause.THIRST, GameState.content), "thirst")
 	assert_eq(Habla.t("A bordo (%d/%d)") % [2, 4], "Aboard (2/4)")

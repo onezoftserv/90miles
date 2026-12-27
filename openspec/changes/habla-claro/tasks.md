@@ -1,0 +1,4 @@
+- [x] 1.1 Orders at sea and ashore, the fishing boat's hints, the goal row
+- [x] 1.2 One name a thing in English: jugs (the rain lines say tarp since `la-ultima-lectura`), vieja, almendrón, La Jefa, the endings
+- [x] 1.3 The cutter's first hail; the still's hint on land; Yoyo at any hour
+- [x] 1.4 Tests: `test_habla_claro_solo.gd` (one player, offline), and the ones that quote the old words

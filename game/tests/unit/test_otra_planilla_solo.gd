@@ -6,6 +6,7 @@ extends GutTest
 
 const SCENES: Array[StringName] = [&"beat_la_captura", &"beat_captura_us"]
 const SANDBAR: StringName = &"sandbar"
+const COAST: StringName = &"coast_cay"
 ## Said to somebody he has never met, or for one thing the run did (Marisol, the dinghy, Caridad's letter).
 const ONCE: Array[String] = ["captura_chalupa_no_singular", "captura_chalupa_open_singular", "captura_marisol_open",
 	"captura_open_1", "captura_open_plural_1", "captura_trato_pagado_singular", "captura_trato_sobre"]
@@ -86,11 +87,23 @@ func _parts(scene: DialogueData) -> Dictionary[String, Array]:
 	return out
 
 
-func test_solo_each_capture_of_a_run_and_the_next_runs_first_are_told_in_other_words() -> void:
+# gente-con-memoria: from the second island, so there is a cay before to be sent back to.
+func _start_on_the_coast() -> void:
 	_start()
+	await _go_to_the_coast()
+
+
+func _go_to_the_coast() -> void:
+	shell.travel.travel(COAST)
+	await wait_process_frames(2)
+	shell.session.run_record.clear_flag(&"ya_hay_acta")
+
+
+func test_solo_each_capture_of_a_run_and_the_next_runs_first_are_told_in_other_words() -> void:
+	await _start_on_the_coast()
 	var first := await _captured()
 	assert_eq(first, [&"captura_open_1", &"captura_open_2", &"captura_act_singular_acta", &"captura_found_smoke",
-		&"captura_return_singular", &"captura_puerto", &"captura_return_acta"] as Array[StringName], "the first one as it always was")
+		&"captura_return_singular", &"captura_return_acta", &"captura_puerto"] as Array[StringName], "the first one as it always was")
 	assert_eq(shell.island.layout.id, SANDBAR)
 	var second := await _captured()
 	assert_eq(second[0], &"captura_open_again", "caught again: he says so")
@@ -103,7 +116,7 @@ func test_solo_each_capture_of_a_run_and_the_next_runs_first_are_told_in_other_w
 	assert_true(second.has(&"captura_aqui_singular") and third.has(&"captura_aqui_singular_b"), "twice on one island: %s %s" % [second, third])
 	_end_run()
 	# The next run: Rodríguez knows the face, and nothing of what he reads out is what was read last.
-	_start()
+	await _start_on_the_coast()
 	var next := await _captured()
 	assert_eq(next[0], &"captura_open_otra_vez_singular", "he knows them from the run before")
 	assert_true(next.has(&"captura_act_singular_acta"), "every way of the report was heard: the one heard longest ago")
@@ -111,7 +124,7 @@ func test_solo_each_capture_of_a_run_and_the_next_runs_first_are_told_in_other_w
 	assert_true(next.has(&"captura_return_singular_b"), "sent back in words not heard yet: %s" % [next])
 	assert_true(next.has(&"captura_return_b_acta"))
 	_end_run()
-	_start()
+	await _start_on_the_coast()
 	var last := await _captured()
 	assert_eq(last[0], &"captura_open_otra_vez_singular_b")
 	assert_true(last.has(&"captura_act_singular_b_acta"))
@@ -150,13 +163,13 @@ func test_solo_eight_captures_on_one_island_never_repeat_the_one_before() -> voi
 
 # The car is at the bottom of the sea: the next capture of the run has nothing to say about it.
 func test_solo_the_car_is_sunk_once() -> void:
-	_start()
+	await _start_on_the_coast()
 	var record := shell.session.run_record
 	record.set_flag(&"almendron_a_bordo")
 	var sunk := await _captured()
 	assert_ne(_way(sunk, "captura_car_"), "", "caught with the car: %s" % [sunk])
 	assert_true(record.has_flag(&"almendron_hundido"))
-	record.clear_flag(&"ya_hay_acta")
+	await _go_to_the_coast()
 	var raft := await _captured()
 	assert_eq(_way(raft, "captura_car_"), "", "on a raft: %s" % [raft])
 	assert_eq(_way(raft, "captura_return_"), "captura_return_singular_b", "sent back in words the car's capture did not use")

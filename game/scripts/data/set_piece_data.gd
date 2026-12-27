@@ -9,6 +9,9 @@ extends ContentData
 @export_multiline var description_es: String = ""
 ## English situation text.
 @export_multiline var description_en: String = ""
+## letra-fresca: what else a place to look at says to whoever reads it again, in this run or another, as
+## IslandSignData.more_texts.
+@export var more_descriptions: PackedStringArray = PackedStringArray()
 
 @export_group("Where")
 ## ISLAND or CROSSING.

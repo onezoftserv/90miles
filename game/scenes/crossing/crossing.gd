@@ -151,6 +151,9 @@ var in_strait: bool = false
 ## la-corriente: true once this crossing rides the Gulf Stream (one that leaves a mid or far island,
 ## plan known, its vessel given the push).
 var in_stream: bool = false
+## un-texto-a-la-vez: whether the plan is known and which current it rides decided: before that the HUD opens
+## with nothing, or the line of another crossing flashed for a frame.
+var entered: bool = false
 ## la-farera: true once this crossing rides a Strait lit by Caridad's lamp (the run flag
 ## EstrechoTuning.beam_flag, read from this peer's copy of the run's flags as the Strait starts).
 var lamp_lit: bool = false
@@ -174,6 +177,8 @@ var _lash: RescuePoint
 # a-flote: the point on a broken raft's deck where a rider in the water floats it again.
 var _refloat_point: RescuePoint
 var _dirty: bool = true
+## lo-prometido: the wood for floating the broken raft in the bags of everybody in the water, as the host counts it.
+var wood_shared: int = 0
 # vale-la-pena, host: the seconds a companion aboard has been at the shared deck's oldest leak.
 var _crew_plug_s: float = 0.0
 var _resync_left_s: float = 0.0
@@ -450,6 +455,7 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 func enter_strait() -> void:
 	if in_strait or in_stream or plan == null or route == null:
 		return
+	entered = true
 	if not fe.is_final(self):
 		_enter_stream()
 		return
@@ -489,8 +495,11 @@ func has_room() -> bool:
 func take_on(peer: int) -> void:
 	if finished or _peers.has(peer):
 		return
+	var spot: Vector2 = _clear_spot()
 	_peers.append(peer)
 	_enter_rider(peer, _peers.size() - 1)
+	if body_of(peer) != null and vessel_of(peer).has_integrity() and not is_board_route():
+		body_of(peer).global_position = spot
 	_dirty = true
 
 
@@ -619,6 +628,10 @@ func advance(delta: float) -> void:
 		encounter.step(self)
 	overboard.step(self)
 	_refresh_points()
+	var wood: int = _wood_in_water() if can_refloat() else 0
+	if wood != wood_shared:
+		wood_shared = wood
+		_dirty = true
 	if elapsed_s >= plan.length_s - EPSILON_S:
 		_finish()
 		return
@@ -922,14 +935,13 @@ func waterspout_coming() -> CrossingBeat:
 
 
 ## la-tromba: the riders' line while a waterspout is coming: which side it bears down on, so they
-## paddle the other way; empty with none.
-func waterspout_line(locale: String) -> String:
+## paddle the other way (CrossingSteer.EAST or WEST; 0: the one it asks for now); empty with none.
+func waterspout_line(locale: String, way: int = 0) -> String:
 	var beat := waterspout_coming()
 	if beat == null:
 		return ""
-	var east: bool = beat.lane > steer.position
-	var lines: PackedStringArray = WATERSPOUT_EAST if east else WATERSPOUT_WEST
-	return lines[0] if locale.begins_with("es") else lines[1]
+	var go: int = way if way != 0 else CrossingCourse.spout_way(self, beat)
+	return Habla.of_pair(WATERSPOUT_WEST if go == CrossingSteer.EAST else WATERSPOUT_EAST, locale)
 
 
 ## Whether a lane beat is still to be drawn: every rock and debris, and each flotsam piece nobody
@@ -1048,6 +1060,15 @@ func encounter_of(piece: StringName) -> CrossingEncounter:
 		if encounter.tuning.piece_id == piece:
 			return encounter
 	return null
+
+
+## la-ultima-lectura: the call that somebody out there needs help, the first encounter's that is due in `locale`, or "".
+func sight_call(locale: String) -> String:
+	for encounter: CrossingEncounter in encounters:
+		var line: String = encounter.sight_for(self, locale)
+		if not line.is_empty():
+			return line
+	return ""
 
 
 ## Every encounter's line now in `locale`, the first that has one, or "".
@@ -1228,7 +1249,7 @@ func bring_aboard(peer: int) -> void:
 	var body := body_of(peer)
 	if body == null or rider_state(peer) != Rider.IN_WATER or not vessel_of(peer).intact():
 		return
-	body.global_position = _spot(_peers.find(peer))
+	body.global_position = _clear_spot() if _peers.size() > 1 and not is_board_route() else _spot(_peers.find(peer))
 	_set_state(peer, Rider.ABOARD)
 
 
@@ -1304,6 +1325,7 @@ func play_state() -> Dictionary:
 	play["cutter"] = cutter.to_array()
 	play["boss"] = boss_pass
 	play["cling"] = _clinging.keys()
+	play["wood"] = wood_shared
 	return play
 
 
@@ -1327,6 +1349,8 @@ func apply_play(play: Dictionary) -> void:
 	cutter.read(play.get("cutter"))
 	_read_boss(play.get("boss"))
 	_read_clinging(play.get("cling"))
+	if play.get("wood") is int:
+		wood_shared = maxi(play["wood"], 0)
 	if play.has("steer"):
 		steer.read(play["steer"], tuning)
 	if play.has("leaks") and leaks.read(play["leaks"], tuning.max_leaks * (NetPeers.MAX_PLAYERS + 1)):
@@ -1515,11 +1539,29 @@ func can_refloat() -> bool:
 		and not integrity.refloated and tuning.refloat_count > 0 and not finished
 
 
-## a-flote: whether rider `peer` can float the raft again: in the water, alive, carrying the wood.
+## a-flote: whether rider `peer` can float the raft again: in the water, alive, carrying the wood, or
+## (lo-prometido) a piece of it when the rest is in the bags of friends in the water.
 func can_refloat_by(peer: int) -> bool:
+	var own: int = _wood_of(peer)
+	return can_refloat() and own > 0 and maxi(own, _wood_in_water()) >= tuning.refloat_count
+
+
+# The wood that floats a raft in the bag of rider `peer`, 0 unless they are alive in the water with their line up.
+func _wood_of(peer: int) -> int:
 	var body := body_of(peer)
-	return can_refloat() and body != null and not body.meters.dead and rider_state(peer) == Rider.IN_WATER \
-		and body.inventory.count_id(tuning.refloat_item) >= tuning.refloat_count
+	if body == null or body.meters.dead or rider_state(peer) != Rider.IN_WATER or (is_instance_valid(_session) and _session.is_dropped(peer)):
+		return 0
+	return body.inventory.count_id(tuning.refloat_item)
+
+
+# lo-prometido: the wood of everybody in the water. A client knows only its own bag, so the host says the number.
+func _wood_in_water() -> int:
+	if not multiplayer.is_server():
+		return wood_shared
+	var pieces: int = 0
+	for peer: int in _peers:
+		pieces += _wood_of(peer)
+	return pieces
 
 
 ## Host: a-flote, rider `peer` lashes their wood into the wreck and the raft floats again at
@@ -1528,9 +1570,12 @@ func can_refloat_by(peer: int) -> bool:
 func refloat_by(peer: int) -> bool:
 	if not can_refloat_by(peer):
 		return false
-	var body := body_of(peer)
-	if not body.inventory.remove_id(tuning.refloat_item, tuning.refloat_count):
-		return false
+	# Their own wood first, then the friends' in the water, in rider order.
+	var asked: int = tuning.refloat_count
+	for giver: int in [peer] + _peers.filter(func(other: int) -> bool: return other != peer):
+		var pieces: int = mini(_wood_of(giver), asked)
+		if pieces > 0 and body_of(giver).inventory.remove_id(tuning.refloat_item, pieces):
+			asked -= pieces
 	if not integrity.refloat(tuning.refloat_integrity):
 		return false
 	_raise_deck()
@@ -2338,6 +2383,9 @@ func _finish(caught: bool = false) -> void:
 	result.launched = integrity.started
 	result.fittings = fittings.duplicate()
 	result.drift_offset_tiles = drift.offset_tiles
+	for encounter: CrossingEncounter in encounters:
+		if encounter.state > 0:
+			result.helped.append(encounter.tuning.piece_id)
 	# fogon-a-bordo: what is left on the stove lands with the raft (the host's own result only).
 	result.stove = stove.to_land(self)
 	# tarp-sail, gulf-stream: carried past the next island, every living rider struggles ashore spent.
@@ -2381,6 +2429,24 @@ func _deck_cells() -> Rect2i:
 
 func _deck_spot(index: int) -> Vector2:
 	return deck_center() + Vector2(_apart(index), 0.0)
+
+
+# cual-es-cual: the place of the riders' row that is furthest from everybody aboard now: where somebody who turns up at
+# sea, or climbs back, hides nobody. The rest are no longer where they began, nor as many.
+func _clear_spot() -> Vector2:
+	var best: float = 0.0
+	var room: float = -1.0
+	for x: int in range(-int(PARTY_ROW_PX / 2.0), int(PARTY_ROW_PX / 2.0) + 1):
+		var nearest: float = INF
+		for peer: int in _peers:
+			var body: PlayerBody = body_of(peer)
+			if body != null and rider_state(peer) in [Rider.ABOARD, Rider.TIED]:
+				nearest = minf(nearest, body.global_position.distance_to(deck_center() + Vector2(x, 0.0)))
+		# The nearest to the middle, of those as good.
+		if nearest > room + 0.01 or is_equal_approx(nearest, room) and absf(x) < absf(best):
+			best = x
+			room = nearest
+	return deck_center() + Vector2(best, 0.0)
 
 
 # How far from the middle rider slot `index` starts. cual-es-cual: a party in a row round the middle, or the two in

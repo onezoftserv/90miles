@@ -18,7 +18,7 @@ script = ExtResource("3_line")
 id = &"yamile_greet_2"
 speaker_id = &"yamile"
 text_es = "Yamilé. Esa es Suset. Vinimos en la excursión de la lancha, a acompañar. La lancha se hundió y la excursión sigue."
-text_en = "Yamilé. That's Suset. We came on the boat excursion, as company. The boat sank and the excursion goes on."
+text_en = "Yamilé. That's Suset. We came on the boat excursion, just tagging along. The boat sank. The excursion's still going."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet"]
@@ -315,7 +315,7 @@ script = ExtResource("3_line")
 id = &"yamile_noticias_acta"
 speaker_id = &"yamile"
 text_es = "¿Planilla? A nosotras nos hicieron una a cada una y les pusieron la misma foto."
-text_en = "A form? They made one for each of us, and put the same photo on both."
+text_en = "They wrote you up? Us too: one form each, and the same photo on both."
 emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
@@ -437,8 +437,36 @@ script = ExtResource("2_state")
 state = &"yamile_la_lona_offer"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_la_lona_offer_c_1"), SubResource("Line_yamile_la_lona_offer_c_2")])
 
+[sub_resource type="Resource" id="Condition_con_suset"]
+script = ExtResource("k_condition")
+kind = 44
+ref_id = &"suset"
+
+[sub_resource type="Resource" id="Line_yamile_greet_con_suset_1"]
+script = ExtResource("3_line")
+id = &"yamile_greet_con_suset_1"
+speaker_id = &"yamile"
+text_es = "Ya Suset me contó de ti, con fórmula y to'. Soy Yamilé."
+text_en = "Suset already told me about you, equations and all. I'm Yamilé."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yamile_greet_con_suset_2"]
+script = ExtResource("3_line")
+id = &"yamile_greet_con_suset_2"
+speaker_id = &"yamile"
+text_es = "Vinimos en la excursión de la lancha, a acompañar. La lancha se hundió y la excursión sigue."
+text_en = "We came on the boat excursion, just tagging along. The boat sank. The excursion's still going."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_con_suset"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_con_suset")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_greet_con_suset_1"), SubResource("Line_yamile_greet_con_suset_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yamile"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_yamile_la_lona_offer"), SubResource("State_yamile_la_lona_active"), SubResource("State_yamile_la_lona_done"), SubResource("State_yamile_la_lona_after"), SubResource("State_yamile_la_lona_met_after"), SubResource("State_yamile_la_lona_prompt"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_yamile_la_lona_offer_b"), SubResource("State_yamile_la_lona_offer_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_yamile_la_lona_offer"), SubResource("State_yamile_la_lona_active"), SubResource("State_yamile_la_lona_done"), SubResource("State_yamile_la_lona_after"), SubResource("State_yamile_la_lona_met_after"), SubResource("State_yamile_la_lona_prompt"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_yamile_la_lona_offer_b"), SubResource("State_yamile_la_lona_offer_c"), SubResource("State_greet_con_suset")])
 id = &"yamile_talk"

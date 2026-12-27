@@ -60,8 +60,8 @@ horizontal_scroll_mode = 0
 [node name="Pad" type="MarginContainer" parent="Panel/Box/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/margin_top = 1
-theme_override_constants/margin_bottom = 1
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_bottom = 2
 
 [node name="List" type="GridContainer" parent="Panel/Box/Scroll/Pad"]
 unique_name_in_owner = true

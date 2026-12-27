@@ -292,7 +292,7 @@ func test_the_squall_lines_come_two_seconds_sooner_with_a_lookout() -> void:
 	crossing.body_of(1).global_position = crossing.bow_spot(1)
 	CrossingRig.run(crossing, 8.2)
 	assert_eq(crossing.lookout, 1)
-	assert_eq(hud.current_line(), "La raya negra viene pa'cá.", "the far line 32 s before the hit")
+	assert_eq(hud.current_line(), "Raya negra en el horizonte: turbonada, y viene pa'cá.", "the far line 32 s before the hit")
 	CrossingRig.run(crossing, 28.2 - crossing.elapsed_s)
 	assert_eq(hud.current_line(), "¡Amárrate, que ahí viene!", "the near line 12 s before")
 

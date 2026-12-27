@@ -72,6 +72,7 @@ func _closes(phase: DataEnums.DayPhase) -> String:
 	WeatherManager.sky.set_norte(watch.tuning.cloud_from_level)
 	watch.step()
 	WeatherManager.sky.set_norte(0)
+	AlbumRig.free_bubble_in(reef.session)
 	return watch.last_line
 
 

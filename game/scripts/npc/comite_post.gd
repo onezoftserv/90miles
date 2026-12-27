@@ -10,6 +10,10 @@ extends Node2D
 const NODE_NAME: StringName = &"ComitePost"
 const ART: SpriteFrames = preload("res://assets/art/structures/comite_post_frames.tres")
 const ART_FOOT_PX: float = 0.0
+## The edge of the light, as parts of its reach: one ring, and two while somebody was seen in it (sin-fiarse-del-color:
+## the light only turns from yellow to orange, which not every eye sees).
+const CALM_RINGS: Array[float] = [1.0]
+const ALARM_RINGS: Array[float] = [1.0, 0.86]
 const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 
 var data: ComiteData
@@ -74,7 +78,13 @@ func _draw_pool() -> void:
 	var tint: Color = data.alarm_color if alarmed else data.light_color
 	pool.draw_circle(lamp, reach, tint)
 	pool.draw_circle(lamp, reach * 0.55, tint)
-	pool.draw_arc(lamp, reach, 0.0, TAU, 48, Color(tint, minf(tint.a * 2.5, 1.0)), 1.0)
+	for ring: float in rings():
+		pool.draw_arc(lamp, reach * ring, 0.0, TAU, 48, Color(tint, minf(tint.a * 2.5, 1.0)), 1.0)
+
+
+## The rings drawn round the light now, as parts of its reach.
+func rings() -> Array[float]:
+	return ALARM_RINGS if alarmed else CALM_RINGS
 
 
 ## art-objetos: the porch's frame, its bulb `lit` while the lamp is, else `dark`.

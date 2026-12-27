@@ -58,6 +58,8 @@ func _calls(look: PatrolLook, times: int) -> Array[String]:
 	var out: Array[String] = []
 	for n: int in times:
 		if n > 0:
+			# la-ultima-lectura: smoke is called out once a minute.
+			look.step(PatrolLook.AGAIN_S)
 			boat.alert_serial += 1
 		look.step(0.0)
 		out.append(look.last_line)
@@ -122,11 +124,20 @@ func _cutter_pass() -> Array[String]:
 	return out
 
 
+# la-ultima-lectura: the hails number `hails`, quoted, and how the light went by, in the riders' own words.
+func _pass_of(tuning: CutterTuning, hails: Array[int], how: int) -> Array[String]:
+	var out: Array[String] = []
+	for at: int in hails:
+		out.append("«%s»" % tuning.loudhailer[at])
+	out.append(tuning.passed[how])
+	return out
+
+
 func test_solo_the_cutter_has_other_words_on_the_next_run() -> void:
 	var tuning: CutterTuning = CutterTuning.standard()
 	var first: Array[String] = await _cutter_pass()
-	assert_eq(first, Array([tuning.loudhailer[0], tuning.loudhailer[2], tuning.loudhailer[4], tuning.passed[0]], TYPE_STRING, &"", null), "as it always was")
+	assert_eq(first, _pass_of(tuning, [0, 2, 4], 0), "as it always was")
 	_end_run()
 	var second: Array[String] = await _cutter_pass()
-	assert_eq(second, Array([tuning.loudhailer[6], tuning.loudhailer[8], tuning.loudhailer[10], tuning.passed[2]], TYPE_STRING, &"", null))
+	assert_eq(second, _pass_of(tuning, [0, 6, 8], 2), "who it is first, then other words (habla-claro)")
 	_end_run()

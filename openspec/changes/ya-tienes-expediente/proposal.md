@@ -13,6 +13,7 @@ The game already has the two cameras. A plane that flies over one island in five
 - **The drone comes by night on island 2 and on every island of the middle and the far stretch.** It turns once over the place and goes. Whoever is in the open for a second, or a fire of theirs, is a photo. It cannot be waved at: one can pose.
 - **Each photo is an American cutter on the next crossing,** one for each camera. Two come at once, one from each side: there is no dark side, so either everybody ties down or everybody is seen.
 - **The sea does not clear for them.** The rocks that would fall while the light sweeps come before or after it, the driftwood stays, and each cutter pushes one piece more down the raft's own lane. The rope hides you and does not paddle.
+- **Who is still loose is seen by all:** while a light lies on the raft, an open eye over whoever is loose and a closed one over whoever is tied. In fog they see nobody and push nothing.
 - **How you came out** is told each time.
 - **Solo:** one person is enough for a photo, offline.
 
@@ -24,8 +25,8 @@ The game already has the two cameras. A plane that flies over one island in five
 
 ## Impact
 
-- New: `game/resources/medidas/expediente.tres`, `game/resources/expediente_tuning.tres` and its class (what counts as a photo, the captions, how many).
-- Changed: `scripts/world/avioneta_keeper.gd`, `scripts/world/drone_keeper.gd`, `scripts/crossing/cutter_pass.gd`, `scripts/crossing/crossing_cutter.gd`, `scenes/crossing/crossing.gd` (a sea that keeps what it had, two hulls in one beat), the five that read one side and one beam (`scripts/crossing/crossing_beat.gd`, `scripts/crossing/crossing_calls.gd`, `scenes/crossing/crossing_hud.gd`, `scenes/crossing/crossing_cutter_look.gd`, `scripts/audio/cutter_swell.gd`), `scripts/world/rest_keeper.gd` (who is woken), `resources/hud_text.tres`, `resources/run_save_tuning.tres` (three flags kept), `tests/helpers/run_bot.gd`.
+- New: `game/resources/medidas/expediente.tres`, `game/resources/expediente_tuning.tres` and its class (what counts as a photo, the captions, how many). A second American cutter, whoever holds the photo on each bow, the log and its wave, the flash and the pose: painted, in `docs/v2/art/ya-tienes-expediente.md`.
+- Changed: `scripts/world/avioneta_keeper.gd`, `scripts/world/drone_keeper.gd`, `scripts/crossing/cutter_pass.gd`, `scripts/crossing/crossing_cutter.gd`, `scenes/crossing/crossing.gd` (a sea that keeps what it had, two hulls in one beat), the five that read one side and one beam (`scripts/crossing/crossing_beat.gd`, `scripts/crossing/crossing_calls.gd`, `scenes/crossing/crossing_hud.gd`, `scenes/crossing/crossing_cutter_look.gd`, `scripts/audio/cutter_swell.gd`), `scenes/crossing/crossing_hazards.gd` and `scripts/art/crossing_art.gd` (the log and its wave), `scripts/ui/body_marks.gd` (the eyes at sea and the prompt over them), `scripts/art/body_gesture.gd` (the pose), `scripts/world/rest_keeper.gd` (who is woken), `resources/hud_text.tres`, `resources/run_save_tuning.tres` (three flags kept), `tests/helpers/run_bot.gd`.
 - A run without this medida changes in nothing.
 - Documents: `docs/GAME_DESIGN.md` §8 and §14, `docs/ISLANDS.md`, `docs/CONTENT_MANIFEST.md`, `docs/JOKES.md`.
-- About 1,200 lines: 480 of code, 490 of tests, 230 of texts, data and documents. One pull request.
+- About 1,400 lines: 640 of code, 520 of tests, 240 of texts, data and documents. One pull request; if it grows, the drawing at sea is the part that comes apart (tasks 3.2 and 3.3).

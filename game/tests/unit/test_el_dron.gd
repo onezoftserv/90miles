@@ -454,10 +454,13 @@ func test_its_view_draws_it_high_blinks_and_dips_when_seen() -> void:
 	assert_true(view.light_on())
 	view.clock_s = tuning.blink_s * 0.75
 	assert_false(view.light_on(), "it blinks")
+	assert_eq(view.lamps().size(), 1, "one lamp while it looks")
 	keeper.start_pass()
 	_fly(keeper, keeper.flight.in_s() + 1.0)
 	keeper.waved(me)
 	assert_true(keeper.answered)
+	assert_true(view.light_on(), "sin-fiarse-del-color: no blink once it has seen the wave")
+	assert_eq(view.lamps().size(), 2, "and two lamps, whatever their colour")
 	view.step(tuning.seen_dip_s * 0.5)
 	assert_almost_eq(view.altitude_now(), tuning.altitude_px - tuning.seen_dip_px, 0.01, "it dips")
 	view.step(tuning.seen_dip_s)

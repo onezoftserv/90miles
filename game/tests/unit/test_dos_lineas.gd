@@ -5,7 +5,7 @@ extends GutTest
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const WAIT: String = "Pa' esperar la noche, [R] a la sombra"
-const SAID: String = "Pica y no se ve na': jejenes en la arena. Qué castigo."
+const SAID: String = "Pica y no se ve: ¡jejenes! Sal de la arena o arrímate a la candela."
 # As big as the raft's prompt by day, with large letters: six rows.
 const RAFT_BOX: Vector2 = Vector2(190.0, 98.0)
 

@@ -2,7 +2,7 @@ class_name ObjectiveRow
 extends PanelContainer
 ## hud-clarity, ui-shell "Objective row" (la-travesia moved it one row down, under the journey row):
 ## one thin dark row under the clock and journey rows naming the local
-## player's goal (Objective), sized to its line and centred under the clock, inside BAND. An empty
+## player's goal (Objective), sized to its line and centred under the clock, inside BAND unless its words are wider. An empty
 ## line hides it. RunHud decides the line each frame and when the row yields (a sign note, a screen);
 ## the row only redraws when its line changes. Drawing only.
 ## la-pantalla-responde: a goal that is new pops and is sun yellow for GOAL_S; one whose count moved only

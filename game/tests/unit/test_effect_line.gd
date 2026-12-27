@@ -1,7 +1,7 @@
 extends GutTest
 ## inventory-hud "Effect line" (damage-feedback design D11), with exactly 1 player, offline: what
 ## the use the button would send does, built from that use's own effects by the rules the host
-## applies, waste included ("Sed +15 (+6 útil)"). Kinds the host does not apply are left out, and
+## applies, waste included ("Sed +15 (cabían 6)"). Kinds the host does not apply are left out, and
 ## the kinds the line knows are exactly the kinds the host applies, so the two never drift.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
@@ -45,14 +45,14 @@ func test_waste_shows_what_is_useful() -> void:
 	_meters_at(user, 94.0, 50.0, 50.0)
 	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20, so
 	# the line names it, whole since letra-propia.
-	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 (+6 útil) · Hambre +5 · Energía +10 · Calor -20")
+	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 (cabían 6) · Hambre +5 · Energía +10 · Calor -20")
 	_meters_at(user, 50.0, 50.0, 100.0)
-	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 · Hambre +5 · Energía +10 (+0 útil) · Calor -20", "full energy: the meal's energy is wasted")
+	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 · Hambre +5 · Energía +10 (cabían 0) · Calor -20", "full energy: the meal's energy is wasted")
 
 
 func test_sabila_reads_its_cures_in_order() -> void:
 	# The cures, then its heal (bleeding-and-sabila), which a player at full health would waste.
-	assert_eq(EffectLine.text(_use(&"aloe"), user, null, words), "Cura quemadura, sangrado y picada · Salud +5 (+0 útil)", "letra-propia: whole, with room to spare")
+	assert_eq(EffectLine.text(_use(&"aloe"), user, null, words), "Cura quemadura, sangrado y picada · Salud +5 (cabían 0)", "letra-propia: whole, with room to spare")
 	# A row too short for them all names one and says there is more.
 	assert_eq(EffectLine.parts(_use(&"aloe"), user, null, words, "es", false, true)[0], "Cura quemadura y más")
 
