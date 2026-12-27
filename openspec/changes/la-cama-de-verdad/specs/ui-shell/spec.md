@@ -25,7 +25,7 @@ While a friend lies downed on the same island, the objective row of the one who 
 - **THEN** the other reads "Dale agua a" and the name with a cup of water in the bag, and "Aguanta aquí a que pase" without one; with 1 player the row is the hurricane's
 
 ### Requirement: The objective follows the hurricane
-While the storm key's hurricane is warned or blowing, the objective row of a player standing on the island SHALL read, in this order: a friend on the ground, when that comes first ("The goal while a friend is on the ground"); with the raft built and not tied, until 30 s before the storm, "Amarra la balsa ya"; from a minute before the storm until it passes, out in the open, "Busca techo al <rumbo>" with the way to the nearest roof or dry pit ("Cava un hueco en la duna" where there is none), and on a sheltered cell "Aguanta aquí a que pase"; otherwise the usual goal, except that a raft ready to leave reads "Espera que pase el ciclón", because the sea is closed. Each within 27 glyphs. It reads only synced state. The same with exactly 1 player, offline.
+While the storm key's hurricane is warned or blowing, the objective row of a player standing on the island SHALL read, in this order: a friend on the ground, when that comes first ("The goal while a friend is on the ground"); with the raft built and not tied, until 30 s before the storm, "Amarra la balsa ya"; from a minute before the storm until it passes, "Busca techo al <rumbo>" with the way to the nearest roof or dry pit that the surge has not taken and will not take, or, once the storm blows, to any roof if that is nearer, since one with the sea on its floor still shelters (the nearest cover of all when none lasts; "Cava un hueco en la duna" where there is none), and on such a cell "Aguanta aquí a que pase"; otherwise the usual goal, except that a raft ready to leave reads "Espera que pase el ciclón", because the sea is closed. Each within 27 glyphs. It reads only synced state. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, out in the open
 - **GIVEN** a 1-player run on the storm key, offline, with the player on open scrub
@@ -36,6 +36,21 @@ While the storm key's hurricane is warned or blowing, the objective row of a pla
 - **GIVEN** a 1-player run on the storm key, offline, with the raft built and two minutes left
 - **WHEN** the player has not tied it, and then ties it
 - **THEN** the row reads "Amarra la balsa ya", then "Espera que pase el ciclón"
+
+#### Scenario: Solo, a car and a shack by the water
+- **GIVEN** a 1-player run at the half-built hotel, offline, with the player by the beached almendrón, and then in the rental shack that the surge reaches
+- **WHEN** 30 s are left before the hurricane
+- **THEN** both times the row reads "Busca techo al" and the way to a roof that stays dry
+
+#### Scenario: Solo, in the shack when it blows
+- **GIVEN** the same player under the rental shack's roof, and then in the back of it, behind the roof
+- **WHEN** the hurricane blows and the surge has come in there
+- **THEN** the row reads "Aguanta aquí a que pase", and then "Busca techo al" and the way to that same roof
+
+#### Scenario: Solo, in a pit on the beach
+- **GIVEN** a 1-player run on the storm key, offline, with the player in a pit on the second ring of the beach
+- **WHEN** the hurricane has blown for 10 s
+- **THEN** the row reads "Busca techo al" and the way to a cover that lasts
 
 ### Requirement: HUD windows never stack
 The rest hint that stands for as long as the place allows a rest SHALL hide while a HUD window of its session lies on its strip (the libreta's card, the note label) and show again when that window leaves; while the hurricane blows it SHALL stand under the hurricane's own bar instead. A line the rest overlay tells for a while (what broke a sleep, the night's tip) SHALL sit under that window instead and return to the strip when it leaves. A page of the libreta SHALL not show while the crafting list, the item's card or the quick-chat wheel is open over the page's place; it waits with the reading time it has left. A note under the clock SHALL wait the same way while a sign is being read, and a page at the foot of the view SHALL stand over a notice of two rows. The same holds with exactly 1 player.

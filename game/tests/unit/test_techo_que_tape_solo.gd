@@ -3,7 +3,8 @@ extends GutTest
 ## ui-shell "Following the storm", "When the raft-site arrow hides"): the beached car's chassis is shade from the
 ## sun and nothing else, so nobody is dry or safe from the hurricane under it; the storm's goal leads past the car
 ## and past a shack that the surge will wade into, to a roof that stays dry; whoever is already under a roof when it
-## blows is told to stay; and with that roof on the screen the arrow stands over it.
+## blows is told to stay, and whoever is not goes to the nearest one; nobody lies down in the wind; and with that
+## roof on the screen the arrow stands over it.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const CICLON_SOLO := preload("res://tests/unit/test_el_ciclon_solo.gd")
@@ -116,6 +117,63 @@ func test_solo_nobody_is_sent_out_of_a_roof_into_the_storm() -> void:
 	assert_eq(_goal(shell).step, Objective.Step.STORM_HOLD, "a roof, even one with the sea coming in")
 	_stand(shell, _shade_of(shell, &"almendron_varado")[0])
 	assert_eq(_goal(shell).step, Objective.Step.STORM_ROOF, "the car is none")
+
+
+# The back of the shack, behind its roof, shelters nobody with the sea on it: the way is a step, not the hotel.
+func test_solo_from_the_shack_s_wet_back_room_the_goal_is_its_own_roof() -> void:
+	var shell: GameShell = await _at_the_hotel()
+	var ground := shell.session.terrain as GridTerrain
+	var roof: Array[Vector2i] = _shade_of(shell, &"caseta_alquiler")
+	CICLON_SOLO._turn(shell, CICLON_SOLO.WARNING_S + 125.0)
+	assert_true(HurricaneKeeper.of(shell.session).is_blowing())
+	for cell: Vector2i in roof:
+		_stand(shell, cell)
+		assert_eq(_goal(shell).step, Objective.Step.STORM_HOLD, "%s: under the roof they stay, wet feet and all" % cell)
+	var wet: int = 0
+	for cell: Vector2i in ground.indoors:
+		if ground.is_sheltered(cell) or not roof.any(func(near: Vector2i) -> bool: return maxi(absi(near.x - cell.x), absi(near.y - cell.y)) <= 1):
+			continue
+		wet += 1
+		_stand(shell, cell)
+		var goal: Objective.Goal = _goal(shell)
+		assert_eq(goal.step, Objective.Step.STORM_ROOF, "%s: the wind comes in" % cell)
+		assert_true(roof.has(goal.cell), "from %s to %s: the same shack" % [cell, goal.cell])
+	assert_gt(wet, 0, "the surge is in the back room")
+
+
+func test_solo_a_pit_the_sea_will_fill_holds_nobody() -> void:
+	var shell: GameShell = await _at_the_hotel()
+	var tide := TideKeeper.of(shell.session)
+	var ground := shell.session.terrain as GridTerrain
+	var pit: Vector2i = TerrainQuery.NO_CELL
+	for cell: Vector2i in tide.rings:
+		if tide.rings[cell] == 2 and ground.terrain_at(cell) == DataEnums.Terrain.BEACH and not ground.is_sheltered(cell):
+			pit = cell
+			break
+	ground.structure_shade[pit] = 1
+	CICLON_SOLO._turn(shell, CICLON_SOLO.WARNING_S + 10.0)
+	assert_true(HurricaneKeeper.of(shell.session).is_blowing() and ground.is_sheltered(pit), "it shelters, for now")
+	_stand(shell, pit)
+	var goal: Objective.Goal = _goal(shell)
+	assert_eq(goal.step, Objective.Step.STORM_ROOF)
+	assert_true(ground.is_roofed(goal.cell) or not tide.surge_takes(goal.cell), "%s lasts" % goal.cell)
+
+
+func test_solo_nobody_lies_down_by_the_car_in_the_storm() -> void:
+	var shell: GameShell = await _at_the_hotel()
+	var body := shell.session.body(1)
+	var rest := shell.session.get_node(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	_stand(shell, _shade_of(shell, &"almendron_varado")[4])
+	var climate: ClimateState = body.climate
+	climate.phase = DataEnums.DayPhase.NIGHT
+	climate.time_of_day_s = DayClock.NIGHT_START_S
+	assert_eq(rest.refusal_for(body), RestKeeper.Note.NONE, "on an ordinary night they sleep there")
+	rest.blowing_source = func() -> bool: return true
+	assert_eq(rest.refusal_for(body), RestKeeper.Note.WAIT_STORM, "not with the hurricane on top")
+	climate.phase = DataEnums.DayPhase.DAY
+	climate.time_of_day_s = RestTuning.standard().siesta_end_s - 10.0
+	assert_eq(rest.kind_for(body), RestKeeper.State.SIESTA)
+	assert_eq(rest.refusal_for(body), RestKeeper.Note.WAIT_STORM, "nor in the siesta's hours")
 
 
 func test_solo_the_arrow_stands_over_the_roof_that_is_meant() -> void:
