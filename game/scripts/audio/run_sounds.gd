@@ -16,7 +16,8 @@ extends Node
 ##   lives to see the landing that ends the run, que-la-musica-respire).
 ##   What the vessel itself does is SeaSounds'.
 ## - el-megafono: the coast guard cutter of the crossing this player rides (CutterSwell): its engine
-##   on the patrol_motor loop, which is its alone at sea (la-mar-con-lo-suyo), heard from its side, the
+##   on the patrol_motor loop, which is its alone at sea (la-mar-con-lo-suyo; but for a crab, who hears the boats
+##   ashore too), heard from its side, the
 ##   loudhailer on each of its lines, the siren once when it spots the vessel, and the arrest line in
 ##   place of the arrival when the ram ends the crossing. The American cutter has an engine and a siren
 ##   of its own (CutterTuning "Sounds", lo-que-trae-la-mar).
@@ -323,7 +324,8 @@ func _step_patrol() -> void:
 		if _serials.observe(key, float(boat.alert_serial), _now_s) > 0.0:
 			# la-guardia-y-los-bichos: what it calls out about is told by ear too: it has seen somebody, or it has not.
 			var word: StringName = guard.of_call(boat)
-			if near_the_boats:
+			# la-mar-con-lo-suyo: whoever that boat takes away is aboard, though their ears are already a friend's at sea.
+			if near_the_boats or guard.goes_with_me():
 				_say(word)
 		if not near_the_boats:
 			continue
@@ -369,7 +371,8 @@ func _step_patrol() -> void:
 
 
 # Whether the ears are where the island's boats are: not on a route off it, nor waiting on the next shore. Whoever the
-# squad rowed out is aboard one of them, and hears it go; and a crab is ashore, whomever its player watched.
+# squad rowed out is aboard one of them, and hears its motor while they have no friend to watch (one who watches a friend
+# at sea hears that sea, and of the boat only that it goes); and a crab is ashore, whomever its player watched.
 func _hears_the_island() -> bool:
 	if EarSpot.as_crab(session, local_peer):
 		return true

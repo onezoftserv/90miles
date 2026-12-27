@@ -134,6 +134,14 @@ A place of the calm music that has more than one tune of its own SHALL open with
 
 ## MODIFIED Requirements
 
+### Requirement: What is heard all over a run fits its music as it is
+The pick-up, `sea_open`, `sea_shut` and `night_near` SHALL be made of notes that the scale of the march (`music_patrol`) and that of the danger (`music_danger`) share, and SHALL NOT follow the key. Over the danger's second tune (`music_danger_mozambique`, in B minor) the C and the F of `sea_open` and `sea_shut` are outside the scale, and that is accepted. The pick-up SHALL NOT have the same two notes as `use_done`. A run of pick-ups SHALL be tuned no further off than a fifth of a semitone.
+
+#### Scenario: Solo, a stick picked up with the patrol near
+- **GIVEN** one offline player with the danger music on
+- **WHEN** they pick up a stick
+- **THEN** `pickup` is heard at its own pitch, within a fifth of a semitone, and it is D and G
+
 ### Requirement: A real threat starts the danger stem
 Each peer SHALL work out, from state the host already syncs, whether a real threat is engaged on its own player, and SHALL ask the audio service for the danger stem at its level while its danger state is on, eased as "A danger that is far eases" says, and at 0 while it is off. The danger stem is whichever of the danger's tunes has the turn ("The danger has two tunes"), or the hunt while all there is to fear is people who look ("People who look are heard on tiptoe"). A threat is: a creature in a state the tuning lists as near, within the tuning's reach of the player; a creature in a state the tuning lists as island-wide, anywhere, while the player is not riding a crossing; or, on the crossing the player rides, a warned shark fin that was not shooed, until the tuning's linger after its strike time. A warning (a raid gathered at its nest, a patrol boat on its lap or on the horizon, a dinghy rowing in) SHALL NOT be a threat. A player who is dead or has no body hears no danger. This SHALL work the same with exactly one player, offline.
 

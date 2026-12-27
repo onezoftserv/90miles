@@ -3,8 +3,8 @@
 ### Requirement: The patrol left behind is not heard at sea
 - While the player this peer hears with has left the island by a route, or waits on the next shore, no patrol boat of that island SHALL be heard: neither its motor, whatever loop it has, nor its horizon warning, nor what it calls out, nor the sea that opens or shuts.
 - What the boats call meanwhile SHALL be read and dropped, so that nothing of it is heard at the landing.
-- Whoever the squad rowed out is aboard one of those boats and SHALL hear it go ("A friend rowed off is no all-clear"). Whoever the cutter took at sea is not.
-- Each peer SHALL decide for its own ears: a dead player hears what the teammate they watch would, and one who walks as a crab hears what is heard ashore, where the crab is, though the teammate they watched has left. The steps of a landing (`PatrolCues`) SHALL go by the same rule. It writes nothing to the session, adds no synced property or RPC, and is the same solo and offline.
+- Whoever the squad rowed out is aboard one of those boats and SHALL hear it go ("A friend rowed off is no all-clear"), also while they watch a friend who is at sea. Of the rest of what the boats do they SHALL hear what the friend they watch hears ("Whoever watches hears"), and with nobody to watch the motor and the calls, and no landing's steps. Whoever the cutter took at sea is aboard none.
+- Each peer SHALL decide for its own ears: a dead player hears what the teammate they watch would, and one who walks as a crab hears the boats of the island, what they call and their landings from where the crab is, though the teammate they watched has left. The beds, the tunes and the crossing stay those of that teammate ("Whoever watches hears"), and if a cutter meets them the motor is the louder of the two. The steps of a landing (`PatrolCues`) SHALL go by the same rule. It writes nothing to the session, adds no synced property or RPC, and is the same solo and offline.
 
 #### Scenario: Solo, out to sea
 - **GIVEN** one offline player who launches the raft while a boat is in its horizon warning
@@ -30,6 +30,11 @@
 - **GIVEN** one offline player at sea, and a boat of the island that calls out that all is clear
 - **WHEN** they land before `one_moment_s` is over
 - **THEN** `patrol_calm` does not play
+
+#### Scenario: Rowed off, with a friend at sea
+- **GIVEN** three players, one at sea on the raft, one rowed out by the squad, who watches the one at sea
+- **WHEN** the boat goes on its way
+- **THEN** the one aboard hears `rowed_off` once, no motor of the island's, and nothing when the third is rowed off later
 
 #### Scenario: A crab whose friend sailed
 - **GIVEN** three players: one dead who watched a second, and a third who stays ashore
@@ -121,7 +126,7 @@ Each time a patrol boat calls out (each new loudhailer line shown over it), ever
 - **THEN** nothing plays
 
 ### Requirement: The cutter's engine follows its pass
-While this peer's player rides a crossing with a coast guard cutter, the patrol motor loop SHALL be the cutter's alone: the boats of the island left behind have no part in it. The cutter SHALL be silent before its call and in port. Through its call it SHALL rise steadily in dB from the bank's `motor_low_db` to `motor_high_db`, stay there through the sweep, the chase and the ram, and after a pass or a loss fade linearly to silence over the bank's `cutter_fade_s`.
+While this peer's player rides a crossing with a coast guard cutter, the patrol motor loop SHALL be the cutter's alone, but for whoever walks as a crab: the boats of the island left behind have no part in it. The cutter SHALL be silent before its call and in port. Through its call it SHALL rise steadily in dB from the bank's `motor_low_db` to `motor_high_db`, stay there through the sweep, the chase and the ram, and after a pass or a loss fade linearly to silence over the bank's `cutter_fade_s`.
 
 #### Scenario: The call
 - **GIVEN** a solo player on the raft out of the coast cay, the cutter called 2 s of its 8 s ago
