@@ -70,10 +70,14 @@ const PATH: String = "res://resources/rest_tuning.tres"
 ## la-ficha-en-alto: over a player at the dominoes table, a tile and no letters.
 @export var table_mark: Texture2D
 
+static var _standard: RestTuning = null
+
 
 ## The project's rest tuning. Loaded when asked for, never preloaded by a default.
 static func standard() -> RestTuning:
-	return load(PATH) as RestTuning
+	if _standard == null:
+		_standard = load(PATH) as RestTuning
+	return _standard
 
 
 ## Whether `time_of_day_s` is siesta time.

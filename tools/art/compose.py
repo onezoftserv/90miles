@@ -151,9 +151,8 @@ def build_part(part, packs, fixes, palette_colours, outline_colours, exclude=(),
 
 
 def lie_again(sheet, part, fix, outline_colours, over=None):
-    """`sheet`, a finished part, with its lying cells made again: rules, fix, rim. A pixel on the edge of the
-    standing figure and inside the lying one lost its colour to the rim; the turned body of a body sheet is where
-    it was, so it is kept as it is."""
+    """`sheet`, a finished part, with its lying cells made again: rules, fix, rim. The rule keeps neighbours
+    together, so what was the edge of the standing figure is the edge of the lying one, outline and all."""
     part_id = part["id"]
     walk = poses.walk_cells(sheet)
     out = sheet.copy()
@@ -167,12 +166,6 @@ def lie_again(sheet, part, fix, outline_colours, over=None):
     out = sheet.copy()
     for made in made_cells:
         laid = poses.cell(rimmed, made.column, made.row)
-        if over is None:
-            before = poses.cell(sheet, made.column, made.row)
-            for x in range(poses.CHEST_COLUMNS.stop - 1):
-                for y in range(poses.CELL):
-                    if laid.alpha(x, y) and before.alpha(x, y):
-                        laid.set(x, y, before.get(x, y))
         out.paste(laid, made.column * poses.CELL, made.row * poses.CELL)
     problems = poses.invariant_problems(out, part_id, outline_colours, over=over, exempt=fix_pixels(fix) if fix is not None else frozenset())
     if problems:

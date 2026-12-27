@@ -73,9 +73,13 @@ const UNDER: int = 30
 ## A body moved farther than this at once was put there: nothing of the way is shown.
 @export var far_px: float = 96.0
 
+static var _standard: WaterTuning = null
+
 
 static func standard() -> WaterTuning:
-	return load(PATH) as WaterTuning
+	if _standard == null:
+		_standard = load(PATH) as WaterTuning
+	return _standard
 
 
 ## The sink of a body that has `px` of shallow water between it and dry ground.

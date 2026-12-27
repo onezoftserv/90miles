@@ -7,7 +7,11 @@ const STANDARD_PATH: String = "res://resources/found_pages.tres"
 
 @export var pages: Array[FoundPage] = []
 
+static var _standard: FoundPageTable = null
+
 
 ## The game's table.
 static func standard() -> FoundPageTable:
-	return load(STANDARD_PATH) as FoundPageTable
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as FoundPageTable
+	return _standard

@@ -99,9 +99,13 @@ enum Said { REFUSED, NO_ANSWER, KEPT, DROPPED, CALLED, LEFT, DONE, TAKEN, BACK, 
 ## The big one's chord rings this long: another before that is a small one.
 @export var prize_big_s: float = 1.8
 
+static var _standard: MenuSoundTuning = null
+
 
 static func standard() -> MenuSoundTuning:
-	return load(STANDARD_PATH) as MenuSoundTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as MenuSoundTuning
+	return _standard
 
 
 ## The sound of `prize` coming out.

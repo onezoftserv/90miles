@@ -44,6 +44,7 @@ var _care: CaringHand = CaringHand.new()
 var _needs: BodyTellTuning = BodyTellTuning.standard()
 var _tuning: PersonTuning = PersonTuning.standard()
 var _water: ShaderMaterial = null
+var _lying: LyingWater = null
 ## How deep in the water it is drawn now (px), 0 on dry ground.
 var _sunk: int = 0
 var _sits: bool = false
@@ -283,6 +284,8 @@ func _wet(sink: int) -> void:
 # then it lies there, grey after a moment. One first seen dead lies at once. True while it is dead.
 func _step_death(delta: float, shift: Vector2) -> bool:
 	if _body.alive:
+		if _fall_s >= 0.0:
+			_body.sprite.offset = PlayerPose.OFFSET
 		_was_alive = true
 		_fall_s = -1.0
 		return false
@@ -301,9 +304,10 @@ func _step_death(delta: float, shift: Vector2) -> bool:
 	if shadow != null:
 		shadow.visible = true
 		shadow.position = shift + PersonLife.SHADOW
-		shadow.size = DropShadow.Size.LYING if share >= 1.0 else DropShadow.Size.LARGE
+		shadow.size = DropShadow.Size.BODY if share >= 1.0 else DropShadow.Size.LARGE
 	sprite.scale = Vector2.ONE
 	sprite.position = shift
+	sprite.offset = PlayerPose.OFFSET
 	if share < 1.0:
 		life.rest_in(NpcLookData.STILL_ANIMATION, _body.facing_left)
 		sprite.texture = NpcLookData.frame_of(_body.npc_id)
@@ -319,8 +323,25 @@ func _step_death(delta: float, shift: Vector2) -> bool:
 		if _dry(_body.global_position):
 			BeastFx.stamp(_body, _body.position + shift + Vector2(side * 6.0, FEET_LINE_PX), BeastFx.Kind.PUFF)
 	sprite.rotation = 0.0
+	# Lower by its offset: by its place it would be sorted in front of whoever stands beside it.
+	sprite.offset = PlayerPose.sprite_offset(PlayerPose.Pose.DEAD)
 	sprite.texture = NpcLookData.frames_of(_body.npc_id).get_frame_texture(&"dead", 0)
 	sprite.flip_h = _body.facing_left
 	sprite.modulate = _body.DEAD_TINT if _fall_s >= _needs.fall_s + _tuning.pale_after_s else Color.WHITE
 	StatusOverlays.turn(sprite, false)
+	_lie_in_water(delta, shift, shadow)
 	return true
+
+
+# tendio-en-la-arena: one who died in water lies in it, as the players do, and has no shadow on it.
+func _lie_in_water(delta: float, shift: Vector2, shadow: DropShadow) -> void:
+	var at: Vector2 = _body.global_position
+	var there: int = LyingWater.deep(GroundLook.sink_at(_body, at)) if GroundLook.is_water(_body, at) else 0
+	if _lying == null:
+		if there == 0:
+			return
+		_lying = LyingWater.new()
+		_body.add_child(_lying)
+		_body.move_child(_lying, _body.sprite.get_index())
+	if _lying.still(delta, there, _body.sprite, FEET_LINE_PX) and shadow != null:
+		shadow.visible = false

@@ -196,8 +196,8 @@ text_en = "If you're worn out, lie down in my bed. Sleep a whole day, nobody's r
 script = ExtResource("3_line")
 id = &"rosita_cama_quedense"
 speaker_id = &"rosita"
-text_es = "¿Ves? Un día en mi cama y cualquiera sale como nuevo. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
-text_en = "See? A day in my bed and anybody's good as new. Stay, mijo. No lines here, no ration book, no block committee. Just the hurricane, and that one warns you first."
+text_es = "¿Ves? Un día en mi cama y cualquiera sale como nuevo. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese siempre se va."
+text_en = "See? A day in my bed and anybody's good as new. Stay, mijo. No lines here, no ration book, no block committee. Just the hurricane, and that one always leaves."
 
 [sub_resource type="Resource" id="Line_rosita_silla"]
 script = ExtResource("3_line")

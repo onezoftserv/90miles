@@ -180,9 +180,13 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var line_snap_id: StringName = &"line_snap"
 @export var line_landed_id: StringName = &"hit_fish"
 
+static var _standard: CreatureSoundTuning = null
+
 
 static func standard() -> CreatureSoundTuning:
-	return load(STANDARD_PATH) as CreatureSoundTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as CreatureSoundTuning
+	return _standard
 
 
 ## What is wrong with it, one line each.

@@ -753,7 +753,7 @@ def _middle(image, picture, x, y):
 
 def posed(sheet, name, frame=0):
     """A pose of the kit's, or somebody lying with their eyes shut."""
-    return kit.cut(sheet, 64, 96, 32, 32) if name == "asleep" else kit.pose(sheet, name, frame)
+    return kit.pose(sheet, "dead" if name == "asleep" else name, frame)
 
 
 def rider(image, sheet, x, y, pose=("down", 0, 0, 0)):

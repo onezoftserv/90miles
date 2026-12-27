@@ -14,6 +14,9 @@ enum Seat { NONE, SITS, SLEEPS }
 const OFFSET: Vector2 = Vector2(-16.0, -27.0)
 ## Swimmers and floaters are drawn this much lower, through the sprite's offset (design.md D19).
 const SWIM_DROP_PX: float = 12.0
+## tendio-en-la-arena: whoever lies is drawn this much lower too: their picture leaves room in its cell for the brim of
+## a hat, and what rests on the ground is the head, on the line the feet had.
+const LIE_DROP_PX: float = 3.0
 ## la-gente-se-mueve D6: a step's length is a figure's, so the feet slide little.
 const WALK_FPS: float = 10.0
 const RUN_FPS: float = 12.0
@@ -26,7 +29,7 @@ const DOWNED_FPS: float = 1.0
 ## se-te-ve-en-el-cuerpo: the pictures a fall is drawn in, and how far the figure has come from over its feet in the
 ## last of them, falling to the right: there its head lies where the lying picture has it.
 const FALL_PICTURES: int = 4
-const FALL_SLIDE: Vector2 = Vector2(-13.0, -4.0)
+const FALL_SLIDE: Vector2 = Vector2(-11.0, -3.0)
 ## The speed (tiles/s) each gait's frames are drawn for; a slower body steps slower, down to MIN_PACE of it.
 const GAIT_TILES_S: Dictionary[Pose, float] = {Pose.WALK: 4.0, Pose.RUN: 6.0, Pose.CROUCH: 2.0, Pose.CRAWL: 1.0, Pose.SWIM: 3.0}
 const MIN_PACE: float = 0.4
@@ -91,8 +94,10 @@ static func animation(pose: Pose, facing: Facing.Dir, moving: bool = true) -> St
 	return &""
 
 
-## Where Look/Sprite draws its frame: swimmers lower, through the offset, never the node's position.
+## Where Look/Sprite draws its frame: swimmers and whoever lies lower, through the offset, never the node's position.
 static func sprite_offset(pose: Pose) -> Vector2:
+	if _lying(pose):
+		return OFFSET + Vector2(0.0, LIE_DROP_PX)
 	return OFFSET + Vector2(0.0, SWIM_DROP_PX) if _wet(pose) else OFFSET
 
 

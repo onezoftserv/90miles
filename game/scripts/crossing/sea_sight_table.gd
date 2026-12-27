@@ -20,6 +20,10 @@ const PATH: String = "res://resources/sea_sights.tres"
 @export var speak_before_s: float = 3.0
 @export var line_s: float = 3.5
 
+static var _standard: SeaSightTable = null
+
 
 static func standard() -> SeaSightTable:
-	return load(PATH) as SeaSightTable
+	if _standard == null:
+		_standard = load(PATH) as SeaSightTable
+	return _standard

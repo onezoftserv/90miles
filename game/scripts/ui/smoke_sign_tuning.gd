@@ -19,6 +19,10 @@ const PATH: String = "res://resources/smoke_sign_tuning.tres"
 @export var size_px: Vector2
 @export var cell_s: float
 
+static var _standard: SmokeSignTuning = null
+
 
 static func standard() -> SmokeSignTuning:
-	return load(PATH) as SmokeSignTuning
+	if _standard == null:
+		_standard = load(PATH) as SmokeSignTuning
+	return _standard

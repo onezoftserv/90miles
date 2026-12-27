@@ -198,8 +198,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_turista_greet_otra_vez_1
 script = ExtResource("3_line")
 id = &"turista_greet_otra_vez_b_1"
 speaker_id = &"turista"
-text_es = "¡Yo conozco esta cara! Tú trabajas aquí, ¿verdad? ¿No? Entonces, ¿por qué vienes tanto?"
-text_en = "I know this face! You work here, right? No? Then why do you come so much?"
+text_es = "¡Perdón! Tú trabajas aquí, ¿verdad? ¿No? Entonces, ¿por qué vienes tanto?"
+text_en = "Excuse me! You work here, right? No? Then why do you come so much?"
 emotion = 1
 
 [sub_resource type="Resource" id="Line_turista_greet_otra_vez_b_2"]
@@ -221,8 +221,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_turista_greet_otra_vez_b
 script = ExtResource("3_line")
 id = &"turista_greet_otra_vez_c_1"
 speaker_id = &"turista"
-text_es = "¡Ah, cliente frecuente, como yo! ¿Tú ya tienes los puntos?"
-text_en = "Ah, a frequent guest, like me! You have the points already?"
+text_es = "¡Ah, tú volviste! Entonces alguien sí leyó mi reseña."
+text_en = "Ah, you came back! So somebody did read my review."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_turista_greet_otra_vez_c_2"]

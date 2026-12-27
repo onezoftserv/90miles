@@ -45,6 +45,10 @@ const PATH: String = "res://resources/inland_pieces_tuning.tres"
 @export var pole_color: Color = Color.WHITE
 @export var outline_color: Color = Color.WHITE
 
+static var _standard: InlandPiecesTuning = null
+
 
 static func standard() -> InlandPiecesTuning:
-	return load(PATH) as InlandPiecesTuning
+	if _standard == null:
+		_standard = load(PATH) as InlandPiecesTuning
+	return _standard

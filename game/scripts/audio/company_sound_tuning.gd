@@ -109,9 +109,13 @@ const STANDARD_PATH: String = "res://resources/company_sounds.tres"
 ## Seconds after a player is first seen before what befalls them is news.
 @export var settle_s: float = 2.0
 
+static var _standard: CompanySoundTuning = null
+
 
 static func standard() -> CompanySoundTuning:
-	return load(STANDARD_PATH) as CompanySoundTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as CompanySoundTuning
+	return _standard
 
 
 ## What a step `tiles` away loses, in dB, of one heard as far as `reach`; null out of hearing.

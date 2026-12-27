@@ -1137,8 +1137,8 @@ ref_id = &"ramon"
 script = ExtResource("3_line")
 id = &"ramon_greet_otra_vez_1"
 speaker_id = &"ramon"
-text_es = "Esa cara yo la conozco. Pasa despacio, mijo, que las langostas también te conocen."
-text_en = "I know that face. Easy now, mijo, the lobsters know you too."
+text_es = "Langosta que yo suelto no vuelve ni a saludar. Tú sí, mijo, y sin carnada."
+text_en = "The lobsters I throw back never come by to say hello. You do, mijo, and without any bait."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_ramon_greet_otra_vez_2"]
@@ -1300,8 +1300,8 @@ ref_id = &"squall"
 script = ExtResource("3_line")
 id = &"ramon_noticias_turbonada"
 speaker_id = &"ramon"
-text_es = "Turbonada: mucho ruido y en un rato se va, como los inspectores. Tú, la lona pa'rriba."
-text_en = "A squall: lots of noise and then it's gone, like the inspectors. You get the tarp up."
+text_es = "Las langostas se 'tán riendo, mijo: la gente huyéndole al agua. Lona pa'rriba, y que se rían."
+text_en = "The lobsters are laughing, mijo: people running from a little water. Get the tarp up, and let them laugh."
 emotion = 5
 slot = &"turbonada"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])

@@ -30,7 +30,11 @@ const STANDARD_PATH: String = "res://resources/manual_tuning.tres"
 ## What putting it together does, applied to the player who does it (TEACH_RECIPE to the party).
 @export var reward: Array[EffectData]
 
+static var _standard: ManualTuning = null
+
 
 ## The game's numbers.
 static func standard() -> ManualTuning:
-	return load(STANDARD_PATH) as ManualTuning
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as ManualTuning
+	return _standard

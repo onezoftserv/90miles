@@ -518,8 +518,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"death_waterspout_2"
 speaker_id = &"narrator"
-text_es = "Vio que algo bajaba del cielo y se puso en la cola. Costumbre de allá."
-text_en = "Saw something coming down from the sky and got in line for it. A habit from back home."
+text_es = "Se pasó la vida pidiendo botella, y la que paró fue una tromba."
+text_en = "Years of thumbing for a ride, and what finally pulled over was a waterspout."
 emotion = 2
 
 [sub_resource type="Resource" id="State_waterspout"]

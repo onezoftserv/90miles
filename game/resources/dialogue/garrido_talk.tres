@@ -576,8 +576,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_bribed_1")
 script = ExtResource("3_line")
 id = &"garrido_greet_bribed_otra_vez_1"
 speaker_id = &"garrido"
-text_es = "Su cara ya consta en mis registros. Su grupo abonó por adelantado, así que hoy consta que no la he visto."
-text_en = "Your face is already in my records. Your group has settled in advance, so today the record shows that I have not seen it."
+text_es = "Usted ya consta en mis registros. Su grupo abonó por adelantado, así que hoy consta que usted no vino."
+text_en = "You are already in my records. Your group has settled in advance, so today the record shows that you were never here."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_bribed_otra_vez"]

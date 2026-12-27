@@ -26,9 +26,13 @@ const STANDARD_PATH: String = "res://assets/art/characters/balsero_art.tres"
 ## One look per look slot, index = slot (0-3).
 @export var slot_looks: Array[PlayerLookData] = []
 
+static var _standard: BodyArt = null
+
 
 static func standard() -> BodyArt:
-	return load(STANDARD_PATH) as BodyArt
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as BodyArt
+	return _standard
 
 
 ## The look of look slot `slot`, or the default look (with a warning) for a slot outside the table

@@ -18,9 +18,13 @@ const STANDARD_PATH: String = "res://assets/art/structures/shelter_art.tres"
 ## rock is a roof (the guard post, the village's houses, the lighthouse keeper's), and nobody there speaks of a cave.
 @export var caves: Dictionary[StringName, bool] = {}
 
+static var _standard: ShelterArtData = null
+
 
 static func standard() -> ShelterArtData:
-	return load(STANDARD_PATH) as ShelterArtData
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as ShelterArtData
+	return _standard
 
 
 ## The shelter of the layout `layout_id`, or null for none.

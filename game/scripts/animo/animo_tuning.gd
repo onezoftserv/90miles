@@ -53,9 +53,13 @@ const PATH: String = "res://resources/animo_tuning.tres"
 ## The mark teammates see over a player who is seeing things.
 @export var tell_color: Color
 
+static var _standard: AnimoTuning = null
+
 
 static func load_default() -> AnimoTuning:
-	return load(PATH) as AnimoTuning
+	if _standard == null:
+		_standard = load(PATH) as AnimoTuning
+	return _standard
 
 
 ## The tier `morale` puts a player in who was in `current`: down while morale is under the next

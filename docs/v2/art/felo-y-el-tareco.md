@@ -124,7 +124,7 @@ It stands on (18, −12) from the deck's centre (its press is asked 2 px behind,
 | --- | --- | --- | --- |
 | chair | standing, front (0, 0) | (0, −7) | `sillon_delante` |
 | bike | `walk_side`, columns 1 and 4 of row 1, 0.3 s each, facing right | (−3, −17) | `bicicleta_delante_1` with column 1, `_2` with column 4 |
-| mattress | lying with the eyes shut, (2, 3), head to the right | (1, −9) | `colchon_manta_1`, `_2` |
+| mattress | lying with the eyes shut, (2, 3), head to the right, with the 3 px that the game lowers whoever lies (`PlayerPose.LIE_DROP_PX`) | (1, −9) | `colchon_manta_1`, `_2` |
 
 What goes before them keeps the thing's anchor and does not move with the sprite. It is a child of that rider's look, after its sprite, as `bush_front` is: at a z of its own above 0 it would cover whoever stands in front.
 

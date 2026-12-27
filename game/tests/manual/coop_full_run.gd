@@ -1952,6 +1952,10 @@ func _client() -> void:
 		_serve()
 		if _read_flag("finished") != null or shell.flow == GameShell.Flow.SUMMARY:
 			break
+		if _read_flag("host_over") != null:
+			# Its run ended on a failed check: nobody is left to ask this program for anything.
+			_note("the host's program is over")
+			return
 		await get_tree().physics_frame
 	var finished: Variant = _read_flag("finished")
 	if finished is Dictionary and not bool((finished as Dictionary).get("summary", true)):
@@ -2295,6 +2299,8 @@ func _report_and_quit() -> void:
 	if done:
 		return
 	done = true
+	if mode == "host":
+		_flag("host_over", {})
 	var errors: PackedStringArray = collector.error_list()
 	for text: String in errors:
 		print("COOPRUN engine error: ", text)

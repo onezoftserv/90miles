@@ -16,9 +16,13 @@ const WIDE_PX: float = 40.0
 
 @export var looks: Array[DecorLook] = []
 
+static var _standard: DecorArtData = null
+
 
 static func standard() -> DecorArtData:
-	return load(STANDARD_PATH) as DecorArtData
+	if _standard == null:
+		_standard = load(STANDARD_PATH) as DecorArtData
+	return _standard
 
 
 ## The look of `decor_id` on `terrain`: the one for that terrain, else the one for any terrain, else

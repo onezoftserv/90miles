@@ -13,7 +13,7 @@ signal cleared
 ## Spanish, English. One a wait, in turn.
 const LINES: Array[Array] = [
 	["Un momentico, que la isla se está peinando", "One sec, the island is fixing its hair"],
-	["Espérate, que están dando el viento por la libreta", "Hold on, they're handing out the wind on the ration book"],
+	["Espérate, que el viento se acostó tarde anoche", "Hold on, the wind was up late last night"],
 	["Ya va, ya va: el mar todavía está en la cola", "Coming, coming: the sea is still standing in line"],
 	["Con calma, asere, que el sol anda buscando guagua", "Easy, asere, the sun is still out hunting for a guagua"],
 ]

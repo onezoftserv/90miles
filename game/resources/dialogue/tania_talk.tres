@@ -402,8 +402,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"tania_greet_otra_vez_2"
 speaker_id = &"tania"
-text_es = "La lancha sigue pasando y yo sigo apuntando. Ya voy por la pared del fondo. Hashtag SegundoTomo."
-text_en = "The patrol boat keeps going by and I keep writing. I'm on the back wall now. Hashtag VolumeTwo."
+text_es = "La lancha sigue pasando y yo sigo apuntando. Ya voy por la pared del fondo. Hashtag DespuésElTecho."
+text_en = "The patrol boat keeps going by and I keep writing. I'm on the back wall now. Hashtag CeilingNext."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
@@ -1671,8 +1671,8 @@ slot = &"turbonada"
 script = ExtResource("3_line")
 id = &"tania_mar_turbonada_2"
 speaker_id = &"tania"
-text_es = "Parte del tiempo: lo que acaba de pasar. Hashtag Acertamos."
-text_en = "Weather report: what just happened. Hashtag NailedIt."
+text_es = "Esa nube dejó quinientos comentarios. Hashtag Spam."
+text_en = "That cloud left five hundred comments. Hashtag Spam."
 emotion = 5
 slot = &"turbonada"
 

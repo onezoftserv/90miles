@@ -8,9 +8,13 @@ const PATH: String = "res://resources/nombretes.tres"
 
 @export var rows: Array[NombreteData] = []
 
+static var _standard: Nombretes = null
+
 
 static func standard() -> Nombretes:
-	return load(PATH) as Nombretes
+	if _standard == null:
+		_standard = load(PATH) as Nombretes
+	return _standard
 
 
 ## A nickname for each of `counted` (a player's counts, one per Fechorias.Deed, in the summary's order).
