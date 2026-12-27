@@ -13,6 +13,10 @@ const HELD: Dictionary[Vector2i, Array] = {
 }
 ## On a knee the hands are so much lower.
 const KNEE_PX: float = 3.0
+## de-mano-a-mano: beside a body that is in the water its middle is no lower than this: held over the water line, not in it.
+const DRY_Y: float = -3.0
+## And of who swims and faces us only the head shows: so much further on it is off their face, before the ring of foam.
+const CLEAR_PX: float = 6.0
 const FPS: float = 3.0
 const WAIT_STEPS: int = 3
 ## Over whoever takes it: one who lies with their head this way would cover all of it.
@@ -41,6 +45,33 @@ func kneels() -> bool:
 	return gift != null and gift.low
 
 
+## de-mano-a-mano: the middle of the thing from the body, held out along `way`, with the arm out all the way (`far`), `low`
+## px lower for one on a knee, wading or swimming. Nothing else knows where it is drawn.
+static func point(way: Vector2i, far: bool, low: float) -> Vector2:
+	var at: Vector2 = HELD[Vector2i.RIGHT if way.x != 0 else way][1 if far else 0]
+	if way.x != 0:
+		return Vector2(at.x * way.x, minf(at.y + low, DRY_Y))
+	var clear: float = CLEAR_PX if way == Vector2i.DOWN and low >= PlayerPose.SWIM_DROP_PX - 2.0 else 0.0
+	return at + Vector2(0.0, low + clear)
+
+
+## Where the thing that `body` hands on leaves their hand (global px): where this peer last drew it, or where the arm
+## gets to that they put out `toward` somebody.
+static func hand_of(body: PlayerBody, toward: Vector2) -> Vector2:
+	var look := body.get_node_or_null(^"Look") as PlayerLook
+	if look == null:
+		return body.global_position + body.drawn_off + point(_or_down(toward), true, 0.0)
+	var held: OfferLook = look.hands.offered
+	if held.visible and not held._shown.is_empty():
+		return held.to_global(point(held._way, held._shown[3], held._shown[2]))
+	return look.global_position + point(_or_down(toward), true, look.hands_drop())
+
+
+static func _or_down(toward: Vector2) -> Vector2i:
+	var way: Vector2i = Facing.way_of(toward)
+	return way if way != Vector2i.ZERO else Vector2i.DOWN
+
+
 ## Follows the hands of `look` as it is drawn now.
 func hold(look: PlayerLook) -> void:
 	var shown: bool = gift != null and gift.item != null and look.holds_out()
@@ -63,6 +94,4 @@ func _draw() -> void:
 	var icon: Texture2D = PlantLooks.shown_icon(gift.item, self)
 	if icon == null:
 		return
-	var at: Vector2 = HELD[Vector2i.RIGHT if _way.x != 0 else _way][1 if reaches() else 0]
-	at = Vector2(-at.x if _way == Vector2i.LEFT else at.x, at.y + float(_shown[2]))
-	draw_texture(icon, (at - icon.get_size() / 2.0).round())
+	draw_texture(icon, (point(_way, _shown[3], _shown[2]) - icon.get_size() / 2.0).round())

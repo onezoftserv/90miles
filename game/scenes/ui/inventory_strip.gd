@@ -164,6 +164,8 @@ var _dropping: bool = false
 var _dropping_at_sea: bool = false
 # ahi-te-va: the hold under way throws it to a friend a few tiles away.
 var _tossing: bool = false
+# de-mano-a-mano: what was handed over is still held out: it leaves the hand, or stays, when the host answers.
+var _handed: bool = false
 ## How many times the dimming was worked out (a test reads it: never every frame).
 var dimming_passes: int = 0
 # What the dimming last read: a change in it works the dimming out again.
@@ -299,6 +301,7 @@ func bind(player: PlayerBody, run_session: CoopSession = null) -> void:
 	_unbind()
 	_cancel_use()
 	_cancel_give()
+	_answered()
 	body = player
 	session = run_session
 	# el-pop: a newly bound body's slots are shown, not gained.
@@ -306,6 +309,8 @@ func bind(player: PlayerBody, run_session: CoopSession = null) -> void:
 		(view as StripSlot).forget_shown()
 	if is_instance_valid(session) and not session.give_refused.is_connected(_on_give_refused):
 		session.give_refused.connect(_on_give_refused)
+		session.item_handed.connect(_on_item_left)
+		session.item_sipped.connect(_on_item_left)
 	if _has_body():
 		_inventory = player.inventory
 		_inventory.changed.connect(_on_inventory_changed)
@@ -684,6 +689,7 @@ func _begin_use() -> void:
 	_use_timer.start(item.uses[plan.use_index].time_s)
 	if plan.target != null:
 		# se-te-ve-en-el-cuerpo: whoever is given it, and everybody else, sees it held out.
+		_handed = false
 		Giving.of(session).offer(_use_slot, plan.target_peer)
 
 
@@ -797,6 +803,7 @@ func _begin_give() -> void:
 	_tossing = far
 	_give_timer.start(_party.handover_hold_s)
 	if not far:
+		_handed = false
 		Giving.of(session).offer(_give_slot, session.peer_of(to))
 
 
@@ -841,6 +848,7 @@ func _send_give() -> void:
 		return
 	var peer: int = session.peer_of(_give_to) if is_instance_valid(session) and is_instance_valid(_give_to) else 0
 	var far: bool = _tossing
+	_handed = peer != 0 and not far
 	_cancel_give()
 	if peer == 0:
 		return
@@ -857,7 +865,7 @@ func _cancel_give() -> void:
 	if view != null:
 		view.set_ring(0.0)
 	_give_timer.reset()
-	if _give_to != null and not _tossing:
+	if _give_to != null and not _tossing and not _handed:
 		_offer_over()
 	_dropping = false
 	_tossing = false
@@ -872,8 +880,21 @@ func _offer_over() -> void:
 		Giving.of(session).withdraw()
 
 
+# de-mano-a-mano: the host has answered: what was handed over is on its way (TakeFly), or in the bag still.
+func _answered() -> void:
+	if _handed:
+		_handed = false
+		_offer_over()
+
+
+func _on_item_left(from_peer: int, _to_peer: int, _item_id: StringName) -> void:
+	if session != null and is_instance_valid(session) and _has_body() and session.peer_of(body) == from_peer:
+		_answered()
+
+
 # The host refused a hand-over this peer's check let through (the state moved under it).
 func _on_give_refused(reason: int, to_peer: int) -> void:
+	_answered()
 	if not _has_body() or session == null or not is_instance_valid(session) or notice == null:
 		return
 	notice.show_line(HandOver.refusal_line(reason as HandOver.Reason, session.player_name(to_peer), text, _locale()))

@@ -1963,7 +1963,8 @@ func show_tossed(from_peer: int, to_peer: int, item_id: String, caught: bool, nt
 		_toss_call_at[from_peer] = now + tuning.call_every_s
 		show_bubble(giver, TossTuning.pick(tuning.calls_es, tuning.calls_en, nth, locale_of(self), giver.is_woman()))
 	if caught:
-		_fly_to(StringName(item_id), giver.global_position + giver.drawn_off + PlayerBody.HANDS_PX, to, tuning.fly_s(giver.global_position.distance_to(to.global_position)), tuning.hop_px)
+		var toward: Vector2 = to.global_position - giver.global_position
+		_fly_to(StringName(item_id), TakeFly.thrown_from(giver, toward), to, tuning.fly_s(toward.length()), tuning.hop_px, false, Facing.way_of(-toward))
 	else:
 		# Nobody complains before it has landed on them.
 		create_tween().tween_callback(_say_missed.bind(to, nth)).set_delay(WorldItem.FLY_S)
@@ -2568,8 +2569,8 @@ func draw_take(item_id: StringName, at: Vector2, peer_id: int, fished: bool = fa
 
 
 # Draws `item_id` flying from `at` (global pixels) into `player`'s hands, in its own time and as high as it asks
-# with 0 (TakeFly).
-func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float, hop_px: float, fished: bool = false) -> void:
+# with 0 (TakeFly). de-mano-a-mano: `side` of `player` is where whoever threw it stands.
+func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float, hop_px: float, fished: bool = false, side: Vector2i = Vector2i.ZERO) -> void:
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData if GameState.content != null else null
 	var fly := TakeFly.new()
 	fly.from = at
@@ -2577,6 +2578,7 @@ func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float
 	fly.hop_px = hop_px
 	fly.target = player
 	fly.fished = fished
+	fly.side = side
 	# fruta-roja: an unknown plant flies as its run's look.
 	fly.texture = PlantLooks.shown_icon(item, self) if item != null else null
 	add_child(fly)

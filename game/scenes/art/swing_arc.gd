@@ -228,6 +228,12 @@ func hand() -> Vector2:
 	return Vector2(-at.x, at.y) if _way == Vector2i.LEFT else at
 
 
+## de-mano-a-mano: where the hand goes back to for a stroke along `way`, from the swinger.
+static func back_hand(way: Vector2i) -> Vector2:
+	var at: Vector2 = HANDS[Vector2i.RIGHT if way.x != 0 else way][0]
+	return Vector2(-at.x, at.y) if way == Vector2i.LEFT else at
+
+
 ## Where the tool points now. An icon that stands upright cannot lie on a corner without blur, so it goes back
 ## straight up and strikes straight out.
 func points() -> Vector2i:

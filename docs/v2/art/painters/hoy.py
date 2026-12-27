@@ -457,7 +457,7 @@ def square(image, left, top, wide, tall, look, day, today, played, held):
         size = LARGE if look.phone else STAMP
         stamped(image, kind, left + wide - size[0] - 2, top + tall - size[1] - (1 if look.phone else 3), what, look.phone)
     if held:
-        over(image, plate("focus_ring", wide + 2, tall + 2, 2), left - 1, top - 1)
+        over(image, plate("focus_ring", wide + 4, tall + 4), left - 2, top - 2)
 
 
 def month(image, x, y, width, look, english, days, today, played, focus, title=None):

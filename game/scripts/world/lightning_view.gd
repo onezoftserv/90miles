@@ -119,7 +119,9 @@ func step(delta: float) -> void:
 		flash_left_s = maxf(flash_left_s - delta, 0.0)
 		_show_flash()
 	if scorches != null:
-		scorches.step(delta)
+		# la-mar-llega-primero: the sea that comes in washes a burnt spot off as it gets there.
+		var sea: TideTakes = TideTakes.of(CoopSession.of(keeper)) if keeper != null and not scorches.spots.is_empty() else null
+		scorches.step(delta, sea.is_over if sea != null else Callable())
 	if drawing and _canvas != null:
 		_canvas.queue_redraw()
 

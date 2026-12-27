@@ -89,12 +89,17 @@ func surge_level(weather: WeatherData, elapsed_s: float) -> int:
 	var rings: int = weather.water_rise_tiles
 	var level: int = 0
 	for ring: int in range(1, rings + 1):
-		if elapsed_s >= weather.water_rise_s * float(ring) / float(rings):
+		if elapsed_s >= rises_at_s(weather, ring):
 			level = ring
 	for k: int in surge_fall_s.size():
 		if elapsed_s >= surge_fall_s[k]:
 			level = mini(level, rings - 1 - k)
 	return maxi(level, 0)
+
+
+## Seconds into the storm of `weather` (one that raises the sea) at which `ring` goes under.
+func rises_at_s(weather: WeatherData, ring: int) -> float:
+	return weather.water_rise_s * float(ring) / float(weather.water_rise_tiles)
 
 
 ## Whether the surge is still rising or standing at its height `elapsed_s` seconds into the storm of

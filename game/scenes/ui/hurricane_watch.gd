@@ -13,7 +13,7 @@ extends Node
 ## a-su-hora: the warning says what is left to do. With the raft tied already it sends them to a roof alone, also when it
 ## still waits its turn behind another bubble as the raft gets tied.
 ## lo-que-el-ciclon-se-lleva: the line that says the storm is in waits while the storm is seen taking something
-## (StormTaken), a second and a half at most, and the joke about the storm waits for it (`owes`, AlbumKeeper).
+## (StormTaken), under two seconds, and the joke about the storm waits for it (`owes`, AlbumKeeper).
 
 const WARNED: StringName = &"warned"
 const STARTED: StringName = &"started"

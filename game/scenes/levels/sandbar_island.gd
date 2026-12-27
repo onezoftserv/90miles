@@ -275,6 +275,8 @@ func furnish(session: CoopSession) -> void:
 	terrain = tide.live
 	if tide.bar_floods:
 		tide.bar_flooded.connect(_on_bar_flooded)
+	# la-mar-llega-primero: what the sea takes as it comes in is seen going under.
+	TideTakes.furnish(session, tide, get_node_or_null(^"Terrain") as TerrainView)
 	# el-ciclon (weather-daynight "Hurricane boss"): a chain whose boss is a weather (the storm key's
 	# hurricane) gets its keeper, which warns it on the host now; the tide takes its surge.
 	var hurricane: HurricaneKeeper = HurricaneKeeper.furnish(session, _chain_data())

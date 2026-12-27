@@ -92,7 +92,7 @@ A card has its heading with a line after it, and its words 6 px from its edge. I
 | --- | --- | --- |
 | Gone by, and today | `#ffffff` | `#c08a5a` |
 | To come | `#f6dcb4`, its number in the quiet ink | `#e4b488` |
-| In focus | its own | `#222034`, and the yellow `focus_ring` round it, 1 px out |
+| In focus | its own | `#222034`, and `focus_ring` round it, 2 px out as the theme has it |
 
 The arrow of a month there is none after stays in its place at 0.3, as any button that is off.
 

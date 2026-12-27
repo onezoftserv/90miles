@@ -26,6 +26,8 @@ const CELL: float = 16.0
 const INTO: float = 0.25
 ## A foreseen edge this far in has arrived when its turn does; short of it, it runs on.
 const NEARLY: float = 0.9
+## How far round the middle of its cell a small thing lies, to its foot.
+const LIES_PX: float = 5.0
 ## The foam's own tiles are away while the edge is farther in than this.
 const FOAM_AWAY: float = 0.25
 const STEPS_8: Array[Vector2i] = [
@@ -161,6 +163,12 @@ func finish() -> void:
 ## there and comes out with it.
 func still_over(cell: Vector2i) -> bool:
 	return way == Way.UNCOVER and _steps.has(cell) and _is_past(cell, _pixels())
+
+
+## la-mar-llega-primero: whether the edge of the sea that comes in has passed what lies in the middle of `cell`, which
+## goes under then.
+func has_covered(cell: Vector2i) -> bool:
+	return way == Way.COVER and _steps.has(cell) and _is_past(cell, _pixels() - LIES_PX)
 
 
 # How far in from the sea the edge stands, in whole pixels, and whether that is past the middle of `cell`.

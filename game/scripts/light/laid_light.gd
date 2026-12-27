@@ -18,6 +18,8 @@ var _bed_cell: Vector2i = Vector2i.ZERO
 
 func _init() -> void:
 	name = &"LaidLight"
+	# la-mar-llega-primero: after what it burns on has gone down in this frame (TideTakes), however long the frame.
+	process_priority = 1
 	_flame.material = CandelaArt.bright()
 	_flame.draw.connect(_draw_flame)
 	add_child(_flame)
@@ -48,6 +50,7 @@ func _process(delta: float) -> void:
 		return
 	_clock_s += delta
 	_follow()
+	_flame.visible = not spot.drowned()
 	var now := Vector2i(flame_frame(), blown())
 	if now != _shown:
 		_shown = now

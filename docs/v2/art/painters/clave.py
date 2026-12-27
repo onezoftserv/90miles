@@ -165,7 +165,7 @@ def window(image, state, english, look, *, wide=0, top=None, focus="field"):
     end = write(image, text, left + 6, y + (field - tops) // 2, INK, look.face)
     rect(image, end, y + (field - tops) // 2 - 1, 1, tops + 3, INK)
     if focus == "field":
-        over(image, plate("focus_ring", inner + 2, field + 2, 2), left - 1, y - 1)
+        over(image, plate("focus_ring", inner + 4, field + 4), left - 2, y - 2)
     y += field + 6
     cells(image, which, left + 1, y + (4 if look.phone else 0), look)
     words(image, told[english], left + side, y, room, look, RED if "m" in which else INK)

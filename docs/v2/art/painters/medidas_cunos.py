@@ -1083,7 +1083,7 @@ def row(image, name, x, y, width, tall, *, ticked=None, shut=False, focus=False,
     if won:
         over(image, mark(), right - MARK[0], y + (tall - MARK[1]) // 2)
     if focus:
-        over(image, plate("focus_ring", width + 2, tall + 2, 2), x - 1, y - 1)
+        over(image, plate("focus_ring", width + 4, tall + 4), x - 2, y - 2)
 
 
 def window(focus, english, ticked, won, phone=False):

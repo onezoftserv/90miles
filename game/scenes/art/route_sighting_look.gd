@@ -140,6 +140,8 @@ func busy_rect() -> Rect2:
 func _puff() -> void:
 	for along: float in PUFFS_AT:
 		var puff := BuildPuff.new()
+		# Its dust and none of the knocks: the boat has a sound of its own (CreatureSounds).
+		puff.half = true
 		puff.position = offset + Vector2(along, 0.0)
 		add_child(puff)
 
