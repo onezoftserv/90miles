@@ -118,8 +118,10 @@ func _draw_on(takes: TideTakes, delta: float) -> void:
 	takes.step(delta)
 
 
-# The ground's new picture is worked out and the edge of the sea is on its way to it.
+# The ground's new picture is worked out and the edge of the sea is on its way to it. No time goes by meanwhile, so the
+# ground is made to ask the tide at once (TerrainView.ASK_EVERY_S), however long ago it last did.
 func _edge_sets_out() -> bool:
+	_view()._asked_s = TerrainView.ASK_EVERY_S
 	return await wait_until(func() -> bool:
 		_view()._process(0.0)
 		return _view().creep.way == TideCreep.Way.COVER, 10.0)
