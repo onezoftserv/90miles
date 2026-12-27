@@ -1062,6 +1062,24 @@ func encounter_of(piece: StringName) -> CrossingEncounter:
 	return null
 
 
+## nadie-va-solo, every peer: whoever rides this crossing and is no player, in the order they take their seats: the
+## companions aboard with its riders, as this peer's keeper has them, then who was pulled out of the water
+## (EncounterTuning.rides_as). Nobody once it has ended. The keeper is found by its group, never by its class (the import
+## loads in a cycle).
+func passengers() -> Array[StringName]:
+	var found: Array[StringName] = []
+	if finished or not is_inside_tree():
+		return found
+	for node: Node in get_tree().get_nodes_in_group(CrossingCompanionsLook.KEEPERS_GROUP):
+		if node.multiplayer == multiplayer and not node.is_queued_for_deletion() and node.has_method(&"aboard_with"):
+			found.assign(node.call(&"aboard_with", peers()))
+			break
+	for encounter: CrossingEncounter in encounters:
+		if encounter.state > 0 and not encounter.tuning.rides_as.is_empty():
+			found.append(encounter.tuning.rides_as)
+	return found
+
+
 ## la-ultima-lectura: the call that somebody out there needs help, the first encounter's that is due in `locale`, or "".
 func sight_call(locale: String) -> String:
 	for encounter: CrossingEncounter in encounters:

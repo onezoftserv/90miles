@@ -30,6 +30,9 @@ extends Resource
 @export var lost_line: PackedStringArray = PackedStringArray()
 ## lo-que-acaba-de-pasar: what the libreta writes on the island it was brought to (empty: nothing).
 @export var landed_note: PackedStringArray = PackedStringArray()
+## nadie-va-solo: whoever is pulled aboard rides to the next landing, drawn in this look (NpcLookData) among the
+## companions, and keeps the riders company; empty: nobody stays aboard (a turtle swims off).
+@export var rides_as: StringName = &""
 
 @export_group("Sounds")
 ## lo-que-trae-la-mar: heard once from where it is as it comes into sight, from whoever takes it, and as it is
