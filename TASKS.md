@@ -1004,6 +1004,8 @@ Challenges, seeded and daily runs, and Steam joining moved to v2 (owner, 2026-11
 - [x] `quien-cae-suelta`: pull requests 747 and 748 read against the game: whoever goes down, is taken or dies lets go of a mend, a fitting or a fire as they did of the bench; Papo's hands are seen at the raft from its far end; what carries a player (the hurricane's wind, the current, a friend) no longer turns them round, and whoever stands still in that wind can watch an animal; the lamp's frame stands where it burns; the half-built raft lands without the knocks of a finished one; a guest sees what a bench placed land; and one English hint no longer ends a page on "the" (2026-12-27)
 - [x] `si-tienes-balsa`: before the hurricane Rosita asks whether there is a raft before she says where to tie it, and Papo and Ramón say to tie whatever one has; Ramón's word on a broken raft holds with the next one built; and the libreta's first page on him says nothing he did not tell whoever came with his son's photo; and a rock that the lamp or a lookout called early is called as early to a swimmer (2026-12-27)
 - [x] `un-si-es-un-si`: pull request 742 read against the game: Tomás's "yes" on the last cay is still a "yes" in a run put away and gone on with; Marisol refuses the dolphins as a swim; Ramón under the inspector's eye knows the traps in your bag and a player he has met; smugglers who found nothing to take do not boast of a robbery; the lady of the cay offers no trade with her three stories told; los del motor shout about their tubes and not at whoever is there (2026-12-27)
+- [x] `la-ultima-mirada`: the last look at whole runs with all of the new motion in (2026-12-27): a fish that leaves goes down into the sea instead of being gone, a row of boards rises as the crest gets to each, a fall into the sea is seen before it is spoken of, words over a swimmer point at the swimmer, and no notes are taken of a shark that comes for the raft
+- [x] `un-chiste-un-dueno`: 29 texts told a joke that is somebody else's (Ramón and Gary knew your face as Rodríguez does, the fish were in a meeting as El Recomendado's lunch is); each has a line of its own now, and a test looks for the jokes that have words of their own in every text of the game (2026-12-27)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
@@ -1253,6 +1255,10 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 - [x] `el-rayo-ya-cayo`: with the sounds in writing, "Viene un rayo" goes as its bolt falls instead of standing beside the thunder; and a guest whose host has just gone writes no errors (2026-12-27)
 - [x] `la-pita-en-lo-hondo`: a friend who swims ashore and throws the fishing line at once no longer stops your game for good (2026-12-27)
 - [x] `lo-que-dice-el-sueno`: the line that says why you cannot sleep yet is no longer written over by "+60 Energía", a call from far or an arrow, nor written across a paper you are reading (2026-12-27)
+- [x] `se-la-lleva-el-viento`: a raft that the hurricane breaks while you hold its launch is no longer launched in the same instant, which wrote an error (2026-12-27)
+- [x] `tendio-en-la-arena`: whoever is down or dead lies on their back along the ground, the whole of them; the old drawing, shown alone to readers who had no word of what it was, was taken for heads sticking out of the sand (2026-12-27)
+- [x] `todas-se-quedan`: every set of numbers, words and drawings the game shares is read from disk once and kept, so none can make the game stutter as the sea's numbers did; the co-op check's guests stop when its host has failed (2026-12-27)
+- [x] `una-sola-lectura`: with a finished raft on the island the game read the numbers of the sea from disk several times a frame, a sixth of all its work alone and more with friends; it reads them once now (2026-12-27)
 
 ### Designed, never listed (added 2026-12-22)
 
