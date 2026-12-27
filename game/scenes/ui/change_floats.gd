@@ -42,7 +42,8 @@ var avoid: Callable = func() -> Array[Rect2]: return []
 ## las-letras-en-su-sitio: the arrows at the view's edge that point at the friends, with their names
 ## (TeammatePointers.pointers): what floats over a friend just past the edge rose in those same letters.
 var pointing: Callable = func() -> Array[TeammatePointers.Mark]: return [] as Array[TeammatePointers.Mark]
-## tu-sed-es-tuya: the player whose HUD this is, or null: what changed for them is written even with no room for it.
+## tu-sed-es-tuya: the player whose meters this HUD shows (RunHud.metered_body), or null: what changed for them is
+## written even with no room for it.
 var whose: Callable = func() -> PlayerBody: return null
 ## Nothing shows while a screen is over the run.
 var screen_shown: bool = false:
@@ -345,7 +346,7 @@ func _settle(followed: _Followed) -> void:
 		_draw_at(item, feet)
 
 
-# Whether `player` is somebody else than whose HUD this is.
+# Whether `player` is somebody else than whose meters are on show.
 func _is_a_friends(player: PlayerBody) -> bool:
 	var own: PlayerBody = whose.call()
 	return own != null and own != player

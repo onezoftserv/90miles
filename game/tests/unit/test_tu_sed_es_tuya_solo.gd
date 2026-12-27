@@ -1,7 +1,8 @@
 extends GutTest
 ## tu-sed-es-tuya: what changed for a friend who stands under a window of this player's HUD is not written on it, where
 ## "+9 Sed" over one's own meters reads as one's own thirst. With exactly 1 player, offline, what changed for them is
-## always written; and a friend is never missed for it where there is room.
+## always written; and a friend is never missed for it where there is room. Whoever is dead and watches a friend has that
+## friend's meters in the window, and reads what changes for them.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
@@ -24,12 +25,7 @@ func before_each() -> void:
 	session.start()
 	me = session.body(CoopSession.HOST_ID)
 	me.player_input.enabled = false
-	hud = HUD_SCENE.instantiate() as RunHud
-	add_child(hud)
-	hud.bind(session, CoopSession.HOST_ID, true)
-	hud.prompt.set_physics_process(false)
-	floats = hud.floats
-	floats.set_process(false)
+	_show_hud(true)
 
 
 func after_each() -> void:
@@ -71,6 +67,38 @@ func test_a_friend_with_room_beside_a_window_is_told_there() -> void:
 		var row: Rect2 = floats.rect_of(friend, "+9 Sed")
 		assert_true(row.has_area())
 		assert_false(row.intersects(_meters()))
+
+
+func test_whoever_watches_a_friend_reads_what_changes_for_them() -> void:
+	hud.free()
+	_show_hud(false)
+	var watched: PlayerBody = await _friend()
+	session._add_player(FRIEND + 1)
+	var other: PlayerBody = session.body(FRIEND + 1)
+	other.player_input.enabled = false
+	me.meters.health = 0.0
+	me.meters.dead = true
+	hud.spectate.update()
+	hud.spectate._watched = watched
+	assert_eq(hud.spectate.watched(), watched)
+	await wait_process_frames(2)
+	floats.step(FRAME)
+	floats.avoid = func() -> Array[Rect2]: return [ChangeFloats.VIEW]
+	for body: PlayerBody in [watched, other] as Array[PlayerBody]:
+		body.global_position = me.global_position
+		floats.float_over(body, "+9 Sed", Color.WHITE)
+	floats.step(FRAME)
+	assert_eq(floats.texts_over(watched), PackedStringArray(["+9 Sed"]), "their meters are the ones on show")
+	assert_eq(floats.texts_over(other), PackedStringArray(), "and nobody else's")
+
+
+func _show_hud(alone: bool) -> void:
+	hud = HUD_SCENE.instantiate() as RunHud
+	add_child(hud)
+	hud.bind(session, CoopSession.HOST_ID, alone)
+	hud.prompt.set_physics_process(false)
+	floats = hud.floats
+	floats.set_process(false)
 
 
 # The window of this player's own meters.

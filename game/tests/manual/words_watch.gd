@@ -113,6 +113,16 @@ func _keep_time() -> void:
 	if _hud != null and is_instance_valid(_hud):
 		for followed: ChangeFloats._Followed in _hud.floats._bodies.values():
 			_hud.floats._move(followed, missed_s)
+		_age_motions(_hud, missed_s)
+
+
+# A window that steps out of another's way is there in four pictures of sixty a second, which here were over a second.
+func _age_motions(from: Node, missed_s: float) -> void:
+	for node: Node in from.get_children(true):
+		if node is HudPop or node is HudGhost:
+			node.call(&"_process", missed_s)
+		else:
+			_age_motions(node, missed_s)
 
 
 # The next friend says the next phrase of the wheel.

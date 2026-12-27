@@ -38,6 +38,8 @@ const DIRECTIONS: Array[Vector2i] = [
 ## How far the arrow steps along the edge on a phone's glass to clear a window, and how many times each way.
 const GLASS_STEP_PX: float = 11.0
 const GLASS_TRIES: int = 12
+## ni-la-flecha: and how many times each way, on any screen, to clear a name over a friend's head.
+const NAME_TRIES: int = 6
 
 ## la-pantalla-responde: a nudge's step, and how long after one the arrow says nothing.
 const NUDGE_STEP_S: float = 0.04
@@ -68,6 +70,9 @@ var marks: bool = false
 ## The rects the arrow never covers (RunHud.panel_rects): where its place would touch one, as under
 ## the libreta's card while a page is on show, it stays away until the rect goes.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## ni-la-flecha: the names over the friends' heads that are drawn (RunHud.name_rects). The arrow steps off them along its
+## edge where it has a place to, and never goes for one.
+var over_heads: Callable = func() -> Array[Rect2]: return []
 ## la-pantalla-responde: whether a fade is over the screen (RunHud.screen_covered): on a new island
 ## the nudge waits for a clear one, where it can be seen.
 var covered: Callable = func() -> bool: return false
@@ -118,7 +123,10 @@ func tick() -> void:
 				rect = TeammatePointers.clear_place(rect, windows, GLASS_STEP_PX, GLASS_TRIES) if steps else Rect2()
 				octant = octant if rect.has_area() else -1
 			if octant >= 0 and not marked:
-				picture = picture_beside(rect, DIRECTIONS[octant], windows)
+				var read: Array[Rect2] = []
+				read.assign(over_heads.call())
+				rect = _clear_of(read, rect, DIRECTIONS[octant], windows)
+				picture = picture_beside(rect, DIRECTIONS[octant], windows + read)
 	if rect != _rect or octant != _octant or picture != _picture:
 		_rect = rect
 		_picture = picture
@@ -129,6 +137,20 @@ func tick() -> void:
 		_told_ms = Time.get_ticks_msec()
 		HudPop.play(self, HudPop.NOD, Vector2(DIRECTIONS[octant]), NUDGE_STEP_S)
 		arrow_appeared.emit()
+
+
+# ni-la-flecha: the nearest place to `rect` along its edge, clear of `windows`, where neither the arrow that points `way`
+# nor its picture lies on any of `names`; `rect` where there is none: the way to the raft is worth more than a letter.
+static func _clear_of(names: Array[Rect2], rect: Rect2, way: Vector2i, windows: Array[Rect2]) -> Rect2:
+	if names.is_empty():
+		return rect
+	var taken: Array[Rect2] = windows + names
+	# The picture goes with the arrow, always as far from it: a name moved back that much is where the arrow may not be.
+	var off: Vector2 = picture_place(rect, way).position - rect.position
+	for words: Rect2 in names:
+		taken.append(Rect2(words.position - off, words.size))
+	var aside: Rect2 = TeammatePointers.clear_place(rect, taken, GLASS_STEP_PX, NAME_TRIES)
+	return aside if aside.has_area() else rect
 
 
 func _see_leave(away: bool) -> void:

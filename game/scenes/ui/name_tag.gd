@@ -135,7 +135,8 @@ static func aside_of(by: CanvasItem, wide: float) -> float:
 ## como-lo-traes: whether all of a row at `words`, a rect on the screen of the world, is in the picture that `by` is in:
 ## half a row of letters is not read. The picture is of whole pixels, and one over the edge already cuts the capitals.
 ## ningun-nombre-tapao: from side to side too. A name steps aside while its body is in the picture (aside_of); past the
-## edge the friend's arrow has it, and what was left of it here was cut for as long as they stood there.
+## edge it was cut for as long as they stood there, beside the friend's arrow, which has their name where there is another
+## friend to take them for. A dead friend's crab has no arrow, and goes out of the picture with no name.
 static func whole_row(words: Rect2, by: CanvasItem) -> bool:
 	return Rect2(Vector2.ZERO, by.get_viewport_rect().size).encloses(Rect2(words.position.round(), words.end.round() - words.position.round()))
 
