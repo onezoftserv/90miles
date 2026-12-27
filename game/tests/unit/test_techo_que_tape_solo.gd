@@ -157,6 +157,14 @@ func test_solo_a_pit_the_sea_will_fill_holds_nobody() -> void:
 	var goal: Objective.Goal = _goal(shell)
 	assert_eq(goal.step, Objective.Step.STORM_ROOF)
 	assert_true(ground.is_roofed(goal.cell) or not tide.surge_takes(goal.cell), "%s lasts" % goal.cell)
+	# And nothing offers to lie down where the goal says to leave, though it is not refused while it is dry.
+	var body := shell.session.body(1)
+	var rest := shell.session.get_node(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	assert_eq(rest.refusal_for(body), RestKeeper.Note.NONE)
+	assert_eq(rest.hint_text(), "")
+	_stand(shell, goal.cell)
+	assert_eq(_goal(shell).step, Objective.Step.STORM_HOLD)
+	assert_ne(rest.hint_text(), "", "there it is offered")
 
 
 func test_solo_nobody_lies_down_by_the_car_in_the_storm() -> void:

@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The launch says where the mending is
-While this player's goal row says to mend the raft, the prompt of a built raft's launch SHALL add the line "Pa' remendar, párate más al <rumbo>." ("To mend it, stand farther <heading>."), before what it says of the raft's state, where the heading is the way from the player's cell to the cell the raft is worked from, one of the eight the game names. The launch stays the player's to press. The line is not there while the goal is another, while a job that is no mend lies on her, on a raft that refuses another trip (her work answers from anywhere), nor on the prompt of her work. The same with exactly 1 player, offline.
+While this player's goal row says to mend the raft, the prompt of a built raft's launch SHALL add the line "Pa' remendar, párate más al <rumbo>." ("To mend it, stand farther <heading>."), before what it says of the raft's state, where the heading is the way from the player's cell to the cell the raft is worked from, one of the eight the game names. The launch stays the player's to press. While a job that is no mend lies on her, the line SHALL be "Pa' remendar, acaba primero: <obra>." ("To mend it, finish this first: <job>.") with that job's name, and no way. The line is not there while the goal is another, on a raft that refuses another trip (her work answers from anywhere), nor on the prompt of her work. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a loose raft
 - **GIVEN** one offline player with the raft at 40 of 100 and something in reach to mend her with
@@ -16,7 +16,7 @@ While this player's goal row says to mend the raft, the prompt of a built raft's
 #### Scenario: Solo, a fitting half done
 - **GIVEN** one offline player with an empty bag, and a toldo begun on the raft at 40 of 100
 - **WHEN** they stand where her launch has the button
-- **THEN** the line is not there; with a mend begun in its place, it is
+- **THEN** the line reads "Pa' remendar, acaba primero: Toldo."; with a mend begun in its place, it says the way
 
 ### Requirement: The raft's prompt shows its state
 A built raft's launch prompt SHALL add a line with its integrity and maximum as this peer has them ("Balsa 90/120"), then, when it has fittings, their Spanish names in fitted order, whole, on two lines at most; names that do not fit become a count ("+4"). The raft's list shows the same lines at its head. These lines are in quiet gray, and what to do and what to mind stay in white. Below half its maximum it adds the raft's warning line, which never refuses a launch. Solo the same.

@@ -5,6 +5,7 @@
 - **Once it blows the nearest roof wins, flooded or not.** The run to the hotel costs more than the water in the shack.
 - **One question for every way of lying down.** The refusal and its line were already those of the wait. Siesta, sleep and wait now ask it in the same place, before anything else that depends on the kind.
 - **The keeper wakes whoever lies in the wind, whatever let them lie there**: the storm that comes in on a sleeper by the car, or the surge that takes a pit.
+- **The hint asks what the goal asks** (`Objective.cover_goes`), so that one never invites a player to stay where the other sends them away. The rest itself is not refused there: a pit the sea has not reached is still a pit.
 - **Sleeping by the car stays allowed** on a night with no storm: that rule reads the island's roofs, as what is laid and dressed does (`techo-que-tape`).
 
 ## Solo

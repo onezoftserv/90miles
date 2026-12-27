@@ -11,7 +11,7 @@ msgid " (hospeda)"
 msgstr " (host)"
 
 msgid " (mirando lo que ganó)"
-msgstr " (looking at what they won)"
+msgstr " (looking at what they earned)"
 
 msgid " (modificado)"
 msgstr " (modified)"

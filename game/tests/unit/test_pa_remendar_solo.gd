@@ -115,6 +115,7 @@ func test_solo_not_while_a_fitting_lies_half_done() -> void:
 	_prompt_at(raft.global_position)
 	assert_same(hud.prompt.target, raft.interactable)
 	assert_eq(_way_said(), Vector2i.ZERO, "%s" % hud.prompt.lines())
+	assert_has(hud.prompt.lines(), "Pa' remendar, acaba primero: Toldo.", "what stands before the mend")
 
 
 func test_solo_a_mend_begun_is_still_where_it_says() -> void:

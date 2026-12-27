@@ -1,7 +1,7 @@
 # Design
 
 ## Decisions
-- **The line goes, the goal stays.** The raft still has to be mended. What the spot would offer first is the job already begun, and its own prompt says what that one lacks.
+- **The way goes, the reason comes, the goal stays.** The raft still has to be mended. What the spot would offer first is the job already begun, whose own prompt says what it lacks, so the launch says that this one goes first. A silence there left the goal asking for something that could not be started.
 - **A mend already begun keeps the line**: that is the job it leads to.
 
 ## Solo

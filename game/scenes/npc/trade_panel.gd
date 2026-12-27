@@ -122,9 +122,10 @@ func _is_heard() -> bool:
 	return trades != null and held != null and not _is_same(highlighted, held)
 
 
-# una-cosa-por-otra: whether row `index` gives the very thing held out. A row that is sold out says that first.
+# una-cosa-por-otra: whether row `index` gives the very thing held out. A row that is sold out says that first, and a
+# plant the party does not know is priced like any other thing: the row would tell them what it is.
 func _is_same(index: int, held: ItemData) -> bool:
-	if held == null or index < 0 or index >= trader.offers.size() or TradeValues.standard().value_of(held) <= 0:
+	if held == null or index < 0 or index >= trader.offers.size() or TradeValues.standard().value_of(held) <= 0 or PlantLooks.hides(held, trades):
 		return false
 	return TradeRules.is_same(trader.offers[index], held.id) and TradeRules.left(trader.offers[index], trades.sold_of(npc.id, index)) != 0
 
@@ -142,7 +143,8 @@ func _refresh() -> void:
 	var unit: int = TradeValues.standard().value_of(held)
 	var row: int = 0
 	if held != null and unit > 0:
-		_set_row(row, text.line(&"trade_offering", locale) % [PlantLooks.shown_name(held, trades, locale), unit])
+		var hand: String = PlantLooks.shown_name(held, trades, locale)
+		_set_row(row, fitted(text.line(&"trade_offering", locale) % [hand, unit], hand, row_width()))
 	else:
 		_set_row(row, text.line(&"trade_nothing", locale))
 	row += 1
@@ -162,11 +164,12 @@ func _refresh() -> void:
 			var units: int = TradeRules.units_for(trades.price_of(npc.id, index), unit)
 			var short: bool = body == null or body.inventory.count_id(held.id) < units
 			var said: String = text.line(&"trade_row", locale) % [named, offer.count, units, _held_name(held)] if units > 1 else text.line(&"trade_row_one", locale) % [named, offer.count]
-			_set_row(row, said, short or TradeKeeper.gives_nothing(offer, body), index == highlighted)
+			_set_row(row, fitted(said, _held_name(held), list_px()), short or TradeKeeper.gives_nothing(offer, body), index == highlighted)
 		row += 1
 	var gift_at: int = trader.offers.size()
 	if held != null and unit > 0:
-		_set_row(row, text.line(&"trade_gift", locale) % PlantLooks.shown_name(held, trades, locale), false, highlighted == gift_at)
+		var hand: String = PlantLooks.shown_name(held, trades, locale)
+		_set_row(row, fitted(text.line(&"trade_gift", locale) % hand, hand, list_px()), false, highlighted == gift_at)
 	else:
 		_set_row(row, text.line(&"trade_gift_none", locale), true, highlighted == gift_at)
 	row += 1
@@ -207,6 +210,13 @@ func _show_slots(body: PlayerBody, held: ItemData, unit: int) -> void:
 		return
 	_gets.show_picture(offer.icon if offer.is_favour() else HudText.item_picture(offer.item_id), offer.count)
 	_gets.set_dimmed(TradeRules.left(offer, trades.sold_of(npc.id, highlighted)) == 0)
+
+
+## una-cosa-por-otra: `line` in `room` pixels, with the name `thing` in it cut short when the whole is wider, so that
+## what a thing is worth and how many of it stay in sight.
+static func fitted(line: String, thing: String, room: float) -> String:
+	var over: float = Letra.width_px(line) - room
+	return line if over <= 0.0 else line.replace(thing, Letra.cut(thing, Letra.width_px(thing) - over))
 
 
 ## `line` broken at words into rows that end before the slots (la-primera-pagina).

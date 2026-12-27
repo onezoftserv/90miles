@@ -10,7 +10,7 @@
 
 ## What changes
 - **Once it blows, any roof will do.** Whoever is under one stays, wet feet and all. Whoever is out goes to the nearest, sea on its floor or not. A pit or a back room that the surge will fill is no refuge.
-- **Nobody lies down in the wind**, by the car or by a fire in the open: the rest is refused with the line that says why, and whoever was lying there gets up.
+- **Nobody lies down in the wind**, by the car or by a fire in the open: the rest is refused with the line that says why, and whoever was lying there gets up. In a pit that the sea will fill nothing offers to lie down either, for the goal is leading out of it.
 - **Woken by the sea under a roof**, the player reads about the water and is not told to go and look for a roof.
 - The texts say what the car's shade still does: it hides from patrols and lets a player sleep on a night with no storm.
 

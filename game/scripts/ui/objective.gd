@@ -374,9 +374,21 @@ static func _roof_that_holds(session: CoopSession, hurricane: HurricaneKeeper, h
 		return session.terrain.nearest_shelter(here)
 	var ground: TerrainQuery = session.terrain
 	var blows: bool = hurricane.is_blowing()
-	var lost := func(cell: Vector2i) -> bool: return tide.surge_takes(cell) and not (blows and ground.is_roofed(cell))
+	var lost := func(cell: Vector2i) -> bool: return _sea_spoils(tide, ground, blows, cell)
 	var lasts: Vector2i = ground.nearest_shelter(here, lost)
 	return lasts if lasts != TerrainQuery.NO_CELL else ground.nearest_shelter(here)
+
+
+## aunque-entre-el-mar: whether the hurricane's surge will take the cover off `cell`, which the goal then leaves. The
+## rest there is not refused while it is dry, but nothing offers it.
+static func cover_goes(session: CoopSession, cell: Vector2i) -> bool:
+	var tide := TideKeeper.of(session)
+	var hurricane := HurricaneKeeper.of(session)
+	return tide != null and session.terrain != null and _sea_spoils(tide, session.terrain, hurricane != null and hurricane.is_blowing(), cell)
+
+
+static func _sea_spoils(tide: TideKeeper, ground: TerrainQuery, blows: bool, cell: Vector2i) -> bool:
+	return tide.surge_takes(cell) and not (blows and ground.is_roofed(cell))
 
 
 ## entre-todos: what the teammates of `peer`'s player who could bring it carry: standing, connected and

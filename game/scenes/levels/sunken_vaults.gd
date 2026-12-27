@@ -33,6 +33,8 @@ const TILE: float = 16.0
 const PEEK_TILES: float = 9.0
 ## Seconds between two notes this keeper shows, so one is read before the next covers it.
 const NOTE_GAP_S: float = 4.5
+## una-cosa-por-otra: the same after the first one, how a yacht is opened: three sentences, told once a stay.
+const HOW_GAP_S: float = 12.0
 ## HUD lines (HudText.lines).
 const HOW_LINE: StringName = &"yates_como"
 const OPENED_LINE: StringName = &"yates_abierto"
@@ -279,6 +281,7 @@ func step(delta: float) -> void:
 	if not told.has(HOW_LINE):
 		told.append(HOW_LINE)
 		_show(words.line(HOW_LINE, "es"), words.line(HOW_LINE, "en"))
+		_note_wait_s = HOW_GAP_S
 		return
 	told.append(ids[index])
 	_show(pois[index].sunken_vault.peek_es, pois[index].sunken_vault.peek_en)

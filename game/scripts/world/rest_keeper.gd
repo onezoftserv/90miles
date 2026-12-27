@@ -391,13 +391,14 @@ func refusal_for(body: PlayerBody) -> Note:
 	if kind == State.AWAKE:
 		return Note.NOT_TIME
 	var cell: Vector2i = body.cell()
+	# aunque-entre-el-mar: no lying down in the wind, by a fire or by the beached car either, and in a flooded pit
+	# it is the wind that is said.
+	if _blowing() and not body.terrain.is_sheltered(cell):
+		return Note.WAIT_STORM
 	if TerrainQuery.is_water(body.terrain.terrain_at(cell)):
 		return Note.WET
 	if body.meters.thirst <= 0.0:
 		return Note.THIRST
-	# aunque-entre-el-mar: no lying down in the wind, by a fire or by the beached car either.
-	if _blowing() and not body.terrain.is_sheltered(cell):
-		return Note.WAIT_STORM
 	if kind == State.SIESTA:
 		return Note.NONE if body.terrain.is_shaded(cell) else Note.NO_SHADE
 	if kind == State.WAIT:
@@ -1388,6 +1389,9 @@ func hint_text() -> String:
 	if body == null or not InputMap.has_action(ACTION) or not _can_act(_local_id(), body):
 		return ""
 	var why: Note = refusal_for(body)
+	if why == Note.NONE and _blowing() and Objective.cover_goes(_session, body.cell()):
+		# aunque-entre-el-mar: the goal is sending them on to a cover that lasts.
+		return ""
 	var key: StringName = &""
 	if party_waits(why == Note.NONE):
 		# te-esperan: friends lie down already, and time only runs faster once everyone does.

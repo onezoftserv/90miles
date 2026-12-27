@@ -119,6 +119,7 @@ func test_a_pit_will_do_and_the_open_will_not() -> void:
 	keeper.step(STEP_S)
 	assert_eq(keeper.state_of(1), S.AWAKE, "nobody sleeps through that")
 	assert_eq(keeper.last_note, N.WAIT_STORM)
+	assert_eq(keeper.rest_for(1), N.WAIT_STORM, "and whoever asks again there is told the same")
 
 
 # aunque-entre-el-mar: the surge comes in under a roof that still shelters: they are wet, not out in the wind.
