@@ -81,6 +81,7 @@ func _main() -> void:
 	bot.log_events = OS.get_cmdline_user_args().has("--events")
 	bot.frame_every_s = every_s
 	bot.language = language
+	bot.large_letters = OS.get_cmdline_user_args().has("--large")
 	bot.look = look
 	# The movie is written at --fixed-fps 30.
 	bot.hold_end_frames = maxi(int(hold_s * MOVIE_FPS), 1)

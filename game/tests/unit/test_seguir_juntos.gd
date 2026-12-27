@@ -44,6 +44,7 @@ func test_one_player_hosts_leaves_and_goes_on() -> void:
 	var shell := _open()
 	shell.start_host()
 	assert_eq((shell.screen as LobbyScreen).start_button.text, "Empezar viaje")
+	shell.session.group = Vector3i(1, 20, 0)
 	assert_true(shell.session.begin_run())
 	shell.session.body(1).meters.hunger = 44.0
 	shell.travel.travel(shell.travel.next_id())
@@ -56,6 +57,7 @@ func test_one_player_hosts_leaves_and_goes_on() -> void:
 	assert_eq(shell.flow, GameShell.Flow.LOBBY)
 	assert_false((shell.screen as LobbyScreen).oficio_button.visible, "the oficio was picked long ago")
 	assert_eq((shell.screen as LobbyScreen).start_button.text, "Seguir el viaje", "and nothing starts over")
+	assert_eq(shell.session.group, Vector3i(1, 20, 0), "a-las-claras: with what the group had behind it")
 	shell._begin_party_run()
 	assert_eq(shell.travel.history.current_index(), 2)
 	assert_almost_eq(shell.session.body(1).meters.hunger, 44.0, 0.5)

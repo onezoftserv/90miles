@@ -60,6 +60,20 @@ func tick(crossing: Crossing, delta: float) -> void:
 			var tell_s: float = shark.data.windup_s
 			var left_s: float = (event as CrossingBeat).time_s - crossing.elapsed_s
 			shark.windup = clampf(1.0 - left_s / tell_s, 0.0, 1.0) if tell_s > 0.0 else 0.0
+	_drop_the_sleeping(crossing)
+
+
+# dormido-no-muerde: a shark put to sleep with bait before its pass strikes nobody. Its pass is shooed, and it
+# floats asleep where it is until its time is up, so it is let go first: `shooed` would take it away.
+func _drop_the_sleeping(crossing: Crossing) -> void:
+	for event: RefCounted in _sharks.keys():
+		var shark := _shark_of(event)
+		if shark == null or not shark.asleep:
+			continue
+		_sharks.erase(event)
+		_spots.erase(event)
+		shark.windup = 0.0
+		crossing.shoo_shark(crossing.plan.index_of(event as CrossingBeat))
 
 
 func resolve(event: CrossingBeat, crossing: Crossing) -> void:
@@ -110,7 +124,7 @@ func _shark_pass(crossing: Crossing, event: CrossingBeat) -> void:
 	_spots.erase(event)
 	var waiting := _shark_of(event)
 	_sharks.erase(event)
-	if is_instance_valid(waiting) and data != null:
+	if waiting != null and data != null:
 		waiting.position = strikes_at
 		waiting.windup = 0.0
 		waiting.lifetime_s = data.circle_time_s.x
@@ -126,5 +140,5 @@ func _show_shark(crossing: Crossing, data: CreatureData, at: Vector2) -> void:
 	if session == null:
 		return
 	var shark := session.spawn_creature(data, at)
-	if shark != null:
+	if is_instance_valid(shark):
 		shark.lifetime_s = data.circle_time_s.x

@@ -183,11 +183,35 @@ func mend_factor() -> float:
 	return own_factor(mend) if mend != null else 1.0
 
 
-## la-primera-pagina: the seconds the craft takes this player as they are now: `recipe_time`, slower with no
-## energy left. What a list says before the work begins, and what the ring counts.
+## la-primera-pagina: the seconds the craft takes this player as they are now: `recipe_time`, slower from where
+## their energy runs out (lo-que-cuesta). What a list says before the work begins, and what the ring counts.
 func seconds_now(recipe: RecipeData) -> float:
-	var speed: float = _speed(recipe)
-	return recipe_time(recipe) / speed if speed > 0.0 else recipe_time(recipe)
+	var held: Vector2 = _held_seconds(recipe, recipe_time(recipe))
+	return held.x + held.y
+
+
+## lo-que-cuesta: what `share` of `recipe` takes from this body, on top of what the day itself takes: its energy
+## in x and its thirst in y. Work is charged by the second at this player's own pace, and what is made on the
+## ground in one go, unless a fast tool does it. Nobody pays energy they do not have: a body with less than the
+## job asks pays what it has, and the slower work that is left takes only thirst.
+func price_of(recipe: RecipeData, share: float = 1.0) -> Vector2:
+	if recipe == null:
+		return Vector2.ZERO
+	if recipe.has_work_cost():
+		var held: Vector2 = _held_seconds(recipe, recipe_time(recipe) * share)
+		return Vector2(recipe.work_energy_per_s * held.x, recipe.work_thirst_per_s * (held.x + held.y))
+	return Vector2(minf(recipe.ground_energy, body.meters.energy) if _fast_slot(recipe) < 0 else 0.0, 0.0)
+
+
+# lo-que-cuesta: how long this body holds `work_s` seconds' worth of `recipe` with the energy it has: x with
+# strength, y with none left, at the slow-work pace (`_pay_for_work`'s own rule).
+func _held_seconds(recipe: RecipeData, work_s: float) -> Vector2:
+	if recipe.work_energy_per_s <= 0.0 or recipe.exhausted_work_factor <= 0.0:
+		return Vector2(work_s, 0.0)
+	var strong_s: float = 0.0
+	if body.meters.energy > SurvivalMeters.EMPTY_EPSILON:
+		strong_s = minf(work_s, body.meters.energy / recipe.work_energy_per_s)
+	return Vector2(strong_s, (work_s - strong_s) / recipe.exhausted_work_factor)
 
 
 # empapao: wet hands light a fire slower (SoakTuning.wet_hands_factor, on the recipes it names).
@@ -196,6 +220,11 @@ func _wet_hands(recipe: RecipeData, seconds: float) -> float:
 	if body == null or body.meters == null or body.meters.soak == null:
 		return seconds
 	return body.meters.soak.lighting_time(recipe.id, seconds, body.meters.has_status(DataEnums.Status.SOAKED))
+
+
+## lo-que-cuesta: whether wet hands make `recipe` take longer now, so the time can say why.
+func wet_hands(recipe: RecipeData) -> bool:
+	return recipe != null and _wet_hands(recipe, 1.0) > 1.0
 
 
 # The recipe's speed-up for this player's background skill, 1 without one.
@@ -251,6 +280,41 @@ func place_site(recipe: RecipeData, at: Vector2, parent: Node) -> BuildSite:
 func ground_recipe(spot: Vector2) -> RecipeData:
 	if body == null or body.downed or body.captive or body.left_island or body.meters.dead:
 		return null
+	var ground: Array[RecipeData] = _ground_recipes()
+	var in_hand: ItemData = ToolVerbs.held_item(body)
+	var taken: Array[Vector2] = []
+	var counted: bool = false
+	for recipe: RecipeData in ground:
+		if not _ready_but_for_ground(recipe, in_hand):
+			continue
+		if not counted:
+			taken = _taken_spots()
+			counted = true
+		if SitePlacer.ground_fits(SitePlacer.cell_at(spot), recipe, body.terrain, taken):
+			return recipe
+	return null
+
+
+## aqui-no (crafting-inventory "The ground says why not"): the first ground recipe that this player has everything
+## for, wherever they stand; null with none. The one a refusal names.
+func ground_wish() -> RecipeData:
+	var in_hand: ItemData = ToolVerbs.held_item(body)
+	for recipe: RecipeData in _ground_recipes():
+		if _ready_but_for_ground(recipe, in_hand):
+			return recipe
+	return null
+
+
+## aqui-no: why `ground_wish` cannot go at `spot`, as a HudText refusal key; empty when it can, or with no wish.
+func ground_refusal(spot: Vector2) -> StringName:
+	if body == null or body.downed or body.captive or body.left_island or body.meters.dead or ground_recipe(spot) != null:
+		return &""
+	var recipe: RecipeData = ground_wish()
+	return SitePlacer.ground_refusal(SitePlacer.cell_at(spot), recipe, body.terrain) if recipe != null else &""
+
+
+# The ground recipes this player knows, the ones that ask for an item in hand first; listed once.
+func _ground_recipes() -> Array[RecipeData]:
 	if _ground == null:
 		var found: Array[RecipeData] = []
 		for recipe: RecipeData in known_recipes():
@@ -263,25 +327,16 @@ func ground_recipe(spot: Vector2) -> RecipeData:
 				return _asks_hand(a)
 			return String(a.id) < String(b.id))
 		_ground = found
-	var ground: Array[RecipeData] = _ground
-	var in_hand: ItemData = ToolVerbs.held_item(body)
-	var taken: Array[Vector2] = []
-	var counted: bool = false
-	for recipe: RecipeData in ground:
-		if not recipe.ground_in_hand_ids.is_empty() and (in_hand == null or not recipe.ground_in_hand_ids.has(in_hand.id)):
-			continue
-		if recipe.ground_bare_hands and in_hand != null:
-			continue
-		if not recipe.offered_in(body.climate):
-			continue
-		if not can_craft(recipe):
-			continue
-		if not counted:
-			taken = _taken_spots()
-			counted = true
-		if SitePlacer.ground_fits(SitePlacer.cell_at(spot), recipe, body.terrain, taken):
-			return recipe
-	return null
+	return _ground
+
+
+# Whether this player could make `recipe` now if the ground took it: the hand, the weather and the bag are right.
+func _ready_but_for_ground(recipe: RecipeData, in_hand: ItemData) -> bool:
+	if not recipe.ground_in_hand_ids.is_empty() and (in_hand == null or not recipe.ground_in_hand_ids.has(in_hand.id)):
+		return false
+	if recipe.ground_bare_hands and in_hand != null:
+		return false
+	return recipe.offered_in(body.climate) and can_craft(recipe)
 
 
 # Whether a ground recipe asks something of the player's hand: an item in it, or nothing at all.

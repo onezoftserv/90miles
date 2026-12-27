@@ -4,13 +4,14 @@ extends Control
 ## player stands on, drawn from what the session's MapKeeper remembers: the cells this player has
 ## seen in full ink, the cells only the charts showed in a lighter ink, nothing where the map knows
 ## nothing. On it, the landmarks the map knows (the raft's site, the bench, shelters, fresh water,
-## tide pools, palms, signs), this player in red and their party in ink; a line names the island and
-## says whether the charts drew it; a legend under it. North is up. Read-only and local: it reads
+## tide pools, palms, signs), this player's red pin and a square for each friend, the one of the crew list, with
+## their name in the legend (cual-es-cual: one dark pin for all of them did not say who was where); a line names the
+## island and says whether the charts drew it; a legend under it. North is up. Read-only and local: it reads
 ## what this peer holds, sends nothing and changes nothing; with exactly 1 player, offline, it is the
 ## same page. It follows the run while open (a co-op run goes on under the menu). Esc, the gamepad
 ## back button and "Volver" close it.
 ## las-paginas: a chart unfolded: a frame marked off in degrees, a rose, the coast in ink, and a picture for
-## each landmark, the same in the legend; the two pins stand on their tip. Once the whole island is known the
+## each landmark, the same in the legend; the pin stands on its tip. Once the whole island is known the
 ## sea reaches the frame.
 
 signal back_requested
@@ -18,8 +19,13 @@ signal back_requested
 const TILE: float = 16.0
 ## Ink on paper: the note text's dark for words and outlines.
 const INK: Color = HudStyle.OUTLINE
-## The legend's marks, left to right; "mate" only with a party.
-const LEGEND: Array[StringName] = [&"you", &"mate", &"raft", &"water", &"palm", &"bench", &"shelter", &"pool", &"sign"]
+## The legend's marks, left to right; the friends' come after one's own (`legend`).
+const LEGEND: Array[StringName] = [&"you", &"raft", &"water", &"palm", &"bench", &"shelter", &"pool", &"sign"]
+## cual-es-cual: a friend's mark is this and their peer id, a square of MATE_PX with a dark line round it.
+const MATE: String = "mate_"
+const MATE_PX: int = 8
+## The most glyphs of a friend's name in the legend; the widest has only its first letters where all do not fit.
+const MATE_GLYPHS: int = 8
 const LEGEND_GAP_PX: float = 9.0
 const LEGEND_MARK_GAP_PX: float = 3.0
 const LEGEND_FONT_PX: int = 8
@@ -28,7 +34,7 @@ const LEGEND_BASE_PX: float = 5.0
 ## What stands beside a roof or the raft rather than under it.
 const STEP_ASIDE: Array[StringName] = [MapKeeper.BENCH, MapKeeper.SIGN]
 ## The marks that stand on their tip, on the point they mark.
-const PINS: Array[StringName] = [&"you", &"mate"]
+const PINS: Array[StringName] = [&"you"]
 ## The chart's frame: its band's width and the length of its light and dark pieces.
 const FRAME_PX: float = 4.0
 const FRAME_STEP_PX: int = 16
@@ -43,6 +49,10 @@ var tuning: MapTuning = MapTuning.standard()
 ## The map drawn (the session's MapKeeper once bound; a test may set one).
 var keeper: MapKeeper = null
 var locale: String = Habla.locale
+## cual-es-cual: how many times their size the friends' squares are drawn (FingerMap draws every mark larger).
+var mate_scale: int = 1
+# Each friend's square, by look slot and size.
+var _squares: Dictionary[Vector2i, Texture2D] = {}
 var _signature: Array = []
 # What is known of the island as one picture, a pixel a cell, and the sides of its land that the sea touches:
 # made again only when the map knows more, so drawing it nearer or a player walking on it costs almost nothing.
@@ -83,7 +93,7 @@ func follow() -> void:
 	if not is_node_ready() or keeper == null or not is_instance_valid(keeper):
 		return
 	var in_locale: String = CoopSession.locale_of(session) if session != null and is_instance_valid(session) else locale
-	var signature: Array = [keeper.layout, keeper.count_known(MapKeeper.Known.CHARTED), keeper.count_known(MapKeeper.Known.SEEN), keeper.charted, in_locale, at_sea(), party_marks()]
+	var signature: Array = [keeper.layout, keeper.count_known(MapKeeper.Known.CHARTED), keeper.count_known(MapKeeper.Known.SEEN), keeper.charted, in_locale, at_sea(), party_marks(), PackedStringArray(mates().map(word_of))]
 	if signature == _signature:
 		return
 	_signature = signature
@@ -135,19 +145,91 @@ func chart_point(at: Vector2) -> Vector2:
 	return chart_origin(px) + at / TILE * px
 
 
-## The party's marks on the chart now: [kind, chart point] for this peer's player ("you") and every
-## other living player on the island ("mate").
+## The party's marks on the chart now: [kind, chart point] for this peer's player ("you"), then every
+## other living player on the island (`mates`). A friend's square that would lie under one's own pin or on another's
+## square stands beside it.
 func party_marks() -> Array:
 	var marks: Array = []
 	if keeper == null or keeper.layout == null or session == null or not is_instance_valid(session):
 		return marks
+	var taken: Array[Rect2] = []
 	var me: PlayerBody = keeper.viewer()
-	for peer_id: int in session.peer_ids():
-		var body: PlayerBody = session.body(peer_id)
-		if not is_instance_valid(body) or body.left_island or body.meters == null or body.meters.dead:
-			continue
-		marks.append([&"you" if body == me else &"mate", Vector2i(chart_point(body.position).round())])
+	if _is_ashore(me):
+		marks.append([&"you", Vector2i(chart_point(me.position).round())])
+		taken.append(mark_box(&"you", marks[0][1]))
+	for kind: StringName in mates():
+		var body: PlayerBody = session.body(peer_of(kind))
+		if _is_ashore(body):
+			var box: Rect2 = beside(mark_box(kind, Vector2i(chart_point(body.position).round())), taken)
+			taken.append(box)
+			marks.append([kind, Vector2i(box.get_center().round())])
 	return marks
+
+
+func _is_ashore(body: PlayerBody) -> bool:
+	return is_instance_valid(body) and not body.left_island and body.meters != null and not body.meters.dead
+
+
+## cual-es-cual: the kinds of the friends' marks, by the place each has in the party, as in the crew list.
+func mates() -> Array[StringName]:
+	var kinds: Array[StringName] = []
+	if session == null or not is_instance_valid(session):
+		return kinds
+	var own: PlayerBody = keeper.viewer() if is_instance_valid(keeper) else null
+	var others: Array[int] = []
+	for peer_id: int in session.peer_ids():
+		if session.body(peer_id) != own:
+			others.append(peer_id)
+	others.sort_custom(func(a: int, b: int) -> bool: return session.body(a).look_slot < session.body(b).look_slot)
+	for peer_id: int in others:
+		kinds.append(StringName(MATE + str(peer_id)))
+	return kinds
+
+
+static func is_mate(kind: StringName) -> bool:
+	return String(kind).begins_with(MATE)
+
+
+static func peer_of(kind: StringName) -> int:
+	return String(kind).trim_prefix(MATE).to_int()
+
+
+## The legend's marks, left to right: one's own, the friends', the landmarks'.
+func legend() -> Array[StringName]:
+	return LEGEND.slice(0, 1) + mates() + LEGEND.slice(1)
+
+
+## The picture of `kind`: a landmark's, one's own pin, or a friend's square in the colour of their clothes.
+func art_of(kind: StringName) -> Texture2D:
+	if not is_mate(kind):
+		return tuning.mark_art.get(kind)
+	var body: PlayerBody = session.body(peer_of(kind)) if is_instance_valid(session) else null
+	var key := Vector2i(body.look_slot if body != null else 0, mate_scale)
+	if not _squares.has(key):
+		var picture := Image.create_empty(MATE_PX * key.y, MATE_PX * key.y, false, Image.FORMAT_RGBA8)
+		picture.fill(INK)
+		picture.fill_rect(Rect2i(Vector2i.ZERO, picture.get_size()).grow(-key.y), TeammateBlock.chip_color(key.x))
+		_squares[key] = ImageTexture.create_from_image(picture)
+	return _squares[key]
+
+
+## What the legend says of `kind`: a friend's is the start of their name, never the same for two (ShortNames).
+func word_of(kind: StringName) -> String:
+	if not is_mate(kind):
+		return tuning.word(kind, locale)
+	var at: int = mates().find(kind)
+	return ShortNames.starts_of(_mates_names(), MATE_GLYPHS)[at] if at >= 0 else ""
+
+
+func _mates_names() -> PackedStringArray:
+	return PackedStringArray(mates().map(func(kind: StringName) -> String: return session.player_name(peer_of(kind))))
+
+
+## What `kind`'s picture covers with its place at `at`: a pin with its tip there, anything else with its middle.
+func mark_box(kind: StringName, at: Vector2) -> Rect2:
+	var art: Texture2D = art_of(kind)
+	var extent: Vector2 = art.get_size() if art != null else Vector2.ZERO
+	return Rect2((at - Vector2(extent.x * 0.5, extent.y if PINS.has(kind) else extent.y * 0.5)).round(), extent)
 
 
 func _draw_chart() -> void:
@@ -168,7 +250,10 @@ func _draw_island() -> void:
 		_draw_coast(origin, px)
 	for mark: Array in chart_marks(origin, px):
 		_chart.draw_texture(tuning.mark_art[mark[0]], (mark[1] as Rect2).position)
-	for mark: Array in party_marks():
+	# One's own pin last, over whatever is under it.
+	var party: Array = party_marks()
+	party.reverse()
+	for mark: Array in party:
 		_draw_mark(_chart, mark[0], Vector2(mark[1] as Vector2i))
 
 
@@ -271,23 +356,44 @@ func _draw_legend() -> void:
 	var font: Font = _legend.get_theme_default_font()
 	var x: float = 0.0
 	var mid: float = _legend.size.y * 0.5
-	var with_party: bool = session != null and is_instance_valid(session) and session.peer_ids().size() > 1
-	var shown: Array[StringName] = []
-	for kind: StringName in LEGEND:
-		if kind == &"mate" and not with_party:
-			continue
-		shown.append(kind)
-	var total: float = 0.0
-	for kind: StringName in shown:
-		total += _mark_size(kind).x + LEGEND_MARK_GAP_PX + font.get_string_size(tuning.word(kind, locale), HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX).x + LEGEND_GAP_PX
-	x = maxf((_legend.size.x - total + LEGEND_GAP_PX) * 0.5, 0.0)
-	for kind: StringName in shown:
+	var said: Dictionary[StringName, String] = legend_words()
+	x = maxf((_legend.size.x - _legend_px(said)) * 0.5, 0.0)
+	for kind: StringName in said:
 		var mark_size: float = _mark_size(kind).x
 		_draw_mark(_legend, kind, Vector2(x + mark_size * 0.5, mid + (_mark_size(kind).y * 0.5 if PINS.has(kind) else 0.0)))
 		x += mark_size + LEGEND_MARK_GAP_PX
-		var words: String = tuning.word(kind, locale)
+		var words: String = said[kind]
 		_legend.draw_string(font, Vector2(x, roundf(mid) + LEGEND_BASE_PX), words, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX, INK)
 		x += font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX).x + LEGEND_GAP_PX
+
+
+## cual-es-cual: what the legend says, left to right, by kind: the friends by the start of their names, and the widest
+## of them by its first letters for as long as that is more than one line.
+func legend_words() -> Dictionary[StringName, String]:
+	var said: Dictionary[StringName, String] = {}
+	for kind: StringName in legend():
+		said[kind] = word_of(kind)
+	var whole: Array[StringName] = mates()
+	var letters: PackedStringArray = ShortNames.letters_of(_mates_names())
+	var shorter: Dictionary[StringName, String] = {}
+	for i: int in whole.size():
+		shorter[whole[i]] = letters[i].left(MATE_GLYPHS)
+	while not whole.is_empty() and _legend_px(said) > _legend.size.x:
+		whole.sort_custom(func(a: StringName, b: StringName) -> bool: return _words_px(said[a]) < _words_px(said[b]))
+		var widest: StringName = whole.pop_back()
+		said[widest] = shorter[widest]
+	return said
+
+
+func _legend_px(said: Dictionary[StringName, String]) -> float:
+	var total: float = -LEGEND_GAP_PX
+	for kind: StringName in said:
+		total += _mark_size(kind).x + LEGEND_MARK_GAP_PX + _words_px(said[kind]) + LEGEND_GAP_PX
+	return total
+
+
+func _words_px(words: String) -> float:
+	return _legend.get_theme_default_font().get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, LEGEND_FONT_PX).x
 
 
 ## con-ojos-frescos: each landmark known, [kind, where its picture goes], in the order they are drawn. All stand on
@@ -344,12 +450,11 @@ func _mark_rect(kind: StringName, middle: Vector2) -> Rect2:
 
 # The picture of `kind`: a pin with its tip on `at`, anything else with its middle there.
 func _draw_mark(on: Control, kind: StringName, at: Vector2) -> void:
-	var art: Texture2D = tuning.mark_art.get(kind)
+	var art: Texture2D = art_of(kind)
 	if art != null:
-		var extent: Vector2 = art.get_size()
-		on.draw_texture(art, (at - Vector2(extent.x * 0.5, extent.y if PINS.has(kind) else extent.y * 0.5)).round())
+		on.draw_texture(art, mark_box(kind, at).position)
 
 
 func _mark_size(kind: StringName) -> Vector2:
-	var art: Texture2D = tuning.mark_art.get(kind)
+	var art: Texture2D = art_of(kind)
 	return art.get_size() if art != null else Vector2.ZERO

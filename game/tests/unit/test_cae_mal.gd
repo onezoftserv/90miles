@@ -165,13 +165,16 @@ func test_solo_the_guao_burns_and_sabila_soothes() -> void:
 	assert_false(body.meters.has_status(ST.SUNBURN), "sábila: 'pa' la quemadura también sirve'")
 	var card := ItemCardText.build(_item(&"guao"), null, body, (load(ItemCardTuning.STANDARD_PATH) as ItemCardTuning), words, "es")
 	assert_string_contains(card.text(), "Ojo al cogerlo: quemadura", "the card warns of the burn once")
-	assert_false(card.text().contains("quemadura · quemadura"))
+	assert_eq(ItemCardText.pickup_parts(_item(&"guao"), body, words, "es"), PackedStringArray(["quemadura (Salud -10 en 20 s)"]), "and how bad it is")
+	assert_eq(ItemCardText.pickup_parts(_item(&"guao"), body, words, "en").size(), 1)
 
 
 func test_solo_oysters_cut_a_bare_hand_and_not_a_gloved_one() -> void:
 	var body := _body()
 	_pick(body, &"oysters")
 	assert_true(body.meters.has_status(ST.BLEEDING), "bare hands: cut")
+	var cut: PackedStringArray = ItemCardText.pickup_parts(_item(&"oysters"), _body(), words, "es")
+	assert_eq(cut, PackedStringArray(["sangrado (Salud -%d en %d s)" % [roundi(body.meters.tuning.bleeding_health_per_s * body.meters.tuning.bleeding_s), roundi(body.meters.tuning.bleeding_s)]]), "and the card says what it takes")
 	assert_almost_eq(body.meters.bleeding_left_s, body.meters.tuning.bleeding_s, 0.001, "bleeding's own time")
 	# Since equipment (#204) gloves work only worn: carried in the bag they do not shield the hand.
 	var carried := _body()

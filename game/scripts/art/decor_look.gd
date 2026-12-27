@@ -36,6 +36,27 @@ extends Resource
 ## a refrigerator's door, a scarecrow's cardboard): no board is drawn before it, and it is read where it stands.
 @export var carries_words: bool = false
 
+## la-tierra-viva: where the piece stands in the water, in its picture's pixels, each (x, y, 1 when it is
+## thick there): WaterMarks draws a ring round each while the ground under it is water.
+@export var water_feet: PackedVector3Array = PackedVector3Array()
+## la-tierra-viva: still water inside the picture, in its pixels, where the light slides now and then.
+@export var glints: PackedVector2Array = PackedVector2Array()
+
+## la-tierra-viva: how far the trade wind bends the top of an upright piece, in pixels (WindBend; 0: it is stiff), and
+## where the second and the third tree of a picture that holds several begin, in its pixels.
+@export var bends_px: float = 0.0
+@export var bends_apart: Vector2 = Vector2.ZERO
+
+
+## Where the picture's top left corner is drawn for a piece on `cell`, in its island's pixels.
+func corner_on(cell: Vector2i) -> Vector2:
+	if texture == null:
+		return Vector2.ZERO
+	var size: Vector2 = texture.get_size()
+	if upright:
+		return IslandLayout.cell_center(cell) + StructureArt.frame_offset(size) + offset
+	return Vector2(cell) * float(IslandLayout.TILE) + Vector2((float(IslandLayout.TILE) - size.x) / 2.0, float(IslandLayout.TILE) - size.y) + offset
+
 
 ## ultima-vuelta: how wide its picture is, in pixels.
 func width_px() -> float:

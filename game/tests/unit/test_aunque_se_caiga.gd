@@ -149,7 +149,9 @@ func test_whoever_is_alive_is_still_on_the_way() -> void:
 	assert_eq(SummaryScreen.heading_for(made, 5), SummaryScreen.CUT_HEADING)
 	assert_true(made.entries[0]["cut"])
 	var dead := _cut_run(true)
-	assert_eq(SummaryScreen.heading_for(dead, 5), SummaryScreen.ENDED_HEADING, "a dead player's run ended")
+	assert_eq(SummaryScreen.heading_for(dead, 5), SummaryScreen.CUT_HEADING, "the dead may go in again too")
+	dead.cut_by = RunSummary.CutBy.CALLED_OFF
+	assert_eq(SummaryScreen.heading_for(dead, 5), SummaryScreen.ENDED_HEADING, "but not into a run that is over")
 	assert_false(dead.entries[0].has("cut"))
 
 

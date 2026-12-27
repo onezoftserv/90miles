@@ -12,7 +12,7 @@ A number of ten digits is no use over the phone either. Four words are: *guagua 
 - **"Tengo una clave"** in the oficio window (alone) and in the host's lobby (with friends). It takes the four words, a friend's whole message, or any phrase at all: `PAN CON TIMBA` is a trip too. Capitals, accents and spaces do not matter.
 - **The window says what it understood as you write:** a whole clave, a phrase, or four words with one it does not know, which it names (`«chancleto» no está en la lista. ¿Será «chancleta»?`) and does not open.
 - **A trip with a clave does not count** (`que-viaje-es`), and the window says so before anybody starts.
-- **"Otra vez" after a clave is the same trip**, since that is what the player came for. The title's "Jugar solo" goes back to a new one.
+- **"Otra vez" after a clave is the same trip**, since that is what the player came for. The title's "Jugar a solas" goes back to a new one.
 - **In the lobby it is the party's.** The lobby is made again on the same connection, as after "Otra vez", and everybody reads the words.
 - **A clave never holds the secret cay**, or its words would be all over the internet in a day. The game does not say so.
 - **The message names its series**, and the game says when it is not this copy's: same words, other islands.

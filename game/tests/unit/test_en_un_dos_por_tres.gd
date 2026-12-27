@@ -170,6 +170,23 @@ func test_a_new_run_instead_waits_for_nothing() -> void:
 	_slow = false
 
 
+func test_leaving_a_run_waits_for_nothing_either() -> void:
+	_open()
+	_shell.start_solo()
+	await wait_process_frames(2)
+	_slow_island()
+	_shell.travel._asked.append(IslandSource.prepare(ISLAND, NUMBER, RUN_SEED))
+	_shell.back_to_title()
+	assert_eq(_shell.flow, GameShell.Flow.TITLE)
+	assert_true(_being_made(), "sin-esperar-al-salir: the island it had asked for is still under way")
+	_shell.start_solo()
+	assert_eq(_shell.flow, GameShell.Flow.RUN, "and a new run begins in the same call")
+	assert_true(_being_made())
+	_slow = false
+	IslandSource.settle()
+	await wait_process_frames(4)
+
+
 func test_a_run_that_ends_waits_for_its_own_islands_alone() -> void:
 	var own: String = IslandSource.prepare(&"sandbar", 1, RUN_SEED)
 	assert_false(own.is_empty())

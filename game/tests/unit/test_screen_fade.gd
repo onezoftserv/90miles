@@ -111,6 +111,19 @@ func test_the_last_row_of_a_line_is_not_a_word_alone() -> void:
 			assert_gt(said.substr(first_of_last).split(" ", false).size(), 2, "the last row: %s" % said.substr(first_of_last))
 
 
+# una-vuelta-mas: half way they stood over what somebody was still saying.
+func test_the_words_wait_for_the_dark() -> void:
+	fade.cover(Color.BLACK)
+	fade.set_line("Día 2 · Milla 20", "Llegamos, que no es poco.")
+	var seen_half_way: bool = false
+	for _step: int in 60:
+		_run(0.05)
+		if fade.alpha < 0.7:
+			seen_half_way = seen_half_way or fade.alpha > 0.2
+			assert_eq(maxf(fade.text_label.modulate.a, fade.header_label.modulate.a), 0.0, "no words at %.2f" % fade.alpha)
+	assert_true(seen_half_way)
+
+
 func test_a_libreta_line_holds_the_cover_one_and_a_half_seconds() -> void:
 	fade.cover(Color.BLACK)
 	fade.set_line("Día 2 · Milla 20", "Llegamos, que no es poco.")

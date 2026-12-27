@@ -17,6 +17,10 @@ var tuning: BounceTuning = null
 var share: float = 0.0
 var _speed: float = 0.0
 var _still_s: float = 0.0
+## la-gente-tambien: a hop under way: its height, how long it takes and how long it has lasted.
+var _hop_px: float = 0.0
+var _hop_s: float = 0.0
+var _hop_age_s: float = 0.0
 
 
 func _init(with: BounceTuning = null) -> void:
@@ -26,6 +30,28 @@ func _init(with: BounceTuning = null) -> void:
 ## Adds `amount` of squash at once (negative stretches).
 func kick(amount: float) -> void:
 	share = clampf(share + amount, -tuning.max_share, tuning.max_share)
+
+
+## la-gente-tambien: starts the breath `seconds` along, so two bodies that stand up together do not breathe
+## together.
+func head_start(seconds: float) -> void:
+	_still_s = tuning.breath_after_s + maxf(seconds, 0.0)
+
+
+## la-gente-tambien: the body hops `height_px` off the ground and is back on it after `seconds`, landing on
+## bent knees.
+func hop(height_px: float, seconds: float) -> void:
+	_hop_px = height_px
+	_hop_s = maxf(seconds, 0.001)
+	_hop_age_s = 0.0
+
+
+## How far off the ground a hop holds the body now, in whole pixels.
+func hop_px() -> float:
+	if _hop_px <= 0.0:
+		return 0.0
+	var t: float = clampf(_hop_age_s / _hop_s, 0.0, 1.0)
+	return roundf(_hop_px * 4.0 * t * (1.0 - t))
 
 
 ## Moves the spring on by `delta` seconds; `still` says whether the body stood still this frame
@@ -44,6 +70,11 @@ func step(delta: float, still: bool) -> void:
 		share = 0.0
 		_speed = 0.0
 	_still_s = _still_s + delta if still else 0.0
+	if _hop_px > 0.0:
+		_hop_age_s += delta
+		if _hop_age_s >= _hop_s:
+			_hop_px = 0.0
+			kick(tuning.stop_kick)
 
 
 ## Drops every kick and the breath: the body is drawn at its own size.
@@ -51,6 +82,7 @@ func reset() -> void:
 	share = 0.0
 	_speed = 0.0
 	_still_s = 0.0
+	_hop_px = 0.0
 
 
 ## Pixels the idle breath adds to the height now: 0 or `breath_px`, stepped.

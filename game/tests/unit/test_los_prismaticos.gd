@@ -3,7 +3,7 @@ extends GutTest
 ## binoculars swim was offered while no binoculars existed. Now an island that offers it lays one pair
 ## to find, the swim is found with them in hand on a clear day (and its hint shows), the journey's
 ## last island does not offer it (100 energy cannot swim the final crossing), and the binoculars are
-## used with "Otear". With exactly one player, offline (no hosting, no port, no second peer).
+## used with "Irse a nado". With exactly one player, offline (no hosting, no port, no second peer).
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")

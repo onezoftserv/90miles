@@ -16,6 +16,10 @@ on:
         description: "Say how it does on three cheap phones instead (telefono-humilde)"
         type: boolean
         default: false
+      newest:
+        description: "Play it on Android 16, the one the copy is made for, and not on 14"
+        type: boolean
+        default: false
   pull_request:
     paths:
       - ".github/workflows/android.yml"
@@ -57,9 +61,10 @@ jobs:
             {"called": " (3 GB, Android 14)", "android": 34, "memory": 3072, "cores": 4, "screen": "720x1600"},
             {"called": " (3 GB, Android 10)", "android": 29, "memory": 3072, "cores": 4, "screen": "720x1600"},
             {"called": " (2 GB, Android 7)", "android": 24, "memory": 2048, "cores": 4, "screen": "720x1280"}
-          ]' || '[{"called": "", "android": 34, "memory": 4096, "cores": 3, "screen": ""}]') }}
+          ]' || inputs.newest && '[{"called": " (Android 16)", "android": 36, "memory": 4096, "cores": 3, "screen": "", "kind": "google_apis"}]'
+          || '[{"called": "", "android": 34, "memory": 4096, "cores": 3, "screen": ""}]') }}
     env:
-      IMAGE: "system-images;android-${{ matrix.android }};default;x86_64"
+      IMAGE: "system-images;android-${{ matrix.android }};${{ matrix.kind || 'default' }};x86_64"
     steps:
       # The whole history: the version counts its commits.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

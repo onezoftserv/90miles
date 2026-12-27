@@ -102,7 +102,7 @@ sound_id = &"lancha_motor"
 [resource]
 script = ExtResource("1_route")
 description_es = "El barco de pesca pasa en la primera hora de la noche, en la última antes del amanecer y al mediodía. De noche hay que tener la candela prendida al lado pa' que te vea; de día, un espejo y el cielo claro. Aun así a lo mejor no para, a no ser que le toques el guamo. La guardia también ve y también oye."
-description_en = "The fishing boat passes in the first hour of the night, the last before dawn and at noon. At night you need a fire lit beside you for it to see you; by day, a mirror and a clear sky. Even then it may not stop, unless you blow the guamo. The guard can see and hear too."
+description_en = "The fishing boat passes in the first hour of the night, the last before dawn and at noon. At night you need a fire lit beside you for it to see you; by day, a mirror and a clear sky. Even then it may not stop, unless you blow the guamo. The guards can see and hear too."
 untried_hint_es = "De noche pasa alguien trabajando allá afuera. Que te vea o no es cosa tuya."
 untried_hint_en = "At night somebody goes by out there, working. Whether they see you is up to you."
 requirements = Array[ExtResource("2_condition")]([SubResource("Resource_hour"), SubResource("Resource_signal")])

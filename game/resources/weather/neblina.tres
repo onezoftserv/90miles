@@ -33,6 +33,7 @@ warning_lead_s = 15.0
 canvas_tint = Color(0.9, 0.93, 0.96, 1)
 sea_pace = 0.7
 foam_pace = 0.7
+breath = 0.35
 heat_gain_mult = 0.0
 direct_sun = false
 sails_work = false

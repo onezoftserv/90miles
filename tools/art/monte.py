@@ -1018,7 +1018,8 @@ def _moss(image, cx, top, rx, ry, tall, tongues):
 
 def _well(look, ramp, water, wood, salt, rusty=False, moss=False):
     """A well: a round curb to the waist, two posts and a beam over it, a wheel and its rope, the bucket
-    `up` on the curb, `down` the shaft, or a `broken` rope with none."""
+    `up` on the curb, `down` the shaft, or a `broken` rope with none. On its way (la-candela-viva) it `hangs`
+    over the water, dripping, or `dips`, its rim going under in a ring."""
     image = canvas(48, 60)
     # the far half of the frame: the beam, the wheel, the rope
     for x in (6, 39):
@@ -1038,6 +1039,10 @@ def _well(look, ramp, water, wood, salt, rusty=False, moss=False):
     ellipse(image, 24, 14, 4, 4, "D")
     ellipse(image, 24, 14, 2.6, 2.6, "s" if not rusty else "3")
     ellipse(image, 24, 14, 1, 1, "n")
+    if look in ("hangs", "dips"):
+        # the wheel is turning: a spoke across it, one way and the other
+        for step in (-2, 2):
+            dot(image, 24 + step, 14 + (step if look == "hangs" else -step), "D")
     if look != "broken":
         rope(image, 27, 14, 40, 26)
         rope(image, 40, 26, 40, 33)
@@ -1048,6 +1053,23 @@ def _well(look, ramp, water, wood, salt, rusty=False, moss=False):
     elif look == "up":
         rope(image, 21, 15, 21, 30)
         _bucket(image, 14, 30)
+    elif look == "hangs":
+        rope(image, 21, 15, 21, 22)
+        _bucket(image, 14, 21)
+        for x, y in ((19, 38), (23, 40), (19, 41)):
+            dot(image, x, y, "c")
+    elif look == "dips":
+        rope(image, 21, 15, 21, 27)
+        tin = canvas(48, 60)
+        _bucket(tin, 14, 27)
+        for y in range(36):
+            for x in range(48):
+                if tin.alpha(x, y):
+                    image.set(x, y, tin.get(x, y))
+        line(image, 13, 36, 29, 36, "c")
+        line(image, 11, 37, 14, 37, "9")
+        line(image, 28, 37, 31, 37, "9")
+        line(image, 16, 38, 26, 38, "9")
     else:
         rope(image, 21, 15, 21, 21)
         stamp(image, ("ttt", "tTt", "T.t"), 20, 22)
@@ -2376,9 +2398,9 @@ RUST_POST = ("p", "b", "B", "3")
 
 
 def pozo_faro():
-    """The lighthouse's well: up, down and broken."""
-    sheet = canvas(144, 60)
-    for index, look in enumerate(("up", "down", "broken")):
+    """The lighthouse's well: up, down and broken, and the bucket on its way: over the water and going under."""
+    sheet = canvas(240, 60)
+    for index, look in enumerate(("up", "down", "broken", "hangs", "dips")):
         over(sheet, _well(look, STONE, ("K", "M"), PINE_POST, 4), index * 48, 0)
     return sheet
 

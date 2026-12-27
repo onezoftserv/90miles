@@ -16,3 +16,7 @@ land_px = 26
 top_px = -30
 boards = Rect2(2, 9, 60, 26)
 boards_across = Rect2(7, 6, 26, 56)
+piles = PackedVector2Array(33, 47, 57, 47)
+piles_west = PackedVector2Array(6, 47, 30, 47)
+piles_across = PackedVector2Array(4, 46, 35, 46, 7, 67, 32, 67)
+piles_north = PackedVector2Array(4, 20, 35, 20, 4, 42, 35, 42)

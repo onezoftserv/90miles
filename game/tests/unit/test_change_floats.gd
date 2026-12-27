@@ -118,7 +118,8 @@ func test_a_float_keeps_clear_of_what_the_body_says() -> void:
 	assert_lt(hud.world_to_hud(canvas.origin).y - floats.rect_of(me, "+1 Coco").end.y, 40.0, "with nothing said, right over the head again")
 	session.show_bubble(me, "¡Una jutía!")
 	await wait_process_frames(2)
-	floats.step(FRAME)
+	# la-pantalla-responde: it goes there, and does not jump.
+	_steps(0.15)
 	assert_false(floats.rect_of(me, "+1 Coco").intersects(_said()), "the float makes room for a line said under it")
 
 

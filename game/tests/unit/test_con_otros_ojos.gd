@@ -30,6 +30,7 @@ func _first_ways() -> Dictionary[StringName, String]:
 	var norte := NorteTuning.standard()
 	for level: int in range(1, norte.levels() + 1):
 		out[StringName("norte_%d" % level)] = norte.line(level, "es")
+	out[StringName("norte_%d_noche" % norte.cloud_from_level)] = norte.night_line("es")
 	var tide := load("res://resources/tide_tuning.tres") as TideTuning
 	for step: int in range(1, tide.flood_lines_es.size() + 1):
 		out[StringName("marea_%d" % step)] = tide.flood_line(step, "es")
@@ -41,7 +42,7 @@ func _first_ways() -> Dictionary[StringName, String]:
 	for moment: StringName in [HurricaneWatch.WARNED, HurricaneWatch.STARTED, HurricaneWatch.PASSED]:
 		out[StringName("ciclon_%s" % moment)] = storm.line(moment, "es")
 	out[&"rayo"] = (load("res://resources/lightning_tuning.tres") as LightningTuning).near_line("es")
-	for key: StringName in [&"marea_roja_smell", &"marea_viva_coming", &"smoke_sign", &"cave_shut", &"cave_open"]:
+	for key: StringName in [&"marea_roja_smell", &"marea_viva_coming", &"smoke_sign", &"cave_shut", &"cave_open", &"hollow_shut", &"hollow_open"]:
 		out[key] = HudText.load_default().line(key, "es")
 	# con-mas-cuento: the crabs' raid and the gull that rides a head.
 	out[&"cangrejos"] = (load("res://resources/threat_tuning.tres") as ThreatTuning).raid_line("es")

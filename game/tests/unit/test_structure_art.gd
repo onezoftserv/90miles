@@ -275,8 +275,10 @@ func test_a_solo_fire_flickers_while_lit_and_shows_embers_once_out() -> void:
 func test_the_rain_catcher_shows_water_while_it_holds_a_cup() -> void:
 	assert_eq(StructureArt.catcher_frame(0), StructureArt.CATCHER_EMPTY)
 	assert_eq(StructureArt.catcher_frame(1), StructureArt.CATCHER_WATER)
-	assert_eq(StructureArt.catcher_frame(3), StructureArt.CATCHER_WATER)
-	for frame: StringName in [StructureArt.CATCHER_EMPTY, StructureArt.CATCHER_WATER]:
+	# la-candela-viva: each number of cups is another pool, and more than it draws is the fullest.
+	assert_eq(StructureArt.catcher_frame(3), StructureArt.CATCHER_POOLS[3])
+	assert_eq(StructureArt.catcher_frame(9), StructureArt.CATCHER_POOLS[3])
+	for frame: StringName in StructureArt.CATCHER_POOLS:
 		assert_eq(data.rain_catcher.get_frame_count(frame), 1)
 		assert_eq(data.rain_catcher.get_frame_texture(frame, 0).get_size(), Vector2(32, 32))
 
@@ -479,7 +481,7 @@ func test_every_frame_name_the_rules_pick_is_in_the_frames() -> void:
 	for frame: StringName in [StructureArt.FIRE_LIT, StructureArt.FIRE_OUT]:
 		assert_true(data.fire.has_animation(frame), String(frame))
 	assert_eq(data.fire.get_animation_names().size(), 2)
-	assert_eq(data.rain_catcher.get_animation_names().size(), 2)
+	assert_eq(data.rain_catcher.get_animation_names().size(), StructureArt.CATCHER_POOLS.size())
 	assert_eq(data.raft.get_animation_names().size(), 3)
 
 

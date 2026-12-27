@@ -38,3 +38,9 @@ func look_for_slot(slot: int) -> PlayerLookData:
 		return slot_looks[slot]
 	push_warning("BodyArt: no look for slot %d, drawing the default look" % slot)
 	return default_look
+
+
+## la-gente-tambien: the line a swimmer's figure is cut at, in its own pixels under its origin, for a figure
+## that is moved down by the swimmer's drop itself (PersonLife), not through its offset (PlayerLook).
+func water_line_y() -> float:
+	return float(water_row + feet_y - feet_row - 1)

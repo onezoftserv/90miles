@@ -96,7 +96,7 @@ func test_the_title_fits_a_finger_with_all_it_may_say() -> void:
 			await _is_for_a_finger(title, "%s, %s" % [trouble, language])
 		title.offer_run(6, 123)
 		title.offer_group_run(6, 123, CREW.values())
-		title.say_goal("Pa' la próxima: Foto de la familia. Termina tu primera travesía, como sea, y con todos los que salieron contigo de la orilla.")
+		title.say_goal("Pa' la próxima, un recuerdo: Foto de la familia. Termina tu primera travesía, como sea, y con todos los que salieron contigo de la orilla.")
 		await _is_for_a_finger(title, "an old player's, %s" % language)
 		assert_lte(title.goal.get_line_count(), 2)
 		for button: Button in title.buttons():
@@ -268,6 +268,8 @@ func test_alone_a_run_is_left_from_the_pause_menu_and_gone_on_with_from_the_titl
 	assert_true(title.go_on.visible)
 	assert_true(title.go_on.get_global_rect().has_point(CHECKS_FIRST))
 	await _is_for_a_finger(title, "the title with a run to go on with")
+	# de-una-pantalla-a-otra: the run leaves through a fade, and a tap picks nothing until the title is seen.
+	assert_true(await wait_until(func() -> bool: return not shell.fade.is_busy(), 6.0), "the title is in sight")
 	await _tap_on(frame, title.go_on)
 	await FingerChecks.loaded(frame)
 	assert_eq(shell.flow, GameShell.Flow.RUN)

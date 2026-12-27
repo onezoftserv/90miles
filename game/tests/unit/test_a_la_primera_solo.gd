@@ -183,6 +183,22 @@ func test_a_whole_raft_is_not_offered_for_mending() -> void:
 	assert_eq(InteractPrompt.head_text(raft.work_point, body, "E", hud.prompt.text, "es"), "[E] Arreglar la balsa")
 
 
+## lo-dicho-dicho: one with a name keeps the "a": it read "Ponerle algo La Ya Casi".
+func test_a_whole_raft_with_a_name_reads_as_a_sentence() -> void:
+	var called: String = ""
+	for ware: RaftWare in LaBalsa.wares().names:
+		session.run_record.set_flag(StringName(LaBalsa.NAMED_FLAG % ware.id))
+		called = LaBalsa.name_in(session.run_record)
+		if not called.is_empty():
+			break
+	assert_false(called.is_empty())
+	var raft := _raft(100.0)
+	assert_eq(InteractPrompt.head_text(raft.work_point, body, "E", hud.prompt.text, "es"), "[E] Ponerle algo a %s" % called)
+	assert_eq(InteractPrompt.head_text(raft.work_point, body, "E", hud.prompt.text, "en"), "[E] Fit something to %s" % called)
+	raft.integrity = 40.0
+	assert_eq(InteractPrompt.head_text(raft.work_point, body, "E", hud.prompt.text, "es"), "[E] Arreglar %s" % called)
+
+
 func test_the_rafts_list_opens_on_something_it_can_take() -> void:
 	var raft := _raft(100.0)
 	body.global_position = raft.work_point.global_position

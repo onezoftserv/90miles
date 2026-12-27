@@ -17,9 +17,19 @@ const TITA: int = 9
 const NONE: Array[StringName] = []
 ## What the patrol's calls are told with; the surf, the thunder and the bag are other tests'.
 const WORDS: Array[StringName] = [&"patrol_alert", &"patrol_calm", &"sea_open", &"sea_shut", &"rowed_off"]
-## What a landing says.
+## What a landing says; and what is listened for: the page it writes in the libreta too.
 const LANDING: Array[StringName] = [&"arrival", &"act_change", &"skill_up"]
+const LANDING_AND_PAGE: Array[StringName] = [&"arrival", &"act_change", &"skill_up", &"fresh_page"]
 const FAR_TILES: float = 60.0
+
+
+## A crossing this player rides, for whoever only asks whether they do.
+class FakeCrossing extends Crossing:
+	func peers() -> Array[int]:
+		return [CoopSession.HOST_ID] as Array[int]
+
+	func rider_state(_peer_id: int) -> Rider:
+		return Rider.ABOARD
 
 
 ## Stands in for the AudioManager: what was asked for, and what the player was looking at when it was.
@@ -176,8 +186,11 @@ func test_the_numbers_are_sound_and_bad_ones_are_named() -> void:
 	for words: String in ["patrol_hold_s", "ease_beyond_tiles", "ease_level"]:
 		assert_string_contains(found, words)
 	var tunes := TUNES.duplicate() as VitrolaTuning
-	tunes.quiet_before_s = tunes.heard_after_s - 1.0
-	assert_string_contains("\n".join(tunes.problems(out.bank)), "quiet_before_s")
+	tunes.heard_after_s = -1.0
+	assert_string_contains("\n".join(tunes.problems(out.bank)), "heard_after_s")
+	assert_eq(DANGER.patrol_first_s(20.0), 7.5, "how far into a warning the march begins")
+	danger.patrol_horizon_level = danger.patrol_first_level()
+	assert_eq(danger.patrol_first_s(20.0), INF, "one so soft that the warning is never heard")
 	assert_gte(DANGER.danger_level * DANGER.ease_level, out.bank.turn_level, "a danger played softer still has the turn")
 
 
@@ -344,13 +357,14 @@ func test_solo_one_boat_takes_the_march_from_another() -> void:
 	await _start()
 	var other := _add(&"patrol_boat", FAR_TILES, PatrolRoute.State.AWAY)
 	var patrol: PatrolData = other.data.patrol
-	var rise_s: float = patrol.horizon_warning_s * DANGER.patrol_first_level() / DANGER.patrol_horizon_level
-	assert_between(rise_s, 5.0, 10.0, "how long into the warning the march begins")
+	var rise_s: float = DANGER.patrol_first_s(patrol.horizon_warning_s)
 	for case: Array in [
 		[PatrolRoute.State.AWAY, patrol.route_period_s - (DANGER.patrol_hold_s - rise_s) + 1.0, true, "about to come up"],
 		[PatrolRoute.State.AWAY, patrol.route_period_s - (DANGER.patrol_hold_s - rise_s) - 1.0, false, "heard a second too late"],
 		[PatrolRoute.State.HORIZON, 0.5, true, "come up already"],
 		[PatrolRoute.State.DOCKED, 0.5, false, "its clock stands"],
+		[PatrolRoute.State.AWAY, 0.0, false, "kept in port: nobody knows for how long"],
+		[PatrolRoute.State.AWAY, 50.0, false, "sent to port in the middle of its lap"],
 	]:
 		var music := _listen_to_danger()
 		other.state_id = PatrolRoute.State.AWAY
@@ -366,16 +380,27 @@ func test_solo_one_boat_takes_the_march_from_another() -> void:
 		music.free()
 
 
+## A march held for a boat that comes back is held ashore only, for whoever lives.
 func test_solo_whoever_leaves_or_dies_takes_no_march_along() -> void:
 	await _start()
 	var music := _listen_to_danger()
-	_put_boat(boat, PatrolRoute.State.LAP, 6.0)
-	_march(music, 1.0)
-	assert_eq(out.music_target(DANGER.patrol_id), 1.0)
-	me.meters.dead = true
-	music.step(STEP_S)
-	assert_eq(out.music_target(DANGER.patrol_id), 0.0, "at once")
-	me.meters.dead = false
+	var crossing := FakeCrossing.new()
+	for goes: String in ["dies", "pushes off"]:
+		_put_boat(boat, PatrolRoute.State.LAP, 6.0)
+		_march(music, 1.0)
+		assert_eq(out.music_target(DANGER.patrol_id), 1.0)
+		boat.route_t = _nearing_s()
+		_put_boat(boat, PatrolRoute.State.LAP, FAR_TILES)
+		_march(music, 1.0)
+		assert_eq(out.music_target(DANGER.patrol_id), 1.0 / DANGER.patrol_steps, "held for a boat that is back in seconds")
+		if goes == "dies":
+			me.meters.dead = true
+		else:
+			session.add_child(crossing)
+		music.step(STEP_S)
+		assert_eq(out.music_target(DANGER.patrol_id), 0.0, "whoever %s hears none, at once" % goes)
+		me.meters.dead = false
+	crossing.free()
 
 
 func test_solo_the_conga_keeps_its_place_under_a_short_calm() -> void:
@@ -494,26 +519,36 @@ func _far_s() -> float:
 	return _clock_when(func(lap_s: float) -> bool: return range(0, 30, 2).all(func(on: int) -> bool: return _tiles_at(lap_s + on) > DANGER.patrol_far_tiles))
 
 
-# `seconds` of an island whose `boats` go round it, evenly spaced, the first on the horizon as it begins.
+# `seconds` of an island whose `boats` go round it, evenly spaced, the first on the horizon as it begins, at the
+# vigilance they have.
 func _evening(boats: Array[Creature], seconds: float, vitrola: Vitrola) -> Evening:
-	var evening := Evening.new()
-	var music := _listen_to_danger()
 	var patrol: PatrolData = boat.data.patrol
-	var marching: bool = false
-	var playing: StringName = &""
-	for i: int in roundi(seconds / STEP_S):
-		var now_s: float = i * STEP_S
+	var period_s: float = patrol.vigil_period_s(boat.vigilance)
+	var sail := func(now_s: float) -> void:
 		for k: int in boats.size():
-			var clock: float = fposmod(now_s - patrol.route_period_s * k / boats.size(), patrol.route_period_s)
+			var clock: float = fposmod(now_s - period_s * k / boats.size(), period_s)
+			boats[k].vigilance = boat.vigilance
 			boats[k].route_t = clock
 			boats[k].position = boat.view().loop.pose_px(clampf(clock - patrol.horizon_warning_s, 0.0, patrol.route_lap_s))
-			match PatrolLoop.phase_at(clock, patrol.route_period_s, patrol.horizon_warning_s, patrol.route_lap_s):
+			match PatrolLoop.phase_at(clock, period_s, patrol.horizon_warning_s, patrol.route_lap_s):
 				PatrolLoop.Phase.HORIZON:
 					boats[k].state_id = PatrolRoute.State.HORIZON
 				PatrolLoop.Phase.LAP:
 					boats[k].state_id = PatrolRoute.State.LAP
 				PatrolLoop.Phase.AWAY:
 					boats[k].state_id = PatrolRoute.State.AWAY
+	return _listen(seconds, vitrola, sail)
+
+
+# What is heard in `seconds`, with `sail` moving the boats.
+func _listen(seconds: float, vitrola: Vitrola, sail: Callable) -> Evening:
+	var evening := Evening.new()
+	var music := _listen_to_danger()
+	var marching: bool = false
+	var playing: StringName = &""
+	for i: int in roundi(seconds / STEP_S):
+		var now_s: float = i * STEP_S
+		sail.call(now_s)
 		music.step(STEP_S)
 		vitrola.step(STEP_S)
 		out.step_loops(STEP_S)
@@ -529,6 +564,8 @@ func _evening(boats: Array[Creature], seconds: float, vitrola: Vitrola) -> Eveni
 			playing = vitrola.tune
 			if not playing.is_empty():
 				evening.tunes.append([playing, now_s, 0.0, false])
+	music.free()
+	out.stop_loops()
 	return evening
 
 
@@ -550,18 +587,87 @@ func _all_worth_it(evening: Evening) -> void:
 		assert_true(tune[3] or tune[2] == 0.0 or tune[2] >= TUNES.heard_after_s, "%s was worth beginning: %.0f s" % [tune[0], tune[2]])
 
 
-func test_solo_with_two_boats_a_tune_still_comes_and_with_three_none_is_begun_to_be_cut() -> void:
+## Boats that come more often, because there are more of them or because the party has stayed for long, leave less room:
+## what there is of it is used, and nothing is begun to be cut.
+func test_solo_a_tune_comes_wherever_there_is_room_to_hear_it() -> void:
 	await _start()
-	var boats: Array[Creature] = [boat, _add(&"patrol_boat", FAR_TILES, PatrolRoute.State.AWAY)]
+	var beach: Vector2 = me.global_position
+	var raft: Vector2 = Objective.launch_point(session)
+	var boats: Array[Creature] = [boat, _add(&"patrol_boat", FAR_TILES, PatrolRoute.State.AWAY), _add(&"patrol_boat", FAR_TILES, PatrolRoute.State.AWAY)]
+	for case: Array in [
+		[raft, 1, 1, 2, "beside the raft, after five minutes there"],
+		[raft, 1, 2, 2, "beside the raft, after seven"],
+		[beach, 1, 2, 2, "on the beach, after seven"],
+		[beach, 2, 0, 2, "on the beach, with two boats"],
+		[beach, 2, 1, 2, "the same after five minutes"],
+		[raft, 2, 0, 0, "beside the raft two boats leave a quarter of a minute"],
+		[beach, 3, 0, 0, "and three hardly any anywhere"],
+	]:
+		me.global_position = case[0]
+		boat.vigilance = case[2]
+		var here: Array[Creature] = boats.slice(0, case[1])
+		for other: Creature in boats.slice(case[1]):
+			other.state_id = PatrolRoute.State.DOCKED
+			other.position = me.global_position + Vector2(FAR_TILES * TILE, 0.0)
+		var vitrola := _tunes()
+		var evening: Evening = _evening(here, 400.0, vitrola)
+		if case[3] > 0:
+			assert_gte(evening.tunes.size(), int(case[3]), "%s: %s" % [case[4], evening.tunes])
+		else:
+			assert_eq(evening.tunes, [] as Array[Array], case[4])
+		_all_worth_it(evening)
+		vitrola.free()
+		# One frame for each: after one that lasted for seconds the engine takes many more over the next.
+		await wait_process_frames(1)
+
+
+func test_solo_a_night_that_falls_with_a_boat_on_the_horizon_sings_after_its_march() -> void:
+	await _start()
+	me.global_position = Objective.launch_point(session)
 	var vitrola := _tunes()
-	var evening: Evening = _evening(boats, 600.0, vitrola)
-	assert_gt(evening.tunes.size(), 2, "with two boats a tune still comes")
-	_all_worth_it(evening)
-	vitrola.free()
-	out.stop_loops()
-	boats.append(_add(&"patrol_boat", FAR_TILES, PatrolRoute.State.AWAY))
-	evening = _evening(boats, 600.0, _tunes())
-	assert_eq(evening.tunes.size(), 0, "a boat a minute leaves no room for one: %s" % [evening.tunes])
+	boat.state_id = PatrolRoute.State.DOCKED
+	for i: int in roundi((TUNES.first_rest_s + 1.0) / STEP_S):
+		vitrola.step(STEP_S)
+	assert_eq(vitrola.tune, &"tune_sandbar", "the day's")
+	vitrola.phase_source = func() -> DataEnums.DayPhase: return DataEnums.DayPhase.NIGHT
+	var evening: Evening = _evening([boat] as Array[Creature], 170.0, vitrola)
+	assert_eq(evening.tunes.size(), 1, "one song: %s" % [evening.tunes])
+	assert_true(TUNES.night.has(evening.tunes[0][0]), "the night's")
+	assert_gt(evening.tunes[0][1], evening.marches[0] + TUNES.after_other_s, "after the march and a breath")
+
+
+## The boats' own clocks: out of a squall the second one waits in port for half a round, and nothing says for how long.
+func test_solo_after_a_squall_it_waits_for_the_boat_still_in_port() -> void:
+	await _start()
+	me.global_position = Vector2(43.5, 57.5) * TILE
+	var boats: Array[Creature] = [boat, _add(&"patrol_boat", FAR_TILES, PatrolRoute.State.AWAY)]
+	var patrol: PatrolData = boat.data.patrol
+	for k: int in 2:
+		boats[k].world = boat.world
+		(boats[k].brain as PatrolRoute).set_member(boats[k], k, 2)
+		(boats[k].brain as PatrolRoute).set_clock(patrol.horizon_warning_s + 50.0)
+		boats[k].advance(0.0)
+		assert_eq(boats[k].state_id, PatrolRoute.State.LAP)
+	boat.world.weather_override = GameState.content.get_entry(&"weather", &"squall") as WeatherData
+	for each: Creature in boats:
+		each.advance(STEP_S)
+		assert_true(PatrolForecast.is_kept_in(each), "in port")
+	boat.world.weather_override = GameState.content.get_entry(&"weather", &"calm") as WeatherData
+	var vitrola := _tunes()
+	# How long the second one was in port, and how much of that nothing else was in a tune's way.
+	var waited: Array[float] = [0.0, 0.0]
+	var evening: Evening = _listen(120.0, vitrola, func(_now_s: float) -> void:
+		for each: Creature in boats:
+			each.advance(STEP_S)
+		if PatrolForecast.is_kept_in(boats[1]):
+			waited[0] += STEP_S
+			if vitrola.left_s <= STEP_S and not DangerMusic.march_due([boats[0]] as Array[Node], me.global_position, TUNES.heard_after_s, DANGER):
+				waited[1] += STEP_S)
+	boat.world.weather_override = null
+	assert_almost_eq(waited[0], patrol.route_period_s / 2.0, 1.0, "it waits for its turn")
+	assert_between(waited[1], 0.5, TUNES.heard_after_s, "only the boat in port held a tune back")
+	assert_eq(evening.tunes, [] as Array[Array], "none is begun for it to cut")
+	assert_gt(evening.marches.back(), waited[0], "until its own march comes")
 
 
 func test_solo_it_waits_for_the_boat_that_is_coming_and_for_no_other() -> void:
@@ -579,13 +685,17 @@ func test_solo_it_waits_for_the_boat_that_is_coming_and_for_no_other() -> void:
 		var begun: bool = not which.tune.is_empty()
 		which._stop()
 		return begun
+	# How long before it comes over the horizon its march is worth waiting for.
+	var before_s: float = TUNES.heard_after_s - DANGER.patrol_first_s(boat.data.patrol.horizon_warning_s)
 	for case: Array in [
-		[PatrolRoute.State.AWAY, period - TUNES.quiet_before_s * 0.5, false, "about to come"],
+		[PatrolRoute.State.AWAY, period - before_s * 0.5 - TUNES.first_rest_s, false, "about to come"],
+		[PatrolRoute.State.AWAY, 0.0, false, "kept in port by a squall: at any moment"],
+		[PatrolRoute.State.AWAY, 45.0, false, "the same for a guest, whose clock of it runs on"],
 		[PatrolRoute.State.HORIZON, 1.0, false, "on the horizon"],
-		[PatrolRoute.State.LAP, period - TUNES.quiet_before_s * 0.5, false, "a long lap, and round again"],
+		[PatrolRoute.State.LAP, period - before_s * 0.5 - TUNES.first_rest_s, false, "a long lap, and round again"],
 		[PatrolRoute.State.LAP, far_s, true, "here already, far off, and it stays there"],
 		[PatrolRoute.State.LAP, nearing_s, false, "out of earshot, and on its way here"],
-		[PatrolRoute.State.AWAY, period - TUNES.quiet_before_s - 10.0, true, "a good while yet"],
+		[PatrolRoute.State.AWAY, period - before_s - 1.0, true, "time to hear one"],
 		[PatrolRoute.State.DOCKED, 1.0, true, "its clock stands"],
 		[PatrolRoute.State.ANCHORED, period - 1.0, true, "at anchor"],
 	]:
@@ -593,11 +703,11 @@ func test_solo_it_waits_for_the_boat_that_is_coming_and_for_no_other() -> void:
 		boat.route_t = case[1]
 		assert_eq(begins.call(vitrola), case[2], case[3])
 	boat.state_id = PatrolRoute.State.AWAY
-	boat.route_t = period - TUNES.quiet_before_s * 0.5
+	boat.route_t = period - before_s * 0.5
 	assert_false(begins.call(_tunes(true)), "at night the same")
 	assert_true(begins.call(_tunes(false, &"squall")), "a squall sends the boats to port")
 	# A party that sleeps runs the boats six times as fast and hears the tunes at their own pace.
-	boat.route_t = period - TUNES.quiet_before_s * 4.0
+	boat.route_t = period - TUNES.heard_after_s * 2.5
 	assert_true(begins.call(vitrola))
 	Engine.time_scale = 6.0
 	assert_false(begins.call(vitrola), "a night slept fast brings it sooner")
@@ -605,7 +715,6 @@ func test_solo_it_waits_for_the_boat_that_is_coming_and_for_no_other() -> void:
 	# The jet-ski keeps hours of its own, and no rounds to count on.
 	assert_eq(PatrolForecast.seconds_to_horizon(_add(&"jet_ski", FAR_TILES, PatrolRoute.State.HORIZON)), PatrolForecast.NONE)
 	assert_eq(PatrolForecast.seconds_to_horizon(me), PatrolForecast.NONE, "a player is no boat")
-	assert_eq(PatrolForecast.next_horizon_s([] as Array[Node]), PatrolForecast.NONE)
 	boat.state_id = PatrolRoute.State.LAP
 	boat.route_t = nearing_s
 	var reach_s: float = PatrolForecast.seconds_to_reach(boat, me.global_position, DANGER.patrol_far_tiles, TUNES.heard_after_s)
@@ -640,6 +749,30 @@ func test_solo_a_tune_cut_in_its_first_bars_comes_again() -> void:
 			vitrola.step(STEP_S)
 		assert_eq(vitrola.tune == first, case[1], "cut after %d s" % int(case[0]))
 	assert_ne(vitrola.tune, &"")
+
+
+## A place's first tune is the first until it is heard. Any other is drawn again, and never the one before it.
+func test_solo_a_later_tune_cut_in_its_first_bars_is_drawn_again() -> void:
+	await _start()
+	var vitrola := _tunes()
+	boat.route_t = 1.0
+	boat.state_id = PatrolRoute.State.DOCKED
+	var drawn: Dictionary[bool, bool] = {}
+	for dice: int in 12:
+		vitrola.seed_dice(dice)
+		vitrola._last = &"tune_sandbar"
+		vitrola._fresh = false
+		vitrola._play(&"tune_sucu")
+		vitrola.step(3.0)
+		assert_eq(vitrola.tune, &"tune_sucu")
+		out.set_music_level(&"music_danger", 1.0)
+		vitrola.step(STEP_S)
+		out.set_music_level(&"music_danger", 0.0)
+		assert_eq(vitrola.tune, &"", "the conga takes the turn")
+		var next: StringName = vitrola.next_tune()
+		assert_ne(next, &"tune_sandbar", "not the last one heard")
+		drawn[next == &"tune_sucu"] = true
+	assert_eq(drawn.size(), 2, "the one that was cut or another")
 
 
 # --- the guards' loudspeaker ----------------------------------------------------------------------------
@@ -743,7 +876,9 @@ func _two_stops(new_act: bool, last: bool) -> void:
 
 # The shell's own listeners, asked through the ear.
 func _hear_the_shell() -> void:
-	ear.only = LANDING
+	ear.only = LANDING_AND_PAGE
+	# The page the run opened on has long been read.
+	_card().clear()
 	ear.shell = shell
 	(shell.hud.get_node(^"RunSounds") as RunSounds).audio = ear
 	(shell.hud.get_node(^"CornerSounds") as CornerSounds).out.audio = ear
@@ -751,6 +886,10 @@ func _hear_the_shell() -> void:
 	alarms.out.audio = ear
 	alarms.step(ALARMS.settle_s + STEP_S)
 	assert_same(alarms.miles, shell.hud.journey_row, "it knows what the row says")
+
+
+func _card() -> LibretaCard:
+	return LibretaKeeper.of(session).card
 
 
 # One crossing short of the next level of Navegación.
@@ -800,7 +939,7 @@ func test_solo_a_landing_with_a_new_act_and_a_level_says_them_in_turn() -> void:
 	assert_lt(ear.act_s[1], 0.5, "the act's tune as its name comes up, with all its time to be read")
 	assert_between(ear.act_s[2], ALARMS.skill_after_act_s, JourneyRow.ACT_SHOW_S, "the level a while after")
 	assert_true(await wait_until(func() -> bool: return not row.announcing(), 10.0))
-	assert_eq(ear.shots, LANDING, "each once")
+	assert_eq(ear.shots, LANDING, "each once, and no pencil for the page, which was read under the dark")
 
 
 func test_solo_a_landing_with_a_level_and_no_new_act_waits_for_the_picture_alone() -> void:
@@ -812,6 +951,57 @@ func test_solo_a_landing_with_a_level_and_no_new_act_waits_for_the_picture_alone
 	await wait_until(func() -> bool: return ear.shots.size() >= 2, 20.0)
 	assert_eq(ear.shots, [&"arrival", &"skill_up"] as Array[StringName])
 	assert_eq(ear.dark, [true, false] as Array[bool])
+
+
+## The island's page is up from the first moment, under the dark, and its words are on that screen.
+func test_solo_a_landing_that_brings_no_other_news_says_one_thing() -> void:
+	_two_stops(false, false)
+	await _start()
+	_hear_the_shell()
+	# Nothing more to learn at sea.
+	var practica := Practica.of(me)
+	practica._xp[DataEnums.Skill.NAVIGATION] = practica.tuning.xp_for(practica.cap(DataEnums.Skill.NAVIGATION))
+	var pages: Array[bool] = []
+	_card().page_shown.connect(func(_header: String, _body: String) -> void: pages.append(shell.fade.is_busy()))
+	await _cross()
+	await wait_until(func() -> bool: return pages.size() > 0 and not shell.fade.is_busy(), 20.0)
+	await wait_seconds(1.5)
+	assert_eq(pages, [true] as Array[bool], "one page, under the dark")
+	assert_eq(ear.shots, [&"arrival"] as Array[StringName], "and it is not news again with the picture")
+
+
+func test_solo_a_page_nobody_could_read_waits_for_the_picture() -> void:
+	await _start()
+	_hear_the_shell()
+	ear.shell = null
+	var alarms := shell.hud.get_node(^"AlarmSounds") as AlarmSounds
+	alarms.set_process(false)
+	shell.fade.set_process(false)
+	for read: bool in [false, true]:
+		alarms.step(AlarmSounds.PAGE_AFTER_NEWS_S + STEP_S)
+		shell.fade.cover(Color.BLACK)
+		_card().show_page("Día 2", "Se nos fue la luz.")
+		if read:
+			shell.fade.set_line("Día 2", "Se nos fue la luz.")
+		alarms.step(STEP_S)
+		assert_eq(_heard(), NONE, "nothing under the dark")
+		while shell.fade.is_busy():
+			shell.fade.advance(STEP_S)
+		alarms.step(STEP_S)
+		assert_eq(_heard(), NONE if read else [&"fresh_page"] as Array[StringName], "with the picture, unless it was read before")
+		alarms.step(STEP_S)
+		assert_eq(_heard(), NONE, "once")
+		_card().clear()
+	# A level that came under the same dark is told first, and one thing at a time.
+	alarms.step(AlarmSounds.PAGE_AFTER_NEWS_S + STEP_S)
+	shell.fade.cover(Color.BLACK)
+	Practica.of(me).leveled.emit(DataEnums.Skill.BUILDING, 1)
+	_card().show_page("Día 2", "Se nos fue la luz.")
+	alarms.step(STEP_S)
+	while shell.fade.is_busy():
+		shell.fade.advance(STEP_S)
+	alarms.step(STEP_S)
+	assert_eq(_heard(), [&"skill_up"] as Array[StringName])
 
 
 func test_solo_the_landing_that_wins_has_only_its_own_tune() -> void:
@@ -873,4 +1063,19 @@ func test_whoever_lands_first_on_the_last_shore_still_hears_it() -> void:
 	session.run_over = true
 	sounds._on_crossing_ended(landed, route)
 	assert_eq(_heard(), NONE)
+	# Tita lands last, watched by this player, whom the end of the run takes that view from before they hear of it.
+	landed.riders = {TITA: {"dead": false}}
+	for dead: bool in [false, true]:
+		session.run_over = false
+		me.meters.dead = dead
+		session.watched = session.body(TITA)
+		sounds.step(STEP_S)
+		session.run_over = true
+		session.watched = null
+		sounds._on_crossing_ended(landed, route)
+		if dead:
+			assert_eq(_heard(), [&"arrival"] as Array[StringName], "whoever died has no tune for it, and hears her land")
+		else:
+			assert_eq(_heard(), NONE, "whoever lives and waits on that shore has a tune of their own")
+	me.meters.dead = false
 	session.run_over = false

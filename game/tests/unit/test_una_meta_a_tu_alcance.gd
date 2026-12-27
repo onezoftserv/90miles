@@ -88,7 +88,7 @@ func test_solo_the_title_keeps_the_last_runs_line() -> void:
 	(shell.screen as TitleScreen).solo_requested.emit()
 	shell.session.body(1).meters._die(&"thirst")
 	await wait_until(func() -> bool: return shell.flow == GameShell.Flow.SUMMARY, 5.0)
-	var closest: String = (shell.screen as SummaryScreen).summary.closest
+	var closest: String = (shell.screen as SummaryScreen).summary.closest_full
 	assert_ne(closest, "")
 	shell.back_to_title()
 	assert_eq((shell.screen as TitleScreen).goal.text, closest)
@@ -120,7 +120,7 @@ func _moved(before: int, after: int, landed: bool = false) -> RunSummary:
 func test_solo_a_lost_run_says_what_gets_easier() -> void:
 	var said: String = SummaryScreen.experiencia_text(_moved(2, 3))
 	assert_string_contains(said, "Ayuda del mar: 3 (antes 2). Ya sabes dónde 'tá el agua.")
-	assert_string_contains(said, "sed y hambre −9%, coco y madera +75% por isla")
+	assert_string_contains(said, "sed y hambre −12%, coco y madera +75% por isla")
 
 
 func test_solo_a_landing_is_respected_and_a_champion_is_known() -> void:

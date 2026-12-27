@@ -19,6 +19,9 @@ const PROMISE_KEPT: StringName = &"promise_kept"
 const PROMISE_OWED: StringName = &"promise_owed"
 const OWED_ES: String = "Pendiente"
 const OWED_EN: String = "Still owed"
+## a-las-claras: over the answer to it, once on land.
+const KEPT_ES: String = "Lo prometido"
+const KEPT_EN: String = "The promise"
 ## lo-prometido-es-deuda: a line for each time the guard caught the party.
 const CAPTURED: StringName = &"captured"
 ## The same when it was the Americans, off the last islands.
@@ -155,6 +158,8 @@ func write_note(key: StringName, index: int, day: int, line: DialogueLineData, s
 ## profile's counts, LoVisto.key_of), `worn` (the raft is badly worn) and `night`. A new death is always
 ## written, with respect; then a cay this player has never written about (cada-cayo-su-linea); a worn raft
 ## and a night arrival take the stop's line at most once per kind a run, so most stops still read their own.
+## cuarenta-viajes: and only with a line read no later than the stop's, or never: those two pools came round
+## twice as fast as the rest, while the first cay's own lines were never read.
 func write_arrival(index: int, day: int, facts: Dictionary = {}) -> Dictionary:
 	if index < FIRST_STOP or has_entry(index):
 		return {}
@@ -168,12 +173,12 @@ func write_arrival(index: int, day: int, facts: Dictionary = {}) -> Dictionary:
 		line = _next_of(MOURNING)
 	elif not isle.is_empty() and _unread(isle).size() == isle.size():
 		line = isle[slot % isle.size()]
-	elif facts.get("worn", false) and _used.get(WORN, 0) == 0 and lines.count(WORN) > 0:
-		line = _next_of(WORN)
-	elif facts.get("night", false) and _used.get(NIGHT, 0) == 0 and lines.count(NIGHT) > 0:
-		line = _next_of(NIGHT)
 	else:
 		line = _stop_line(index, isle)
+		for kind: StringName in [WORN, NIGHT] as Array[StringName]:
+			if facts.get(String(kind), false) and _used.get(kind, 0) == 0 and lines.count(kind) > 0 and _read_at(_fresh(kind, run_seed + slot)) <= _read_at(line):
+				line = _next_of(kind)
+				break
 	if line == null:
 		return {}
 	var entry: Dictionary = _entry(index, day, Journey.mile_at(index), line)
@@ -236,6 +241,11 @@ func _stop_line(index: int, isle: Array[DialogueLineData]) -> DialogueLineData:
 	var state := StringName(STOP_STATE % index)
 	var pool: Array[DialogueLineData] = lines.pool(state if lines.count(state) > 0 else DeathCause.OTHER)
 	return _oldest(pool, _roll(index, pool.size()), isle)
+
+
+# When `line` was read, from the first line ever on: -1 for never, and past them all with no line.
+func _read_at(line: DialogueLineData) -> int:
+	return _read().rfind(String(line.id)) if line != null else _read().size()
 
 
 func _next_of(kind: StringName) -> DialogueLineData:

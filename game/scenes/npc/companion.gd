@@ -16,6 +16,7 @@ const SYNCED: Array[String] = [".:net_position", ".:net_step", ".:health", ".:th
 ## The session's entity payload kind.
 const KIND: String = "companion"
 const CONTENT_TYPE: StringName = &"npcs"
+const DEAD_TINT: Color = Color(0.75, 0.75, 0.75)
 
 var npc_id: StringName = &""
 var data: NpcData = null
@@ -73,6 +74,12 @@ var animo_aura_id: StringName:
 	get:
 		return CompanionVitals.aura_of(CompanionState.from_variant(companion_state()), data.companion if data != null else null)
 
+## la-gente-tambien: it called out a line of `state` (yusnavy's stone and rope, every peer).
+signal called(state: StringName)
+
+## la-gente-tambien: how it is drawn (drawing only; null with the art stripped).
+var look: CompanionLook = null
+
 # sin-brincos: on the host, how often it is sent; on a client, the path it is drawn along and whether a
 # state has come since it spawned.
 var _sync: MultiplayerSynchronizer = null
@@ -121,6 +128,7 @@ func _ready() -> void:
 	_draw_alive()
 	_draw_statuses()
 	interactable.interacted.connect(_on_used)
+	look = CompanionLook.give(self)
 
 
 ## The host's values reach every client (a joiner gets them with its first sync).
@@ -153,6 +161,11 @@ func _follow() -> void:
 		var session := CoopSession.of(self)
 		_host_clock = session.host_clock if session != null else HostClock.new()
 	_motion.take(HostClock.seconds(net_step), net_position)
+
+
+## camina-parejo: how far its drawing was let go without its having walked there; ZERO on the host.
+func let_go_px() -> Vector2:
+	return _motion.let_go
 
 
 # On a client it goes along the host's places; on the host it is sent as often as it changes (its meters
@@ -232,10 +245,10 @@ func _draw_statuses() -> void:
 		StatusOverlays.draw(sprite, data.companion.statuses, statuses)
 
 
-# A dead companion lies on its side and offers nothing.
+# A dead companion lies on its side and offers nothing (la-gente-tambien: its look has it fall first).
 func _draw_alive() -> void:
 	if interactable != null:
 		interactable.enabled = alive
 	if sprite != null:
 		sprite.rotation = 0.0 if alive else -PI / 2.0
-		sprite.modulate = Color.WHITE if alive else Color(0.75, 0.75, 0.75)
+		sprite.modulate = Color.WHITE if alive else DEAD_TINT

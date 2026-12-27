@@ -131,7 +131,7 @@ func test_one_landing_line_opens_the_other_queue() -> void:
 	for n: int in _lines.count(Libreta.LANDING):
 		found = found or _lines.line_for(Libreta.LANDING, n, 0).text_es.contains("la otra cola: la de los papeles")
 	assert_true(found)
-	assert_eq(_lines.count(Libreta.LANDING), 8)
+	assert_eq(_lines.count(Libreta.LANDING), 9)
 
 
 func test_every_stop_of_the_journey_has_eight_lines() -> void:

@@ -1,0 +1,4 @@
+- [x] 1.1 `land_crab.tres`: the water joins the ground it shuns.
+- [x] 1.2 `NightThief`: no pinch on ground it shuns; `_wade_out` when the tide catches it (`CreatureNav.nearest_open`).
+- [x] 1.3 Tests, 1 player offline: a night at the water's edge, ankle-deep, a chase, food in the water, the tide.
+- [x] 1.4 The careful bot on the same seeds, before and after: 35 and 34 of 40.

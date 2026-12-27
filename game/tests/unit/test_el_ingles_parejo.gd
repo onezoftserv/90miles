@@ -17,7 +17,7 @@ const VIEW: Rect2 = Rect2(0.0, 0.0, 640.0, 360.0)
 ## What the English never says, with why.
 const NEVER: Dictionary[String, String] = {
 	"[‘’“”«»]": "quotes are straight, and double around speech",
-	"(?i)\\b(metre|litre|neighbour|grey|organis|honour|colour|flavour|tyre|licence|defence|paralys(ed|ing)|pedalling|mould|distils?\\b|fulfil\\b|petrol|burnt|authoris|recognis|labour|rumour|harbour|storey|maths|instalment)": "US spelling",
+	"(?i)\\b(metre|litre|neighbour|grey|organis|honour|colour|flavour|tyre|licence|defence|paralys(ed|ing)|pedalling|mould|distils?\\b|fulfil\\b|petrol|burnt|authoris|recognis|labour|rumour|harbour|storey|maths|instalment|(fuel|travel|cancel|signal)led)": "US spelling",
 	"(?i)\\b(lighthouse|mangrove|rocky|storm|reef|coast|far|next|last|this|on the|off the|around the|whole) keys?\\b": "an island is a cay (a key opens a door, or is on a keyboard)",
 	"(?i)\\bcayos?\\b": "an island is a cay",
 	"(?i)\\bsweet water\\b": "agua dulce is fresh water",
@@ -30,6 +30,7 @@ const NEVER: Dictionary[String, String] = {
 	"^—": "speech goes in double quotes, not after a dash",
 	"(?i)\\b(go|goes|way|all|look) round\\b": "US: around",
 	"(?i)\\bthe guard's boat\\b": "la lancha is the patrol boat (the dinghy is the guard's)",
+	"(?i)\\bthe guard (caught|asked|came|goes|has|is|left|gets|can)\\b|\\b(bring|brings|dodged) the guard\\b": "la guardia is the guards (one guard is a guard)",
 	"(?i)\\b(abandon|start|end of) the trip\\b": "a whole game is a run",
 }
 ## The dialogue files' own names, which no screen shows.
@@ -146,7 +147,7 @@ func test_one_player_reads_recuerdos_and_its_log_in_english() -> void:
 	add_child_autofree(page)
 	page.show_profile(_played())
 	assert_eq(_wrong_on(page), "", "no Spanish on Recuerdos")
-	assert_string_contains(page.level.text, "Lose and the help goes up one level")
+	assert_string_contains(page.level.text, "Lose: up one level.")
 	assert_string_contains(page.record.text, "What you learned: ")
 	assert_eq(page.log_label.text.split("\n")[0], "Logbook")
 	assert_eq(page.log_label.text.split("\n")[2], "4 · Made it in 2 days")

@@ -117,6 +117,9 @@ var king_ground: bool = true
 ## la-proa-no-es-cueva: whether shade over rock is a cave here, with a chamber the tide floods. Not on an
 ## island with a ship aground (set by `furnish`): what shades the rock there is her bow.
 var caves: bool = true
+## hueco-entre-piedras: whether the chamber lies beside a cave. Beside a roof (the guard post, a village's
+## houses) it is a hollow in the rocks, and is called that (MareaWatch).
+var in_cave: bool = true
 ## los-charcos: the tide pools of this island (the layout's own), and on the host how many catches
 ## the low tides have left in them and how many the high tides took back (tests read them).
 var pools: Array[Vector2i] = []
@@ -154,6 +157,9 @@ var _session: CoopSession = null
 var _built: IslandLayout = null
 var _seed: int = 0
 var _read: bool = false
+## la-tierra-viva: when the tide went out on this peer, and whether the band lies bare (drawing only).
+var _low_at_s: float = 0.0
+var _bare: bool = false
 var _warn: int = 0
 var _was_king: bool = false
 var _nav: CreatureNav = null
@@ -188,6 +194,7 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	keeper.variant = ChainVariants.variant_of(layout)
 	# los-yates: her variant without the ship (the yacht graveyard) has its caves like any other key.
 	keeper.caves = chain == null or chain.hull == null or (built != null and not built.poi_cells.has(chain.signature_poi_id))
+	keeper.in_cave = ShelterArtData.standard().caves.get(IslandSource.source_id(layout), false)
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper
@@ -227,6 +234,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	live.current = built.terrain.current
 	live.shaded = built.terrain.shaded
 	live.indoors = built.terrain.indoors
+	live.open_shade = built.terrain.open_shade
 	live.structure_shade = built.terrain.structure_shade.duplicate()
 	live.built = built.terrain
 	if bar_floods:
@@ -317,6 +325,8 @@ func step() -> void:
 		var came_in: bool = now_king and not king
 		var turned_now: bool = first or now_low != low
 		_read = true
+		if now_low and turned_now:
+			_low_at_s = now - (TideCreep.TURN_S if first else 0.0)
 		king = now_king
 		_apply(now_low, first, turned_now)
 		if came_in or (first and now_king):
@@ -332,6 +342,12 @@ func step() -> void:
 			_surge_to(level)
 	if is_host():
 		_bind_nav()
+	# la-tierra-viva: the wet specks show once the water's edge has run off the band (TideCreep), and as long
+	# as no water stands on it or comes over it.
+	var bare: bool = low and not king and surge_level <= 0 and next_turn_in_s() > TideCreep.TURN_S and fposmod(now - _low_at_s, DayClock.DAY_S) >= TideCreep.TURN_S
+	if bare != _bare:
+		_bare = bare
+		queue_redraw()
 	var warn: int = Tide.warn_step(tuning, now)
 	if warn != _warn:
 		_warn = warn
@@ -348,6 +364,35 @@ func time_s() -> float:
 ## Seconds until the tide turns.
 func next_turn_in_s() -> float:
 	return Tide.next_turn_in_s(tuning, time_s())
+
+
+## la-tierra-viva, for drawing only: the dry cells the next turn or flood step puts under water, when it
+## comes within `within_s` seconds on this peer's clock: {cells, in_s}; empty otherwise. The king tide
+## comes with the day's own turn, so its ground is told with it; the hurricane's surge is not foreseen.
+func coming_flood(within_s: float) -> Dictionary:
+	var found: Array[Vector2i] = []
+	if live == null or tuning == null:
+		return {}
+	var king_s: float = fposmod(viva.from_s - time_s(), DayClock.DAY_S) if not king and king_flag() else INF
+	var in_s: float = next_bar_step_in_s() if bar_floods else minf(next_turn_in_s() if low else INF, king_s)
+	if in_s < 0.0 or in_s > within_s:
+		return {}
+	if bar_floods:
+		var cut: int = ring_cut(bar_step + 1, bar_steps(), deepest_ring)
+		for cell: Vector2i in rings:
+			if rings[cell] <= cut and not bar_drowned.has(cell):
+				found.append(cell)
+	else:
+		var told: Dictionary[Vector2i, bool] = {}
+		var takes: Array[Array] = [band, rim]
+		if king_s <= in_s:
+			takes.append(flood)
+		for cells: Array in takes:
+			for cell: Vector2i in cells:
+				if not told.has(cell) and not TerrainQuery.is_water(live.terrain_at(cell)):
+					told[cell] = true
+					found.append(cell)
+	return {"cells": found, "in_s": in_s} if not found.is_empty() else {}
 
 
 ## Whether `cell` is uncovered sand of the band now.
@@ -575,6 +620,16 @@ func is_surged(cell: Vector2i) -> bool:
 	return surge_level > 0 and rings.has(cell) and rings[cell] <= surge_level
 
 
+## techo-que-tape: whether the hurricane's surge covers `cell` now or will before it goes down: the rings it climbs, and
+## the sand that only the low tide lends.
+func surge_takes(cell: Vector2i) -> bool:
+	if surge == null or not is_instance_valid(surge) or surge.tuning == null or surge.weather == null:
+		return false
+	if not rings.has(cell):
+		return _built != null and TerrainQuery.is_water(_built.terrain.terrain_at(cell))
+	return is_surged(cell) or (rings[cell] <= surge.weather.water_rise_tiles and surge.tuning.sea_rising(surge.weather, surge.elapsed_s()))
+
+
 ## el-ciclon: the rings the surge covers now on this peer's sky (0 with no surge or no storm blowing).
 func surge_level_now() -> int:
 	if surge == null or not is_instance_valid(surge) or surge.tuning == null:
@@ -588,6 +643,9 @@ func surge_level_now() -> int:
 func _surge_to(level: int) -> void:
 	var rose: bool = level > surge_level
 	surge_level = level
+	if level <= 0 and low:
+		# The band comes out now, whenever the tide went out.
+		_low_at_s = time_s()
 	var reached: Array[Vector2i] = []
 	var changed: Array[Vector2i] = []
 	for cell: Vector2i in rings:
@@ -962,7 +1020,7 @@ func _draw() -> void:
 	# The band itself is drawn by the island's TerrainView (beach at low tide, shallows at high);
 	# here only the wet specks that tell uncovered sand from the dry beach.
 	if low:
-		for cell: Vector2i in band:
+		for cell: Vector2i in band if _bare else ([] as Array[Vector2i]):
 			var origin: Vector2 = Vector2(cell) * TILE
 			draw_rect(Rect2(origin + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 11)) + 2.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0), Vector2(2.0, 1.0)), WET_SPECK)
 		# At high tide the TerrainView draws the chamber as the sea it is.

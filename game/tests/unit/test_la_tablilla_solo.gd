@@ -10,6 +10,8 @@ const DAYANA: StringName = &"dayana"
 const TOBILLO: StringName = &"tobillo"
 const REEF: StringName = &"reef_traps"
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
+## The longest she looks to a side for once she is along.
+const FRONT_S: float = 6.0
 
 var settings_path: String = UserTmp.path("test_la_tablilla_solo_settings.cfg")
 var shell: GameShell
@@ -76,6 +78,11 @@ func test_solo_sees_her_splint_until_the_cure() -> void:
 	if standing == null or standing.sprite == null:
 		return
 	assert_true(StatusOverlays.shows(standing.sprite, TOBILLO), "she stands splinting her own ankle")
+	# la-gente-tambien: others turn to who comes near, and the splint is drawn on her front: she keeps to it.
+	body.global_position = standing.global_position + Vector2(-2.0 * PlayerBody.TILE_SIZE, 0.0)
+	for i: int in 20:
+		standing.step(0.1)
+	assert_true(StatusOverlays.shows(standing.sprite, TOBILLO), "from any side")
 	# One talk and she joins, splinted.
 	body.global_position = standing.global_position + Vector2(8.0, 0.0)
 	standing.interactable.use(body)
@@ -87,6 +94,7 @@ func test_solo_sees_her_splint_until_the_cure() -> void:
 	if dayana == null or dayana.sprite == null:
 		return
 	assert_eq(CompanionState.of_node(dayana).statuses, [TOBILLO] as Array[StringName])
+	await wait_until(func() -> bool: return StatusOverlays.shows(dayana.sprite, TOBILLO), FRONT_S)
 	assert_true(StatusOverlays.shows(dayana.sprite, TOBILLO), "her companion figure shows the splint")
 	# Aloe and a rag held out to her: the ankle is cured and the splint comes off.
 	dayana.global_position = body.global_position + Vector2(PlayerBody.TILE_SIZE, 0.0)

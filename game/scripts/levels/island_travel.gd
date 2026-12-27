@@ -131,6 +131,10 @@ var _off_chain: bool = false
 var chain_overrides: Dictionary[StringName, ChainData] = {}
 # en-un-dos-por-tres: the islands this run had made ahead, as IslandSource.prepare gave them.
 var _asked: Array[String] = []
+## sin-esperar-al-salir: whether somebody else sees to the threads this run leaves behind. The shell does: an island
+## that nobody will visit goes on being made while the title shows, and closing the game stops it. Unset, as in the
+## dev scenes, the run waits for its own as it goes.
+var leaves_threads: bool = false
 # Client: the travel waiting for the host's text of an island whose hash differs from the host's:
 # {island_id, arrivals, raft, index, island_hash}; empty when none.
 var _pending: Dictionary = {}
@@ -233,10 +237,11 @@ func prepare_next() -> void:
 	_asked.append(IslandSource.prepare(next, _next_index(next), seed_value))
 
 
-# The run is over (or this keeper is freed): an island it asked for that is still generating is waited
-# for, so no thread outlives the run.
+# The run is over (or this keeper is freed): with nobody to see to its threads, an island it asked for that is still
+# generating is waited for.
 func _exit_tree() -> void:
-	IslandSource.settle_these(_asked)
+	if not leaves_threads:
+		IslandSource.settle_these(_asked)
 
 
 ## A crossing ended with `result` (every peer, from Crossing.ended): its riders wait out of play.

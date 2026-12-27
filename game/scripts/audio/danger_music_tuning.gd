@@ -108,6 +108,11 @@ func patrol_first_tiles() -> float:
 	return lerpf(patrol_far_tiles, patrol_near_tiles, patrol_first_level())
 
 
+## And how far into a horizon warning of `warning_s` seconds a boat has it: INF if it never does.
+func patrol_first_s(warning_s: float) -> float:
+	return warning_s * patrol_first_level() / patrol_horizon_level if patrol_horizon_level > patrol_first_level() else INF
+
+
 ## The key a creature's state is listed under.
 static func state_key(behavior: CreatureData.Behavior, state_name: StringName) -> StringName:
 	return StringName("%s.%s" % [CreatureData.Behavior.find_key(behavior), state_name])

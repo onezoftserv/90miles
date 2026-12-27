@@ -48,6 +48,10 @@ const UNDER_PX: float = 14.0
 ## que-se-lea: the side it hangs on is settled after this long; the HUD's pieces take a frame or two to
 ## find their own places.
 const SETTLE_S: float = 0.25
+## la-pantalla-responde: a plate that has to move (the prompt came or went under it) walks at this speed,
+## on its drawing only, and faster when the way is long, to be there in WALK_S.
+const WALK_PX_PER_S: float = 240.0
+const WALK_S: float = 0.1
 ## acaba-de-decirlo: the longest a line waits for the one before it to be read. Older news is not told.
 const WAIT_MAX_S: float = 15.0
 ## acaba-de-decirlo: a line cut short after this much of its reading time was understood, and is not said again.
@@ -85,6 +89,14 @@ var _age_s: float = 0.0
 var _born: int = 0
 static var _made: int = 0
 
+## una-vuelta-mas: these are a friend's words, and there is no place on the picture to read them whole: the friend
+## stands behind the meters, under the bag, or half off the view. Half a line read as litter, so none of it is
+## drawn until there is room. A quick-chat phrase is then written at the view's edge (PartyMarks).
+var tucked: bool = false
+## una-vuelta-mas: this player's own words, when the friends' that were up already leave them no room (four on a
+## raft, all talking): they take their usual place, and the friends' move off them or wait.
+var first: bool = false
+
 # que-se-lea: the plate hangs under the speaker, its tail up.
 var _under: bool = false
 # dos-a-la-vez: its rows are the wide ones; once they are, they stay.
@@ -92,6 +104,11 @@ var _wide: bool = false
 var _most_px: float = WRAP_PX
 # dos-a-la-vez: its usual height over the speaker, before it moves off anything.
 var _over_y: float = 0.0
+# la-pantalla-responde: where the plate was on the last frame, and how far behind its place it is drawn.
+var _was_at: Vector2 = Vector2.INF
+var _behind: Vector2 = Vector2.ZERO
+var _walk_px_per_s: float = WALK_PX_PER_S
+var _waits: bool = false
 
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
@@ -112,10 +129,17 @@ func _ready() -> void:
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fit(WRAP_PX)
-	if voice != null:
+	refresh()
+	_waits = ScreenFade.opens_over(self)
+	_come_up()
+
+
+# It is seen and heard at once, or both wait (`_waits`).
+func _come_up() -> void:
+	visible = not _waits
+	if visible and voice != null:
 		voice_player.stream = voice
 		voice_player.play()
-	refresh()
 
 
 ## lo-justo: as wide as its words, in even rows at most `most_px` wide, centred over the speaker.
@@ -147,10 +171,16 @@ func _height_for(width: float) -> float:
 
 
 func _process(delta: float) -> void:
+	# de-una-pantalla-a-otra: a line said while the run's first picture is still coming in waits for it.
+	if _waits:
+		_waits = ScreenFade.opens_over(self)
+		_come_up()
+		return
 	# el-sueno-cunde: a dead host reads it while the living sleep and their world races.
 	var real_s: float = EarClock.s(delta)
 	_age_s += real_s
 	refresh()
+	_walk(real_s)
 	_left_s -= real_s
 	modulate.a = clampf(_left_s / FADE_S, 0.0, 1.0)
 	for waiting: Waiting in after:
@@ -163,6 +193,22 @@ func _process(delta: float) -> void:
 			return
 	if _left_s <= 0.0:
 		queue_free()
+
+
+# The drawing goes to the plate's new place instead of jumping there. Steps as small as the head's own
+# bob are closed in the frame they come. How far a friend is drawn from their body is no move of the plate's.
+func _walk(delta: float) -> void:
+	var speaker := get_parent() as PlayerBody
+	var at: Vector2 = position + label.position - (speaker.drawn_off if speaker != null else Vector2.ZERO)
+	if _was_at != Vector2.INF and _age_s > POP_S:
+		var before: Vector2 = _behind
+		_behind += _was_at - at
+		if before == Vector2.ZERO or _behind.length() > before.length():
+			_walk_px_per_s = maxf(WALK_PX_PER_S, _behind.length() / WALK_S)
+		_behind = _behind.move_toward(Vector2.ZERO, _walk_px_per_s * delta)
+	_was_at = at
+	label.offset_transform_enabled = _behind.round() != Vector2.ZERO
+	label.offset_transform_position = _behind.round()
 
 
 ## The seconds it takes to read `line`.
@@ -208,6 +254,7 @@ func _draw() -> void:
 	if label == null or label.text.is_empty():
 		return
 	var plate: Rect2 = _plate()
+	draw_set_transform(_behind.round())
 	# lo-justo: its corners cut by a pixel, as the HUD's own windows are.
 	var inner: Rect2 = plate.grow(-1.0)
 	draw_rect(inner, PLATE)
@@ -218,6 +265,7 @@ func _draw() -> void:
 	# el-globo: a tail under the plate's middle points at the speaker (DST's speech sits over the
 	# head; the tail says whose line it is when two players stand close). que-se-lea: it stays over the
 	# speaker when the plate has moved aside.
+	draw_set_transform(Vector2(0.0, roundf(_behind.y)))
 	var edge: float = plate.position.y if _under else plate.end.y - 1.0
 	var down: float = -1.0 if _under else 1.0
 	for row: int in TAIL_ROWS:
@@ -231,6 +279,26 @@ func _draw() -> void:
 ## part of it would not be read, it tries again in wider and fewer rows, and keeps them if that is enough.
 func refresh() -> void:
 	queue_redraw()
+	_find_place()
+	tucked = _is_a_friends() and not _is_whole()
+	visible = not tucked
+
+
+func _find_place() -> void:
+	_find_shape()
+	if first or _is_whole() or not _is_own():
+		return
+	var friends: Array[SpeechBubble] = _older().filter(func(other: SpeechBubble) -> bool: return other._is_a_friends())
+	if friends.is_empty():
+		return
+	first = true
+	_find_shape()
+	# They stood where this one stands now: they move in the same picture.
+	for other: SpeechBubble in friends:
+		other.refresh()
+
+
+func _find_shape() -> void:
 	_stand_clear()
 	if _wide or _is_whole():
 		return
@@ -242,7 +310,6 @@ func refresh() -> void:
 	if not _wide:
 		_lay(_most_px)
 		_stand_clear()
-
 
 func _stand_clear() -> void:
 	_place()
@@ -317,6 +384,18 @@ func _find_room() -> void:
 	_under = was_under
 	label.position.x = was.x
 	position.y = was.y
+
+
+# Said by a player who is not this HUD's own: this player's words, and what the people of the island say, stay.
+func _is_a_friends() -> bool:
+	var speaker := get_parent() as PlayerBody
+	var hud: InteractPrompt = _hud_prompt() if speaker != null and is_inside_tree() else null
+	return hud != null and is_instance_valid(hud.body) and hud.body != speaker
+
+
+func _is_own() -> bool:
+	var hud: InteractPrompt = _hud_prompt()
+	return hud != null and is_instance_valid(hud.body) and hud.body == get_parent()
 
 
 # dos-a-la-vez: whether all of the plate is in the picture and clear of the HUD's windows, as it stands. True
@@ -447,7 +526,15 @@ func _older() -> Array[SpeechBubble]:
 	var older: Array[SpeechBubble] = []
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var other := node as SpeechBubble
-		if other != null and other != self and other._born < _born and other.label != null and other.visible:
+		if other == null or other == self or other.label == null or not other.visible:
+			continue
+		var before: bool = other._born < _born
+		# What the people of the island say keeps its place: a guard's "¡Alto!" is a danger.
+		if first and other._is_a_friends():
+			before = false
+		elif other.first and _is_a_friends():
+			before = true
+		if before:
 			older.append(other)
 	return older
 

@@ -68,7 +68,7 @@ func test_the_lone_player_lands_and_says_the_tide_is_coming() -> void:
 	watch.step(VariantWatch.DELAY_S + 0.1)
 	assert_eq(watch.told, [CHAIN] as Array[StringName], "said once on landing")
 	assert_string_contains(watch.last_line, "la marea ya viene subiendo")
-	assert_string_contains(watch.last_line, "Dale a la balsa")
+	assert_string_contains(watch.last_line, "Dale pa' la balsa")
 	var keeper := TideKeeper.of(shell.session)
 	assert_eq(keeper.bar_step, 0, "with the whole bar still dry")
 	assert_gt(keeper.bar_left_s(), 350.0, "and nearly six minutes left")

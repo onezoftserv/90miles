@@ -110,7 +110,7 @@ func _toma_pelota() -> void:
 	body(2).inventory.add(&"coco", 1)
 	await seconds(1.0)
 	var game := AlBate.of(session)
-	keeps("¡Esa llega a la Yuma primero que nosotros!", "That one gets to la Yuma before we do!")
+	keeps("¡Esa llega a la Yuma primero que la balsa!", "That one gets to la Yuma before the raft does!")
 	# The lines go round: the pitch is the fourth and the hit the fifth, which is that one.
 	game.set(&"_said", 3)
 	rolls()
@@ -312,6 +312,8 @@ func _toma_balsa() -> void:
 	if site == null:
 		fail("no raft site")
 		return
+	# What lies in reach is picked up before anything is built.
+	tidy(site.global_position, 3.0)
 	place(1, site.global_position + Vector2(-22.0, 17.0))
 	place(2, site.global_position + Vector2(3.0, 17.0))
 	await seconds(1.0)

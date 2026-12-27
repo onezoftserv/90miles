@@ -38,6 +38,14 @@ func _init() -> void:
 	z_index = -1
 
 
+## lo-que-cuesta: digging it up by hand tires, as far as `by` has strength for it; a tool does not.
+func energy_for(by: Node) -> float:
+	if tool_verb_for(by) != null:
+		return 0.0
+	var digger := by as PlayerBody
+	return minf(BuriedCacheTable.standard().hand_energy, digger.meters.energy if digger != null else INF)
+
+
 func _draw() -> void:
 	PropLook.draw(self, ART, look(), ART_FOOT_PX)
 

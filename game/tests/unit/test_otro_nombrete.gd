@@ -96,11 +96,19 @@ func test_among_friends_the_new_one_goes_to_who_did_most() -> void:
 
 ## Yuni went farther past the only mark Papo reached, but she has others.
 func test_nobody_who_earned_one_is_left_without_it() -> void:
-	var given: Array[NombreteData] = _deal([{D.CLIMBED: 14, D.BUILT: 5}, {D.CLIMBED: 5}], [])
-	assert_eq([given[0].id, given[1].id], [&"nick_por_si_acaso", &"nick_susto_coco"])
+	var given: Array[NombreteData] = _deal([{D.FELL_IN: 3, D.BUILT: 5}, {D.FELL_IN: 2}], [])
+	assert_eq([given[0].id, given[1].id], [&"nick_por_si_acaso", &"nick_bano_mar"])
 	var all_same: Array[NombreteData] = _deal([{D.FELL_IN: 3}, {D.FELL_IN: 2}], [])
 	assert_eq(all_same[0].id, &"nick_bano_mar", "one nickname for it: whoever went farthest")
 	assert_eq(all_same[1].least, 0)
+
+
+## a-las-claras: coconuts are what a run is made of, so a few of them have more than one nickname.
+func test_solo_two_runs_of_a_few_coconuts_are_not_told_the_same() -> void:
+	var first: NombreteData = _deal([{D.CLIMBED: 6}], [])[0]
+	var second: NombreteData = _deal([{D.CLIMBED: 10}], [String(first.id)])[0]
+	assert_eq([first.deed, second.deed], [D.CLIMBED, D.CLIMBED])
+	assert_ne(first.id, second.id)
 
 
 ## Hutías and crabs out of a snare are no fish.

@@ -83,7 +83,7 @@ func test_a_use_that_leaves_the_island_says_so_and_is_held() -> void:
 			if not use.effects.any(func(effect: EffectData) -> bool: return effect.kind == EffectData.Kind.START_ROUTE):
 				continue
 			assert_eq(hud.strip.text.slot_use_verb(use, null, "es"), said.get(id, "?"), "%s says where it takes you" % id)
-			assert_gte(use.time_s, 1.0, "%s: no tap leaves an island for good" % id)
+			assert_gte(use.time_s, 1.0, "%s: it takes time, so a slip can be stopped" % id)
 			said.erase(id)
 	assert_eq(said.size(), 0, "both")
 
@@ -103,7 +103,7 @@ func test_the_manual_says_what_it_is_and_what_it_lacks() -> void:
 	keeper.pages[1].interacted.emit(body)
 	assert_eq(_note(), "Una hoja de un manual de nudos, mojá pero se lee. Faltan 2.")
 	keeper.pages[0].interacted.emit(body)
-	assert_eq(_note(), "Otra hoja del manual de nudos. Falta una na' más.")
+	assert_eq(_note(), "Una hoja de un manual de nudos, mojá pero se lee. Falta una na' más.")
 	keeper.stand.interacted.emit(body)
 	assert_string_contains(_note(), "Le falta una hoja na' más")
 	keeper.pages[2].interacted.emit(body)

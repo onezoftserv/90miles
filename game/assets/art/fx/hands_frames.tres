@@ -122,6 +122,18 @@ region = Rect2(160, 120, 40, 40)
 atlas = ExtResource("1_sheet")
 region = Rect2(200, 120, 40, 40)
 
+[sub_resource type="AtlasTexture" id="Frame_30"]
+atlas = ExtResource("1_sheet")
+region = Rect2(240, 120, 40, 40)
+
+[sub_resource type="AtlasTexture" id="Frame_31"]
+atlas = ExtResource("1_sheet")
+region = Rect2(280, 120, 40, 40)
+
+[sub_resource type="AtlasTexture" id="Frame_32"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 160, 40, 40)
+
 [resource]
 animations = [{
 "frames": [{
@@ -273,4 +285,28 @@ animations = [{
 "loop": false,
 "name": &"net",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_30")
+}],
+"loop": false,
+"name": &"rock",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_31")
+}],
+"loop": false,
+"name": &"paper",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Frame_32")
+}],
+"loop": false,
+"name": &"scissors",
+"speed": 1.0
 }]

@@ -178,7 +178,7 @@ func test_solo_he_works_slower_and_speaks_in_slogans() -> void:
 		for i: int in voices.lines_of(player).count(&"thirst_25"):
 			slogans.append(voices.lines_of(player).line_for(&"thirst_25", i, 0).text_es)
 		assert_true(slogans.has(bubble.text), "said: %s" % bubble.text)
-	# Quick chat: slot 1 is "¡Agua!" for anyone else.
+	# Quick chat: slot 1 is "¡Dame agua!" for anyone else.
 	assert_eq(Oficio.quick_line(player, 1, "es"), "¡Se solicita agua por los canales correspondientes!")
 	assert_eq(Oficio.quick_line(player, 1, "en"), "Water is requested through the proper channels!")
 	shell.session.say(1)

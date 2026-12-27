@@ -122,7 +122,7 @@ func test_every_players_fate_in_co_op() -> void:
 	assert_eq(shell.flow, GameShell.Flow.SUMMARY)
 	var summary := shell.screen as SummaryScreen
 	assert_eq(summary.rows(), [
-		"Balsero: Murió (sed)", "Dayana: Murió (Tiburón de arrecife)", "Papo: Murió (desconexión)",
+		"Balsero: Murió (sed)", "Dayana: Murió (Tiburón de arrecife)", "Papo: Se desconectó",
 	] as Array[String])
 	var causes: Array[StringName] = []
 	var ids: Array[StringName] = []
@@ -215,7 +215,7 @@ func test_the_entry_keys_are_the_contract() -> void:
 	_kill(shell.session.body(1))
 	var keys: Array = (shell.screen as SummaryScreen).summary.entries[0].keys()
 	keys.sort()
-	assert_eq(keys, ["cause", "cause_label", "dead", "line", "line_id", "name", "nickname", "nickname_id", "peer", "tip"])
+	assert_eq(keys, ["cause", "cause_label", "dead", "line", "line_id", "name", "nickname", "nickname_id", "peer", "raised", "tip", "told"])
 
 
 

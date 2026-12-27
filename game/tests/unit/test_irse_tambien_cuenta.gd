@@ -187,8 +187,9 @@ func test_who_left_the_run_and_who_is_still_in_it() -> void:
 		made.add_survivor("Yuni", 1, &"", 0, lines, GameState.content)
 		made.add_survivor("Papo", 5, &"", 0, lines, GameState.content)
 		made.cut_short(by, 5)
-		assert_eq(made.entries[0]["left"], by == RunSummary.CutBy.GIVING_UP, "Yuni")
-		assert_eq(made.entries[1]["left"], by in [RunSummary.CutBy.LEAVING, RunSummary.CutBy.GIVING_UP], "Papo")
+		assert_eq(made.entries[0]["left"], by in [RunSummary.CutBy.GIVING_UP, RunSummary.CutBy.CALLED_OFF], "Yuni")
+		assert_eq(made.entries[1]["left"], by in [RunSummary.CutBy.LEAVING, RunSummary.CutBy.GIVING_UP, RunSummary.CutBy.CALLED_OFF], "Papo")
+		assert_eq(made.goes_on(), by in [RunSummary.CutBy.LINE, RunSummary.CutBy.LEAVING, RunSummary.CutBy.SAVED])
 
 
 # Each heading and line has its English, and the question fits its window in both.

@@ -3,14 +3,14 @@ extends GutTest
 ## QUICK_CHAT dialogue), read in wheel order.
 
 const SPANISH: Array[String] = [
-	"¡Dale!", "¡Agua!", "¡Pa'llá no!", "¡Tiburón!", "¡Patrulla!", "¡Ayuda!", "¡Comida aquí!", "¡Vámonos!",
+	"¡Dale!", "¡Dame agua!", "¡Cuidao!", "¡Ven pa'cá!", "¡Espérate!", "¡Ayuda!", "¡Gracias, asere!", "¡Vámonos!",
 ]
 const ENGLISH: Array[String] = [
-	"¡Dale!", "Water!", "Not that way!", "Shark!", "Patrol!", "Help!", "Food here!", "¡Vámonos!",
+	"¡Dale! OK!", "I need water!", "Watch out!", "Come here!", "Wait!", "Help!", "Thanks, asere!", "¡Vámonos! Let's go!",
 ]
 const IDS: Array[StringName] = [
-	&"quick_chat_dale", &"quick_chat_agua", &"quick_chat_palla_no", &"quick_chat_tiburon",
-	&"quick_chat_patrulla", &"quick_chat_ayuda", &"quick_chat_comida_aqui", &"quick_chat_vamonos",
+	&"quick_chat_dale", &"quick_chat_agua", &"quick_chat_cuidao", &"quick_chat_ven",
+	&"quick_chat_espera", &"quick_chat_ayuda", &"quick_chat_gracias", &"quick_chat_vamonos",
 ]
 const FILE := "res://resources/dialogue/quick_chat.tres"
 
@@ -51,7 +51,7 @@ func test_line_ids_name_the_voice_clips() -> void:
 	for slot: int in phrases.size():
 		ids.append(phrases.line_id(slot))
 	assert_eq(ids, IDS)
-	assert_eq(phrases.voice_path(3), "res://assets/audio/voice/quick_chat_tiburon.ogg")
+	assert_eq(phrases.voice_path(3), "res://assets/audio/voice/quick_chat_ven.ogg")
 
 
 func test_no_voice_clips_exist_yet() -> void:

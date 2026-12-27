@@ -90,7 +90,7 @@ func _built_raft() -> Raft:
 
 
 # The launch, pressed twice when the first did not start it. primera-hora: a launch the boat would see
-# is only a warning on the first press, so the second (within IslandRoutes.SEEN_CONFIRM_S) is the one
+# is only a warning on the first press, so the second (within IslandRoutes.CONFIRM_S) is the one
 # these tests watch; a launch it would not see starts on the first, and the raft is gone with it.
 func _launch(raft: Raft) -> void:
 	raft.interactable.interacted.emit(body)

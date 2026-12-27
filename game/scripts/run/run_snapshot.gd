@@ -68,7 +68,7 @@ const KEPT: Dictionary[StringName, Array] = {
 ## what is kept another way (`_talks_out`, `_members_out`), and seconds counted from the launch of the game.
 const LEFT: Dictionary[StringName, Array] = {
 	WALK: [&"island", &"session", &"history", &"landed", &"devuelto", &"stayed", &"_results", &"landed_results",
-		&"_waiting_peers", &"_travel_queued", &"is_dimming", &"_due_ms", &"_off_chain", &"chain_overrides", &"_asked", &"_pending", &"_received", &"_cargo",
+		&"_waiting_peers", &"_travel_queued", &"is_dimming", &"_due_ms", &"_off_chain", &"chain_overrides", &"_asked", &"leaves_threads", &"_pending", &"_received", &"_cargo",
 		&"_salvage", &"brought_pickups", &"_capture_landing", &"_heading_locked",
 		&"_locked_detour"],
 	RECORD: [],
@@ -97,7 +97,7 @@ const LEFT: Dictionary[StringName, Array] = {
 	&"Npcs/Comite": [&"watches"],
 	&"Npcs/Inspector": [&"_books"],
 	&"Npcs/Consignas": [&"table", &"_read_at", &"_now_s", &"_waiting", &"_hud"],
-	&"Npcs/Lancheros": [&"last_notice", &"_books", &"_offered", &"_hud"],
+	&"Npcs/Lancheros": [&"last_notice", &"_books", &"_offered", &"_hud", &"_stood_ms"],
 	&"Npcs/Balseros": [&"last_notice", &"last_argued", &"_camps", &"_grid", &"_hud"],
 	&"Npcs/Companions": [&"members", &"last_call", &"_loads", &"_was_night", &"_badge_tuning", &"_hud_text"],
 	&"Npcs/SignTalk": [&"_readers", &"_lines", &"_npc_id", &"_reader_peer", &"_wait_s", &"_hud"],

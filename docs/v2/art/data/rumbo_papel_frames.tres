@@ -1,0 +1,30 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/rumbo_papel.png" id="rumbo_papel"]
+
+[sub_resource type="AtlasTexture" id="still_0"]
+atlas = ExtResource("rumbo_papel")
+region = Rect2(0, 0, 30, 32)
+
+[sub_resource type="AtlasTexture" id="lifted_0"]
+atlas = ExtResource("rumbo_papel")
+region = Rect2(30, 0, 30, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("still_0")
+}],
+"loop": false,
+"name": &"still",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("lifted_0")
+}],
+"loop": false,
+"name": &"lifted",
+"speed": 1.0
+}]

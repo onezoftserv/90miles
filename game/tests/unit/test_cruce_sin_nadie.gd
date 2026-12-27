@@ -50,6 +50,9 @@ func _launch(shell: GameShell) -> Crossing:
 	site.deposit(body)
 	site.work(1.0)
 	(shell.session.get_node(^"Raft") as Raft).interactable.interacted.emit(body)
+	# uno-se-apura: with a friend left ashore the first press is only the warning.
+	if shell.crossings.is_empty():
+		(shell.session.get_node(^"Raft") as Raft).interactable.interacted.emit(body)
 	var crossing := shell.crossings[0] as Crossing
 	crossing.plan = CrossingPlan.create(60.0, [] as Array[RefCounted])
 	return crossing

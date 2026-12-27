@@ -10,6 +10,7 @@
 [ext_resource type="Shader" path="res://scenes/art/ground.gdshader" id="8_ground"]
 [ext_resource type="Texture2D" path="res://assets/art/terrain/fill_keys.png" id="9_keys"]
 [ext_resource type="Texture2D" path="res://assets/art/terrain/fills.png" id="10_fills"]
+[ext_resource type="Shader" path="res://scenes/art/wind/brush.gdshader" id="11_brush"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sea"]
 resource_local_to_scene = true
@@ -22,6 +23,12 @@ shader = ExtResource("3_shore")
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ground"]
 resource_local_to_scene = true
 shader = ExtResource("8_ground")
+shader_parameter/fill_keys = ExtResource("9_keys")
+shader_parameter/fills = ExtResource("10_fills")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_brush"]
+resource_local_to_scene = true
+shader = ExtResource("11_brush")
 shader_parameter/fill_keys = ExtResource("9_keys")
 shader_parameter/fills = ExtResource("10_fills")
 
@@ -54,7 +61,7 @@ tile_set = ExtResource("5_foam")
 
 [node name="Brush" type="TileMapLayer" parent="."]
 z_index = -25
-material = SubResource("ShaderMaterial_ground")
+material = SubResource("ShaderMaterial_brush")
 tile_set = ExtResource("4_terrain")
 
 [node name="Decals" type="TileMapLayer" parent="."]

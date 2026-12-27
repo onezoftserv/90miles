@@ -77,7 +77,7 @@ const RETURN_NOTICE_S: float = 6.0
 ## What it takes to read one: an alert that covers it sooner has it said again.
 const RETURN_READ_S: float = 4.0
 ## en-la-mala: how long the notice row says Ánimo's new mark ("Ánimo: Bajón").
-const ANIMO_NOTICE_S: float = 3.0
+const ANIMO_NOTICE_S: float = 5.0
 ## la-caridad-te-levanto: seconds the medal's line stays up.
 const MEDAL_LINE_S: float = 5.0
 ## The keys that step a spectator's view (ui-shell "Switching the watched teammate"): the walk keys
@@ -157,6 +157,8 @@ var _return_said: String = ""
 # The seconds `_return_said` still needs on the row, and whether another alert already took the row from it once.
 var _return_left_s: float = 0.0
 var _return_again: bool = false
+# lo-que-cuesta: this peer's player was crouching at the last look.
+var _crouched: bool = false
 ## The local player's body, or null before it spawns.
 # la-gaviota-de-verdad: the kinds of thief whose tip this HUD has shown this run.
 var _thieves_told: Dictionary[StringName, String] = {}
@@ -200,6 +202,7 @@ var _boxes: Array[PanelContainer] = []
 var _boxes_stale: bool = true
 # Each piece the staging hid, with the alpha it had, to give back at the end.
 var _staged_alpha: Dictionary[CanvasItem, float] = {}
+var _curtain: HudCurtain = null
 @onready var phase_label: Label = %Phase
 ## el-tablero: the framed window at the top centre: the clock row, and the journey row under it.
 @onready var top_window: PanelContainer = $PhasePanel
@@ -269,7 +272,7 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Murió", "Sin conexión" ("Al teléfono" when their phone said so), "Cayó", "Preso", "Sin señal", "Descansa" or "" for a
+## "Murió", "Sin conexión" ("Al teléfono" when their phone said so), "Cayó", "Preso", "Sin señal", "Descansa", "En la luna" or "" for a
 ## teammate, the first that applies.
 static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
@@ -285,6 +288,8 @@ static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) 
 	# te-esperan: lying down, asleep or waiting for the dark (a player at the dominoes table is up).
 	if player.rest_state != RestKeeper.State.AWAKE and player.rest_state != RestKeeper.State.DOMINO:
 		return TeammateBlock.RESTING_WORD
+	if player.net != null and player.net.net_idle:
+		return TeammateBlock.IDLE_WORD
 	return ""
 
 
@@ -322,6 +327,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		party_marks.spare = shout_spare_rects
 		prompt.plates = party_marks.plate_rects
 		party_marks.bind(session, local_peer_id)
+		party_marks.said_elsewhere.connect(func(line: String) -> void: notice.show_line(line, PartyMarks.SHOUT_S, HudNotice.Priority.ALERT))
+		wheel.can_point = party_marks.can_point
 		wheel.pointed.connect(func() -> void: party_marks.point(device))
 	pause_menu = PAUSE_SCENE.instantiate() as PauseMenu
 	pause_menu.session = session
@@ -509,6 +516,9 @@ func _ready() -> void:
 	notice.covered = screen_covered
 	# en-la-mala: the Ánimo row keeps its name; its new mark is said once on the notice row.
 	meters.animo_veil().mark_changed.connect(_on_animo_mark)
+	meters.window_resized.connect(_stack_under_meters)
+	# por-que-se-mueve: the words beside the meters are part of their window for whatever is drawn near it.
+	meters.why_tags().add_to_group(AVOID_GROUP)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
 	strip.danger_called = danger_called
@@ -525,6 +535,7 @@ func _ready() -> void:
 	follow_list(craft_list)
 	prompt.bench_pressed.connect(craft_list.open)
 	prompt.tapped_a_hold.connect(_say_hold)
+	prompt.pressed_on_nothing.connect(_say_ground)
 	prompt.raft_pressed.connect(craft_list.open_raft)
 	sign_note.input_open = input_open
 	follow_list(sign_note)
@@ -538,6 +549,7 @@ func _ready() -> void:
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
 	site_arrow.avoid = arrow_avoid_rects
+	site_arrow.covered = screen_covered
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
 	floats.name = &"Floats"
@@ -564,6 +576,7 @@ func _process(delta: float) -> void:
 	if session != null:
 		_follow_raft()
 		_say_returns(delta)
+		_say_no_dive()
 		refresh()
 
 
@@ -688,18 +701,18 @@ func set_screen_shown(value: bool) -> void:
 ## each gets back the alpha it had.
 func set_staged(value: bool) -> void:
 	staged = value
-	for child: Node in get_children():
-		var piece := child as CanvasItem
-		if piece == null or staged_kept(piece):
-			continue
-		if value:
-			if not _staged_alpha.has(piece):
-				_staged_alpha[piece] = piece.modulate.a
-			piece.modulate.a = 0.0
-		elif _staged_alpha.has(piece):
-			piece.modulate.a = _staged_alpha[piece]
+	# de-una-pantalla-a-otra: they leave and come back in steps (HudCurtain), hidden and back at once to
+	# everything that asks.
+	if _curtain == null:
+		_curtain = HudCurtain.new()
+		add_child(_curtain, false, Node.INTERNAL_MODE_BACK)
 	if not value:
-		_staged_alpha.clear()
+		_curtain.open(_staged_alpha)
+		return
+	for piece: CanvasItem in staged_pieces():
+		if not _staged_alpha.has(piece):
+			_staged_alpha[piece] = piece.modulate.a
+	_curtain.close(_staged_alpha)
 
 
 ## The pieces La captura's staging keeps on show: the scene panel, the stage itself, the run menu and the
@@ -713,7 +726,7 @@ func is_staged_hidden(node: CanvasItem) -> bool:
 	var at: Node = node
 	while at != null and at != self:
 		var item := at as CanvasItem
-		if item != null and item.modulate.a <= 0.0:
+		if item != null and (item.modulate.a <= 0.0 or (staged and _staged_alpha.has(item))):
 			return true
 		at = at.get_parent()
 	return false
@@ -864,11 +877,41 @@ func shout_spare_rects() -> Array[Rect2]:
 	return rects
 
 
+# lo-que-cuesta: crouching in the water with too little energy to go under did nothing and said nothing.
+func _say_no_dive() -> void:
+	var body: PlayerBody = session.body(local_peer) if is_instance_valid(session) else null
+	var crouches: bool = body != null and body.intent != null and body.intent.crouch
+	if crouches and not _crouched and not screen_shown and body.dive_refused():
+		notice.show_line(_text.line(&"no_dive", CoopSession.locale_of(session)))
+	_crouched = crouches
+
+
 # dicho-a-tiempo: the notice row says that this work wants the button held. primero-el-remiendo: after what the
 # same tap put in, when it did.
 func _say_hold() -> void:
 	var after: bool = not _put_in_said.is_empty() and notice.shown_text() == _put_in_said
 	notice.show_line(_hold_line(), HudNotice.AUTO_S, HudNotice.Priority.NEWS if after else HudNotice.Priority.REFUSAL)
+
+
+# aqui-no: a press with nothing in reach says where what is in hand does its work, or why the ground will not have
+# what the player could set up. With neither, nothing is said.
+func _say_ground() -> void:
+	var body: PlayerBody = prompt.body
+	# At sea there is no ground to look for.
+	if body == null or body.crafter == null or (session != null and session.has_left(session.peer_of(body))):
+		return
+	var locale: String = CoopSession.locale_of(session)
+	var named: String = ""
+	var why: StringName = body.crafter.hand_work.place_refusal(body) if body.crafter.hand_work != null else &""
+	if not why.is_empty():
+		named = ToolVerbs.held_item(body).get_display_name(locale)
+	else:
+		why = body.crafter.ground_refusal(body.position)
+		if why.is_empty():
+			return
+		named = body.crafter.ground_wish().get_display_name(locale)
+	var line: String = prompt.text.refusal(why, locale)
+	notice.show_line(line % named if line.contains("%s") else line, HudNotice.AUTO_S, HudNotice.Priority.REFUSAL)
 
 
 # sin-soga-pero-zarpa: with a fish on the stern line it says when to let go too, or the line parts.
@@ -993,7 +1036,8 @@ func _on_tree_changed(node: Node) -> void:
 
 
 ## ultima-vuelta: the language was changed in the middle of a run: what is written once, or only while the run goes
-## on, is written again now. What was already said (a notice, a bubble, a note) keeps its words.
+## on, is written again now. What was already said (a notice, a bubble, a note), or waits its turn on
+## the notice row, keeps its words.
 func say_again() -> void:
 	if not is_instance_valid(session):
 		return
@@ -1060,6 +1104,10 @@ func refresh() -> void:
 	for peer_id: int in session.peer_ids():
 		if peer_id != local_peer:
 			others.append(peer_id)
+	# cual-es-cual: by the place each has in the party, the same on every screen and in every trip.
+	others.sort_custom(func(a: int, b: int) -> bool:
+		var places: Vector2i = Vector2i(session.body(a).look_slot, session.body(b).look_slot)
+		return places.x < places.y if places.x != places.y else a < b)
 	# A host playing alone has no teammate yet: no empty window in the corner.
 	teammates_panel.visible = not others.is_empty()
 	while _teammates.get_child_count() > others.size():
@@ -1135,13 +1183,15 @@ func refresh_objective(locale: String) -> void:
 	_guide_arrow(goal)
 	if paper_over_rows():
 		goal = Objective.Goal.new()
-	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE])
+	objective_row.show_line(goal.line, goal.step in [Objective.Step.FALLEN, Objective.Step.RAISE, Objective.Step.CAPTIVE, Objective.Step.FREE])
 
 
-# no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft.
+# no-ha-pasado: while the goal sends the player under a roof the arrow leads there, never away to the raft;
+# la-otra-salida: nor away from the other way off the goal is about.
 func _guide_arrow(goal: Objective.Goal) -> void:
-	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step)
+	site_arrow.sheltering = Objective.SHELTER_STEPS.has(goal.step) or goal.cell != TerrainQuery.NO_CELL
 	site_arrow.shelter = session.to_global(IslandLayout.cell_center(goal.cell)) if goal.cell != TerrainQuery.NO_CELL else Vector2.INF
+	site_arrow.marks = goal.step == Objective.Step.STORM_ROOF
 
 
 ## la-libreta-contesta: the libreta page asks what still stands between the viewer and the sea.
@@ -1311,9 +1361,7 @@ func refresh_raft(locale: String) -> void:
 	if not screen_shown and not screen_covered():
 		landing_wear.say(notice, _text, locale)
 		storm_toll.say(notice, _text, locale)
-	if companion_badges != null:
-		var above: float = raft_chip.position.y + raft_chip.size.y if raft_chip.visible else window.end.y
-		companion_badges.place(Vector2(window.position.x, above + RAFT_CHIP_GAP_PX), window.size.x)
+	_stack_under_meters()
 	# con-ojos-frescos: what a window opened over the left column would cut in two goes whole while it is open. Its
 	# place stays, or the next one would move up into the cut.
 	var windows: Array[Rect2] = _opened_windows()
@@ -1326,6 +1374,16 @@ func refresh_raft(locale: String) -> void:
 	notice.low_foot_y = strip.item_line_foot() if cut and strip != null else 0.0
 	if strip != null:
 		strip.hide_item_line(notice.stands_low())
+
+
+# The raft's window under the meters' one, and the companions' under both. una-vuelta-mas: again when the meters'
+# window changes, which takes its rows after this HUD has looked: the raft's window covered a new row for a frame.
+func _stack_under_meters() -> void:
+	var window: Rect2 = meters.panel_rect()
+	raft_chip.position = Vector2(window.position.x, window.end.y + RAFT_CHIP_GAP_PX)
+	if companion_badges != null:
+		var above: float = raft_chip.position.y + raft_chip.size.y if raft_chip.visible else window.end.y
+		companion_badges.place(Vector2(window.position.x, above + RAFT_CHIP_GAP_PX), window.size.x)
 
 
 # The windows open over the run: the crafting list, a trade, a set piece, a raft's locker, a choice.
@@ -1358,26 +1416,35 @@ func objective_layout() -> IslandLayoutData:
 	return (island as Object).get(&"layout") as IslandLayoutData
 
 
-## art-mood-pass D5: the current weather's own name in its window right of the phase, in the
-## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall"). Then the
-## squall forecast's hint, then (el-ciclon) the hurricane's countdown while it is warned ("Ciclón
-## 2:00"), then (las-noventa-millas) the last tide's step on the final bar ("Sube la marea"), then
-## (el-norte) the island's norte level ("Mar picado", "Norte nublado", "Norte duro"), and last
-## (el-alisio) the name of a wind that fills a sail ("Brisa").
+## What the weather window holds, one thing at a time. la-cuenta-no-se-tapa: first what is running out, whatever
+## the sky does meanwhile: (el-ciclon) the hurricane's countdown while it is warned ("Ciclón 2:00"), then
+## (las-noventa-millas) the time the final bar's sand has left ("Sube la marea 3:00"). Then (art-mood-pass D5) the
+## current weather's own name, in the session's language, while that weather is not clear (a squall: "Turbonada" or
+## "Squall"), the squall forecast's hint, the last tide's last word once there is nothing left to count, (el-norte)
+## the island's norte level ("Mar picado", "Norte nublado", "Norte duro"), and last (el-alisio) the name of a wind
+## that fills a sail ("Brisa").
 func refresh_weather() -> void:
 	var locale: String = CoopSession.locale_of(session)
-	var shown: String = weather_name(session.climate.weather_id, locale)
+	# al-agua: the bar's tide is no news to a player who has left it.
+	var tide: String = flood_watch.hint(locale) if flood_watch != null and not session.off_island(local_peer) else ""
+	var shown: String = hurricane_watch.hint(locale) if hurricane_watch != null else ""
+	if shown.is_empty() and flood_watch != null and flood_watch.is_counting():
+		shown = tide
+	if shown.is_empty():
+		shown = weather_name(session.climate.weather_id, locale)
 	if shown.is_empty() and squall_forecast != null:
 		shown = squall_forecast.hint(locale)
-	if shown.is_empty() and hurricane_watch != null:
-		shown = hurricane_watch.hint(locale)
-	# al-agua: the bar's tide is no news to a player who has left it.
-	if shown.is_empty() and flood_watch != null and not session.off_island(local_peer):
-		shown = flood_watch.hint(locale)
+	if shown.is_empty():
+		shown = tide
 	if shown.is_empty() and norte_watch != null:
 		shown = norte_watch.hint(locale)
 	if shown.is_empty():
 		shown = wind_name(session.climate.weather_id, locale)
+	# la-pantalla-responde: the window drops in, pops at another name and thins out; a countdown runs still.
+	if shown.is_empty():
+		HudGhost.leave(weather_panel, Vector2.UP)
+	elif not weather_panel.visible or not HudPop.only_digits_moved(weather_label.text, shown):
+		HudPop.play(weather_panel, HudPop.POP, Vector2.UP)
 	if weather_label.text != shown:
 		weather_label.text = shown
 		# As wide as its words, from its left edge.
@@ -1446,6 +1513,8 @@ static func watching_text(text: HudText, watched_name: String, dropped: bool, in
 	var who: String = text.line(&"watching_dropped" if dropped else &"watching", locale) % watched_name
 	if not choice:
 		return who
+	if TouchNames.glass():
+		return "%s  %s" % [who, text.line(&"watch_keys", locale) % [TouchNames.letter(&"left"), TouchNames.letter(&"right")]]
 	# The walk keys on a keyboard, the D-pad on a gamepad (the walk actions name the stick there).
 	var keyboard: bool = input_device == InputLabels.Device.KEYBOARD
 	var keys: String = text.line(&"watch_keys", locale) % [
@@ -1601,7 +1670,13 @@ func _on_animo_mark(word: String) -> void:
 	# la-primera-pagina: visions come from the sun, a mushroom or the rum too, with Ánimo at 100: the notice
 	# says what they do, not a state of the meter.
 	var seeing: bool = word == meters.shown().animo.vision_word(locale)
-	notice.show_line(_text.line(&"seeing_things", locale) if seeing else _text.line(&"animo_mark", locale) % word, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
+	var line: String = _text.line(&"seeing_things", locale) if seeing else _text.line(&"animo_mark", locale) % word
+	# al-despertar: a word alone is no news: what the state does, and what lifts it. Not at sea, where nobody
+	# lights a fire nor finds company.
+	var tier: AnimoTier = meters.shown().animo_tier_data()
+	if not seeing and not session.has_left(local_peer) and tier != null and tier.display_name(locale) == word and not tier.means(locale).is_empty():
+		line = "%s. %s" % [line, tier.means(locale)]
+	notice.show_line(line, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
 
 
 func _on_player_rebound(_old_peer: int, new_peer: int, player: PlayerBody) -> void:
@@ -1738,4 +1813,5 @@ func _follow(peer_id: int) -> void:
 	tag.name = TAG_NAME
 	tag.player_name = session.player_name(peer_id)
 	tag.meters = player.meters
+	tag.lost = HardToSee.is_so.bind(session, local_peer, player)
 	player.add_child(tag)

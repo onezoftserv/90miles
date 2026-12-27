@@ -25,7 +25,7 @@ script = ExtResource("3_dl")
 id = &"arrival_raft_3"
 speaker_id = &"narrator"
 text_es = "Remó tanto que ya no siente los brazos, pero respira, y eso no viene en la libreta."
-text_en = "Rowed so much the arms are gone, but still breathing, and that never came on the ration book."
+text_en = "Rowed until the arms went numb, but still breathing, and you don't get that on the ration book."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_arrival_raft_4"]

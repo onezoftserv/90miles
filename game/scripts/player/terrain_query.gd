@@ -51,8 +51,8 @@ func is_sheltered(_cell: Vector2i) -> bool:
 
 
 ## lo-que-hace-el-jefe: the nearest cell to `from` that shelters from the hurricane (`from` itself when it
-## does), or NO_CELL when nothing on the island does.
-func nearest_shelter(_from: Vector2i) -> Vector2i:
+## does), or NO_CELL when nothing on the island does. techo-que-tape: none that `but_not` (a cell) says yes to.
+func nearest_shelter(_from: Vector2i, _but_not: Callable = Callable()) -> Vector2i:
 	return NO_CELL
 
 

@@ -160,10 +160,11 @@ func _played_s() -> float:
 ## Why the player can't leave the run for later now; "" when they can.
 func why_not() -> String:
 	var body := _body()
-	if body.meters.at_sea_source.is_valid() and body.meters.at_sea_source.call() or body.left_island:
-		return AT_SEA
+	# Whoever is taken away has left the island too.
 	if _caught():
 		return CAUGHT
+	if body.meters.at_sea_source.is_valid() and body.meters.at_sea_source.call() or body.left_island:
+		return AT_SEA
 	return FALLEN if body.meters.last_stand or body.meters.downed else ""
 
 
@@ -186,12 +187,12 @@ func leave() -> bool:
 	return true
 
 
-## The run is given up.
+## The run is given up, maybe just after it was left for later (se-acabo-pa-todos): its file goes, unless it is another
+## window's.
 func over() -> void:
-	if not _done:
-		_done = true
-		if not is_free.is_valid():
-			file.forget()
+	if not is_free.is_valid() and _ended_in == null and (not _done or file.read().get("writer") == RunSave.writer()):
+		file.forget()
+	_done = true
 
 
 ## aunque-se-vaya-la-luz: the run ended, and `profile` has just been given its end. The file goes when the
@@ -477,9 +478,10 @@ func _note_lying() -> void:
 			_lying[node.get_instance_id()] = true
 
 
+# con-la-patrulla-encima: nobody holds the dead, though who died in the patrol's hands is marked till the next landing.
 func _caught() -> bool:
 	var scene := CaptureScene.of(travel.session)
-	return _bodies().any(func(body: PlayerBody) -> bool: return body.captive or body.taken) or (scene != null and scene.playing)
+	return _bodies().any(func(body: PlayerBody) -> bool: return not body.meters.dead and (body.captive or body.taken)) or (scene != null and scene.playing)
 
 
 func _spawner() -> CreatureSpawner:

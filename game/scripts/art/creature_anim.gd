@@ -18,6 +18,11 @@ const UP: StringName = &"up"
 const DOWN: StringName = &"down"
 const MOVE: StringName = &"move"
 const IDLE: StringName = &"idle"
+## del-agua-a-la-balsa: the picture of an animal half turned, for a sheet that has one: `turn` as it stands or goes,
+## `<state>_turn` in any other state it is seen whole in. And the width of frame from which an animal is long
+## enough to be seen turning.
+const TURN: StringName = &"turn"
+const LONG_PX: float = 24.0
 ## Less than this to a side is no side.
 const SIDEWAYS: float = 0.01
 const TILE_PX: float = 16.0
@@ -25,6 +30,11 @@ const TILE_PX: float = 16.0
 ## What `update` last returned.
 var animation: StringName = &""
 var moving: bool = false
+## The facing drawn: a long animal's turns (SideTurn), any other's own.
+var facing_drawn: Vector2 = Vector2.ZERO
+var turn: SideTurn = SideTurn.new()
+## Whether it turns by itself: one that sits on a head faces as its rider does, at once.
+var turns: bool = true
 
 var _last_position: Vector2 = Vector2.ZERO
 var _seen_position: bool = false
@@ -113,6 +123,7 @@ func observe(position: Vector2, delta: float) -> bool:
 func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, facing: Vector2, delta: float) -> StringName:
 	var state_name := StringName(String(state).to_lower())
 	var names: PackedStringArray = frames.get_animation_names() if frames != null else PackedStringArray()
+	facing_drawn = _drawn_facing(frames, names, state_name, facing, delta)
 	if _one_shot_left_s > 0.0:
 		_one_shot_left_s -= delta
 	if state_name != _state:
@@ -128,5 +139,24 @@ func update(frames: SpriteFrames, art: CreatureArtEntry, state: StringName, faci
 		animation = _one_shot
 		return animation
 	var airborne: bool = art.airborne_states.has(String(state_name))
-	animation = pick(names, state_name, facing, moving or airborne)
+	animation = pick(names, state_name, facing_drawn, moving or airborne)
+	if turn.turning():
+		var seen: String = String(animation)
+		for view: StringName in [SIDE, UP, DOWN]:
+			seen = seen.trim_suffix("_" + String(view))
+		var turned: String = String(TURN) if StringName(seen) in [IDLE, MOVE] else "%s_%s" % [seen, TURN]
+		if names.has(turned):
+			animation = StringName(turned)
 	return animation
+
+
+# A long animal's facing goes through its turn; with no frames to measure it is taken as it is.
+func _drawn_facing(frames: SpriteFrames, names: PackedStringArray, state: StringName, facing: Vector2, delta: float) -> Vector2:
+	if not turns:
+		turn.drawn = facing
+		return facing
+	if names.is_empty() or frames.get_frame_count(names[0]) == 0 or frames.get_frame_texture(names[0], 0) == null:
+		return facing
+	if frames.get_frame_texture(names[0], 0).get_size().x < LONG_PX:
+		return facing
+	return turn.step(facing, SideTurn.has_views(names, state), delta)

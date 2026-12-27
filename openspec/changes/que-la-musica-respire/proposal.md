@@ -4,8 +4,8 @@ Every run opens with three scores in eight seconds. The island's own tune begins
 
 ## What Changes
 
-- **A landing says one thing at a time**: the vessel that lands, under the dark; the name of the new act, when it can be read; and then the level that the crossing gave. The landing that wins has its own tune and nothing over it.
-- **A calm tune is not begun just to be cut.** With a patrol boat about to come up, or about to come near on its lap, the jukebox waits and begins as soon as the way is clear. A tune stopped in its first bars counts as not heard, so the island's own is still the first one.
+- **A landing says one thing at a time**: the vessel that lands, under the dark; the name of the new act, when it can be read; and then the level that the crossing gave. The libreta's page that the dark itself shows is read there, and no longer heard over the landing. The landing that wins has its own tune and nothing over it.
+- **A calm tune is not begun just to be cut.** With a patrol boat about to come up, or about to come near on its lap, or still in port after a squall, the jukebox waits and begins as soon as the way is clear. A tune stopped in its first bars counts as not heard, so the island's own is still the first one.
 - **The march and the conga go on where they were** for up to a minute. A boat that is back within seconds does not stop the march.
 - **The conga eases** to half after a minute and a quarter with nothing near, and is whole again the moment something is.
 - **The all-clear waits half a second**, and is not said while any boat hunts.

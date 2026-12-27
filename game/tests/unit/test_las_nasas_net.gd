@@ -181,6 +181,7 @@ func test_a_client_pulls_the_traps_and_rides_la_esperanza_with_every_peer_knowin
 	on_host.global_position = host_boat.global_position
 	host.body(1).global_position = host_boat.global_position + Vector2(12.0 * PlayerBody.TILE_SIZE, 0.0)
 	host.body(net.peer_id(late)).global_position = host_boat.global_position + Vector2(12.0 * PlayerBody.TILE_SIZE, 0.0)
+	client.start_route(BOAT)  # the first press only warns who stays (uno-se-apura)
 	client.start_route(BOAT)
 	assert_true(await wait_until(func() -> bool: return host_routes.has_left(client_id), TIMEOUT_S), "the client boards")
 	assert_false(host_routes.has_left(1), "the host's player stays")

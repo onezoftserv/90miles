@@ -50,8 +50,8 @@ var _fresh: bool = true
 var _length_s: float = 0.0
 var _last_before: StringName = &""
 var _fresh_before: bool = true
-# And how near a patrol boat begins its march (DangerMusic).
-var _march_tiles: float = 0.0
+# And the numbers of the patrol's march, whose turn comes before the tune's (DangerMusic).
+var _march: DangerMusicTuning = null
 
 
 func _init() -> void:
@@ -73,7 +73,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	local_peer = peer_id
 	if tuning == null:
 		tuning = load(VitrolaTuning.STANDARD_PATH) as VitrolaTuning
-	_march_tiles = (load(DangerMusicTuning.STANDARD_PATH) as DangerMusicTuning).patrol_first_tiles()
+	_march = load(DangerMusicTuning.STANDARD_PATH) as DangerMusicTuning
 	_bound = true
 	step(0.0)
 
@@ -199,20 +199,18 @@ func _unhear() -> void:
 		_fresh = _fresh_before
 
 
-# que-la-musica-respire: whether a patrol boat's march is on its way: one comes over the horizon, or its lap brings it
-# within earshot, before a tune begun now would have been worth it. That a boat is here is no reason by itself: far off
-# it is not heard, and near by its march has the turn.
+# que-la-musica-respire: whether a patrol boat's march would stop a tune begun now before it had been heard. That a boat
+# is here is no reason by itself: far off it is not heard, and near by its march has the turn. One that a squall kept in
+# port may come at any moment.
 func _boat_due() -> bool:
 	if place != Place.ISLAND and place != Place.ISLAND_NIGHT:
 		return false
-	# The boats keep the world's time, which runs faster over a party that sleeps.
 	var boats: Array[Node] = boats_source.call()
-	var due_s: float = PatrolForecast.next_horizon_s(boats)
-	if due_s >= 0.0 and due_s < EarClock.world_s(tuning.quiet_before_s):
+	if boats.any(PatrolForecast.is_kept_in):
 		return true
 	var ear: Variant = EarSpot.at(session, local_peer)
-	return ear != null and boats.any(func(boat: Node) -> bool:
-		return PatrolForecast.seconds_to_reach(boat, ear as Vector2, _march_tiles, EarClock.world_s(tuning.heard_after_s)) >= 0.0)
+	# The boats keep the world's time, which runs faster over a party that sleeps.
+	return ear != null and DangerMusic.march_due(boats, ear as Vector2, EarClock.world_s(tuning.heard_after_s), _march)
 
 
 # Whether another music has the turn now.

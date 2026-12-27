@@ -44,6 +44,8 @@ var screen: SummaryScreen
 var now_s: float = 0.0
 ## What the service was asked for beside it: [loop, seconds] for each loop asked to be heard.
 var themes: Array[Array] = []
+# The news listeners of `_machine`, for `_look`.
+var listeners: Array[AlarmSounds] = []
 var _flashes: bool = false
 
 
@@ -51,6 +53,7 @@ func before_each() -> void:
 	_flashes = HurtCues.reduce_flashes
 	now_s = 0.0
 	themes.clear()
+	listeners.clear()
 	NetManager.start_solo()
 	AudioManager.stop_loops()
 	bank = load(SoundBank.STANDARD_PATH) as SoundBank
@@ -165,7 +168,8 @@ func test_solo_what_is_a_sign_stays_where_it_is() -> void:
 	assert_eq(out.key_step(), 3)
 	for id: StringName in [&"died", &"boat_horn", &"fog_horn", &"cyclone_warn", &"landing_tune", &"lost_tune", &"arrival", &"night_near", &"sea_open", &"sea_shut", &"pickup"]:
 		assert_false(bank.entry(id).in_c, "%s" % id)
-		assert_almost_eq(_heard_at(out, id), 0.0, 12.0 * log(1.0 + bank.entry(id).pitch_spread) / log(2.0) + 0.01, "%s" % id)
+		# A share down is further in semitones than the same share up.
+		assert_almost_eq(_heard_at(out, id), 0.0, -12.0 * log(1.0 - bank.entry(id).pitch_spread) / log(2.0) + 0.01, "%s" % id)
 
 
 ## A test, and whatever writes a caption, reads the pitch that was asked for.
@@ -261,8 +265,15 @@ func _machine(session: CoopSession, peer: int, score: StringName) -> Node:
 	alarms.bind(session, peer)
 	for i: int in roundi(ALARMS.settle_s * 10.0) + 1:
 		alarms.step(0.1)
+	listeners.append(alarms)
 	watch_signals(service)
 	return service
+
+
+# que-la-musica-respire: a level is told on the listener's next look, and not in the frame it is reached.
+func _look() -> void:
+	for alarms: AlarmSounds in listeners:
+		alarms.step(0.1)
 
 
 func test_solo_the_news_of_a_run_is_in_the_key_of_its_music() -> void:
@@ -274,6 +285,7 @@ func test_solo_the_news_of_a_run_is_in_the_key_of_its_music() -> void:
 	now_s += 10.0
 	session.tell_feat(&"kill_morena")
 	Practica.of(session.body(HOST)).leveled.emit(DataEnums.Skill.FISHING, 2)
+	_look()
 	assert_signal_emitted_with_parameters(service, "sfx_placed", [&"skill_up", 0.0, 0.0, 1.0])
 	assert_almost_eq(service.last_voice().pitch_scale, pow(2.0, 3.0 / 12.0), 0.001)
 	assert_eq([meters.health, meters.thirst, meters.hunger, meters.morale] as Array[float], before, "listening changes nothing")
@@ -286,6 +298,7 @@ func test_three_friends_hear_the_same_news_each_in_their_own_music() -> void:
 	var mine: Node = _machine(session, HOST, &"")
 	now_s += 10.0
 	Practica.of(session.body(TITA)).leveled.emit(DataEnums.Skill.FISHING, 2)
+	_look()
 	assert_signal_emitted_with_parameters(hers, "sfx_placed", [&"skill_up", 0.0, 0.0, 1.0])
 	assert_signal_not_emitted(mine, "sfx_placed", "her skill is her news")
 	assert_almost_eq(hers.last_voice().pitch_scale, pow(2.0, 3.0 / 12.0), 0.001)
@@ -358,6 +371,7 @@ func _show(made: RunSummary, effects: int = GameSettings.MAX_VOLUME) -> void:
 	now_s = 0.0
 	ear.shots.clear()
 	themes.clear()
+	listeners.clear()
 	if not AudioManager.loop_level_set.is_connected(_on_loop):
 		AudioManager.loop_level_set.connect(_on_loop)
 		AudioManager.sfx_played.connect(_on_service)
@@ -483,6 +497,56 @@ func test_solo_whoever_leaves_first_starts_no_theme() -> void:
 		assert_eq(themes, [] as Array[Array], "tune %s" % after_the_tune)
 		assert_eq(_times(&"lost_tune").size(), 1 if after_the_tune else 0, "nor a tune over the next screen")
 		shell.free()
+
+
+## The voice of the real service that sounds `id`, or null.
+func _voice_of(service: Node, id: StringName) -> AudioStreamPlayer:
+	for voice: AudioStreamPlayer in service._voices + service._ui_voices:
+		if voice.playing and voice.stream == bank.entry(id).stream:
+			return voice
+	return null
+
+
+## "Otra vez" or "Volver al inicio" while the tune falls: what comes next has a music of its own.
+func test_solo_whoever_leaves_takes_the_tune_along() -> void:
+	for id: StringName in [&"lost_tune", &"landing_tune"]:
+		var left := SUMMARY_SCENE.instantiate() as SummaryScreen
+		add_child(left)
+		AudioManager.reset_guard()
+		AudioManager.play_ui(id)
+		var voice: AudioStreamPlayer = _voice_of(AudioManager, id)
+		assert_not_null(voice, String(id))
+		var full: float = voice.volume_linear
+		await wait_process_frames(2)
+		var left_ms: int = Time.get_ticks_msec()
+		left.free()
+		assert_true(voice.playing, "%s is not cut" % id)
+		await wait_until(func() -> bool: return not voice.playing, 5.0)
+		assert_between((Time.get_ticks_msec() - left_ms) / 1000.0, bank.run_out_s - 0.2, bank.run_out_s + 1.0, "%s goes out" % id)
+		assert_lt(voice.volume_linear, full * 0.2)
+		assert_eq(AudioManager._hushing.size(), 0)
+
+
+func test_a_voice_taken_by_another_sound_is_not_hushed() -> void:
+	out = _service()
+	out.play_ui(&"lost_tune")
+	var voice: AudioStreamPlayer = _voice_of(out, &"lost_tune")
+	out.play_sfx(&"lost_tune")
+	out.let_go_sfx(&"lost_tune")
+	out.let_go_sfx(&"lost_tune")
+	assert_eq(out._hushing.size(), 1, "the repeat guard let one play, and it goes out once")
+	# The menus have six voices: one of the next six takes this one.
+	for taken: int in AudioBuses.UI_VOICES:
+		out.reset_guard()
+		out.play_ui(&"prize")
+	assert_eq(out._hushing.size(), 0)
+	assert_true(voice.playing)
+	assert_almost_eq(voice.volume_db, bank.entry(&"prize").volume_db, 0.01, "as loud as it should be")
+	await wait_seconds(0.2)
+	assert_almost_eq(voice.volume_db, bank.entry(&"prize").volume_db, 0.01)
+	out.let_go_sfx(&"sea")
+	out.let_go_sfx(&"no_such_sound")
+	assert_eq(out._hushing.size(), 0)
 
 
 func test_solo_a_page_or_a_window_opened_before_the_tune_has_the_theme_at_once() -> void:
@@ -782,7 +846,9 @@ func test_solo_in_a_real_run() -> void:
 	await wait_until(func() -> bool: return not themes.is_empty(), 10.0)
 	assert_eq(themes.size(), 1)
 	assert_eq(AudioManager.loop_target(bank.lost_music), 1.0)
-	assert_almost_eq((Time.get_ticks_msec() - fell_ms) / 1000.0, bank.entry(&"lost_tune").stream.get_length(), 0.5)
+	# Never before the tune is over, and a loaded machine's long frames after it.
+	var lasts_s: float = bank.entry(&"lost_tune").stream.get_length()
+	assert_between((Time.get_ticks_msec() - fell_ms) / 1000.0, lasts_s - 0.5, lasts_s + 2.0)
 
 
 ## Nobody to help, and the time runs out: the heart stops with them, and does not beat on under the bells.

@@ -16,4 +16,4 @@ item_id = &"item_jaba_paquete"
 script = ExtResource("1_look")
 look = SubResource("Look_pasajero_paquete")
 clothing = PackedColorArray(0.98431373, 0.94901961, 0.21176471, 1, 0.8745098, 0.44313725, 0.14901961, 1, 0.56078431, 0.3372549, 0.23137255, 1, 0.4, 0.22352941, 0.19215686, 1)
-gestures = Array[StringName]([&"aguanta", &"callao", &"serio", &"crouch"])
+gestures = Array[StringName]([&"aguanta", &"callao", &"serio", &"mudo", &"crouch"])

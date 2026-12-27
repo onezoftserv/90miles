@@ -142,7 +142,7 @@ func test_solo_an_empty_stomach_stops_it_half_way_and_the_screen_says_why() -> v
 	keeper.rest_for(1)
 	_lie(30.0)
 	assert_eq(body.meters.energy, body.meters.tuning.starving_energy_cap)
-	assert_eq(keeper._sleep_count_text(S.SLEEP, "es"), "Con el estómago vacío no pasas de ahí")
+	assert_eq(keeper._sleep_count_text(S.SLEEP, "es"), "El hambre te 'tá comiendo la Salud: levántate y come")
 
 
 func test_solo_waiting_for_the_dark_rests_the_body_too() -> void:
@@ -201,9 +201,9 @@ func test_solo_the_closed_eyes_show_the_energy_going_up() -> void:
 func test_solo_the_hint_says_what_lying_down_gives() -> void:
 	_small_fire()
 	body.meters.energy = 40.0
-	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (+60 de energía)")
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +60)")
 	_clock(P.NIGHT, DayClock.DAY_S - 30.0)
-	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (+21 de energía)", "an hour of night left")
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +21)", "an hour of night left")
 	body.meters.energy = 100.0
 	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir")
 
@@ -212,7 +212,7 @@ func test_solo_the_hint_counts_only_the_fire_there_is() -> void:
 	var fire := _small_fire()
 	fire.advance(fire.burn_left_s - 30.0)
 	body.meters.energy = 0.0
-	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (+21 de energía)", "half a minute of wood, a whole night ahead")
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (Energía +21)", "half a minute of wood, a whole night ahead")
 	assert_eq(keeper.rest_for(1), N.NONE)
 	_lie(60.0, fire)
 	assert_eq(keeper.state_of(1), S.AWAKE, "the fire went out")

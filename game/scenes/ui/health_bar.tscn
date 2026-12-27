@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/ui/meter_bar.tscn" id="1_bar"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/meter_health.png" id="2_icon"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/ramp_health.png" id="3_ramp"]
+
+[node name="HealthBar" instance=ExtResource("1_bar")]
+meter = 6
+icon_texture = ExtResource("2_icon")
+label_text = "Salud"
+fill_color = Color(0.41568627, 0.74509804, 0.18823529, 1)
+ramp = ExtResource("3_ramp")
+empty_color = Color(0.19607843, 0.23529412, 0.22352941, 1)

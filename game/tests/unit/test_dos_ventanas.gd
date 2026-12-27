@@ -144,26 +144,28 @@ func test_one_run_closed_by_both_windows_at_the_same_moment_counts_once() -> voi
 	_check_shared()
 
 
-# irse-tambien-cuenta: the host gives the run up, and the guest's window counts what it saw when the line went.
+# irse-tambien-cuenta: the host gives the run up, and the guest's window counts what it saw when the line went, or
+# (se-acabo-pa-todos) what it was told.
 func test_a_run_given_up_in_the_hosts_window_stays_over() -> void:
-	_start()
-	var host := Perfil.load_from(_path)
-	var client := Perfil.load_from(_path)
-	for perfil: Perfil in [host, client]:
-		perfil.run_key = 11
-		perfil.keep_run(false, 3, true)
-		perfil.add_count("route_raft")
-		Puntos.earn(perfil, 3)
-		perfil.log_run(3, 2, false, "la línea" if perfil == client else "ahí", {"at": 100, Perfil.LOG_CUT: perfil == client})
-		perfil.save()
-	var kept := Perfil.load_from(_path)
-	assert_eq(kept.runs, 5, "one run")
-	assert_eq(kept.puntos, 8)
-	assert_eq(kept.counts["route_raft"], 3)
-	assert_eq(kept.run_log.size(), 1)
-	assert_eq(kept.run_log[0]["end"], "ahí")
-	assert_false(kept.run_log[0].has(Perfil.LOG_CUT))
-	assert_true(RunSave.new(_path).has_ended({"at": 90.0, "arrival": {"seed": 11}}, kept.run_log), "so the title offers it to nobody")
+	for guest_mark: String in [Perfil.LOG_CUT, Perfil.LOG_CALLED_OFF]:
+		_start()
+		var host := Perfil.load_from(_path)
+		var client := Perfil.load_from(_path)
+		for perfil: Perfil in [host, client]:
+			perfil.run_key = 11
+			perfil.keep_run(false, 3, true)
+			perfil.add_count("route_raft")
+			Puntos.earn(perfil, 3)
+			perfil.log_run(3, 2, false, "la línea" if perfil == client else "ahí", {"at": 100, guest_mark: perfil == client})
+			perfil.save()
+		var kept := Perfil.load_from(_path)
+		assert_eq(kept.runs, 5, "one run")
+		assert_eq(kept.puntos, 8)
+		assert_eq(kept.counts["route_raft"], 3)
+		assert_eq(kept.run_log.size(), 1)
+		assert_eq(kept.run_log[0]["end"], "ahí")
+		assert_false(kept.run_log[0].has(Perfil.LOG_CUT))
+		assert_true(RunSave.new(_path).has_ended({"at": 90.0, "arrival": {"seed": 11}}, kept.run_log), "so the title offers it to nobody")
 
 
 # Two runs may share a seed: the one that ended long ago does not hide the one that was cut now.

@@ -88,6 +88,7 @@ func test_each_rider_spends_their_own() -> void:
 	session.climate.weather_id = &"trade_wind"
 	bodies[0].inventory.add(&"tarp", 1)
 	bodies[2].inventory.add(&"tarp", 2)
+	routes.start_for(1, &"test_board")  # the first press only warns who stays (uno-se-apura)
 	assert_true(routes.start_for(1, &"test_board"))
 	assert_eq(started, [[&"test_board", [1, 3] as Array[int]]], "the two carriers ride")
 	assert_eq(bodies[0].inventory.count_id(&"tarp"), 0)

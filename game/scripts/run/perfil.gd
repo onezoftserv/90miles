@@ -59,6 +59,9 @@ const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of", "raft"]
 ## fell, they left it, or its host left it for later; never a run given up). Should they come back into it and see
 ## it end, that count takes this one's place.
 const LOG_CUT: String = "cut"
+## se-acabo-pa-todos: on the entry of a guest whose host called the run off. It is over, and the host's own entry of it
+## (another window on this computer) says so better.
+const LOG_CALLED_OFF: String = "called_off"
 ## aunque-se-caiga: on such an entry, what that count has paid beside its islands: the XP it left carried (a
 ## DataEnums.Skill number to XP), what it added to the counts, the best mile before the run, and
 ## (irse-tambien-cuenta) the points it banked, fewer than its islands when the bank was full.
@@ -340,6 +343,8 @@ static func _log_details(d: Dictionary) -> Dictionary:
 		kept[LOG_CUT] = true
 		if d.get(LOG_PAID) is Dictionary:
 			kept[LOG_PAID] = _paid(d[LOG_PAID])
+	if d.get(LOG_CALLED_OFF) is bool and d[LOG_CALLED_OFF]:
+		kept[LOG_CALLED_OFF] = true
 	return kept
 
 

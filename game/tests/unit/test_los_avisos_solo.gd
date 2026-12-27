@@ -50,6 +50,8 @@ func before_each() -> void:
 	phase = DataEnums.DayPhase.DAY
 	ear = Ear.new()
 	add_child_autofree(ear)
+	# a-tono: a lost run's tune waits for music on its way out, and an earlier script may have left some of its own.
+	AudioManager.stop_loops()
 	NetManager.start_solo()
 
 

@@ -6,7 +6,7 @@
 
 ## 2. The end of a run
 
-- [x] 2.1 Prizes climb a scale and what comes out in one look is one strum, with one big chord at a time; `SummaryScreen.hurried` is gone.
+- [x] 2.1 Prizes climb a scale and what comes out in one look is one strum, with one big chord at a time; `SummaryScreen.hurried` only hushes the press.
 - [x] 2.2 The ending's theme waits for the falling tune, and for nobody who has left.
 - [x] 2.3 A run's loops go out over `run_out_s`, or their own fade when that is shorter, and are nobody's at once.
 - [x] 2.4 The tune over a scene: left before it, it closes the telling; over first, what was won waits for it.

@@ -172,6 +172,20 @@ func test_the_page_keeps_its_size_and_every_row_its_words_in_both_languages() ->
 		page.free()
 
 
+# a-las-claras: what the sea's help eases and how it moves takes its four rows at every level, never a fifth.
+func test_the_page_keeps_its_size_at_every_level() -> void:
+	for language: String in ["es", "en"]:
+		Habla.set_locale(language)
+		for level: int in Experiencia.tuning().max_level + 1:
+			_forget()
+			var perfil: Perfil = _perfil()
+			perfil.experiencia_level = level
+			var page := _page(perfil)
+			await wait_process_frames(2)
+			assert_eq((page.get_node(^"Panel") as Control).get_global_rect(), PAGE, "level %d, %s" % [level, language])
+			page.free()
+
+
 # Four runs that ended in long words, under two lines of record, pushed the paper and its buttons 9 px down.
 func test_the_log_says_the_runs_that_fit_and_the_endings_side_all_of_them() -> void:
 	Habla.set_locale("en")

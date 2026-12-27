@@ -169,8 +169,8 @@ def party_people(count):
     looks = [("body_man", 2, "hair_0", "blue"), ("body_woman", 1, "hair_6", "red"), ("body_man", 0, "hair_3", "yellow"),
              ("body_woman", 2, "hair_2", "green")]
     crew = ["dayana", "el_chino", "papo", "tania", "yunior"]  # in id order, as the picture takes them
-    made = [kit.person(body, skin, "outfit_tee_shorts", hair, "", kit.PLAYERS[cloth])
-            for body, skin, hair, cloth in looks]
+    wears = {"body_man": "outfit_tee_shorts", "body_woman": "outfit_tee_saya"}  # as in characters/looks/
+    made = [kit.person(body, skin, wears[body], hair, "", kit.PLAYERS[cloth]) for body, skin, hair, cloth in looks]
     return (made + [kit.somebody(npc) for npc in crew])[:count]
 
 

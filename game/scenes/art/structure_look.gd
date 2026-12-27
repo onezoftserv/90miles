@@ -40,6 +40,14 @@ var palm_look: int = -1
 var lean_skew: float = 0.0
 ## art-mood-pass D2: a fire's light, made on its first step (other kinds never have one).
 var fire_light: PointLight2D = null
+## la-candela-viva: a fire's living part (flame, embers, sparks, smoke), made on its first step, and how much of
+## its light is drawn as it comes up and dies down.
+var flames: FireLook = null
+var _ease: LightEase = LightEase.new()
+## la-candela-viva: the drops in a rain catcher's tarp, made with the first rain.
+var drops: CatcherRain = null
+## The flame of a raft's stove, over its tin.
+var stove_flame: FlameOver = null
 ## ultima-vuelta: how far behind its foot it is sorted, in px: a bench or a board with room behind it
 ## (DecorArtData.depth_at; the island sets it). Nobody is stopped by either, and whoever stood on its row was
 ## drawn behind it, head and all, as were the finds a row behind.
@@ -49,6 +57,13 @@ var pieces: RaftPieces = null
 var _art: ArtTuning = ArtTuning.standard()
 # Seconds since the palm was last shaken (`rattle`).
 var _rattled_s: float = INF
+# la-tierra-viva: the palm's coconuts when one let go, and how long the look goes on drawing one fewer
+# unless the count changes first.
+var _loose_of: int = 0
+var _loose_left_s: float = 0.0
+# Seconds since the last step, and whether there was one: the first is never put off.
+var _unseen_s: float = 0.0
+var _stepped: bool = false
 # telefono-humilde: what this step shows. A sprite hidden and shown again is drawn anew, so each is told once.
 var _still_on: bool = false
 var _coconuts_on: bool = false
@@ -74,7 +89,19 @@ static func create() -> StructureLook:
 
 func _process(delta: float) -> void:
 	_rattled_s += delta
-	step()
+	_loose_left_s = maxf(_loose_left_s - delta, 0.0)
+	# del-agua-a-la-balsa: as an animal is (fuera-de-cuadro), one off the screen is worked out AWAY_S apart.
+	_unseen_s += delta
+	if _stepped and _unseen_s < CreatureLook.AWAY_S and not is_on_screen():
+		return
+	step(_unseen_s)
+	_unseen_s = 0.0
+	_stepped = true
+
+
+## Whether the structure is on this peer's screen, or as near it as its light and its smoke reach.
+func is_on_screen() -> bool:
+	return get_viewport_rect().grow(CreatureLook.SCREEN_MARGIN_PX).has_point(get_global_transform_with_canvas().origin)
 
 
 ## el-tiempo-se-ve-venir: this palm's crown shakes as a coconut is shaken loose (CocoDrops). Held still
@@ -84,8 +111,20 @@ func rattle() -> void:
 		_rattled_s = 0.0
 
 
-## Draws the structure as it is now.
-func step() -> void:
+## la-tierra-viva: one coconut leaves the crown now: the look draws one fewer until the palm's own count
+## says so, or for `for_s` seconds (a palm stripped meanwhile drops nothing). Returns where it hung, in
+## global coordinates.
+func let_go(for_s: float) -> Vector2:
+	var drawn: int = coconuts_drawn()
+	var point: Vector2 = data.coconut_points[drawn - 1] if drawn > 0 and drawn <= data.coconut_points.size() else data.nest_point
+	var palm := get_parent() as Palm
+	_loose_of = palm.coconuts if palm != null else 0
+	_loose_left_s = for_s
+	return global_position + PalmWind.crown_offset(point + data.palm_crown(palm_look), lean_skew)
+
+
+## Draws the structure as it is now, `delta` seconds on (INF, a test's: with nothing left half way).
+func step(delta: float = INF) -> void:
 	var structure := get_parent()
 	var kind: StringName = StructureArt.kind_of(structure)
 	var site := structure as BuildSite
@@ -102,11 +141,16 @@ func step() -> void:
 		StructureArt.KIND_PALM:
 			_show_palm(structure as Palm)
 		StructureArt.KIND_FIRE:
+			# A fire that burned before this peer came is seen as it is, with no moment played.
+			if flames == null and _was_there_first(structure):
+				delta = INF
 			_play(data.fire, StructureArt.fire_frame((structure as Fire).lit))
-			_light_fire((structure as Fire).lit)
+			_burn(structure as Fire, delta)
+			_light_fire((structure as Fire).lit, delta)
 			z_index = OVER_FEET_Z if _stood_on(structure as Node2D) else 0
 		StructureArt.KIND_RAIN_CATCHER:
 			_play(data.rain_catcher, StructureArt.catcher_frame((structure as RainCatcher).cups))
+			_rain_in(structure as RainCatcher, delta)
 		StructureArt.KIND_RAFT_SITE:
 			_play(stages, StructureArt.site_stage(site.deposited, site.tags_deposited, site.progress()), lean)
 			_lay_pieces(site)
@@ -129,6 +173,9 @@ func step() -> void:
 			_play(data.raft_locker, StructureArt.locker_frame(locker.used(), locker.slot_count()))
 		StructureArt.KIND_STOVE:
 			_play(data.raft_stove, StructureArt.stove_frame((structure as RaftStove).lit))
+			if stove_flame == null:
+				stove_flame = FlameOver.over(sprite)
+			stove_flame.follow((structure as RaftStove).lit)
 	still.visible = _still_on
 	coconuts.visible = _coconuts_on
 	nest.visible = _nest_on
@@ -217,7 +264,8 @@ func _show_palm(palm: Palm) -> void:
 	_show_still(data.palm_texture(palm_look))
 	_see_through_palm()
 	var crown: Vector2 = still.offset + data.palm_crown(palm_look)
-	var shown: int = StructureArt.coconuts_shown(palm.coconuts)
+	var loose: int = 1 if _loose_left_s > 0.0 and palm.coconuts == _loose_of else 0
+	var shown: int = StructureArt.coconuts_shown(palm.coconuts - loose)
 	if shown > 0 and shown <= data.coconut_overlays.size():
 		coconuts.texture = data.coconut_overlays[shown - 1]
 		coconuts.offset = crown
@@ -284,11 +332,38 @@ func _lean(structure: Node, kind: StringName) -> Vector2:
 	return data.look_offset(kind, side) + Vector2(0.0, StructureArt.land_drop(terrain, cell, side))
 
 
+# la-candela-viva: the drops that fall in a catcher's tarp.
+func _rain_in(catcher: RainCatcher, delta: float) -> void:
+	var falls: bool = catcher.raining()
+	if drops == null and falls:
+		drops = CatcherRain.new()
+		drops.name = &"Drops"
+		add_child(drops)
+	if drops != null:
+		drops.follow(falls, catcher.cups, sprite.offset, delta)
+
+
+# la-candela-viva: the flame over the wood, bright whatever the night is, and the smoke over it.
+func _burn(fire: Fire, delta: float) -> void:
+	if flames == null:
+		flames = FireLook.over(sprite)
+	flames.pool = fire_light
+	flames.follow(fire, delta)
+
+
+# Whether this peer is joining and has not heard yet how the world stands: what the host sent it by then was
+# there before it.
+static func _was_there_first(structure: Node) -> bool:
+	var session := CoopSession.of(structure)
+	return session != null and session.is_inside_tree() and not session.multiplayer.is_server() and session.world_state.is_empty()
+
+
 # art-mood-pass D2 (owner Q13 (a)): a lit fire lights a pool of hard rings exactly as far as its
 # company reaches, scaled by how dark the sky's tint is (none by day) and flickering with the flame's
 # frame through the art tuning's table, held at the table's mean under "Reducir destellos". Embers
-# give no light. Drawing only.
-func _light_fire(lit: bool) -> void:
+# give no light. la-candela-viva: it comes up and dies down in a few steps, and is weaker while the
+# fire burns low. Drawing only.
+func _light_fire(lit: bool, delta: float) -> void:
 	if fire_light == null:
 		fire_light = PointLight2D.new()
 		fire_light.name = "FireLight"
@@ -300,10 +375,11 @@ func _light_fire(lit: bool) -> void:
 		fire_light.texture = FireGlow.texture(FireGlow.radius_px(SURVIVAL_TUNING.company_radius_tiles), _art.fire_ring_values)
 		add_child(fire_light)
 	var dark: float = darkness(WeatherManager.sky)
-	fire_light.visible = lit and dark > 0.0
+	var share: float = _ease.step(delta, lit)
+	fire_light.visible = share > 0.0 and dark > 0.0
 	if not fire_light.visible:
 		return
-	fire_light.energy = _art.fire_light_energy * dark * _flicker()
+	fire_light.energy = _art.fire_light_energy * dark * _flicker() * flames.light() * share
 
 
 ## How dark the tint `sky` is drawn in is now, from 0 (as bright as day) to 1 (as dark as a calm night).

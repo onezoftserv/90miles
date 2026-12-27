@@ -17,6 +17,10 @@ const STANDARD_PATH: String = "res://assets/art/creatures/guardacostas_art.tres"
 @export var hull_lamp_px: Vector2i = Vector2i.ZERO
 ## barcos-de-verdad: the hull's frame row the sea comes up to, 0 for a picture drawn whole.
 @export var hull_water_row: int = 0
+## del-agua-a-la-balsa: the launch seen from its ends, `_up` from the stern as it goes away and `_down` from the bow
+## as it comes: the pixel on the boat's position (x, y) and the row the sea comes up to (z), as PatrolData has them.
+@export var hull_up_px: Vector3i = Vector3i.ZERO
+@export var hull_down_px: Vector3i = Vector3i.ZERO
 ## The dinghy: `row` and `beached`, each cell `dinghy_cell` pixels.
 @export var dinghy_frames: SpriteFrames = null
 @export var dinghy_cell: Vector2i = Vector2i(56, 40)
@@ -26,6 +30,9 @@ const STANDARD_PATH: String = "res://assets/art/creatures/guardacostas_art.tres"
 ## gunwale under each one's chest): the first pulls the oars with their back to the bow, the next look out.
 @export var dinghy_water_row: int = 0
 @export var dinghy_seats: Array[Vector2i] = []
+## la-gente-tambien: its near rail inside a cell, from the stern to the bow: what is under it is drawn over
+## whoever sits in the boat (NearSide).
+@export var dinghy_rail: PackedVector2Array = PackedVector2Array()
 ## The soldiers' looks; a soldier named `Creature<n>` takes look n mod their count.
 @export var soldier_looks: Array[PlayerLookData] = []
 ## a-bordo: the cutter on the crossing (CrossingCutterLook): `call` (its lamp blinking, lit then dark),

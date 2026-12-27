@@ -139,9 +139,13 @@ func test_a_guest_waits_with_the_whole_width() -> void:
 	await _frames(4)
 	assert_eq(FingerChecks.slips(screen), PackedStringArray())
 	assert_gt(screen.scroll.size.x, 590.0)
-	screen.show_host_left()
-	await _frames(2)
-	assert_eq(FingerChecks.slips(screen), PackedStringArray())
+	# a-las-claras: the longest notes take two rows.
+	var dead: String = HostLostScreen.dead_line(SummaryScreen.SAVED_NOTE_DEAD, true)
+	for line: String in [SummaryScreen.HOST_LEFT_NOTE, SummaryScreen.CUT_NOTE, SummaryScreen.SAVED_NOTE, dead]:
+		screen.show_host_left(line)
+		await _frames(2)
+		assert_eq(FingerChecks.slips(screen), PackedStringArray(), line)
+		assert_lte(screen.panel.size.x, FingerMenus.PAGE.size.x, line)
 
 
 # al-bote: the host opened another run while a friend still reads.

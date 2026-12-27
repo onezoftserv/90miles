@@ -426,12 +426,13 @@ def look(name):
 
 
 def still_ventanera():
-    """She leans on the marble with both forearms, in no hurry."""
+    """She leans on the marble with both forearms, in no hurry. Her neckline is cut low: with the white of the blouse on
+    the row under her eyes, eyes and blouse are one white shape."""
     head = stage.rows_of(kit.pose(look("ventanera"), "down"), 0, 17)
     return kit.cut(stage.patched(head, [
-        "........kkkkYwwwwwwYkkkk........",
-        ".......kxxYYwwwwwwwwYYYYk.......",
-        "......kxxYYewwwwwwwweYYYek......",
+        "........kkkkY333333Ykkkk........",
+        ".......kxxYYww3333wwYYYYk.......",
+        "......kxxYYewww33wwweYYYek......",
         "......kxYYekkkwwwwkkkeYYek......",
         "......kYYek3ttkkkktt3keYek......",
         "......kkekB33tttttt33Bkekk......",
@@ -458,7 +459,7 @@ def still_dedo():
         ".........................kTTT23k",
         "..........................k333k.",
         ".........................kwZZk..",
-        "..................T1.....kw46k..",
+        "..................TT.....kw46k..",
         ".................aas.....kw46k..",
         "....................---.kw446k..",
         ".............k44wwwkkkkkw446k...",
@@ -501,19 +502,19 @@ def still_risa():
     """The one who turned his back to laugh: a hand on his belly, his thumb over his shoulder at the other two. What
     hair he has goes from ear to nape and keeps to the skull."""
     return stage.patched(canvas(32, 32), [
-        "............kkkkkk..............",
-        "..........kkttttttkk............",
-        ".........k3tttttttTTk...........",
-        "........k33ttttttttttk..........",
-        "........k333ttttkktttk..........",
-        "........kC333tttkttkttkk........",
-        "........kCCa3TT3tttt3333k.......",
-        "........kCaaaTB3333DDD33k.......",
-        "........kaCaa3B333DDwwwk........",
-        ".........kaaaDBBB3kwrrrk........",
-        "..........kDDDDkBB33krrkk.......",
-        "...........kkkkkBB3333k.........",
-        "..kkkk.........kkB33kk..........",
+        "............kkkkkkk.............",
+        "..........kkttttttTkk...........",
+        ".........k3tttttttttTk..........",
+        "........k333tttttttttk..........",
+        "........kCs333ttttttttk.........",
+        "........kCCs3333333333k.........",
+        "........kCsaB3B333kk33k.........",
+        ".........ksaBB333k33k3kk........",
+        ".........kasaB33tt3333Bk........",
+        "..........kaaB333DDDDkk.........",
+        "...........kkB333bwwbk..........",
+        "............kkBB33bbbk..........",
+        "..kkkk........kBB333kk..........",
         ".kttttkkk.....kgGB33Ggk.........",
         "..kkktt33k...kgGGoGGGGgk........",
         "....k3333kkkkgGGGoGGGGGgk.......",

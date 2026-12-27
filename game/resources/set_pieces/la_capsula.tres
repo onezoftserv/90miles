@@ -27,6 +27,7 @@ label_en = "The parade flares: 2 flares"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_bengalas_flare"), SubResource("Effect_cocos")])
 outcome_es = "Dos bengalas sequitas. Eran pa'l desfile del 2000, que se suspendió por falta de bengalas."
 outcome_en = "Two flares, bone dry. They were for the 2000 parade, which was called off for lack of flares."
+outcome_sound_id = &"find_box"
 
 [sub_resource type="Resource" id="Effect_acampada_lighter"]
 script = ExtResource("3_effect")
@@ -49,6 +50,7 @@ label_en = "The camping kit: 1 lighter and 2 torches"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_acampada_lighter"), SubResource("Effect_acampada_torch"), SubResource("Effect_cocos")])
 outcome_es = "La fosforera prendió a la primera. En el 86 hacían las cosas pa' durar, menos los planes."
 outcome_en = "The lighter caught first try. In '86 they made things to last, except the plans."
+outcome_sound_id = &"find_box"
 
 [sub_resource type="Resource" id="Effect_cartas"]
 script = ExtResource("3_effect")
@@ -72,7 +74,7 @@ id = &"la_capsula"
 name_es = "La cápsula del tiempo"
 name_en = "The time capsule"
 description_es = "Un bloque de cemento pintao: «CÁPSULA DEL TIEMPO, 1986. ABRIR EN EL 2000.» A nadie le tocó abrirla. Los niños de una escuela dejaron tres cosas y una regla: el que abra se lleva una. Del palo cuelgan 2 cocos pa'l que llegue."
-description_en = "A painted block of cement: \"TIME CAPSULE, 1986. OPEN IN 2000.\" Nobody ever got around to it. The kids of some school left three things and one rule: whoever opens it takes one. From the pole hang 2 coconuts for whoever gets here."
+description_en = "A painted block of cement: \"TIME CAPSULE, 1986. OPEN IN 2000.\" Nobody ever got around to it. The kids of some school left three things and one rule: whoever opens it takes one. There are 2 coconuts on the pole for whoever gets here."
 chain_ids = Array[StringName]([&"reef_traps", &"mangrove_maze", &"rock_colony", &"lighthouse_caridad"])
 min_island = 3
 scene = ExtResource("4_look")

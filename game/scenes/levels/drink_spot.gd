@@ -21,6 +21,14 @@ func _ready() -> void:
 	interacted.connect(_on_interacted)
 
 
+## lo-que-cuesta: what a drink does to `by`, as the use of an item says it ("Sed +10 · Sed -5 a los 30 s"): the
+## salt takes half of it back.
+func effect_text(by: PlayerBody, words: HudText, locale: String) -> String:
+	var drink := ItemUseData.new()
+	drink.effects = effects
+	return EffectLine.text(drink, by, null, words, locale)
+
+
 func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null or player.meters.dead:

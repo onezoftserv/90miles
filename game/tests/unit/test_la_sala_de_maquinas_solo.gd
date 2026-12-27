@@ -235,6 +235,31 @@ func test_the_lone_player_who_dives_with_one_press_is_told_to_press_once() -> vo
 	assert_eq(short, "Subiste antes de tiempo. Dale una sola vez a [Ctrl] y espera abajo hasta que ceda.")
 
 
+# de-cangrejo-con-el-dedo: on a phone's glass one press dives; with a gamepad in hand there it is held.
+func test_the_lone_player_on_a_phone_is_told_what_their_hands_do() -> void:
+	var body: PlayerBody = await _aboard()
+	assert_not_null(body)
+	if body == null:
+		return
+	var dive := HoleDive.of(shell.session)
+	dive.set_physics_process(false)
+	var lines: DiveWatch = shell.hud.dive_watch
+	lines.set_process(false)
+	body.global_position = IslandLayout.cell_center(dive.middle_cell)
+	body.intent = MoveIntent.create()
+	body.advance(STEP_S)
+	TouchNames.on = true
+	TouchNames.away = true
+	lines.guide(STEP_S)
+	var with_a_gamepad: String = lines.last_line
+	TouchNames.away = false
+	_told_dive(body, dive, lines, 0.5)
+	var with_a_finger: String = lines.last_line
+	TouchNames.on = false
+	assert_string_starts_with(with_a_gamepad, "Aquí abajo hay algo. Mantén [")
+	assert_string_contains(with_a_finger, "Dale una sola vez a [")
+
+
 # sin-soga-pero-zarpa: the button does nothing to whoever is worn out, so it is not what they are told of.
 func test_the_lone_player_too_worn_out_to_dive_is_told_to_float() -> void:
 	var body: PlayerBody = await _aboard()

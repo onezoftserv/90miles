@@ -133,7 +133,7 @@ Each lost run (every player dead, or returned) SHALL add one Experiencia level (
 #### Scenario: The page says what the level does
 - GIVEN a profile at Experiencia level 3
 - WHEN the Recuerdos page opens
-- THEN under "Ayuda del mar: 3 de 8." and its line it reads "Sed y hambre −9%, coco y madera +75% por isla", the patrol's 30 s and the downed 15 s, "La balsa pierde 15% menos con cada golpe y 30% menos al llegar.", and "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles.", and last "En partida ajena cuenta la ayuda de quien hospeda." (`cada-oficio-cumple`)
+- THEN under "Ayuda del mar: 3 de 8." and its line it reads "Sed y hambre −9%, coco y madera +75% por isla", the patrol's 30 s and the downed 15 s, "La balsa pierde 15% menos con cada golpe y 30% menos al llegar.", and "Si pierdes, la ayuda sube un nivel; si llegas, baja dos niveles; si lo dejas a medias, igual.", and last "En partida ajena cuenta la ayuda de quien hospeda." (`cada-oficio-cumple`)
 
 #### Scenario: Solo, the raft at the top level
 - GIVEN exactly one player offline at Experiencia level 8 on a raft at 100
@@ -1778,7 +1778,7 @@ The profile SHALL count the cays a player's party stood on by variant, the openi
 #### Scenario: Solo, further on
 - **GIVEN** exactly one player offline who has seen four of eighteen cays
 - **WHEN** a run in which they first stood on three more ends, and later one that brings the count to thirteen
-- **THEN** the first says "Van 7 de 18. Ya sabes más que el mapa de la escuela." and the second "Van 13 de 18. Los que faltan se 'tán escondiendo de ti."
+- **THEN** the first says "Van 7 de 18. Hay quien da clases de geografía con menos." and the second "Van 13 de 18. Los que faltan ya se enteraron de que vienes."
 
 ### Requirement: The heads to win are read ahead
 The hairs and hats an install can win SHALL be read one at a time while no run is on screen, so that neither the end of a run nor "Tu pinta" waits for all of them. When they are needed sooner, the rest SHALL be read then, and the list SHALL be the same either way.

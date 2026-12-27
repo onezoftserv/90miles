@@ -22,6 +22,8 @@ var swimming: bool = false
 var crafting: bool = false
 ## A living teammate within company_radius_tiles.
 var teammate_nearby: bool = false
+## a-solas: nobody else is in this run, alive or dead. The last one left of a party is not `lone`.
+var lone: bool = false
 ## A lit fire within company_radius_tiles: keeps a lone player company at night.
 var near_fire: bool = false
 ## Weather multiplier on heat gain: 2 in scorching calm. equipment: times what the player wears

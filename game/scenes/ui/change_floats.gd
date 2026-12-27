@@ -20,6 +20,8 @@ const HOLD_SHARE: float = 0.6
 const TAG_NAME: StringName = &"NameTag"
 ## The HUD's width (ui-shell "HUD layout").
 const VIEW_WIDTH_PX: float = 640.0
+## la-pantalla-responde: floats on show give way to a prompt or a bubble this fast.
+const GIVE_WAY_PX_PER_S: float = 240.0
 const VIEW_HEIGHT_PX: float = 360.0
 ## cada-letrero-en-su-sitio: the space between the body's feet and the floats that rise under it.
 const UNDER_GAP_PX: float = 2.0
@@ -61,10 +63,12 @@ func _process(delta: float) -> void:
 func bind(run_session: CoopSession) -> void:
 	if is_instance_valid(session) and session.item_handed.is_connected(_on_item_handed):
 		session.item_handed.disconnect(_on_item_handed)
+		session.item_sipped.disconnect(_on_item_sipped)
 		session.item_tossed.disconnect(_on_item_tossed)
 	session = run_session
 	if is_instance_valid(session):
 		session.item_handed.connect(_on_item_handed)
+		session.item_sipped.connect(_on_item_sipped)
 		session.item_tossed.connect(_on_item_tossed)
 	for followed: _Followed in _bodies.values():
 		followed.free_floats()
@@ -154,6 +158,17 @@ func _on_item_handed(from_peer: int, to_peer: int, item_id: StringName) -> void:
 	float_over(session.body(to_peer), _text.line(&"give_float", locale) % item_name, HudStyle.CREAM)
 
 
+# la-cama-de-verdad: the friend drank it there and carries nothing: the cup leaves one, and the other says so.
+func _on_item_sipped(from_peer: int, to_peer: int, item_id: StringName) -> void:
+	if not is_instance_valid(session):
+		return
+	var item_name: String = PlantLooks.name_of(item_id, session, locale)
+	if item_name.is_empty():
+		return
+	float_over(session.body(from_peer), _text.line(&"gave_float", locale) % item_name, HudStyle.CREAM)
+	float_over(session.body(to_peer), _text.line(&"sip_float", locale), HudStyle.CREAM)
+
+
 # ahi-te-va: only whoever caught it reads "+1 <item>"; over the thrower stands what they call out.
 func _on_item_tossed(_from_peer: int, to_peer: int, item_id: StringName, caught: bool) -> void:
 	var item_name: String = PlantLooks.name_of(item_id, session, locale) if caught and is_instance_valid(session) else ""
@@ -220,7 +235,11 @@ func _move(followed: _Followed, delta: float) -> void:
 	var canvas: Transform2D = followed.player.get_global_transform_with_canvas()
 	var anchor: Vector2 = to_hud.call(canvas * Vector2(followed.player.drawn_off.x, 0.0))
 	var top: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(followed.player)))
-	top.y = _over_words(followed, Vector2(anchor.x, roundf(top.y)), roundf(anchor.y))
+	var foot := Vector2(anchor.x, roundf(top.y))
+	var clear_px: float = foot.y - _over_words(followed, foot, roundf(anchor.y))
+	var alone: bool = followed.floats.size() == 1 and followed.floats[0].age_s <= delta
+	followed.clear_px = clear_px if alone else move_toward(followed.clear_px, clear_px, GIVE_WAY_PX_PER_S * delta)
+	top.y = foot.y - roundf(followed.clear_px)
 	for item: _Float in followed.floats:
 		var t: float = clampf(item.age_s / _tuning.float_s, 0.0, 1.0)
 		var bottom: float = roundf(top.y) - HEAD_GAP_PX - item.lift_px - roundf(_tuning.float_rise_px * rise_at(t))
@@ -346,6 +365,7 @@ class _Followed:
 	var statuses: StatusWatch = StatusWatch.new()
 	var floats: Array[_Float] = []
 	var labels: Array[Label] = []
+	var clear_px: float = 0.0
 
 	func _init(body: PlayerBody, tuning: HurtCueTuning) -> void:
 		player = body

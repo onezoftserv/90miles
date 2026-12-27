@@ -27,7 +27,7 @@ After the first save there is a second page of boxes, **Metadata**:
 | Inputs | keyboard, mouse, gamepad |
 | Average session | about an hour, if it asks |
 | Multiplayer | 1 to 4 players; local network and online, each on their own computer. Not on one screen |
-| Accessibility | what is true today: configurable controls, colour-blind friendly marks, subtitles for sounds. Look at "Ajustes" before ticking |
+| Accessibility | what is true today: configurable controls, colour-blind friendly marks, subtitles for sounds. To see them before ticking: "Controles", "Cambiar teclas" for the first, and "Ajustes", "Sonido", "Escribir en pantalla lo que suena" for the third. The marks have no setting: they always differ in shape, not only in colour |
 | Adult content | no. The page itself says 16 and up, and why |
 
 ## Pictures

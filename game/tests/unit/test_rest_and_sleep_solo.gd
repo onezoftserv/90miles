@@ -50,6 +50,8 @@ func before_each() -> void:
 	body = session.body(1)
 	body.player_input.enabled = false
 	body.set_physics_process(false)
+	# The body's own first physics frame says so, and on a fast machine none has passed yet.
+	body.meters.solo = true
 	keeper = RestKeeper.new()
 	keeper.name = RestKeeper.NODE_NAME
 	keeper.rate_sink = func(rate: float) -> void: rates.append(rate)
@@ -144,7 +146,7 @@ func test_a_siesta_in_shade_gives_energy_back_and_costs_extra_thirst() -> void:
 	assert_eq(body.rest_state, S.SIESTA, "the body lies still")
 	_run(30.0)
 	assert_almost_eq(body.meters.energy, 20.0 + 30.0 * tuning.siesta_energy_per_s, 0.01)
-	assert_almost_eq(body.meters.thirst, 80.0 - 30.0 * (survival.thirst_per_s + tuning.siesta_thirst_per_s), 0.01, "the shade's drain and the siesta's on top")
+	assert_almost_eq(body.meters.thirst, 80.0 - 30.0 * (survival.thirst_per_s * survival.thirst_lone_factor + tuning.siesta_thirst_per_s), 0.01, "the shade's drain and the siesta's on top")
 	assert_eq(rates, [tuning.sleep_rate] as Array[float], "la-espera: the whole party rests, so time runs faster")
 	assert_eq(keeper.state_of(1), S.SIESTA)
 
@@ -224,6 +226,22 @@ func test_the_siesta_ends_at_three_and_when_thirst_runs_out() -> void:
 	assert_eq(keeper.state_of(1), S.AWAKE, "an empty thirst gets them up before it costs health asleep")
 	assert_eq(keeper.last_note, N.THIRST)
 	assert_gt(body.meters.health, 99.0)
+
+
+# una-vuelta-mas: the mark showed under the plate of what the sleeper was saying, cut in two.
+func test_the_mark_gives_way_to_what_the_sleeper_says() -> void:
+	body.meters.energy = 40.0
+	keeper.rest_for(1)
+	keeper._process(0.016)
+	var mark := body.get_node(NodePath(RestKeeper.MARK_NAME)) as Label
+	assert_true(mark.visible)
+	var bubble: SpeechBubble = session.show_bubble(body, "Tengo un sueño...")
+	keeper._process(0.016)
+	assert_false(mark.visible, "one thing over their head at a time")
+	body.remove_child(bubble)
+	bubble.free()
+	keeper._process(0.016)
+	assert_true(mark.visible)
 
 
 func test_eyes_closed_and_open_on_this_peer() -> void:

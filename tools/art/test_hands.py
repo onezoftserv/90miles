@@ -17,6 +17,7 @@ MASTER = palette.load_palette(palette.MASTER_PALETTE)
 NEEDED = {
     "slash_side": 2, "slash_down": 2, "jab_side": 2, "jab_down": 2, "thrust_side": 2, "thrust_down": 2,
     "spear_side": 1, "float": 3, "hook": 1, "ripple": 3, "splash": 4, "net": 6,
+    "rock": 1, "paper": 1, "scissors": 1,
 }
 
 

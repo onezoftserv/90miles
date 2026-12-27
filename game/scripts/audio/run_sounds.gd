@@ -12,8 +12,8 @@ extends Node
 ## - World events (every peer, from synced state): the sea, wind and night loops; thunder when a
 ##   squall is warned (far), breaks, and now and then while it blows; the patrol motor (PatrolSwell,
 ##   the loudest boat) and what the patrol's news is to the ear (GuardWord); the end of this player's
-##   crossing alive (arrival; tired and lower when the current carried them past, la-balsa-suena; none for the
-##   landing that ends the run, que-la-musica-respire).
+##   crossing alive (arrival; tired and lower when the current carried them past, la-balsa-suena; none for whoever
+##   lives to see the landing that ends the run, que-la-musica-respire).
 ##   What the vessel itself does is SeaSounds'.
 ## - el-megafono: the coast guard cutter of the crossing this player rides (CutterSwell): its engine
 ##   on the patrol_motor loop (the louder of it and the island's boats, heard from the cutter's side
@@ -21,10 +21,11 @@ extends Node
 ##   vessel, and the arrest line in place of the arrival when the ram ends the crossing. The American
 ##   cutter has an engine and a siren of its own (CutterTuning "Sounds", lo-que-trae-la-mar).
 ## - lo-que-trae-la-mar: a lost ship's horn now and then in fog, on an island and at sea.
+## - con-el-corazon-en-la-boca: under a roof the rain and the wind are further away.
 ## The first state seen of a bag, thirst or boat only seeds, so a joiner hears nothing old;
 ## on a client, whose body or boat may show a default for a moment before the host's state
 ## lands, everything new only seeds for CLIENT_SETTLE_S.
-## Freed with the HUD when the run ends, it stops every loop.
+## Freed with the HUD when the run ends, it lets the run's loops go out (AudioManager.stop_run_loops).
 
 const TILE_PX: float = 16.0
 ## Seconds a client lets a new body or boat settle before it trusts a change in it.
@@ -79,6 +80,8 @@ var _spots := ChangeWatch.new()
 var _cutter_pan: float = 0.0
 # el-bote-del-68: whether the Miami fisherman's motor was asked for on the last step.
 var _diesel_heard: bool = false
+# que-la-musica-respire: with whose ears the last step was heard: as a run ends nobody is watched any more.
+var _ear_peer: int = 0
 var _body: PlayerBody = null
 var _inventory: Inventory = null
 var _was_squall: bool = false
@@ -152,6 +155,7 @@ func step(delta: float) -> void:
 	_step_patrol()
 	_step_crossings()
 	_step_cutter()
+	_ear_peer = EarSpot.peer(session, local_peer)
 
 
 # --- own events ----------------------------------------------------------------------------------
@@ -239,9 +243,23 @@ func _step_ambience() -> void:
 	var squall: bool = RunAmbience.is_squall(weather_id, bank)
 	var breeze: bool = RunAmbience.is_breeze(weather_id, bank)
 	var fog: bool = bank.fog_weathers.has(weather_id)
-	var levels: Dictionary[StringName, float] = RunAmbience.levels(riding() != null, phase_source.call(), squall, bank, breeze, fog, norte_source.call())
+	var at_sea: bool = riding() != null
+	var levels: Dictionary[StringName, float] = RunAmbience.levels(at_sea, phase_source.call(), squall, bank, breeze, fog, norte_source.call())
+	if not at_sea and _under_a_roof():
+		levels[&"rain"] *= bank.rain_indoors
+		levels[&"wind"] *= bank.wind_indoors
 	for id: StringName in levels:
 		_out().set_loop_level(id, levels[id])
+
+
+# con-el-corazon-en-la-boca: whether the ears are where the rain is drawn thinner too (StormOverlay.sheltered): under a
+# roof or in a house. A pit keeps the hurricane off and not the rain. The loops' own fades take a door slowly.
+func _under_a_roof() -> bool:
+	var body: PlayerBody = EarSpot.body(session, local_peer)
+	var ear: Variant = EarSpot.at(session, local_peer)
+	if not is_instance_valid(body) or body.terrain == null or ear == null:
+		return false
+	return body.terrain.is_indoors(Vector2i((session.to_local(ear as Vector2) / TILE_PX).floor()))
 
 
 # lo-que-trae-la-mar: a ship lost somewhere in the fog, now and then, from anywhere. Nobody ever finds it.
@@ -374,7 +392,7 @@ func _step_cutter() -> void:
 
 
 func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
-	var ear_peer: int = EarSpot.peer(session, local_peer)
+	var ear_peer: int = _ear_peer if session.run_over else EarSpot.peer(session, local_peer)
 	if result == null or not result.riders.has(ear_peer):
 		return
 	var rider: Dictionary = result.riders[ear_peer]
@@ -386,8 +404,10 @@ func _on_crossing_ended(result: CrossingResult, route: RouteData) -> void:
 		_out().play_sfx_at(&"ram_crunch", 0.0, _cutter_pan)
 		_out().play_sfx_at(&"loudhailer", 0.0, _cutter_pan)
 		return
-	# que-la-musica-respire: the landing that ends the run has a tune of its own (SummaryScreen), up already.
-	if session.run_over:
+	# que-la-musica-respire: the landing that ends the run has a tune of its own, up already (SummaryScreen). A dead player
+	# who watches it has none, and hears the vessel come ashore.
+	var own: PlayerBody = session.body(local_peer)
+	if session.run_over and is_instance_valid(own) and not own.meters.dead:
 		return
 	if CrossingDrift.result_overshot(result, route):
 		_out().play_sfx_at(&"arrival", OVERSHOT_DB, 0.0, OVERSHOT_PITCH)

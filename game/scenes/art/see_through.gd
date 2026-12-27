@@ -20,7 +20,7 @@ const LOW_PX: float = 24.0
 const REACH: float = 12.0
 ## los-trastos-del-monte: a thing on the picture's own row counts as behind it, unless it is nearer its
 ## middle than BESIDE (that one is part of the picture) or nearer its side (that one stands clear of it).
-## Any other lies this far behind the picture's foot, as the shader's BEHIND has it for who stands.
+## Any other lies this far behind the picture's foot, as the shader's BEHIND has it for the trees.
 const BESIDE: float = 8.0
 const BEHIND_PX: float = 7.0
 ## en-la-misma-fila: a boat people walk under opens from a pixel before its foot: who stands on its very row, as
@@ -43,9 +43,11 @@ static var _looked_at_ms: int = -1
 
 ## How far under the sprite's own origin the picture stands, in px: 0 for one that stands on it.
 var foot_px: float = 0.0
-## How far behind the foot somebody is before the picture opens. Nothing solid lies under a boat, a dock or a
-## deck's cabin, so people swim and walk right up to its foot, and it opens at once (NOTHING_UNDER).
-var behind_px: float = BEHIND_PX
+## How far behind the foot somebody is before the picture opens: none, for past its foot it is already drawn over them.
+## lo-que-quedaba-suelto: it was BEHIND_PX, and whoever stopped on the doorstep of the first hut was gone. Nothing solid
+## lies under a boat, a dock or a deck's cabin, so people swim and walk right up to its foot, and it opens on its row too
+## (NOTHING_UNDER).
+var behind_px: float = 0.0
 var _sprite: Node2D = null
 var _clear: bool = true
 # A low picture: it opens round what lies on the ground, never round who stands.
@@ -186,7 +188,7 @@ func finds_behind() -> PackedVector4Array:
 		elif is_equal_approx(at.y, foot):
 			if aside <= BESIDE or aside >= hides.size.x / 2.0 - REACH - BESIDE:
 				continue
-		elif not hides.has_point(at) or at.y + behind_px >= foot:
+		elif not hides.has_point(at) or at.y + BEHIND_PX >= foot:
 			continue
 		if not lies(thing as Node2D) or not (thing as Node2D).is_visible_in_tree():
 			continue

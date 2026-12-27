@@ -12,3 +12,12 @@ extends Resource
 @export var radius_tiles: float
 ## Near it a player is not alone at night: the night's drain stops (a teammate, a lit fire).
 @export var keeps_company: bool
+## por-que-se-mueve (ui-shell "Why a meter moves"): what the meters window calls it beside the Ánimo row
+## while it lifts or sinks it: one or two short words, in Spanish and in English.
+@export var why_es: String = ""
+@export var why_en: String = ""
+
+
+## Its word in `locale`: English when there is one, else Spanish.
+func why(locale: String) -> String:
+	return why_en if locale.begins_with("en") and not why_en.is_empty() else why_es

@@ -154,6 +154,20 @@ func test_the_chip_follows_the_meters_window() -> void:
 	assert_eq(hud.raft_chip.get_global_rect().position.y, rested_y + 10.0, "one row lower with Calor on show")
 
 
+# una-vuelta-mas: the chip was placed before the meters' window took its new row, and covered it for a frame.
+func test_solo_a_new_row_is_never_under_the_chip() -> void:
+	_raft(100.0, 100.0)
+	await wait_process_frames(2)
+	var rested_y: float = hud.raft_chip.get_global_rect().position.y
+	# The HUD has looked already this frame when the meters take their row.
+	hud.refresh_raft("es")
+	session.body(1).meters.heat = 40.0
+	hud.meters.step(0.0)
+	assert_true(hud.meters.bar_for(DataEnums.Meter.HEAT).visible, "the row is there already")
+	assert_eq(hud.raft_chip.get_global_rect().position.y, rested_y + 10.0)
+	assert_eq(hud.raft_chip.get_global_rect().position.y, hud.meters.panel_rect().end.y + 2.0)
+
+
 func test_a_screen_hides_the_chip() -> void:
 	_raft(100.0, 100.0)
 	hud.set_screen_shown(true)

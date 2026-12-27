@@ -53,15 +53,25 @@ const HEALTH_KEYS: String = "health_"
 const NO_SHADE_SUFFIX: String = "_no_shade"
 ## a-nado: the same for a line set said by a player who is in the water.
 const IN_WATER_SUFFIX: String = "_in_water"
+## sombra-en-el-mar (ui-shell "Heat at sea"): the same for a line set said by a rider on a crossing, where there is
+## neither a roof nor a tree to send them to.
+const AT_SEA_SUFFIX: String = "_at_sea"
 ## bajo-techo (ui-shell "A palm is no roof"): the set said once a run in place of a heat step's by a player who
 ## stands by a palm, waiting for a shade it does not give.
 const PALM_KEY: StringName = &"heat_by_palm"
 const HEAT_KEYS: String = "heat_"
+## por-que-se-mueve (ui-shell "The rules of the meters are said"): how often this peer's own player is looked at
+## for a lesson, and how long after any line of theirs one may come.
+const LESSON_LOOK_S: float = 0.5
+const LESSON_GAP_S: float = 8.0
 const RAIN_WEATHER_ID: StringName = &"squall"
 const JUG_ID: StringName = &"plastic_jug"
 const NAILON_ID: StringName = &"nailon"
 const POT_ID: StringName = &"caldero"
 const CATCHER_KIT_ID: StringName = &"rain_catcher_kit"
+## de-noche-no-hay-sol: the recipes whose ground the still's and the catcher's tips ask for.
+const STILL_RECIPE_ID: StringName = &"destilador"
+const CATCHER_RECIPE_ID: StringName = &"rain_catcher_kit"
 
 var session: CoopSession = null
 ## The player of this screen: their own body never waits for a friend to finish (de-uno-en-uno).
@@ -89,6 +99,11 @@ var _hints_said: Dictionary[String, bool] = {}
 var _rain_said: Dictionary[int, bool] = {}
 # bajo-techo: who has said PALM_KEY this run.
 var _palm_said: Dictionary[int, bool] = {}
+# por-que-se-mueve: what this peer's own player has yet to learn, when they were last looked at, and when they
+# last spoke.
+var _lessons: MeterLessons = MeterLessons.new()
+var _lesson_look_s: float = 0.0
+var _since_line_s: float = 0.0
 
 
 func bind(run_session: CoopSession) -> void:
@@ -105,6 +120,7 @@ func _process(delta: float) -> void:
 func tick(delta: float) -> void:
 	if not is_instance_valid(session) or tuning == null or lines == null:
 		return
+	_since_line_s += delta
 	# Untyped: a freed body cannot be assigned to a typed loop variable.
 	var gone: bool = false
 	for player: Variant in _voices.keys():
@@ -146,6 +162,8 @@ func tick(delta: float) -> void:
 			if key.begins_with(HEALTH_KEYS) and draining_of(meters) != &"":
 				key = draining_of(meters)
 		if key == &"":
+			key = _lesson_key(peer_id, player, delta)
+		if key == &"":
 			continue
 		# el-recomendado: a background with a voice of its own speaks from its own dialogue.
 		var spoken: DeathLines = lines_of(player)
@@ -160,6 +178,8 @@ func tick(delta: float) -> void:
 			continue
 		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session), false, player.is_woman()), null, tuning.show_s)
 		wrap_bubble(bubble, tuning.wrap_px)
+		if peer_id == multiplayer.get_unique_id():
+			_since_line_s = 0.0
 		line_spoken.emit(peer_id, key, line.id)
 		# el-cuerpo-no-se-repite: a teammate's too: it is read here, and the host's memory chooses for them.
 		OtrosOjos.keep(session, line.id)
@@ -172,12 +192,19 @@ func _slot_taken(slot: int) -> bool:
 		return player != null and player.look_slot == slot)
 
 
-# `key`, or the set `spoken` has in its place for where the player is: in the water, by a palm, or on an
-# island with no shade (never at sea, where the water is no place to cool).
+# `key`, or the set `spoken` has in its place for where the player is: in the water, at sea, by a palm, or on an
+# island with no shade (never at sea, where the water is no place to cool). por-que-se-mueve: a swimmer's set may
+# have its own twin for a crossing, where nothing in the bag stops the blood.
 func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: PlayerBody) -> StringName:
 	var wet := StringName(key + IN_WATER_SUFFIX)
-	if spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM:
-		return wet
+	var swims: bool = spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM
+	if swims:
+		key = wet
+	var afloat := StringName(key + AT_SEA_SUFFIX)
+	if spoken.count(afloat) > 0 and session.off_island(peer_id):
+		return afloat
+	if swims:
+		return key
 	if key.begins_with(HEAT_KEYS) and spoken.count(PALM_KEY) > 0 and not _palm_said.has(peer_id) and _by_palm(peer_id, player):
 		_palm_said[peer_id] = true
 		key = PALM_KEY
@@ -226,10 +253,42 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 	if player.winded and not _winded_said.has(peer_id):
 		_winded_said[peer_id] = true
 		return WINDED_KEY
-	if player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id) and not session.off_island(peer_id) and _far_out(player):
+	if player.movement_state == MovementStep.Move.SWIM and session.has_left(peer_id):
+		# por-que-se-mueve: overboard no float gives the breath back; said once a crossing.
+		if not _said(peer_id, SWIM_KEY, _island_number()):
+			_hints_said[_hint_key(peer_id, SWIM_KEY, _island_number())] = true
+			return SWIM_KEY
+	elif player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id) and not session.off_island(peer_id) and _far_out(player):
 		_swam[peer_id] = true
 		return SWIM_KEY
 	return &""
+
+
+## por-que-se-mueve (ui-shell "The rules of the meters are said"): what this peer's own player has just learnt of
+## their body (MeterLessons), or "" (nobody else's: a teammate's hands are not this peer's to know). Never right
+## on top of another line of theirs.
+func _lesson_key(peer_id: int, player: PlayerBody, delta: float) -> StringName:
+	if peer_id != multiplayer.get_unique_id():
+		return &""
+	_lesson_look_s += delta
+	if _lesson_look_s < LESSON_LOOK_S:
+		return &""
+	var due: StringName = _lessons.due(MeterWhy.of(player.meters, player), _lesson_look_s, _lesson_said.bind(peer_id))
+	_lesson_look_s = 0.0
+	if due == &"" or _quiet(player) or (_since_line_s < LESSON_GAP_S and due != MeterLessons.SPENT):
+		return &""
+	_lessons.said(due)
+	_hints_said[_hint_key(peer_id, due, _lesson_place(due))] = true
+	return due
+
+
+func _lesson_said(key: StringName, peer_id: int) -> bool:
+	return _said(peer_id, key, _lesson_place(key))
+
+
+# Where a lesson counts as said: the island, or the whole run.
+func _lesson_place(key: StringName) -> int:
+	return _island_number() if MeterLessons.EACH_ISLAND.has(key) else 0
 
 
 ## lo-que-te-cura (survival-meters "A wound is said"): the line for a wound or sickness that has just
@@ -276,7 +335,8 @@ static func burnt_by_a_plant(meters: SurvivalMeters) -> bool:
 ## lo-que-te-cura: the line set naming the thing in `player`'s bag that cures `status`, or "" (also for
 ## a plant the party does not know yet).
 static func cure_key(player: PlayerBody, status: DataEnums.Status) -> StringName:
-	if player.inventory == null or status == DataEnums.Status.NONE:
+	# a-bordo-no: at sea nothing in the bag can be used, so it is no cure there.
+	if player.inventory == null or status == DataEnums.Status.NONE or player._departed():
 		return &""
 	for item_id: StringName in CURE_KEYS:
 		if player.inventory.count_id(item_id) < 1:
@@ -333,8 +393,8 @@ func _know_how_key(peer_id: int, player: PlayerBody) -> StringName:
 	if _quiet(player) or player.inventory == null:
 		return &""
 	var bag: Inventory = player.inventory
-	# A catcher stands on sand too (el-destilador-a-su-hora): aboard the raft there is nowhere to set it up.
-	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0 and not session.off_island(peer_id):
+	# A catcher stands on the ground too (el-destilador-a-su-hora): aboard the raft there is nowhere to set it up.
+	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0 and not session.off_island(peer_id) and _ground_takes(player, CATCHER_RECIPE_ID):
 		_rain_said[peer_id] = true
 		return RAIN_HINT_KEY
 	if player.meters.thirst >= tuning.hint_thirst or bag.count_id(JUG_ID) <= 0:
@@ -357,6 +417,14 @@ func _squall_warned() -> bool:
 	return sky.weather.pending.id == RAIN_WEATHER_ID
 
 
+# el-destilador-a-su-hora: whether weather that leaves a still with no sun is announced: a squall, the hurricane
+# (which also carries the still off, with its jug and its nailon) or a bank of fog.
+func _sunless_warned() -> bool:
+	var sky: WorldSky = WeatherManager.sky if WeatherManager != null else null
+	var pending: WeatherData = sky.weather.pending if sky != null and sky.weather != null else null
+	return pending != null and (pending.rain or not pending.direct_sun)
+
+
 # The island the run is on, as a key: every island loads a fresh terrain, so its instance id changes
 # with each landing (no class reference to IslandTravel here: it preloads the island scene, and the
 # island scene's HUD reaching back to it would load that scene empty).
@@ -373,12 +441,23 @@ func _said(peer_id: int, key: StringName, island: int) -> bool:
 
 
 # el-destilador-a-su-hora: whether a still set up here and now would drip: ashore and out of the water, by day,
-# with no rain, fog or grey sky. Until then the tip waits, and is said once it does (still thirsty, that is).
+# with no rain, fog or grey sky, and no squall, hurricane or fog on its way, on ground that takes one (not the
+# buoy's steel). Until then the tip waits, and is said once it does (still thirsty, that is).
 func _sun_for_a_still(peer_id: int, player: PlayerBody) -> bool:
 	if session.off_island(peer_id) or player.movement_state in [MovementStep.Move.SWIM, MovementStep.Move.FLOAT, MovementStep.Move.DIVE]:
 		return false
+	if _sunless_warned() or not _ground_takes(player, STILL_RECIPE_ID):
+		return false
 	var level: int = session.sky.norte if session.sky != null else 0
 	return SolarStill.sun_out(session.climate, level, NorteTuning.standard())
+
+
+# Whether what the recipe `id` builds may stand where `player` does.
+func _ground_takes(player: PlayerBody, id: StringName) -> bool:
+	var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
+	if recipe == null or player.terrain == null:
+		return true
+	return SitePlacer.ground_fits(player.cell(), recipe, player.terrain, [] as Array[Vector2])
 
 
 # Whether a solar still stands on the island now.
@@ -463,11 +542,12 @@ func _waits_a_turn(player: PlayerBody) -> bool:
 			and friend.is_visible_in_tree() and friend.global_position.distance_to(player.global_position) <= reach_px)
 
 
-# Whether `player` cannot speak now: down, hidden (at sea, staged), already speaking, beside a friend who
-# is speaking, or held. `cuts_in`: what they say now does not wait for a line that waited its own turn.
+# Whether `player` cannot speak now: down, hidden (at sea, staged), asleep, already speaking, beside a
+# friend who is speaking, or held. `cuts_in`: what they say now does not wait for a line that waited its own turn.
 func _quiet(player: PlayerBody, cuts_in: bool = false) -> bool:
 	var meters: SurvivalMeters = player.meters
-	return held or meters.downed or meters.last_stand or not player.is_visible_in_tree() \
+	var asleep: bool = player.rest_state != 0 and player.rest_state != PlayerBody.REST_TABLE
+	return held or asleep or meters.downed or meters.last_stand or not player.is_visible_in_tree() \
 		or _speaking(player, cuts_in) or _waits_a_turn(player)
 
 

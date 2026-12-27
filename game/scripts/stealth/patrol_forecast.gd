@@ -34,19 +34,26 @@ static func seconds_to_pass(boat: Node) -> float:
 	return period - clock
 
 
-## que-la-musica-respire: seconds until the boat `boat` next comes over the horizon: 0 during that warning, and
-## counted on while it is still on its lap. NONE for a node that is no patrol boat with a loop, and for one whose
-## clock stands: on an alert, in a chase, with its squad ashore or at anchor.
-static func seconds_to_horizon(boat: Node) -> float:
+## que-la-musica-respire: seconds until the boat `boat` has been over the horizon for `into_s`: 0 once that much of its
+## warning has gone by, and counted on while it is still on its lap. NONE for a node that is no patrol boat with a
+## loop, for one whose clock stands (on an alert, in a chase, with its squad ashore or at anchor) and for one kept in port.
+static func seconds_to_horizon(boat: Node, into_s: float = 0.0) -> float:
 	var period: float = _round_s(boat)
-	if period <= 0.0:
+	if period <= 0.0 or is_kept_in(boat):
 		return NONE
+	var clock: float = fposmod(float(boat.get(&"route_t")), period)
 	match int(boat.get(&"state_id")):
 		HORIZON_STATE:
-			return 0.0
+			return maxf(into_s - clock, 0.0)
 		AWAY_STATE, LAP_STATE:
-			return period - fposmod(float(boat.get(&"route_t")), period)
+			return period - clock + into_s
 	return NONE
+
+
+## que-la-musica-respire: whether `boat` is away although its clock says that it should be here: a squall keeps it in
+## port, or has gone and it waits there for its turn to come out (PatrolRoute). Only the host knows how long.
+static func is_kept_in(boat: Node) -> bool:
+	return seconds_to_pass(boat) == 0.0 and int(boat.get(&"state_id")) == AWAY_STATE
 
 
 ## que-la-musica-respire: seconds until the lap of `boat` brings it within `reach_tiles` of `at_px`, looked for
@@ -85,18 +92,9 @@ static func _round_s(boat: Node) -> float:
 
 ## The soonest pass of the boats among `nodes` (NONE when none patrols).
 static func next_pass_s(nodes: Array[Node]) -> float:
-	return _soonest(nodes, seconds_to_pass)
-
-
-## The first of `nodes` to come over the horizon, in seconds (NONE when none is on its way).
-static func next_horizon_s(nodes: Array[Node]) -> float:
-	return _soonest(nodes, seconds_to_horizon)
-
-
-static func _soonest(nodes: Array[Node], seconds_to: Callable) -> float:
 	var best: float = NONE
 	for node: Node in nodes:
-		var seconds: float = seconds_to.call(node)
+		var seconds: float = seconds_to_pass(node)
 		if seconds >= 0.0 and (best < 0.0 or seconds < best):
 			best = seconds
 	return best

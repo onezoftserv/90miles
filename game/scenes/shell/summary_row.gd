@@ -14,6 +14,7 @@ const RAFT_ROUTE: StringName = &"raft"
 const WELL_PX: float = 24.0
 const FRAME_AT: Vector2 = Vector2(-4.0, -1.0)
 const DEAD_TINT: Color = Color(0.60784314, 0.67843137, 0.71764706)
+const RAISED: String = "La Caridad ya te había levantado una vez en este viaje. Los milagros también van por la libreta: uno por cabeza."
 
 var well: Panel = Panel.new()
 ## The player's figure in the well; null until show_entry was told their look.
@@ -23,6 +24,8 @@ var end: TextureRect = TextureRect.new()
 var fate: Label
 var nickname: Label
 var line: Label
+## cuarenta-viajes: that the medal had already got them up once in this run.
+var raised: Label
 var tip: Label
 
 
@@ -57,6 +60,7 @@ func _init() -> void:
 	fate.add_theme_color_override(&"font_color", PrizeRow.TITLE_INK)
 	nickname = _make_label("Nickname")
 	line = _make_label("Line")
+	raised = _make_label("Raised")
 	tip = _make_label("Tip")
 
 
@@ -67,7 +71,10 @@ func show_entry(entry: Dictionary, look: Dictionary = {}, own: bool = true) -> v
 	_show_figure(entry.get("dead", false), look)
 	_show_end(entry)
 	var player_name: String = entry.get("name", GameSettings.DEFAULT_NAME)
-	if entry.get("dead", false):
+	if entry.get("cause", &"") == DeathCause.REMOVED:
+		# se-acabo-pa-todos: they went, and their time to come back is over. Nobody saw them die.
+		fate.text = Habla.t("%s: Se desconectó") % player_name
+	elif entry.get("dead", false):
 		fate.text = Habla.t("%s: Murió (%s)") % [player_name, entry.get("cause_label", "")]
 	elif entry.get("cut", false):
 		# aunque-se-caiga: nobody here knows how it ended for them.
@@ -80,14 +87,17 @@ func show_entry(entry: Dictionary, look: Dictionary = {}, own: bool = true) -> v
 	nickname.visible = not nickname.text.is_empty()
 	line.text = entry.get("line", "")
 	line.visible = not line.text.is_empty()
+	raised.text = Habla.t(RAISED)
+	raised.visible = own and entry.get("dead", false) and entry.get("raised", false)
 	var advice: String = entry.get("tip", "")
 	var lead: String = "Pa' que no te pase otra vez: %s"
 	if not own:
 		# ese-ya-me-lo-se: it happened to them, not to the reader.
 		lead = "Pa' que no te pase a ti: %s"
 	elif entry.get("again", false):
-		# la-misma-piedra: the run before ended the same way.
-		lead = "Otra vez la misma piedra. A ver si con esto: %s"
+		# la-misma-piedra: the run before ended the same way. cuarenta-viajes: "let's see if this does it" is for
+		# advice they have not read.
+		lead = "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: %s" if entry.get("told", false) else "Otra vez la misma piedra. A ver si con esto: %s"
 	set_tip(Habla.t(lead) % advice if not advice.is_empty() else "")
 
 

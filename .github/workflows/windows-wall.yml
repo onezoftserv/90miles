@@ -1,0 +1,47 @@
+# toc-toc: what the game counts on from Windows' firewall, asked of a real Windows. By a pull request that
+# touches how the game reads it, or by hand (Actions > Windows' wall > Run workflow). tools/net/windows_wall.py
+# says what is asked.
+name: Windows' wall
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - game/scripts/net/windows_door.gd
+      - tools/net/windows_wall.py
+      - .github/workflows/windows-wall.yml
+
+permissions:
+  contents: read
+
+env:
+  # The same Godot as ci.yml (tools/build/test_build.py fails when they differ).
+  GODOT_VERSION: "4.7.2"
+  # SHA-512 of Godot_v4.7.2-stable_win64.exe.zip from the official SHA512-SUMS.txt.
+  WINDOWS_SHA512: "83decd58fdf67b9d657958a1ae6bf1929c20785315a81effe245874cdc57acb709bf868e00778a96984338c1b29dafdb453c6847747694621c6ecf5da2259993"
+
+concurrency:
+  group: windows-wall-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wall:
+    name: Ask a real Windows
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Get Godot
+        shell: bash
+        run: |
+          set -euo pipefail
+          file="Godot_v${GODOT_VERSION}-stable_win64.exe.zip"
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${file}"
+          echo "${WINDOWS_SHA512}  godot.zip" | sha512sum -c -
+          # This Windows has no unzip.
+          python -I -m zipfile -e godot.zip godot
+
+      - name: Ask
+        shell: bash
+        run: python -I tools/net/windows_wall.py --godot "godot/Godot_v${GODOT_VERSION}-stable_win64.exe"

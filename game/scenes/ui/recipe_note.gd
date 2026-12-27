@@ -13,6 +13,10 @@ const EDGE_PX: float = 4.0
 const VIEW_WIDTH_PX: float = 640.0
 const PADDING: Vector2 = Vector2(4.0, 3.0)
 
+## al-alcance-del-dedo: how far to the right it may reach; less where a button of a phone's glass stands
+## (TouchControls).
+static var right_px: float = VIEW_WIDTH_PX - EDGE_PX
+
 var _panel: PanelContainer = PanelContainer.new()
 var _rows: Array[Label] = []
 
@@ -31,7 +35,7 @@ func _init() -> void:
 static func rect_for(rows: int, list: Rect2, words_px: float = INF) -> Rect2:
 	var left: float = list.end.x + GAP_PX
 	var tall: float = rows * Letra.list_row_px() + 2.0 * PADDING.y + Letra.tail_px()
-	return Rect2(left, list.end.y - tall, minf(ceilf(words_px) + 2.0 * PADDING.x, minf(WIDTH_PX, VIEW_WIDTH_PX - EDGE_PX - left)), tall)
+	return Rect2(left, list.end.y - tall, minf(ceilf(words_px) + 2.0 * PADDING.x, minf(WIDTH_PX, right_px - left)), tall)
 
 
 ## `words` broken into the rows the note shows beside `list`.

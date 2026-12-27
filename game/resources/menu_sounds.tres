@@ -30,7 +30,7 @@ line_id = &"pencil_line"
 card_id = &"card_in"
 card_wait_s = 0.25
 card_news_s = 0.4
-card_spoken_for = Array[StringName]([&"chest_open", &"fresh_page", &"way_found", &"feat_done", &"favour_done", &"boss_won", &"party_join"])
+card_spoken_for = Array[StringName]([&"chest_open", &"fresh_page", &"way_found", &"feat_done", &"favour_done", &"boss_won", &"party_join", &"take_apart", &"water_pour", &"rite_bell", &"morale_up"])
 choice_id = &"choice_open"
 seat_in_id = &"seat_in"
 seat_out_id = &"seat_out"
@@ -43,6 +43,8 @@ kept_id = &"run_kept"
 dropped_id = &"line_dropped"
 called_id = &"guamo"
 done_id = &"keepsake_pick"
+knocked_id = &"tun_tun"
+knock_gap_s = 3.0
 samples = Dictionary[StringName, StringName]({
 &"ambience": &"sample_ambience",
 &"music": &"sample_music"

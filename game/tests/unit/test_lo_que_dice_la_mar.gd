@@ -404,6 +404,7 @@ func test_a_fin_is_called_to_a_swimmer_in_words_they_can_obey() -> void:
 			assert_eq((swum.get_node(^"Hud") as CrossingHud).danger_line("es"), Habla.said(text.fin_adrift_east[0]), "%s" % id)
 			if hurt:
 				body.meters.set_status(DataEnums.Status.BLEEDING, true)
+				assert_eq((swum.get_node(^"Hud") as CrossingHud).danger_line("es"), Habla.said(text.fin_wants_east[0]), "%s: who bleeds is told so" % id)
 			var before: float = body.meters.health
 			CrossingRig.run(swum, 6.0)
 			assert_eq(body.meters.health < before - swum.tuning.shark_swimmer_damage * 0.8, hurt, "%s: it only takes who bleeds (hurt %s)" % [id, hurt])

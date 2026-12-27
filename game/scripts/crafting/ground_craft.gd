@@ -51,6 +51,17 @@ func hold_time_for(by: Node) -> float:
 	return crafter.recipe_time(recipe) if recipe != null else hold_time_s
 
 
+## lo-que-cuesta: what making it takes from this player.
+func energy_for(by: Node) -> float:
+	var recipe: RecipeData = crafter.ground_recipe(spot) if crafter != null and by == crafter.body else null
+	return crafter.price_of(recipe).x if recipe != null else 0.0
+
+
+## lo-que-cuesta: whether wet hands stretch the hold.
+func slowed_by_water(by: Node) -> bool:
+	return crafter != null and by == crafter.body and crafter.wet_hands(crafter.ground_recipe(spot))
+
+
 ## la-pala: the recipe's own verb when it names one ("Cavar"), else the ground craft's ("Armar").
 func prompt_id_for(by: Node) -> StringName:
 	var recipe: RecipeData = crafter.ground_recipe(spot) if crafter != null and by == crafter.body else null

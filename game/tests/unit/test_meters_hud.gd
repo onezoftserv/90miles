@@ -105,6 +105,62 @@ func test_binding_a_player_already_in_sunstroke_blurs_at_once() -> void:
 	assert_true(hud.blurred())
 
 
+## lo-que-pide-el-cuerpo, art-pass "Sunstroke sees double".
+func test_solo_sunstroke_sees_double_in_whole_pixels_and_comes_and_goes_in_steps() -> void:
+	var sight := hud.get_node(^"Blur") as SunstrokeSight
+	var look := sight.material as ShaderMaterial
+	var meters := _meters()
+	hud.bind(meters)
+	hud.set_process(false)
+	assert_false(sight.visible)
+	meters.sunstroke = true
+	assert_true(sight.visible, "it begins at once")
+	assert_lt(sight.shown(), 1.0, "and not whole")
+	var levels: Dictionary[float, bool] = {}
+	for frame: int in 60:
+		hud.step(1.0 / 60.0)
+		levels[sight.shown()] = true
+		var second: Vector2 = look.get_shader_parameter(&"ghost_px")
+		assert_eq(second, second.round(), "whole pixels")
+	assert_eq(sight.shown(), 1.0)
+	assert_eq(levels.size(), SunstrokeSight.STEPS)
+	var places: Dictionary[Vector2, bool] = {}
+	for frame: int in 300:
+		hud.step(1.0 / 60.0)
+		places[sight.second_px()] = true
+	assert_false(places.has(Vector2.ZERO), "there are always two")
+	assert_gt(places.size(), 3, "and the second one drifts")
+	var file: String = FileAccess.get_file_as_string("res://scenes/ui/sunstroke_blur.gdshader")
+	assert_false(file.contains("filter_linear"), "no pixel is softened")
+	meters.dead = true
+	hud.step(1.0 / 60.0)
+	assert_false(hud.blurred(), "whoever died is done with the heat")
+	meters.dead = false
+	hud.bind(meters)
+	assert_eq(sight.shown(), 1.0)
+	meters.sunstroke = false
+	assert_false(hud.blurred(), "it is over")
+	assert_true(sight.visible, "and goes in steps")
+	for frame: int in 60:
+		hud.step(1.0 / 60.0)
+	assert_false(sight.visible)
+
+
+func test_solo_reduced_flashes_holds_the_second_picture_still() -> void:
+	var sight := hud.get_node(^"Blur") as SunstrokeSight
+	var meters := _meters()
+	meters.sunstroke = true
+	hud.bind(meters)
+	hud.set_process(false)
+	assert_eq(sight.shown(), 1.0, "whoever is watched has it already: at once")
+	HurtCues.reduce_flashes = true
+	var at: Vector2 = sight.second_px()
+	for frame: int in 600:
+		hud.step(1.0 / 60.0)
+		assert_eq(sight.second_px(), at)
+	HurtCues.reduce_flashes = false
+
+
 func test_rebinding_stops_following_the_old_node() -> void:
 	var old := _meters()
 	var current := _meters()

@@ -86,10 +86,7 @@ func viewer() -> int:
 ## que-se-lea: an island's name inside a sentence: "El cayo del faro" is "el cayo del faro" there. A name
 ## that does not begin with an article keeps its capital.
 static func mid_sentence(island: String) -> String:
-	for article: String in ["El ", "La ", "Los ", "Las ", "The ", "A "]:
-		if island.begins_with(article):
-			return island[0].to_lower() + island.substr(1)
-	return island
+	return Habla.inside(island)
 
 
 ## The fork's line in `locale` for the islands `offered`: their names joined ("A, B o C").
@@ -114,7 +111,8 @@ func faces_line(offered: Array[StringName], locale: String) -> String:
 	return text.line(&"rumbo_faces", locale) % text.line(&"rumbo_faces_and", locale).join(names) if not names.is_empty() else ""
 
 
-## The line that the heading can't change any more: the party is on its way to the island `heading`.
+## The line that the heading can't change any more: somebody left for the island `heading`. Only who is still ashore
+## (or watches from there) reads it.
 func held_line(heading: StringName, locale: String) -> String:
 	return (text.line(&"rumbo_held", locale) % mid_sentence(Journey.island_name(heading, locale))).replace("pa' el ", "pa'l ")
 

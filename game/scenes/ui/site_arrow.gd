@@ -5,7 +5,12 @@ extends Control
 ## line from the view's centre to the site crosses `frame`, which keeps it off the HUD's windows, the
 ## horizon band and the bottom band. The art comes in two kit icons, a straight and a diagonal arrow,
 ## turned by quarter turns into eight directions: pixel art is never turned to any other angle. It
-## reads the site by name, never another build site or anything secret. Drawing only.
+## reads the site by name and what the goal is about, never another build site or anything secret. Drawing only.
+## la-pantalla-responde: when the site leaves the view the arrow nudges twice the way it points, and then
+## stands still: not when a window that covered it goes, nor again within QUIET_MS.
+
+## la-pantalla-responde: the arrow came up because the site left the view. For a sound.
+signal arrow_appeared
 
 ## The band the arrow's rect keeps to: under the top windows, above the bottom band.
 const FRAME: Rect2 = Rect2(8.0, 96.0, 624.0, 204.0)
@@ -15,12 +20,19 @@ static var frame: Rect2 = FRAME
 const VIEW: Rect2 = Rect2(4.0, 4.0, 632.0, 352.0)
 const CENTRE: Vector2 = Vector2(320.0, 180.0)
 const ARROW_SIZE: Vector2 = Vector2(9.0, 9.0)
+## How far over the middle of its cell the arrow that marks a roof stands, and its octant: south.
+const MARK_RISE: float = 10.0
+const DOWN: int = 2
 const SITE_NAMES: Array[NodePath] = [^"RaftSite", ^"Raft"]
 ## The eight directions, clockwise from east (y grows down), as unit steps.
 const DIRECTIONS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1),
 	Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1),
 ]
+
+## la-pantalla-responde: a nudge's step, and how long after one the arrow says nothing.
+const NUDGE_STEP_S: float = 0.04
+const QUIET_MS: int = 4000
 
 ## The two 9×9 kit arrows (set in run_hud.tscn): straight pointing east, diagonal pointing north-east.
 @export var straight: Texture2D = null
@@ -32,16 +44,28 @@ var local_peer: int = CoopSession.HOST_ID
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## Whether the HUD wants the arrow away (a screen, the crafting list or a sign note).
 var held: bool = false
-## no-ha-pasado: the goal is a roof against the hurricane: the arrow points at `shelter` (session pixels made
+## no-ha-pasado: the goal leads somewhere else than the raft (a roof against the hurricane, la-otra-salida: another
+## way off): the arrow points at `shelter` (session pixels made
 ## global), and at nothing when that is not finite: a pit to dig, or a player already under cover.
 var sheltering: bool = false
 var shelter: Vector2 = Vector2.INF
+## techo-que-tape: the goal is a roof to run to, so with it on the screen the arrow stands over it and points down:
+## a yard has a car, a shack and a house, and only one of them is meant.
+var marks: bool = false
 ## The rects the arrow never covers (RunHud.panel_rects): where its place would touch one, as under
 ## the libreta's card while a page is on show, it stays away until the rect goes.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## la-pantalla-responde: whether a fade is over the screen (RunHud.screen_covered): on a new island
+## the nudge waits for a clear one, where it can be seen.
+var covered: Callable = func() -> bool: return false
 
 var _rect: Rect2 = Rect2()
 var _octant: int = -1
+# la-pantalla-responde: what the arrow leads to was off screen last frame, the arrow has still to say so, and when it did.
+var _away: bool = false
+var _was_sheltering: bool = false
+var _untold: bool = false
+var _told_ms: int = -QUIET_MS
 
 
 func _ready() -> void:
@@ -54,13 +78,22 @@ func tick() -> void:
 	var rect := Rect2()
 	var octant: int = -1
 	var target := site()
-	var leads: bool = shelter.is_finite() if sheltering else target != null
-	if not held and leads and is_instance_valid(session) and not session.has_left(local_peer):
-		var at: Vector2 = session.get_canvas_transform() * shelter if sheltering else target.get_global_transform_with_canvas().origin
-		var point: Vector2 = to_hud.call(at)
-		if not VIEW.has_point(point):
+	var leads: bool = is_instance_valid(session) and (shelter.is_finite() if sheltering else target != null)
+	var point := CENTRE
+	if leads:
+		point = to_hud.call(session.get_canvas_transform() * shelter if sheltering else target.get_global_transform_with_canvas().origin)
+	_see_leave(leads and not VIEW.has_point(point))
+	if not held and leads and not session.has_left(local_peer):
+		var over := Rect2((point - Vector2(ARROW_SIZE.x / 2.0, MARK_RISE + ARROW_SIZE.y)).floor(), ARROW_SIZE)
+		var marked: bool = sheltering and marks and frame.encloses(over)
+		# A roof behind the top windows is in the view and nobody sees it yet: the arrow still says which way.
+		if not VIEW.has_point(point) or (sheltering and marks and not marked):
 			rect = place(point)
 			octant = octant_of(point)
+		elif marked:
+			rect = over
+			octant = DOWN
+		if octant >= 0:
 			var windows: Array[Rect2] = []
 			windows.assign(avoid.call())
 			for window: Rect2 in windows:
@@ -72,6 +105,21 @@ func tick() -> void:
 		_rect = rect
 		_octant = octant
 		queue_redraw()
+	if _untold and octant >= 0 and not covered.call():
+		_untold = false
+		_told_ms = Time.get_ticks_msec()
+		HudPop.play(self, HudPop.NOD, Vector2(DIRECTIONS[octant]), NUDGE_STEP_S)
+		arrow_appeared.emit()
+
+
+func _see_leave(away: bool) -> void:
+	# Another thing to point at is news, though both are off the screen.
+	if away and (not _away or sheltering != _was_sheltering):
+		_untold = Time.get_ticks_msec() - _told_ms >= QUIET_MS
+	elif not away:
+		_untold = false
+	_away = away
+	_was_sheltering = sheltering
 
 
 ## The level's raft site, or the raft built on it, or null.

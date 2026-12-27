@@ -114,9 +114,10 @@ func test_after_a_crash_the_text_has_both_sessions_and_the_run_on_top() -> void:
 
 func test_with_no_crash_only_this_session_is_told() -> void:
 	_log("godot2026-12-22T10.00.00.log", HEAD + STOOD + "[90] closed\n")
-	_log("godot.log", HEAD)
+	_log("godot.log", HEAD + STOOD.replace("4242", "777"))
 	var text: String = FaultReport.compose(PackedStringArray(), where)
 	assert_false(text.contains(FaultReport.BEFORE))
+	assert_false(text.contains(FaultReport.PLAYED))
 	assert_false(text.contains("4242"))
 	assert_string_contains(FaultReport.compose(PackedStringArray(), where.path_join("nada")), FaultReport.NO_LOG)
 
@@ -128,8 +129,21 @@ func test_a_crash_is_told_though_the_game_was_opened_again_since() -> void:
 	var text: String = FaultReport.compose(PackedStringArray(), where)
 	assert_string_contains(text, FaultReport.BEFORE)
 	assert_string_contains(text, "4242")
-	assert_false(text.contains("777"))
 	assert_false(FaultReport.crashed(FaultReport.log_before(where)), "the title only speaks of the session before")
+	assert_lt(text.find("== " + FaultReport.BEFORE), text.find("== " + FaultReport.PLAYED), "and the one after it that had a run, in the order they came")
+	assert_eq(text.split("\n")[1], STOOD.replace("4242", "777").trim_prefix("[90] ").strip_edges(), "whose run is the newest, so it is on top")
+
+
+## lo-que-quedaba-suelto, solo: played, left with the menus, and read afterwards where to tell what broke.
+func test_the_last_run_is_told_though_the_game_was_closed_as_it_should() -> void:
+	_log("godot2026-12-22T10.00.00.log", HEAD + STOOD + "[90] closed\n")
+	_log("godot2026-12-22T11.00.00.log", HEAD + "[90] screen TITLE, language es\n[90] closed\n")
+	_log("godot.log", HEAD + "[90] screen TITLE, language es\n")
+	var text: String = FaultReport.compose(PackedStringArray(), where)
+	assert_eq(text.split("\n")[1], STOOD.trim_prefix("[90] ").strip_edges(), "its run on top")
+	assert_lt(text.find(FaultReport.PLAYED), text.find("== " + FaultReport.NOW))
+	assert_false(text.contains(FaultReport.BEFORE), "nothing crashed")
+	assert_eq(text.count("[90] opened"), 2, "the session with no run in between is left out")
 
 
 ## A clock that was wrong once leaves a log that would sort after every other for years.

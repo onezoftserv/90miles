@@ -17,6 +17,8 @@ extends Node
 ## - recien-llegao: the heavy find beside a raft that sails, lifted aboard (HeavyLoads.went_aboard).
 ## - con-el-oido-puesto: what this player hands an animal, as it eats it; and a weapon that breaks does so as its blow is
 ##   seen to land (SwingArc), not at the press.
+## - quien-toca-se-oye: what a friend puts in a build or in a job on the raft, as every peer's copy of it fills up; and a
+##   heavy find that goes in one, or that a boatman takes for his motor, falls with its weight, once, whoever brought it.
 ## Solo and on the host a tap has done its work before this looks: the physics of a frame come first. So a press is
 ## judged by what the prompt offered just before it (Offer), and before the bag is read.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
@@ -58,6 +60,26 @@ class Offer extends RefCounted:
 	var food_count: int = 0
 
 
+# quien-toca-se-oye: how many units a build holds that came out of bags, and how many heavy finds; for how many players
+# it asks (0: not known yet); since when it is watched; and when what has just gone in is to be heard (INF: nothing
+# has), and whether with weight.
+class Build extends RefCounted:
+	var bagged: int = 0
+	var heavy: int = 0
+	var party: int = 0
+	var since_s: float = 0.0
+	var due_s: float = INF
+	var with_weight: bool = false
+
+	# A raft without a job: the next one opens with nothing in it, for however many players.
+	func empty() -> void:
+		bagged = 0
+		heavy = 0
+		party = 0
+		due_s = INF
+		with_weight = false
+
+
 # By peer: the hold under way, the way they last moved (MovementStep.Move) and rested (RestKeeper.State).
 var _held: Dictionary[int, Held] = {}
 var _moves: Dictionary[int, int] = {}
@@ -85,8 +107,15 @@ var _tapped: bool = false
 var _handed: Offer = null
 var _handed_until_s: float = -INF
 var _break_in_s: float = -1.0
-# Each heavy find's carriers and place, and how far it has been dragged since its last scrape.
+# Each heavy find's carriers and place, and how far it has been dragged since its last scrape; and the ones that have just
+# gone aboard. quien-toca-se-oye: and since when it is seen, and when it was used up (INF: it is not; -INF: it was before).
 var _loads: Dictionary[int, Dictionary] = {}
+# quien-toca-se-oye: by build, or by raft for the jobs on her: what is in it. And when this player's own hands last put
+# in materials, and a heavy find, and when a friend's materials were last heard.
+var _builds: Dictionary[int, Build] = {}
+var _own_fed_s: float = -INF
+var _own_heavy_s: float = -INF
+var _mate_fed_s: float = -INF
 var _cuts: int = -1
 # Where each flare burns, by its serial.
 var _flares: Dictionary[int, Vector2] = {}
@@ -132,6 +161,7 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 		strip.give_sent.connect(_on_give_sent)
 		strip.toss_sent.connect(_on_give_sent)
 	session.item_handed.connect(_on_handed)
+	session.item_sipped.connect(_on_handed)
 	session.child_entered_tree.connect(_on_child)
 	session.island_travel_requested.connect(_on_travel)
 	session.pickups.child_entered_tree.connect(_on_laid)
@@ -176,6 +206,7 @@ func step(delta: float) -> void:
 	_step_lamps()
 	_step_falls()
 	_step_loads()
+	_step_builds()
 	_step_trail()
 	_step_flares()
 	_step_nets()
@@ -528,10 +559,17 @@ func _on_set_down(_slot: int) -> void:
 		out.play(tuning.set_down_id)
 
 
-# primero-el-remiendo: materials going in a build are set down like anything else that leaves the bag.
+# primero-el-remiendo: materials going in a build are set down like anything else that leaves the bag. quien-toca-se-oye:
+# a heavy find among them is the one that is heard.
 func _on_fed_site(units: Dictionary[StringName, int]) -> void:
-	if not units.is_empty():
-		_left_hand_s = _now_s
+	if units.is_empty():
+		return
+	_left_hand_s = _now_s
+	_own_fed_s = _now_s
+	if units.keys().any(HeavyLoads.is_heavy):
+		_own_heavy_s = _now_s
+		out.play(tuning.drop_id)
+	else:
 		out.play(tuning.set_down_id)
 
 
@@ -607,6 +645,9 @@ func _step_loads() -> void:
 	var keeper: HeavyLoads = HeavyLoads.of(session)
 	if keeper != null and not keeper.went_aboard.is_connected(_on_aboard):
 		keeper.went_aboard.connect(_on_aboard)
+	var npcs: NpcKeeper = NpcKeeper.of(session)
+	if npcs != null and npcs.boatmen != null and not npcs.boatmen.job_changed.is_connected(_on_boatmans_parts):
+		npcs.boatmen.job_changed.connect(_on_boatmans_parts.bind(npcs.boatmen))
 	var seen: Dictionary[int, bool] = {}
 	for find: HeavyLoad in keeper.loads if keeper != null else []:
 		if not is_instance_valid(find):
@@ -617,10 +658,15 @@ func _step_loads() -> void:
 		var was: Dictionary = _loads.get(key, {})
 		var held: bool = not find.carriers.is_empty()
 		if was.is_empty():
-			_loads[key] = {"held": held, "at": at, "far": 0.0}
+			_loads[key] = {"held": held, "at": at, "far": 0.0, "since": _now_s, "used": -INF if find.consumed else INF}
 			continue
+		if find.consumed and float(was["used"]) == INF:
+			was["used"] = _now_s
 		if held != bool(was["held"]):
-			out.place(tuning.lift_id if held else tuning.drop_id, at)
+			# One that went in a build is heard as what it went into fills up (`_step_builds`), and one that a boatman took
+			# as he is said to have it (`_on_boatmans_parts`).
+			if held or not find.consumed or was.has("aboard"):
+				out.place(tuning.lift_id if held else tuning.drop_id, at)
 			was["far"] = 0.0
 		elif held:
 			var moved: float = at.distance_to(was["at"])
@@ -638,6 +684,99 @@ func _step_loads() -> void:
 func _on_aboard(find: HeavyLoad) -> void:
 	if find.carriers.is_empty():
 		out.place(tuning.lift_id, find.global_position)
+	elif _loads.has(find.get_instance_id()):
+		_loads[find.get_instance_id()]["aboard"] = true
+
+
+# quien-toca-se-oye: a boatman has been given parts. A heavy find that has just been used up is among them, off the ground or
+# out of somebody's hands (BoatmanKeeper.talk): every peer is told that first. When it makes his motor run, the motor is what
+# is heard (WorldSounds). Whoever has just come is told of both too, a moment after they first see the find.
+func _on_boatmans_parts(npc_id: StringName, boatmen: BoatmanKeeper) -> void:
+	var keeper: HeavyLoads = HeavyLoads.of(session)
+	if keeper == null or boatmen.fixed_of(npc_id):
+		return
+	for find: HeavyLoad in keeper.loads:
+		var was: Dictionary = _loads.get(find.get_instance_id(), {})
+		if not find.consumed or was.is_empty() or _now_s - float(was["since"]) < tuning.settle_s:
+			continue
+		# The look after it was told may have come first (INF: it has not).
+		if _now_s - float(was["used"]) <= tuning.fed_after_s:
+			out.place(tuning.drop_id, find.global_position)
+			return
+
+
+# --- builds ---------------------------------------------------------------------------------------
+
+# quien-toca-se-oye: a build with more in it than a look ago was fed. The first look at one only seeds, and on a guest that
+# is the host's first word of it. A raft is watched from before there is a job on her: what a friend opens one with is news,
+# and what lay in it for whoever has just come is not.
+func _step_builds() -> void:
+	var seen: Dictionary[int, bool] = {}
+	for node: Node in get_tree().get_nodes_in_group(BuildSite.GROUP):
+		var site := node as BuildSite
+		if site == null or site.recipe == null or site.is_queued_for_deletion() or site.multiplayer != session.multiplayer:
+			continue
+		var job := site as RaftJob
+		var on_raft: bool = job != null and is_instance_valid(job.raft)
+		var key: int = job.raft.get_instance_id() if on_raft else site.get_instance_id()
+		seen[key] = true
+		if site.built or not site.holds_state():
+			continue
+		var fresh: bool = not _builds.has(key)
+		var build: Build = _build(key)
+		if _fills(build, site):
+			if fresh or (on_raft and _now_s - build.since_s < tuning.settle_s):
+				build.with_weight = false
+			else:
+				build.due_s = minf(build.due_s, _now_s + (0.0 if local_peer == CoopSession.HOST_ID else tuning.fed_after_s))
+		if _now_s >= build.due_s:
+			_tell_fed(build, site.global_position)
+	var raft := session.get_node_or_null(Objective.RAFT_NAME) as Raft
+	if raft != null and raft.job == null:
+		seen[raft.get_instance_id()] = true
+		_build(raft.get_instance_id()).empty()
+	_prune(_builds, seen)
+
+
+func _build(key: int) -> Build:
+	if not _builds.has(key):
+		_builds[key] = Build.new()
+		_builds[key].since_s = _now_s
+	return _builds[key]
+
+
+# `build` holds what `site` does from here on: whether somebody has put more in it.
+func _fills(build: Build, site: BuildSite) -> bool:
+	var bagged: int = 0
+	var heavy: int = 0
+	for id: StringName in site.deposited:
+		if HeavyLoads.is_heavy(id):
+			heavy += site.deposited[id]
+		else:
+			bagged += site.deposited[id]
+	for tag: int in site.tags_deposited:
+		bagged += site.tags_deposited[tag]
+	# For another number of players a guest's copy shows another share of what is in it, and nobody put that in.
+	var fuller: bool = (build.party == 0 or site.party == build.party) and (bagged > build.bagged or heavy > build.heavy)
+	build.with_weight = build.with_weight or (fuller and heavy > build.heavy)
+	build.bagged = bagged
+	build.heavy = heavy
+	build.party = site.party
+	return fuller
+
+
+# A friend's hands put it in, unless this player's own have just done the same.
+func _tell_fed(build: Build, at: Vector2) -> void:
+	var with_weight: bool = build.with_weight
+	build.due_s = INF
+	build.with_weight = false
+	if _now_s - (_own_heavy_s if with_weight else _own_fed_s) <= tuning.own_fed_s:
+		return
+	if with_weight:
+		out.place(tuning.drop_id, at, 0.0, 0.0, 1.0, CueOut.others(tuning.drop_id))
+	elif _now_s - _mate_fed_s >= tuning.fed_gap_s:
+		_mate_fed_s = _now_s
+		out.place(tuning.set_down_id, at, tuning.mate_db, 0.0, 1.0, CueOut.others(tuning.set_down_id))
 
 
 # --- around ---------------------------------------------------------------------------------------

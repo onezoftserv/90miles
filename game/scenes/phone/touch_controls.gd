@@ -25,6 +25,7 @@ const RUN_AT: float = 46.0
 ## A thumb this near the glass's edge is as far as it goes.
 const THUMB_EDGE: float = 6.0
 const KNOB_RADIUS: float = 15.0
+const BACK_RADIUS: float = 20.0
 ## The finger may start the stick anywhere this far into the picture and below this share of the height.
 const STICK_REACH: float = 148.0
 const STICK_TOP: float = 0.36
@@ -50,6 +51,12 @@ const MIN_FRAMES: int = 3
 ## a quick finger takes to press again: that press waits its turn.
 const UP_FRAMES: int = 2
 
+## con-el-telefono-callao: the room of the window of written sounds, the gap round it, and the row of the bag's
+## weight, at its right end.
+const WRITTEN_WIDE: float = 132.0
+const WRITTEN_TALL: float = 40.0
+const WRITTEN_GAP: float = 3.0
+const WEIGHT_TALL: float = 16.0
 const STICK_X: JoyAxis = JOY_AXIS_LEFT_X
 const STICK_Y: JoyAxis = JOY_AXIS_LEFT_Y
 const RUN_BUTTON: JoyButton = JOY_BUTTON_LEFT_SHOULDER
@@ -72,6 +79,8 @@ var send: Callable = func(event: InputEvent) -> void: Input.parse_input_event(ev
 var _by_id: Dictionary[StringName, TouchButton] = {}
 var _stick_finger: int = -1
 var _stick_at: Vector2 = Vector2.ZERO
+# What the glass had on it when the written sounds were placed.
+var _laid: Array = []
 var _stick_to: Vector2 = Vector2.ZERO
 var _running: bool = false
 # The stick as last sent, so a still thumb sends nothing.
@@ -180,7 +189,7 @@ func _put_pair(left: float, right: float, y: float, radius: float) -> void:
 # the camera hole leaves little of the bar.
 func _put_back() -> void:
 	if not fit.has_bars():
-		_put(&"back", Vector2(fit.right() - 70.0, fit.bottom() - 57.0), 20.0)
+		_put(&"back", _back_on_picture(), BACK_RADIUS)
 		return
 	if mode != Mode.MENU:
 		_put(&"back", Vector2(fit.right() - 78.0, fit.bottom() - 24.0), 20.0)
@@ -188,6 +197,20 @@ func _put_back() -> void:
 	var free: float = fit.bar() - fit.left() if left_handed else fit.right() - fit.bar() - PhoneFit.BASE.x
 	var radius: float = minf(20.0, free / 2.0)
 	_put(&"back", Vector2(fit.right() - clampf(free - radius, radius, 27.0), fit.bottom() - 24.0), radius)
+
+
+# Where back goes with no bars.
+func _back_on_picture() -> Vector2:
+	return Vector2(fit.right() - 70.0, fit.bottom() - 57.0)
+
+
+# How far to the right a recipe's note may go: up to back, where it stands over the picture as high as the note.
+func _note_end() -> float:
+	var farthest: float = RecipeNote.VIEW_WIDTH_PX - RecipeNote.EDGE_PX
+	var top_left: Vector2 = fit.to_picture((_back_on_picture() - Vector2(BACK_RADIUS, BACK_RADIUS)) * fit.scale)
+	if fit.has_bars() or top_left.y >= CraftList.window().end.y:
+		return farthest
+	return minf(farthest, floorf(top_left.x - WRITTEN_GAP))
 
 
 # Left and right: beside up and down for the night sky, and either side of the name while watching a teammate.
@@ -218,14 +241,7 @@ func arrow_frame() -> Rect2:
 func _free_of(band: Rect2, gap: float) -> Rect2:
 	var from: float = band.position.x
 	var to: float = band.end.x
-	var discs: Array[Rect2] = [Rect2(stick_rest(), Vector2.ZERO).grow(STICK_RADIUS)]
-	# As they are in play, though a window has them aside now.
-	var aside: bool = left_handed and not fit.has_bars() and mode == Mode.WINDOW
-	for made: TouchButton in buttons:
-		if made.id not in NOT_IN_PLAY:
-			var back: bool = aside and made.id not in NEVER_TURNED_ON_PICTURE
-			discs.append(Rect2(Vector2(_across(made.center.x), made.center.y) if back else made.center, Vector2.ZERO).grow(made.radius))
-	for disc: Rect2 in discs:
+	for disc: Rect2 in _discs_of_play():
 		var at := Rect2(fit.to_picture(disc.position * fit.scale), disc.size)
 		if at.end.y <= band.position.y or at.position.y >= band.end.y:
 			continue
@@ -236,16 +252,70 @@ func _free_of(band: Rect2, gap: float) -> Rect2:
 	return Rect2(from, band.position.y, to - from, band.size.y)
 
 
+# The stick at rest and the buttons of play, as they are in play though a window has them aside now.
+func _discs_of_play() -> Array[Rect2]:
+	var discs: Array[Rect2] = [Rect2(stick_rest(), Vector2.ZERO).grow(STICK_RADIUS)]
+	var aside: bool = left_handed and not fit.has_bars() and mode == Mode.WINDOW
+	for made: TouchButton in buttons:
+		if made.id not in NOT_IN_PLAY:
+			var back: bool = aside and made.id not in NEVER_TURNED_ON_PICTURE
+			discs.append(Rect2(Vector2(_across(made.center.x), made.center.y) if back else made.center, Vector2.ZERO).grow(made.radius))
+	return discs
+
+
 ## Where the stick rests while no thumb is on it.
 func stick_rest() -> Vector2:
 	var at := Vector2(fit.left() + STICK_RADIUS + 4.0, fit.bottom() - STICK_RADIUS - 14.0)
 	return Vector2(_across(at.x), at.y) if left_handed else at
 
 
+## con-el-telefono-callao: what is heard is written at the edge of the picture on the stick's side, over the bag's
+## row and over whatever of the glass stands there; under a window of the run while one is open. `there` is false
+## with a gamepad in hand.
+func place_written(there: bool) -> void:
+	var under: bool = there and mode == Mode.WINDOW
+	WrittenSounds.at_right = there and left_handed and not under
+	WrittenSounds.corner = WrittenSounds.CORNER
+	WrittenSounds.room_px = WrittenSounds.ROOM_PX
+	RecipeNote.right_px = _note_end() if there else RecipeNote.VIEW_WIDTH_PX - RecipeNote.EDGE_PX
+	if under:
+		_write_under_windows()
+	if not there or under:
+		return
+	var edge: float = PhoneFit.BASE.x - WrittenSounds.CORNER.x if left_handed else WrittenSounds.CORNER.x
+	var column := Rect2(minf(edge, PhoneFit.BASE.x - WRITTEN_WIDE), 0.0, WRITTEN_WIDE, 0.0)
+	var foot: float = TouchBag.TOP_PX - WRITTEN_GAP - (WEIGHT_TALL if left_handed else 0.0)
+	var discs: Array[Rect2] = _discs_of_play()
+	for made: TouchButton in buttons:
+		if made.shown and made.id in NOT_IN_PLAY:
+			discs.append(Rect2(made.center, Vector2.ZERO).grow(made.radius))
+	discs.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.end.y > b.end.y)
+	for disc: Rect2 in discs:
+		var at := Rect2(fit.to_picture(disc.position * fit.scale), disc.size).grow(WRITTEN_GAP)
+		if at.intersects(Rect2(column.position.x, foot - WRITTEN_TALL, column.size.x, WRITTEN_TALL)):
+			foot = at.position.y
+	WrittenSounds.corner = Vector2(edge, floorf(foot))
+
+
+# The run's windows are at the left of the picture for both hands, and drawn over the words: these go between the
+# window and the bag, with the rows that fit there, beside whatever button reaches into it.
+func _write_under_windows() -> void:
+	var from: float = maxf(HudHoldPanel.tallest().end.y, CraftList.window().end.y)
+	var strip := Rect2(WrittenSounds.CORNER.x, from, WRITTEN_WIDE, TouchBag.TOP_PX - from)
+	for made: TouchButton in buttons:
+		var disc: Rect2 = Rect2(made.center, Vector2.ZERO).grow(made.radius)
+		var at := Rect2(fit.to_picture(disc.position * fit.scale), disc.size).grow(WRITTEN_GAP)
+		if made.shown and at.get_center().x < PhoneFit.BASE.x / 2.0 and at.end.y > strip.position.y:
+			strip.position.x = maxf(strip.position.x, ceilf(at.end.x))
+	WrittenSounds.corner = Vector2(strip.position.x, TouchBag.TOP_PX)
+	WrittenSounds.room_px = strip.size.y - WrittenSounds.EDGES_PX
+
+
 func _process(_delta: float) -> void:
 	_be_seen()
 	set_mode(_mode_now())
 	_read_use()
+	self_modulate.a = _seen()
 	var now: Array = _to_draw()
 	if now != _drawn:
 		_drawn = now
@@ -259,6 +329,14 @@ func _be_seen() -> void:
 			_push(made)
 		if made.leaving and not made.waiting and Engine.get_process_frames() - made.since >= MIN_FRAMES:
 			_let_go(made)
+
+
+# de-una-pantalla-a-otra: the buttons come up with the run's first picture, not over the dark before it. They take
+# fingers all the while.
+func _seen() -> float:
+	if not is_instance_valid(shell) or shell.fade == null or not shell.fade.opening:
+		return 1.0
+	return 0.0 if shell.fade.is_dark() else 1.0 - roundf(shell.fade.alpha * ScreenFade.SHADE_STEPS) / ScreenFade.SHADE_STEPS
 
 
 # What the player is doing, read from the shell and its HUD.
@@ -300,10 +378,12 @@ func set_mode(to: Mode) -> void:
 			&"up", &"down":
 				made.shown = mode == Mode.WINDOW
 			&"left", &"right":
-				made.shown = sky or watching
+				made.shown = sky or (watching and _somebody_else())
 			&"hand":
 				made.shown = mode != Mode.MENU
-			&"attack", &"crouch", &"rest", &"card":
+			&"attack":
+				made.shown = mode == Mode.PLAY and (not watching or _makes_a_crab())
+			&"crouch", &"rest", &"card":
 				made.shown = mode == Mode.PLAY and not watching
 			&"chat":
 				made.shown = mode == Mode.PLAY and party
@@ -311,10 +391,30 @@ func set_mode(to: Mode) -> void:
 				made.shown = mode == Mode.PLAY
 		if not made.shown and made.down and not made.leaving:
 			_let_go(made)
+	var laid: Array = [mode, watching, sky]
+	if laid != _laid:
+		_laid = laid
+		place_written(not TouchNames.away)
 	_steer()
 
 
-# The pages of an ending turn with a tap; there is nothing to go back to.
+# Whether the arrows either side of the watched friend's name have anybody to go to (de-a-dos).
+func _somebody_else() -> bool:
+	return shell.hud.spectate.has_choice() and not is_instance_valid(shell.hud.spectate.crab)
+
+
+# de-cangrejo: whoever watches as an ánima turns into a crab with the attack button, and back with it.
+func _makes_a_crab() -> bool:
+	var anima: AnimaControl = _anima()
+	return anima != null and anima.offers_crab()
+
+
+# The hands of a dead player in a party, or null alone.
+func _anima() -> AnimaControl:
+	return shell.hud.get_node_or_null(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
+
+
+# The pages of an ending turn with a tap, and one read before is left with the phone's own back.
 func _ending_shown() -> bool:
 	var summary := shell.screen as SummaryScreen
 	return summary != null and summary.ending != null
@@ -328,7 +428,8 @@ func _sky_open() -> bool:
 	return false
 
 
-# The hand and the bag are bright when they would do something.
+# The hand and the bag are bright when they would do something; a dead player's three hands always, since only the
+# host knows whether there is anything to warn of or to nudge.
 func _read_use() -> void:
 	var player := body()
 	_by_id[&"crouch"].lit = player != null and player.player_input.keeps_crouch()
@@ -339,8 +440,13 @@ func _read_use() -> void:
 	if mode != Mode.PLAY:
 		_by_id[&"hand"].useful = true
 		return
+	var anima: AnimaControl = _anima()
+	if anima != null and anima.active():
+		for id: StringName in [&"hand", &"use", &"give"]:
+			_by_id[id].useful = true
+		return
 	var hud: RunHud = shell.hud
-	_by_id[&"hand"].useful = is_instance_valid(hud.prompt.target) or (hud.scene_panel != null and hud.scene_panel.visible)
+	_by_id[&"hand"].useful = is_instance_valid(hud.prompt.target) or (hud.scene_panel != null and hud.scene_panel.visible) or UsePlan.may_let_go(player, hud.session)
 	var carries: bool = false
 	if player != null and hud.strip.selected < player.inventory.slots.size():
 		carries = not player.inventory.slots[hud.strip.selected].is_empty()
@@ -376,6 +482,17 @@ func press(finger: int, at: Vector2) -> bool:
 		_steer()
 		return true
 	return false
+
+
+## en-la-mano: a finger lands while the player sleeps. True when it opens the menu or the map, which are read lying
+## down too. Any other is "get up" and presses nothing, but a thumb that landed on the stick is on it, and walks as
+## soon as it pushes.
+func press_asleep(finger: int, at: Vector2) -> bool:
+	var under := _under(at)
+	var opens: bool = under != null and under.id in [&"menu", &"map"]
+	if opens or (under == null and _is_sticks(at)):
+		press(finger, at)
+	return opens
 
 
 ## The finger moved. True while it is one of these controls'.
@@ -442,13 +559,18 @@ func _on_bag(at: Vector2) -> bool:
 
 
 func _is_sticks(at: Vector2) -> bool:
-	# The first slots may be within its reach, and a tap there picks one.
-	if _on_bag(at):
+	# The first slots may be within its reach, and a tap there picks one; and the capture's card, which a tap turns.
+	if _on_bag(at) or _on_scene_card(at):
 		return false
 	var in_picture: float = at.x - fit.bar()
 	if left_handed:
 		in_picture = PhoneFit.BASE.x - in_picture
 	return in_picture <= STICK_REACH and at.y >= fit.size().y * STICK_TOP
+
+
+func _on_scene_card(at: Vector2) -> bool:
+	var card: ScenePanel = shell.hud.scene_panel if is_instance_valid(shell) and is_instance_valid(shell.hud) else null
+	return card != null and card.is_visible_in_tree() and card.card_rect().has_point(fit.to_picture(at * fit.scale))
 
 
 # The prompt over a thing is a button too: the finger on it does what it says.
