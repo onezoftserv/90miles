@@ -90,6 +90,9 @@ const MAX_WIDTH: float = 240.0
 const PAD_PX: float = 3.0
 const TEXT_PX: float = MAX_WIDTH - 2.0 * PAD_PX
 const RISE_PX: float = 12.0
+## como-lo-traes: over a raft or its site, the prompt's bottom lies this far into the first rows of its picture,
+## which are empty: clear of the stakes and of what has been put in.
+const RAFT_TOP_PX: float = 4.0
 ## While the local player works on the target, the prompt's top edge sits this far under it.
 const WORK_DROP_PX: float = 14.0
 ## Over a player the prompt's bottom sits this far above the top of the player's name tag label
@@ -1151,7 +1154,15 @@ func _show(said: PackedStringArray) -> void:
 		rect = place(_over_player(player), box, 0.0, avoid.call())
 	else:
 		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas() * target.to_local(target.spot_for(body.global_position))) as Vector2).round()
-		rect = place(anchor, box, -(WORK_DROP_PX + box.y) if _working else RISE_PX, avoid.call())
+		var rises: Array[float] = [-(WORK_DROP_PX + box.y)]
+		if not _working:
+			rises = _rises_over(anchor)
+		for rise: float in rises:
+			rect = place(anchor, box, rise, avoid.call())
+			# Else no room up there for all of it (the clock, a page of the libreta): lower, and at last where any
+			# prompt goes.
+			if rect.end.y <= anchor.y - rise:
+				break
 		# letra-clara: a prompt never covers a player's drawn body (the local one's hands on the work,
 		# a rider on the raft it names). One that would goes over the head of the body it covers,
 		# above its name tag, where a prompt over a player sits; a working prompt stays under its target.
@@ -1181,6 +1192,32 @@ func _show(said: PackedStringArray) -> void:
 	_shown_on = target
 	_mark_s += get_physics_process_delta_time()
 	queue_redraw()
+
+
+# como-lo-traes: how far over `anchor` the prompt's bottom goes, the best first. A raft and its site are three tiles
+# deep, and whoever walks up to one from the side saw the words where the raft was: there it goes over the picture,
+# over an awning or a flag it carries, or else over its deck.
+func _rises_over(anchor: Vector2) -> Array[float]:
+	var rises: Array[float] = [RISE_PX]
+	var on := target.get_parent() as Node2D
+	var job := on as RaftJob
+	if job != null:
+		on = job.raft
+	var site := on as BuildSite
+	if not is_instance_valid(on) or not (on is Raft or (site != null and site.recipe != null and site.recipe.id == BuildSite.RAFT)):
+		return rises
+	var look := on.get_node_or_null(NodePath(StructureLook.NODE_NAME)) as StructureLook
+	if look == null or look.frame_top() >= 0.0:
+		return rises
+	var tops: Array[float] = [look.frame_top() + RAFT_TOP_PX]
+	var carried := on.get_node_or_null(NodePath(RaftFittingsLook.NODE_NAME)) as RaftFittingsLook
+	if carried != null and carried.top() < tops[0]:
+		tops.append(carried.top())
+	for top: float in tops:
+		var rise: float = anchor.y - roundf((to_hud.call(look.get_global_transform_with_canvas() * Vector2(0.0, top)) as Vector2).y)
+		if rise > rises[0]:
+			rises.push_front(rise)
+	return rises
 
 
 static func _free_verb() -> StringName:

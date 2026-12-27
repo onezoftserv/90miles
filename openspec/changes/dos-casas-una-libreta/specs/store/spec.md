@@ -8,7 +8,7 @@ The copy of the game made for Steam SHALL keep a copy of the player's profile wi
 | Several | Llegaron 8 viajes por Steam. Cruzaron más rápido que tú. | 8 runs came in over Steam. They crossed faster than you did. |
 | One | Llegó un viaje por Steam. Cruzó más rápido que tú. | A run came in over Steam. It crossed faster than you did. |
 
-These SHALL never leave the computer: a run left halfway, the settings, the player's id and secret, what they look like, the lists of whose store accounts are known, and the player's part of a friend's run, which holds that friend's name. With Steam closed, with the player's cloud turned off, with no answer, or in a copy with no Steam, nothing SHALL be read or written and nothing said; the next start tries again. Only an account that the profile knows as its owner's SHALL be used ("Another account of the store"). Tests, bots and recordings SHALL reach none. It is for exactly 1 player, and in a party each copy keeps its own player's.
+These SHALL never leave the computer: a run left halfway, the settings, the player's id and key, what they look like, the lists of whose store accounts are known, and the player's part of a friend's run, which holds that friend's name. With Steam closed, with the player's cloud turned off, with no answer, or in a copy with no Steam, nothing SHALL be read or written and nothing said; the next start tries again. Only an account that the profile knows as its owner's SHALL be used ("Another account of the store"). Tests, bots and recordings SHALL reach none. It is for exactly 1 player, and in a party each copy keeps its own player's.
 
 #### Scenario: Solo, a new laptop
 - **GIVEN** one player with 14 runs on the desktop, and a laptop where the game has never been opened

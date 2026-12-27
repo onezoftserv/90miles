@@ -8,8 +8,8 @@ extends Node
 ## number, so the music never changes the simulation and works the same solo and offline.
 ## - A threat (DangerMusicTuning): a creature in a `near_states` state within reach of the viewer,
 ##   a creature in an `island_states` state anywhere on the viewer's island, or, on a crossing, a
-##   warned shark fin not yet shooed. The viewer is this peer's own player; one who is dead or gone
-##   hears no danger.
+##   warned shark fin not yet shooed. The viewer is this peer's own player, or the teammate
+##   they watch (EarSpot); one who is dead with nobody to watch, or gone, hears no danger.
 ## - DangerState holds the danger through gaps (the hold times), so the stem never flickers.
 ## - The patrol's march follows the nearest patrol boat in steps (`patrol_level`). que-la-musica-respire: with none in
 ##   reach it stays at its lowest if one is back within seconds, so a boat that comes and goes at the edge is one march.

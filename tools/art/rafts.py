@@ -175,9 +175,16 @@ def rope(image, points):
             step += 1
 
 
-def rope_coil(image, cx, cy, rx=10.4, ry=8.4, turns=3, thick=4):
+# A rope's tones: its lit side, its body, its shade, the odd dark strand, the seams, the middle and the foot.
+HAWSER = "1EFadqD"
+# como-lo-traes: the rope a player finds, ties and carries (items/rope).
+SOGA = "4Tt6BpB"
+
+
+def rope_coil(image, cx, cy, rx=10.4, ry=8.4, turns=3, thick=4, tones=HAWSER):
     """A heavy old rope laid down in a ring, seen from above and a little in front: its turns one inside the
     other with a dark seam between them, the dark of the middle, and `thick` rows of the turns under it."""
+    high, body, shade, strand, seam, middle, foot = tones
     band = 0.72 / turns
 
     def turn(x, y):
@@ -189,18 +196,18 @@ def rope_coil(image, cx, cy, rx=10.4, ry=8.4, turns=3, thick=4):
             if here < 0:
                 for down in range(1, thick + 1):
                     if turn(x, y - down) >= 0:
-                        dot(image, cx + x, cy + y, "D" if down == 1 else "a" if (x + down) % 4 == 0 else "F")
+                        dot(image, cx + x, cy + y, foot if down == 1 else strand if (x + down) % 4 == 0 else shade)
                         break
                 continue
             if here == turns:
-                key = "q"
+                key = middle
             elif turn(x + 1, y) > here or turn(x, y + 1) > here or (turn(x - 1, y) > here and x > 0) or (turn(x, y - 1) > here and y > 0):
-                key = "d"
+                key = seam
             else:
                 lit = -(x + 0.5) * 0.7 / rx - (y + 0.5) * 0.9 / ry
-                key = "1" if lit > 0.30 else "E" if lit > -0.45 else "F"
+                key = high if lit > 0.30 else body if lit > -0.45 else shade
                 if (x + y + 40) % 5 == 0:
-                    key = {"1": "E", "E": "F", "F": "a"}[key]
+                    key = {high: body, body: shade, shade: strand}[key]
             dot(image, cx + x, cy + y, key)
 
 
@@ -499,7 +506,7 @@ def site_piece(kind, at=0):
     if kind == "tube":
         tube(image, 20, 10, *SITE_TUBE)
     elif kind == "rope":
-        rope_coil(image, 20, 8, *SITE_COIL)
+        rope_coil(image, 20, 8, *SITE_COIL, tones=SOGA)
     else:
         ramp = (BROWN, DRIFT, PINE, DRIFT, BROWN, PINE)[at]
         short = (0, 3, 1, 4, 2, 5)[at]

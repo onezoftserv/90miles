@@ -121,10 +121,10 @@ Each peer SHALL ask for the inland loop at a level set by the share of growth te
 - **THEN** the lagoon loop is asked for and the surf is not
 
 ### Requirement: Place beds stop off the island and never change the simulation
-A player who rides a crossing, is dead or has no body SHALL hear none of the three place beds. The place beds SHALL read only the terrain and the player's tile, SHALL write nothing to the session or its players, and SHALL add no synced property and no RPC.
+A player who rides a crossing, is dead with nobody to watch, or has no body SHALL hear none of the three place beds; whoever watches a teammate hears those of the place that teammate is in ("Whoever watches hears"). The place beds SHALL read only the terrain and the player's tile, SHALL write nothing to the session or its players, and SHALL add no synced property and no RPC.
 
 #### Scenario: A dead player
-- **GIVEN** a player near the sea who dies
+- **GIVEN** a player near the sea who dies, with nobody else in the run to watch
 - **WHEN** the peer reads its state
 - **THEN** the three loops are asked down to 0
 
