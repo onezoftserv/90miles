@@ -1,10 +1,12 @@
 class_name CrossingCutterLook
 extends Node2D
 ## el-guardacostas: how the cutter is drawn (drawing only; it reads its parent crossing every frame,
-## so a client and a late joiner draw what they hold). From its call the cutter slides in at the sea's
+## so a client and a late joiner draw what they hold). From its call the cutter slides in over the picture's
 ## edge on its side, its lamp blinking; in the sweep a pale beam runs down the sea at the beam's lane,
 ## brighter at its core; in the chase the beam holds the vessel and the cutter closes in, its siren
 ## flashing; after a lost chase it pulls away.
+## por-donde-viene-la-ola: it leaves from where it lies, its bow turned the way it goes, gathering way until it is
+## outside the picture again.
 ## a-bordo: the cutter is GuardacostasArt's sheet (`Hull`, a Sprite2D child, side-on with its bow
 ## toward the vessel: mirrored on the east side), its frame picked from the phase and the crossing
 ## clock (`animation_for`, `frame_index`), its lower rows cut at the water line like the deck's. The
@@ -25,7 +27,7 @@ const CHASE_WATER_PX: float = 8.0
 ## the side, and the rest of so long a ship is out beyond the edge.
 const BOW_INSIDE_PX: float = 96.0
 ## Seconds the hull takes to leave after the pass.
-const LEAVE_S: float = 3.0
+const LEAVE_S: float = 5.0
 ## The lamp blinks (and the siren flashes) on this period, half of it lit.
 const BLINK_S: float = 0.6
 const CALL: StringName = &"call"
@@ -92,8 +94,8 @@ static func frame_index(phase: CrossingCutter.Phase, elapsed_s: float) -> int:
 	return 0 if fmod(maxf(elapsed_s, 0.0), BLINK_S) < BLINK_S * 0.5 else 1
 
 
-## How far in the hull is now, 0 (beyond the edge) to 1 (in its sweep spot), more in the chase; NAN
-## when it is not on the sea.
+## How far in the hull is now, 0 (beyond the edge) to 1 (in its sweep spot), more in the chase; as it leaves, from 1
+## where it lay to 0 beyond the edge again; NAN when it is not on the sea.
 func hull_share() -> float:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.finished or crossing.cutter == null:
@@ -122,14 +124,31 @@ func hull_size() -> Vector2:
 	return Vector2(_art.cutter_cell) if _art != null and _art.cutter_frames != null else HULL_TILES * Crossing.TILE_PX
 
 
+## Whether it leaves now.
+func is_leaving() -> bool:
+	var phase: CrossingCutter.Phase = (get_parent() as Crossing).cutter.phase(get_parent() as Crossing)
+	return phase == CrossingCutter.Phase.PASSED or phase == CrossingCutter.Phase.LOST
+
+
 ## The hull's rect now (absolute px), or an empty rect when it is not on the sea.
 func hull_rect() -> Rect2:
 	var share: float = hull_share()
 	if is_nan(share):
 		return Rect2()
 	var crossing := get_parent() as Crossing
+	if not is_leaving():
+		return Rect2(_place(crossing, share).round(), hull_size())
+	# A lost chase ends beside the vessel, a pass that saw nobody in the sweep spot.
+	var from: Vector2 = _place(crossing, 2.0 if crossing.cutter.phase(crossing) == CrossingCutter.Phase.LOST else 1.0)
+	var gone: float = 1.0 - share
+	return Rect2(from.lerp(Vector2(_place(crossing, 0.0).x, from.y), gone * gone).round(), hull_size())
+
+
+# Where the hull lies `share` of its way in: 0 beyond the picture's edge, 1 its sweep spot, 2 beside the deck.
+func _place(crossing: Crossing, share: float) -> Vector2:
 	var east: bool = crossing.cutter.side_sign(crossing) > 0.0
 	var sea: Rect2 = crossing.sea_rect()
+	var picture: Rect2 = CrossingArt.picture(crossing)
 	var tile: float = Crossing.TILE_PX
 	var size := hull_size()
 	var deck: Rect2 = crossing.deck_rect()
@@ -137,13 +156,13 @@ func hull_rect() -> Rect2:
 	var row: float = deck.get_center().y - WATER_ABOVE_PX - water_row
 	# In its sweep spot the hull's bow is just inside the edge; in the chase it closes to beside the deck.
 	var edge_x: float = sea.end.x - BOW_INSIDE_PX if east else sea.position.x + BOW_INSIDE_PX - size.x
-	var out_x: float = sea.end.x if east else sea.position.x - size.x
+	var out_x: float = picture.end.x if east else picture.position.x - size.x
 	var near_x: float = deck.end.x + tile if east else deck.position.x - tile - size.x
 	var x: float = lerpf(out_x, edge_x, minf(share, 1.0))
 	if share > 1.0:
 		x = lerpf(edge_x, near_x, share - 1.0)
 		row = lerpf(row, deck.position.y - CHASE_WATER_PX - water_row, share - 1.0)
-	return Rect2(Vector2(roundf(x), roundf(row)), size)
+	return Vector2(x, row)
 
 
 ## The searchlight's lens now (absolute px): the art's lens pixel on the hull, mirrored with it.
@@ -202,7 +221,7 @@ func step() -> void:
 			hull.visible = false
 		return
 	var phase: CrossingCutter.Phase = crossing.cutter.phase(crossing)
-	mirrored = crossing.cutter.side_sign(crossing) > 0.0
+	mirrored = (crossing.cutter.side_sign(crossing) > 0.0) != is_leaving()
 	animation = animation_for(phase)
 	frame = mini(frame_index(phase, crossing.elapsed_s), frames.get_frame_count(animation) - 1) if frames.has_animation(animation) else 0
 	hull.texture = frames.get_frame_texture(animation, frame) if frames.has_animation(animation) else null

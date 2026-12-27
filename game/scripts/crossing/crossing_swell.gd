@@ -46,12 +46,6 @@ func lead_s(crossing: Crossing) -> float:
 	return tuning.lead_s + crossing.early_lead_s()
 
 
-## How far `beat` has come, 0 (just called) to 1 (landing).
-func approach(crossing: Crossing, beat: CrossingBeat) -> float:
-	var lead: float = lead_s(crossing)
-	return clampf(1.0 - (beat.time_s - crossing.elapsed_s) / lead, 0.0, 1.0) if lead > 0.0 else 1.0
-
-
 ## Host: `peer` starts holding on (the hold-on point's press).
 func hold(crossing: Crossing, peer: int) -> void:
 	if coming(crossing) != null and crossing.rider_state(peer) == Crossing.Rider.ABOARD and not holders.has(peer):
@@ -130,8 +124,9 @@ func land(crossing: Crossing, beat: CrossingBeat) -> Array[int]:
 				board.hit(tuning.board_hit)
 	elif not anyone_braced and crossing.integrity.intact():
 		crossing.integrity.hit(tuning.hit * crossing.eased_hit())
+	# por-donde-viene-la-ola: over the side it runs to, as it shoves the vessel.
 	for peer: int in swept:
-		crossing.throw_in(peer)
+		crossing.throw_in(peer, signf(push))
 	holders.clear()
 	landed[index] = swept
 	crossing.touch()

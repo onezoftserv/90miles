@@ -2,7 +2,8 @@ class_name CrossingFishermanLook
 extends Node2D
 ## el-bote-del-68 (crossing "The fisherman's boat"): the Miami fisherman's boat drawn on the Strait
 ## (drawing only; it reads its parent crossing every frame). He comes from the west across the bow with
-## no light on, holds ahead of the vessel with his line on it through the tow, lets go and leaves east.
+## no light on, holds ahead of the vessel with his line on it through the tow, lets go and leaves east:
+## from outside the picture and out of it again (por-donde-viene-la-ola).
 
 ## Over the sea and the hazards, under the deck, as the cutter.
 const LOOK_Z: int = -24
@@ -65,9 +66,9 @@ func hull_rect() -> Rect2:
 		return Rect2()
 	var size: Vector2 = FRAMES.get_frame_texture(ANIMATION, 0).get_size()
 	var deck: Rect2 = crossing.deck_rect()
-	var sea: Rect2 = crossing.sea_rect()
+	var picture: Rect2 = CrossingArt.picture(crossing)
 	var place := Vector2(deck.get_center().x, deck.position.y) + PLACE_PX - size * 0.5
-	var edge_x: float = sea.end.x if across > 0.0 else sea.position.x - size.x
+	var edge_x: float = picture.end.x if across > 0.0 else picture.position.x - size.x
 	return Rect2(Vector2(roundf(lerpf(place.x, edge_x, absf(across))), roundf(place.y)), size)
 
 

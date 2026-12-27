@@ -122,6 +122,8 @@ func take(crossing: Crossing, id: int, peer: int) -> bool:
 	var added: int = body.inventory.add(entry["item"], entry["count"], entry.get("uses", -1), entry.get("spoil", -1.0))
 	if added <= 0:
 		return false
+	var point := _points.get(id) as AdriftPoint
+	SeaTakes.show(crossing, body, entry["item"], point.drawn_at() if is_instance_valid(point) else position_of(crossing, entry))
 	entry["count"] = int(entry["count"]) - added
 	if entry["count"] <= 0:
 		adrift.erase(entry)
