@@ -20,6 +20,7 @@ import bundle  # noqa: E402
 import check  # noqa: E402
 import check_android  # noqa: E402
 import log_pictures  # noqa: E402
+import measure_android  # noqa: E402
 import opening  # noqa: E402
 import stranger  # noqa: E402
 
@@ -459,6 +460,9 @@ Input Reader State:
                                                              '"GLThread 42" sysTid=9', "    #00 pc 3  libEGL.so (eglSwapBuffers+4)"])
         self.assertEqual(check_android.own_threads("denied"), ["denied"])
 
+    def test_the_measure_knows_the_games_first_word(self):
+        self.assertTrue(measure_android.WORD.search("--------- beginning of main\nI/godot   : Godot Engine v4.7.2\n"))
+        self.assertFalse(measure_android.WORD.search("--------- beginning of crash\nF/DEBUG   : org.godotengine.godot.gl.GLSurfaceView\n"))
 
     def test_the_measure_asks_the_check_only_for_what_it_has(self):
         source = (ROOT / "tools/build/measure_android.py").read_text(encoding="utf-8")
