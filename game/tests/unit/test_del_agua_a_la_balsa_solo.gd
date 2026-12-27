@@ -659,7 +659,12 @@ func test_a_long_animal_turns_by_its_other_view_and_never_flickers() -> void:
 		assert_gt(changes[index] - changes[index - 1], 0.5)
 	turn = SideTurn.new()
 	turn.step(Vector2.RIGHT, true, STEP_S)
-	assert_eq(CreatureAnim.facing_suffix(turn.step(Vector2(-1.0, -0.1), true, STEP_S)), CreatureAnim.UP, "back the way it came, by the nearer view")
+	# bicho-que-se-ve-venir: once that side has lasted, and not on its first frame.
+	var kept_s: float = 0.0
+	while CreatureAnim.facing_suffix(turn.step(Vector2(-1.0, -0.1), true, STEP_S)) == CreatureAnim.SIDE and kept_s < 1.0:
+		kept_s += STEP_S
+	assert_between(kept_s, SideTurn.LASTS_S - STEP_S * 2.0, SideTurn.LASTS_S + STEP_S)
+	assert_eq(CreatureAnim.facing_suffix(turn.drawn), CreatureAnim.UP, "back the way it came, by the nearer view")
 	for step: int in 12:
 		turn.step(Vector2(-1.0, -0.1), true, STEP_S)
 	assert_eq(turn.drawn, Vector2(-1.0, -0.1))

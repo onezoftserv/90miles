@@ -509,6 +509,32 @@ func test_the_profile_brings_the_landings_and_a_saved_run_keeps_them() -> void:
 	shell._end_run()
 
 
+# cabos-de-los-textos: hungry with the guard on the beach he kept quiet, and they left before he could say so.
+func test_what_the_guard_kept_him_from_shouting_is_shouted_in_a_run_gone_on_with() -> void:
+	RunSave.enabled = true
+	shell = _shell()
+	shell.start_solo()
+	var body := shell.session.body(1)
+	var member := _with(PAPO)
+	member.state.hunger = _tuning().hunger_need_at - 5.0
+	member.hunger_said = true
+	member.hunger_waits = true
+	member.quiet_s = 0.0
+	_mates().body_of(PAPO).global_position = body.global_position + Vector2(8.0, 0.0)
+	_mates().board(GameState.content.get_entry(&"routes", &"raft") as RouteData, body.global_position, [body] as Array[PlayerBody])
+	shell.travel.travel(shell.travel.next_id())
+	await wait_process_frames(3)
+	assert_true(RunSaveKeeper.of(shell.session).leave())
+	shell.back_to_title()
+	await wait_process_frames(2)
+	assert_true(shell.go_on_solo())
+	_mates().last_call = &""
+	await wait_physics_frames(3)
+	assert_string_starts_with(String(_mates().last_call), "papo_hungry_")
+	assert_false(_mates().members[PAPO].hunger_waits, "once")
+	shell._end_run()
+
+
 # --- a run given up ----------------------------------------------------------------------------------
 
 func _met_in_profile(id: StringName) -> int:

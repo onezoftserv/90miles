@@ -170,6 +170,8 @@ var _return_again: bool = false
 var _left_said: String = ""
 ## la-ultima-lectura: this peer started seeing things and the notice has not said it yet.
 var _visions_untold: bool = false
+# cabos-de-los-textos: looks to let go by first: the body tells of its stroke in its own turn.
+var _visions_wait: int = 0
 # lo-que-cuesta: this peer's player was crouching at the last look.
 var _crouched: bool = false
 ## The local player's body, or null before it spawns.
@@ -1834,15 +1836,22 @@ func _on_animo_mark(word: String) -> void:
 		notice.show_line(line, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
 		return
 	_visions_untold = true
-	# la-ultima-lectura: the sun's come with the stroke, which the body tells on this frame or the next.
-	if not _local_body.meters.sunstroke:
+	# la-ultima-lectura: the sun's come with the stroke, which the body tells on this frame or the next; on a phone
+	# that takes turns (PhoneThrift), after this HUD's own look at this very frame.
+	_visions_wait = 1 if _local_body.meters.sunstroke else 0
+	if _visions_wait == 0:
 		_say_visions()
 
 
 # la-ultima-lectura: that they see things waits until what they are saying was read, for as long as it is true (the
 # mark goes with the visions), and stays up for as long as it takes to read.
 func _say_visions() -> void:
-	if not _visions_untold or not is_instance_valid(session) or OwnVoice.busy(session, local_peer):
+	if not _visions_untold or not is_instance_valid(session):
+		return
+	if _visions_wait > 0:
+		_visions_wait -= 1
+		return
+	if OwnVoice.busy(session, local_peer):
 		return
 	_visions_untold = false
 	var locale: String = CoopSession.locale_of(session)

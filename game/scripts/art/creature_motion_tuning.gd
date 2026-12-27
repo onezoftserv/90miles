@@ -33,6 +33,20 @@ const STANDARD_PATH: String = "res://resources/creature_motion_tuning.tres"
 ## The gap left between the mouth and the middle of the one bitten.
 @export var bite_gap_px: float = 5.0
 @export var bite_least_px: float = 4.0
+## bicho-que-se-ve-venir: the longest a bite stays on a guest whose harm waits for their line (the host waits 0.35 s).
+@export var bite_waits_s: float = 0.4
+## One that holds somebody without dragging them slides round them in so many steps this long.
+@export var coil_steps: int = 3
+@export var coil_step_s: float = 0.08
+
+@export_group("On one spot")
+## Animals this near each other are drawn apart, and until they are this far.
+@export var crowd_near_px: float = 6.0
+@export var crowd_apart_px: float = 14.0
+## Half as wide as their picture, but between these; the next one along stands this much lower; a pixel at a time.
+@export var crowd_gap_px: Vector2 = Vector2(8.0, 12.0)
+@export var crowd_row_px: float = 3.0
+@export var crowd_step_s: float = 0.03
 
 @export_group("Struck")
 ## How far a blow pushes the drawing at each step of `recoil_step_s`, and the same for one too big to push.

@@ -1073,6 +1073,7 @@ func _physics_process(delta: float) -> void:
 	_resync_sky(delta)
 	_share_looks(delta)
 	_step_line(EarClock.s(delta))
+	_cross_strokes(delta)
 	# el-sueno-cunde: who is at the door, dropped or away waits in real seconds, however fast the sleepers' night runs.
 	var real_s: float = EarClock.s(delta)
 	for peer_id: int in _awaiting.keys():
@@ -2362,6 +2363,8 @@ func _swing_at_once(player: PlayerBody, now: float) -> void:
 	var target := pelea.target_for(player, weapon, _own_creatures())
 	_own_swings.append(now)
 	_draw_swing(player, target.global_position - player.global_position if target != null else Vector2.ZERO, target != null, weapon)
+	if target == null:
+		pelea.keep_open(player, weapon)
 
 
 # Whether `player` is in a state to swing.
@@ -2399,13 +2402,53 @@ func attack_for(peer: int) -> Pelea.Outcome:
 	var outcome: Pelea.Outcome = pelea.swing(player, _own_creatures(), clock.call(), 0.0 if peer == HOST_ID else Pelea.LINE_SLACK_S)
 	if outcome == Pelea.Outcome.REFUSED:
 		return outcome
-	var toward: Vector2 = Vector2.ZERO
-	if pelea.last_target != null and is_instance_valid(pelea.last_target):
-		toward = pelea.last_target.global_position - player.global_position
-		if Pelea.is_thrown(weapon):
-			_land_thrown(player, weapon.id, to_local(pelea.last_target.global_position))
-	show_swing.rpc(peer, toward, outcome != Pelea.Outcome.MISSED, String(weapon.id) if weapon != null else "")
+	show_swing.rpc(peer, _follow_blow(player, weapon), outcome != Pelea.Outcome.MISSED, String(weapon.id) if weapon != null else "")
 	return outcome
+
+
+# Host: where the blow `player` has just struck went, from them (ZERO for a miss); a thrown weapon goes with it.
+func _follow_blow(player: PlayerBody, weapon: ItemData) -> Vector2:
+	if pelea.last_target == null or not is_instance_valid(pelea.last_target):
+		return Vector2.ZERO
+	if Pelea.is_thrown(weapon):
+		_land_thrown(player, weapon.id, to_local(pelea.last_target.global_position))
+	return pelea.last_target.global_position - player.global_position
+
+
+# bicho-que-se-ve-venir (player-movement "The attack button"): the swings that found nobody at the press look once
+# more as their stroke is drawn across. The host strikes; a client only turns its own player's stroke to what its
+# copy of the game shows in reach, as it does at the press.
+func _cross_strokes(delta: float) -> void:
+	for open: Pelea.Open in pelea.crossing(delta):
+		if not is_instance_valid(open.body) or not _can_swing(open.body):
+			continue
+		var player: PlayerBody = open.body
+		var peer: int = peer_of(player)
+		if peer <= 0 or has_left(peer):
+			continue
+		if not multiplayer.is_server():
+			var target := pelea.target_for(player, open.weapon, _own_creatures())
+			if target != null:
+				_land_swing(player, target.global_position - player.global_position, open.weapon)
+		elif pelea.look_again(player, open.weapon, _own_creatures()) != Pelea.Outcome.MISSED:
+			show_late_blow.rpc(peer, _follow_blow(player, open.weapon), String(open.weapon.id) if open.weapon != null else "")
+
+
+## bicho-que-se-ve-venir: the swing of `peer_id`'s player, which every peer has drawn as a miss, has struck something
+## `toward` them after all.
+@rpc("authority", "call_local", "reliable")
+func show_late_blow(peer_id: int, toward: Vector2, weapon_id: String) -> void:
+	var player := body(peer_id)
+	if player == null or not toward.is_finite():
+		return
+	_land_swing(player, toward, GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null)
+
+
+func _land_swing(player: PlayerBody, toward: Vector2, weapon: ItemData) -> void:
+	for node: Node in player.get_children():
+		var arc := node as SwingArc
+		if arc != null and not arc.is_queued_for_deletion() and not arc.landed:
+			arc.lands(toward, weapon)
 
 
 # Host (la-pelota): the weapon `player` threw leaves the hand and lies by what it hit, for whoever
