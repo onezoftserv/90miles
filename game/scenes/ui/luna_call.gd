@@ -15,6 +15,8 @@ const WIDE_PX: float = 260.0
 const TOP_PX: float = 120.0
 const BELL_EVERY_S: float = 6.0
 const BELL: StringName = &"rite_bell"
+## suena-y-tiembla: how long a phone shakes with each stroke of it.
+const BUZZ_S: float = 0.5
 ## How long the word of what happened stays from the first thing they press.
 const READ_S: float = 8.0
 ## A mouse that moves less than this in one go is a table that shook.
@@ -102,6 +104,9 @@ func _process(delta: float) -> void:
 		if _bell_in_s <= 0.0:
 			_bell_in_s = BELL_EVERY_S
 			PromiseMark.play_cue(BELL)
+			# suena-y-tiembla: a phone left on a table is felt across the room.
+			if TouchNames.on:
+				PadShake.shake(Vector2.ONE, BUZZ_S)
 	elif _read_s != INF:
 		_read_s -= delta
 		if _read_s <= 0.0:
