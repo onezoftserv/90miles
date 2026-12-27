@@ -163,6 +163,12 @@ func advance(delta: float) -> void:
 		low = true
 
 
+## al-despertar: how much longer the rain that falls now takes to put it out, of its `puts_out_s`. Only the host
+## counts how long it has been under it; on any other peer it may go out now.
+func rain_left_s(puts_out_s: float) -> float:
+	return maxf(puts_out_s - _wet_s, 0.0) if multiplayer.is_server() else 0.0
+
+
 # Under a weather that puts fires out for its `fire_extinguish_s` in a row (weather-daynight: a squall).
 func _rained_out(delta: float) -> bool:
 	var weather: WeatherData = null

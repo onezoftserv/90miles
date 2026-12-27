@@ -22,6 +22,15 @@ static func tuning() -> PuntosTuning:
 	return _tuning
 
 
+## al-despertar: the least that the boosts one can buy leave of the Sed's pace. Which ones a player carries is the
+## host's to know, so what is worked out on another peer goes by this.
+static func least_thirst_factor() -> float:
+	var least: float = 1.0
+	for boost: StringName in tuning().thirst_factor:
+		least *= minf(pow(tuning().thirst_factor[boost], tuning().max_rank.get(boost, 0)), 1.0)
+	return least
+
+
 ## A run that reached `islands_reached` islands banks its points in `perfil` (not saved), but for the `paid` it
 ## banked already (irse-tambien-cuenta). Returns the points it earned (what the bank had room for).
 static func earn(perfil: Perfil, islands_reached: int, paid: int = 0) -> int:
