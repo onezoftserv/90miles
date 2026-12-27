@@ -20,7 +20,7 @@ Lo que un socio te diría en el muelle, antes de salir. No cuenta las sorpresas.
 5. **La R es pa' acostarse:** de noche, bajo techo o junto a una candela; de día, a la sombra, a la hora de la siesta o con la balsa ya lista. El tiempo vuela mientras duermes; con socios, solo si se acuestan todos.
 6. **Habla con la gente, si hay.** Arrímate y deja la E apretada. La guardia viene en lancha y grita «¡Alto!»: a esa no te arrimes.
 7. **Sal de noche.** De día la lancha te ve. De noche, o con turbonada, no tanto. Párate en la balsa, donde salga «Zarpar», y deja la E apretada. Se zarpa desde una sola punta: cuando arriba te manden a zarpar y la E sea pa' arreglarla o ponerle algo, ahí mismo te dice pa' qué lado correrte.
-8. **En el mar, muévete por la balsa.** Párate en el costado izquierdo o en el derecho y deja la E apretada: la balsa va pa' ese lado. Una aleta se espanta de la misma forma, desde el costado por donde viene. Si ves la lancha, rema pa'l otro lado, o amárrate con la E en el medio.
+8. **En el mar, muévete por la balsa.** Párate en el costado izquierdo o en el derecho y deja la E apretada: la balsa va pa' ese lado. Una aleta se espanta de la misma forma, desde el costado por donde viene. Si ves la lancha, rema pa'l otro lado, o amárrate con la E en el medio. Con turbonada, amárrate también, que al que esté suelto lo tira al agua.
 9. **Al llegar, la balsa viene golpeada.** Arréglala antes de volver a salir, que floja no te lleva.
 
 Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: piensa quién quieres que la vea.
