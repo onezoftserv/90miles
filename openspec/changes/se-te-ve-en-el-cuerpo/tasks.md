@@ -14,3 +14,4 @@
 - [x] 12. No bush over a floor or under a roof
 - [x] 13. `test_se_te_ve_en_el_cuerpo_solo.gd` (1 player), `test_se_te_ve_en_el_cuerpo_net.gd` (host and client), and the tests of the pieces touched
 - [x] 14. Watched in the running game, before and after, frame by frame
+- [x] 15. What the readers found: no dive for who is raised in deep water; dry at once on the planks; the rope and the full hands however far, at a run and through a swing; the water under the figure; no fall and no splash for who joins; words, floats, marks and prompts over the dragged figure

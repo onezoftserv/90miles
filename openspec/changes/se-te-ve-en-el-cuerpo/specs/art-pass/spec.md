@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Whoever lies over water lies in it
-A player downed, dragged or dead over water, on an island or off a vessel, SHALL be drawn in it on every peer: the water line crosses the lying figure so that the legs and the lower rows are covered and the face is not, a ring of foam goes round it in place of the shadow, and it rises and sinks one pixel as a swimmer does. Who was up when they went down there SHALL go in with one splash; a body first seen lying in the water SHALL not. On sand the tide comes over, the figure SHALL go under step by step as the water rises, and come out as it falls. Getting up in the water is a swimmer's coming up. What the body does and where it is do not change. The same with exactly 1 player, offline.
+A player downed, dragged or dead over water, on an island or off a vessel, SHALL be drawn in it on every peer: the water line crosses the lying figure so that the legs and the lower rows are covered and the face is not, a ring of foam goes round it in place of the shadow, and it rises and sinks one pixel as a swimmer does. Who was up when they went down there SHALL go in with one splash; a body first seen lying in the water SHALL not. On sand the tide comes over, the figure SHALL go under step by step as the water rises, and come out as it falls. Which water it is SHALL be read under the figure as it is drawn, also when it lies off its body's place, behind whoever dragged it. At sea there is no shore between the water and a deck: who is hauled aboard while down SHALL be drawn dry on the planks in the frame this peer first hears of it, by their place or by their state, whichever comes first. Getting up in the water is a swimmer's coming up from the first frame, wherever they last stood dry: nobody stands on the water, dives in again or makes another splash, also while the body's own state has not yet said that it swims. What the body does and where it is do not change. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, downed off the beach
 - **GIVEN** one offline player swimming off the beach
@@ -22,6 +22,21 @@ A player downed, dragged or dead over water, on an island or off a vessel, SHALL
 - **GIVEN** a host lying in the shallows
 - **WHEN** a client joins
 - **THEN** the client draws them in the water with no splash
+
+#### Scenario: Solo, raised in deep water
+- **GIVEN** one offline player who lies in deep water
+- **WHEN** they are raised, and their next step comes some frames later
+- **THEN** their head comes up where they lay and they swim, with no jump, no dive and no splash
+
+#### Scenario: Hauled aboard while down
+- **GIVEN** two riders on a raft, one of them down in the water
+- **WHEN** the other pulls them out
+- **THEN** every peer draws them dry on the planks at once, with their shadow, and with no water line or foam
+
+#### Scenario: Left at the edge of the beach
+- **GIVEN** a host who drags the client's downed player out of the sea and lets go as soon as their body is on the sand
+- **WHEN** both peers draw them, their figure still over the water
+- **THEN** both show it lying in the water, and dry once it has been dragged onto the sand
 
 ### Requirement: The wind is not a walk
 A body on its feet that presses nothing SHALL keep its pose and the side it faces while the wind carries it: it stands, crouches or works as it did, with its feet apart and planted, and every few pixels a few grains of the ground run off under them, down the wind. One that walks SHALL be drawn walking the way it presses, against the wind or with it. Each peer SHALL tell the two apart from what it has: the motion it draws and the wind of the hour; nothing is sent. A roof, a wall or a lee that stops the wind stops this too. "Reducir destellos" changes nothing here. The same with exactly 1 player, offline.
@@ -131,7 +146,7 @@ A downed, dragged or dead player SHALL be drawn lying along the ground with the 
 - **THEN** no column between the feet and the crown is empty
 
 ### Requirement: The fall
-A player drawn on their feet who goes down or dies SHALL fall: for the tuning's fall time their standing frame turns over the feet toward the side they last faced, sliding so that its head comes down where the lying frame has it, at most 2 px off, then the lying frame is drawn and holds still for the tuning's hold. A body first seen lying, one that goes down in the water and one being dragged do not fall, and a downed body that dies does not fall again. Drawing only. Solo, the one player's death falls the same way.
+A player drawn on their feet who goes down or dies SHALL fall: for the tuning's fall time their standing frame turns over the feet toward the side they last faced, sliding so that its head comes down where the lying frame has it, at most 2 px off, then the lying frame is drawn and holds still for the tuning's hold. A body first seen lying (by the first word the peer has that it is down, its own or its meters'), one that goes down in the water and one being dragged do not fall, and a downed body that dies does not fall again. Drawing only. Solo, the one player's death falls the same way.
 
 #### Scenario: A solo death falls
 - **GIVEN** a solo run, offline, with exactly 1 player on their feet
@@ -143,13 +158,18 @@ A player drawn on their feet who goes down or dies SHALL fall: for the tuning's 
 - **WHEN** a peer first draws them
 - **THEN** they are drawn lying at once
 
+#### Scenario: Joining while a friend is down
+- **GIVEN** a host who lies downed, on the sand or in deep water
+- **WHEN** a client joins
+- **THEN** the client draws them lying from the first frame, with no fall and no splash
+
 #### Scenario: Solo, the head stays where it fell
 - **GIVEN** a solo player, offline, who falls to either side
 - **WHEN** the last frame of the fall and the first of the lying figure are compared
 - **THEN** the head is at the same place, at most 2 px off
 
 ### Requirement: Body gestures
-Every composed figure SHALL have gestures made from its own frames, in its own skin and clothing colours: blink, look round, work, swing, eat or drink, hurt, talk, cheer, row (from the side, with an oar), sit, nap and carry. While a player stands, walks or runs, their body SHALL show what it does on every peer: a blow that lands on them, a swing, an item taken, eating or drinking, rowing, timed work (a hold, a build, the bench) and a line they say, in that order when two happen at once, but for a swing begun after the blow, which takes the body, so that no blade swings by itself; a player who does nothing blinks every few seconds and now and then looks round. A body SHALL be drawn turned to what it works on, takes or swings at, and to the way it faces when a swing hits nothing. A throw SHALL always turn the thrower to who catches, and who catches SHALL turn to where the thing comes from before they take it. A player at a drum's or a teammate's weight walks with full hands, and keeps them so while the rope is taut, whatever they say. A gesture the feet hide SHALL end in its own time and not be shown at the next stop. With two crossings under way, each rider SHALL be seen to row on the one they ride. A rider tied to the raft and a player at the dominoes SHALL sit; a player who naps or sleeps outside a bed SHALL sit with their eyes shut. Gestures are drawing only and never move the body. All of it is the same with exactly 1 player, offline.
+Every composed figure SHALL have gestures made from its own frames, in its own skin and clothing colours: blink, look round, work, swing, eat or drink, hurt, talk, cheer, row (from the side, with an oar), sit, nap and carry. While a player stands, walks or runs, their body SHALL show what it does on every peer: a blow that lands on them, a swing, an item taken, eating or drinking, rowing, timed work (a hold, a build, the bench) and a line they say, in that order when two happen at once, but for a swing begun after the blow, which takes the body, so that no blade swings by itself; a player who does nothing blinks every few seconds and now and then looks round. A body SHALL be drawn turned to what it works on, takes or swings at, and to the way it faces when a swing hits nothing. A throw SHALL always turn the thrower to who catches, and who catches SHALL turn to where the thing comes from before they take it. A player at a drum's or a teammate's weight has full hands, standing, walking or running, and keeps them so while the rope is taut, whatever they say; only a blow that lands on them and a swing of their own take the hands from it, for as long as they last. A gesture the feet hide SHALL end in its own time and not be shown at the next stop. With two crossings under way, each rider SHALL be seen to row on the one they ride. A rider tied to the raft and a player at the dominoes SHALL sit; a player who naps or sleeps outside a bed SHALL sit with their eyes shut. Gestures are drawing only and never move the body. All of it is the same with exactly 1 player, offline.
 
 #### Scenario: A solo player takes a rain catcher down
 - **GIVEN** a 1-player run, offline, whose player stands to the right of a rain catcher, facing away from it
@@ -195,6 +215,16 @@ Every composed figure SHALL have gestures made from its own frames, in its own s
 - **GIVEN** a host who drags the client's downed player
 - **WHEN** they say a line on the way
 - **THEN** both peers draw them hauling, not talking, until they let go
+
+#### Scenario: Solo, a blow struck with full hands
+- **GIVEN** one offline player who carries a heavy find
+- **WHEN** they swing a machete
+- **THEN** the arm goes with the blade through the three steps of the swing, and then both hands are on the load again
+
+#### Scenario: Running with a friend on the rope
+- **GIVEN** a host who runs while they drag the client's downed player
+- **WHEN** both peers draw them
+- **THEN** both show their hands on the rope, at the pace of a run
 
 #### Scenario: A throw to any side
 - **GIVEN** a player who throws a ball or a gift to a teammate at any angle
@@ -289,7 +319,7 @@ A player on a scrub cell SHALL be drawn with that cell's bush in front of their 
 - **THEN** no bush front is drawn over them
 
 ### Requirement: What is dragged has weight
-A downed teammate who is dragged SHALL be drawn with a rope to whoever drags them, coming along in tugs, leaving a furrow and dust in dry sand. The dragged figure SHALL be drawn behind the one who drags, clear of their feet, and the one who drags in front of it; it is eased there and back in whole pixels, and only the drawing is. A heavy find carried by one SHALL be drawn low on the ground on such a rope, with the same tugs and furrow; carried by two it hangs between them and bobs with their steps; let go, it drops and the sand jumps. The furrow fades. Their real places and speeds do not change.
+A downed teammate who is dragged SHALL be drawn with a rope to whoever drags them, coming along in tugs, leaving a furrow and dust in dry sand. The dragged figure SHALL be drawn behind the one who drags, clear of their feet, and the one who drags in front of it; it is eased there and back in whole pixels, and only the drawing is. The rope SHALL stay between the same two for as long as the drag lasts, on every peer, however far ahead the one who drags has gone and whoever else stands by the way. What is said, written, marked or offered over the dragged one SHALL stand over their figure, not over their body's place. A heavy find carried by one SHALL be drawn low on the ground on such a rope, with the same tugs and furrow; carried by two it hangs between them and bobs with their steps; let go, it drops and the sand jumps. The furrow fades. Their real places and speeds do not change.
 
 #### Scenario: Solo, a drum
 - **GIVEN** one offline player hauling a drum over the beach
@@ -300,6 +330,16 @@ A downed teammate who is dragged SHALL be drawn with a rope to whoever drags the
 - **GIVEN** a host dragging the client's downed player
 - **WHEN** both peers draw them
 - **THEN** both show the rope between the two, though only the host is told who drags
+
+#### Scenario: The one who drags does not wait
+- **GIVEN** a host and two clients, the host dragging one of them past the other
+- **WHEN** the host walks on until they are more than eight tiles ahead
+- **THEN** all three peers still show the rope from the host's hands to the one they drag, and it is gone when they let go
+
+#### Scenario: The dragged one speaks
+- **GIVEN** a host who dragged the client's downed player and let go
+- **WHEN** the downed player says a quick phrase, and a wound of theirs is healed
+- **THEN** on both peers the bubble's tail comes down on the lying figure, and "Sin sangrado" rises over it
 
 #### Scenario: Solo, nobody to drag
 - **GIVEN** one offline player who goes down

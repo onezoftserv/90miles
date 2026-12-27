@@ -35,6 +35,7 @@ var splashed: bool = false
 var _seen_up: bool = false
 var _lay: bool = false
 var _at_sea: bool = false
+var _rode: bool = false
 var _clock_s: float = 0.0
 var _side: float = 1.0
 var _drawn: Array = []
@@ -62,13 +63,15 @@ func step(delta: float, body: PlayerBody, crossing: Crossing, lies: bool) -> voi
 	if not _lay:
 		depth = there
 		splashed = _seen_up and there > 0.0
-	elif crossing != null and there > depth:
-		# Off a vessel there is no shore to go down from.
+	elif crossing != null:
+		# Off a vessel there is no shore to go down from, nor to come up by: hauled out, they are dry on the planks. A
+		# joiner may have had the body before the crossing: that is no going in.
+		splashed = _rode and there > depth
 		depth = there
-		splashed = true
 	else:
 		depth = move_toward(depth, there, delta * (DRAGGED_PX_S if body.movement_state == MovementStep.Move.DRAGGED else TIDE_PX_S))
 	_lay = true
+	_rode = crossing != null
 
 
 ## Whether there is water over it now.
@@ -113,13 +116,13 @@ func _cuts(look: PlayerLook) -> Vector3:
 	return Vector3(-1.0 if look.sprite.flip_h else 1.0, minf(covered, CHEST_PX), covered)
 
 
-# How deep `body` would lie where it is now.
+# How deep the figure of `body` would lie where it is drawn now: one who was dragged lies off their place.
 func _depth_of(body: PlayerBody, crossing: Crossing) -> int:
 	if crossing != null:
 		var peer: int = crossing.peer_of(body)
 		match crossing.rider_state(peer):
 			Crossing.Rider.IN_WATER:
-				_at_sea = true
+				_at_sea = not crossing.has_come_aboard(peer)
 			Crossing.Rider.DEAD:
 				# It stays where it died; one first seen dead is in the water unless it lies on its deck.
 				if not _lay:
@@ -127,10 +130,11 @@ func _depth_of(body: PlayerBody, crossing: Crossing) -> int:
 			_:
 				_at_sea = false
 		return FULL if _at_sea else 0
-	if not TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
+	var off: Vector2 = DragLook.off_of(body)
+	if not TerrainQuery.is_water(body.terrain.terrain_at(Vector2i(((body.position + off) / PlayerBody.TILE_SIZE).floor()))):
 		return 0
 	var tuning: WaterTuning = WaterTuning.standard()
-	return clampi(WadeDepth.sink_at(body.terrain, body.global_position + body.drawn_off, tuning) * PER_WADE_PX + AT_LEAST, 1, FULL)
+	return clampi(WadeDepth.sink_at(body.terrain, body.global_position + off, tuning) * PER_WADE_PX + AT_LEAST, 1, FULL)
 
 
 func _draw() -> void:

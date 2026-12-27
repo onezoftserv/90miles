@@ -21,6 +21,8 @@ const FEET: Vector2 = Vector2(0.0, PlayerLook.FEET_PX)
 ## A stroke that is heard, and a step.
 const STROKE: StringName = &"stroke"
 const STEPS: Array[StringName] = [&"walk", &"run", &"carry"]
+## What the body of one who lies says it does.
+const LYING_STATES: Array[MovementStep.Move] = [MovementStep.Move.WALK, MovementStep.Move.DRAGGED]
 const CLIMB_PROMPT: StringName = &"climb_aboard"
 const PULL_PROMPT: StringName = &"pull"
 ## Where the water runs off a body, from its feet up.
@@ -50,6 +52,9 @@ var _over: Vector2 = Vector2.ZERO
 var _drip: float = 0.0
 ## Whether the last dry ground it stood on was a cliff's.
 var _on_cliff: bool = false
+## se-te-ve-en-el-cuerpo: whether it got up in the water and its state, which is still the lying body's, has not said yet
+## that it swims.
+var _up_in_water: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -85,10 +90,11 @@ func read(body: PlayerBody, delta: float) -> void:
 	_now.put = false
 	_now.depth = WaterTuning.SWIM_SINK
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
-	var lies: bool = body.downed or (meters != null and meters.dead)
+	var lies: bool = BodyLook.is_down(body) or (meters != null and meters.dead)
 	var lay_in_water: bool = lying.wet()
 	lying.step(delta, body, crossing, lies)
-	if lies or body.movement_state == MovementStep.Move.DRAGGED:
+	_up_in_water = lying.wet() if lies else _up_in_water and crossing == null and body.movement_state in LYING_STATES and TerrainQuery.is_water(body.terrain.terrain_at(body.cell()))
+	if lies or (body.movement_state == MovementStep.Move.DRAGGED and not _up_in_water):
 		_now.is_in = WaterPassage.In.NOWHERE
 	elif crossing != null:
 		_read_sea(body)
@@ -139,7 +145,7 @@ func pose_for(picked: PlayerPose.Pose) -> PlayerPose.Pose:
 	var swims: bool = picked == PlayerPose.Pose.SWIM or picked == PlayerPose.Pose.FLOAT
 	if swims and _now.is_in == WaterPassage.In.DRY:
 		return PlayerPose.Pose.WALK if _look.facing.moving() else PlayerPose.Pose.STANDING
-	if crossing != null and _now.is_in == WaterPassage.In.WATER and (picked == PlayerPose.Pose.STANDING or picked == PlayerPose.Pose.WALK or picked == PlayerPose.Pose.RUN):
+	if (crossing != null or _up_in_water) and _now.is_in == WaterPassage.In.WATER and (picked == PlayerPose.Pose.STANDING or picked == PlayerPose.Pose.WALK or picked == PlayerPose.Pose.RUN):
 		return PlayerPose.Pose.SWIM
 	return picked
 
@@ -269,6 +275,11 @@ func _read_ground(body: PlayerBody) -> void:
 		if was == WaterPassage.In.DRY and _on_cliff:
 			# cuando-toca-el-agua: whoever goes over with crouch held is under from the first instant, and falls all the same.
 			_now.by = WaterPassage.By.CLIFF
+	elif _up_in_water:
+		# Where it lay it swims or stands, and has come from nowhere.
+		_now.is_in = WaterPassage.In.WATER
+		_now.by = WaterPassage.By.GROUND
+		_now.depth = WadeDepth.depth_of(body, tuning)
 	elif body.movement_state == MovementStep.Move.SWIM or body.movement_state == MovementStep.Move.FLOAT:
 		if was == WaterPassage.In.DRY and WadeDepth.by_water(body) and not TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):
 			# Its body stepped back onto the sand before its state did: no way into the water.

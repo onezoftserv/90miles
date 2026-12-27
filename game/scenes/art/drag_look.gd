@@ -18,6 +18,9 @@ const SAG_PX: float = 2.0
 ## Whoever pulls is within this many tiles and in the way it goes.
 const REACH_TILES: float = 8.0
 const IN_LINE: float = 0.85
+## se-te-ve-en-el-cuerpo: the rope changes hands only once the body has come this far another way: a late word of the
+## host's sets it back a little.
+const ASTRAY_PX: float = 16.0
 ## A puller's hands are full this long after the last frame it was seen pulling.
 const LET_GO_S: float = 0.12
 ## se-te-ve-en-el-cuerpo: how far from the puller's place the lying figure is drawn, in px: beside them, below them
@@ -40,6 +43,7 @@ var _tug_s: float = 0.0
 var _tugs: int = 0
 var _pulls_s: float = 0.0
 var _behind_at: Vector2 = Vector2.ZERO
+var _astray_px: float = 0.0
 
 
 func _init() -> void:
@@ -59,6 +63,7 @@ func step(delta: float, look: PlayerLook, body: PlayerBody) -> void:
 	var moves: bool = look.facing.moving()
 	if gone.length() > 0.01:
 		_way = gone.normalized()
+		_astray_px = 0.0 if is_instance_valid(puller) and _comes_to(puller, body) else _astray_px + gone.length()
 	var was: PlayerBody = puller
 	if look.pose != PlayerPose.Pose.DRAGGED or not is_instance_valid(puller):
 		puller = null
@@ -96,6 +101,11 @@ static func behind_of(body: PlayerBody) -> Vector2:
 	return look.acts.drag.behind if look != null and look.acts.drag != null else Vector2.ZERO
 
 
+## How far from the place of `body` its figure is drawn by both: behind the host's word of it, and behind whoever drags it.
+static func off_of(body: PlayerBody) -> Vector2:
+	return body.drawn_off + behind_of(body)
+
+
 # Away from the puller while there is one, and where it was left once they let go. On its feet again it comes back to
 # its place, once it stands.
 func _step_behind(delta: float, look: PlayerLook, body: PlayerBody, gone: Vector2) -> void:
@@ -128,21 +138,33 @@ func _step_tug(delta: float, body: PlayerBody) -> void:
 
 
 # Who drags `body`: the host's own answer, else the nearest free player it is coming straight toward. A captive
-# who is down is a soldier's to drag (SquadLook), never a teammate's who happens to stand that way.
+# who is down is a soldier's to drag (SquadLook), never a teammate's who happens to stand that way. Whoever had the rope
+# has it still, however far off, for they walk faster than it comes, and a friend it passes takes none: until it has
+# come some way straight toward another.
 func _puller_of(body: PlayerBody) -> PlayerBody:
 	if body.captive:
 		return null
 	var known := body.drag_handle.dragger as PlayerBody
 	if known != null and is_instance_valid(known):
 		return known
-	var best: PlayerBody = null
+	var best: PlayerBody = puller if is_instance_valid(puller) and _may_pull(puller, body) else null
+	if best != null and _astray_px < ASTRAY_PX:
+		return best
 	var best_px: float = REACH_TILES * IslandLayout.TILE
 	for node: Node in body.get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var mate := node as PlayerBody
-		if mate == null or mate == body or mate.multiplayer != body.multiplayer or mate.downed or mate.captive or mate.left_island:
+		if mate == null or not _may_pull(mate, body):
 			continue
-		var to: Vector2 = mate.global_position - body.global_position
-		if to.length() <= best_px and to.normalized().dot(_way) >= IN_LINE:
+		var gap: float = mate.global_position.distance_to(body.global_position)
+		if gap <= best_px and _comes_to(mate, body):
 			best = mate
-			best_px = to.length()
+			best_px = gap
 	return best
+
+
+static func _may_pull(mate: PlayerBody, body: PlayerBody) -> bool:
+	return mate != body and mate.multiplayer == body.multiplayer and not (mate.downed or mate.captive or mate.left_island)
+
+
+func _comes_to(mate: PlayerBody, body: PlayerBody) -> bool:
+	return (mate.global_position - body.global_position).normalized().dot(_way) >= IN_LINE

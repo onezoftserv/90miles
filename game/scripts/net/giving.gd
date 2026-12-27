@@ -32,7 +32,7 @@ class Gift:
 
 	## Where it goes to now.
 	func place() -> Vector2:
-		return to.global_position + to.drawn_off + DragLook.behind_of(to) if is_instance_valid(to) else at
+		return to.global_position + DragLook.off_of(to) if is_instance_valid(to) else at
 
 
 var session: CoopSession = null

@@ -301,6 +301,56 @@ func test_a_swing_begun_after_the_blow_has_its_arm() -> void:
 	assert_eq(look.sprite.animation, &"swing_side", "who strikes back is seen to")
 
 
+func test_full_hands_let_go_for_a_swing_and_no_longer() -> void:
+	_start()
+	for burden: String in ["a heavy find", "a rope"]:
+		look.step(STEP_S)
+		me.heavy_hands = burden == "a heavy find"
+		var hold := func() -> void:
+			if burden == "a rope":
+				look.acts.drag._pulls_s = DragLook.LET_GO_S
+		hold.call()
+		look.step(STEP_S)
+		assert_eq(look.sprite.animation, &"carry_down", "%s in both hands" % burden)
+		var arc := SwingArc.new()
+		arc.direction = Vector2.RIGHT
+		me.add_child(arc)
+		arc.set_process(false)
+		var frames: Dictionary[int, bool] = {}
+		for i: int in 13:
+			hold.call()
+			look.step(STEP_S)
+			arc._process(STEP_S)
+			assert_true(arc.visible, "the blade is drawn")
+			assert_eq(look.sprite.animation, &"swing_side", "%s: with its arm, frame %d" % [burden, i])
+			frames[look.sprite.frame] = true
+		assert_eq(frames.size(), 3, "all three steps of it")
+		arc.free()
+		for i: int in 6:
+			hold.call()
+			look.step(STEP_S)
+		assert_eq(look.sprite.animation, &"carry_side", "%s: and then both hands on it again" % burden)
+		look.facing.turn(Vector2.DOWN)
+		me.heavy_hands = false
+		_watch(0.2)
+
+
+func test_a_rope_is_in_both_hands_on_the_run_too() -> void:
+	_start()
+	look.step(STEP_S)
+	me.movement_state = MovementStep.Move.RUN
+	for i: int in 30:
+		me.position.x += 6.0 * 16.0 * STEP_S
+		look.acts.drag._pulls_s = DragLook.LET_GO_S
+		look.step(STEP_S)
+	assert_eq([look.pose, look.sprite.animation], [PlayerPose.Pose.RUN, &"carry_side"])
+	assert_almost_eq(look.sprite.speed_scale * look.sprite.sprite_frames.get_animation_speed(&"carry_side"), PlayerPose.RUN_FPS, 0.5, "at the pace of a run")
+	for i: int in 30:
+		me.position.x += 6.0 * 16.0 * STEP_S
+		look.step(STEP_S)
+	assert_eq(look.sprite.animation, &"run_side", "and with empty hands they pump again")
+
+
 func test_a_throw_turns_the_thrower_whatever_the_angle() -> void:
 	_start()
 	for degrees: int in range(0, 360, 5):
@@ -539,6 +589,65 @@ func test_who_goes_down_swimming_lies_in_the_water() -> void:
 	assert_true(look.sprite.visible)
 
 
+# Down in the water for real, for `seconds`: the body steps as the host has it.
+func _lie_down(seconds: float) -> void:
+	me.meters.last_stand = true
+	for i: int in roundi(seconds / STEP_S):
+		me.advance(STEP_S)
+		look.step(STEP_S)
+
+
+# Raised there, their own step still says dry ground for `late_s`: as one frame, or a whole round trip on a guest's line.
+func test_raised_in_deep_water_they_come_up_where_they_lay() -> void:
+	for case: Array in [[1, STEP_S], [8, STEP_S], [90, STEP_S], [2, 0.2]]:
+		var late: int = case[0]
+		var frame_s: float = case[1]
+		_start()
+		_over(DataEnums.Terrain.DEEP)
+		# The last dry ground they stood on was a cliff's.
+		look.water._on_cliff = true
+		me.movement_state = MovementStep.Move.SWIM
+		_watch(1.0)
+		_lie_down(1.0)
+		assert_eq(me.movement_state, MovementStep.Move.WALK, "a body that lies takes no step")
+		var plunges: Array[int] = [0]
+		var heads: Array[int] = [0]
+		look.water.plunged.connect(func(_at: Vector2, _hard: bool) -> void: plunges[0] += 1)
+		look.water.surfaced.connect(func(_at: Vector2) -> void: heads[0] += 1)
+		assert_true(me.meters.revive())
+		var wrong: PackedStringArray = []
+		for i: int in late + 60:
+			if i >= late:
+				me.advance(frame_s)
+			look.step(frame_s)
+			if look.pose != PlayerPose.Pose.SWIM or not look.sprite.visible or look.water.flails() or look.shadow.visible or not _param(&"water_line_on"):
+				wrong.append("frame %d: %s, %s" % [i, PlayerPose.Pose.keys()[look.pose], WaterPassage.Act.keys()[look.water.passage.act]])
+		assert_eq(wrong.size(), 0, "%d frames of %s s: a swimmer all along: %s" % [late, frame_s, ", ".join(wrong.slice(0, 3))])
+		assert_eq([plunges[0], heads[0]], [0, 1], "their head comes up once, and nobody dives in")
+		me.terrain = _ground_of(func(_x: int) -> int: return DataEnums.Terrain.BEACH)
+		me.advance(STEP_S)
+		_watch(1.0)
+		assert_eq(look.pose, PlayerPose.Pose.STANDING, "and out of the water they stand")
+
+
+func test_raised_in_the_shallows_they_get_up_on_their_feet() -> void:
+	_start()
+	me.terrain = _ground_of(func(x: int) -> int: return DataEnums.Terrain.BEACH if x < 20 else DataEnums.Terrain.SHALLOWS)
+	me.position = Vector2(20.0 * 16.0 + 4.0, 10.0 * 16.0)
+	me.advance(STEP_S)
+	_watch(1.0)
+	assert_true(look.water.passage.wading(), "they stand in it")
+	_lie_down(1.0)
+	assert_true(look.water.lying.wet())
+	assert_true(me.meters.revive())
+	for i: int in 40:
+		if i >= 6:
+			me.advance(STEP_S)
+		look.step(STEP_S)
+		assert_eq(look.pose, PlayerPose.Pose.STANDING, "on the bottom, frame %d" % i)
+	assert_true(look.water.passage.wading())
+
+
 func test_the_tide_comes_over_who_lies_on_the_sand() -> void:
 	_start()
 	_over(DataEnums.Terrain.BEACH)
@@ -577,6 +686,31 @@ func test_one_first_seen_lying_in_the_water_makes_no_splash() -> void:
 	look.step(STEP_S)
 	assert_true(look.water.lying.floats())
 	assert_false(look.water.lying.splashed)
+
+
+# The host's word that somebody lies comes in two parts: the meters with the body itself, the body's own flag later.
+func test_one_first_seen_down_neither_falls_nor_splashes() -> void:
+	for ground: DataEnums.Terrain in [DataEnums.Terrain.DEEP, DataEnums.Terrain.BEACH]:
+		_start()
+		me.terrain = _ground_of(func(_x: int) -> int: return ground)
+		me.position = Vector2(20.0 * 16.0, 10.0 * 16.0)
+		me.meters.last_stand = true
+		me.downed = false
+		look.free()
+		look = (load("res://scenes/art/player_look.tscn") as PackedScene).instantiate() as PlayerLook
+		me.add_child(look)
+		look.set_process(false)
+		var plunges: Array[int] = [0]
+		look.water.plunged.connect(func(_at: Vector2, _hard: bool) -> void: plunges[0] += 1)
+		for i: int in 60:
+			me.downed = i >= 3
+			look.step(STEP_S)
+			assert_eq([look.pose, look.falling()], [PlayerPose.Pose.DOWNED, false], "lying from the first, frame %d" % i)
+			assert_eq(look.water.lying.floats(), ground == DataEnums.Terrain.DEEP)
+		assert_eq(plunges[0], 0)
+		assert_true(me.meters.revive())
+		_watch(0.6)
+		assert_false(PlayerPose.lies(look.pose), "and up when both say so")
 
 
 # --- the wind ----------------------------------------------------------------------------------------

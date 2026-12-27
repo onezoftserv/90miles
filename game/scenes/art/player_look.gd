@@ -174,11 +174,12 @@ func step(delta: float) -> void:
 	var let_go: Vector2 = body.net.motion.let_go if body.net != null else Vector2.ZERO
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
-	facing.lies = body.downed or dead
+	var down: bool = BodyLook.is_down(body)
+	facing.lies = down or dead
 	facing.observe(stance.of_its_own(body.global_position + body.drawn_off - let_go + water.way(), body, facing, delta), delta)
 	water.face()
 	position = ride_px + body.drawn_off + water.lag()
-	pose = water.pose_for(PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving(), BodyLook.seat_of(body)))
+	pose = water.pose_for(PlayerPose.pick(body.movement_state, body.stealth_state, down, dead, facing.moving(), BodyLook.seat_of(body)))
 	acts.step(delta, self, body)
 	_step_fall(delta)
 	_step_need(body, meters, delta)
@@ -314,7 +315,7 @@ func _draw_pose(heavy: bool = false) -> void:
 	var drawn: PlayerPose.Pose = PlayerPose.Pose.STANDING if falling() else pose
 	var moving: bool = facing.moving() or water.keeps_up()
 	var animation: StringName = PlayerPose.animation(drawn, facing.dir, moving)
-	if (heavy or acts.hands_full) and drawn in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK]:
+	if (heavy or acts.hands_full) and drawn in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK, PlayerPose.Pose.RUN]:
 		animation = StringName("carry_" + String(Facing.row_name(facing.dir)))
 	if not sprite.sprite_frames.has_animation(animation):
 		return
@@ -324,8 +325,9 @@ func _draw_pose(heavy: bool = false) -> void:
 	if acts.held != &"" and sprite.sprite_frames.has_animation(acts.held):
 		_hold_frame(acts.held, acts.held_frame)
 		return
-	# se-te-ve-en-el-cuerpo: hands that hold a load or a rope do nothing else, but a blow bends any body.
-	var free: bool = gesture.now == BodyGesture.HURT or not (heavy or acts.hands_full)
+	# se-te-ve-en-el-cuerpo: hands that hold a load or a rope do nothing else, but a blow bends any body, and a blade is
+	# always in a hand.
+	var free: bool = gesture.now in [BodyGesture.HURT, BodyGesture.SWING] or not (heavy or acts.hands_full)
 	var doing: StringName = _gesture_animation() if free else &""
 	if water.flails():
 		_hold_frame(BodyGesture.animation(BodyGesture.CHEER, Facing.row_name(facing.dir)), water.flail_frame())

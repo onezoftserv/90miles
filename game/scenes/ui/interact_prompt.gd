@@ -1354,10 +1354,12 @@ func _draw() -> void:
 # shows or not, and above its hidden mark.
 func _over_player(player: PlayerBody) -> Vector2:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
-	var origin: Vector2 = (to_hud.call(canvas.origin) as Vector2).round()
+	# se-te-ve-en-el-cuerpo: over the figure, wherever it is drawn: one who is dragged lies off their place.
+	var off: Vector2 = DragLook.off_of(player)
+	var origin: Vector2 = (to_hud.call(canvas * off) as Vector2).round()
 	var tag := player.get_node_or_null(^"NameTag") as NameTag
 	var raised: float = tag.raised_px() if tag != null and tag.visible else 0.0
-	var label_top: Vector2 = to_hud.call(canvas * Vector2(0.0, NameTag.label_top_over(player) - raised))
+	var label_top: Vector2 = to_hud.call(canvas * Vector2(0.0, NameTag.label_top_over(player) - raised + off.y))
 	var bottom: float = roundf(label_top.y) - PLAYER_GAP_PX
 	if is_instance_valid(marks) and marks.has_marker(player):
 		bottom = minf(bottom, marks.marker_rect(player).position.y - PLAYER_GAP_PX)
@@ -1456,13 +1458,14 @@ func _under_feet(rect: Rect2, box: Vector2) -> Rect2:
 
 
 ## letra-clara: where `player`'s drawn body lies in HUD pixels: from the top of its drawn head in the
-## current pose to its feet line, BODY_HALF_WIDTH_PX either side of its position.
+## current pose to its feet line, BODY_HALF_WIDTH_PX either side of where it is drawn.
 func body_rect(player: PlayerBody) -> Rect2:
 	var canvas: Transform2D = player.get_global_transform_with_canvas()
 	var look := player.get_node_or_null(NodePath(NameTag.LOOK_NAME)) as BodyLook
 	var head: float = look.head_y() if look != null else PlayerPose.OFFSET.y
-	var top: Vector2 = to_hud.call(canvas * Vector2(-BODY_HALF_WIDTH_PX, head))
-	var feet: Vector2 = to_hud.call(canvas * Vector2(BODY_HALF_WIDTH_PX, FEET_BELOW_PX))
+	var off: Vector2 = DragLook.off_of(player)
+	var top: Vector2 = to_hud.call(canvas * (Vector2(-BODY_HALF_WIDTH_PX, head) + off))
+	var feet: Vector2 = to_hud.call(canvas * (Vector2(BODY_HALF_WIDTH_PX, FEET_BELOW_PX) + off))
 	return Rect2(top, feet - top)
 
 
