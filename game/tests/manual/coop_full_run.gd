@@ -1727,7 +1727,10 @@ func _host_turtle(island_number: int) -> bool:
 			_body(peer).global_position = _raft().global_position if _raft() != null else shore + Vector2(TILE * 8.0, 0.0)
 	_hooked("island %d: %s beside Vieja, %s far off" % [island_number, riders, stayers])
 	await _seconds(0.5)
-	var answer: Dictionary = await _ask(1, "route", {"id": "turtle"}, 30.0)
+	# uno-se-apura: with a friend left ashore the first press only asks; the second one leaves.
+	var asks: bool = not stayers.is_empty()
+	var answer: Dictionary = await _ask(1, "route", {"id": "turtle", "asks": asks}, 30.0)
+	_check("island %d: the first press %s" % [island_number, "asks about who stays" if asks else "leaves"], bool(answer.get("asked", false)) == asks, str(answer))
 	var two_gone := func() -> bool: return session.has_left(riders[0]) and session.has_left(riders[1])
 	_check("island %d: client 1 and the nearest ride Vieja" % island_number, bool(answer.get("left", false)) and await _wait_for("both riders gone", two_gone, 10.0), "%s, left %s" % [answer, riders.map(func(p: int) -> bool: return session.has_left(p))])
 	_check("island %d: the others keep the island" % island_number, stayers.all(func(p: int) -> bool: return not session.has_left(p)), str(stayers))
@@ -2031,7 +2034,7 @@ func _run_task(serial: int, task: Dictionary) -> void:
 		"feed":
 			answer = await _do_feed(int(task.count))
 		"route":
-			answer = await _do_route(StringName(str(task.id)))
+			answer = await _do_route(StringName(str(task.id)), bool(task.get("asks", false)))
 		_:
 			_check("a known task", false, act)
 	_intent()
@@ -2271,13 +2274,21 @@ func _do_feed(count: int) -> Dictionary:
 	return {"fed": vieja.fed}
 
 
-## Asks the host to start route `id` for this player; true once it is at sea.
-func _do_route(id: StringName) -> Dictionary:
+## Asks the host to start route `id` for this player; `left` once it is at sea. `asks`: friends stay ashore, so the first
+## press must only ask (`asked`), and the second one leaves.
+func _do_route(id: StringName, asks: bool = false) -> Dictionary:
 	await _seconds(0.5)
 	session.start_route(id)
 	var gone := func() -> bool: return session.has_left(_me())
+	var asked: bool = false
+	if asks:
+		# uno-se-apura: who stays ashore is asked about once, so nobody has left yet; the same press again leaves.
+		await _seconds(1.5)
+		asked = not session.has_left(_me())
+		if asked:
+			session.start_route(id)
 	var left: bool = await _wait_for("at sea by %s here" % id, gone, 15.0, true)
-	return {"left": left}
+	return {"left": left, "asked": asked}
 
 
 func _report_and_quit() -> void:
