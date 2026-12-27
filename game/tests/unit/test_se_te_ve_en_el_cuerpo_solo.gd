@@ -82,7 +82,7 @@ func test_every_bite_there_is_shows_on_the_body_each_time() -> void:
 		me.meters.health = 90.0
 		_watch(1.5)
 		var before: int = look.hurt_blink().starts
-		var guest := HurtCues.health_watch()
+		var guest := MeterWatch.of_health()
 		guest.observe(90.0, false, STEP_S)
 		var seen: float = 90.0
 		var hits: int = 0
@@ -149,7 +149,7 @@ func test_no_steady_drain_shows_as_a_blow() -> void:
 			# The worst poison there is, over its whole time.
 			me.meters.add_over_time(DataEnums.Meter.HEALTH, -20.0, 20.0, &"hormigas")
 		var before: int = look.hurt_blink().starts
-		var guest := HurtCues.health_watch()
+		var guest := MeterWatch.of_health()
 		var seen: float = me.meters.health
 		guest.observe(seen, false, STEP_S)
 		var hits: int = 0
@@ -182,8 +182,8 @@ func test_a_night_that_races_by_shows_no_blow() -> void:
 		if what == "nothing":
 			me.meters.add_over_time(DataEnums.Meter.HEALTH, -20.0, 20.0, &"hormigas")
 		var before: int = look.hurt_blink().starts
-		var guest := HurtCues.health_watch()
-		HurtCues.sort_health(guest, me.meters, STEP_S)
+		var guest := MeterWatch.of_health()
+		MeterWatch.sort_health(guest, me.meters, STEP_S)
 		var seen: float = me.meters.health
 		var hits: int = 0
 		for frame: int in 60 * 3:

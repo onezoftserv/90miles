@@ -12,8 +12,9 @@ extends RefCounted
 ## - swim: copies of walk frames 1 and 3 (art-sprite-polish D1: a 1 px bob above the line);
 ## - downed (art-sprite-polish D8, LIE): from the down-facing walk frame 0, the rows below the
 ##   shoulders (20 on) turned 90 degrees clockwise ((x, y) -> (31 - y, x)) and moved 8 px down, the
-##   head block with its neck row (rows 0-17) moved by (5, 13) unturned, and the shoulder rows 18-19
-##   left out; its second frame lifts columns 7-11 (the chest) by 1 px;
+##   head block with its neck row (rows 0-17) moved by (3, 13) unturned, and the shoulder rows 18-19
+##   left out; its second frame lifts the turned body's columns 7-11 (the chest) by 1 px, not the hair or the
+##   hat over them (se-te-ve-en-el-cuerpo);
 ## - dead: downed frame 0.
 
 const CELL: int = 32
@@ -24,7 +25,7 @@ const CROUCH_DELETED_ROWS: Array[int] = [21, 22, 23, 27, 28, 29]
 const DOWNED_DROP: int = 8
 const NECK_ROW: int = 18
 const LIE_DELETED_ROWS: Array[int] = [18, 19]
-const HEAD_SHIFT: Vector2i = Vector2i(5, 13)
+const HEAD_SHIFT: Vector2i = Vector2i(3, 13)
 const CHEST_FIRST: int = 7
 const CHEST_LAST: int = 11
 const NEIGHBOURS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
@@ -34,7 +35,7 @@ const FAMILIES: Array[StringName] = [&"walk", &"crouch", &"swim", &"downed", &"d
 ## part's with three torso rows taken out (BOY_SHRINK_ROWS on a frame at rest, one row higher on a
 ## raised one, WALK_BOBS), everything above them down; his pose rules are the grown ones moved to his
 ## rows: the crouch deletes rows 23 and 27-29, rows above 23 down 4 px and rows 24-26 down 3 px; lying,
-## his head block (rows 0-20) moves by (5, 10) unturned, his neck row 21 is left out, and the rows
+## his head block (rows 0-20) moves by (3, 10) unturned, his neck row 21 is left out, and the rows
 ## below turn to (33 - y, x + 8); the breath frame lifts columns 9-11.
 const BOY: StringName = &"boy"
 const WALK_BOBS: Array[int] = [0, -1, -1, 0, -1, -1]
@@ -42,7 +43,7 @@ const BOY_SHRINK_ROWS: Array[int] = [19, 21, 23]
 const BOY_CROUCH_DELETED_ROWS: Array[int] = [23, 27, 28, 29]
 const BOY_NECK_ROW: int = 21
 const BOY_LIE_DELETED_ROWS: Array[int] = [21]
-const BOY_HEAD_SHIFT: Vector2i = Vector2i(5, 10)
+const BOY_HEAD_SHIFT: Vector2i = Vector2i(3, 10)
 const BOY_TURN_END: int = 33
 const BOY_CHEST_FIRST: int = 9
 const BOY_CHEST_LAST: int = 11
@@ -53,7 +54,7 @@ const BOY_CHEST_LAST: int = 11
 const PANZA: StringName = &"panza"
 const PANZA_CROUCH_DELETED_ROWS: Array[int] = [19, 20, 21, 27, 28, 29]
 
-enum Rule { CROUCH, TURN_DOWN, CHEST_LIFT, LIE, CROUCH_BOY, LIE_BOY, CHEST_LIFT_BOY, SHRINK_REST, SHRINK_RAISED, CROUCH_PANZA }
+enum Rule { CROUCH, TURN_DOWN, LIE_BREATH, LIE, CROUCH_BOY, LIE_BOY, LIE_BREATH_BOY, SHRINK_REST, SHRINK_RAISED, CROUCH_PANZA }
 
 
 ## The cells of a pose family on the frame layout.
@@ -90,7 +91,7 @@ static func used_cells() -> Array[Vector2i]:
 static func made_cells(figure: StringName = &"") -> Array[Dictionary]:
 	var crouch: Rule = Rule.CROUCH_BOY if figure == BOY else (Rule.CROUCH_PANZA if figure == PANZA else Rule.CROUCH)
 	var lie: Rule = Rule.LIE_BOY if figure == BOY else Rule.LIE
-	var lift: Rule = Rule.CHEST_LIFT_BOY if figure == BOY else Rule.CHEST_LIFT
+	var breath: Rule = Rule.LIE_BREATH_BOY if figure == BOY else Rule.LIE_BREATH
 	var made: Array[Dictionary] = []
 	for row: int in FACING_ROWS:
 		made.append({"cell": Vector2i(6, row), "source": Vector2i(0, row), "rules": [crouch]})
@@ -98,7 +99,7 @@ static func made_cells(figure: StringName = &"") -> Array[Dictionary]:
 		made.append({"cell": Vector2i(8, row), "source": Vector2i(1, row), "rules": []})
 		made.append({"cell": Vector2i(9, row), "source": Vector2i(3, row), "rules": []})
 	made.append({"cell": Vector2i(0, 3), "source": Vector2i(0, 0), "rules": [lie]})
-	made.append({"cell": Vector2i(1, 3), "source": Vector2i(0, 0), "rules": [lie, lift]})
+	made.append({"cell": Vector2i(1, 3), "source": Vector2i(0, 0), "rules": [breath]})
 	made.append({"cell": Vector2i(2, 3), "source": Vector2i(0, 0), "rules": [lie]})
 	return made
 
@@ -116,10 +117,9 @@ static func map_pixel(rule: Rule, at: Vector2i) -> Vector2i:
 			return at
 		Rule.TURN_DOWN:
 			return Vector2i(CELL - 1 - at.y, at.x + DOWNED_DROP)
-		Rule.CHEST_LIFT:
-			if at.x >= CHEST_FIRST and at.x <= CHEST_LAST:
-				return at + Vector2i(0, -1)
-			return at
+		Rule.LIE_BREATH:
+			var laid: Vector2i = map_pixel(Rule.LIE, at)
+			return laid + Vector2i(0, -1) if at.y >= NECK_ROW and laid.x >= CHEST_FIRST and laid.x <= CHEST_LAST else laid
 		Rule.LIE:
 			if LIE_DELETED_ROWS.has(at.y):
 				return Vector2i(-1, -1)
@@ -140,10 +140,9 @@ static func map_pixel(rule: Rule, at: Vector2i) -> Vector2i:
 			if at.y < BOY_NECK_ROW:
 				return at + BOY_HEAD_SHIFT
 			return Vector2i(BOY_TURN_END - at.y, at.x + DOWNED_DROP)
-		Rule.CHEST_LIFT_BOY:
-			if at.x >= BOY_CHEST_FIRST and at.x <= BOY_CHEST_LAST:
-				return at + Vector2i(0, -1)
-			return at
+		Rule.LIE_BREATH_BOY:
+			var laid_boy: Vector2i = map_pixel(Rule.LIE_BOY, at)
+			return laid_boy + Vector2i(0, -1) if at.y >= BOY_NECK_ROW and laid_boy.x >= BOY_CHEST_FIRST and laid_boy.x <= BOY_CHEST_LAST else laid_boy
 		Rule.CROUCH_PANZA:
 			if PANZA_CROUCH_DELETED_ROWS.has(at.y):
 				return Vector2i(-1, -1)

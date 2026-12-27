@@ -67,7 +67,7 @@ var _material: ShaderMaterial = null
 ## la-pinta: the pinta the look was last composed with.
 var _pinta: String = ""
 var _tuning: HurtCueTuning = HurtCues.tuning()
-var _health_watch: MeterWatch = HurtCues.health_watch()
+var _health_watch: MeterWatch = MeterWatch.of_health()
 var _blink: HurtBlink = HurtBlink.new(_tuning.blink_s, _tuning.blink_hz)
 ## se-te-ve-en-el-cuerpo: how much longer the body swings.
 var _swing_left_s: float = 0.0
@@ -554,7 +554,7 @@ func hurt_blink() -> HurtBlink:
 
 # A hit on this peer's copy of the body starts the blink; the frame is drawn, then the blink moves on.
 func _draw_hurt(meters: SurvivalMeters, delta: float) -> void:
-	if meters != null and HurtCues.sort_health(_health_watch, meters, delta) == MeterWatch.Change.HIT:
+	if meters != null and MeterWatch.sort_health(_health_watch, meters, delta) == MeterWatch.Change.HIT:
 		_blink.start()
 		bounce.kick(bounce.tuning.hit_kick)
 		gesture.play(BodyGesture.HURT)

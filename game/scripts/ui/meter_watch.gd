@@ -9,7 +9,7 @@ extends RefCounted
 ## while dead only set where it starts.
 ## se-te-ve-en-el-cuerpo: a blow is no part of what goes on steadily, or a pinch a second would hide every pinch
 ## after the first: a HIT leaves the steady rate as it was, and a rate too old is gone for good. Salud has a
-## smaller margin of its own for a loss (`HurtCues.health_watch`), and a larger one while its body rests.
+## smaller margin of its own for a loss (`of_health`), and a larger one while its body rests.
 ## Feedback only: it reads, never writes, and draws no random numbers.
 
 enum Change { NONE, HIT, DRAIN, JUMP }
@@ -42,6 +42,20 @@ func _init(change_margin: float = 3.0, steady_forget_s: float = 1.0, hit_margin:
 	forget_s = steady_forget_s
 	loss_margin = hit_margin if hit_margin > 0.0 else change_margin
 	rest_loss_margin = rest_margin if rest_margin > 0.0 else loss_margin
+
+
+## se-te-ve-en-el-cuerpo: a watch over one body's Salud. The body, the bars and the ears ask the same one, so a
+## blow that is seen is heard and the other way round. It is here and not in HurtCues, which every window of the
+## menus reads before the game is there.
+static func of_health() -> MeterWatch:
+	var cues: HurtCueTuning = HurtCues.tuning()
+	return MeterWatch.new(cues.change_margin, cues.steady_forget_s, cues.blow_margin, cues.rest_blow_margin)
+
+
+## One frame of such a watch: `meters` now.
+static func sort_health(watch: MeterWatch, meters: SurvivalMeters, delta: float) -> Change:
+	var body := meters.get_parent() as PlayerBody
+	return watch.observe(meters.health, meters.dead, delta, body != null and body.rest_state != 0)
 
 
 ## Forgets the body: the next value only sets where it starts (a rebind, a spectate switch).
