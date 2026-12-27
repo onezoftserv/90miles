@@ -90,6 +90,10 @@ func _walk_as_a_crab() -> void:
 	crabs.set_physics_process(false)
 	assert_true(crabs.answer(HOST, Cangrejos.Ask.COME, PAPO))
 	crabs.step(0.0)
+	# la-tropa-entera: whoever they had been watching, it is this shore's clocks they go by.
+	session.body(PAPO).left_island = true
+	assert_false(session.view_off_island(HOST), "its feet are on this sand")
+	session.body(PAPO).left_island = false
 	assert_true(EarSpot.as_crab(session, HOST))
 
 

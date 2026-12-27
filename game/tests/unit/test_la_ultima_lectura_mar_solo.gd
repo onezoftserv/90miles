@@ -142,7 +142,7 @@ func test_solo_the_call_comes_before_the_news_and_after_what_hits() -> void:
 	var call: String = _of(&"naufrago").sight_line[0]
 	var told := _watch(opening, 20.0)
 	assert_gte(_longest(told, call), _of(&"naufrago").line_s - 0.2, str(told))
-	assert_gte(_longest(told, strait.opening[0]), strait.line_s * 0.5 - 0.2, "and the page it cut comes back whole: %s" % [told])
+	assert_gte(_longest(told, strait.calm_opening[0]), strait.line_s * 0.5 - 0.2, "and the page it cut comes back whole: %s" % [told])
 	var hailed := _sea([CrossingBeat.create(20.0, K.CUTTER, 0, CrossingBeat.Side.EAST), _met(&"naufrago", 22.0)])
 	told = _watch(hailed, 17.5)
 	assert_eq(told[-1][0], call, "the loudhailer can wait: %s" % [told])
@@ -332,13 +332,13 @@ func test_solo_a_held_course_is_not_dragged_east_by_the_straits_opening() -> voi
 	for met: bool in [false, true]:
 		var adrift := _strait(false, met)
 		var told := _watch(adrift, strait.line_s * 1.5)
-		assert_eq(told[0][0], strait.opening[0], "it drags whoever has nobody to hold it")
+		assert_eq(told[0][0], strait.calm_opening[0], "it drags whoever has nobody to hold it")
 		assert_gt(_longest(told, strait.beam_opening[0]), 0.0, "and her light eases it")
 		var held := _strait(true, met)
 		told = _watch(held, strait.line_s * 1.5)
 		assert_eq(held.drift.mode, CrossingDrift.Mode.HELD)
-		assert_eq(told[0][0], strait.held_opening[0], str(told))
-		assert_almost_eq(_longest(told, strait.held_opening[0]), strait.line_s * 0.5, 0.21)
+		assert_eq(told[0][0], strait.calm_held_opening[0], str(told))
+		assert_almost_eq(_longest(told, strait.calm_held_opening[0]), strait.line_s * 0.5, 0.21)
 		assert_eq(told[1][0], (strait.fisherman_opening if met else strait.opening)[2], "the second page as ever")
 		assert_eq(_times(told, strait.beam_opening[0]), 0, "what does not pull cannot pull less: %s" % [told])
 
@@ -417,8 +417,8 @@ func _least_read(stem: String, count: int, _from: int = 0) -> int:
 func test_the_gull_is_named_when_it_lands_and_greeted_whenever_it_is_seen() -> void:
 	var gull := GameState.content.get_entry(&"creatures", &"galleguito") as CreatureData
 	assert_eq(gull.perch_rider_line.text_es, "Una gaviota se me sentó en la cabeza como si tuviera visa.")
-	assert_eq(gull.sight_line_es, "Un galleguito, y sin maleta: ese vive cerca. ¡Hay tierra!")
-	assert_eq(gull.sight_line_en, "A laughing gull, and no suitcase: it lives nearby. Land's close!")
+	assert_eq(gull.sight_line_es, "Un galleguito, y sin maleta. Paga el pasaje la cabeza que le guste.")
+	assert_eq(gull.sight_line_en, "A laughing gull, no suitcase. The fare's on whatever head it picks.")
 
 
 # --- in the water, and with somebody else on the sea ------------------------------------------------------

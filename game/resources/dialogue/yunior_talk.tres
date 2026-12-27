@@ -323,7 +323,7 @@ script = ExtResource("3_line")
 id = &"yunior_flask_filled_1"
 speaker_id = &"yunior"
 text_es = "¡Agua! Asere, esto sabe a gloria. Bueno, sabe a agua. Pero a gloria."
-text_en = "Water! Asere, this tastes like glory. Well, like water. But like glory."
+text_en = "Water! Asere, this tastes like heaven. Well, like water. But like heaven."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_yunior_flask_filled_2"]

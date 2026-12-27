@@ -643,7 +643,7 @@ func test_the_opening_names_him() -> void:
 	crossing.enter_strait()
 	var hud := crossing.get_node(^"Hud") as CrossingHud
 	hud.local_peer = 1
-	assert_eq(hud.current_line("es"), tuning.fisherman_opening[0], "the Strait's first page")
+	assert_eq(hud.current_line("es"), tuning.calm_opening[0], "the Strait's first page: no squall in this plan")
 	CrossingRig.run(crossing, page_s * 1.5)
 	assert_eq(hud.current_line("es"), tuning.fisherman_opening[2], "the last page names him")
 	assert_eq(hud.current_line("en"), tuning.fisherman_opening[3])

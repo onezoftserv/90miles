@@ -104,6 +104,16 @@ func test_the_straits_other_ways_have_all_its_pages() -> void:
 	assert_eq(strait.opening_line(page_s * 1.5, "es", false, true, 2), strait.fisherman_opening_more[1][2])
 	assert_eq(strait.opening_line(page_s * 2.5, "es", true, true, 2), strait.beam_opening[0], "Caridad's beam after them")
 	assert_eq(strait.opening_line(page_s * 0.5, "es", false, false, 9), strait.opening[0], "a way it has not: the plain one")
+	# al-pasar-la-ola: and of each its first page for a crossing with no squall to come.
+	for pages: PackedStringArray in [strait.calm_opening, strait.calm_held_opening, strait.held_opening]:
+		assert_eq(LineWays.count(pages), strait.opening_ways())
+	for way: int in strait.opening_ways():
+		for held: bool in [false, true]:
+			for locale: String in ["es", "en"]:
+				var calm: String = strait.opening_line(page_s * 0.5, locale, false, false, way, held, false)
+				assert_false(calm.contains("turbonada") or calm.contains("squall"), calm)
+				var wet: String = strait.opening_line(page_s * 0.5, locale, false, true, way, held)
+				assert_true(wet.contains("turbonada") or wet.contains("squall"), wet)
 
 
 func test_solo_the_strait_opens_in_another_way_on_the_next_run() -> void:
@@ -113,7 +123,7 @@ func test_solo_the_strait_opens_in_another_way_on_the_next_run() -> void:
 		crossing.fe.set_final(true)
 		crossing.enter_strait()
 		var pages: PackedStringArray = strait.opening if run == 0 else strait.opening_more[run - 1]
-		assert_eq(_line_after(crossing, 0.1), pages[0], "run %d" % (run + 1))
+		assert_eq(_line_after(crossing, 0.1), strait.calm_opening[run * 2], "run %d, with no squall in its plan" % (run + 1))
 		assert_eq(_line_after(crossing, page_s), pages[2], "run %d, its second page of the same way" % (run + 1))
 
 

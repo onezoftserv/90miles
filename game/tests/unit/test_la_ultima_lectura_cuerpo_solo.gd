@@ -418,6 +418,27 @@ func test_solo_with_low_spirits_in_the_rain_they_ask_for_no_fire() -> void:
 			assert_false(line.text_en.to_lower().contains("fire"), "%s: %s" % [line.id, line.text_en])
 
 
+# lo-que-se-dice-y-lo-que-hay: a burn told under the rain speaks of a sun that is to come back.
+func test_solo_a_burn_told_in_the_rain_has_no_sun_to_run_from() -> void:
+	_start()
+	session.sky.weather.start_weather(&"squall")
+	body.meters.set_status(S.SUNBURN, true)
+	assert_eq(_next(), &"burnt_lloviendo")
+	assert_gte(_lines().count(&"burnt_lloviendo"), 3)
+	for line: DialogueLineData in _lines().pool(&"burnt_lloviendo"):
+		assert_string_contains(line.text_es.to_lower(), "sábila")
+		assert_true(line.text_es.contains("cuando"), "shade once it is out again: %s" % line.text_es)
+	# On an island with no shade it is still the water, and nobody is sent to look for a roof.
+	var bar := GridTerrain.new()
+	bar.fill_rect(Rect2i(-20, -20, 40, 40), T.BEACH)
+	session.terrain = bar
+	body.terrain = bar
+	body.meters.set_status(S.SUNBURN, false)
+	_next()
+	body.meters.set_status(S.SUNBURN, true)
+	assert_has([&"burnt_no_shade", &"burnt_nublao_no_shade"], _next())
+
+
 func test_solo_at_sea_nobody_asks_for_a_well() -> void:
 	_start()
 	body.left_island = true

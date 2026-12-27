@@ -355,7 +355,7 @@ func _raise_cross(grave: Sepultura) -> AnimoPlace:
 	var places := AnimoPlaces.of(_session)
 	if places == null or places.lines == null:
 		return null
-	var epitaph := places.lines.line_for(AnimoPlaces.EPITAPH, _run_seed() + journey_index + grave.get_index(), places.crosses.size())
+	var epitaph := places.epitaph_for(_run_seed() + journey_index + grave.get_index())
 	if epitaph == null:
 		return null
 	return places.raise_cross(grave.position, epitaph.id, AnimoPlaces.CrossKind.FALLEN)

@@ -19,6 +19,8 @@ var since_s: float = -1.0
 ## (por-que-se-puso-triste).
 var sight: LineTurn = LineTurn.new()
 var ending: LineTurn = LineTurn.new()
+# al-pasar-la-ola: this peer's row has said that it is out there.
+var _sighted: bool = false
 
 
 func _init(from: EncounterTuning) -> void:
@@ -120,7 +122,7 @@ func rebind(old_peer: int, new_peer: int) -> void:
 func line_for(crossing: Crossing, locale: String) -> String:
 	if state == 0:
 		return sight_for(crossing, locale)
-	if since_s < 0.0 or not ending.is_due(crossing.elapsed_s, since_s, tuning.line_s):
+	if since_s < 0.0 or not ending.is_due(crossing.elapsed_s, since_s, tuning.line_s) or _left_unseen(crossing):
 		return ""
 	var how := mood(crossing)
 	if state == LOST:
@@ -132,9 +134,18 @@ func line_for(crossing: Crossing, locale: String) -> String:
 ## still to be read.
 func is_met_now(crossing: Crossing) -> bool:
 	if state != 0:
-		return since_s >= 0.0 and ending.is_due(crossing.elapsed_s, since_s, tuning.line_s)
+		return since_s >= 0.0 and ending.is_due(crossing.elapsed_s, since_s, tuning.line_s) and not _left_unseen(crossing)
 	var beat := _beat(crossing)
 	return beat != null and crossing.beat_on_sea(beat)
+
+
+# al-pasar-la-ola: whether it went by while dangers kept the row, so this player never read that it was there. Who left
+# is no news then, unless it needed help or its going took Ánimo from them.
+func _left_unseen(crossing: Crossing) -> bool:
+	if state != LOST or _sighted or tuning.needs_help:
+		return false
+	var how := mood(crossing)
+	return (how.sorrow if how != null else tuning.sorrow) <= 0.0
 
 
 # Its beat in the plan of `crossing`, or null.
@@ -162,6 +173,7 @@ func sight_for(crossing: Crossing, locale: String) -> String:
 func wait_turn(crossing: Crossing, said: String, locale: String, passed_s: float, before: String) -> void:
 	var words: String = line_for(crossing, locale)
 	if not words.is_empty():
+		_sighted = _sighted or (state == 0 and words == said)
 		(sight if state == 0 else ending).step(words == said, words == before, passed_s)
 
 

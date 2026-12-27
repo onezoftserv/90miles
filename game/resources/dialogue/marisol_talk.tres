@@ -1277,11 +1277,27 @@ text_es = "El polizón dice que gracias por la entrada, y que cuándo traen la c
 text_en = "The stowaway says thanks for the appetizer, and when's dinner?"
 emotion = 5
 
+[sub_resource type="Resource" id="Line_marisol_fed_poco_4"]
+script = ExtResource("3_line")
+id = &"marisol_fed_poco_4"
+speaker_id = &"marisol"
+text_es = "El polizón quiere saber si eso era la comida o el anuncio."
+text_en = "The stowaway wants to know if that was the meal or the commercial."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_marisol_fed_poco_5"]
+script = ExtResource("3_line")
+id = &"marisol_fed_poco_5"
+speaker_id = &"marisol"
+text_es = "Me supo a poco, y a él ni le supo. ¿Queda otro pedacito por ahí?"
+text_en = "I barely tasted it, and he didn't taste it at all. Is there another little piece somewhere?"
+emotion = 5
+
 [sub_resource type="Resource" id="State_fed_poco"]
 script = ExtResource("2_state")
 state = &"fed_poco"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_fed_poco_1"), SubResource("Line_marisol_fed_poco_2"), SubResource("Line_marisol_fed_poco_3")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_fed_poco_1"), SubResource("Line_marisol_fed_poco_2"), SubResource("Line_marisol_fed_poco_3"), SubResource("Line_marisol_fed_poco_4"), SubResource("Line_marisol_fed_poco_5")])
 
 [sub_resource type="Resource" id="Line_marisol_hungry_3"]
 script = ExtResource("3_line")

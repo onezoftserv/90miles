@@ -15,15 +15,15 @@ text_en = "Yunior. Twelve. Eats like a bird and talks like a radio."
 script = ExtResource("3_line")
 id = &"yunior_libreta_2"
 speaker_id = &"player"
-text_es = "Encontré a Yunior solo, guardándole el puesto a un tío que llega tarde a to'. Me preguntó el nombre y si he visto un tiburón."
-text_en = "Found Yunior alone, saving a spot for an uncle who's late to everything. He asked my name, and if I've seen a shark."
+text_es = "Encontré a Yunior solo, guardándole el puesto a un tío que llega tarde a to'. Me preguntó si lo vi: flaquito, gorra azul."
+text_en = "Found Yunior alone, saving a spot for an uncle who's late to everything. He asked if I'd seen him: a skinny guy in a blue cap."
 
 [sub_resource type="Resource" id="Line_yunior_libreta_3"]
 script = ExtResource("3_line")
 id = &"yunior_libreta_3"
 speaker_id = &"player"
-text_es = "Yunior, doce años, confiesa un solo miedo: los tiburones. Habla de ellos sin respirar, pa' que no le dé tiempo a asustarse."
-text_en = "Yunior's twelve and admits to one fear: sharks. He talks about them without taking a breath, so there's no time to panic."
+text_es = "Yunior, doce años. Once días a uvas caleta, y cangrejo crudo una sola vez en la vida."
+text_en = "Yunior, twelve. Eleven days on sea grapes, and raw crab exactly once in his life."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")
@@ -35,8 +35,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_libreta_1"), SubR
 script = ExtResource("3_line")
 id = &"yunior_libreta_known_1"
 speaker_id = &"player"
-text_es = "Yunior otra vez. Dice que creció. Lo que creció es la lista de preguntas."
-text_en = "Yunior again. He says he's grown. What's grown is his list of questions."
+text_es = "Yunior otra vez. Sigue con doce años y sin encontrar el punto final."
+text_en = "Yunior again. Still twelve, and he still hasn't found where a sentence ends."
 
 [sub_resource type="Resource" id="Line_yunior_libreta_known_2"]
 script = ExtResource("3_line")

@@ -82,7 +82,8 @@ func step(clear: bool = true) -> void:
 	elif now < _was_step:
 		_untold = 0
 	_was_step = now
-	_was_away = is_instance_valid(session) and session.off_island(local_peer)
+	# la-tropa-entera: for whoever died, where the friend they watch is.
+	_was_away = is_instance_valid(session) and session.view_off_island(local_peer)
 	if _untold > 0 and clear and not screen_shown:
 		_untold = 0
 		_announce(now)
@@ -109,7 +110,7 @@ func _announce(now: int) -> void:
 		last_line = OtrosOjos.say(session, keeper.off_key() if afloat else keeper.flood_key(now), keeper.off_line(locale) if afloat else keeper.flood_line(now, locale), locale)
 		session.say_in_turn(player, last_line, tuning.flood_line_s, true)
 	elif is_instance_valid(notice):
-		notice.show_line(keeper.flood_hint(now, locale), tuning.flood_line_s)
+		notice.show_line(keeper.flood_hint(now, locale), tuning.flood_line_s, HudNotice.Priority.ALERT)
 
 
 func _keeper() -> TideKeeper:

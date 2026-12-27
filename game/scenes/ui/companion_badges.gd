@@ -113,11 +113,11 @@ func refresh() -> void:
 
 ## tania: "Lancha en 1:20", "La lancha 'tá aquí", "La lancha, en puerto" (lo-que-acaba-de-pasar), or "" when no boat patrols this island.
 func forecast_line(locale: String) -> String:
+	if LaunchSight.round_in_port(session):
+		return tuning.word(&"patrol_port", locale)
 	var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(session if is_instance_valid(session) else null))
 	if seconds < 0.0:
 		return ""
-	if LaunchSight.tied_up(session):
-		return tuning.word(&"patrol_port", locale)
 	if seconds <= 0.0:
 		return tuning.word(&"patrol_here", locale)
 	return tuning.word(&"patrol_in", locale) % PatrolForecast.clock_text(seconds)

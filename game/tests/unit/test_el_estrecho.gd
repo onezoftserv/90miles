@@ -178,10 +178,54 @@ func test_the_gulf_stream_pushes_every_vessel_on_the_final_crossing() -> void:
 	assert_true(crossing.in_strait)
 	assert_eq(crossing.route.current_tiles_per_s, tuning.current_tiles_per_s)
 	var hud := crossing.get_node(^"Hud") as CrossingHud
-	assert_eq(hud.current_line("es"), tuning.opening[0], "the Strait says what is coming")
+	assert_eq(hud.current_line("es"), tuning.calm_opening[0], "the Strait says what is coming: this plan has no squall")
+	# al-pasar-la-ola: one that would fall after they land is none either.
+	crossing.plan.events.append(CrossingBeat.create(crossing.plan.length_s + 5.0, CrossingBeat.Kind.SQUALL))
+	assert_eq(hud._opening_line(crossing, "es"), tuning.calm_opening[0])
+	crossing.plan.events.append(CrossingBeat.create(30.0, CrossingBeat.Kind.SQUALL))
+	crossing.plan.events.reverse()
+	assert_eq(hud._opening_line(crossing, "es"), tuning.opening[0], "with one on the way it is named")
+	crossing.plan.events.clear()
 	CrossingRig.run(crossing, 10.0)
 	assert_eq(crossing.drift.mode, CrossingDrift.Mode.STEERED, "a rider aboard cuts the push")
 	assert_almost_eq(crossing.drift.offset_tiles, 10.0 * tuning.current_tiles_per_s * DriftTuning.standard().steered_factor, 0.15)
+
+
+# al-pasar-la-ola: a squall that leaves no window for the last patrol keeps it in port, and then no page promises it.
+func test_solo_a_patrol_in_port_is_not_promised() -> void:
+	var port := CrossingBeat.create(6.0, CrossingBeat.Kind.CUTTER, 0, CrossingBeat.CUTTER_IN_PORT)
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0, [port, CrossingRig.beat(60.0, CrossingBeat.Kind.SQUALL)])
+	crossing.fe.set_final(true)
+	crossing.enter_strait()
+	var hud := crossing.get_node(^"Hud") as CrossingHud
+	assert_eq(hud._opening_line(crossing, "es"), tuning.opening[0])
+	var seen: Array[String] = []
+	while crossing.elapsed_s < tuning.line_s + 3.0:
+		CrossingRig.run(crossing, 0.5)
+		seen.append(hud.current_line("es"))
+	assert_does_not_have(seen, tuning.opening[2])
+	assert_has(seen, CutterTuning.standard().in_port[0], "what is said instead")
+	assert_gte(seen.count(CutterTuning.standard().in_port[0]), 7, "with the whole time of the page it stands for")
+
+
+# Whoever puts to sea as the squall falls has it behind them by the time the page can be read.
+func test_solo_a_squall_that_has_hit_is_not_said_to_come() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0, [CrossingRig.beat(10.0, CrossingBeat.Kind.SQUALL)])
+	crossing.fe.set_final(true)
+	crossing.enter_strait()
+	var hud := crossing.get_node(^"Hud") as CrossingHud
+	hud.set_process(false)
+	var seen: Array[String] = []
+	# Loose, with the call to tie themselves on the row, so the first page waits; swept off, and back on deck.
+	while crossing.elapsed_s < 20.0:
+		CrossingRig.run(crossing, 0.2)
+		hud._process(0.2)
+		if crossing.elapsed_s > 12.0 and crossing.rider_state(1) == Crossing.Rider.IN_WATER:
+			crossing.bring_aboard(1)
+		if crossing.elapsed_s > 10.0:
+			seen.append(hud.shown_line)
+	assert_does_not_have(seen, tuning.opening[0])
+	assert_has(seen, tuning.calm_opening[0], "%s" % [seen])
 
 
 func test_solo_answering_every_beat_crosses_the_strait() -> void:

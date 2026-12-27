@@ -28,6 +28,9 @@ func after_each() -> void:
 		hud.free()
 	hud = null
 	Letra.size = Letra.Size.NORMAL
+	# The sky is the whole suite's.
+	WeatherManager.sky.weather.rolls_enabled = true
+	WeatherManager.sky.set_norte(0)
 	WeatherManager.stop()
 	NetManager.leave()
 

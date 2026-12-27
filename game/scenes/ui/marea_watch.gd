@@ -17,6 +17,8 @@ extends Node
 const LINE_S: float = 5.0
 const VIVA_KEY: StringName = &"marea_viva_coming"
 const VIVA_AGAIN_KEY: StringName = &"marea_viva_again"
+## la-tropa-entera: the same for whoever is dead or down: that it comes, and nothing to carry.
+const VIVA_WATCHED_KEY: StringName = &"marea_viva_watched"
 ## How near the chamber is told, in tiles.
 const CAVE_TILES: float = 5.0
 
@@ -69,17 +71,20 @@ func step() -> void:
 	# la-marea-viva: once before each king tide comes in, on this peer's island: not out at sea, nor under a screen
 	# that would hide it, where it waits.
 	var keeper := TideKeeper.of(session)
-	var coming: bool = keeper != null and keeper.king_coming() and not session.off_island(local_peer)
-	if not coming:
+	var player: PlayerBody = session.body(local_peer)
+	var away: bool = session.view_off_island(local_peer)
+	# la-tropa-entera: whoever died and looks at a friend at sea and back has the same tide before them.
+	if keeper == null or not keeper.king_coming() or (away and not (player != null and player.meters.dead)):
 		_viva_was = false
-	elif not _viva_was and not screen_shown:
+	elif not away and not _viva_was and not screen_shown:
 		_viva_was = true
 		var body: PlayerBody = session.body(local_peer)
 		if body != null:
 			var island: int = ConditionCheck.journey_index_of(body)
 			var key: StringName = VIVA_AGAIN_KEY if _viva_at.has(island) else VIVA_KEY
 			_viva_at[island] = true
-			_say(body, text.line(key, CoopSession.locale_of(session)), key)
+			# And whoever is dead or down has nothing to carry up the beach.
+			_say(body, text.line(key if ConditionCheck.can_speak(body) else VIVA_WATCHED_KEY, CoopSession.locale_of(session)), key)
 	_follow_cave(keeper)
 
 

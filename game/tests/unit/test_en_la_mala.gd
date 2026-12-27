@@ -215,6 +215,57 @@ func test_solo_news_waits_while_the_raid_warning_stands() -> void:
 	assert_eq(notice.shown_text(), words, "and the warning is back after it")
 
 
+# la-tropa-entera: whoever died and looks on is not told where to run.
+func test_whoever_died_reads_no_order_as_the_crabs_leave() -> void:
+	for dead: bool in [true, false]:
+		var parts: Array = _gathered_raid()
+		var host := parts[0] as CoopSession
+		var warning := parts[1] as RaidWarning
+		var notice := parts[2] as HudNotice
+		if dead:
+			host.body(1).meters.set_block_signals(true)
+			host.body(1).meters.dead = true
+			host.body(1).meters.set_block_signals(false)
+		warning.step()
+		assert_eq(notice.shown_text(), tuning.warning_line("es"), "that they come is news to them too")
+		var raid: RaidDirector = (host.get_children().filter(func(node: Node) -> bool: return node is CreatureSpawner)[0] as CreatureSpawner).raid
+		raid.step(tuning.warning_for(1) + STEP_S)
+		assert_eq(raid.state, RaidDirector.Stage.RAID)
+		await wait_physics_frames(3)
+		notice.clear()
+		warning.step()
+		assert_eq(notice.shown_text(), "" if dead else tuning.raid_line("es"), "dead: %s" % dead)
+		assert_eq((warning.audio as FakeAudio).played.size(), 2, "the sound is for everybody")
+		net.teardown()
+		net = null
+
+
+# Whoever died may look at a friend at sea and back: it is one warning all the same.
+func test_looking_away_and_back_is_no_new_warning() -> void:
+	var parts: Array = _gathered_raid()
+	var host := parts[0] as CoopSession
+	var warning := parts[1] as RaidWarning
+	var notice := parts[2] as HudNotice
+	for peer: int in [7, 9]:
+		host._add_player(peer)
+		host.body(peer).player_input.enabled = false
+	host.body(9).left_island = true
+	host.body(1).meters.set_block_signals(true)
+	host.body(1).meters.dead = true
+	host.body(1).meters.set_block_signals(false)
+	host.watched = host.body(7)
+	warning.step()
+	var words: String = notice.shown_text()
+	assert_eq(words, tuning.warning_line("es"))
+	host.watched = host.body(9)
+	warning.step()
+	assert_eq(notice.shown_text(), "", "none of it is out there")
+	host.watched = host.body(7)
+	warning.step()
+	assert_eq(notice.shown_text(), words, "the same words")
+	assert_eq((warning.audio as FakeAudio).played.size(), 1, "and one sound")
+
+
 # --- Speech bubbles over the blur ---------------------------------------------------------------
 
 func test_solo_a_speech_bubble_stays_clear_of_the_sunstroke_blur() -> void:

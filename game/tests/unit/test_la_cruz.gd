@@ -179,6 +179,24 @@ func _die_on_the_coast(shell: GameShell) -> Vector2i:
 	return cell
 
 
+# la-tropa-entera: two on one cay and one on the next, each in words this player had not read.
+func test_solo_each_cross_of_a_run_is_visited_in_other_words() -> void:
+	var shell := _shell()
+	var words: Array[String] = []
+	for island: int in 2:
+		await _go(shell, COAST)
+		var places := AnimoPlaces.of(shell.session)
+		var free: Array[Vector2i] = places._free_cells(COAST_CAY, 4)
+		for i: int in 2 - island:
+			places.raise_cross(IslandLayout.cell_center(free[i * 5]), pool.line_for(AnimoPlaces.EPITAPH, 0, i).id, AnimoPlaces.CrossKind.FALLEN)
+		for cross: AnimoPlace in places.crosses:
+			words.append(str(AnimoPlaces.visited(LibretaKeeper.of(shell.session), cross).get("es", "")))
+	assert_eq(words.size(), 3)
+	assert_does_not_have(words, "")
+	for line: String in words:
+		assert_eq(words.count(line), 1, line)
+
+
 func test_solo_the_cross_goes_to_the_profile_with_no_name_and_no_count() -> void:
 	var shell := _shell()
 	var cell: Vector2i = await _die_on_the_coast(shell)

@@ -680,13 +680,13 @@ func _needs_of(member: Member) -> Array[StringName]:
 func _forecast(body: CompanionBody, block: CompanionData) -> StringName:
 	if not block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
 		return &""
+	# lo-que-acaba-de-pasar: its clock stands still in a squall, with the boat tied up in port. In the hurricane
+	# there is something else to talk about.
+	if LaunchSight.round_in_port(session()):
+		return FORECAST_PORT if session().climate != null and session().climate.weather_id != NewsKeeper.QUIET_WEATHER else &""
 	var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(body))
 	if seconds < 0.0:
 		return &""
-	# lo-que-acaba-de-pasar: its clock stands still in a squall, with the boat tied up in port. In the hurricane
-	# there is something else to talk about.
-	if LaunchSight.tied_up(session()):
-		return FORECAST_PORT if session().climate != null and session().climate.weather_id != NewsKeeper.QUIET_WEATHER else &""
 	if PatrolForecast.boats_of(body).any(func(boat: Node) -> bool: return boat.get(&"state_id") == PatrolRoute.State.ANCHORED):
 		return FORECAST_ANCHORED
 	if seconds <= 0.0:

@@ -29,13 +29,15 @@ const FOUND_ID: String = "bottle_found_%d"
 ## Spanish then English. The bottle's name in the grab prompt; the crossing's line when a rider
 ## fishes it out; the notes one of which is inside (picked by the run's seed), Spanish and English
 ## in step; the libreta's line for the find, in several ways (Spanish, English, and again); the libreta's
-## line on the next island, with %s for the way from the landing (`ways`: north, south, east, west).
+## line on the next island, with %s for the way from the landing (`ways`: north, south, east, west), and that line for
+## whoever did not read the letter (la-tropa-entera).
 @export var piece_name: PackedStringArray = PackedStringArray()
 @export var fished: PackedStringArray = PackedStringArray()
 @export var notes_es: PackedStringArray = PackedStringArray()
 @export var notes_en: PackedStringArray = PackedStringArray()
 @export var libreta_found: PackedStringArray = PackedStringArray()
 @export var libreta_wreck: PackedStringArray = PackedStringArray()
+@export var libreta_wreck_friend: PackedStringArray = PackedStringArray()
 @export var ways_es: PackedStringArray = PackedStringArray()
 @export var ways_en: PackedStringArray = PackedStringArray()
 

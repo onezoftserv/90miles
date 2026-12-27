@@ -42,6 +42,8 @@ var sent_count: int = 0
 var _marker: Node2D = null
 var _paper: IslandSign = null
 var _noted_index: int = -1
+# la-tropa-entera: this peer's player opened the bottle's letter. Only whoever takes the bottle does.
+var _read_letter: bool = false
 
 
 ## Makes the keeper of `to`'s run.
@@ -80,6 +82,7 @@ func found(_peer: int) -> void:
 ## This peer's player took the bottle: the note opens on their HUD (it follows them, so it stays
 ## open until they close it), and the find goes in their libreta once the note is put away.
 func read_note() -> void:
+	_read_letter = true
 	var note: SignNote = _note_card()
 	var body: PlayerBody = session.body(session.multiplayer.get_unique_id()) if session != null else null
 	if note == null or body == null:
@@ -215,10 +218,16 @@ func _on_island_loaded(_loaded: SandbarIsland) -> void:
 	_show_wreck()
 
 
-## Whether the island loaded now is the wreck's (InlandSign asks it by name). A wreck with no layout (a run saved before it was
+## Whether the island loaded now is the wreck's. A wreck with no layout (a run saved before it was
 # kept) is known by its index alone.
 func on_wreck_island() -> bool:
 	return wreck_index == travel.history.current_index() and (wreck_layout.is_empty() or wreck_layout == travel.history.current_id())
+
+
+## la-tropa-entera: whether this is the wreck's island and this peer's player read the letter that told of it: a friend's
+## bottle is news to the others. A run left for later keeps the host's; a friend who comes back to it has forgotten.
+func knows_of_wreck() -> bool:
+	return _read_letter and on_wreck_island()
 
 
 # Every peer: the pole on the wreck's island, and the libreta's line about it once.
@@ -241,9 +250,10 @@ func _note_wreck(index: int) -> void:
 	if not is_instance_valid(travel) or travel.island == null or wreck_index != index or not on_wreck_island():
 		return
 	var which: int = way(travel.island.built, wreck_cell)
+	var words: PackedStringArray = tuning.libreta_wreck if _read_letter else tuning.libreta_wreck_friend
 	var pair := PackedStringArray([
-		tuning.libreta_wreck[0] % tuning.ways_es[which] if tuning.libreta_wreck.size() > 0 and which < tuning.ways_es.size() else "",
-		tuning.libreta_wreck[1] % tuning.ways_en[which] if tuning.libreta_wreck.size() > 1 and which < tuning.ways_en.size() else "",
+		words[0] % tuning.ways_es[which] if words.size() > 0 and which < tuning.ways_es.size() else "",
+		words[1] % tuning.ways_en[which] if words.size() > 1 and which < tuning.ways_en.size() else "",
 	])
 	_write(WRECK_KEY, pair)
 

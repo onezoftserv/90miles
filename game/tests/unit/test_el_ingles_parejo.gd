@@ -92,7 +92,7 @@ func test_the_english_is_one_english() -> void:
 	var texts := _english()
 	assert_gt(texts.size(), 3000, "the data's English was read")
 	for words: String in ["The cays", "The libreta", "Can of Russian meat", "WOOF!",
-			"Before the reef the last patrol passes. Florida is on the other side."]:
+			"Before the reef the last patrol passes, rain or shine. Florida is on the other side."]:
 		assert_true(texts.has(words), "the reading finds \"%s\"" % words)
 	for pattern: String in NEVER:
 		var rule := RegEx.create_from_string(pattern)

@@ -597,6 +597,26 @@ func test_the_line_once_on_an_island_when_a_bolt_falls_close() -> void:
 	assert_eq(watch.said, 2, "once more on the next island")
 
 
+# la-tropa-entera: whoever is dead has no body to throw down.
+func test_a_bolt_beside_a_dead_body_says_nothing_to_whoever_left_it() -> void:
+	var keeper := _keeper()
+	var notice := NOTICE_SCENE.instantiate() as HudNotice
+	add_child_autofree(notice)
+	var watch := LightningWatch.new()
+	add_child_autofree(watch)
+	watch.set_process(false)
+	watch.bind(session, CoopSession.HOST_ID, notice)
+	watch.step()
+	me.meters.set_block_signals(true)
+	me.meters.dead = true
+	me.meters.set_block_signals(false)
+	keeper.mark_now()
+	keeper.falling[0]["point"] = me.position + Vector2(4.0 * TILE, 0.0)
+	_run(keeper, 1.6)
+	assert_eq(watch.said, 0)
+	assert_eq(notice.shown_text(), "")
+
+
 func test_a_player_who_cannot_speak_reads_the_line_on_the_notice_row() -> void:
 	var keeper := _keeper()
 	var notice := NOTICE_SCENE.instantiate() as HudNotice

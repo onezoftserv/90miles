@@ -16,6 +16,8 @@ extends Node
 ## nothing above news.
 ## lo-que-acaba-de-pasar: each warning is said in one way from start to end, the one this player's game has not
 ## shown or showed longest ago.
+## la-tropa-entera: whoever died and looks on reads that they come, and not where to run; and with the friend they watch
+## away from the island, neither.
 ## la-ultima-lectura (creatures-ai "The crabs in the rain"): the line as they leave names a fire only under a sky
 ## that lets one burn.
 
@@ -79,10 +81,12 @@ func step() -> void:
 	if not is_instance_valid(session) or not is_instance_valid(notice):
 		return
 	# letra-entera: away from the island the raid is not theirs; a warning on the row goes with them.
-	if session.off_island(viewer()):
+	if session.view_off_island(viewer()):
 		if _warning:
 			notice.drop_line(tuning.warning_line(CoopSession.locale_of(session), _way))
-		_warning = false
+		# la-tropa-entera: whoever died only looked at another friend: it is the same warning when they look back.
+		if not _is_dead():
+			_warning = false
 		_raided = false
 		return
 	var gathered: bool = false
@@ -101,13 +105,19 @@ func step() -> void:
 		_cue(tuning.warning_sound_id)
 	elif _warning and not gathered and out and not screen_shown:
 		_cue(tuning.warning_sound_id)
-		notice.show_line(_raid_words(locale), tuning.raid_line_s, HudNotice.Priority.ALERT)
+		if not _is_dead():
+			notice.show_line(_raid_words(locale), tuning.raid_line_s, HudNotice.Priority.ALERT)
 	elif _raided and not out and not gathered:
 		_cue(tuning.over_sound_id)
 	_warning = gathered
 	_raided = out
 	if gathered and not screen_shown and notice.shown_priority() < HudNotice.Priority.ALERT and not notice.has_line(tuning.warning_line(locale, _way)):
 		notice.show_line(tuning.warning_line(locale, _way), SHOW_S, HudNotice.Priority.ALERT)
+
+
+func _is_dead() -> bool:
+	var player: PlayerBody = session.body(viewer())
+	return player != null and player.meters.dead
 
 
 # la-ultima-lectura: what saves whoever they come for, under the weather there is now: the rain puts every fire out

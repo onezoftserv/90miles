@@ -49,6 +49,7 @@ const NOTE_KEY: String = "npc_%s"
 ## cuento-completo: the state of that dialogue for a first talk that opens in the talk state it names (Ramón by his
 ## boat, `met_esperanza_ii_greet`), with a note of its own; without one the talk writes the lines of any first meeting.
 const LIBRETA_MET_AT: String = "met_%s"
+const LIBRETA_KNOWN_AT: String = "known_%s"
 const NOTE_KEY_AT: String = "npc_%s_%s"
 ## A sanity bound on a host message.
 const MAX_HEARD: int = 16
@@ -896,14 +897,15 @@ func _after_talk() -> void:
 	# otra-vez-en-la-libreta: somebody this peer's player met in an earlier run is not written down as new.
 	var known: bool = pool.count(LIBRETA_KNOWN_STATE) > 0 and libreta.perfil != null and Conocidos.of_profile(libreta.perfil).has(id)
 	# cuento-completo: what a talk by his boat never told is not written after it.
-	var met_at := StringName(LIBRETA_MET_AT % _note_state)
-	var apart: bool = not known and pool.count(met_at) > 0
+	# lo-que-se-dice-y-lo-que-hay: neither to whoever knew him before: the page of the usual story is for his traps.
+	var met_at := StringName((LIBRETA_KNOWN_AT if known else LIBRETA_MET_AT) % _note_state)
+	var apart: bool = pool.count(met_at) > 0
 	# la-orilla-del-cangrejo: whoever this run's book has already is not introduced again (his traps, and then a capture
 	# that takes the party back to his boat).
 	if apart and libreta.book().has_note(StringName(NOTE_KEY % id)):
 		return
 	var key: String = NOTE_KEY_AT % [id, _note_state] if apart else NOTE_KEY % id
-	var found: Array[DialogueLineData] = pool.pool(LIBRETA_KNOWN_STATE if known else (met_at if apart else LIBRETA_STATE))
+	var found: Array[DialogueLineData] = pool.pool(met_at if apart else (LIBRETA_KNOWN_STATE if known else LIBRETA_STATE))
 	var ids: Array[StringName] = []
 	for line: DialogueLineData in found:
 		ids.append(line.id)
