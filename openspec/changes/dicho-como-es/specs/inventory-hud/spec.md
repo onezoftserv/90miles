@@ -24,7 +24,7 @@ News that waits behind a refusal with no page on show SHALL be read before the n
 ## MODIFIED Requirements
 
 ### Requirement: Pages wait their turn
-What takes one or more pages to say on the notice row (a found route's hint, the fork ahead, what a lookout shows) SHALL be shown at least 6 s a page, and as long as the row's own reading time when that is longer, in the order it was said, each once the row has no alert on it. No page's time SHALL run while the screen is covered. An alert SHALL still go over a page at once; a page covered so before it was on show for 3 s SHALL be shown again, once. The same with exactly 1 player, offline.
+What takes one or more pages to say on the notice row (a found route's hint, the fork ahead and what is still to be seen beyond it, what a lookout shows) SHALL be shown at least 6 s a page, and as long as the row's own reading time when that is longer, in the order it was said, each once the row has no alert on it. No page's time SHALL run while the screen is covered. An alert SHALL still go over a page at once; a page covered so before it was on show for 3 s SHALL be shown again, once. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a way off in sight and a fork ahead
 - **GIVEN** one offline player landing on an island with a stranded almendrón in sight and a fork ahead
