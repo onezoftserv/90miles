@@ -2762,7 +2762,7 @@ func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_
 			bubble.after = cut.after
 			# acaba-de-decirlo: what waited for its turn and was cut before it was understood is said after this.
 			if cut.in_turn and not cut.is_understood():
-				bubble.say_after(cut.text, cut.show_s, true, cut.up_s())
+				bubble.say_after(cut.text, cut.show_s, true, cut.up_s(), cut.warns)
 		speaker.remove_child(old)
 		old.queue_free()
 	bubble.name = BUBBLE_NAME
@@ -2778,9 +2778,9 @@ func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_
 ## acaba-de-decirlo: puts `text` over `speaker` once what they are saying has been read: at once when they say
 ## nothing. For what can wait (the sky, the tide, smoke far off). A danger, an answer and a chat phrase go
 ## through show_bubble, which waits for nobody; what one of those cuts short here is said after it.
-## las-letras-en-su-sitio: and it waits while something hunts whoever would say it.
-func say_in_turn(speaker: Node2D, text: String, show_s: float = SpeechBubble.SHOW_S) -> void:
-	if Hunt.after(speaker as PlayerBody):
+## las-letras-en-su-sitio: and it waits while something hunts whoever would say it, unless it `warns` of a danger too.
+func say_in_turn(speaker: Node2D, text: String, show_s: float = SpeechBubble.SHOW_S, warns: bool = false) -> void:
+	if not warns and Hunt.after(speaker as PlayerBody):
 		var waiting := SpeechBubble.Waiting.new()
 		waiting.text = text
 		waiting.show_s = show_s
@@ -2788,9 +2788,11 @@ func say_in_turn(speaker: Node2D, text: String, show_s: float = SpeechBubble.SHO
 		return
 	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME)) as SpeechBubble
 	if up != null and not up.is_queued_for_deletion() and not (up.is_read() and up.after.is_empty()):
-		up.say_after(text, show_s)
+		up.say_after(text, show_s, false, 0.0, warns)
 		return
-	show_bubble(speaker, text, null, show_s).in_turn = true
+	var said: SpeechBubble = show_bubble(speaker, text, null, show_s)
+	said.in_turn = true
+	said.warns = warns
 
 
 ## acaba-de-decirlo: `speaker`'s bubble has been read: the next line that waits behind it, if they can speak.
@@ -2798,18 +2800,20 @@ func say_next(speaker: Node2D) -> void:
 	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME)) as SpeechBubble
 	if up == null or up.after.is_empty():
 		return
-	var next: SpeechBubble.Waiting = up.after.pop_front()
 	if speaker is PlayerBody and not ConditionCheck.can_speak(speaker as PlayerBody):
 		up.after.clear()
 		return
 	if Hunt.after(speaker as PlayerBody):
-		var held: HeldThoughts = HeldThoughts.of(speaker, true)
-		held.lines.append(next)
-		held.lines.append_array(up.after)
-		up.after.clear()
-		return
+		var thoughts: Array[SpeechBubble.Waiting] = up.after.filter(func(line: SpeechBubble.Waiting) -> bool: return not line.warns)
+		if not thoughts.is_empty():
+			HeldThoughts.of(speaker, true).lines.append_array(thoughts)
+		up.after = up.after.filter(func(line: SpeechBubble.Waiting) -> bool: return line.warns)
+		if up.after.is_empty():
+			return
+	var next: SpeechBubble.Waiting = up.after.pop_front()
 	var bubble: SpeechBubble = show_bubble(speaker, next.text, null, next.show_s)
 	bubble.in_turn = true
+	bubble.warns = next.warns
 	bubble.seen_s = next.seen_s
 
 

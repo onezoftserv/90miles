@@ -120,6 +120,11 @@ func can_fish(crossing: Crossing, by: PlayerBody) -> bool:
 	return crossing.rider_state(crossing.peer_of(by)) == Crossing.Rider.ABOARD and by.inventory.capability_slot(LINE_CAPABILITY) >= 0
 
 
+## las-letras-en-su-sitio: whether the line is in the water, with a fish on it or none.
+func is_out() -> bool:
+	return state == State.OUT or state == State.BITE or state == State.FIGHT
+
+
 ## bota-algo: whether a fish is on and `by` could take the line from where they stand.
 func fish_in_reach(by: PlayerBody) -> bool:
 	if (state != State.BITE and state != State.FIGHT) or not is_instance_valid(point) or not point.usable_by(by):

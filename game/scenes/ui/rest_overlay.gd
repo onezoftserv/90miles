@@ -162,7 +162,8 @@ func _follow_dark() -> void:
 	var dark: float = fade.drawn_alpha() if fade != null and _title.visible and not _eyes_open else 1.0
 	if _leaving:
 		dark = minf(dark, _drawn)
-		if fade == null or not fade.is_busy() or dark <= 0.0:
+		# A cover that comes in that moment (the run's end, a trip) is not theirs: they are over with it.
+		if fade == null or fade.phase != ScreenFade.Phase.IN or dark <= 0.0:
 			show_awake()
 			dark = 1.0
 	_drawn = dark
@@ -175,6 +176,8 @@ func _follow_dark() -> void:
 			piece.self_modulate.a = dark
 		else:
 			piece.modulate.a = dark
+	# What woke them is read with the light, and not whole over the dark.
+	_line_panel.modulate.a = 0.0 if _leaving else 1.0
 
 
 ## letra-clara: the line steps down under every window of this session's HUD that lies on its strip
@@ -372,11 +375,12 @@ func show_awake() -> void:
 ## when the light is there; with no dark on the screen, at once.
 func open_eyes() -> void:
 	var fade: ScreenFade = ScreenFade.over(self)
-	if not resting_shown() or _eyes_open or fade == null or not fade.is_busy():
+	if not resting_shown() or _eyes_open or fade == null or fade.phase != ScreenFade.Phase.IN:
 		show_awake()
 		return
 	_leaving = true
 	_draw_line()
+	_follow_dark()
 
 
 ## One short line for `seconds`, in place of the hint.
@@ -393,6 +397,11 @@ func hint(text: String, passes: bool = false) -> void:
 		return
 	_hint = text
 	_draw_line()
+
+
+## las-letras-en-su-sitio: whether the eyes are opening, and what lay over them is still drawn.
+func is_leaving() -> bool:
+	return _leaving
 
 
 ## Whether the eyes-closed lines are on show.

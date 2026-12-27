@@ -15,7 +15,7 @@ Beside "Rows that rest hide", a row of the meters' window that comes on show SHA
 - **THEN** the row stays until 8 s after it came at least, and hides once it has rested as "Rows that rest hide" says
 
 ### Requirement: Sleep comes and goes with its dark
-When this peer's own player lies down, the interact prompt and the hints SHALL be gone from the picture before it darkens, with exactly 1 player too. What is drawn over closed eyes (the sleeper's picture, the hour, what they do, the bars, the way up, the "z") SHALL come up with the dark and go down with the light, in the fade's own steps, never whole over a picture that is still seen. The standing hint about resting waits for the light. To everything that asks, the lines are there from the first frame of the rest and gone from the first frame on their feet. With no fade on the screen they show whole.
+When this peer's own player lies down, the interact prompt and the hints SHALL be gone from the picture before it darkens, with exactly 1 player too. What is drawn over closed eyes (the sleeper's picture, the hour, what they do, the bars, the way up, the "z") SHALL come up with the dark and go down with the light, in the fade's own steps, never whole over a picture that is still seen. The standing hint about resting, and the line that says what woke them, wait for the light. A cover that comes in that moment and is not theirs (the run's end, a trip) ends it: their lines do not come back under it. To everything that asks, the lines are there from the first frame of the rest and gone from the first frame on their feet. With no fade on the screen they show whole.
 
 #### Scenario: Solo lies down
 - **GIVEN** one offline player beside a pick-up, with its prompt on show
@@ -26,3 +26,8 @@ When this peer's own player lies down, the interact prompt and the hints SHALL b
 - **GIVEN** that player asleep, the screen covered
 - **WHEN** they press a key
 - **THEN** the picture of the sleeper and the lines thin out in steps while the island comes up, and are gone when it is clear
+
+#### Scenario: Solo, the run ends as they get up
+- **GIVEN** that player with their eyes half open
+- **WHEN** the screen covers for the run's end
+- **THEN** no line of their sleep is drawn again, neither as it covers nor as it clears

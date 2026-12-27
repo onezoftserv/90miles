@@ -135,6 +135,9 @@ const PHONE_ROWS: int = 7
 const STEADY_S: float = 0.2
 ## las-letras-en-su-sitio: how far under the drawn hull the prompt of every job aboard stands.
 const DECK_GAP_PX: float = 4.0
+## las-letras-en-su-sitio: how far west of the stern line it ends while that one is out: the float darts to both sides
+## of it, and the rings of a fish that leaves the water there are 30 px wide.
+const LINE_ROOM_PX: float = 16.0
 ## las-letras-en-su-sitio: how far under the feet of whoever works a prompt goes that would lie on them.
 const FEET_GAP_PX: float = 2.0
 
@@ -196,6 +199,8 @@ var _mark_s: float = 0.0
 # la-pantalla-responde: what the prompt is shown over, and how its drawing follows its place.
 var _shown_on: Node2D = null
 var _motion: PromptMotion = PromptMotion.new()
+# las-letras-en-su-sitio: whether the prompt aboard has made way for whoever swims astern.
+var _off_a_swimmer: bool = false
 # las-letras-en-su-sitio: what the picker chose on the last step with the button up, which a walker's prompt may not
 # name yet, and for how long that same thing has been its choice.
 var _nearest: Interactable = null
@@ -805,7 +810,7 @@ func tick(delta: float) -> void:
 		# What showed a moment ago is what the press was for: picked up by it, or a hutía that ran.
 		if target == null and _offered_ago_s >= OFFER_GONE_S:
 			pressed_on_nothing.emit()
-	elif not _press.keeps(body, LOCK_REACH_PX):
+	elif not _press.keeps(body, LOCK_REACH_PX, delta):
 		target = null
 	if target == null:
 		# lo-que-espera: nothing to do here, but the thing beside them may say what it waits for.
@@ -819,7 +824,11 @@ func tick(delta: float) -> void:
 		if _press.advance(delta) and _press.duration_s > 0.0:
 			RingFinish.leave(ring)
 			hold_finished.emit()
+			_knows_hold = true
 		_pressed_s += delta
+		if _is_used_up():
+			_hide()
+			return
 		body.hud_keeps_press = _goes_on()
 		body.hud_press_lasts = body.hud_keeps_press and not _press.running
 	var shown := _lines_for(target)
@@ -961,6 +970,14 @@ func _goes_on() -> bool:
 	if _press.running:
 		return _press.duration_s > 0.0
 	return target.lasts_while_held(body, _pressed_s)
+
+
+# las-letras-en-su-sitio: whether the hold that was seen through used its thing up (the trap is laid, the line is out):
+# its words would name nothing. On a guest's screen it is so once the host has answered.
+func _is_used_up() -> bool:
+	if not _press.completed or _press.duration_s <= 0.0:
+		return false
+	return not target.enabled or (not target.usable_by(body) and not target.lasts_while_held(body, _pressed_s))
 
 
 func _can_show() -> bool:
@@ -1197,7 +1214,7 @@ func _show(said: PackedStringArray) -> void:
 		if hull.has_area():
 			# las-letras-en-su-sitio: aboard the jobs lie a tile apart and the riders among them: every job's prompt
 			# has one place, under the vessel, and the mark says which job it is.
-			rect = place(Vector2(hull.get_center().x, hull.end.y + DECK_GAP_PX), box, -box.y, avoid.call())
+			rect = _under_hull(hull, box)
 			var over: Vector2 = anchor + Vector2(0.0, -MARK_RISE_PX)
 			_mark_at = over if _covered_body(Rect2(over, Vector2.ONE)) == null else NO_MARK
 		elif not _working:
@@ -1373,6 +1390,42 @@ func _hull_rect() -> Rect2:
 	var canvas: Transform2D = crossing.get_global_transform_with_canvas()
 	var from: Vector2 = to_hud.call(canvas * hull.position)
 	return Rect2(from, (to_hud.call(canvas * hull.end) as Vector2) - from)
+
+
+# las-letras-en-su-sitio: the place of every prompt aboard: in the middle under the drawn `hull`, or, while the stern
+# line is out, beside it, for the fight and the fish are seen there by everybody.
+func _under_hull(hull: Rect2, box: Vector2) -> Rect2:
+	var at := Vector2(hull.get_center().x, hull.end.y + DECK_GAP_PX)
+	var crossing := body.aboard_of() as Crossing
+	var troll: CrossingTroll = crossing.troll
+	if troll.is_out():
+		var line: Vector2 = to_hud.call(troll.point.get_global_transform_with_canvas().origin)
+		at.x = minf(at.x, roundf(line.x) - LINE_ROOM_PX - box.x / 2.0)
+	var kept_clear: Array[Rect2] = avoid.call()
+	var usual: Rect2 = place(at, box, -box.y, kept_clear)
+	# Who swims astern is whoever they look for: it goes under them, and back once there is a little room, or it would
+	# hop at every stroke.
+	var swimmers: Array[Rect2] = []
+	for peer: int in crossing.peers():
+		var swimmer: PlayerBody = crossing.body_of(peer) if crossing.rider_state(peer) == Crossing.Rider.IN_WATER else null
+		if swimmer != null and swimmer.is_inside_tree():
+			swimmers.append(_drawn_rect(swimmer).grow(PANEL_GAP if _off_a_swimmer else 0.0))
+	var rect: Rect2 = place(at, box, -box.y, kept_clear + swimmers)
+	# With no room down there for all of its rows it stays, for over them is the deck and everybody on it.
+	if rect.position.y < usual.position.y:
+		rect = usual
+	_off_a_swimmer = rect != usual
+	return rect
+
+
+# las-letras-en-su-sitio: `body_rect` where the figure is drawn, which beside a hull is not where the body is.
+func _drawn_rect(player: PlayerBody) -> Rect2:
+	var rect: Rect2 = body_rect(player)
+	var look := player.get_node_or_null(^"Look") as PlayerLook
+	if look != null:
+		var canvas: Transform2D = player.get_global_transform_with_canvas()
+		rect.position += (to_hud.call(canvas * look.position) as Vector2) - (to_hud.call(canvas.origin) as Vector2)
+	return rect
 
 
 # las-letras-en-su-sitio: a working prompt off whoever it would lie on: under their feet, or over the head of the

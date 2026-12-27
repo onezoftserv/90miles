@@ -81,6 +81,8 @@ class Waiting:
 	var left_s: float = WAIT_MAX_S
 	## How long it was already up, before something cut it.
 	var seen_s: float = 0.0
+	## las-letras-en-su-sitio: it warns of a danger (the hurricane): no hunt holds it back.
+	var warns: bool = false
 
 
 ## Set before the bubble enters the tree.
@@ -91,6 +93,8 @@ var voice: AudioStream = null
 var show_s: float = SHOW_S
 ## acaba-de-decirlo: whether this line waited for its turn (CoopSession.say_in_turn): cut short, it is said again.
 var in_turn: bool = false
+## las-letras-en-su-sitio: whether it warns of a danger, and so is said again even with something hunting them.
+var warns: bool = false
 ## acaba-de-decirlo: what its speaker says after it, the first asked first.
 var after: Array[Waiting] = []
 ## acaba-de-decirlo: how long this same line was up before, when it is said again.
@@ -272,9 +276,10 @@ func is_understood() -> bool:
 
 ## acaba-de-decirlo: `line` is said once this one has been read. One that is said again (`first`) goes before the
 ## others, with how long it was already up.
-func say_after(line: String, seconds: float, first: bool = false, seen: float = 0.0) -> void:
+func say_after(line: String, seconds: float, first: bool = false, seen: float = 0.0, warning: bool = false) -> void:
 	var waiting := Waiting.new()
 	waiting.seen_s = seen
+	waiting.warns = warning
 	waiting.text = line
 	waiting.show_s = seconds
 	if first:

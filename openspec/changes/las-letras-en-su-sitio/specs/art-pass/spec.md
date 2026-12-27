@@ -14,12 +14,17 @@ A speech bubble SHALL choose its side (over its speaker or under them) and the w
 - **THEN** the bubble is under them from one frame to the next, and stays there
 
 ### Requirement: Thoughts wait while something hunts
-What a player thinks aloud in their turn (the weather, the tide, the island, the wear of what they carry) SHALL wait while something hunts them: an animal within 7 tiles that chases, circles, stalks or strikes, guards who search or chase on their island, or a shark that was called at sea. It waits 15 s at most and is then not said. A line already up stays. What answers a deed or warns of a danger does not wait. With exactly 1 player, offline, the same.
+What a player thinks aloud in their turn (the weather, the tide, the island, the wear of what they carry) SHALL wait while something hunts them: an animal within 7 tiles that chases, circles, stalks or strikes, guards who search or chase on their island, or a shark that was called at sea. It waits 15 s at most and is then not said. A line already up stays. What answers a deed or warns of a danger does not wait. The hurricane's warning and its coming in are such a danger: they are said in their turn, after the line that is up, and no hunt holds them back; that it has passed is a thought. With exactly 1 player, offline, the same.
 
 #### Scenario: Solo, a dog in the way of a thought
 - **GIVEN** a solo player, offline, chased by a wild dog
 - **WHEN** they would remark on the island's sandbanks
 - **THEN** nothing is said until the dog has let go, and then it is, or it is not said at all after 15 s
+
+#### Scenario: Solo, the storm comes in on a hunt
+- **GIVEN** a solo player, offline, on the hurricane's key with a wild dog after them
+- **WHEN** the storm comes in
+- **THEN** they say so with the dog there, once what they were saying has been read
 
 ### Requirement: What hunts is seen through a bubble
 A speech bubble that lies over an animal in a hunt, a guard, or a shark on its pass at sea SHALL be drawn see-through enough to see them, going there and back in steps, and stay readable; at night no more than leaves what is behind it as dark as the night beside it. The marks of "Speech bubbles keep clear of the marks beside them" and the bubble's place do not change by it. With exactly 1 player, offline, the same.

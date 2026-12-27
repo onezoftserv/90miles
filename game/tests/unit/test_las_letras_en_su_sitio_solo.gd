@@ -27,6 +27,7 @@ func after_each() -> void:
 	if is_instance_valid(hud):
 		hud.free()
 	hud = null
+	Letra.size = Letra.Size.NORMAL
 	WeatherManager.stop()
 	NetManager.leave()
 
@@ -127,6 +128,106 @@ func test_the_sleepers_lines_come_and_go_with_the_dark() -> void:
 	assert_false(title.visible, "and put away with the light")
 	assert_eq(overlay.line_shown(), "[R] Echar una siesta")
 	assert_almost_eq(title.modulate.a, 1.0, 0.001)
+
+
+# Lies down at noon in the shade as the game has it (the shell's fade, the island's keeper, its lines beside the
+# fade), all stepped by hand, and sleeps until it is dark.
+func _siesta() -> RestKeeper:
+	var ground := GridTerrain.new()
+	ground.set_shaded(Rect2i(2, 2, 1, 1))
+	var holder := Node.new()
+	add_child_autofree(holder)
+	var fade := FADE_SCENE.instantiate() as ScreenFade
+	holder.add_child(fade)
+	fade.set_process(false)
+	session = SESSION_SCENE.instantiate() as CoopSession
+	session.terrain = ground
+	session.climate = ClimateState.new()
+	session.climate.phase = DataEnums.DayPhase.DAY
+	session.climate.time_of_day_s = 200.0
+	session.climate.midday = true
+	holder.add_child(session)
+	session.start()
+	await wait_process_frames(2)
+	me = session.body(CoopSession.HOST_ID)
+	me.player_input.enabled = false
+	me.set_physics_process(false)
+	me.global_position = session.to_global(IslandLayout.cell_center(Vector2i(2, 2)))
+	me.meters.energy = 40.0
+	var keeper := RestKeeper.new()
+	keeper.name = RestKeeper.NODE_NAME
+	keeper.rate_sink = func(_rate: float) -> void: pass
+	keeper.threat_source = func() -> bool: return false
+	session.add_child(keeper)
+	keeper.set_physics_process(false)
+	keeper.set_process(false)
+	keeper.setup(session, [])
+	keeper.overlay.set_process(false)
+	assert_eq(keeper.rest_for(CoopSession.HOST_ID), RestKeeper.Note.NONE)
+	for _step: int in 60:
+		_blink(keeper)
+	assert_true(fade.is_opaque() and keeper.overlay.resting_shown())
+	return keeper
+
+
+# One frame of `delta`, in the order of the tree.
+func _blink(keeper: RestKeeper, delta: float = FRAME) -> void:
+	keeper._fade().advance(delta)
+	keeper._process(delta)
+	keeper.overlay._process(delta)
+
+
+func test_on_the_screen_the_lines_go_down_with_the_dark_as_the_eyes_open() -> void:
+	var keeper: RestKeeper = await _siesta()
+	var fade: ScreenFade = keeper._fade()
+	var overlay: RestOverlay = keeper.overlay
+	var title := overlay._title as Label
+	keeper.ask_wake()
+	keeper.show_note(RestKeeper.Note.WOKE_THREAT)
+	var steps: Dictionary[float, bool] = {}
+	for _step: int in 60:
+		_blink(keeper)
+		if fade.drawn_alpha() <= 0.0:
+			break
+		assert_true(overlay.visible and title.visible, "on the screen while it is %.2f dark" % fade.drawn_alpha())
+		assert_almost_eq(title.modulate.a, fade.drawn_alpha(), 0.001, "and as strong as the dark")
+		assert_eq(overlay._line_panel.modulate.a, 0.0, "what woke them is read with the light")
+		steps[title.modulate.a] = true
+	assert_gte(steps.size(), 5, "in steps: %s" % [steps.keys()])
+	for _step: int in 5:
+		_blink(keeper)
+	assert_false(fade.is_busy() or title.visible)
+	assert_true(overlay.visible and overlay._line_panel.modulate.a == 1.0 and not overlay.line_shown().is_empty())
+
+
+func test_a_slow_frame_or_another_cover_puts_the_lines_away_for_good() -> void:
+	var keeper: RestKeeper = await _siesta()
+	var fade: ScreenFade = keeper._fade()
+	var overlay: RestOverlay = keeper.overlay
+	var title := overlay._title as Label
+	keeper.ask_wake()
+	for _step: int in 4:
+		_blink(keeper, 0.2)
+	assert_false(fade.is_busy() or title.visible, "a slow machine is through in two frames")
+	assert_eq(title.modulate.a, 1.0)
+	assert_eq(keeper.rest_for(CoopSession.HOST_ID), RestKeeper.Note.NONE)
+	for _step: int in 60:
+		_blink(keeper)
+	assert_true(overlay.visible and title.visible)
+	keeper.ask_wake()
+	for _step: int in 4:
+		_blink(keeper)
+	assert_true(title.visible and overlay.visible)
+	# The run ends, or the raft sails, in that quarter of a second.
+	fade.cover(Color.BLACK)
+	var cleared: bool = false
+	for _step: int in 400:
+		_blink(keeper)
+		assert_false(overlay.visible and title.visible, "nobody sleeps under this one")
+		if not fade.is_busy():
+			cleared = true
+			break
+	assert_true(cleared)
 
 
 # --- what changed ------------------------------------------------------------------------------------
@@ -307,6 +408,83 @@ func test_an_idle_thought_waits_until_the_hunt_is_over() -> void:
 	assert_null(_bubble())
 
 
+func _said() -> String:
+	return _bubble().text if _bubble() != null else ""
+
+
+# The bubble over them is read for `seconds`.
+func _read(seconds: float) -> void:
+	for _step: int in roundi(seconds / 0.1):
+		if _bubble() != null:
+			_bubble()._process(0.1)
+
+
+# The storm key's keeper and the watch that tells of it, the storm `came` in or only warned.
+func _storm(came: bool) -> HurricaneWatch:
+	var keeper := HurricaneKeeper.new()
+	keeper.name = HurricaneKeeper.NAME
+	session.add_child(keeper)
+	var watch := HurricaneWatch.new()
+	add_child_autofree(watch)
+	watch.set_process(false)
+	watch.bind(session, CoopSession.HOST_ID, null)
+	keeper.setup(session, GameState.content.get_entry(&"weather", &"huracan") as WeatherData, WeatherManager.sky)
+	keeper.came = came
+	return watch
+
+
+func test_the_storm_is_told_though_a_dog_hunts() -> void:
+	_start()
+	var dog: Creature = _dog(Vector2(3.0, 0.0), PackHunt.State.STALK)
+	assert_true(Hunt.after(me))
+	var watch: HurricaneWatch = _storm(false)
+	watch.step()
+	assert_eq(watch.told, [HurricaneWatch.WARNED] as Array[StringName])
+	assert_eq(_said(), watch.last_line, "it is coming: said with a dog after them")
+	_bubble().free()
+	# What they are saying is read first, as ever; the hunt does not hold what comes after it, and holds the rest.
+	session.show_bubble(me, "¡Corre!")
+	HurricaneKeeper.of(session).came = true
+	watch.step()
+	session.say_in_turn(me, LINE)
+	assert_eq(_said(), "¡Corre!")
+	_read(SpeechBubble.read_s("¡Corre!") + 0.3)
+	assert_eq(watch.told.back(), HurricaneWatch.STARTED)
+	assert_eq(_said(), watch.last_line, "it is here: said in its turn")
+	# A danger that cuts it short does not lose it.
+	session.show_bubble(me, "¡Corre!")
+	_read(SpeechBubble.read_s("¡Corre!") + 0.3)
+	assert_eq(_said(), watch.last_line, "nobody had read it")
+	_read(SpeechBubble.read_s(watch.last_line) + 0.3)
+	assert_ne(_said(), LINE, "a thought still waits")
+	assert_not_null(HeldThoughts.of(me))
+	# That it has passed is no danger.
+	if _bubble() != null:
+		_bubble().free()
+	HurricaneKeeper.of(session).gone = true
+	watch.step()
+	assert_eq(_said(), "", "with the dog there, not yet")
+	dog.state_id = PackHunt.State.DEN
+	HeldThoughts.of(me).step(FRAME)
+	assert_eq(_said(), LINE)
+	_read(SpeechBubble.read_s(LINE) + 0.3)
+	assert_eq(_said(), watch.last_line)
+
+
+func test_the_storm_that_waited_its_turn_is_told_though_the_hunt_begins_meanwhile() -> void:
+	_start()
+	var dog: Creature = _dog(Vector2(3.0, 0.0), PackHunt.State.DEN)
+	session.say_in_turn(me, LINE)
+	session.say_in_turn(me, "Va a llover.")
+	var watch: HurricaneWatch = _storm(true)
+	watch.step()
+	assert_eq(_said(), LINE)
+	dog.state_id = PackHunt.State.STALK
+	_read(SpeechBubble.read_s(LINE) + 0.3)
+	assert_eq(_said(), watch.last_line, "it goes before what can wait")
+	assert_eq(HeldThoughts.of(me).lines.size(), 1)
+
+
 func test_what_hunts_is_seen_through_what_is_said() -> void:
 	_start()
 	await wait_process_frames(2)
@@ -419,6 +597,175 @@ func test_aboard_every_job_has_its_prompt_in_one_place_under_the_vessel() -> voi
 	assert_eq(middles.size(), 1, "one place for all of them: %s" % [middles.keys()])
 
 
+# A solo rider at the stern line, with a fish that bites at 10 s.
+func _angler() -> Crossing:
+	var crossing: Crossing = CrossingRig.make(self, &"raft", 1, 100.0, 90.0)
+	_watch(CoopSession.of(crossing))
+	me.inventory.add(&"fishing_line", 1)
+	me.held_slot = ToolVerbs.NO_SLOT
+	me.global_position = crossing.troll.point.global_position
+	crossing.troll.bites = [10.0] as Array[float]
+	await wait_physics_frames(2)
+	crossing.set_physics_process(false)
+	crossing.troll.point.set_process(false)
+	me.auto_advance = false
+	return crossing
+
+
+# One step of the crossing and of what is drawn of it, the key down or not.
+func _fish(crossing: Crossing, held: bool) -> void:
+	me.intent = MoveIntent.create(Vector2.ZERO, false, false, held)
+	crossing.advance(CrossingRig.STEP_S)
+	me.advance(CrossingRig.STEP_S)
+	crossing.troll.point.step(CrossingRig.STEP_S)
+	hud.prompt.tick(CrossingRig.STEP_S)
+
+
+# Where the float is drawn in the HUD, with what it throws up as the fish darts.
+func _float_rect(crossing: Crossing) -> Rect2:
+	var point: TrollPoint = crossing.troll.point
+	var at: Vector2 = hud.prompt.to_hud.call(point.get_global_transform_with_canvas() * point.float_at())
+	return Rect2(at - Vector2(5.0, 5.0), Vector2(10.0, 10.0))
+
+
+func _hook_rect(crossing: Crossing) -> Rect2:
+	var point: TrollPoint = crossing.troll.point
+	var at: Vector2 = hud.prompt.to_hud.call(point.get_canvas_transform() * point.hook_at())
+	return Rect2(at - Vector2(12.0, 16.0), Vector2(24.0, 24.0))
+
+
+func test_the_whole_fight_is_seen_beside_the_words_in_both_sizes_of_letter() -> void:
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE] as Array[Letra.Size]:
+		Letra.size = size
+		var crossing: Crossing = await _angler()
+		var troll: CrossingTroll = crossing.troll
+		var middle: float = hud.prompt._hull_rect().get_center().x
+		_fish(crossing, false)
+		assert_almost_eq(hud.prompt.prompt_rect().get_center().x, middle, 1.0, "with the line aboard, in the middle")
+		for _step: int in 14:
+			_fish(crossing, true)
+		assert_eq(troll.state, CrossingTroll.State.OUT)
+		while troll.state == CrossingTroll.State.OUT and crossing.elapsed_s < 12.0:
+			_fish(crossing, false)
+		var plates: Dictionary[Vector2, bool] = {}
+		var fought: int = 0
+		while troll.state != CrossingTroll.State.OUT and crossing.elapsed_s < 50.0:
+			_fish(crossing, not troll.running)
+			if troll.state == CrossingTroll.State.OUT:
+				break
+			var plate: Rect2 = hud.prompt.prompt_rect()
+			assert_true(hud.prompt.visible)
+			assert_false(plate.intersects(_float_rect(crossing)), "%s on the float %s, %.2f in" % [plate, _float_rect(crossing), troll.progress])
+			plates[Vector2(plate.end.x, plate.position.y)] = true
+			fought += 1
+		assert_eq(troll.outcome, CrossingTroll.Outcome.LANDED)
+		assert_gt(fought, 30)
+		assert_eq(plates.size(), 1, "and it stands still: %s" % [plates.keys()])
+		var jobs: Dictionary[String, bool] = {}
+		for step: int in 40:
+			_fish(crossing, step < 12)
+			if not hud.prompt.visible:
+				continue
+			jobs[hud.prompt.lines()[0]] = true
+			assert_false(hud.prompt.prompt_rect().intersects(_hook_rect(crossing)), "%s where the fish came out of the water" % [hud.prompt.lines()])
+			assert_gte(hud.prompt.prompt_rect().position.y, hud.prompt._hull_rect().end.y)
+		assert_gte(jobs.size(), 1)
+		hud.free()
+
+
+# A raft with the rider this screen belongs to at its mast and `friends` more in the water astern.
+func _with_swimmers(friends: int) -> Crossing:
+	var crossing: Crossing = CrossingRig.make(self, &"raft", 1 + friends, 100.0, 90.0)
+	_watch(CoopSession.of(crossing))
+	me.global_position = crossing.deck_center()
+	me.auto_advance = false
+	for index: int in friends:
+		var friend: PlayerBody = crossing.body_of(2 + index)
+		friend.auto_advance = false
+		friend.global_position = Vector2(crossing.deck_center().x, crossing.deck_rect().end.y + 24.0 + 30.0 * index)
+	crossing.advance(CrossingRig.STEP_S)
+	await wait_physics_frames(2)
+	crossing.set_physics_process(false)
+	for index: int in friends:
+		assert_eq(crossing.rider_state(2 + index), Crossing.Rider.IN_WATER)
+	return crossing
+
+
+# The swimmers where they have just been put, as they are drawn, and what the HUD makes of it.
+func _float_there(crossing: Crossing) -> void:
+	for peer: int in crossing.peers():
+		if crossing.rider_state(peer) == Crossing.Rider.IN_WATER:
+			crossing.body_of(peer).advance(0.0)
+	CrossingRide.of(crossing).step(0.0)
+	for peer: int in crossing.peers():
+		(crossing.body_of(peer).get_node(^"Look") as PlayerLook).step(0.0)
+	hud.prompt.tick(FRAME)
+
+
+# What is drawn of a swimmer in the HUD: from the top of their head to the feet line, where their figure is.
+func _seen_rect(of: PlayerBody) -> Rect2:
+	var look := of.get_node(^"Look") as PlayerLook
+	var at: Vector2 = look.get_global_transform_with_canvas().origin - of.get_global_transform_with_canvas().origin
+	return Rect2(hud.prompt.body_rect(of).position + at, hud.prompt.body_rect(of).size)
+
+
+func test_the_words_aboard_lie_on_no_friend_who_swims_astern() -> void:
+	for size: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE] as Array[Letra.Size]:
+		Letra.size = size
+		var crossing: Crossing = await _with_swimmers(2)
+		var friends: Array[PlayerBody] = [crossing.body_of(2), crossing.body_of(3)]
+		var hull: Rect2 = hud.prompt._hull_rect()
+		var from: float = crossing.deck_rect().end.y + 1.0
+		friends[1].global_position = Vector2(crossing.deck_center().x + 300.0, from)
+		friends[0].global_position = friends[1].global_position
+		_float_there(crossing)
+		var usual: Rect2 = hud.prompt.prompt_rect()
+		assert_almost_eq(usual.get_center().x, hull.get_center().x, 1.0, "nobody there: in the middle under the hull")
+		var moved: int = 0
+		for gap: int in range(0, 60, 3):
+			friends[0].global_position = Vector2(crossing.deck_center().x + 6.0, from + gap)
+			# The other a little farther out, where the plate would go for the first alone.
+			friends[1].global_position = friends[0].global_position + Vector2(-8.0, 24.0)
+			_float_there(crossing)
+			var plate: Rect2 = hud.prompt.prompt_rect()
+			for friend: PlayerBody in friends:
+				assert_false(plate.intersects(_seen_rect(friend)), "%d px astern: %s on %s" % [gap, plate, _seen_rect(friend)])
+			assert_gte(plate.position.y, hull.end.y, "and on nobody aboard")
+			assert_almost_eq(plate.get_center().x, usual.get_center().x, 1.0, "in the middle all the same")
+			moved += 1 if plate != usual else 0
+			# As many rows as a full bag may ask for: not over the deck for want of room.
+			assert_gte(hud.prompt._under_hull(hull, Vector2(240.0, 64.0)).position.y, hull.end.y)
+		assert_between(moved, 5, 19)
+		assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Amarrarse a la balsa"]))
+		# And with the stern line out: off the friend and off the line.
+		crossing.troll.state = CrossingTroll.State.OUT
+		friends[0].global_position = Vector2(crossing.deck_center().x - 20.0, from + 20.0)
+		_float_there(crossing)
+		var beside: Rect2 = hud.prompt.prompt_rect()
+		assert_false(beside.intersects(_seen_rect(friends[0])))
+		assert_lt(beside.end.x, _hook_rect(crossing).position.x)
+		hud.free()
+
+
+func test_a_friend_who_bobs_at_the_edge_of_the_words_does_not_make_them_hop() -> void:
+	var crossing: Crossing = await _with_swimmers(1)
+	var friend: PlayerBody = crossing.body_of(2)
+	hud.prompt.tick(FRAME)
+	var usual: float = hud.prompt._hull_rect().end.y + InteractPrompt.DECK_GAP_PX
+	var at: float = crossing.deck_rect().end.y + 1.0
+	var hops: int = 0
+	var last: bool = true
+	for step: int in 240:
+		# Swims slowly off, up and down a pixel at every stroke.
+		friend.global_position.y = roundf(at + step * 0.25) + float(step % 2)
+		_float_there(crossing)
+		var aside: bool = hud.prompt.prompt_rect().position.y != usual
+		hops += 1 if aside != last and step > 0 else 0
+		last = aside
+	assert_false(last, "far off, the words are in their place")
+	assert_eq(hops, 1, "and went back to it once")
+
+
 func test_a_ring_stops_when_its_thing_can_no_longer_be_used() -> void:
 	_start()
 	var usable: Array[bool] = [true]
@@ -433,8 +780,120 @@ func test_a_ring_stops_when_its_thing_can_no_longer_be_used() -> void:
 	press.advance(0.5)
 	assert_gt(press.progress(), 0.0)
 	usable[0] = false
-	assert_false(press.keeps(me, 32.0), "thrown off the raft with the key down: nothing is being plugged")
+	assert_false(press.keeps(me, 32.0, FRAME), "thrown off the raft with the key down: nothing is being plugged")
 	assert_eq(press.progress(), 0.0)
+	# On the step that ends the hold the work is done already, and may have used its thing up.
+	usable[0] = true
+	press.lock(point)
+	press.advance(1.5 - FRAME)
+	usable[0] = false
+	assert_true(press.keeps(me, 32.0, FRAME))
+	assert_false(press.keeps(me, -1.0, FRAME), "from where it is still in reach")
+
+
+# Holds interact on what the prompt offers, the body before the HUD as in every physics frame, until the hold is seen
+# through and the key has been down a while longer. The ring's values on the way.
+func _see_through(on: PlayerBody, world: Callable = Callable()) -> PackedFloat32Array:
+	var rings := PackedFloat32Array()
+	on.auto_advance = false
+	on.intent = MoveIntent.new()
+	on.advance(FRAME)
+	hud.prompt.tick(FRAME)
+	assert_true(hud.prompt.ring.visible, "%s is held" % [hud.prompt.lines()])
+	var steps: int = ceili(hud.prompt.target.hold_time_for(on) / FRAME) + 30
+	on.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+	for _step: int in steps:
+		if world.is_valid():
+			world.call()
+		on.advance(FRAME)
+		hud.prompt.tick(FRAME)
+		rings.append(hud.prompt.ring.value)
+	return rings
+
+
+func _take_in_hand(id: StringName) -> void:
+	for index: int in me.inventory.slots.size():
+		if me.inventory.slots[index].item_id == id:
+			me.held_slot = index
+
+
+func _finishes() -> int:
+	return hud.prompt.get_parent().get_children(true).filter(func(node: Node) -> bool: return node is RingFinish).size()
+
+
+func test_a_hold_that_uses_its_thing_up_ends_with_its_finish_and_takes_its_words_along() -> void:
+	_start()
+	me.held_slot = ToolVerbs.NO_SLOT
+	me.inventory.add(&"cloth", 1)
+	me.inventory.add(&"rope", 1)
+	me.inventory.add(&"snare", 1)
+	await wait_physics_frames(2)
+	watch_signals(hud.prompt)
+	for hand: StringName in [&"snare", &"cloth"] as Array[StringName]:
+		_take_in_hand(hand)
+		var before: int = get_signal_emit_count(hud.prompt, "hold_finished")
+		var shown: int = _finishes()
+		var rings: PackedFloat32Array = _see_through(me)
+		assert_eq(me.inventory.count_id(hand), 0, "%s is used up: the work is done" % hand)
+		assert_eq(get_signal_emit_count(hud.prompt, "hold_finished") - before, 1, "%s: seen through, once" % hand)
+		assert_eq(_finishes() - shown, 1, "the ring stands full for a moment")
+		assert_gt(Array(rings).max(), 0.95)
+		assert_eq(rings[rings.size() - 1], 0.0)
+		assert_false(hud.prompt.visible, "no key alone, and no full ring, over what is not there any more: %s" % [hud.prompt.lines()])
+		me.intent = MoveIntent.new()
+		me.advance(FRAME)
+		hud.prompt.tick(FRAME)
+		# Off what was just laid there.
+		me.global_position += Vector2(6.0 * TILE, 0.0)
+		await wait_physics_frames(2)
+
+
+func test_a_hold_that_shuts_its_thing_ends_with_its_finish_too() -> void:
+	_start()
+	var chest: Interactable = _point(session.to_local(me.global_position), &"open")
+	chest.hold_time_s = 0.5
+	chest.interacted.connect(func(_by: Node) -> void: chest.enabled = false)
+	await wait_physics_frames(2)
+	watch_signals(hud.prompt)
+	_see_through(me)
+	assert_signal_emit_count(hud.prompt, "hold_finished", 1)
+	assert_eq(_finishes(), 1)
+	assert_false(hud.prompt.visible)
+
+
+func test_the_cast_of_the_stern_line_ends_with_its_finish() -> void:
+	var crossing: Crossing = CrossingRig.make(self, &"raft", 1, 100.0, 90.0)
+	_watch(CoopSession.of(crossing))
+	me.inventory.add(&"fishing_line", 1)
+	me.held_slot = ToolVerbs.NO_SLOT
+	me.global_position = crossing.troll.point.global_position
+	await wait_physics_frames(2)
+	watch_signals(hud.prompt)
+	_see_through(me, func() -> void: crossing.advance(FRAME))
+	assert_eq(crossing.troll.state, CrossingTroll.State.OUT, "the line is out")
+	assert_signal_emit_count(hud.prompt, "hold_finished", 1)
+	assert_eq(_finishes(), 1)
+	assert_false(hud.prompt.visible, "and nothing is reeled in with no fish on: %s" % [hud.prompt.lines()])
+
+
+func test_who_saw_a_trap_through_knows_how_to_hold() -> void:
+	_start()
+	me.inventory.add(&"snare", 2)
+	_take_in_hand(&"snare")
+	await wait_physics_frames(2)
+	watch_signals(hud.prompt)
+	_see_through(me)
+	me.intent = MoveIntent.new()
+	me.global_position += Vector2(6.0 * TILE, 0.0)
+	_take_in_hand(&"snare")
+	await wait_physics_frames(2)
+	hud.prompt.tick(FRAME)
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Armar trampa con Lazo"]))
+	for down: bool in [false, true, true, false] as Array[bool]:
+		me.intent = MoveIntent.create(Vector2.ZERO, false, false, down)
+		me.advance(FRAME)
+		hud.prompt.tick(FRAME)
+	assert_signal_not_emitted(hud.prompt, "tapped_a_hold")
 
 
 class _Fickle extends Interactable:

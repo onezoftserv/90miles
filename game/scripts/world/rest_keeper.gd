@@ -1683,7 +1683,8 @@ func _lift_overlay() -> void:
 		overlay.reparent(beside, false)
 	# Above the fade, the hint and the short lines would show through a cover that is not ours (travel,
 	# the run's end): only our own closed eyes have lines over them.
-	overlay.visible = _holding_fade or local_state() != State.AWAKE or not screen.is_busy()
+	# las-letras-en-su-sitio: and our own opening ones, whose lines go down with the dark.
+	overlay.visible = _holding_fade or local_state() != State.AWAKE or not screen.is_busy() or (overlay.is_leaving() and screen.phase == ScreenFade.Phase.IN)
 
 
 # The shell's fade: the first ScreenFade that is a child of one of our ancestors.

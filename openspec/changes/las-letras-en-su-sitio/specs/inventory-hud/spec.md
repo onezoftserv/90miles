@@ -30,7 +30,7 @@ While the local player can act and holds no interact press, the HUD SHALL show o
 - **AND** when the player presses interact, it names the one that the press goes to
 
 ### Requirement: Hold ring
-For a candidate with a hold time above 0, a 10 px ring left of the prompt's key SHALL fill from the moment this peer's interact press starts on it until the hold time has passed. Until release the prompt and ring stay on that target even when another comes nearer, and empty once it is beyond reach and the slack, as the host's hold does, or once the target can no longer be used by this player (the rope that is too far, the tie that is done). Instant interactions show no ring. On a client the ring is timed by its own press and may fill first. In solo the ring and the hold run on the same frames.
+For a candidate with a hold time above 0, a 10 px ring left of the prompt's key SHALL fill from the moment this peer's interact press starts on it until the hold time has passed. Until release the prompt and ring stay on that target even when another comes nearer, and empty once it is beyond reach and the slack, as the host's hold does, or once the target can no longer be used by this player (the rope that is too far, the tie that is done). A hold that is seen through SHALL end with its finish also when the work uses the target up in that same step (a trap that is laid, a fire that is made, a chest that is open, the stern line that goes out); the prompt then goes with it, and on a client's screen with the host's answer, and does not stand over nothing until release. Instant interactions show no ring. On a client the ring is timed by its own press and may fill first. In solo the ring and the hold run on the same frames.
 
 #### Scenario: Climbing a palm
 - **GIVEN** a solo player within 1 tile of a palm with a 2 s climb
@@ -52,8 +52,13 @@ For a candidate with a hold time above 0, a 10 px ring left of the prompt's key 
 - **WHEN** the rope is no longer where it can be hauled from
 - **THEN** the ring is gone in that frame
 
+#### Scenario: Solo, a trap laid
+- **GIVEN** a solo player who holds interact to set a snare on the sand
+- **WHEN** the hold is up and the snare lies there
+- **THEN** the ring stands full for its moment, as with any hold seen through, and the prompt is gone though the key is still down
+
 ### Requirement: The prompt never covers a player
-An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, and a small sun-yellow chevron SHALL then mark the target. Whoever rides a vessel at sea reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
+An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, and a small sun-yellow chevron SHALL then mark the target. Whoever rides a vessel at sea reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider. While the stern line is out, a fish on it or none, that place is at the same height with its right edge 16 px west of the line, for every job, so the float, the fight and the fish that comes out of the water are seen. Where it would lie on a player who swims there, as they are drawn, it goes right under them, and back once there is room again: to cover no player goes before keeping one place. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
 
 #### Scenario: Wood at the feet
 - **WHEN** the local player stands by a piece of wood and its prompt shows
@@ -67,6 +72,16 @@ An interact prompt SHALL NOT be drawn over the drawn body of any player of the r
 - **GIVEN** a solo rider who walks the deck from the ropes to the sail and to a leak
 - **WHEN** each is offered in turn
 - **THEN** each prompt is in the same place under the raft, and the chevron is over the job it names
+
+#### Scenario: Solo, a fish on the stern line
+- **GIVEN** a solo rider who has cast the stern line
+- **WHEN** a fish bites, they bring it in and it is landed
+- **THEN** no prompt lies on the float at any moment, nor where the fish leaves the water, in either size of letter, and the prompts stand in one place beside the line all the while
+
+#### Scenario: A friend astern
+- **GIVEN** a rider aboard who is offered "Amarrarse a la balsa" and a friend who swims off behind the raft
+- **WHEN** the friend passes where the prompt stands
+- **THEN** the prompt is under the friend and never on them, and goes back to its place once, when they are past it
 
 #### Scenario: Solo, work at the feet
 - **GIVEN** a solo player who mends the raft standing under it in the picture
