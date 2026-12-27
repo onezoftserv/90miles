@@ -57,7 +57,9 @@ static func show_ring(scroll: ScrollContainer, row: Control) -> void:
 		return
 	var held := scroll.get_child(0) as Control
 	var top: float = row.get_global_rect().position.y - held.get_global_rect().position.y
-	var lowest: int = ceili(top + row.size.y + RING_PX - scroll.size.y)
+	# The list's own edge pushes what it holds down.
+	var edge: float = scroll.get_theme_stylebox(&"panel").get_margin(SIDE_TOP)
+	var lowest: int = ceili(top + row.size.y + RING_PX + edge - scroll.size.y)
 	scroll.scroll_vertical = clampi(scroll.scroll_vertical, lowest, maxi(floori(top - RING_PX), lowest))
 
 

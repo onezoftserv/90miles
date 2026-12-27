@@ -9,3 +9,4 @@
 - [x] 7. Two pixels for whatever warns (`creature_tell.gd`, `creature_mood.gd`, `bleed_drops.gd`, `body_marks.gd`, `rope_point.gd`, `troll_point.gd`, `tide_mark.gd`, `sabor_tuning.tres`, `sky_view.gd`)
 - [x] 8. The phone's four buttons under three friends in large letters (`touch_controls.gd`)
 - [x] 9. Tests, with exactly 1 player too, and every piece looked at in both languages with both sizes
+- [x] 10. What one more reader found: the weather's window ends before the friends', a word that would be cut waits, the almendrón's wood is whole, a sign opens under the clock, the crab's name follows the setting, "Controles" draws the map's line to the map, the stick of a left-hander begins under the map's button (`run_hud.gd`, `objective_row.gd`, `raft_chip.gd`, `sign_note.gd`, `cangrejo_look.gd`, `squad_look.gd`, `glass_picture.gd`, `touch_controls.gd`)

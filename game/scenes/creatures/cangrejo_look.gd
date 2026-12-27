@@ -67,6 +67,8 @@ var _lift_s: float = LIFT_S
 var _claw_in_s: float = CLAW_EVERY_S.x
 var _ring_s: float = 0.0
 var _in_water: bool = false
+# The size of letters its name is in.
+var _letters: Letra.Size = Letra.Size.NORMAL
 
 
 static func make(tuning: CangrejoTuning, called: String, at: Vector2) -> CangrejoLook:
@@ -92,16 +94,22 @@ func _ready() -> void:
 	sprite.material = cut
 	sprite.play(&"idle")
 	_name.add_theme_font_size_override(&"font_size", HudStyle.FONT_PX)
-	Letra.dress(_name)
 	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_name.add_theme_color_override(&"font_color", TeammateBlock.ink_of(look_slot))
 	_name.add_theme_color_override(&"font_outline_color", HudStyle.OUTLINE)
 	_name.add_theme_constant_override(&"outline_size", 2)
-	_name.size = _name.get_minimum_size()
-	_name.position = Vector2(-roundf(_name.size.x / 2.0), _name_y(NAME_TOP_PX))
+	_dress_name()
 	_in_water = GroundLook.is_water(self, global_position)
 	_draw_at(0.0)
 	_stir()
+
+
+# In the letters of now, about its middle. Its height goes with the crab (_draw_at).
+func _dress_name() -> void:
+	_letters = Letra.size
+	Letra.dress(_name)
+	_name.size = _name.get_minimum_size()
+	_name.position = Vector2(-roundf(_name.size.x / 2.0), _name_y(NAME_TOP_PX))
 
 
 func carry(id: StringName) -> void:
@@ -211,6 +219,8 @@ func step(delta: float) -> void:
 	elif _dance_s > 0.0 and not walks:
 		sprite.flip_h = floori(_dance_s / LEAN_S) % 2 == 0
 	_wade(delta, walks)
+	if _letters != Letra.size:
+		_dress_name()
 	_draw_at(1.0 if _dance_s > 0.0 and not walks and not sprite.flip_h else (-1.0 if _dance_s > 0.0 and not walks else 0.0))
 
 

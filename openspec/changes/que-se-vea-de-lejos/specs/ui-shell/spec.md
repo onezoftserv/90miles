@@ -25,7 +25,7 @@ With "Grande" the words read in a run SHALL be drawn with 16 px letters: talk an
 ## ADDED Requirements
 
 ### Requirement: Large letters reach the run's windows
-With "Grande" the windows that stand on the run's screen SHALL be read in the 16 px letters: the meters, the statuses and the word beside a row; the day, its part and the time left; the goal; the weather; each friend's name, need and errand; the raft; the companions; the names over heads, on plates and beside arrows; what a change gives or takes; the weight; a boss's name and line; the sea's bar; the rest window; what the dead can do; and the call to whoever left the keyboard. A goal too long for the room between the meters and the friends, as one that names three friends, is read in the small ones. How many of a thing a slot holds SHALL be drawn twice as large, with its picture still seen. Every window SHALL stay in its corner with its words whole and none over another, in Spanish and in English, with every meter and status on show, three friends and a squall. The places that "HUD layout" gives are those of "Normal"; with "Grande" the meters keep their 132 px of width and grow down, the clock's window goes from x 232 to 408 with the day's strip under its words, the compass stands beside it, the weather starts at x 436 in rows of at most 84 px and the friends at x 522. The miles of the journey are then in the libreta. With "Normal" every window is as it was, and a change of the setting inside a run applies at once. Solo: the same.
+With "Grande" the windows that stand on the run's screen SHALL be read in the 16 px letters: the meters, the statuses and the word beside a row; the day, its part and the time left; the goal; the weather; each friend's name, need and errand; the raft; the companions; the names over heads, on plates and beside arrows; what a change gives or takes; the weight; a boss's name and line; the sea's bar; the rest window; what the dead can do; and the call to whoever left the keyboard. A goal too long for the room between the meters and the friends, as one that names three friends, is read in the small ones. How many of a thing a slot holds SHALL be drawn twice as large, with its picture still seen. Every window SHALL stay in its corner with its words whole and none over another, in Spanish and in English, with every meter and status on show, three friends and a squall. The places that "HUD layout" gives are those of "Normal"; with "Grande" the meters keep their 132 px of width and grow down, the clock's window goes from x 232 to 408 with the day's strip under its words, the compass stands beside it, the weather starts at x 436 in rows of at most 77 px, so its window ends before the friends', which starts at x 522. A goal ends before a weather that takes two rows. The word beside a row waits, whole, while a boss's window, the goal or what is written at sea lies on its place. A sign opens under the clock's window. On a phone's glass the bag keeps the size it has there, with either letters. The miles of the journey are then in the libreta. With "Normal" every window is as it was, and a change of the setting inside a run applies at once. Solo: the same.
 
 #### Scenario: Solo, everything on show
 - **GIVEN** exactly 1 player, offline, with "Grande", in a squall, hot, wet, bleeding and with a compass, in Spanish or in English
@@ -42,16 +42,21 @@ With "Grande" the windows that stand on the run's screen SHALL be read in the 16
 - **WHEN** a friend is disconnected
 - **THEN** on that screen the three friends' names and what is wrong with each are read, the names cut only at the window's edge, and the weather beside them is clear of them
 
+#### Scenario: Solo, before a boss
+- **GIVEN** exactly 1 player, offline, with "Grande", who runs from El Tigre with its window on show
+- **WHEN** Energía falls
+- **THEN** the word beside it waits, and no half of it shows beside the boss's window
+
 #### Scenario: Back to normal, solo
 - **GIVEN** exactly 1 player in a run with "Grande"
 - **WHEN** they pick "Normal"
 - **THEN** every window is in the place and the size it had before
 
 ### Requirement: The meters make room for an open window
-With "Grande", while a window the player opened (the crafting list, a trade, the raft's locker) would stand over a row of the meters, the meters SHALL be in the small letters, with every row in sight, and in the large ones again once it closes. Solo: the same.
+With "Grande", while a window the player opened (the crafting list, a trade, the raft's locker) would stand over a row of the meters, the meters SHALL be in the small letters, which leaves seven rows in sight over the tallest of those windows, and in the large ones again once it closes. Solo: the same.
 
 #### Scenario: Solo, at the bench
-- **GIVEN** exactly 1 player, offline, with "Grande", hot, wet and bleeding
+- **GIVEN** exactly 1 player, offline, with "Grande", hot, wet and bleeding, with Ánimo at rest
 - **WHEN** they open the crafting list
 - **THEN** every meter and status is in sight over it
 - **WHEN** they close it

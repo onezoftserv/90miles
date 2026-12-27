@@ -148,7 +148,7 @@ func _draw_rustle() -> void:
 		var at := Vector2(side * 9.0, -6.0 + shake * side)
 		# que-se-vea-de-lejos: in the outline of every other mark; cream alone was lost on the sand.
 		for ink: Color in [OUTLINE, RUSTLE]:
-			var wide: float = 3.0 if ink == OUTLINE else 1.0
+			var wide: float = CreatureTell.STROKE_LINE_PX if ink == OUTLINE else CreatureTell.STROKE_PX
 			draw_line(at, at + Vector2(side * 4.0, -2.0), ink, wide)
 			draw_line(at + Vector2(0.0, 4.0), at + Vector2(side * 4.0, 4.0), ink, wide)
 
@@ -170,9 +170,10 @@ func _draw_bark() -> void:
 	var grown: float = 1.0 - bark_left_s / BARK_S
 	var mouth := Vector2(side * 8.0, -8.0)
 	for index: int in 2:
-		var radius: float = 3.0 + index * 3.0 + grown * 3.0
+		var radius: float = 3.0 + index * 4.0 + grown * 3.0
 		var from: float = -0.7 if side > 0.0 else PI - 0.7
-		draw_arc(mouth, radius, from, from + 1.4, 6, ALERT, 1.0)
+		draw_arc(mouth, radius, from, from + 1.4, 6, OUTLINE, CreatureTell.STROKE_LINE_PX)
+		draw_arc(mouth, radius, from, from + 1.4, 6, ALERT, CreatureTell.STROKE_PX)
 	# lo-chiquito: the word in the game's own letters on a dark plate, so it reads on sand and on grass.
 	var plate: Rect2 = bark_plate(Habla.t(BARK_TEXT))
 	plate.position.y -= roundf(grown * BARK_RISE_PX)

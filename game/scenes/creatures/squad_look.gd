@@ -129,10 +129,7 @@ func _draw() -> void:
 	if rope_to != Vector2.INF:
 		RopeLine.draw(self, CaptiveLook.HAND, rope_to, CaptiveLook.SAG_PX)
 	if life != null and life.mark_s > 0.0:
-		var at := Vector2(-1.0, roundf(_top_y - MARK_OVER_PX - life.life.bounce.hop_px()) - 7.0)
-		draw_rect(Rect2(at - Vector2.ONE, Vector2(4.0, 9.0)), MARK_LINE)
-		draw_rect(Rect2(at, Vector2(2.0, 4.0)), MARK)
-		draw_rect(Rect2(at + Vector2(0.0, 5.0), Vector2(2.0, 2.0)), MARK)
+		CreatureTell.draw_exclamation(self, Vector2(0.0, roundf(_top_y - MARK_OVER_PX - life.life.bounce.hop_px()) + 1.0), MARK_LINE, MARK)
 
 
 # The soldier's figure: its look on first use, then the pose and facing of its drawn motion now.

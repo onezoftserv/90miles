@@ -209,6 +209,16 @@ func test_solo_going_up_to_a_note_shows_its_ring_and_its_first_line() -> void:
 		await wait_process_frames(3)
 		ring = first.get_global_rect().grow_side(SIDE_TOP, MenuLook.RING_PX)
 		assert_true(page.scroll.get_global_rect().grow(0.5).encloses(ring), "and when Enter brings it back")
+		# Left under what is in view: its last row is the dark line under the ring.
+		var last: Button = page.apunte_buttons()[-1]
+		last.grab_focus()
+		await wait_process_frames(2)
+		page.scroll.scroll_vertical = 0
+		await wait_process_frames(2)
+		assert_gt(last.get_global_rect().end.y, page.scroll.get_global_rect().end.y)
+		get_viewport().push_input(enter)
+		await wait_process_frames(3)
+		assert_lte(last.get_global_rect().end.y, page.scroll.get_global_rect().end.y, "and from below, whole")
 
 
 func test_each_place_in_the_party_has_a_shape_on_the_map() -> void:

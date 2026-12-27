@@ -72,8 +72,8 @@ const LARGE_ROWS_BAND: Rect2 = Rect2(206.0, 30.0, 228.0, 14.0)
 const CLOCK_SPAN: Array[Vector2] = [Vector2(206.0, 228.0), Vector2(232.0, 176.0)]
 const WEATHER_AT: Array[Vector2] = [Vector2(438.0, 6.0), Vector2(436.0, 4.0)]
 const NEEDLE_AT: Array[Vector2] = [Vector2(438.0, 20.0), Vector2(410.0, 4.0)]
-## A weather's name in large letters breaks in two rows before the crew's list.
-const LARGE_WEATHER_PX: float = 84.0
+## A weather's name in large letters breaks in two rows for its window, edges and all, to end before the crew's list.
+const LARGE_WEATHER_PX: float = 77.0
 ## el-tablero: the top window's height with the journey row in it, and with the clock row alone.
 const TOP_WINDOW_PX: float = 26.0
 const CLOCK_WINDOW_PX: float = 16.0
@@ -622,6 +622,13 @@ func _dress_weather() -> void:
 	weather_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if breaks else TextServer.AUTOWRAP_OFF
 	weather_label.custom_minimum_size.x = LARGE_WEATHER_PX if breaks else 0.0
 	weather_panel.reset_size()
+	_clear_the_weather()
+
+
+# Two rows of weather reach down beside the goal's row, which ends short of them.
+func _clear_the_weather() -> void:
+	var in_two_rows: bool = weather_label.autowrap_mode != TextServer.AUTOWRAP_OFF and not weather_label.text.is_empty()
+	objective_row.stop_at(weather_panel.position.x - CLEAR_PX if in_two_rows else INF)
 
 
 ## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
@@ -838,19 +845,9 @@ func panel_rects() -> Array[Rect2]:
 		var piece := node as Control
 		if piece != null and is_ancestor_of(piece) and piece.is_visible_in_tree() and not (staged and is_staged_hidden(piece)):
 			rects.append(piece.get_global_rect())
-	for node: Node in get_tree().get_nodes_in_group(OUTSIDE_PANEL_GROUP):
-		var box := node as Control
-		if box != null and session != null and box.is_visible_in_tree() and CoopSession.of(box) == session:
-			rects.append(box.get_global_rect())
+	rects.append_array(_outside_rects())
 	# lo-que-hace-el-jefe: and a boss's bar, or the hurricane's, whose words a bubble used to cover.
-	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
-		if session == null or (CoopSession.of(bar) != session and not is_ancestor_of(bar)):
-			continue
-		if staged and is_ancestor_of(bar) and is_staged_hidden(bar as CanvasItem):
-			continue
-		var drawn: Rect2 = bar.call(&"drawn_rect")
-		if drawn.has_area():
-			rects.append(drawn)
+	rects.append_array(_boss_rects())
 	# con-ojos-frescos: and the window of the dominoes table, whose overlay stands outside the session.
 	for node: Node in get_tree().get_nodes_in_group(RestOverlay.GROUP):
 		var rest := node as RestOverlay
@@ -861,6 +858,30 @@ func panel_rects() -> Array[Rect2]:
 		rects.append_array(capture_stage.bar_rects().filter(func(bar: Rect2) -> bool: return bar.has_area()))
 	if scene_panel != null and scene_panel.is_visible_in_tree():
 		rects.append(scene_panel.card_rect().merge(scene_panel.frame_rect()))
+	return rects
+
+
+# The windows of this session's crossing that are on show.
+func _outside_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for node: Node in get_tree().get_nodes_in_group(OUTSIDE_PANEL_GROUP):
+		var box := node as Control
+		if box != null and session != null and box.is_visible_in_tree() and CoopSession.of(box) == session:
+			rects.append(box.get_global_rect())
+	return rects
+
+
+# The windows of this session's bosses, and the hurricane's.
+func _boss_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
+		if session == null or (CoopSession.of(bar) != session and not is_ancestor_of(bar)):
+			continue
+		if staged and is_ancestor_of(bar) and is_staged_hidden(bar as CanvasItem):
+			continue
+		var drawn: Rect2 = bar.call(&"drawn_rect")
+		if drawn.has_area():
+			rects.append(drawn)
 	return rects
 
 
@@ -1377,9 +1398,20 @@ func under_paper(rect: Rect2) -> bool:
 	return false
 
 
-# como-lo-traes: whether the note at the top, or a paper, lies on `rect`, in HUD pixels.
+# como-lo-traes: whether the note at the top, or a paper, lies on `rect`, in HUD pixels. que-se-vea-de-lejos: with large
+# letters the rows of the meters reach down to a boss's window and to what is written at sea, and a goal may reach them.
 func _under_the_top(rect: Rect2) -> bool:
-	return (note_label.visible and not note_label.is_covered() and note_label.get_global_rect().intersects(rect)) or under_paper(rect)
+	if (note_label.visible and not note_label.is_covered() and note_label.get_global_rect().intersects(rect)) or under_paper(rect):
+		return true
+	return Letra.is_large() and _written_over().any(func(box: Rect2) -> bool: return box.intersects(rect))
+
+
+# The goal's row, the windows of the crossing and the bars of the bosses that are on show.
+func _written_over() -> Array[Rect2]:
+	var rects: Array[Rect2] = _outside_rects() + _boss_rects()
+	if objective_row.is_visible_in_tree():
+		rects.append(objective_row.get_global_rect())
+	return rects
 
 
 ## The index (1-based) of the island the party is on: the island keeper's history, the same on every

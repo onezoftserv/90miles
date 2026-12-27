@@ -17,8 +17,8 @@ const ROWS_WITH_BARS: Dictionary[StringName, Array] = {
 	&"chat": [0.0], &"card": [0.0], &"give": [0.0], &"attack": [-17.0], &"crouch": [0.0], &"hand": [-15.0], &"use": [4.0],
 }
 const ROWS_WITH_NO_BARS: Dictionary[StringName, Array] = {
-	&"menu": [-23.0, 0.0], &"rest": [0.0], &"chat": [0.0], &"map": [23.0, 0.0],
-	&"card": [0.0], &"give": [-9.0], &"attack": [-34.0, -19.0], &"crouch": [0.0], &"use": [-6.0], &"hand": [7.0],
+	&"menu": [-23.0, 0.0], &"rest": [0.0], &"chat": [0.0], &"map": [18.0, -15.0],
+	&"card": [0.0], &"give": [-14.0], &"attack": [-34.0, -19.0], &"crouch": [0.0], &"use": [-6.0], &"hand": [7.0],
 }
 const WALKS: String = "Moverse"
 const RUNS: String = "Fuera del aro: correr"
@@ -195,20 +195,46 @@ func _row_y(id: StringName) -> float:
 	return glass.button(id).center.y + float(_rows()[id][0])
 
 
-# Words whose rows are closer than a letter is high go down until they are not: a tablet's picture is smaller than its
-# letters are used to.
+# Words whose rows are closer than a letter is high make room for each other, up and down alike, so that none ends far
+# from its button: a tablet's picture is smaller than its letters are used to.
 func _spread() -> void:
 	_at.clear()
 	var ids: Array[StringName] = []
 	ids.assign(_words.keys())
 	ids.sort_custom(func(one: StringName, other: StringName) -> bool: return _row_y(one) < _row_y(other))
-	var last: Dictionary[bool, float] = {}
-	for id: StringName in ids:
-		_words[id].reset_size()
-		var side: bool = _is_left(id)
-		var half: float = _words[id].size.y / (2.0 * _px)
-		_at[id] = maxf(_row_y(id), last.get(side, -INF) + half)
-		last[side] = _at[id] + half
+	for side: bool in [true, false]:
+		var groups: Array[Array] = []
+		for id: StringName in ids:
+			if _is_left(id) != side:
+				continue
+			_words[id].reset_size()
+			groups.append([id])
+			while groups.size() > 1 and _top_of(groups[-1]) < _top_of(groups[-2]) + _tall(groups[-2]):
+				var last: Array = groups.pop_back()
+				groups[-1].append_array(last)
+		for group: Array in groups:
+			var at: float = _top_of(group)
+			for id: StringName in group:
+				_at[id] = at + _tall([id]) / 2.0
+				at += _tall([id])
+
+
+# How tall the words of `group` are one under another.
+func _tall(group: Array) -> float:
+	var tall: float = 0.0
+	for id: StringName in group:
+		tall += _words[id].size.y / _px
+	return tall
+
+
+# Where they begin for each to be, taken together, as near its row as it can.
+func _top_of(group: Array) -> float:
+	var sum: float = 0.0
+	var over: float = 0.0
+	for id: StringName in group:
+		sum += _row_y(id) - over - _tall([id]) / 2.0
+		over += _tall([id])
+	return sum / group.size()
 
 
 # Clear of every button and the stick on that side.
@@ -236,35 +262,43 @@ func _draw() -> void:
 	if _fit.has_bars():
 		draw_rect(view, HudStyle.BAR.darkened(0.45))
 	_draw_bag()
-	_draw_line(_walks, glass.stick_rest() + Vector2(0.0, -_stick_row()), glass.stick_rest(), TouchControls.STICK_RADIUS)
-	_draw_line(_runs, glass.stick_rest() + Vector2(0.0, _stick_row()), glass.stick_rest(), TouchControls.STICK_RADIUS)
+	_draw_points(_line(_walks, glass.stick_rest() + Vector2(0.0, -_stick_row()), glass.stick_rest(), TouchControls.STICK_RADIUS))
+	_draw_points(_line(_runs, glass.stick_rest() + Vector2(0.0, _stick_row()), glass.stick_rest(), TouchControls.STICK_RADIUS))
 	var rest: Vector2 = _from + glass.stick_rest() * _px
 	draw_circle(rest, TouchControls.STICK_RADIUS * _px, TouchControls.DISC, true, -1.0, true)
 	draw_circle(rest, TouchControls.STICK_RADIUS * _px, HudStyle.CREAM, false, 1.0, true)
 	draw_circle(rest, TouchControls.KNOB_RADIUS * _px, Color(HudStyle.CREAM, 0.75), true, -1.0, true)
 	for id: StringName in _words:
-		var made: TouchButton = glass.button(id)
-		var row: Array = _rows()[id]
-		_draw_line(_words[id], Vector2(made.center.x + (float(row[1]) if row.size() > 1 else NAN), _at[id]), made.center, made.radius)
+		_draw_points(line_of(id))
 	for id: StringName in _words:
 		var made: TouchButton = glass.button(id)
 		TouchControls.paint(self, glass.icons, id, place_of(id), made.radius * _px, 1.0, false, 1.0)
 
 
+## The line of button `id`, in this picture's pixels: it passes over no other button.
+func line_of(id: StringName) -> PackedVector2Array:
+	var made: TouchButton = glass.button(id)
+	var row: Array = _rows()[id]
+	return _line(_words[id], Vector2(made.center.x + (float(row[1]) if row.size() > 1 else NAN), _at[id]), made.center, made.radius)
+
+
 # From the words along their row to the edge of the round thing they are about, or to `turn` and up or down to it.
-func _draw_line(label: Label, turn: Vector2, center: Vector2, radius: float) -> void:
+func _line(label: Label, turn: Vector2, center: Vector2, radius: float) -> PackedVector2Array:
 	var left: bool = label.position.x > (_from.x + center.x * _px)
 	var y: float = floorf(_from.y + turn.y * _px) + 0.5
 	var from: float = label.position.x - LINE_GAP if left else label.position.x + label.size.x + LINE_GAP
 	if is_nan(turn.x) or turn.x == center.x and absf(turn.y - center.y) < radius:
 		var half: float = sqrt(maxf(0.0, radius * radius - (turn.y - center.y) * (turn.y - center.y)))
-		draw_line(Vector2(from, y), Vector2(_from.x + (center.x + (half if left else -half)) * _px, y), LINE, 1.0)
-		return
+		return [Vector2(from, y), Vector2(_from.x + (center.x + (half if left else -half)) * _px, y)]
 	var side: float = turn.x - center.x
 	var reach: float = sqrt(maxf(0.0, radius * radius - side * side)) * signf(turn.y - center.y)
 	var x: float = floorf(_from.x + turn.x * _px) + 0.5
-	draw_line(Vector2(from, y), Vector2(x, y), LINE, 1.0)
-	draw_line(Vector2(x, y), Vector2(x, _from.y + (center.y + reach) * _px), LINE, 1.0)
+	return [Vector2(from, y), Vector2(x, y), Vector2(x, _from.y + (center.y + reach) * _px)]
+
+
+func _draw_points(points: PackedVector2Array) -> void:
+	for index: int in range(1, points.size()):
+		draw_line(points[index - 1], points[index], LINE, 1.0)
 
 
 func _draw_bag() -> void:

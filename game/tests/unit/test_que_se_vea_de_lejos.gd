@@ -15,6 +15,14 @@ var session: CoopSession
 var hud: RunHud
 
 
+## A boss's window, for whoever asks where it is.
+class FakeBoss extends Node:
+	var place: Rect2 = Rect2()
+
+	func drawn_rect() -> Rect2:
+		return place
+
+
 func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
@@ -216,8 +224,15 @@ func test_three_friends_end_over_the_phones_buttons() -> void:
 	var box: Rect2 = (hud.get_node(^"%TeammatesPanel") as Control).get_global_rect()
 	assert_eq(box.size.x, 114.0)
 	assert_eq(box.end.x, VIEW.end.x - 4.0, "against the right edge")
-	var weather: float = RunHud.WEATHER_AT[Letra.Size.LARGE].x + RunHud.LARGE_WEATHER_PX
-	assert_lt(weather, box.position.x, "the weather stands beside it")
+	for words: String in _weathers():
+		hud.weather_label.text = words
+		hud.weather_panel.visible = true
+		hud._dress_weather()
+		await wait_process_frames(1)
+		assert_lt(hud.weather_panel.get_global_rect().end.x, box.position.x, "%s stands beside it, window and all" % words)
+		assert_lte(hud.weather_label.get_line_count(), 2, words)
+		for word: String in words.split(" "):
+			assert_lte(Letra.width_px(word), RunHud.LARGE_WEATHER_PX, "%s is not broken" % word)
 	for screen: Vector2 in [Vector2(1920.0, 1080.0), Vector2(1280.0, 720.0)]:
 		var controls := TouchControls.new()
 		add_child_autofree(controls)
@@ -228,6 +243,115 @@ func test_three_friends_end_over_the_phones_buttons() -> void:
 		for id: StringName in [&"menu", &"rest", &"map", &"chat"]:
 			var button: TouchButton = controls.button(id)
 			assert_gte(button.center.y - button.radius, controls.fit.over_picture() + box.end.y, "%s under the friends" % id)
+
+
+# What the window says of the weather, in both languages.
+func _weathers() -> PackedStringArray:
+	var all: PackedStringArray = ["Ciclón 2:00", "Hurricane 2:00", "Marea 2:30", "Tide 2:30", "Sube la marea 2:30", "Tide rising 2:30", "Se fue el banco", "Sandbar gone"]
+	var norte := load("res://resources/norte_tuning.tres") as NorteTuning
+	all.append_array(norte.hints_es)
+	all.append_array(norte.hints_en)
+	for id: StringName in GameState.content.list_ids(&"weather"):
+		for locale: String in ["es", "en"]:
+			var named: String = RunHud.weather_name(id, locale)
+			all.append(named if not named.is_empty() else RunHud.wind_name(id, locale))
+	return PackedStringArray(Array(all).filter(func(said: String) -> bool: return not said.is_empty()))
+
+
+func test_solo_a_long_goal_ends_before_a_weather_in_two_rows() -> void:
+	_alone()
+	hud.set_process(false)
+	var row: ObjectiveRow = hud.objective_row
+	row.show_line("En el suelo y sin na' que tomar · 72 s")
+	var usual: Rect2 = row.get_global_rect()
+	assert_gt(usual.end.x, RunHud.WEATHER_AT[Letra.Size.LARGE].x, "as wide as it takes")
+	hud.weather_panel.visible = true
+	hud.weather_label.text = "Sube la marea 2:30"
+	hud._dress_weather()
+	await wait_process_frames(1)
+	assert_lt(row.get_global_rect().end.x, hud.weather_panel.get_global_rect().position.x)
+	assert_gt(row.get_global_rect().position.x, hud.meters.panel_rect().end.x, "and clear of the meters")
+	assert_eq(row.label.get_theme_font_size(&"font_size"), Letra.LARGE_FONT_PX, "in large letters still")
+	row.show_line("En la orilla. Esperando a: Dayana Caridad R y Papo")
+	assert_lt(row.get_global_rect().end.x, hud.weather_panel.get_global_rect().position.x)
+	assert_eq(row.label.get_theme_font_size(&"font_size"), HudStyle.FONT_PX, "one with no room there is read in the small ones")
+	row.show_line("En el suelo y sin na' que tomar · 72 s")
+	hud.weather_label.text = "Neblina"
+	hud._dress_weather()
+	assert_eq(row.get_global_rect(), usual, "one row of weather is in nobody's way")
+
+
+# The word beside a row waits whole while something is written over its place, as it does for a note.
+func test_solo_no_word_beside_a_row_is_cut_by_what_is_written() -> void:
+	_alone()
+	hud.set_process(false)
+	hud.meters.set_process(false)
+	_in_a_bad_way()
+	await wait_process_frames(2)
+	var tags: WhyTags = hud.meters.why_tags()
+	tags.say(DataEnums.Meter.HEAT, "al sol", HudStyle.ORANGE)
+	tags.say(DataEnums.Meter.ENERGY, "cogiendo aire", HudStyle.CREAM)
+	hud.meters._place_why(0.0)
+	assert_eq(tags.word_of(DataEnums.Meter.HEAT), "al sol")
+	assert_eq(tags.word_of(DataEnums.Meter.ENERGY), "cogiendo aire")
+	# The crossing's line, as wide as "¡Aleta por la izquierda! ..." (CrossingHud.line_rect).
+	var line := Panel.new()
+	line.position = Vector2(141.0, 87.0)
+	line.size = Vector2(358.0, 16.0)
+	line.add_to_group(RunHud.OUTSIDE_PANEL_GROUP)
+	session.add_child(line)
+	hud.meters._place_why(0.0)
+	assert_true(tags.is_waiting(DataEnums.Meter.HEAT))
+	assert_eq(tags.word_of(DataEnums.Meter.ENERGY), "cogiendo aire", "over the line")
+	line.visible = false
+	var boss := FakeBoss.new()
+	boss.place = BossBar.rect_of(VIEW.size.x, (GameState.content.get_entry(&"creatures", &"el_viejo") as CreatureData).get_display_name("es"), BossBar.TOP_PX + ObjectiveRow.drop_px())
+	boss.place = boss.place.merge(Rect2(168.0, boss.place.position.y, 304.0, 45.0))
+	boss.add_to_group(BossBar.GROUP)
+	session.add_child(boss)
+	hud.meters._place_why(0.0)
+	assert_eq(tags.word_of(DataEnums.Meter.HEAT), "", "under the boss's window too")
+	assert_true(tags.is_waiting(DataEnums.Meter.ENERGY))
+	boss.place = Rect2()
+	hud.meters._place_why(0.0)
+	assert_eq(tags.word_of(DataEnums.Meter.HEAT), "al sol")
+	assert_eq(tags.word_of(DataEnums.Meter.ENERGY), "cogiendo aire")
+
+
+func test_solo_the_almendron_says_all_of_its_wood() -> void:
+	var chip := RaftChip.new()
+	chip.theme_type_variation = &"HudPanel"
+	add_child_autofree(chip)
+	for wood: float in [160.0, 99.0]:
+		chip.show_readout(RaftReadout.of_vessel("Almendrón %d/160" % int(wood), wood, 160.0, [] as Array[StringName], false), self, Vector2(4.0, 120.0), 132.0)
+		await wait_process_frames(1)
+		var label := chip.find_child("Words", true, false) as Label
+		assert_lte(HudStyle.text_px(label.text, label.get_theme_font(&"font"), label.get_theme_font_size(&"font_size")), label.size.x, "%s is whole" % label.text)
+
+
+func test_solo_a_sign_is_read_under_the_days_strip() -> void:
+	_alone()
+	await wait_process_frames(2)
+	assert_gte(SignNote.top(), _clock_box().end.y)
+	Letra.size = Letra.Size.NORMAL
+	assert_eq(SignNote.top(), SignNote.POSITION.y)
+
+
+func test_a_crabs_name_follows_the_size_of_the_letters() -> void:
+	Letra.size = Letra.Size.NORMAL
+	var crab := CangrejoLook.make(CangrejoTuning.standard(), "Papo", Vector2.ZERO)
+	add_child_autofree(crab)
+	crab.set_process(false)
+	crab.step(0.1)
+	var small: Rect2 = Rect2(crab._name.position, crab._name.size)
+	Letra.size = Letra.Size.LARGE
+	crab.step(0.1)
+	assert_eq(crab._name.get_theme_font_size(&"font_size"), Letra.LARGE_FONT_PX)
+	assert_gt(crab._name.size.x, small.size.x)
+	assert_almost_eq(crab._name.position.x + crab._name.size.x / 2.0, 0.0, 1.0, "over the crab")
+	Letra.size = Letra.Size.NORMAL
+	crab.step(0.1)
+	assert_eq(Rect2(crab._name.position, crab._name.size), small)
 
 
 # seguir-sin: "Esperando a: ..." with three long names goes past any place between the meters and the friends.
@@ -267,6 +391,8 @@ func test_whoever_left_the_keyboard_is_called_in_large_letters() -> void:
 func test_the_warnings_over_a_head_are_two_pixels_thick() -> void:
 	Letra.size = Letra.Size.NORMAL
 	assert_gte(CreatureTell.MARK_SIZE.x - 2.0, 2.0, "an exclamation mark inside its outline")
+	assert_gte(CreatureTell.STROKE_PX, 2.0, "the strokes of one that rustles, a dog's bark, a crab's claws")
+	assert_gte(CreatureTell.STROKE_LINE_PX, CreatureTell.STROKE_PX + 2.0, "inside theirs")
 	assert_gte(CreatureTell.DOT_SIZE.x - 2.0, 2.0, "a dot inside its own")
 	assert_gte(CreatureTell.DOT_GAP_PX, CreatureTell.DOT_SIZE.x + 1.0, "the dots stay apart")
 	assert_gte(BleedDrops.DROP_SIZE.x, 2.0)

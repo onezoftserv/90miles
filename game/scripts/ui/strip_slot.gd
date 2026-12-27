@@ -5,7 +5,7 @@ extends Panel
 ## icon at (5,4) or, until it has one, the first three letters of its name. Bottom-right, in the kit's
 ## 3x5 digits, the stack's count or a tool's uses left (orange on its last use, as SPD's ItemSlot
 ## warns); top-left, on the selected slot only and while the keyboard is the last device, the slot's
-## key. No digit pixel ever lies inside the icon's square. The selected slot wears the sun-yellow and
+## key. No digit pixel lies inside the icon's square, but with large letters. The selected slot wears the sun-yellow and
 ## orange ring, and a ring inside it fills while the use button is held on it. A slot whose use the
 ## button would refuse now is dimmed, never hidden (SPD's `itemSelectable`, DCSS's invalid mark). It
 ## takes clicks, never focus; its tooltip names the item and its verb for the mouse.
@@ -29,7 +29,7 @@ const COUNT_END: Vector2 = Vector2(24.0, 20.0)
 ## picture stands this much up and to the left, out from under it.
 const LARGE_COUNT_END: Vector2 = Vector2(24.0, 19.0)
 const LARGE_LIFT: Vector2 = Vector2(3.0, 3.0)
-## The key's first glyph at (2,2), left of the icon's column 5.
+## The key's first glyph at (2,2), left of the icon's column 5; with large letters it stands on the picture's corner.
 const KEY_AT: Vector2 = Vector2(2.0, 2.0)
 ## The text holders the tests and the strip read; hidden, the digits draw instead.
 const KEY_RECT: Rect2 = Rect2(2.0, 1.0, 8.0, 8.0)

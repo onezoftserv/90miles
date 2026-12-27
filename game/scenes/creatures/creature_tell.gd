@@ -26,6 +26,9 @@ const BLINK_S: float = 0.08
 const DOT_GAP_PX: float = 5.0
 ## que-se-vea-de-lejos: what is lit of a mark, a claw or a dot is two pixels wide: one is lost across a room.
 const MARK_SIZE: Vector2 = Vector2(4.0, 10.0)
+## A line that warns, and its outline under it.
+const STROKE_PX: float = 2.0
+const STROKE_LINE_PX: float = 4.0
 const DOT_SIZE: Vector2 = Vector2(4.0, 4.0)
 const OUTLINE: Color = Color(0.13333334, 0.1254902, 0.20392157)
 const CALM: Color = Color(0.98431373, 0.94901961, 0.21176471)
@@ -219,8 +222,8 @@ func _draw_claws(top: Vector2) -> void:
 	for side: float in [-1.0, 1.0]:
 		var base := top + Vector2(side * 3.0, 5.0)
 		var tip := top + Vector2(side * CLAW_SPREAD_PX, 5.0 - lift)
-		draw_line(base, tip, OUTLINE, 4.0)
-		draw_line(base, tip, colour, 2.0)
+		draw_line(base, tip, OUTLINE, STROKE_LINE_PX)
+		draw_line(base, tip, colour, STROKE_PX)
 		draw_rect(Rect2(tip - DOT_SIZE * 0.5, DOT_SIZE), OUTLINE)
 		draw_rect(Rect2(tip - DOT_SIZE * 0.5 + Vector2.ONE, DOT_SIZE - Vector2(2.0, 2.0)), colour)
 

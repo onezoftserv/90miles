@@ -111,7 +111,9 @@ func show_readout(next: RaftReadout, source: Node, top_left: Vector2, width: flo
 		_shown_key = ""
 		return
 	position = top_left
-	Letra.dress(_label, true)
+	# que-se-vea-de-lejos: what does not fit in large letters ("Almendrón 160/160") is read whole in the small ones.
+	var room: float = width - get_theme_stylebox(&"panel").get_minimum_size().x - MARK_CELL_PX - MARK_GAP_PX
+	Letra.dress(_label, true, Letra.Size.NORMAL if Letra.width_px(next.label) > room else Letra.size)
 	_label.custom_minimum_size.y = Letra.row_px()
 	size = Vector2(width, LARGE_HEIGHT_PX if Letra.is_large() else HEIGHT_PX)
 	var key: String = "%s|%.2f|%.2f|%s" % [next.label, next.value, next.maximum, next.fittings]

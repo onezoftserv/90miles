@@ -41,7 +41,7 @@ const BAG_GAP: float = 4.0
 ## The buttons that a player on their feet never has on the glass.
 const NOT_IN_PLAY: Array[StringName] = [&"back", &"up", &"down", &"left", &"right"]
 ## la-zurda: with no bars these stay at the right: on the other side they would stand on the player's numbers,
-## and over there they are above the stick's reach.
+## and over there the stick begins under them (`_is_sticks`).
 const NEVER_TURNED_ON_PICTURE: Array[StringName] = [&"menu", &"map", &"rest", &"chat"]
 ## How far a finger slides from the chat button to pick a phrase.
 const WHEEL_REACH: float = 34.0
@@ -582,9 +582,13 @@ func _is_sticks(at: Vector2) -> bool:
 	if _on_bag(at) or _on_scene_card(at):
 		return false
 	var in_picture: float = at.x - fit.bar()
+	var top: float = fit.size().y * STICK_TOP
 	if left_handed:
 		in_picture = PhoneFit.BASE.x - in_picture
-	return in_picture <= STICK_REACH and at.y >= fit.size().y * STICK_TOP
+		if not fit.has_bars():
+			# que-se-vea-de-lejos: under the map's button and the chat's, which stand at that side.
+			top = maxf(top, _by_id[&"map"].center.y + _by_id[&"map"].radius + SLACK)
+	return in_picture <= STICK_REACH and at.y >= top
 
 
 func _on_scene_card(at: Vector2) -> bool:
