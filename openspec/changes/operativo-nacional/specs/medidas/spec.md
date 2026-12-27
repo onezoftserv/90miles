@@ -38,9 +38,9 @@ It does not go with Temporada ciclónica, whose squalls keep the boats in port, 
 - **THEN** it has the boats it rolled and one more if it would have had none without the medida, two more if it would, on one loop
 
 ### Requirement: The day's fuel
-On an island with a patrol, once each day, by daylight, its boats SHALL run out of fuel. The hour is a pure function of the run's number and the day, on a half hour between 10:00 and 15:00, and on the run's first day between 16:00 and 18:00 (data), the same on every peer and every island, asked of nobody and written nowhere. For the 20 seconds before it (data) the boats' engines cough. From it, for 60 seconds of the clock's day (two hours; data), every boat of the island is dry:
+On an island with a patrol, once each day, by daylight, its boats SHALL run out of fuel. The hour is a pure function of the run's number and the day, on a half hour between 10:00 and 15:00, and on the run's first day between 16:00 and 18:00 (data), the same on every peer and every island, asked of nobody and written nowhere. For the 20 seconds before it (data) the boats' engines cough, heard and seen. From it, for 60 seconds of the clock's day (two hours; data), every boat of the island is dry:
 
-- A boat in sight stops where it is, lies there with its light off and does not move. One on the horizon goes back, and one that is away stays away. Each says so over its loudspeaker if it is in sight.
+- A boat in sight stops where it is, lies there with its light off and does not move, seen from its side with its crew on deck and none of them keeping watch; in the last 3 seconds (data) they clap. One on the horizon goes back, and one that is away stays away. Each says so over its loudspeaker if it is in sight.
 - No boat sees anything: no swimmer, no smoke, no flare, no noise and no launch, of any vessel, from any place on the island ("Launch in view" of `guardacostas-stealth`). A chase or an alert ends there, with nobody caught.
 - A boat whose squad is out stays docked, with no light and no eyes: its dinghy rows in or out, its squad searches, catches and leaves as ever, and only then is the boat dry. Whoever was hauled aboard before the hour is taken as ever. One that had stopped for a swim goes on with it, and its crew sees nobody.
 - The clock of the stay holds, as while one waits for the dark, so neither the vigilance nor the norte comes nearer; whoever tells the boats' times tells none, and no row says that they watch the sea again before the fuel comes. A squad that came for a smoke and is back aboard by then has it said once, for both.
@@ -100,7 +100,7 @@ When the time is over the fuel comes: every boat goes on from where it was, firs
 - **THEN** the row says the other is missing, and nothing sails until a second press; alone, the first one launches
 
 ### Requirement: The hour is told
-On an island with a patrol the day's hour SHALL be told beforehand. At dawn, on landing by day before it, and to whoever comes in by day before it, on their own screen after what is in force, the notice row SHALL say it once in the loudspeaker's formal words, one of three ways that take turns, with the hour in words; and the strip of the day SHALL have a small mark under it from that hour to when the fuel comes, on every island with a patrol, before and after it. While the raft is built, a boat would see it launch and the hour is still to come, the row of the goal SHALL read how long until it («Zarpa en 2h: la lancha se queda seca») in place of "Espera la noche pa' zarpar", and the hint under the raft's prompt SHALL say to leave then; while the boats are dry it SHALL read to go and how long until the fuel comes; after it, the night's words are back. As the boats stop, and as they start again, the row SHALL say it once; the cough and the clapping are sounds from where the boats are, written for whoever has sounds in writing. The first time in a run that a boat runs dry in sight of a player, their libreta gains a line. With exactly 1 player, offline, the same; with more, the row says to each what fits them.
+On an island with a patrol the day's hour SHALL be told beforehand. At dawn, on landing by day before it, and to whoever comes in by day before it, on their own screen after what is in force, the notice row SHALL say it once in the loudspeaker's formal words, one of three ways that take turns, with the hour in words; and the strip of the day SHALL have a small mark under it, a fuel drum, from that hour to when the fuel comes, on every island with a patrol, before and after it. While the raft is built, a boat would see it launch and the hour is still to come, the row of the goal SHALL read how long until it («Zarpa en 2h: la lancha se queda seca») in place of "Espera la noche pa' zarpar", and the hint under the raft's prompt SHALL say to leave then; while the boats are dry it SHALL read to go and how long until the fuel comes; both of them have the game's can of fuel in the place of the row's flag. After it, the night's words are back. As the boats stop, and as they start again, the row SHALL say it once; the cough and the clapping are sounds from where the boats are, written for whoever has sounds in writing. The first time in a run that a boat runs dry in sight of a player, their libreta gains a line. A patrol boat never seen before SHALL not be seen for the first time while it is dry: what the player says then is that by day it watches the water. With exactly 1 player, offline, the same; with more, the row says to each what fits them.
 
 #### Scenario: Solo, the first dawn
 - **GIVEN** one offline player who starts a run with the medida on a day whose hour is 16:30
@@ -111,6 +111,11 @@ On an island with a patrol the day's hour SHALL be told beforehand. At dawn, on 
 - **GIVEN** the same player at 14:30 with the raft built
 - **WHEN** they read the goal
 - **THEN** it says "Zarpa en 2h: la lancha se queda seca"
+
+#### Scenario: Solo, the first boat of their life
+- **GIVEN** one offline player whose album has no patrol boat, on a beach with one 6 tiles away and dry
+- **WHEN** they look at it until the fuel comes
+- **THEN** they say nothing of it while it is dry, and "La lancha. De día vigila el agua: ni nades ni hagas humo." afterwards
 
 #### Scenario: Solo, landing in the afternoon
 - **GIVEN** one offline player who lands on a reef at 15:30, after the day's hour
