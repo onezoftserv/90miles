@@ -4,6 +4,8 @@
 - [x] 1.2 The neighbour's thirst line, in both languages
 - [x] 1.3 *Solo*'s three piling lines, in both languages, and `docs/GAME_DESIGN.md`
 - [x] 1.4 The seconds of the call back to the game, off the end of its line
+- [x] 1.5 The hot day under a norte's clouds (`WeatherData.clouded_line`)
+- [x] 1.6 The stranger's fire is a fire and not a smoke, in its four ways
 
 ## 2. Tests
 

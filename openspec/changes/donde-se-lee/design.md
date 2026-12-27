@@ -14,4 +14,6 @@
 1. **The storm's line asks what the goal asks**: `TideKeeper.surge_takes(cell)`, which is true from the moment the sea starts to rise for every ring it will climb. A roofed cell is left out, because the island keeps it as shelter with water on it (`GridTerrain.is_roofed`). A house's back room is not roofed, and the surge takes it: whoever stands there is told to get inside too.
 2. **The text changes, not the moment it is said.** A "by day only" on one line of ten would make the pool smaller at night to keep a word. The neighbour can be funny without the sun.
 3. **"Pisas" only in *Solo*.** A lone player who lands with a companion reads *Todos* or *Los que llegamos*, where "we" is right.
-4. **The tests read the pools, not the three lines**: no line of thirst, hunger, energy or Ánimo names the sun, and no line of the narrator in *Solo* says "we", in either language.
+4. **A norte does not stop a hot day.** The two are separate in the rules (the clouds change no meter), and a hot day that is not said would double the thirst in silence. So it is told, with the clouds in it.
+5. **Another word for the stranger's fire, and no second sign.** The smoke's sign is for people to go to, and this fire is one to keep away from.
+6. **The tests read the pools, not the three lines**: no line of thirst, hunger, energy or Ánimo names the sun, and no line of the narrator in *Solo* says "we", in either language.

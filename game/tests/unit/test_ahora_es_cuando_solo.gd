@@ -112,7 +112,7 @@ func test_solo_at_sea_the_crossing_speaks_instead() -> void:
 func test_every_line_is_a_pair_that_a_bubble_holds() -> void:
 	for id: StringName in GameState.content.list_ids(&"weather"):
 		var weather := _weather(id)
-		for line: PackedStringArray in [weather.start_line, weather.ashore_line, weather.guard_away_line, weather.launch_line, weather.sail_line]:
+		for line: PackedStringArray in [weather.start_line, weather.ashore_line, weather.guard_away_line, weather.launch_line, weather.sail_line, weather.clouded_line]:
 			if line.is_empty():
 				continue
 			assert_eq(line.size(), 2, "%s: Spanish then English" % id)

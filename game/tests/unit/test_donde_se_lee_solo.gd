@@ -1,9 +1,11 @@
 extends GutTest
-## donde-se-lee with exactly 1 player, offline (ui-shell "Under cover is said where the sea stays out", npcs-dialogue
-## "A thirsty body names no sun", endings-progression "A lone landing is told as one"): three texts that were true
-## where they were written and not where they are read, seen in a whole run and in another reading of the storm key.
+## donde-se-lee with exactly 1 player, offline (ui-shell "Under cover where the sea stays out", npcs-dialogue "What
+## falls at any hour names no sun", endings-progression "A lone landing is told as one", weather-daynight "The heat
+## dome", island-generation "Someone else's signal fire"): texts that were true where they were written and not where
+## they are read, seen in whole runs and in another reading of the storm key.
 
 const CICLON: GDScript = preload("res://tests/unit/test_el_ciclon_solo.gd")
+const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const CHAIN: StringName = &"storm_family"
 const LAND_S: float = 20.0
@@ -23,6 +25,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	ChainVariants.unpin_all()
+	WeatherManager.sky.set_norte(0)
 	Journey.use(null)
 	WeatherManager.stop()
 	NetManager.leave()
@@ -125,6 +128,33 @@ func test_a_lone_landing_is_told_as_one() -> void:
 			assert_null(us_es.search(line.text_es), "%s: %s" % [line.id, line.text_es])
 			assert_null(us_en.search(line.text_en), "%s: %s" % [line.id, line.text_en])
 	assert_gt(read, 20, "the scene was read")
+
+
+# A day of heat that begins under a norte's clouds speaks of the clouds, ashore and at sea.
+func test_a_hot_day_under_a_norte_names_no_shade() -> void:
+	var caloron := GameState.content.get_entry(&"weather", &"caloron") as WeatherData
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	session.terrain = GridTerrain.new()
+	session.climate = ClimateState.new()
+	add_child_autofree(session)
+	session.start()
+	await wait_process_frames(2)
+	var watch := WeatherWatch.new()
+	add_child_autofree(watch)
+	watch.bind(session, CoopSession.HOST_ID, null)
+	assert_eq(watch.line_for(caloron), caloron.start_line, "the sun is out")
+	WeatherManager.sky.set_norte(NorteTuning.standard().cloud_from_level)
+	assert_eq(watch.line_for(caloron), caloron.clouded_line)
+	assert_eq(caloron.clouded_line.size(), 2, "Spanish then English")
+
+
+# The smoke's sign at the edge of the view points at people: the fire that brings the guards has another word.
+func test_the_signal_fire_is_not_called_smoke() -> void:
+	var text := load("res://resources/hud_text.tres") as HudText
+	for key: StringName in [Humareda.LIT_NORTH, Humareda.LIT_SOUTH, Humareda.LIT_EAST, Humareda.LIT_WEST]:
+		for locale: String in ["es", "en"]:
+			var line: String = text.line(key, locale).to_lower()
+			assert_false(line.contains("humo") or line.contains("smoke"), line)
 
 
 # Its window is narrow: a sentence that ends in its seconds leaves an "s." alone on the last row.

@@ -7,6 +7,7 @@ extends Node
 ## ahora-es-cuando (weather-daynight "What the weather is good for"): on an island the line goes by what
 ## is there: a squall says the patrol is in port, and with a raft on the beach that now is the time to
 ## leave; a breeze says so to whoever has a sail, where the island offers a way out that needs it.
+## donde-se-lee: a day of heat that begins under a norte's clouds is told as one with clouds.
 
 const LINE_S: float = 5.0
 
@@ -65,6 +66,9 @@ func line_for(weather: WeatherData) -> PackedStringArray:
 
 ## Which of `weather`'s lines goes here and now.
 func field_for(weather: WeatherData) -> StringName:
+	# donde-se-lee: under a norte's grey sky the day heats up all the same, and nobody speaks of shade.
+	if not weather.clouded_line.is_empty() and WeatherManager.sky != null and NorteTuning.standard().clouds(WeatherManager.sky.norte):
+		return &"clouded_line"
 	# At sea there is no tide keeper, and the crossing shouts its own weather.
 	if TideKeeper.of(session) == null or session.off_island(local_peer):
 		return &"start_line"

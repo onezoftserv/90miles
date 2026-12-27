@@ -12,6 +12,7 @@ description_en = "The air stands still and the sun bears down from early on. You
 hint_es = "Pon el destilador a trabajar, cava un hueco pa' la sombra y no camines al mediodía."
 hint_en = "Get the still going, dig a pit for shade and don't walk at midday."
 start_line = PackedStringArray("¡Qué calorón! Hoy se suda hasta a la sombra y sin moverse.", "Heat dome! Today you sweat just standing in the shade.")
+clouded_line = PackedStringArray("¡Qué bochorno! Nublao y to', hoy se suda hasta sin moverse.", "So muggy! Clouds and all, today you sweat without lifting a finger.")
 kind = 0
 context = 2
 is_clear = true
