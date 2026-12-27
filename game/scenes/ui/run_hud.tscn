@@ -204,6 +204,7 @@ mouse_filter = 2
 script = ExtResource("15_site_arrow")
 straight = ExtResource("k_arrow_straight")
 diagonal = ExtResource("k_arrow_diagonal")
+raft = ExtResource("k_raft_mark")
 
 [node name="TeammatePointers" type="Control" parent="."]
 layout_mode = 3

@@ -1,0 +1,2 @@
+## 5. Milestone C
+- [x] `sin-fiarse-del-color` (2026-12-23): nothing is told by a colour alone: ribs, crowns, veins and grill bars on the plants and the crab that were one picture to somebody; patterns on the map's brush, trees and cliffs and a shape for each friend; the raft's picture beside its arrow and a fallen friend's arrow large; hollow for empty and whole for full; the drone's two lamps, the porch's second ring, the libreta's tick; a dark line round the chosen button's ring; `tools/art/sights.py`, which draws any screen as the three kinds of sight see it

@@ -62,6 +62,10 @@ func hold(of_page: MapPage, of_chart: Control) -> void:
 	for kind: StringName in page.tuning.mark_art:
 		large[kind] = FingerMenus.bigger(page.tuning.mark_art[kind], MARK_SCALE)
 	page.tuning.mark_art = large
+	var ground: Dictionary[DataEnums.Terrain, Texture2D] = {}
+	for terrain: DataEnums.Terrain in page.tuning.ground_art:
+		ground[terrain] = FingerMenus.bigger(page.tuning.ground_art[terrain], MARK_SCALE)
+	page.tuning.ground_art = ground
 	page.mate_scale = MARK_SCALE
 	chart.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	_rings.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -54,10 +54,11 @@ const OUTLINE_ICON: StringName = &"boat_chip_outline"
 ## The bearing, in degrees from straight up, that reaches the band's edge.
 const EDGE_BEARING_DEG: float = 90.0
 ## A landing mark's pips: each PIP_SIZE, PIP_GAP_PX apart, PIP_DROP_PX under the chip, centred on it.
-const PIP_SIZE: Vector2 = Vector2(3.0, 2.0)
+const PIP_SIZE: Vector2 = Vector2(4.0, 4.0)
 const PIP_GAP_PX: float = 1.0
 const PIP_DROP_PX: float = 1.0
-## A pip the dinghy has reached and one it has not (the HUD kit's warning red and a dull grey).
+## A pip the dinghy has reached, whole in the HUD kit's warning red, and the line round one it has not, which is hollow
+## (sin-fiarse-del-color: red and grey are one colour to whoever sees no red).
 const PIP_LIT_COLOR: Color = Color(0.85, 0.34, 0.39, 1.0)
 const PIP_DIM_COLOR: Color = Color(0.42, 0.45, 0.52, 1.0)
 ## What `landing_step` answers for a mark that is a horizon warning, not a landing.
@@ -310,4 +311,14 @@ func _draw() -> void:
 		for pip: int in row_count(i):
 			var dot := pip_rect(i, pip)
 			dot.position -= global_position
-			draw_rect(dot, PIP_LIT_COLOR if not landing or pip < lit_pips(i) else PIP_DIM_COLOR)
+			var inks: Array[Color] = pip_inks(not landing or pip < lit_pips(i))
+			draw_rect(dot, inks[0])
+			draw_rect(dot.grow(-1.0), inks[1])
+
+
+## A pip's line and its middle: whole when `lit`, hollow when not.
+static func pip_inks(lit: bool) -> Array[Color]:
+	var inks: Array[Color] = [PIP_DIM_COLOR, HudStyle.OUTLINE]
+	if lit:
+		inks = [PIP_LIT_COLOR, PIP_LIT_COLOR]
+	return inks

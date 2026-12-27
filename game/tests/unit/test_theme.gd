@@ -134,10 +134,13 @@ func test_hud_windows_are_94_percent_opaque() -> void:
 	assert_eq(menu.modulate_color.a, 1.0, "con-ojos-frescos: a run's menu lies over another window, and hides it")
 
 
-func test_the_focus_ring_sits_one_pixel_outside_the_button() -> void:
+func test_the_focus_ring_sits_one_pixel_outside_the_button_with_a_dark_line_round_it() -> void:
 	var focus := _theme().get_stylebox(&"focus", &"Button") as StyleBoxTexture
 	for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
-		assert_eq(focus.get_expand_margin(side), 1.0)
+		assert_eq(focus.get_expand_margin(side), 2.0)
+		assert_eq(focus.get_expand_margin(side), MenuLook.RING_PX, "what a list keeps in sight round its row")
+	var ring: Image = focus.texture.get_image()
+	assert_true(ring.get_pixel(4, 0).is_equal_approx(HudStyle.OUTLINE) and ring.get_pixel(4, 1).is_equal_approx(HudStyle.SUN))
 
 
 func test_every_theme_colour_is_a_palette_colour() -> void:

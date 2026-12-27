@@ -98,7 +98,10 @@ func tick(delta: float = 0.0) -> void:
 				_away_s.erase(peer_id)
 				continue
 			_away_s[peer_id] = minf(_away_s.get(peer_id, -maxf(delta, 0.0)) + maxf(delta, 0.0), 1.0)
-			var rect: Rect2 = clear_place(SiteArrow.place(point), blocked, tuning.slide_step_px, tuning.slide_tries)
+			# sin-fiarse-del-color: with nothing blinking only the size says it, so it lasts as long as they are down.
+			var large: bool = player.meters.downed and (_emphasis.has(peer_id) or HurtCues.reduce_flashes)
+			var size: Vector2 = SiteArrow.ARROW_SIZE * (roundf(_emphasis_scale) if large else 1.0)
+			var rect: Rect2 = clear_place(SiteArrow.place(point, SiteArrow.frame, size), blocked, tuning.slide_step_px, tuning.slide_tries)
 			if not rect.has_area():
 				continue
 			var mark := Mark.new()
@@ -108,7 +111,7 @@ func tick(delta: float = 0.0) -> void:
 			var nudged: int = floori(_away_s[peer_id] / SiteArrow.NUDGE_STEP_S + 0.01)
 			mark.nudge_px = NUDGE[nudged] if nudged < NUDGE.size() else 0.0
 			mark.downed = player.meters.downed
-			mark.emphasised = mark.downed and _emphasis.has(peer_id)
+			mark.emphasised = large
 			blocked.append(rect)
 			if mark.downed:
 				mark.player_name = downed_names[party.find(peer_id)]
@@ -188,8 +191,8 @@ func targets() -> Array[int]:
 
 
 ## body-tells "Death moment": for `seconds` from now, `peer_id`'s pointer is drawn `scale` times
-## larger while they are downed and out of view, so "go get them" reads at once. It keeps its place
-## and its rect; a teammate in view has no pointer, and this adds none.
+## larger while they are downed and out of view, so "go get them" reads at once, and what keeps clear of it
+## keeps clear of all of it; a teammate in view has no pointer, and this adds none.
 func emphasise(peer_id: int, seconds: float, scale: float = 2.0) -> void:
 	if seconds <= 0.0:
 		_emphasis.erase(peer_id)
@@ -288,8 +291,8 @@ func _draw() -> void:
 			if mark.downed:
 				colour = tuning.downed_tint if _blink_on else Color.WHITE
 			# body-tells: an emphasised pointer is the same arrow at a whole multiple of its size.
-			var grown: Vector2 = Vector2.ONE * (roundf(_emphasis_scale) if mark.emphasised else 1.0)
-			draw_set_transform(mark.rect.position + SiteArrow.ARROW_SIZE / 2.0 + Vector2(mark.direction()) * mark.nudge_px, float(quarter_turns) * PI / 2.0, grown)
+			var grown: Vector2 = mark.rect.size / SiteArrow.ARROW_SIZE
+			draw_set_transform(mark.rect.get_center() + Vector2(mark.direction()) * mark.nudge_px, float(quarter_turns) * PI / 2.0, grown)
 			draw_texture(texture, -SiteArrow.ARROW_SIZE / 2.0, colour)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if mark.name_rect.has_area() and font != null:

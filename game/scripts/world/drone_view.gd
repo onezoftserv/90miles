@@ -24,6 +24,10 @@ const SKY_LAYER: int = 2
 const LIGHT_OFFSET := Vector2(0.0, -14.0)
 const RED := Color(1.0, 0.2, 0.15, 1.0)
 const GREEN := Color(0.35, 1.0, 0.4, 1.0)
+## sin-fiarse-del-color: one lamp that blinks while it looks, and two that stay lit once it has seen a wave; the dark round
+## each keeps it in sight over the sand.
+const LAMP_PX: float = 2.0
+const LAMP_GAP_PX: float = 2.0
 ## Half the screen's width in pixels, for the buzz's side.
 const HALF_VIEW_PX: float = 320.0
 
@@ -130,9 +134,9 @@ func altitude_now() -> float:
 	return alt
 
 
-## Whether the light is on now (half of each blink).
+## Whether the light is on now (half of each blink; all the time once it has answered).
 func light_on() -> bool:
-	if HurtCues.reduce_flashes:
+	if HurtCues.reduce_flashes or (is_instance_valid(keeper) and keeper.answered):
 		return true
 	var blink: float = maxf(tuning.blink_s, 0.05)
 	return fposmod(clock_s, blink) < blink * 0.5
@@ -191,4 +195,15 @@ func _draw_light() -> void:
 	if ground == Vector2.INF or not light_on():
 		return
 	var at: Vector2 = (ground - Vector2(0.0, altitude_now()) + LIGHT_OFFSET).floor()
-	_light.draw_rect(Rect2(at, Vector2(1.0, 1.0)), GREEN if keeper.answered else RED)
+	for lamp: Rect2 in lamps():
+		_light.draw_rect(Rect2(at + lamp.position, lamp.size).grow(1.0), HudStyle.OUTLINE)
+	for lamp: Rect2 in lamps():
+		_light.draw_rect(Rect2(at + lamp.position, lamp.size), GREEN if keeper.answered else RED)
+
+
+## Its lamps, from the point the light sits at: one, or two side by side once it has answered.
+func lamps() -> Array[Rect2]:
+	var size := Vector2(LAMP_PX, LAMP_PX)
+	if not is_instance_valid(keeper) or not keeper.answered:
+		return [Rect2(Vector2(-1.0, 0.0), size)]
+	return [Rect2(Vector2(-LAMP_PX - LAMP_GAP_PX * 0.5, 0.0), size), Rect2(Vector2(LAMP_GAP_PX * 0.5, 0.0), size)]

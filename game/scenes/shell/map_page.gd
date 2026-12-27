@@ -4,8 +4,8 @@ extends Control
 ## player stands on, drawn from what the session's MapKeeper remembers: the cells this player has
 ## seen in full ink, the cells only the charts showed in a lighter ink, nothing where the map knows
 ## nothing. On it, the landmarks the map knows (the raft's site, the bench, shelters, fresh water,
-## tide pools, palms, signs), this player's red pin and a square for each friend, the one of the crew list, with
-## their name in the legend (cual-es-cual: one dark pin for all of them did not say who was where); a line names the
+## tide pools, palms, signs), this player's red pin and a mark for each friend, a shape and the colour of the
+## crew list, with their name in the legend (cual-es-cual: one dark pin for all of them did not say who was where); a line names the
 ## island and says whether the charts drew it; a legend under it. North is up. Read-only and local: it reads
 ## what this peer holds, sends nothing and changes nothing; with exactly 1 player, offline, it is the
 ## same page. It follows the run while open (a co-op run goes on under the menu). Esc, the gamepad
@@ -21,9 +21,9 @@ const TILE: float = 16.0
 const INK: Color = HudStyle.OUTLINE
 ## The legend's marks, left to right; the friends' come after one's own (`legend`).
 const LEGEND: Array[StringName] = [&"you", &"raft", &"water", &"palm", &"bench", &"shelter", &"pool", &"sign"]
-## cual-es-cual: a friend's mark is this and their peer id, a square of MATE_PX with a dark line round it.
+## cual-es-cual: a friend's mark is this and their peer id: a shape with a dark line round it, another for each place in
+## the party (sin-fiarse-del-color), in the colour of their clothes.
 const MATE: String = "mate_"
-const MATE_PX: int = 8
 ## The most glyphs of a friend's name in the legend; the widest has only its first letters where all do not fit.
 const MATE_GLYPHS: int = 8
 const MATE_GLYPHS_LEAST: int = 4
@@ -41,6 +41,10 @@ const FRAME_PX: float = 4.0
 const FRAME_STEP_PX: int = 16
 ## The coast's line, over the land's own colour.
 const COAST_ALPHA: float = 0.7
+## sin-fiarse-del-color: a ground darker than this has its pattern in the paper's colour, a lighter one in ink; and how
+## strong the ink is where only the charts showed the ground.
+const DARK_GROUND: float = 0.45
+const CHARTED_STROKE: float = 0.6
 const WATERS: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.BRACKISH, DataEnums.Terrain.REEF_FLAT, DataEnums.Terrain.CORAL]
 ## Roofs nearer than this many cells to each other are one place.
 const ONE_ROOF_CELLS: int = 2
@@ -50,15 +54,17 @@ var tuning: MapTuning = MapTuning.standard()
 ## The map drawn (the session's MapKeeper once bound; a test may set one).
 var keeper: MapKeeper = null
 var locale: String = Habla.locale
-## cual-es-cual: how many times their size the friends' squares are drawn (FingerMap draws every mark larger).
+## cual-es-cual: how many times their size the friends' marks are drawn (FingerMap draws every mark larger).
 var mate_scale: int = 1
-# Each friend's square, by look slot and size.
-var _squares: Dictionary[Vector2i, Texture2D] = {}
+# Each friend's mark, by look slot and size.
+var _mates: Dictionary[Vector2i, Texture2D] = {}
 var _signature: Array = []
 # What is known of the island as one picture, a pixel a cell, and the sides of its land that the sea touches:
 # made again only when the map knows more, so drawing it nearer or a player walking on it costs almost nothing.
 var _land: ImageTexture = null
 var _coast: Array[Dictionary] = []
+# sin-fiarse-del-color: the runs of ground with a pattern of their own, west to east: terrain, cell, cells, known.
+var _ground: Array[Dictionary] = []
 var _land_of: Array = []
 
 @onready var page: PanelContainer = %Page
@@ -71,6 +77,8 @@ var _land_of: Array = []
 
 func _ready() -> void:
 	back_button.pressed.connect(back_requested.emit)
+	# The patterns of the ground repeat over it.
+	_chart.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	_chart.draw.connect(_draw_chart)
 	_chart.resized.connect(_chart.queue_redraw)
 	_legend.draw.connect(_draw_legend)
@@ -147,8 +155,8 @@ func chart_point(at: Vector2) -> Vector2:
 
 
 ## The party's marks on the chart now: [kind, chart point] for this peer's player ("you"), then every
-## other living player on the island (`mates`). A friend's square that would lie under one's own pin or on another's
-## square stands beside it.
+## other living player on the island (`mates`). A friend's mark that would lie under one's own pin or on another's
+## stands beside it.
 func party_marks() -> Array:
 	var marks: Array = []
 	if keeper == null or keeper.layout == null or session == null or not is_instance_valid(session):
@@ -196,18 +204,29 @@ func legend() -> Array[StringName]:
 	return LEGEND.slice(0, 1) + mates() + LEGEND.slice(1)
 
 
-## The picture of `kind`: a landmark's, one's own pin, or a friend's square in the colour of their clothes.
+## The picture of `kind`: a landmark's, one's own pin, or a friend's shape in the colour of their clothes.
 func art_of(kind: StringName) -> Texture2D:
 	if not is_mate(kind):
 		return tuning.mark_art.get(kind)
 	var body: PlayerBody = session.body(peer_of(kind)) if is_instance_valid(session) else null
 	var key := Vector2i(body.look_slot if body != null else 0, mate_scale)
-	if not _squares.has(key):
-		var picture := Image.create_empty(MATE_PX * key.y, MATE_PX * key.y, false, Image.FORMAT_RGBA8)
-		picture.fill(INK)
-		picture.fill_rect(Rect2i(Vector2i.ZERO, picture.get_size()).grow(-key.y), TeammateBlock.chip_color(key.x))
-		_squares[key] = ImageTexture.create_from_image(picture)
-	return _squares[key]
+	if not _mates.has(key) and not tuning.mate_art.is_empty():
+		_mates[key] = _filled(tuning.mate_art[clampi(key.x, 0, tuning.mate_art.size() - 1)], TeammateBlock.chip_color(key.x), key.y)
+	return _mates.get(key)
+
+
+# `shape` with its white in `color`, `times` its size.
+static func _filled(shape: Texture2D, color: Color, times: int) -> Texture2D:
+	var picture: Image = shape.get_image()
+	if picture.is_compressed():
+		picture.decompress()
+	picture.convert(Image.FORMAT_RGBA8)
+	for y: int in picture.get_height():
+		for x: int in picture.get_width():
+			if picture.get_pixel(x, y).is_equal_approx(Color.WHITE):
+				picture.set_pixel(x, y, color)
+	picture.resize(picture.get_width() * times, picture.get_height() * times, Image.INTERPOLATE_NEAREST)
+	return ImageTexture.create_from_image(picture)
 
 
 ## What the legend says of `kind`: a friend's is the start of their name, never the same for two (ShortNames).
@@ -243,6 +262,7 @@ func _draw_island() -> void:
 	var origin: Vector2 = chart_origin(px)
 	_look_at_land()
 	_chart.draw_texture_rect(_land, Rect2(origin, Vector2(keeper.layout.size) * px), false)
+	_draw_ground(origin, px)
 	if px > 1:
 		_draw_coast(origin, px)
 	for mark: Array in chart_marks(origin, px):
@@ -261,6 +281,7 @@ func _look_at_land() -> void:
 		return
 	_land_of = of
 	_coast.clear()
+	_ground.clear()
 	var layout: IslandLayout = keeper.layout
 	var picture := Image.create_empty(layout.size.x, layout.size.y, false, Image.FORMAT_RGBA8)
 	for y: int in layout.size.y:
@@ -275,6 +296,8 @@ func _look_at_land() -> void:
 			# The whole sea is there already when the charts drew it.
 			if known == MapKeeper.Known.SEEN or terrain != DataEnums.Terrain.DEEP:
 				picture.set_pixelv(cell, _paper().blend(_ink(terrain, known)))
+			if tuning.ground_art.has(terrain):
+				_add_ground(cell, terrain, known)
 			if not WATERS.has(terrain):
 				_find_coast(cell, known)
 	_land = ImageTexture.create_from_image(picture)
@@ -290,6 +313,31 @@ func _ink(terrain: DataEnums.Terrain, known: MapKeeper.Known) -> Color:
 
 func _paper() -> Color:
 	return HudStyle.CREAM
+
+
+# One cell more of the run it goes on with, or the first of another.
+func _add_ground(cell: Vector2i, terrain: DataEnums.Terrain, known: MapKeeper.Known) -> void:
+	if not _ground.is_empty():
+		var last: Dictionary = _ground[-1]
+		if last["terrain"] == terrain and last["known"] == known and (last["cell"] as Vector2i) + Vector2i(last["cells"], 0) == cell:
+			last["cells"] += 1
+			return
+	_ground.append({"terrain": terrain, "cell": cell, "cells": 1, "known": known})
+
+
+# The patterns over their grounds, in one piece from run to run: each is cut from where it lies on the island.
+func _draw_ground(origin: Vector2, px: int) -> void:
+	for run: Dictionary in _ground:
+		var art: Texture2D = tuning.ground_art[run["terrain"]]
+		var on := Rect2(Vector2(run["cell"] as Vector2i) * px, Vector2(run["cells"], 1.0) * px)
+		_chart.draw_texture_rect_region(art, Rect2(origin + on.position, on.size), on, stroke_on(run["terrain"], run["known"]))
+
+
+## What a pattern is drawn in over `terrain`: dark on a light ground and light on a dark one, so its strokes are told
+## by how light they are and never by their colour.
+func stroke_on(terrain: DataEnums.Terrain, known: MapKeeper.Known) -> Color:
+	var dark: bool = _paper().blend(_ink(terrain, known)).get_luminance() < DARK_GROUND
+	return _paper() if dark else Color(INK, CHARTED_STROKE if known == MapKeeper.Known.CHARTED else 1.0)
 
 
 # The sides of a land `cell` that a known water cell touches.

@@ -8,6 +8,8 @@ extends Control
 ## reads the site by name and what the goal is about, never another build site or anything secret. Drawing only.
 ## la-pantalla-responde: when the site leaves the view the arrow nudges twice the way it points, and then
 ## stands still: not when a window that covered it goes, nor again within QUIET_MS.
+## sin-fiarse-del-color: beside the arrow to the raft goes the raft's little picture, on its inner side: a friend's arrow
+## has the same shape and only another colour. The arrow to a roof has none.
 
 ## la-pantalla-responde: the arrow came up because the site left the view. For a sound.
 signal arrow_appeared
@@ -23,6 +25,9 @@ const ARROW_SIZE: Vector2 = Vector2(9.0, 9.0)
 ## How far over the middle of its cell the arrow that marks a roof stands, and its octant: south.
 const MARK_RISE: float = 10.0
 const DOWN: int = 2
+## The raft's picture with the dark line round it, and how far from the arrow it goes.
+const PICTURE_SIZE: Vector2 = Vector2(9.0, 9.0)
+const PICTURE_GAP_PX: float = 1.0
 const SITE_NAMES: Array[NodePath] = [^"RaftSite", ^"Raft"]
 ## The eight directions, clockwise from east (y grows down), as unit steps.
 const DIRECTIONS: Array[Vector2i] = [
@@ -41,6 +46,8 @@ const QUIET_MS: int = 4000
 ## The two 9×9 kit arrows (set in run_hud.tscn): straight pointing east, diagonal pointing north-east.
 @export var straight: Texture2D = null
 @export var diagonal: Texture2D = null
+## The raft's little picture, the one beside its number.
+@export var raft: Texture2D = null
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -64,6 +71,7 @@ var avoid: Callable = func() -> Array[Rect2]: return []
 var covered: Callable = func() -> bool: return false
 
 var _rect: Rect2 = Rect2()
+var _picture: Rect2 = Rect2()
 var _octant: int = -1
 # la-pantalla-responde: what the arrow leads to was off screen last frame, the arrow has still to say so, and when it did.
 var _away: bool = false
@@ -80,6 +88,7 @@ func _ready() -> void:
 ## Places the arrow for this frame, or hides it.
 func tick() -> void:
 	var rect := Rect2()
+	var picture := Rect2()
 	var octant: int = -1
 	var target := site()
 	var leads: bool = is_instance_valid(session) and (shelter.is_finite() if sheltering else target != null)
@@ -106,8 +115,14 @@ func tick() -> void:
 				var steps: bool = TouchNames.glass() and not marked
 				rect = TeammatePointers.clear_place(rect, windows, GLASS_STEP_PX, GLASS_TRIES) if steps else Rect2()
 				octant = octant if rect.has_area() else -1
-	if rect != _rect or octant != _octant:
+			if octant >= 0 and not sheltering:
+				picture = picture_place(rect, DIRECTIONS[octant])
+				# A window keeps the picture away and not the arrow.
+				if windows.any(func(window: Rect2) -> bool: return picture.intersects(window)):
+					picture = Rect2()
+	if rect != _rect or octant != _octant or picture != _picture:
 		_rect = rect
+		_picture = picture
 		_octant = octant
 		queue_redraw()
 	if _untold and octant >= 0 and not covered.call():
@@ -142,9 +157,14 @@ func shown() -> bool:
 	return _octant >= 0
 
 
-## The arrow's rect in HUD pixels; empty while hidden.
+## The arrow's rect in HUD pixels, with the raft's picture; empty while hidden.
 func arrow_rect() -> Rect2:
-	return _rect
+	return _rect.merge(_picture) if _picture.has_area() else _rect
+
+
+## Where the raft's picture is; empty while the arrow has none.
+func picture_rect() -> Rect2:
+	return _picture
 
 
 ## The direction the arrow points, as a unit step (west is (-1, 0)); zero while hidden.
@@ -157,8 +177,8 @@ static func free_of(band: Rect2) -> Rect2:
 	return band.intersection(Rect2(frame.position.x, band.position.y, frame.size.x, band.size.y))
 
 
-## The 9×9 rect, in whole pixels, centred where the line from CENTRE to `point` leaves `within`.
-static func place(point: Vector2, within: Rect2 = frame) -> Rect2:
+## The rect of an arrow of `size`, in whole pixels, centred where the line from CENTRE to `point` leaves `within`.
+static func place(point: Vector2, within: Rect2 = frame, size: Vector2 = ARROW_SIZE) -> Rect2:
 	var ray: Vector2 = point - CENTRE
 	var reach: float = INF
 	if ray.x > 0.0:
@@ -170,9 +190,21 @@ static func place(point: Vector2, within: Rect2 = frame) -> Rect2:
 	elif ray.y < 0.0:
 		reach = minf(reach, (within.position.y - CENTRE.y) / ray.y)
 	var exit: Vector2 = CENTRE + ray * (reach if is_finite(reach) else 0.0)
-	var half: Vector2 = ARROW_SIZE / 2.0
+	var half: Vector2 = size / 2.0
 	var centre: Vector2 = exit.clamp(within.position + half, within.end - half)
-	return Rect2((centre - half).floor(), ARROW_SIZE)
+	return Rect2((centre - half).floor(), size)
+
+
+## Where the raft's picture goes beside the arrow at `rect` that points `direction`: on its inner side.
+static func picture_place(rect: Rect2, direction: Vector2i) -> Rect2:
+	var at: Vector2 = rect.position
+	if rect.position.x <= frame.position.x:
+		at.x = rect.end.x + PICTURE_GAP_PX
+	elif rect.end.x >= frame.end.x:
+		at.x = rect.position.x - PICTURE_GAP_PX - PICTURE_SIZE.x
+	else:
+		at.y = rect.end.y + PICTURE_GAP_PX if direction.y < 0 else rect.position.y - PICTURE_GAP_PX - PICTURE_SIZE.y
+	return Rect2(at, PICTURE_SIZE)
 
 
 ## Which of the eight directions points at `point` from CENTRE: 0 east, then clockwise.
@@ -184,6 +216,18 @@ static func octant_of(point: Vector2) -> int:
 func _draw() -> void:
 	if _octant >= 0 and straight != null and diagonal != null:
 		draw_arrow(self, _octant, _rect.position + ARROW_SIZE / 2.0, straight, diagonal)
+	if _picture.has_area():
+		draw_picture(self, _picture, raft)
+
+
+## Draws the raft's `picture` on `on` in `rect`, with a dark line round it, which the picture has none of.
+static func draw_picture(on: CanvasItem, rect: Rect2, picture: Texture2D) -> void:
+	if picture == null:
+		return
+	var at: Vector2 = rect.position + Vector2.ONE
+	for step: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+		on.draw_texture(picture, at + step, Color.BLACK)
+	on.draw_texture(picture, at)
 
 
 ## Draws on `on` the arrow of octant `octant` with its middle at `at`: even octants are the straight one turned

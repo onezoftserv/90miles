@@ -3,8 +3,9 @@
 Each look is one of five shapes (a round fruit, a bunch of berries, a mushroom, a leaf, a tuft of
 grass) drawn by hand in rows of tones (lo-que-faltaba) and coloured from the master palette, then outlined
 in black on the four sides of every filled pixel, so the item rim rule holds (check.py: actors are
-outlined in black). Looks of one shape share their silhouette on purpose: the colour is the look, and
-nothing else may tell two plants apart.
+outlined in black). Looks of one shape share their silhouette on purpose: the look is the colour and,
+for whoever cannot tell some colours, the marks inside it (specks, down, ribs, crowns, veins), which say
+nothing of what the plant does (sin-fiarse-del-color; sights.py measures them).
 
 Usage: python -I tools/art/plant_looks.py [--out <folder>] [--check]
 --check writes nothing and exits 1 when a tracked icon differs from what this script draws.
@@ -161,15 +162,15 @@ def looks():
         "fruta_roja": coloured(FRUIT, "cream", "red_light", "red", "bark", "plum"),
         "fruta_verde": coloured(FRUIT, "cream", "green_light", "green", "green_dark", "umber"),
         "fruta_amarilla": coloured(FRUIT, "white", "cream", "yellow", "tan", "brown"),
-        "fruta_anaranjada": coloured(FRUIT, "cream", "tan", "orange", "brown", "bark"),
+        "fruta_anaranjada": coloured(FRUIT, "cream", "tan", "orange", "brown", "bark", marks={"bark": ((5, 3), (4, 4), (3, 5), (3, 6), (3, 7), (3, 8), (4, 9), (5, 10), (6, 4), (6, 5), (6, 6), (6, 7), (6, 8), (6, 9), (6, 10), (8, 3), (9, 4), (9, 5), (9, 6), (9, 7), (9, 8), (8, 9), (7, 10))}),
         "fruta_pinta": coloured(FRUIT, "white", "cream", "skin", "peach", "brown", marks={"red": ((3, 7), (5, 5), (8, 5), (6, 8), (9, 8), (4, 9), (7, 10), (2, 5), (10, 6))}),
         "fruta_peluda": coloured(FRUIT, "skin", "peach", "fawn", "sienna", "bark", marks={"bark": ((2, 7), (4, 6), (6, 5), (8, 6), (5, 8), (7, 9), (9, 8), (3, 9), (5, 10)), "skin": ((3, 8), (6, 7), (8, 8))}),
         "baya_morada": coloured(BERRIES, "cream", "pink", "purple", "plum", "night"),
-        "baya_negra": coloured(BERRIES, "ice", "blue", "indigo", "night", "night"),
+        "baya_negra": coloured(BERRIES, "ice", "blue", "indigo", "night", "night", marks={"ice": ((2, 3), (3, 4), (4, 3), (7, 3), (8, 4), (9, 3), (5, 7), (6, 8), (7, 7), (1, 8), (2, 9), (3, 8), (9, 8), (10, 9), (11, 8))}),
         "hongo_blanco": coloured(MUSHROOM, "white", "white", "cream", "grey", "stone"),
         "hongo_pardo": coloured(MUSHROOM, "skin", "peach", "fawn", "brown", "bark"),
         "hongo_rojo": coloured(MUSHROOM, "cream", "red_light", "red", "bark", "plum", marks={"white": ((3, 4), (4, 4), (6, 2), (7, 2), (8, 4), (9, 4), (6, 5), (1, 5))}),
-        "hoja_ancha": coloured(LEAF, "cream", "green_light", "green", "sea", "green_dark"),
+        "hoja_ancha": coloured(LEAF, "cream", "green_light", "green", "sea", "green_dark", marks={"cream": ((7, 3), (7, 2), (5, 4), (5, 3), (3, 6), (3, 5), (9, 4), (10, 4), (7, 6), (8, 6), (6, 8), (7, 8))}),
         "hoja_brillosa": coloured(LEAF, "white", "mint", "jade", "pine", "pine", marks={"white": ((5, 3), (4, 4), (3, 5), (3, 6), (7, 2))}),
         "hoja_peluda": coloured(LEAF, "cream", "olive", "green_dark", "umber", "umber", marks={"cream": ((3, 4), (6, 3), (8, 2), (2, 6), (4, 6), (8, 5), (6, 7), (3, 8), (9, 3))}),
         "yerba_roja": coloured(GRASS, "cream", "red_light", "red", "bark", "plum"),

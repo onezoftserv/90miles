@@ -251,6 +251,8 @@ func _draw_arrow() -> void:
 	draw_set_transform(rect.position + SiteArrow.ARROW_SIZE / 2.0, float(quarter_turns) * PI / 2.0, Vector2.ONE)
 	draw_texture(texture, -SiteArrow.ARROW_SIZE / 2.0)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# sin-fiarse-del-color: as the real one, or its picture would tell which is which.
+	SiteArrow.draw_picture(self, SiteArrow.picture_place(rect, SiteArrow.DIRECTIONS[octant]), arrow_source.raft)
 
 
 ## Where the dots over `player`'s head stand, in HUD pixels.

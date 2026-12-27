@@ -769,7 +769,8 @@ func _build_labels() -> void:
 	for fork: Dictionary in fork_marks():
 		var row: Array[Label] = []
 		for option: Dictionary in fork["options"]:
-			var name_label := _label(option["name"])
+			# The marks of the notes: a tick on the one sailed to, a dot on what else was offered.
+			var name_label := _label((APUNTE_IN_USE if option["inked"] else APUNTE_KEPT) % option["name"])
 			name_label.add_theme_color_override(&"font_color", INK)
 			name_label.modulate.a = 1.0 if option["inked"] else NOTE_ALPHA
 			_track.add_child(name_label)
