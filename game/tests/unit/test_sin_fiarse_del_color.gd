@@ -17,6 +17,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Letra.size = Letra.Size.NORMAL
 	WeatherManager.stop()
 	NetManager.leave()
 
@@ -49,7 +50,10 @@ func test_the_map_has_a_pattern_on_every_ground_that_matters() -> void:
 	var trees: Texture2D = tuning.ground_art[TERRAIN.HAMMOCK]
 	var cliff: Texture2D = tuning.ground_art[TERRAIN.CLIFF]
 	assert_eq(tuning.ground_art[TERRAIN.CASUARINA], trees)
-	assert_eq({brush: 1, trees: 1, cliff: 1}.size(), 3, "a pattern each")
+	var shallows: Texture2D = tuning.ground_art[TERRAIN.SHALLOWS]
+	assert_eq({brush: 1, trees: 1, cliff: 1, shallows: 1}.size(), 4, "a pattern each")
+	for swum: DataEnums.Terrain in [TERRAIN.DEEP, TERRAIN.BRACKISH] as Array[DataEnums.Terrain]:
+		assert_false(tuning.ground_art.has(swum), "where one stands up in the water is drawn, and nowhere else in it")
 	var page := _page(2)
 	for terrain: DataEnums.Terrain in tuning.ground_art:
 		for known: MapKeeper.Known in [MapKeeper.Known.SEEN, MapKeeper.Known.CHARTED]:
@@ -170,6 +174,43 @@ func test_the_ring_is_whole_in_every_list_that_scrolls() -> void:
 	assert_eq(note.texture, (theme.get_stylebox(&"focus", &"Button") as StyleBoxTexture).texture, "a note of the libreta has the ring too")
 
 
+# ni-el-agua: a list brings the row into view and not its ring.
+func test_solo_going_up_to_a_note_shows_its_ring_and_its_first_line() -> void:
+	for letters: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE] as Array[Letra.Size]:
+		Letra.size = letters
+		var page := (load("res://scenes/shell/libreta_page.tscn") as PackedScene).instantiate() as LibretaPage
+		add_child_autofree(page)
+		var notes := Apuntes.new()
+		for row: Apunte in notes.table.rows:
+			notes.observe([row.creature_id] as Array[StringName], notes.table.watch_s)
+		page.apuntes = notes
+		var book := Libreta.open(5, 0)
+		for stop: int in range(2, 6):
+			book.write_arrival(stop, stop, {})
+		page.show_state(book, 5, -1.0)
+		await wait_process_frames(4)
+		var first: Button = page.apunte_buttons()[0]
+		page.scroll.scroll_vertical = 100000
+		page.back_button.grab_focus()
+		await wait_process_frames(2)
+		assert_lt(first.get_global_rect().position.y, page.scroll.get_global_rect().position.y, "%d notes: the first is above what is in view" % page.apunte_buttons().size())
+		first.grab_focus()
+		await wait_process_frames(3)
+		var ring: Rect2 = first.get_global_rect().grow_side(SIDE_TOP, MenuLook.RING_PX)
+		assert_true(page.scroll.get_global_rect().grow(0.5).encloses(ring), "%s in %s" % [ring, page.scroll.get_global_rect()])
+		if page.head_cover.visible:
+			assert_false(page.head_cover.get_global_rect().intersects(first.get_global_rect()), "its first line is read")
+		page.scroll.scroll_vertical = 100000
+		await wait_process_frames(2)
+		var enter := InputEventAction.new()
+		enter.action = &"ui_accept"
+		enter.pressed = true
+		get_viewport().push_input(enter)
+		await wait_process_frames(3)
+		ring = first.get_global_rect().grow_side(SIDE_TOP, MenuLook.RING_PX)
+		assert_true(page.scroll.get_global_rect().grow(0.5).encloses(ring), "and when Enter brings it back")
+
+
 func test_each_place_in_the_party_has_a_shape_on_the_map() -> void:
 	var shapes: Dictionary[PackedByteArray, bool] = {}
 	var tuning := MapTuning.standard()
@@ -194,6 +235,8 @@ func test_empty_and_full_are_not_one_shape_in_two_colours() -> void:
 		assert_eq(PatrolHorizon.pip_inks(lit)[0] == PatrolHorizon.pip_inks(lit)[1], lit, "a step of the landing")
 	assert_gte(_contrast(CrossingHazards.bow_inks(false)[0], CrossingHazards.bow_inks(false)[1]), CLEAR)
 	assert_gte(_contrast(PatrolHorizon.pip_inks(false)[0], PatrolHorizon.pip_inks(false)[1]), CLEAR)
+	for lit: Color in [HudStyle.CREAM, HudStyle.ORANGE] as Array[Color]:
+		assert_gte(_contrast(lit, TideMark.PIP_OFF), CLEAR, "the tide's dots, too low to be hollow")
 
 
 func test_the_porchs_light_has_a_second_ring_once_somebody_was_seen() -> void:

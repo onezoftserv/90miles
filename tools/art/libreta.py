@@ -317,7 +317,8 @@ MATES = {
     ),
 }
 # How a paper chart says which ground is which without its colours, 8x8 px that repeat: dots
-# for the brush, little crowns for the trees, strokes that lean for a cliff. White: the page draws them dark on a light
+# for the brush, little crowns for the trees, strokes that lean for a cliff, short lines that lie down for the water one
+# stands up in. White: the page draws them dark on a light
 # ground and light on a dark one.
 GROUNDS = {
     "chart_ground_brush.png": (
@@ -348,6 +349,16 @@ GROUNDS = {
         "w...w...",
         "w...w...",
         ".w...w..",
+        "........",
+    ),
+    "chart_ground_shallows.png": (
+        "........",
+        "wwww....",
+        "........",
+        "........",
+        "........",
+        "....wwww",
+        "........",
         "........",
     ),
 }
