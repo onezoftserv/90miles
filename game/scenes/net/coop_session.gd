@@ -1199,7 +1199,7 @@ func _step_line(delta: float) -> void:
 			if is_instance_valid(_bodies[peer_id]):
 				_bodies[peer_id].net.net_silent = _line.is_silent(peer_id)
 				var hides: bool = _bodies[peer_id].stealth_state != MovementStep.Stealth.VISIBLE and RestKeeper.island_threat(self)
-				_idle.step(peer_id, _bodies[peer_id], delta, hides or has_left(peer_id))
+				_idle.step(peer_id, _bodies[peer_id], delta, hides or has_left(peer_id) or IdleWatch.waits_out_the_storm(self, _bodies[peer_id]))
 				_bodies[peer_id].net.net_idle = _idle.is_idle(peer_id)
 		return
 	_beat_left_s -= delta

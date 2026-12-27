@@ -66,7 +66,7 @@ const GO_ACTION: String = "Salir"
 const ABANDON_TEXT: String = "Abandonar viaje"
 const GO_TEXT: String = "Salir de la partida"
 const LEAVE_QUESTION: String = "¿Dejar el viaje pa' después?"
-const LEAVE_LINE: String = "Cuando vuelvas, empiezas en la orilla de esta isla. Lo que perdiste en ella no vuelve, y lo que hiciste o encontraste en ella tampoco."
+const LEAVE_LINE: String = "Cuando vuelvas, empiezas en la orilla de esta isla, sin lo que hiciste ni encontraste en ella. La salud y las cosas que perdiste no vuelven; la sed, el hambre y la energía quedan casi como al llegar."
 ## seguir-juntos: the same for the host of a co-op run.
 const LEAVE_LINE_HOST: String = "El viaje se guarda aquí con lo de cada uno y la partida se cierra para todos. Al abrirlo otra vez, se empieza en la orilla de esta isla, sin lo que se hizo ni se encontró en ella."
 ## el-que-se-va-primero: how much of the evening leaving now takes back, before either line.

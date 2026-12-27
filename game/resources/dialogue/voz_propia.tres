@@ -880,6 +880,27 @@ script = ExtResource("2_ds")
 state = &"ciclon_started"
 lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_ciclon_started_2"), SubResource("Line_propia_ciclon_started_3")])
 
+[sub_resource type="Resource" id="Line_propia_ciclon_covered_2"]
+script = ExtResource("3_dl")
+id = &"propia_ciclon_covered_2"
+speaker_id = &"player"
+text_es = "¡Ya 'tá tocando el ciclón! Que toque to' lo que quiera: yo no abro."
+text_en = "There's the hurricane, knocking! It can knock all it wants: I'm not opening."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_propia_ciclon_covered_3"]
+script = ExtResource("3_dl")
+id = &"propia_ciclon_covered_3"
+speaker_id = &"player"
+text_es = "¡El ciclón! Que sople allá afuera, que yo no tengo ningún apuro."
+text_en = "The hurricane! Let it blow out there, I'm in no hurry at all."
+emotion = 5
+
+[sub_resource type="Resource" id="State_ciclon_covered"]
+script = ExtResource("2_ds")
+state = &"ciclon_covered"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_ciclon_covered_2"), SubResource("Line_propia_ciclon_covered_3")])
+
 [sub_resource type="Resource" id="Line_propia_ciclon_passed_2"]
 script = ExtResource("3_dl")
 id = &"propia_ciclon_passed_2"
@@ -1403,5 +1424,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_cangrejos_ciclon_2"
 script = ExtResource("1_dd")
 name_es = "Lo que dice el jugador de otra manera"
 kind = 9
-states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_inland_rag"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping"), SubResource("State_cave_shut"), SubResource("State_cave_open"), SubResource("State_norte_2_noche"), SubResource("State_marea_a_bordo"), SubResource("State_marea_boya_a_bordo"), SubResource("State_clima_squall_guard_ashore_line"), SubResource("State_marea_viva_again"), SubResource("State_cangrejos_lluvia"), SubResource("State_cangrejos_ciclon"), SubResource("State_hollow_shut"), SubResource("State_hollow_open")])
+states = Array[ExtResource("2_ds")]([SubResource("State_llegada_wreck_freighter_yates"), SubResource("State_llegada_wreck_freighter"), SubResource("State_llegada_final_sandbar_boya"), SubResource("State_llegada_final_sandbar"), SubResource("State_llegada_rock_colony_cantera"), SubResource("State_llegada_reef_traps_hoyo"), SubResource("State_llegada_lighthouse_caridad_apagado"), SubResource("State_llegada_lighthouse_caridad"), SubResource("State_llegada_storm_family_hotel"), SubResource("State_llegada_storm_family"), SubResource("State_llegada_mangrove_maze_rio"), SubResource("State_llegada_coast_cay_caserio"), SubResource("State_llegada_sandbar_gemelos"), SubResource("State_llegada_herradura"), SubResource("State_llegada_caracol"), SubResource("State_llegada_anzuelo"), SubResource("State_llegada_ese"), SubResource("State_llegada_barra"), SubResource("State_norte_1"), SubResource("State_norte_2"), SubResource("State_norte_3"), SubResource("State_marea_1"), SubResource("State_marea_2"), SubResource("State_marea_3"), SubResource("State_marea_boya_1"), SubResource("State_marea_boya_2"), SubResource("State_marea_boya_3"), SubResource("State_clima_squall_ashore_line"), SubResource("State_clima_squall_guard_away_line"), SubResource("State_clima_squall_launch_line"), SubResource("State_clima_brisa_sail_line"), SubResource("State_clima_caloron_start_line"), SubResource("State_clima_neblina_start_line"), SubResource("State_rayo"), SubResource("State_ciclon_warned"), SubResource("State_ciclon_started"), SubResource("State_ciclon_covered"), SubResource("State_ciclon_passed"), SubResource("State_marea_roja_smell"), SubResource("State_marea_viva_coming"), SubResource("State_smoke_sign"), SubResource("State_inland_rag"), SubResource("State_cangrejos"), SubResource("State_galleguito_rider"), SubResource("State_galleguito_seen"), SubResource("State_galleguito_theft"), SubResource("State_galleguito_dropping"), SubResource("State_cave_shut"), SubResource("State_cave_open"), SubResource("State_norte_2_noche"), SubResource("State_marea_a_bordo"), SubResource("State_marea_boya_a_bordo"), SubResource("State_clima_squall_guard_ashore_line"), SubResource("State_marea_viva_again"), SubResource("State_cangrejos_lluvia"), SubResource("State_cangrejos_ciclon"), SubResource("State_hollow_shut"), SubResource("State_hollow_open")])
 id = &"voz_propia"

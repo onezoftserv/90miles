@@ -11,6 +11,8 @@ extends RefCounted
 ## draws no random numbers.
 
 const SUN: StringName = &"why_sun"
+## el-resol: the same sun, through the clouds of the norte.
+const GLARE: StringName = &"why_glare"
 const SEA: StringName = &"why_sea"
 const WORK: StringName = &"why_work"
 const STING: StringName = &"why_sting"
@@ -38,7 +40,7 @@ const DRINK: StringName = &"why_drink"
 const EAT_OR_SLEEP: StringName = &"why_eat_or_sleep"
 const EMPTY: StringName = &"why_empty"
 const ASHORE: StringName = &"why_ashore"
-const WORDS: Array[StringName] = [SUN, SEA, WORK, STING, HOT_DAY, SIESTA, HEAL, DROWN, STORM, DRY, STARVED, RUN, SWIM, BREATH, SAD, BUGS, ALONE, FALLEN, FIRE, MUSIC, SALT, POISON, EAT, DRINK, EAT_OR_SLEEP, EMPTY, ASHORE]
+const WORDS: Array[StringName] = [SUN, GLARE, SEA, WORK, STING, HOT_DAY, SIESTA, HEAL, DROWN, STORM, DRY, STARVED, RUN, SWIM, BREATH, SAD, BUGS, ALONE, FALLEN, FIRE, MUSIC, SALT, POISON, EAT, DRINK, EAT_OR_SLEEP, EMPTY, ASHORE]
 const ADVICE: Array[StringName] = [EAT, DRINK, EAT_OR_SLEEP, EMPTY, ASHORE]
 ## In front of an aura's id: its word is the aura's own.
 const AURA: String = "aura:"
@@ -90,6 +92,8 @@ var song: SaborSong = null
 ## Whether the hour lets the body lie down at all: at night, at siesta time, while the hurricane blows, or while a
 ## built raft waits.
 var may_sleep: bool = true
+## el-resol: whether the norte's clouds hide the sun, which burns through them all the same.
+var clouded: bool = false
 
 
 ## One look at `body`, whose meters are `of_meters`.
@@ -117,6 +121,8 @@ static func of(of_meters: SurvivalMeters, body: PlayerBody) -> MeterWhy:
 	look.floats = Equipo.has_capability(body, DataEnums.Capability.FLOAT_AT_ZERO_ENERGY)
 	# Asked only of a tired body: nobody else is told to sleep.
 	look.may_sleep = of_meters.energy > MeterBar.WARN_LOW or _may_lie_down(body)
+	var session := CoopSession.of(body)
+	look.clouded = session != null and session.sky != null and NorteTuning.standard().clouds(session.sky.norte)
 	return look
 
 
@@ -238,7 +244,7 @@ func _thirst(falls_by: float) -> StringName:
 	if in_a_siesta:
 		return SIESTA
 	if context.in_direct_sun():
-		return SUN
+		return GLARE if clouded else SUN
 	var hot: float = context.thirst_factor if context.phase != DataEnums.DayPhase.NIGHT else 1.0
 	if hot > 1.0 and not (stung and hot <= meters.tuning.stung_thirst_factor):
 		return HOT_DAY
@@ -320,7 +326,7 @@ func _heat() -> StringName:
 	if context == null:
 		return &""
 	if context.midday and context.in_direct_sun():
-		return SUN
+		return GLARE if clouded else SUN
 	return FIRE if by_the_fire else &""
 
 

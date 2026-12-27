@@ -225,9 +225,14 @@ func line_rect() -> Rect2:
 	return rect
 
 
-## letra-entera: the room one row's words have, clear of the row's ends.
-static func line_width() -> float:
-	return (LARGE_LINE_PX if Letra.is_large() else LINE_RECT.size.x) - 2.0 * LABEL_INSET_PX
+## letra-entera: the room one row's words have, clear of the row's ends. la-flecha-no-tapa: `flagged`, the wider
+## row of large letters leaves the danger's flag its place too, so it stands beside the words and clear of the
+## raft's window.
+static func line_width(flagged: bool = false) -> float:
+	var room: float = LARGE_LINE_PX if Letra.is_large() else LINE_RECT.size.x
+	if flagged and Letra.is_large():
+		room -= 2.0 * DangerMark.flag_px()
+	return room - 2.0 * LABEL_INSET_PX
 
 
 ## tambien-en-grande: the most rows a line takes with the letters the player asked for.
@@ -237,9 +242,9 @@ static func most_rows() -> int:
 
 ## letra-entera: `text` as the line row shows it: broken at its spaces into rows of `line_width`, at
 ## most `most_rows` of them (the data keeps every line within them; the test says so).
-static func line_rows(text: String) -> PackedStringArray:
-	var rows: PackedStringArray = Letra.wrap(text, line_width())
-	return rows.slice(0, most_rows()) if rows.size() > most_rows() else Letra.balance(text, line_width())
+static func line_rows(text: String, flagged: bool = false) -> PackedStringArray:
+	var rows: PackedStringArray = Letra.wrap(text, line_width(flagged))
+	return rows.slice(0, most_rows()) if rows.size() > most_rows() else Letra.balance(text, line_width(flagged))
 
 
 ## How far the vessel has drifted toward the overshoot line, 0 to 1, as this peer holds it.
@@ -869,7 +874,7 @@ func _refresh() -> void:
 			_far_turn(index).step(text.squall_far.has(said), text.squall_far.has(shown_line), passed_s)
 	var job_line: String = jobs.line(crossing, locale)
 	jobs.step(crossing, _viewer(), said.is_empty() or said == job_line, passed_s)
-	var rows: PackedStringArray = line_rows(said)
+	var rows: PackedStringArray = line_rows(said, danger != null and danger.line == said and danger.asks and danger.way != 0)
 	var before: String = _line.text if _line_panel.visible else ""
 	if said.is_empty():
 		HudGhost.leave(_line_panel)
@@ -902,9 +907,8 @@ func _answer(crossing: Crossing, danger: Call, said: String, before: String) -> 
 		danger = null
 	if danger != null and danger.asks:
 		if _line.text != before or not _danger.visible:
-			_words_px = 0.0
-			for row: String in _line.text.split("\n"):
-				_words_px = maxf(_words_px, HudStyle.text_px(row))
+			# la-flecha-no-tapa: in the letters the row is written in, large ones too.
+			_words_px = Letra.widest_px(_line.text.split("\n"))
 		_danger.tell(line_rect(), danger.way, danger.due_s - crossing.elapsed_s, _words_px)
 	else:
 		_danger.hush()

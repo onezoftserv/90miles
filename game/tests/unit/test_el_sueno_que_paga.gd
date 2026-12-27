@@ -15,12 +15,14 @@ var session: CoopSession
 var keeper: RestKeeper
 var body: PlayerBody
 var threat: bool = false
+var storm: bool = false
 
 
 func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	threat = false
+	storm = false
 	var holder := Node.new()
 	add_child_autofree(holder)
 	session = SESSION_SCENE.instantiate() as CoopSession
@@ -37,6 +39,7 @@ func before_each() -> void:
 	keeper.name = RestKeeper.NODE_NAME
 	keeper.rate_sink = func(_rate: float) -> void: pass
 	keeper.threat_source = func() -> bool: return threat
+	keeper.storm_source = func() -> bool: return storm
 	session.add_child(keeper)
 	keeper.set_physics_process(false)
 	keeper.set_process(false)
@@ -99,6 +102,15 @@ func test_solo_in_the_dark_is_told_once_how_the_night_goes_by() -> void:
 	keeper._process(STEP_S)
 	keeper._process(tuning.night_tip_after_s)
 	assert_ne(keeper.hint_text(), "", "and again the next night")
+
+
+# dicho-como-es: with a hurricane on its way the goal says to tie the raft and find a roof.
+func test_no_tip_with_a_hurricane_on_its_way() -> void:
+	storm = true
+	keeper._process(tuning.night_tip_after_s + 0.5)
+	assert_eq(keeper.hint_text(), "", "nobody is sent to sleep by a fire now")
+	storm = false
+	assert_eq(keeper.hint_text(), "Fogatica y [R] al lado: descansas y la noche vuela", "and without one they are")
 
 
 func test_no_tip_when_the_night_is_nearly_over_or_by_a_fire() -> void:

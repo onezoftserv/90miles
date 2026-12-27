@@ -1392,8 +1392,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_hunger_0_1"), SubResource(
 script = ExtResource("3_dl")
 id = &"sunstroke_1"
 speaker_id = &"player"
-text_es = "El sol me tumbó. Un techo, agua o un coco, hasta que se me quite."
-text_en = "The sun got me. A roof, water or a coconut till it passes."
+text_es = "El calor me tumbó. Un techo, agua o un coco, hasta que se me quite."
+text_en = "The heat got me. A roof, water or a coconut till it passes."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_sunstroke_2"]
@@ -1408,8 +1408,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"sunstroke_3"
 speaker_id = &"player"
-text_es = "El sol me dio un cocotazo. Techo y agua, hasta que esto pare de dar vueltas."
-text_en = "The sun knocked me on the head. A roof and water, till things stop spinning."
+text_es = "El calor me dio un cocotazo. Techo y agua, hasta que esto pare de dar vueltas."
+text_en = "The heat knocked me on the head. A roof and water, till things stop spinning."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_sunstroke_4"]

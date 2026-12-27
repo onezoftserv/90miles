@@ -190,7 +190,7 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.MATE_FADING: &"rest_mate_fading",
 	Note.MATE_GONE: &"rest_mate_gone",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"let_go_promise", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_done", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea", &"woke_dark", &"woke_hungry", &"rest_sleep_bugs", &"rest_sleep_mending", &"rest_sleep_no_mend", &"rest_sleep_starving", &"rest_meanwhile_still", &"rest_meanwhile_eat", &"rest_hint_roof", &"rest_wait_pays"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"let_go_promise", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_bed_until_tomorrow", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_done", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea", &"woke_dark", &"woke_hungry", &"rest_sleep_bugs", &"rest_sleep_mending", &"rest_sleep_no_mend", &"rest_sleep_starving", &"rest_meanwhile_still", &"rest_meanwhile_eat", &"rest_hint_roof", &"rest_wait_pays"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -511,12 +511,19 @@ func table_count_text() -> String:
 	return _texts().line(&"rest_table_count", CoopSession.locale_of(_session)) % [asleep, needed]
 
 
+# dicho-como-es: the game's own day turns at dawn, and a clock's at midnight.
+static func _since_midnight_s(time_of_day_s: float) -> float:
+	return fposmod(time_of_day_s + DayClock.DAWN_HOUR * DayClock.HOUR_S, DayClock.DAY_S)
+
+
 ## la-cama: the line under a bed sleeper's title: when they get up ("Te levantas a las 14:00"), with the
-## party's count after it in co-op; "" before the host has said.
+## party's count after it in co-op; "" before the host has said. dicho-como-es: an hour the clock has already
+## passed since midnight is tomorrow's, and says so.
 func bed_text(locale: String) -> String:
 	var parts: PackedStringArray = []
 	if bed_until_s >= 0.0:
-		parts.append(_texts().line(&"rest_bed_until", locale) % clock_text(bed_until_s))
+		var tomorrow: bool = _session != null and _since_midnight_s(bed_until_s) <= _since_midnight_s(_session.climate.time_of_day_s)
+		parts.append(_texts().line(&"rest_bed_until_tomorrow" if tomorrow else &"rest_bed_until", locale) % clock_text(bed_until_s))
 	var count: String = waiting_text() if _friend_at_sea() else count_text()
 	if not count.is_empty():
 		parts.append(count)
@@ -1603,7 +1610,11 @@ func _tip_due(body: PlayerBody) -> bool:
 		return false
 	if _bedless_s < tuning.night_tip_after_s or _bedless_s >= tuning.night_tip_after_s + tuning.night_tip_s:
 		return false
-	return SleepLines.night_left_s(body.climate.time_of_day_s) >= tuning.night_tip_left_s and not Objective.can_leave(_session) and not _threat()
+	# dicho-como-es: with a hurricane warned the goal says to tie the raft and find a roof, so nobody is
+	# told to sit by a fire and let the clock fly.
+	if _storm() or _threat():
+		return false
+	return SleepLines.night_left_s(body.climate.time_of_day_s) >= tuning.night_tip_left_s and not Objective.can_leave(_session)
 
 
 func _open_eyes() -> void:
