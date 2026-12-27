@@ -92,6 +92,9 @@ func test_animo_hides_at_rest_and_returns_when_it_falls() -> void:
 	meters.morale = 95.0
 	hud.step(MeterTrend.WINDOW_S + 1.0)
 	hud.step(FRAME_S)
+	assert_true(hud.bar_for(M.MORALE).visible, "climbing back, it stays a while")
+	for i: int in 4:
+		hud.step(MeterTrend.WINDOW_S + 1.0)
 	assert_false(hud.bar_for(M.MORALE).visible, "rested again")
 
 

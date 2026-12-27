@@ -418,6 +418,15 @@ func count_id(id: StringName, sound_only: bool = false) -> int:
 	return total
 
 
+## uno-se-apura: how many of each item it holds, by id.
+func totals() -> Dictionary[StringName, int]:
+	var held: Dictionary[StringName, int] = {}
+	for slot: InventorySlot in slots:
+		if not slot.is_empty():
+			held[slot.item_id] = held.get(slot.item_id, 0) + slot.count
+	return held
+
+
 func count_tag(tag: DataEnums.ItemTag, sound_only: bool = false) -> int:
 	var total: int = 0
 	for slot: InventorySlot in slots:

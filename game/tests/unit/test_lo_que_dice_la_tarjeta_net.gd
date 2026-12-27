@@ -137,9 +137,9 @@ func test_the_chargers_songs_are_no_waste_while_a_friend_beside_needs_them() -> 
 		EffectApplier.apply(effect, player, null)
 	assert_eq(mate.meters.morale, 46.0)
 	mate.meters.morale = 40.0
-	assert_true(UseOutcome.changes_nothing(charger.uses[0], player, null), "both have had today's")
-	assert_eq(InventoryStrip.wasted_line(charger.uses[0], player, null, "", words, "es"), words.refusal(&"wasted_today", "es"))
-	# On the client's own screen as on the host's.
+	assert_true(UseOutcome.changes_nothing(charger.uses[0], player, null), "one is full and the other has had today's")
+	assert_eq(InventoryStrip.wasted_line(charger.uses[0], player, null, "", words, "es"), words.wasted_meter(M.MORALE, "es"), "full, and theirs is still to be had")
+	# On the client's own screen as on the host's: each reads their own reason.
 	var own := net.own_body(client)
 	assert_true(await wait_until(func() -> bool: return own.meters.gains_taken.size() > 0 and own.meters.morale < 41.0, TIMEOUT_S))
 	assert_true(UseOutcome.changes_nothing(charger.uses[0], own, null))

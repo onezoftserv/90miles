@@ -120,6 +120,11 @@ func _update_dive(result: MovementStep, energy: float, crouching: bool, delta: f
 	return cost
 
 
+## lo-que-cuesta: whether a body with `energy` in the water at `terrain` is too tired to go under.
+static func too_tired_to_dive(terrain: DataEnums.Terrain, energy: float) -> bool:
+	return TerrainQuery.is_water(terrain) and energy - DIVE_ENERGY_COST <= EXHAUSTED_EPSILON
+
+
 ## Forgets the dive in progress (the player went down).
 func reset() -> void:
 	_end_dive(false)

@@ -190,7 +190,7 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.MATE_FADING: &"rest_mate_fading",
 	Note.MATE_GONE: &"rest_mate_gone",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"let_go_promise", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_pays", &"rest_sleep_done", &"rest_sleep_hungry", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_one_eye", &"rest_count", &"rest_get_up", &"let_go", &"let_go_promise", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up", &"rest_wait", &"rest_wait_count", &"rest_hint_wait", &"rest_hint_wait_shade", &"rest_storm", &"rest_hint_storm", &"rest_party_here", &"rest_party_shade", &"rest_party_fire", &"rest_party_storm", &"rest_party", &"rest_party_missing", &"rest_sleep_done", &"rest_night_tip", &"rest_woke_blink", &"rest_at_sea", &"rest_no_bed_at_sea", &"woke_dark", &"rest_sleep_bugs", &"rest_sleep_mending", &"rest_sleep_no_mend", &"rest_sleep_starving", &"rest_meanwhile_still", &"rest_meanwhile_eat", &"rest_hint_roof", &"rest_wait_pays"]
 
 ## te-esperan: what a player on their feet reads while teammates lie down, by why they cannot join them
 ## where they stand (the plain count for any other reason).
@@ -273,6 +273,8 @@ var _was_night: bool = false
 var _bedless_s: float = 0.0
 ## Host: each sleeper whose fires all burned low a step ago (they are woken once, as it turns low).
 var _saw_low: Dictionary[int, bool] = {}
+# al-despertar: how this peer's player's energy and Salud go while they lie there, by meter; empty awake.
+var _rest_trends: Dictionary[DataEnums.Meter, MeterTrend] = {}
 ## te-sacude: Host: the worst that has been told of each companion in trouble (one of MATE_NOTES).
 var _mate_told: Dictionary[StringName, int] = {}
 var _device: InputLabels.Device = InputLabels.current
@@ -437,14 +439,19 @@ func night_slept_s() -> float:
 
 
 # lo-que-se-lee-entero: "not now" says when: before noon how long the siesta is off, after it how long
-# the night is.
+# the night is. lo-que-cuesta: and to a tired player what gives strength meanwhile; "" for whoever lies down, is
+# held, or waits for the others on the next shore, where no hour would help.
 func _not_time_text() -> String:
 	var locale: String = CoopSession.locale_of(_session)
+	var body := _local_body()
+	if body != null and not _can_act(_local_id(), body):
+		return ""
 	var now_s: float = _session.climate.time_of_day_s if _session != null else 0.0
 	var before: bool = now_s < tuning.siesta_start_s
 	var key: StringName = &"rest_before_siesta" if before else &"rest_after_siesta"
 	var left_s: float = (tuning.siesta_start_s if before else DayClock.NIGHT_START_S) - now_s
-	return _texts().line(key, locale) % DayStrip.span_text(maxf(left_s, 0.0), _texts(), locale)
+	var line: String = _texts().line(key, locale) % DayStrip.span_text(maxf(left_s, 0.0), _texts(), locale)
+	return line + SleepLines.meanwhile(body.meters, _texts(), locale) if body != null else line
 
 
 ## "2 de 3 durmiendo" (la-espera: "2 de 3 descansando" for a siesta or a wait), or "" for a party of one.
@@ -537,7 +544,7 @@ func request_wake() -> void:
 func rest_for(peer: int) -> Note:
 	var body := _body(peer)
 	if body == null or not _can_act(peer, body):
-		return Note.AT_SEA if _session.has_left(peer) else Note.NOT_TIME
+		return Note.AT_SEA if Crossing.ridden_by(_session, peer) != null else Note.NOT_TIME
 	if _states.has(peer):
 		return Note.NONE
 	var why: Note = refusal_for(body)
@@ -1323,6 +1330,7 @@ func _draw_local(delta: float) -> void:
 		# and sees the island and the friends at work.
 		_clear_cover()
 		if overlay != null:
+			_watch_rest(delta)
 			overlay.show_resting(_texts().line(&"rest_one_eye", locale), _sleep_count_text(state, locale), _texts().line(&"rest_get_up", locale), "", true)
 			overlay.hint("")
 	elif state != State.AWAKE:
@@ -1339,7 +1347,7 @@ func _draw_local(delta: float) -> void:
 				var title: StringName = &"rest_storm" if state == State.WAIT and _blowing() else TITLE_KEYS[state]
 				overlay.show_resting(_texts().line(title, locale), _sleep_count_text(state, locale), _texts().line(&"rest_get_up", locale), clock)
 			_draw_sleepers(state)
-			_draw_energy()
+			_draw_bars(delta)
 			overlay.hint("")
 	elif _shown_state != State.AWAKE:
 		_open_eyes()
@@ -1393,31 +1401,52 @@ func hint_text() -> String:
 		key = &"rest_hint_wait_shade"
 	elif why == Note.NO_FIRE and _tip_due(body):
 		key = &"rest_night_tip" if needed <= 1 else &"rest_night_tip_party"
+	elif why == Note.NO_SHADE and body.meters.energy < body.meters.tuning.breather_energy_cap:
+		# lo-que-cuesta: worn out at siesta time, out in the sun: where to lie down.
+		key = &"rest_hint_roof"
 	if key.is_empty():
 		return ""
 	var locale: String = CoopSession.locale_of(_session)
 	var line: String = _texts().line(key, locale) % InputLabels.label_for(ACTION, _device, _texts(), locale)
-	return line + SleepLines.offer(_gain_here(body), _texts(), locale)
+	if key == &"rest_hint_wait" and body.meters.energy < body.meters.energy_cap():
+		# lo-que-cuesta: nobody knows how long the wait is, so it says that it gives energy and not how much.
+		return "%s %s" % [line, _texts().line(&"rest_wait_pays", locale)]
+	return line + _offer_here(body, locale)
 
 
-# el-sueno-cunde: the energy lying down here would still give this peer's player: what is missing, or
-# what the hours left of the night or the siesta, or the only fire's wood, have time for. The wait ends when
-# nobody can say, so it promises nothing.
-func _gain_here(body: PlayerBody) -> float:
+# el-sueno-cunde: what lying down here would still give this peer's player: what is missing, or what the
+# hours left of the night or the siesta, or the only fire's wood, or the Sed, have time for. The wait ends when nobody can
+# say, so it promises nothing. al-despertar: the Salud too, and the Ánimo that a night with no light takes.
+func _offer_here(body: PlayerBody, locale: String) -> String:
 	var now_s: float = body.climate.time_of_day_s
+	var left_s: float = 0.0
+	var energy_per_s: float = tuning.sleep_energy_per_s
+	var lost: float = 0.0
+	# An empty Sed gets a sleeper up.
 	match kind_for(body) if refusal_for(body) == Note.NONE else State.AWAKE:
 		State.SLEEP:
-			return SleepLines.gain(body.meters, minf(SleepLines.night_left_s(now_s), _bed_left_s(body)), tuning.sleep_energy_per_s)
+			left_s = minf(minf(SleepLines.night_left_s(now_s), _bed_left_s(body)), SleepLines.sed_lasts_s(body.meters, body.meter_context(), 0.0))
+			# The family's photo eases it, and a client knows that from its own bag.
+			var takes_per_s: float = body.meters.tuning.morale_alone_night_per_s * Recuerdos.holder_factor(body, ModifierData.Stat.MORALE_DRAIN)
+			lost = minf(_dark_s(body, left_s) * takes_per_s, body.meters.morale)
 		State.SIESTA:
-			return SleepLines.gain(body.meters, tuning.siesta_end_s - now_s, tuning.siesta_energy_per_s)
-	return 0.0
+			left_s = minf(tuning.siesta_end_s - now_s, SleepLines.sed_lasts_s(body.meters, body.meter_context(), tuning.siesta_thirst_per_s))
+			energy_per_s = tuning.siesta_energy_per_s
+		_:
+			return ""
+	var health: float = SleepLines.mending(body.meters, left_s, tuning.heal_health_per_s, tuning.heal_hunger_min)
+	return SleepLines.offer(SleepLines.gain(body.meters, left_s, energy_per_s), _texts(), locale, health, lost)
 
 
 # el-sueno-cunde: how long `body` could sleep where it stands before the last fire in reach dies: no end under
-# a roof. Only the host counts a fire's seconds; a client knows them to the ten below (`Fire.tens_left`).
+# a roof.
 func _bed_left_s(body: PlayerBody) -> float:
-	if _has_roof(body):
-		return INF
+	return INF if _has_roof(body) else _fires_last_s(body)
+
+
+# How long the last of the fires in reach of `body` burns yet. Only the host counts a fire's seconds; a client
+# knows them to the ten below (`Fire.tens_left`).
+func _fires_last_s(body: PlayerBody) -> float:
 	var left_s: float = 0.0
 	for node: Node2D in _fires_near(body):
 		var fire := node as Fire
@@ -1430,23 +1459,69 @@ func _bed_left_s(body: PlayerBody) -> float:
 	return left_s
 
 
-# el-sueno-cunde: the energy of this peer's own player, over their closed eyes.
-func _draw_energy() -> void:
+# al-despertar: how many of the next `left_s` seconds of the night `body` would sleep alone in the dark: all of
+# them with nothing near, and under a roof, where nobody is woken when the fire dies, those it does not last for.
+func _dark_s(body: PlayerBody, left_s: float) -> float:
+	var look := MeterWhy.of(body.meters, body)
+	if look.alone_in_the_dark():
+		return left_s
+	if look.context == null or look.context.teammate_nearby or not _has_roof(body):
+		return 0.0
+	var auras: AnimoAuraTable = AnimoAuraTable.standard()
+	for id: StringName in look.auras.ids:
+		if id != auras.fire_id and auras.aura(id).keeps_company:
+			return 0.0
+	return maxf(left_s - _fires_last_s(body), 0.0)
+
+
+# el-sueno-cunde: the energy of this peer's own player, over their closed eyes; al-despertar: beside it their
+# Salud, when they lay down hurt or lose some meanwhile. Each with the arrow of what it really does (MeterTrend,
+# as on the HUD's own bars): insects can take more than a rest gives.
+func _draw_bars(delta: float) -> void:
+	var body := _local_body()
+	if body == null:
+		return
+	var meters: SurvivalMeters = body.meters
+	overlay.show_energy(meters.energy, _watch(meters, DataEnums.Meter.ENERGY, delta))
+	overlay.show_health(meters.health, meters.health < meters.health_max - SleepLines.HURT_SLACK, _watch(meters, DataEnums.Meter.HEALTH, delta))
+
+
+# The arrow of `meter` after one more drawn frame of it.
+func _watch(meters: SurvivalMeters, meter: DataEnums.Meter, delta: float) -> MeterTrend.Mark:
+	if not _rest_trends.has(meter):
+		_rest_trends[meter] = MeterTrend.for_meter(meter, meters.tuning)
+	_rest_trends[meter].observe(meters.value(meter), delta)
+	return _rest_trends[meter].mark()
+
+
+# With an eye open the HUD's own bars show their arrows; what is told under the title still goes by them.
+func _watch_rest(delta: float) -> void:
 	var body := _local_body()
 	if body != null:
-		overlay.show_energy(body.meters.energy, body.meters.energy < body.meters.energy_cap())
+		_watch(body.meters, DataEnums.Meter.ENERGY, delta)
+		_watch(body.meters, DataEnums.Meter.HEALTH, delta)
+
+
+# Which way the Salud of this peer's own player has gone lately, while they lie there.
+func _health_mark() -> MeterTrend.Mark:
+	var trend: MeterTrend = _rest_trends.get(DataEnums.Meter.HEALTH)
+	return trend.mark() if trend != null else MeterTrend.Mark.NONE
 
 
 # te-esperan: the party's count, and once a sleeper's energy has nothing left to gain, that it has.
+# al-despertar: before that, what takes from them while they lie there. A bed cares for whoever is in it: no
+# hunger nor thirst takes anything there, and nothing mends before its day is over.
 func _sleep_count_text(state: State, locale: String) -> String:
 	var count: String = waiting_text()
 	var body := _local_body()
-	if body == null or (state != State.SLEEP and state != State.SIESTA):
+	if body == null or state == State.BED:
 		return count
-	var full: String = SleepLines.full(body.meters, _texts(), locale)
-	if full.is_empty():
+	var more: String = SleepLines.trouble(body.meters, not MeterWhy.bites_on(body).is_empty(), _texts(), locale)
+	if more.is_empty() and (state == State.SLEEP or state == State.SIESTA):
+		more = SleepLines.full(body.meters, _texts(), locale, tuning.heal_hunger_min, _health_mark())
+	if more.is_empty():
 		return count
-	return full if count.is_empty() else "%s. %s" % [count, full]
+	return more if count.is_empty() else "%s. %s" % [count, more]
 
 
 # el-sueno-que-paga: this peer's time awake this night with nowhere to sleep; a new night starts it, and
@@ -1476,6 +1551,7 @@ func _tip_due(body: PlayerBody) -> bool:
 
 func _open_eyes() -> void:
 	_clear_cover()
+	_rest_trends.clear()
 	if is_instance_valid(overlay):
 		overlay.show_awake()
 

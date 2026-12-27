@@ -5,7 +5,8 @@ extends RefCounted
 
 
 ## Thirst lost per second. Swimming replaces the sun factor; night multiplies either. el-caloron:
-## the weather's thirst factor multiplies it out of the water by day, in the shade too.
+## the weather's thirst factor multiplies it out of the water by day, in the shade too. a-solas: a player
+## with nobody else in the run is thirstier at every hour, and the night takes less off it.
 static func thirst_drain(context: MeterContext, tuning: SurvivalTuning) -> float:
 	var rate: float = tuning.thirst_per_s
 	if context.swimming:
@@ -15,7 +16,9 @@ static func thirst_drain(context: MeterContext, tuning: SurvivalTuning) -> float
 	if not context.swimming and context.phase != DataEnums.DayPhase.NIGHT:
 		rate *= maxf(context.thirst_factor, 0.0)
 	if context.phase == DataEnums.DayPhase.NIGHT:
-		rate *= tuning.thirst_night_factor
+		rate *= tuning.thirst_lone_night_factor if context.lone else tuning.thirst_night_factor
+	if context.lone:
+		rate *= tuning.thirst_lone_factor
 	return rate
 
 

@@ -20,7 +20,7 @@ extends CreatureBrain
 ##   bite (health only, its id the cause), or one unit of meat from the quarry's hand instead; then
 ##   BACK for its attack cooldown. The end of every dart restarts the pause (`circle_time_s`) of the
 ##   dogs of its kind near, so the pack bites one at a time, a pause apart.
-## - A quarry in shelter (`CreatureWorld.is_sheltered`: water, a beached raft's ring, a fire's or a
+## - A quarry in shelter (`CreatureWorld.is_sheltered`: water, a beached raft, a fire's or a
 ##   holding lamp's light) or past the leash is given up: GIVE_UP, HOME, the rest. A downed, captive
 ##   or taken one (a solo player's last stand counts as down) is dropped.
 ## - FEAST: meat it took (off the ground, out of a hand, handed over) is eaten where it took it for
@@ -33,7 +33,7 @@ extends CreatureBrain
 ##   keeps to its den for the stay: it growls, never hunts, bites or fetches, and still takes meat
 ##   handed to it. The break is told as a feat (`break_<id>`).
 ## - LIGHT_FLEE: lit round, it runs out of the light. It never steps into water, a fire's light, a
-##   holding lamp's radius or a beached raft's ring.
+##   holding lamp's radius or a beached raft.
 ##
 ## Borrowed (la-jauria design.md): Don't Starve Together's hounds (the pause round a bite, meat as
 ## a target, a mound's range), SPD's Mob states and Thief, Brogue CE's jackal hordes, DCSS's bands.
@@ -114,8 +114,8 @@ func names() -> Array[StringName]:
 	return [&"DEN", &"GROWL", &"PROWL", &"STALK", &"SET", &"DART", &"BACK", &"FETCH", &"FEAST", &"CALM", &"COWED", &"LIGHT_FLEE", &"GIVE_UP", &"HOME"]
 
 
-## Dry land only; never into (or deeper into) a fire's light or a holding lamp's radius, nor into a
-## beached raft's ring.
+## Dry land only; never into (or deeper into) a fire's light or a holding lamp's radius, nor onto a beached raft
+## (one that was there as she was finished walks off her).
 func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> bool:
 	if not CreatureNav.is_open(world.nav.dry(), CreatureNav.cell_of(position)):
 		return false
@@ -125,12 +125,12 @@ func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> b
 			return false
 	if RaidLights.blocks(world, creature.position, position):
 		return false
-	var ring: float = world.threat.raft_safe_tiles * CreatureNav.TILE
-	for raft: Node2D in world.rafts():
-		var to: float = raft.global_position.distance_to(position)
-		if to <= ring and to <= raft.global_position.distance_to(creature.position):
-			return false
-	return true
+	return not world.on_raft(position) or world.on_raft(creature.position)
+
+
+# la-balsa-es-refugio: round a beached raft, not up to her edge and no farther.
+func _guarded(_creature: Creature, world: CreatureWorld, grid: AStarGrid2D) -> Array[Vector2i]:
+	return raft_cells(world, grid)
 
 
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
@@ -511,7 +511,7 @@ func _mate_springing(creature: Creature, world: CreatureWorld) -> bool:
 
 
 # Its place on the ring round `target`: its rank among the dogs hunting them, spread round, turning
-# slowly; the nearest open place to that when it falls in water, a light or a raft's ring.
+# slowly; the nearest open place to that when it falls in water, a light or a raft.
 func _ring_spot(creature: Creature, world: CreatureWorld, target: PlayerBody) -> Vector2:
 	var hunters: Array[Creature] = _hunters_of(creature, world, target)
 	var count: int = maxi(hunters.size(), 1)
@@ -706,18 +706,20 @@ func _nearest_player_within(world: CreatureWorld, around: Vector2, tiles: float)
 	return best
 
 
-# Meat on the ground within `tiles` of `around` that no light covers, that lies on dry land and that
+# Meat on the ground within `tiles` of `around` that no light covers, that lies on dry land off the raft and that
 # no other dog of its kind is going for; the nearest to the dog.
 func _meat_near(creature: Creature, world: CreatureWorld, around: Vector2, tiles: float) -> WorldItem:
 	if tiles <= 0.0:
 		return null
 	var best: WorldItem = null
 	var best_gap: float = INF
-	for item: WorldItem in world.food_pickups():
+	for item: WorldItem in world.food_ashore():
 		var at: Vector2 = item.global_position
 		if at.distance_to(around) > tiles * CreatureNav.TILE or not _is_meat(creature.data, item.item_id):
 			continue
-		if world.in_water(at) or _light_at(world, at) != null or _claimed(creature, world, item) or _passed_over.has(item.get_instance_id()):
+		if world.in_water(at) or _light_at(world, at) != null:
+			continue
+		if _claimed(creature, world, item) or _passed_over.has(item.get_instance_id()):
 			continue
 		var gap: float = at.distance_to(creature.position)
 		if gap < best_gap:

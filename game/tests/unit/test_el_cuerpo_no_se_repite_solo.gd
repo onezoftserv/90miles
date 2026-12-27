@@ -278,8 +278,8 @@ func test_what_every_run_says_has_many_ways() -> void:
 func test_the_new_ways_still_say_what_to_do() -> void:
 	var lines := DeathLines.from_catalog(GameState.content, CONTENT)
 	var names: Dictionary[StringName, String] = {
-		&"heat_50": "(techo|agua|chapuzón|remojarme|sombrero)", &"heat_25": "(techo|agua|sombra)", &"burnt": "(sábila|sombra)",
-		&"sunstroke": "(sombra)", &"poisoned": "(noni)", &"bleeding": "(sábila)", &"stung": "(sábila)",
+		&"heat_50": "(techo|agua|chapuzón|remojarme|sombrero)", &"heat_25": "(techo|agua|sombra)", &"burnt": "(sábila|techo)",
+		&"sunstroke": "(techo)", &"poisoned": "(noni)", &"bleeding": "(sábila)", &"stung": "(sábila)",
 		&"cure_aloe": "(sábila)", &"cure_noni": "(noni)", &"bleeding_in_water": "(sábila)", &"thirst_0": "(sed|seca)",
 		&"hunger_0": "(hambre|barriga)",
 	}

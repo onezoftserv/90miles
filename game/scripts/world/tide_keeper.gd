@@ -117,6 +117,9 @@ var king_ground: bool = true
 ## la-proa-no-es-cueva: whether shade over rock is a cave here, with a chamber the tide floods. Not on an
 ## island with a ship aground (set by `furnish`): what shades the rock there is her bow.
 var caves: bool = true
+## hueco-entre-piedras: whether the chamber lies beside a cave. Beside a roof (the guard post, a village's
+## houses) it is a hollow in the rocks, and is called that (MareaWatch).
+var in_cave: bool = true
 ## los-charcos: the tide pools of this island (the layout's own), and on the host how many catches
 ## the low tides have left in them and how many the high tides took back (tests read them).
 var pools: Array[Vector2i] = []
@@ -191,6 +194,7 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	keeper.variant = ChainVariants.variant_of(layout)
 	# los-yates: her variant without the ship (the yacht graveyard) has its caves like any other key.
 	keeper.caves = chain == null or chain.hull == null or (built != null and not built.poi_cells.has(chain.signature_poi_id))
+	keeper.in_cave = ShelterArtData.standard().caves.get(IslandSource.source_id(layout), false)
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper
@@ -230,6 +234,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	live.current = built.terrain.current
 	live.shaded = built.terrain.shaded
 	live.indoors = built.terrain.indoors
+	live.open_shade = built.terrain.open_shade
 	live.structure_shade = built.terrain.structure_shade.duplicate()
 	live.built = built.terrain
 	if bar_floods:
@@ -613,6 +618,16 @@ func set_surge(keeper: HurricaneKeeper) -> void:
 ## el-ciclon: whether the hurricane's surge covers `cell` now on this peer.
 func is_surged(cell: Vector2i) -> bool:
 	return surge_level > 0 and rings.has(cell) and rings[cell] <= surge_level
+
+
+## techo-que-tape: whether the hurricane's surge covers `cell` now or will before it goes down: the rings it climbs, and
+## the sand that only the low tide lends.
+func surge_takes(cell: Vector2i) -> bool:
+	if surge == null or not is_instance_valid(surge) or surge.tuning == null or surge.weather == null:
+		return false
+	if not rings.has(cell):
+		return _built != null and TerrainQuery.is_water(_built.terrain.terrain_at(cell))
+	return is_surged(cell) or (rings[cell] <= surge.weather.water_rise_tiles and surge.tuning.sea_rising(surge.weather, surge.elapsed_s()))
 
 
 ## el-ciclon: the rings the surge covers now on this peer's sky (0 with no surge or no storm blowing).

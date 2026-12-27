@@ -47,3 +47,15 @@ func test_an_animal_still_comes_before_what_it_sits_on() -> void:
 	var gull: Creature = rig.creature(&"seagull", THERE)
 	rig.pickup(&"rope", 1, BESIDE)
 	assert_eq(_picked(), gull.interactable, "the gull is shooed first")
+
+
+# lo-que-no-responde: a kick that would be refused says so before three seconds of holding.
+func test_solo_too_tired_to_kick_reads_why() -> void:
+	var words := HudText.load_default()
+	lone.global_position = nest.global_position
+	lone.meters.energy = 14.0
+	assert_eq(InteractPrompt.waiting_lines(nest.interactable, lone, words, "es"), PackedStringArray(["Sin fuerzas: come o descansa."]))
+	assert_false(nest.shoo(lone), "and refused it is")
+	lone.meters.energy = 15.0
+	assert_eq(InteractPrompt.waiting_lines(nest.interactable, lone, words, "es").size(), 0)
+	assert_true(nest.shoo(lone))

@@ -76,8 +76,8 @@ func test_a_friend_is_offered_what_the_wood_can_pay() -> void:
 	var own := net.own_body(client)
 	for body: PlayerBody in [host.body(1), maker, own]:
 		body.meters.energy = 0.0
-	assert_eq(_offer(host, fire, _copy(client)), "[R] Acostarte a dormir (+49 de energía)")
-	assert_eq(_offer(client, _copy(client), fire), "[R] Acostarte a dormir (+49 de energía)", "the same number on both screens")
+	assert_eq(_offer(host, fire, _copy(client)), "[R] Acostarte a dormir (Energía +49)")
+	assert_eq(_offer(client, _copy(client), fire), "[R] Acostarte a dormir (Energía +49)", "the same number on both screens")
 	# In its last seconds the friend is promised nothing, where one more minute used to be.
 	fire.burn_left_s = 8.0
 	fire._physics_process(0.0)

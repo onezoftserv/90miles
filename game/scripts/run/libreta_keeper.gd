@@ -38,7 +38,7 @@ const STAYED_FLAG: StringName = &"stayed"
 ## primera-vez: a profile's first this many runs get the "how to play" page after the promise.
 const HOW_TO_PLAY_RUNS: int = 2
 ## primera-vez: the actions the page names, in the order its line takes them.
-const HOW_TO_PLAY_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"use_item", &"attack"]
+const HOW_TO_PLAY_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"use_item", &"attack", &"rest"]
 ## aunque-se-caiga: a run left with the player alive counts from this island on. A first beach is nothing to look at.
 const COUNTS_FROM_ISLAND: int = 2
 const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]

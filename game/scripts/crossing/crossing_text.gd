@@ -43,11 +43,20 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var boss_swim_east: PackedStringArray
 @export var boss_adrift_west: PackedStringArray
 @export var boss_adrift_east: PackedStringArray
+## lo-que-no-responde: the same to a swimmer who bleeds or is spent, the one it does take.
+@export var fin_wants_west: PackedStringArray
+@export var fin_wants_east: PackedStringArray
+@export var boss_wants_west: PackedStringArray
+@export var boss_wants_east: PackedStringArray
 @export var leak: PackedStringArray
 ## a-flote: the line when a raft breaks and can float again (a %d for the wood it takes), and the
 ## line when it floats again.
 @export var broke_refloat: PackedStringArray
 @export var refloated: PackedStringArray
+## a-bordo-no: the break of a raft to a rider alone without the wood (a %d for what they lack).
+@export var broke_no_wood: PackedStringArray
+## The same of a raft with a name (a %s for it, then the %d).
+@export var broke_named_no_wood: PackedStringArray
 ## la-balsa-con-nombre: the same two for a raft with a name.
 @export var broke_named: PackedStringArray
 @export var refloated_named: PackedStringArray
@@ -65,6 +74,15 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var debris_go_east: PackedStringArray
 @export var debris_go_west: PackedStringArray
 @export var rock_struck: PackedStringArray
+## a-bordo-no: a rider in the water about to run out of strength (`drown_lead_s` before it), and one who has and is
+## drowning: with a vessel to climb and with none.
+@export var drown_lead_s: float
+@export var weak_climb: PackedStringArray
+@export var weak_adrift: PackedStringArray
+@export var drowning_climb: PackedStringArray
+@export var drowning_adrift: PackedStringArray
+## a-bordo-no: they fell in with empty hands (what a hand held has its own line, OverboardTuning.dropped).
+@export var fell_in: PackedStringArray
 ## a-nado: the same dangers called to a rider in the water, whom they cut: the way to swim out of their lane,
 ## and the cutter's light, which does not find a head in the water.
 @export var rock_swim_east: PackedStringArray

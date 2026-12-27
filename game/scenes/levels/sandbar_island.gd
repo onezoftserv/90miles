@@ -18,6 +18,7 @@ const ROUTES_NAME: StringName = &"Routes"
 const CREATURES_NAME: StringName = &"Creatures"
 ## la-balsa-de-los-que-quedan: the HudText line of a player whose party's raft left without them.
 const LEFT_BEHIND: StringName = &"left_behind"
+const LEFT_BEHIND_MORE: StringName = &"left_behind_more"
 const RAFT_SITE_NAME: StringName = &"RaftSite"
 const RAFT_NAME: StringName = &"Raft"
 const RAFT_RECIPE_ID: StringName = &"raft"
@@ -311,6 +312,8 @@ func furnish(session: CoopSession) -> void:
 	# la-esperanza: with the rows the run's own island rolled (Ramón's boat off the sandbar, 30%).
 	routes.setup(session, IslandRoutes.offered_ids(layout), layout.get_meta(IslandLayoutWriter.CHAIN_META, &""), Journey.is_last(journey_index), layout.route_rows)
 	routes.route_started.connect(_on_route_started)
+	session.bag_taken.connect(_on_bag_taken)
+	session.player_leaving.connect(_on_player_leaving)
 	# dolphins, fishing-boat: the carriers seen off the beach, by the raft site (the solo spawn without
 	# one); la-red-fantasma: a carrier whose starter POI the island holds (Vieja's ghost net) beside it.
 	# cada-cosa-a-mano: the others clear of the ground the raft lies on.
@@ -612,7 +615,7 @@ func _place_raft_site() -> void:
 
 # A launched raft is used up and a fresh site takes its place, so whoever stays can build again. An
 # unfinished mend or fitting on it ends first, giving its deposits back (island-stop).
-func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
+func _on_route_started(route_id: StringName, peer_ids: Array[int]) -> void:
 	# los-rumbos: a crossing has left by any route, so the party's heading holds until the next island.
 	var keeper := IslandTravel.of(_session)
 	if keeper != null:
@@ -620,6 +623,10 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 	# tarp-sail, gulf-stream: the raft's variants (under sail, in the Gulf Stream) launch it too.
 	var route := GameState.content.get_entry(&"routes", route_id) as RouteData
 	if route == null or route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.starter_id != RAFT_RECIPE_ID:
+		for peer: int in peer_ids:
+			var rider := _session.body(peer)
+			if rider != null:
+				_bring_back(_session.player_name(peer), rider.inventory.totals())
 		return
 	var raft := _session.get_node_or_null(NodePath(RAFT_NAME))
 	if raft is Raft:
@@ -640,7 +647,7 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 		raft.queue_free()
 	_place_raft_site()
 	if raft != null:
-		_help_who_stayed()
+		_help_who_stayed(peer_ids)
 
 
 ## la-balsa-de-los-que-quedan: the living, connected players who can still build here: not left by a
@@ -660,14 +667,18 @@ func _builders(with_dropped: bool = false) -> Array[PlayerBody]:
 # island had, as far as those who stayed fall short of a raft for them with what still lies there and
 # what they carry. Each of them reads it on their own screen. Nothing where the island never laid a
 # raft's materials (the last bar), and nothing when everyone left (always, with 1 player).
-func _help_who_stayed() -> void:
+func _help_who_stayed(gone: Array[int] = []) -> void:
 	var here: Array[PlayerBody] = _builders(true)
 	var recipe := GameState.content.get_entry(&"recipes", RAFT_RECIPE_ID) as RecipeData
 	if here.is_empty() or built.raft_site.x < 0 or not _lays_a_raft(recipe):
 		return
 	if here.has(_session.body(_session.multiplayer.get_unique_id())):
-		var words := HudText.load_default()
-		NoteLabel.show_in(_session, words.line(LEFT_BEHIND, "es"), words.line(LEFT_BEHIND, "en"))
+		var locale: String = CoopSession.locale_of(_session)
+		var names := PackedStringArray()
+		for peer: int in gone:
+			names.append(_session.player_name(peer))
+		var key: StringName = LEFT_BEHIND if names.size() < 2 else LEFT_BEHIND_MORE
+		NoteLabel.show_read(_session, HudText.load_default().line(key, locale) % RouteStay.said(names, locale))
 	if not _session.multiplayer.is_server():
 		return
 	var asked: Dictionary[StringName, int] = DifficultyScaling.for_players(here.size()).crewed(recipe).inputs
@@ -678,16 +689,64 @@ func _help_who_stayed() -> void:
 		for item: WorldItem in laid_pickups():
 			if item.item_id == id:
 				short -= item.count
-		for entry: Dictionary in _placed:
-			if short <= 0:
-				break
-			var spec: Dictionary = entry["spec"]
-			var node: Variant = entry["node"]
-			if spec["item_id"] != id or (is_instance_valid(node) and not (node as Node).is_queued_for_deletion()):
-				continue
-			var count: int = mini(short, spec["count"])
-			entry["node"] = _session.spawn_pickup(id, count, IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))
-			short -= count
+		_lay_again(id, short)
+
+
+# uno-se-apura, host: a friend rowed away by the guard comes back with an empty bag, so they still count.
+func _on_bag_taken(peer: int, bag: Dictionary[StringName, int]) -> void:
+	if not _session.has_left(peer):
+		_bring_back(_session.player_name(peer), bag, 1)
+
+
+# uno-se-apura, host: a friend who left the run took their bag with them.
+func _on_player_leaving(peer: int, body: PlayerBody) -> void:
+	if not _session.off_island(peer):
+		_bring_back(_session.player_name(peer), body.inventory.totals(), 0, body)
+
+
+# uno-se-apura (island-generation "The sea brings what the next raft needs"), host: raft materials left the
+# island in the bag of `who`, one of several. The sea lays them again on the cells they were found on, never
+# more than went, as far as those who stay (and `coming_back` more) fall short of a raft with what the site
+# holds, what they carry and what lies about. Nothing with a raft standing, or with 1 player.
+func _bring_back(who: String, bag: Dictionary[StringName, int], coming_back: int = 0, leaving: PlayerBody = null) -> void:
+	if not is_inside_tree() or is_queued_for_deletion() or not is_instance_valid(_session) or not _session.multiplayer.is_server() or built.raft_site.x < 0:
+		return
+	var here: Array[PlayerBody] = _builders(true)
+	here.erase(leaving)
+	var site := _session.get_node_or_null(NodePath(RAFT_SITE_NAME)) as BuildSite
+	var recipe := GameState.content.get_entry(&"recipes", RAFT_RECIPE_ID) as RecipeData
+	if here.is_empty() or site == null or site.built or not _lays_a_raft(recipe):
+		return
+	var asked: Dictionary[StringName, int] = DifficultyScaling.for_players(here.size() + coming_back).crewed(recipe).inputs
+	var laid: bool = false
+	for id: StringName in asked:
+		var short: int = asked[id] - site.deposited.get(id, 0)
+		for player: PlayerBody in here:
+			short -= player.inventory.count_id(id)
+		for node: Node in _session.pickups.get_children():
+			var item := node as WorldItem
+			if item != null and item.item_id == id and not item.is_queued_for_deletion():
+				short -= item.count
+		laid = _lay_again(id, mini(short, bag.get(id, 0))) or laid
+	if laid:
+		_session.show_tide_back.rpc(who)
+
+
+# Host: lays up to `short` of item `id` on the cells the island first laid it on and that are bare now.
+func _lay_again(id: StringName, short: int) -> bool:
+	var laid: bool = false
+	for entry: Dictionary in _placed:
+		if short <= 0:
+			break
+		var spec: Dictionary = entry["spec"]
+		var node: Variant = entry["node"]
+		if spec["item_id"] != id or (is_instance_valid(node) and not (node as Node).is_queued_for_deletion()):
+			continue
+		var count: int = mini(short, spec["count"])
+		entry["node"] = _session.spawn_pickup(id, count, IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))
+		short -= count
+		laid = true
+	return laid
 
 
 # Whether this island's own pick-ups hold every item `recipe` asks for. The same on every peer.

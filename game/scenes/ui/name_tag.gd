@@ -1,8 +1,9 @@
 class_name NameTag
 extends Node2D
 ## ui-shell "HUD layout": a teammate's name and a thin health strip over their head, shown only
-## while their health is not full (Shattered Pixel Dungeon and DCSS overhead bars). Every frame it
-## follows its player's head anchor (art-pass "Head anchor"; design.md P4): its origin 2 px above
+## while their health is not full (Shattered Pixel Dungeon and DCSS overhead bars), and the name alone while they are
+## `lost`: in the dark, or one head among others in the water (cual-es-cual). It is in the colour of their clothes.
+## Every frame it follows its player's head anchor (art-pass "Head anchor"; design.md P4): its origin 2 px above
 ## the anchor, so the strip ends on the anchor and covers no hair.
 ## con-nombre-y-apellido: the name has the game's dark line around it and the strip a frame, two pixels of
 ## health in it that turn orange and red where the teammate's own Salud row does. The night and the rain do
@@ -19,6 +20,9 @@ const LOOK_NAME: StringName = &"BodyLook"
 const GROUP: StringName = &"name_tags"
 ## Clear pixels between two names side by side, their dark lines among them.
 const BETWEEN_NAMES_PX: float = 3.0
+## cual-es-cual: a name that showed because its player was hard to make out stays this long after, so it does not blink
+## at the edge of the light or of the water.
+const LINGER_S: float = 1.0
 ## con-ojos-frescos: a sign this far into a name only touches it.
 const TOUCH_PX: float = 2.0
 
@@ -29,6 +33,10 @@ var player_name: String = "":
 		if label != null:
 			label.text = player_name
 var meters: SurvivalMeters
+## cual-es-cual: whether the player is hard to make out on this screen now (HardToSee.is_so).
+var lost: Callable = Callable()
+# The seconds left of a name that shows for that.
+var _lost_s: float = 0.0
 
 ## A layer takes neither its parent's place nor its being shown: `refresh` gives it both.
 @onready var over: CanvasLayer = $Over
@@ -48,10 +56,14 @@ static func label_top_over(player: Node) -> float:
 func _ready() -> void:
 	add_to_group(GROUP)
 	label.text = player_name
+	var body := get_parent() as PlayerBody
+	if body != null:
+		label.add_theme_color_override(&"font_color", TeammateBlock.ink_of(body.look_slot))
 	refresh()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_lost_s = maxf(_lost_s - delta, 0.0)
 	refresh()
 
 
@@ -63,13 +75,22 @@ func refresh() -> void:
 		_carry()
 		return
 	var health: float = meters.health
-	visible = health < SurvivalMeters.MAX_VALUE
+	if lost.is_valid() and lost.call():
+		_lost_s = LINGER_S
+	elif meters.dead:
+		_lost_s = 0.0
+	visible = is_hurt() or _lost_s > 0.0
 	label.position.y = LABEL_TOP_PX - _raise_px()
 	_carry()
 	_give_way()
 	# Whole pixels, and a sliver of health is still one (SPD HealthBar.level).
 	_fill.size.x = clampf(ceilf(STRIP_WIDTH * health / SurvivalMeters.MAX_VALUE), 0.0, STRIP_WIDTH)
 	_fill.color = color_at(health)
+
+
+## Whether the strip has something to say.
+func is_hurt() -> bool:
+	return meters != null and meters.health < SurvivalMeters.MAX_VALUE
 
 
 ## con-nombre-y-apellido: how far the name stands over its own place, clear of another's.
@@ -145,7 +166,7 @@ func _give_way() -> void:
 			name_free = false
 			strip_free = false
 	label.visible = name_free
-	strip.visible = strip_free
+	strip.visible = strip_free and is_hurt()
 
 
 # Whether the prompt or a plate of the HUD this player is seen under covers `words`, a rect on the screen of the

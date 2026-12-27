@@ -13,7 +13,7 @@ extends Control
 const NAME: StringName = &"TideMark"
 const MARK_SIZE: Vector2 = Vector2(27.0, 24.0)
 ## The gap between the mark and the window it stands beside.
-const GAP_PX: float = 6.0
+const GAP_PX: float = 3.0
 const PIPS: int = 3
 const PIP_OFF: Color = Color("#595652")
 ## The theme's sheet: a row of cells, low tide first, the last with no sand left.

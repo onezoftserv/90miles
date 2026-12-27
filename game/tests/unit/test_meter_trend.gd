@@ -31,9 +31,9 @@ func test_a_steady_meter_shows_nothing() -> void:
 
 func test_thirst_steps_at_the_resting_and_the_sun_rates() -> void:
 	var tuning := _tuning()
-	var night := MeterTrend.for_meter(M.THIRST, tuning)
-	_run(night, 80.0, -tuning.thirst_per_s * tuning.thirst_night_factor, 5.0)
-	assert_eq(night.mark(), MARK.NONE, "slower than resting (the night): no mark")
+	var eased := MeterTrend.for_meter(M.THIRST, tuning)
+	_run(eased, 80.0, -tuning.thirst_per_s / 2.0, 5.0)
+	assert_eq(eased.mark(), MARK.NONE, "half the resting pace: no mark")
 	var resting := MeterTrend.for_meter(M.THIRST, tuning)
 	_run(resting, 80.0, -tuning.thirst_per_s, 5.0)
 	assert_eq(resting.mark(), MARK.DOWN, "the resting drain: one arrow")

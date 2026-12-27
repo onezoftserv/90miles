@@ -60,6 +60,10 @@ const AT_SEA_SUFFIX: String = "_at_sea"
 ## stands by a palm, waiting for a shade it does not give.
 const PALM_KEY: StringName = &"heat_by_palm"
 const HEAT_KEYS: String = "heat_"
+## por-que-se-mueve (ui-shell "The rules of the meters are said"): how often this peer's own player is looked at
+## for a lesson, and how long after any line of theirs one may come.
+const LESSON_LOOK_S: float = 0.5
+const LESSON_GAP_S: float = 8.0
 const RAIN_WEATHER_ID: StringName = &"squall"
 const JUG_ID: StringName = &"plastic_jug"
 const NAILON_ID: StringName = &"nailon"
@@ -95,6 +99,11 @@ var _hints_said: Dictionary[String, bool] = {}
 var _rain_said: Dictionary[int, bool] = {}
 # bajo-techo: who has said PALM_KEY this run.
 var _palm_said: Dictionary[int, bool] = {}
+# por-que-se-mueve: what this peer's own player has yet to learn, when they were last looked at, and when they
+# last spoke.
+var _lessons: MeterLessons = MeterLessons.new()
+var _lesson_look_s: float = 0.0
+var _since_line_s: float = 0.0
 
 
 func bind(run_session: CoopSession) -> void:
@@ -111,6 +120,7 @@ func _process(delta: float) -> void:
 func tick(delta: float) -> void:
 	if not is_instance_valid(session) or tuning == null or lines == null:
 		return
+	_since_line_s += delta
 	# Untyped: a freed body cannot be assigned to a typed loop variable.
 	var gone: bool = false
 	for player: Variant in _voices.keys():
@@ -152,6 +162,8 @@ func tick(delta: float) -> void:
 			if key.begins_with(HEALTH_KEYS) and draining_of(meters) != &"":
 				key = draining_of(meters)
 		if key == &"":
+			key = _lesson_key(peer_id, player, delta)
+		if key == &"":
 			continue
 		# el-recomendado: a background with a voice of its own speaks from its own dialogue.
 		var spoken: DeathLines = lines_of(player)
@@ -166,6 +178,8 @@ func tick(delta: float) -> void:
 			continue
 		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session), false, player.is_woman()), null, tuning.show_s)
 		wrap_bubble(bubble, tuning.wrap_px)
+		if peer_id == multiplayer.get_unique_id():
+			_since_line_s = 0.0
 		line_spoken.emit(peer_id, key, line.id)
 		# el-cuerpo-no-se-repite: a teammate's too: it is read here, and the host's memory chooses for them.
 		OtrosOjos.keep(session, line.id)
@@ -179,14 +193,18 @@ func _slot_taken(slot: int) -> bool:
 
 
 # `key`, or the set `spoken` has in its place for where the player is: in the water, at sea, by a palm, or on an
-# island with no shade (never at sea, where the water is no place to cool).
+# island with no shade (never at sea, where the water is no place to cool). por-que-se-mueve: a swimmer's set may
+# have its own twin for a crossing, where nothing in the bag stops the blood.
 func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: PlayerBody) -> StringName:
 	var wet := StringName(key + IN_WATER_SUFFIX)
-	if spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM:
-		return wet
+	var swims: bool = spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM
+	if swims:
+		key = wet
 	var afloat := StringName(key + AT_SEA_SUFFIX)
 	if spoken.count(afloat) > 0 and session.off_island(peer_id):
 		return afloat
+	if swims:
+		return key
 	if key.begins_with(HEAT_KEYS) and spoken.count(PALM_KEY) > 0 and not _palm_said.has(peer_id) and _by_palm(peer_id, player):
 		_palm_said[peer_id] = true
 		key = PALM_KEY
@@ -235,10 +253,42 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 	if player.winded and not _winded_said.has(peer_id):
 		_winded_said[peer_id] = true
 		return WINDED_KEY
-	if player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id) and not session.off_island(peer_id) and _far_out(player):
+	if player.movement_state == MovementStep.Move.SWIM and session.has_left(peer_id):
+		# por-que-se-mueve: overboard no float gives the breath back; said once a crossing.
+		if not _said(peer_id, SWIM_KEY, _island_number()):
+			_hints_said[_hint_key(peer_id, SWIM_KEY, _island_number())] = true
+			return SWIM_KEY
+	elif player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id) and not session.off_island(peer_id) and _far_out(player):
 		_swam[peer_id] = true
 		return SWIM_KEY
 	return &""
+
+
+## por-que-se-mueve (ui-shell "The rules of the meters are said"): what this peer's own player has just learnt of
+## their body (MeterLessons), or "" (nobody else's: a teammate's hands are not this peer's to know). Never right
+## on top of another line of theirs.
+func _lesson_key(peer_id: int, player: PlayerBody, delta: float) -> StringName:
+	if peer_id != multiplayer.get_unique_id():
+		return &""
+	_lesson_look_s += delta
+	if _lesson_look_s < LESSON_LOOK_S:
+		return &""
+	var due: StringName = _lessons.due(MeterWhy.of(player.meters, player), _lesson_look_s, _lesson_said.bind(peer_id))
+	_lesson_look_s = 0.0
+	if due == &"" or _quiet(player) or (_since_line_s < LESSON_GAP_S and due != MeterLessons.SPENT):
+		return &""
+	_lessons.said(due)
+	_hints_said[_hint_key(peer_id, due, _lesson_place(due))] = true
+	return due
+
+
+func _lesson_said(key: StringName, peer_id: int) -> bool:
+	return _said(peer_id, key, _lesson_place(key))
+
+
+# Where a lesson counts as said: the island, or the whole run.
+func _lesson_place(key: StringName) -> int:
+	return _island_number() if MeterLessons.EACH_ISLAND.has(key) else 0
 
 
 ## lo-que-te-cura (survival-meters "A wound is said"): the line for a wound or sickness that has just
@@ -285,7 +335,8 @@ static func burnt_by_a_plant(meters: SurvivalMeters) -> bool:
 ## lo-que-te-cura: the line set naming the thing in `player`'s bag that cures `status`, or "" (also for
 ## a plant the party does not know yet).
 static func cure_key(player: PlayerBody, status: DataEnums.Status) -> StringName:
-	if player.inventory == null or status == DataEnums.Status.NONE:
+	# a-bordo-no: at sea nothing in the bag can be used, so it is no cure there.
+	if player.inventory == null or status == DataEnums.Status.NONE or player._departed():
 		return &""
 	for item_id: StringName in CURE_KEYS:
 		if player.inventory.count_id(item_id) < 1:
@@ -491,11 +542,12 @@ func _waits_a_turn(player: PlayerBody) -> bool:
 			and friend.is_visible_in_tree() and friend.global_position.distance_to(player.global_position) <= reach_px)
 
 
-# Whether `player` cannot speak now: down, hidden (at sea, staged), already speaking, beside a friend who
-# is speaking, or held. `cuts_in`: what they say now does not wait for a line that waited its own turn.
+# Whether `player` cannot speak now: down, hidden (at sea, staged), asleep, already speaking, beside a
+# friend who is speaking, or held. `cuts_in`: what they say now does not wait for a line that waited its own turn.
 func _quiet(player: PlayerBody, cuts_in: bool = false) -> bool:
 	var meters: SurvivalMeters = player.meters
-	return held or meters.downed or meters.last_stand or not player.is_visible_in_tree() \
+	var asleep: bool = player.rest_state != 0 and player.rest_state != PlayerBody.REST_TABLE
+	return held or asleep or meters.downed or meters.last_stand or not player.is_visible_in_tree() \
 		or _speaking(player, cuts_in) or _waits_a_turn(player)
 
 

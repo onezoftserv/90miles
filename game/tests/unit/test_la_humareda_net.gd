@@ -177,6 +177,7 @@ func test_papo_reads_the_smoke_and_launches_while_the_squad_searches_the_point()
 	var near: Vector2 = hosts.fire_px + Vector2(5.0 * TILE, 0.0)
 	assert_not_null(LaunchSight.seen_in(papo.session, papo.session.to_global(near)), "a launch near the fire is still seen on Papo's peer")
 	assert_not_null(LaunchSight.seen_in(host.session, host.session.to_global(near)), "and on the host's")
+	papo.session.start_route(&"raft")  # the first press only warns who stays (uno-se-apura)
 	papo.session.start_route(&"raft")
 	assert_true(await shells.wait(func() -> bool: return host.session.has_left(papo_peer), SYNC_S), "the host starts Papo's launch by day")
 

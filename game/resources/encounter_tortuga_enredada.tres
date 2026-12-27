@@ -17,5 +17,6 @@ line_s = 3.5
 sight_sound_id = &"turtle_sigh"
 taken_sound_id = &"net_cut"
 piece_name = PackedStringArray("la tortuga enredá", "the tangled turtle")
+sight_line = PackedStringArray("¡Una tortuga enredá en una atarraya! Arrímate y suéltala.", "A turtle tangled in a net! Get close and cut her loose.", "¡Ay, una tortuga presa! Arrímate y dale la salida.", "Oh no, a turtle doing time! Get close and spring her.", "¡Una tortuga presa en una red! Arrímate, que esa también se quiere ir.", "A turtle caught in a net! Get close: she wants out of here too.")
 taken_line = PackedStringArray("¡Libre! Se fue nadando y nos dejó la atarraya.", "Free! She swam off and left us the net.", "¡Ya 'tá suelta! Ni las gracias dio, pero nos dejó la atarraya.", "She's loose! Not so much as a thank-you, but she left us the net.", "¡Salió echando! Y dicen que las tortugas son lentas. Dejó la atarraya.", "Off she shot! And they say turtles are slow. She left us the net.")
 lost_line = PackedStringArray("La tortuga se quedó enredá allá atrás...", "The turtle's still tangled up back there...", "La tortuga se quedó en su enredo, esperando que la atiendan.", "The turtle's still in her tangle, waiting for her number to be called.", "La tortuga sigue enredá. Ojalá pase alguien con más maña.", "The turtle's still tangled. Let's hope somebody handier comes along.")

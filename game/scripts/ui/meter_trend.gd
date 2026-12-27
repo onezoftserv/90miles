@@ -19,9 +19,15 @@ const WINDOW_S: float = 3.0
 const MIN_SPAN_S: float = 0.5
 ## A threshold sits this share under the rate it stands for, so float sums never miss it.
 const SLACK: float = 0.9
-## Without a tuning (or for a meter it names no rate for, Energía): points per second.
-const DEFAULT_SLOW_PER_S: float = 0.1
-const DEFAULT_FAST_PER_S: float = 1.0
+## flecha-firme (ui-shell "Trend marks on the meters"): an arrow on show stays until the rate is this share of
+## what it takes to show it (no less, or the Maestro's own hunger, just under the working one, keeps the two
+## arrows of a job that is over). Some drains sit exactly on a threshold (the raft's work, a body that mends), and
+## frames of uneven length flipped their arrow several times a second.
+const HOLD: float = 0.9
+## Without a tuning (or for a meter it names no rate for, Energía): points per second. Two arrows stand for
+## the raft's work and for swimming hard, a point a second.
+const DEFAULT_SLOW_PER_S: float = 0.1 * SLACK
+const DEFAULT_FAST_PER_S: float = 1.0 * SLACK
 
 ## Points per second, all positive. INF never marks.
 var slow_per_s: float = DEFAULT_SLOW_PER_S
@@ -31,12 +37,14 @@ var rise_per_s: float = DEFAULT_SLOW_PER_S
 var _now_s: float = 0.0
 var _times: PackedFloat64Array = PackedFloat64Array()
 var _values: PackedFloat64Array = PackedFloat64Array()
+# The arrow on show, worked out once for each value it is given.
+var _mark: Mark = Mark.NONE
 
 
 ## The trend for `meter` with thresholds from `tuning`: one arrow at about the meter's resting drain,
 ## two at its fast one. Sed: resting, then halfway to the sun's or the swim's drain. Hambre: resting,
 ## then halfway to working. Salud: a bleed, then half of dying of thirst. Ánimo: a night alone, then
-## twice that. Calor: half its rise or fall, and never two arrows.
+## twice that; it rises from what a friend's company gives. Calor: half its rise or fall, and never two arrows.
 static func for_meter(meter: DataEnums.Meter, tuning: SurvivalTuning) -> MeterTrend:
 	var trend := MeterTrend.new()
 	if tuning == null:
@@ -44,16 +52,19 @@ static func for_meter(meter: DataEnums.Meter, tuning: SurvivalTuning) -> MeterTr
 	match meter:
 		DataEnums.Meter.THIRST:
 			trend.slow_per_s = tuning.thirst_per_s * SLACK
-			trend.fast_per_s = tuning.thirst_per_s * (1.0 + minf(tuning.thirst_sun_factor, tuning.thirst_swim_factor)) / 2.0
+			trend.fast_per_s = tuning.thirst_per_s * (1.0 + minf(tuning.thirst_sun_factor, tuning.thirst_swim_factor)) / 2.0 * SLACK
 		DataEnums.Meter.HUNGER:
 			trend.slow_per_s = tuning.hunger_per_s * SLACK
-			trend.fast_per_s = tuning.hunger_per_s * (1.0 + tuning.hunger_work_factor) / 2.0
+			trend.fast_per_s = tuning.hunger_per_s * (1.0 + tuning.hunger_work_factor) / 2.0 * SLACK
 		DataEnums.Meter.HEALTH:
 			trend.slow_per_s = tuning.bleeding_health_per_s * SLACK
 			trend.fast_per_s = tuning.dry_health_per_s / 2.0
 		DataEnums.Meter.MORALE:
 			trend.slow_per_s = tuning.morale_alone_night_per_s * SLACK
 			trend.fast_per_s = tuning.morale_alone_night_per_s * 2.0
+			# por-que-se-mueve: company, a cross and a fire lift Ánimo slowly, and it shows that they do.
+			trend.rise_per_s = tuning.morale_company_per_s * SLACK
+			return trend
 		DataEnums.Meter.HEAT:
 			trend.slow_per_s = tuning.heat_fall_per_s / 2.0
 			trend.fast_per_s = INF
@@ -68,6 +79,7 @@ func reset() -> void:
 	_now_s = 0.0
 	_times.clear()
 	_values.clear()
+	_mark = Mark.NONE
 
 
 ## One drawn frame: `value` now and the frame's seconds.
@@ -82,6 +94,7 @@ func observe(value: float, delta: float) -> void:
 	if drop > 0:
 		_times = _times.slice(drop)
 		_values = _values.slice(drop)
+	_mark = _next_mark()
 
 
 ## Points per second across the window: negative while falling. 0 with too little history.
@@ -105,11 +118,17 @@ func rising() -> bool:
 
 
 func mark() -> Mark:
+	return _mark
+
+
+# The arrow for the rate now, easier on the one already there (HOLD).
+func _next_mark() -> Mark:
 	var now: float = rate()
-	if now <= -fast_per_s:
+	var fast: float = fast_per_s * (HOLD if _mark == Mark.DOWN_FAST else 1.0)
+	var slow: float = slow_per_s * (HOLD if _mark == Mark.DOWN or _mark == Mark.DOWN_FAST else 1.0)
+	var up: float = rise_per_s * (HOLD if _mark == Mark.UP else 1.0)
+	if now <= -fast:
 		return Mark.DOWN_FAST
-	if now <= -slow_per_s:
+	if now <= -slow:
 		return Mark.DOWN
-	if now >= rise_per_s:
-		return Mark.UP
-	return Mark.NONE
+	return Mark.UP if now >= up else Mark.NONE

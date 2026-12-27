@@ -704,6 +704,22 @@ func _mend(delta: float, context: MeterContext) -> void:
 	heal_from_food(tuning.mend_health_per_s * delta)
 
 
+## por-que-se-mueve: which of the two the body lacks to mend by itself: thirst or hunger, the lower of the two
+## when both are under their marks, or NONE. Every peer: it reads synced values and the tuning.
+func mend_lacks() -> DataEnums.Meter:
+	var dry: float = tuning.mend_thirst_at - thirst
+	var empty: float = tuning.mend_hunger_at - hunger
+	if dry <= 0.0 and empty <= 0.0:
+		return DataEnums.Meter.NONE
+	return DataEnums.Meter.THIRST if dry >= empty else DataEnums.Meter.HUNGER
+
+
+## por-que-se-mueve: whether something on this body still takes health. Every peer: only the host knows what
+## each wound takes, and what they take together is synced (`health_owed`).
+func wounded() -> bool:
+	return _still_hurting() or has_status(DataEnums.Status.POISON) or health_owed > 0.0
+
+
 # Whether something on this body still takes health: a wound, a poison, a burn's drain, a loss spread
 # over time. True at the bleeding's floor too, where they take nothing for now.
 func _still_hurting() -> bool:
@@ -745,6 +761,20 @@ func speed_factor() -> float:
 ## Highest energy right now: lower while hunger is empty.
 func energy_cap() -> float:
 	return tuning.starving_energy_cap if hunger <= 0.0 else MAX_ENERGY
+
+
+## lo-que-cuesta: how much more of `meter` this body can hold now: under the starving cap, the luto's ceiling and
+## what a promise took off the top.
+func room_for(meter: DataEnums.Meter) -> float:
+	var top: float = MAX_VALUE
+	match meter:
+		DataEnums.Meter.ENERGY:
+			top = energy_cap()
+		DataEnums.Meter.MORALE:
+			top = minf(MAX_VALUE, morale_ceiling)
+		DataEnums.Meter.HEALTH:
+			top = health_max
+	return maxf(top - value(meter), 0.0)
 
 
 func has_status(status: DataEnums.Status) -> bool:

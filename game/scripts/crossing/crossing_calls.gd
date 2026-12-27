@@ -52,6 +52,12 @@ static func squall_asks(crossing: Crossing, peer: int) -> bool:
 	return crossing.rider_state(peer) == Crossing.Rider.ABOARD and squall_throws(crossing.route) and crossing.vessel_of(peer).intact()
 
 
+## Whether a shark takes `peer` when it finds them in the water: one who bleeds or is spent.
+static func shark_wants(crossing: Crossing, peer: int) -> bool:
+	var body := crossing.body_of(peer)
+	return body != null and (body.meters.has_status(DataEnums.Status.BLEEDING) or body.meters.energy < crossing.tuning.shark_energy_threshold)
+
+
 ## A fin's call from the `east` or the west as `peer` reads it; `boss`, the tiger's. A swimmer shoos
 ## nothing: with a vessel beside them they climb; with none, the words are the shark's own rule (it takes
 ## a swimmer who bleeds or is spent, PatrolCircleStrike.qualifies, and passes the rest by). cada-tabla-su-aleta: on a
@@ -64,6 +70,11 @@ static func fin(crossing: Crossing, peer: int, east: bool, boss: bool, text: Cro
 				return text.boss_swim_east if east else text.boss_swim_west
 			return text.fin_swim_east if east else text.fin_swim_west
 		Footing.ADRIFT:
+			# lo-que-no-responde: "if you're not bleeding" is no news to one who is.
+			if shark_wants(crossing, peer):
+				if boss:
+					return text.boss_wants_east if east else text.boss_wants_west
+				return text.fin_wants_east if east else text.fin_wants_west
 			if boss:
 				return text.boss_adrift_east if east else text.boss_adrift_west
 			return text.fin_adrift_east if east else text.fin_adrift_west

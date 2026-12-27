@@ -41,6 +41,10 @@ const BOARD_STEP_TILES: int = 3
 const ORIGIN_Y_PX: float = -4096.0
 const ORIGIN_STEP_PX: float = 1024.0
 const SPACING_PX: float = 8.0
+## cual-es-cual: how far from one rider of a party to the next, and the most from the first to the last: past it a
+## worn raft has lost its boards.
+const PARTY_SPACING_PX: float = 14.0
+const PARTY_ROW_PX: float = 34.0
 ## Just outside the deck edge: where a swimmer pushed off the deck ends up.
 const EDGE_GAP_PX: float = 1.0
 ## lo-que-falta-por-decir: how much of the sea's top and bottom lies under the HUD (the goal, the crossing's bar
@@ -1716,7 +1720,7 @@ func _swim(body: PlayerBody, delta: float) -> void:
 	# relleno-de-goma: a float worn on the body halves what the water takes; el-salvavidas: so does
 	# clinging to a broken raft's tube.
 	var row: FloatRow = _float_row(body)
-	body.meters.spend_energy(tuning.pace_drain_per_s * route.swim_drain_multiplier * (row.sea_drain_factor if row != null else 1.0) * delta)
+	body.meters.spend_energy(_swim_drain_per_s(row) * delta)
 	# equipment: a worn life vest keeps a rider with no energy afloat (FLOAT_AT_ZERO_ENERGY).
 	if body.meters.energy <= EPSILON_S and not Equipo.has_capability(body, DataEnums.Capability.FLOAT_AT_ZERO_ENERGY):
 		body.meters.harm(tuning.drown_health_per_s * (row.drown_factor if row != null else 1.0) * delta, DeathCause.DROWNING)
@@ -1726,6 +1730,23 @@ func _swim(body: PlayerBody, delta: float) -> void:
 		var board := deck_rect_of(peer)
 		if boards[peer].intact() and board.has_point(body.global_position):
 			body.global_position = _edge_outside(body.global_position, board)
+
+
+func _swim_drain_per_s(row: FloatRow) -> float:
+	return tuning.pace_drain_per_s * route.swim_drain_multiplier * (row.sea_drain_factor if row != null else 1.0)
+
+
+## a-bordo-no: how many seconds of strength rider `peer` has left in the water before they start to drown, as
+## every peer reads it; INF for whoever is not in it, floats without any (a life vest), or is down: they can do
+## nothing about it and have no Salud left to lose.
+func strength_left_s(peer: int) -> float:
+	var body := body_of(peer)
+	if body == null or rider_state(peer) != Rider.IN_WATER or finished:
+		return INF
+	if body.meters.dead or body.meters.downed or body.meters.last_stand or Equipo.has_capability(body, DataEnums.Capability.FLOAT_AT_ZERO_ENERGY):
+		return INF
+	var drain: float = _swim_drain_per_s(_float_row(body))
+	return body.meters.energy / drain if drain > 0.0 else INF
 
 
 # A deck or board is not walkable from the water: a swimmer on it is moved to its nearest edge.
@@ -1751,7 +1772,7 @@ func _enter_rider(peer: int, index: int) -> void:
 	if body == null:
 		return
 	_bind_body(body)
-	body.global_position = _spot(index) if aboard else deck_center() + Vector2(0.0, (index - 1.5) * SPACING_PX)
+	body.global_position = _spot(index) if aboard else deck_center() + Vector2(0.0, _apart(index))
 	_apply_flags()
 
 
@@ -2359,7 +2380,15 @@ func _deck_cells() -> Rect2i:
 
 
 func _deck_spot(index: int) -> Vector2:
-	return deck_center() + Vector2((index - 1.5) * SPACING_PX, 0.0)
+	return deck_center() + Vector2(_apart(index), 0.0)
+
+
+# How far from the middle rider slot `index` starts. cual-es-cual: a party in a row round the middle, or the two in
+# front hide the one behind them; alone, where a crossing always began.
+func _apart(index: int) -> float:
+	if _peers.size() < 2:
+		return -1.5 * SPACING_PX
+	return (index - (_peers.size() - 1) / 2.0) * minf(PARTY_SPACING_PX, floorf(PARTY_ROW_PX / (_peers.size() - 1)))
 
 
 # Where rider slot `index` stands aboard: the middle of their board, or their spot on the deck.

@@ -141,7 +141,7 @@ func test_the_list_names_only_what_is_on_the_chart() -> void:
 			here.append(mark["kind"])
 	assert_eq(map.names.get_child_count(), here.size() + 1, "those and the player")
 	assert_not_null(_name(&"you"))
-	assert_null(_name(&"mate"), "alone there are no others")
+	assert_false(map.names.get_children().any(func(named: Node) -> bool: return MapPage.is_mate(named.name)), "alone there are no others")
 	await _reef()
 	for mark: Dictionary in page.keeper.landmarks():
 		assert_not_null(_name(mark["kind"]), "%s is named" % mark["kind"])

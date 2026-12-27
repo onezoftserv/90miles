@@ -77,7 +77,7 @@ func test_the_one_left_behind_can_build_again() -> void:
 
 
 func _reads(shell: GameShell) -> bool:
-	var line: String = HudText.load_default().line(SandbarIsland.LEFT_BEHIND, "es")
+	var line: String = HudText.load_default().line(SandbarIsland.LEFT_BEHIND, "es") % "Yuni"
 	for node: Node in get_tree().get_nodes_in_group(NoteLabel.GROUP):
 		var note := node as NoteLabel
 		if note.session == shell.session and note.label.text == line and note.is_visible_in_tree():

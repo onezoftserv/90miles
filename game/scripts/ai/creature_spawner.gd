@@ -399,7 +399,7 @@ func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData, boats: int = -
 				spots.append(IslandLayout.cell_center(built.palms[palm]))
 	elif rule.per_beach:
 		for group: PackedVector2Array in nav.beach_groups():
-			spots.append_array(_beach_spots(group, each))
+			spots.append_array(_beach_spots(data, group, each))
 	else:
 		spots.append_array(_offshore_spots(data, rule, each, dice))
 	for index: int in spots.size():
@@ -450,10 +450,14 @@ func _count(data: CreatureData, rule: CreatureSpawnRuleData, rolled: int) -> int
 	return count
 
 
-func _beach_spots(group: PackedVector2Array, count: int) -> Array[Vector2]:
+# The beach is the island's as it was built. la-balsa-es-refugio: nothing comes out where it would not set foot as
+# things are now: on sand under the king tide, or under a beached raft.
+func _beach_spots(data: CreatureData, group: PackedVector2Array, count: int) -> Array[Vector2]:
 	var cells: Array[Vector2] = []
 	for point: Vector2 in group:
 		var center := CreatureNav.center_of(Vector2i(point))
+		if data.shunned_terrain.has(nav.kind_at(Vector2i(point))) or (data.keeps_off_rafts and world.on_raft(center)):
+			continue
 		if world.fire_covering(center) == null:
 			cells.append(center)
 	var picked: Array[Vector2] = []

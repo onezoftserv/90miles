@@ -120,6 +120,7 @@ func test_one_crosses_one_stays() -> void:
 	host.body(client_id).inventory.add(&"binoculars", 1)
 	host.body(client_id).meters.energy = 100.0
 	host.body(1).meters.energy = 99.0
+	host.start_route_for(client_id, &"binoculars_swim")  # the first press only warns who stays (uno-se-apura)
 	assert_true(host.start_route_for(client_id, &"binoculars_swim"))
 	assert_true(await wait_until(func() -> bool: return crossings.size() == 2, TIMEOUT_S))
 	for crossing: Crossing in crossings:

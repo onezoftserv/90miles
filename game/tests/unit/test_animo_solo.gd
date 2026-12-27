@@ -149,6 +149,9 @@ func test_solo_hud_names_the_tier_and_veils_the_screen() -> void:
 	assert_eq(row.label.text, "Ánimo")
 	assert_false(veil.visible, "clear again")
 	hud.step(MeterTrend.WINDOW_S + 1.0)
+	# Changed 2026-12-23 (por-que-se-mueve): the row leaves a moment after it has nothing left to show.
+	hud.step(MetersHud.MORALE_LINGER_S)
+	hud.step(0.1)
 	assert_false(row.visible, "at rest the row hides, as before")
 	var rows: int = hud.shown_bars().size()
 	me.meters.force_vision()
