@@ -1,7 +1,7 @@
 extends GutTest
 ## el-golpe-dibujado (art-pass "The big swell's crest"): the swell is a breaking wave down the whole sea,
-## its face the way it goes, over the sea and under the deck; once landed it rolls on under the vessel and
-## dies away. The machete's trail (art-pass "The cut trail"): one path of mud and not a row of squares.
+## its face the way it goes, over the sea and under the deck; once landed it rolls on under the vessel,
+## thinner, until it is out of the picture (por-donde-viene-la-ola). The machete's trail (art-pass "The cut trail"): one path of mud and not a row of squares.
 ## Exactly 1 player, offline.
 
 const WEST: int = CrossingBeat.Side.WEST
@@ -45,32 +45,33 @@ func test_solo_it_comes_from_its_side_and_reaches_the_deck_as_it_lands() -> void
 		var crossing := _crossing(side)
 		var look := _look(crossing)
 		var way: float = 1.0 if side == WEST else -1.0
-		assert_eq(look.crest(), {}, "nothing before it is called")
+		assert_eq(look.crests(), [] as Array[Dictionary], "nothing before it is called")
 		CrossingRig.run(crossing, 20.0 - crossing.swell.tuning.lead_s + 0.1)
-		var first: Dictionary = look.crest()
+		var first: Dictionary = look.crests()[0]
 		assert_eq(first["way"], way, "its face the way it goes")
 		assert_false(first["landed"])
 		assert_eq(first["x"], look.crest_x())
 		CrossingRig.run(crossing, 5.8)
 		var deck: Rect2 = crossing.deck_rect()
 		var near: float = deck.position.x if side == WEST else deck.end.x
-		assert_lt(absf(float(look.crest()["x"]) - near), Crossing.TILE_PX, "at the deck's near side")
+		assert_lt(absf(float(look.crests()[0]["x"]) - near), Crossing.TILE_PX, "at the deck's near side")
 
 
-func test_solo_it_rolls_on_under_the_raft_and_dies_away() -> void:
+func test_solo_it_rolls_on_under_the_raft_and_out_of_the_picture() -> void:
 	var crossing := _crossing(WEST)
 	var look := _look(crossing)
 	CrossingRig.run(crossing, 20.2)
-	var landed: Dictionary = look.crest()
+	var landed: Dictionary = look.crests()[0]
 	assert_true(landed["landed"])
 	assert_eq(landed["alpha"], 1.0)
 	assert_true(is_nan(look.crest_x()), "no crest is coming any more")
-	CrossingRig.run(crossing, 1.2)
-	var later: Dictionary = look.crest()
+	CrossingRig.run(crossing, 3.0)
+	var later: Dictionary = look.crests()[0]
 	assert_gt(float(later["x"]), float(landed["x"]))
 	assert_lt(float(later["alpha"]), 1.0, "thinner")
-	CrossingRig.run(crossing, 1.0)
-	assert_eq(look.crest(), {}, "and gone")
+	assert_gt(float(later["alpha"]), 0.0, "and still seen")
+	CrossingRig.run(crossing, 6.0)
+	assert_eq(look.crests(), [] as Array[Dictionary], "and gone")
 	var deck := crossing.get_node(^"Deck") as Node2D
 	assert_lt(look.z_index, deck.z_index, "it passes under the deck")
 

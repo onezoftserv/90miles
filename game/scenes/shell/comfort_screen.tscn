@@ -54,7 +54,7 @@ theme_override_constants/separation = 6
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PanelLabel"
-text = "Letra de los diálogos y avisos"
+text = "Tamaño de la letra"
 
 [node name="TextSize" type="OptionButton" parent="Panel/Rows/SizeRow"]
 unique_name_in_owner = true

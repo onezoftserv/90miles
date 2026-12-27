@@ -68,7 +68,7 @@ Una candela de noche acompaña y espanta cangrejos. También se ve desde lejos: 
 
 Todos están en «Ajustes», y se cambian también a mitad de viaje, con Esc.
 
-- **¿Se lee chiquito?** «Comodidad», y ahí «Letra de los diálogos y avisos».
+- **¿Se lee chiquito?** «Comodidad», y ahí «Tamaño de la letra».
 - **¿Te cansa la mano?** «Comodidad», y ahí «Un toque en vez de mantener la tecla» y «Agacharse y correr con un toque».
 - **¿Molestan las luces o el meneo?** «Comodidad», y ahí «Reducir destellos» y «Temblor de pantalla».
 - **¿Se oye poco, o nada?** «Sonido», y ahí «Escribir en pantalla lo que suena». Cada cosa tiene además su volumen.

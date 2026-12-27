@@ -124,6 +124,11 @@ var motion: NetMotion = NetMotion.new()
 ## lo-esquivaste (HOST): how late this player's answer to what they see comes; 0 for the host's own.
 var line: ReactionLine = ReactionLine.new()
 
+## por-donde-viene-la-ola (clients): what the place this player is in does with each step this peer makes or draws ahead
+## of the host's word, as the host does with its own: keep(body, from), the body where the step has taken it. A
+## crossing's, for its hulls.
+var keep: Callable = Callable()
+
 ## vuelve-a-entrar (PREDICTED): seconds since the host's last word on this player.
 var silent_s: float = 0.0
 # donde-ibas (PREDICTED): seconds since the host last acknowledged something new.
@@ -299,7 +304,11 @@ func apply_host_state() -> void:
 ## Client: moves a drawn body to where the host states put it at local time `now_s`.
 func update_drawn_position(now_s: float) -> void:
 	var body := _body()
+	var from: Vector2 = body.global_position
 	body.position = motion.drawn(own_clock if _by_steps else host_clock, now_s, body.position)
+	# por-donde-viene-la-ola: past the host's last word it is drawn going on as it went, and a hull may lie that way.
+	if role == Role.REMOTE and keep.is_valid():
+		keep.call(body, from)
 
 
 func _physics_process(delta: float) -> void:
@@ -482,7 +491,7 @@ func _predict(delta: float) -> void:
 		_whole_until_seq = buffer.last_seq
 	_send_intents(_next_message())
 	for step: int in steps:
-		body.advance(step_s, false)
+		_step_ahead(body, step_s)
 
 
 # The intents this frame's message carries; none for a frame that sends nothing.
@@ -512,8 +521,16 @@ func _reconcile() -> void:
 	body.model.set_state(net_model_state)
 	for pending: PendingIntent in buffer.pending():
 		body.intent = pending.intent
-		body.advance(pending.delta, false)
+		_step_ahead(body, pending.delta)
 	body.intent = current
+
+
+# Client: one step of this peer's own player, before the host has made it.
+func _step_ahead(body: PlayerBody, step_s: float) -> void:
+	var from: Vector2 = body.global_position
+	body.advance(step_s, false)
+	if keep.is_valid():
+		keep.call(body, from)
 
 
 func _take_drawn_state() -> void:

@@ -11,8 +11,6 @@ const ISLES_HEADING: String = "Cayos: %d de %d"
 const WAYS_HEADING: String = "Maneras de salir: %d de %d"
 const UNSEEN_NAME: String = "¿?"
 const UNSEEN_AT: String = "¿? · milla %d"
-## Rows that fit under the first heading.
-const ROWS_ON_SHOW: int = 10
 ## lo-que-te-falta: the three totals, in view wherever the list is.
 const NOTE: String = "Cayos: %d de %d · Maneras de salir, más abajo: %d de %d · Gente conocida: %d de %d"
 const NOTE_ALL: String = "Ya lo viste todo. Ahora te toca contarlo."
@@ -108,11 +106,9 @@ func take_focus() -> void:
 		return
 	var at: int = maxi(sights.find_custom(func(sight: Sight) -> bool: return not LoVisto.seen(sight, _perfil)), 0)
 	shown[at].grab_focus()
-	# From the top when it fits, heading included.
-	if at < ROWS_ON_SHOW:
-		scroll.set_deferred(&"scroll_vertical", 0)
-	else:
-		_bring_into_view(shown[at])
+	# From the top, heading included, when the row is in sight so.
+	scroll.set_deferred(&"scroll_vertical", 0)
+	_bring_into_view(shown[at])
 
 
 # The rows have their places only once the page has been laid out. A press comes before the frame's own signal,

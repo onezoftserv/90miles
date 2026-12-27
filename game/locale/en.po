@@ -763,8 +763,11 @@ msgstr "The game closed suddenly last time. Tell us in Settings, \"Report a prob
 msgid "Las teclas y los botones del mando para cada cosa."
 msgstr "The keys and gamepad buttons for everything."
 
-msgid "Letra de los diálogos y avisos"
-msgstr "Dialogue and notice text"
+msgid "Letra grande"
+msgstr "Large text"
+
+msgid "Letra normal"
+msgstr "Normal text"
 
 msgid "Leve"
 msgstr "Slight"
@@ -1305,6 +1308,9 @@ msgstr "Sound"
 
 msgid "Suave"
 msgstr "Smooth"
+
+msgid "Tamaño de la letra"
+msgstr "Text size"
 
 msgid "Te alcanza pa' ponerle a la balsa «%s» (%s), en Recuerdos."
 msgstr "That's enough to name your raft \"%s\" (%s) in Recuerdos."

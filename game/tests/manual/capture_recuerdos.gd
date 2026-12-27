@@ -2,7 +2,7 @@ extends Node
 ## Manual capture for los-recuerdos, la-herencia, los-puntos and la-bitacora: the title screen and
 ## the Recuerdos page with a staged profile. Needs a real renderer (never headless, never in CI):
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --resolution 640x360 res://tests/manual/capture_recuerdos.tscn -- --out=<dir>
-##   [--locale=en]
+##   [--locale=en] [--large]
 ## Saves title.png and recuerdos.png (the staged profile: level 3, five runs, five keepsakes open
 ## and one chosen, carried skills, points and the log), closed.png and boost.png (a closed keepsake and a boost
 ## under the focus), finales.png and finales_unread.png, seen.png, seen_unseen.png, seen_way.png and seen_way_unseen.png (the other
@@ -22,6 +22,7 @@ func _ready() -> void:
 	var saved := GameSettings.new(SETTINGS_PATH)
 	saved.name_asked = true
 	saved.language = "en" if OS.get_cmdline_user_args().has("--locale=en") else "es"
+	saved.text_size = Letra.Size.LARGE if OS.get_cmdline_user_args().has("--large") else Letra.Size.NORMAL
 	saved.save()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(SETTINGS_PATH)))
 	var perfil := Perfil.load_from(Perfil.path_beside(SETTINGS_PATH))

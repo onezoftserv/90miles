@@ -20,6 +20,9 @@ enum State {
 const LEAVE_S: float = 5.0
 ## Off an island it flies this many tiles away before it is gone.
 const ISLAND_EXIT_TILES: float = 10.0
+## por-donde-viene-la-ola: off a crossing it flies this many tiles past its sea's edge, which lies well inside the
+## picture at the sides: out of anybody's picture, a wide phone's too, before it is gone.
+const SEA_EXIT_TILES: float = 14.0
 
 var _stay_s: float = 0.0
 var _leave_s: float = 0.0
@@ -79,7 +82,7 @@ func _begin_leave(creature: Creature, world: CreatureWorld) -> void:
 	enter(State.LEAVE)
 
 
-# The nearest edge of the crossing's sea, or a spot well away from the island's.
+# Past the nearest edge of the crossing's sea, or a spot well away from the island's.
 func _exit_point(creature: Creature, world: CreatureWorld) -> Vector2:
 	if world.crossing == null:
 		return creature.position + Vector2.UP * ISLAND_EXIT_TILES * CreatureNav.TILE
@@ -90,7 +93,7 @@ func _exit_point(creature: Creature, world: CreatureWorld) -> Vector2:
 	for exit: Vector2 in exits:
 		if at.distance_to(exit) < at.distance_to(best):
 			best = exit
-	return best
+	return best + (best - at).normalized() * SEA_EXIT_TILES * CreatureNav.TILE
 
 
 ## el-pajarito-y-el-bobo: the data's NOISE counter that answers FLEE or REMOVE, or null.

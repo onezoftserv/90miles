@@ -321,7 +321,7 @@ func _only(colours: PackedStringArray, allowed: PackedStringArray) -> PackedStri
 
 
 ## art-mood-pass 5.1, one player offline: on a raft crossing at 100, CrossingCrests at z -38 shows
-## crests in the deep ramp and #4a85a8 only, inside the sea, moving with the water.
+## crests in the deep ramp and #4a85a8 only, inside the picture, moving with the water.
 func test_a_solo_raft_crossing_shows_crests_in_deep_colours_that_move_with_the_water() -> void:
 	_start_solo()
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0)
@@ -336,8 +336,10 @@ func test_a_solo_raft_crossing_shows_crests_in_deep_colours_that_move_with_the_w
 	assert_eq(_only(_colours_of(crests.texture), CREST_COLOURS), PackedStringArray(), "crests in the deep ramp and #4a85a8 only")
 	var shown: Array = crests.shown()
 	assert_gt(shown.size(), 3, "crests on the open sea")
+	# por-donde-viene-la-ola: over the whole picture, not the rules' sea alone, which ends in its open water.
+	var picture: Rect2 = CrossingArt.picture(crossing)
 	for crest: Dictionary in shown:
-		assert_true(crossing.sea_rect().has_point(crest["at"]), "%s inside the sea" % crest["at"])
+		assert_true(picture.has_point(crest["at"]), "%s inside the picture" % crest["at"])
 		assert_between(int(crest["frame"]), 0, 2)
 	var before: Array = shown.duplicate(true)
 	CrossingRig.run(crossing, 0.5)

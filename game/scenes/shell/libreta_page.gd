@@ -48,8 +48,6 @@ const WAYS_EVERY_MS: int = 500
 ## lo-que-me-pidieron: the people's keeper, by name for the same reason as the others.
 const NPCS_PATH: NodePath = ^"Travel/Npcs"
 const SCROLL_STEP_PX: int = 20
-const SCROLL_UP: StringName = &"ui_up"
-const SCROLL_DOWN: StringName = &"ui_down"
 ## The route's drawing, in the track's own pixels: the track's x, the space kept under the first
 ## stop and above the land mark, and the marks' sizes. con-ojos-frescos: the two shores fill that space, so each
 ## ends where the sea does.
@@ -175,6 +173,7 @@ func _ready() -> void:
 	_track.resized.connect(_place_labels)
 	scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: _show_more())
 	_lines.resized.connect(_show_more)
+	ReadOn.hold(scroll, is_visible_in_tree)
 	back_button.grab_focus()
 	follow()
 
@@ -509,14 +508,9 @@ func _input(event: InputEvent) -> void:
 			MenuLook.show_ring(scroll, away)
 			get_viewport().set_input_as_handled()
 		return
-	var step: int = 0
-	if event.is_action_pressed(SCROLL_DOWN, true):
-		step = SCROLL_STEP_PX
-	elif event.is_action_pressed(SCROLL_UP, true):
-		step = -SCROLL_STEP_PX
-	if step == 0:
+	if not ReadOn.takes(event):
 		return
-	scroll.scroll_vertical += step
+	scroll.scroll_vertical += ReadOn.way_of(event) * SCROLL_STEP_PX
 	get_viewport().set_input_as_handled()
 
 

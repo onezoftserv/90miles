@@ -25,8 +25,6 @@ const NOTE_ALL: String = "Ya es la balsa mejor puesta del Estrecho."
 const COST_AGAIN: String = "Cuesta %d puntos. Tócalo otra vez y es tuyo."
 ## Between the last name and the heading of what flies from the pole.
 const GROUP_ROOM_PX: float = 3.0
-## Rows that show with the list at its top.
-const ROWS_ON_SHOW: int = 10
 const BUY_SOUND: StringName = &"keepsake_pick"
 const SHUT_SOUND: StringName = &"page_turn"
 
@@ -185,10 +183,9 @@ func take_focus() -> void:
 	if at < 0:
 		at = maxi(wares.find_custom(func(ware: RaftWare) -> bool: return RaftShop.can_buy(_perfil, ware.id)), 0)
 	shown[at].grab_focus()
-	if at < ROWS_ON_SHOW:
-		scroll.set_deferred(&"scroll_vertical", 0)
-	else:
-		_bring_into_view(shown[at])
+	# From the top, heading included, when the row is in sight so.
+	scroll.set_deferred(&"scroll_vertical", 0)
+	_bring_into_view(shown[at])
 
 
 # As in LoVistoPage: the rows have their places two frames after the press that shows the page.
