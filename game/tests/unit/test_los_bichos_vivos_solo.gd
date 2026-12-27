@@ -168,20 +168,20 @@ func test_a_warning_points_at_the_one_it_will_bite_and_not_at_whoever_is_nearest
 	iguana.windup = 0.9
 	look.step(FRAME)
 	assert_eq(look.motion.heading, Vector2.RIGHT, "its brain turned it to the one it goes for")
-	# A rat never turns to the ankle it wants: the nearest, who has to be one that can be bitten.
+	# bicho-que-se-ve-venir: a rat turns to the ankle it wants too.
 	var rat := rig.creature(&"rata", Vector2i(3, 10))
 	var low := _look(rat)
-	rat.facing = Vector2.UP
+	rat.facing = Vector2.RIGHT
 	rat.windup = 0.9
 	low.step(FRAME)
-	assert_eq(low.motion.heading, Vector2.LEFT)
+	assert_eq(low.motion.heading, Vector2.RIGHT)
+	# Whoever has no way to point has the nearest, who has to be one that can be bitten.
+	assert_eq(low.motion.toward(rat), Vector2.LEFT)
 	near.captive = true
-	low.step(FRAME)
-	assert_eq(low.motion.heading, Vector2.RIGHT, "nobody bites one the coast guard has")
+	assert_eq(low.motion.toward(rat), Vector2.RIGHT, "nobody bites one the coast guard has")
 	near.captive = false
 	near.meters.dead = true
-	low.step(FRAME)
-	assert_eq(low.motion.heading, Vector2.RIGHT, "nor one who is gone")
+	assert_eq(low.motion.toward(rat), Vector2.RIGHT, "nor one who is gone")
 
 
 func test_a_warning_a_body_cannot_say_alone_has_a_small_mark_yellow_then_red() -> void:
