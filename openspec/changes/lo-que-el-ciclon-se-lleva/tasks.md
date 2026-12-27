@@ -1,6 +1,7 @@
 # Tasks: lo-que-el-ciclon-se-lleva
 
 - [x] 1. `CoveredGround` and `SitePlacer`: no site behind a sign, a building, a palm, scenery or something built
+- [x] 1b. `Workbench.site_first`: the press after the order goes to the site laid beside the player
 - [x] 2. `SeeThrough.over_board`: every sign opens round people, fires and finds
 - [x] 3. Every building checked from the first pixel past its foot
 - [x] 4. `StormTaken`: the raft, the rain catcher and the still are seen going; the site shows after them

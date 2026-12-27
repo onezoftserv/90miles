@@ -175,6 +175,37 @@ func test_solo_the_first_fire_is_not_behind_the_sign() -> void:
 		shell.free()
 
 
+## The press after the order goes to the site that lies beside whoever ordered it, from right against the bench too;
+## with nothing for it, and once it is built, the bench answers.
+func test_solo_the_press_after_the_order_is_the_sites() -> void:
+	for shape: StringName in [&"", &"gemelos"]:
+		ChainVariants.unpin_all()
+		ChainVariants.pin(&"sandbar", shape)
+		NetManager.start_solo()
+		var shell: GameShell = _solo_shell(2)
+		var bench := shell.session.get_node(NodePath(SandbarIsland.BENCH_NAME)) as Workbench
+		var body := shell.session.body(1)
+		var things: Array[Interactable] = [bench.interactable]
+		for far: float in [10.0, 16.0]:
+			body.global_position = bench.global_position + Vector2(0.0, far)
+			if far == 10.0:
+				assert_true(shell.session._place_site(body, GameState.content.get_entry(&"recipes", &"fire") as RecipeData, bench))
+				var laid := get_tree().get_nodes_in_group(BuildSite.GROUP).filter(func(node: Node) -> bool: return (node as BuildSite).recipe.id == &"fire")[0] as BuildSite
+				things.append(laid.interactable)
+			body.inventory.remove_id(&"driftwood", body.inventory.count_id(&"driftwood"))
+			body.inventory.remove_id(&"dry_grass", body.inventory.count_id(&"dry_grass"))
+			assert_same(InteractionPicker.pick(body.global_position, things, body), bench.interactable, "'%s', %d px off with empty hands: the bench" % [shape, far])
+			body.inventory.add(&"driftwood", 3)
+			assert_same(InteractionPicker.pick(body.global_position, things, body), things[1], "with the wood: the site")
+		var site := things[1].get_parent() as BuildSite
+		body.inventory.add(&"dry_grass", 1)
+		site.deposit(body)
+		assert_true(site.inputs_complete())
+		assert_same(InteractionPicker.pick(body.global_position, things, body), things[1], "and to build it")
+		remove_child(shell)
+		shell.free()
+
+
 ## A second thing goes neither right behind the first nor right before it, while there is room.
 func test_solo_what_is_built_does_not_hide_what_is_built() -> void:
 	var catcher := GameState.content.get_entry(&"recipes", &"rain_catcher") as RecipeData

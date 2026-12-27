@@ -5,6 +5,7 @@ Eight players filmed real runs (2026-12-23) and listed what happens without bein
 ## What Changes
 
 - **No site is laid out of sight.** The cells behind a sign, a building, a palm or a tall piece of scenery, and those right behind or right before something built, are taken only when no other cell within 2 tiles is free, as the cells behind the bench already were.
+- **The press after the order is the site's**, also when it was laid beside whoever ordered it and the bench is nearer.
 - **A sign hides nothing**, whatever its height: it turns see-through round people, fires and finds behind it.
 - **Whoever stands behind a building is seen from the first pixel past its foot.** `lo-que-quedaba-suelto` made it so; here every building the game draws is held to it by a test.
 - **The hurricane is seen to take what it takes**: an untied raft lifts, comes apart and its pieces are dragged over the sand into the sea; the rain catcher and the solar still tumble off; the family's boat drifts out and is gone. A second and a half, then the empty site shows. The storm's bar and the player's line wait for it when they would cover it. Out of the picture nothing is drawn.
@@ -15,7 +16,7 @@ Eight players filmed real runs (2026-12-23) and listed what happens without bein
 
 ## Impact
 
-- Specs: crafting-inventory ("Placing a build site" modified), art-pass ("What lies behind a big picture shows" and "A storm's gusts are seen" modified; "The hurricane is seen to take what it takes", "A tied raft looks tied" and "The boat's tarp goes on in a puff" added), weather-daynight ("Hurricane boss" modified: when its finds are laid; "What the storm leaves is uncovered" added), ui-shell ("Telling the hurricane" modified).
-- Code: new small files `CoveredGround` (`game/scripts/levels`), `StormFinds` (`game/scripts/world`), `StormTaken` and `RaftMoorings` (`game/scenes/art`); a few lines each in `SitePlacer`, `GridTerrain`, `SandbarIsland`, `SeeThrough`, `StructureLook`, `DecorLook`, `RouteSightingLook`, `SightingArrival`, `TideCreep`, `WindGust`, `StormOverlay`, `RainOverlay`, `StormBar`, `HurricaneWatch`. `Raft` itself is as it was.
-- The host's rules change in two places: where a site goes, and when the storm's finds are laid (at most a minute earlier, never twice). All the rest is drawing; nothing new is sent.
+- Specs: crafting-inventory ("Placing a build site" modified), art-pass ("What lies behind a big picture shows" and "A storm's gusts are seen" modified; "The hurricane is seen to take what it takes", "A tied raft looks tied" and "The boat's tarp goes on in a puff" added), weather-daynight ("Hurricane boss" modified: when its finds are laid; "What the storm leaves is uncovered" added), ui-shell ("Telling the hurricane" modified), player-movement ("A site goes before its bench" added).
+- Code: new small files `CoveredGround` (`game/scripts/levels`), `StormFinds` (`game/scripts/world`), `StormTaken` and `RaftMoorings` (`game/scenes/art`); a few lines each in `SitePlacer`, `Workbench`, `InteractionPicker`, `GridTerrain`, `SandbarIsland`, `SeeThrough`, `StructureLook`, `DecorLook`, `RouteSightingLook`, `SightingArrival`, `TideCreep`, `WindGust`, `StormOverlay`, `RainOverlay`, `StormBar`, `HurricaneWatch`. `Raft` itself is as it was.
+- The host's rules change in three places: where a site goes, which of a bench and its site gets a press, and when the storm's finds are laid (at most a minute earlier, never twice). All the rest is drawing; nothing new is sent.
 - No new text, no new picture: the wreck is drawn from the raft's own sheet and the crossing's planks and splinters.
