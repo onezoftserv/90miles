@@ -29,9 +29,9 @@ const CHATS: String = "Señalar; dejando el dedo, chat rápido"
 const TAPS: String = "Lo demás se toca ahí mismo: una casilla de la bolsa, la fila de una lista, el aviso sobre una cosa."
 ## Where those words go: under the first rows, off the columns.
 const TAPS_WITH_BARS: Rect2 = Rect2(300.0, 46.0, 320.0, 124.0)
-const TAPS_WITH_NO_BARS: Rect2 = Rect2(16.0, 138.0, 316.0, 122.0)
+const TAPS_WITH_NO_BARS: Rect2 = Rect2(16.0, 158.0, 316.0, 102.0)
 ## la-zurda: the map's words are at that side then.
-const TAPS_WITH_NO_BARS_TURNED: Rect2 = Rect2(308.0, 156.0, 316.0, 104.0)
+const TAPS_WITH_NO_BARS_TURNED: Rect2 = Rect2(308.0, 182.0, 316.0, 78.0)
 ## An almost square screen has this much night over the picture, where the words have all its width.
 const OVER_ENOUGH: float = 40.0
 ## From a button to where the column of words begins, and from the words to their line.
@@ -124,6 +124,11 @@ func _read() -> void:
 		free = Rect2(OFF, LINE_GAP, _fit.size().x - OFF * 2.0, under - LINE_GAP * 2.0)
 	elif not _fit.has_bars():
 		free.position.y += _fit.over_picture()
+		# Under the words that reach over to that side.
+		var beside: StringName = &"map" if glass.left_handed else &"chat"
+		if _words.has(beside):
+			var foot: float = _at[beside] + _words[beside].size.y / (2.0 * _px) + LINE_GAP
+			free = Rect2(free.position.x, maxf(free.position.y, foot), free.size.x, free.end.y - maxf(free.position.y, foot))
 	# By its edges: words that wrap ask for more height than they will have until their first frame.
 	var at := Rect2((_from + free.position * _px).floor(), (free.size * _px).floor())
 	_taps.offset_left = at.position.x
