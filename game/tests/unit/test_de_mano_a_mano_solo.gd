@@ -123,6 +123,11 @@ func test_beside_a_swimmer_it_is_over_the_water_line_and_never_in_it() -> void:
 				if way.x != 0:
 					assert_gt(at.x * way.x, 0.0, told)
 					assert_lte(at.y + 8.0, look.swim_ring.position.y + 1.0, "its foot is on the water line: " + told)
+				if way == Vector2i.DOWN:
+					# Only their head is there to see, over the line: the thing is before the ring, and not before their face.
+					for far: bool in [false, true]:
+						assert_gte(OfferLook.point(way, far, look.hands_drop()).y - 8.0, look.swim_ring.position.y, "clear of their face, arm out %s: %s" % [far, told])
+					assert_almost_eq(at, OfferLook.point(way, look.hands.offered.reaches(), look.hands_drop()), Vector2(0.01, 0.01), told)
 
 
 # One who has just gone in, ducks, swims on or lies there has no hand free over the water.
@@ -211,6 +216,40 @@ func test_what_is_handed_over_goes_from_one_hand_into_the_other() -> void:
 			fly.queue_free()
 
 
+# Whoever walks or runs on as they take it: it goes on after them, and never back to the one who gave it.
+func test_whoever_walks_on_with_it_in_the_air_gets_it_in_one_go() -> void:
+	_start()
+	session._add_player(PAPO)
+	for step_s: float in [STEP_S, 0.2]:
+		for way: Vector2i in WAYS:
+			for apart: float in [16.0, 20.0, 24.0]:
+				for speed: float in [0.0, 64.0, 96.0]:
+					me.position = HERE
+					var papo := _still(PAPO, HERE + Vector2(way) * apart, DataEnums.Terrain.BEACH)
+					_watch(0.5)
+					TakeFly.hand_over(session, me, papo, &"fish_raw")
+					var fly: TakeFly = _flights()[0]
+					fly.set_process(false)
+					var told: String = "%s, %d px apart, at %d px/s, frames of %s s" % [way, apart, speed, step_s]
+					var last: Vector2 = fly.drawn_at()
+					var size: float = 1.0
+					var time_s: float = 0.0
+					while time_s < 1.0:
+						time_s += step_s
+						me.position += Vector2(way) * speed * step_s
+						papo.position += Vector2(way) * speed * step_s
+						_watch(step_s, step_s)
+						fly.step(step_s)
+						if fly.is_queued_for_deletion():
+							break
+						assert_gte((fly.drawn_at() - last).dot(Vector2(way)), -3.0, "never back: " + told)
+						assert_lte(fly.scale.x, size, "nor whole again once the hands close on it: " + told)
+						last = fly.drawn_at()
+						size = fly.scale.x
+					assert_lt(time_s, TakeFly.HAND_S + step_s + 0.001, "and at once: " + told)
+					fly.free()
+
+
 # Two who hand each other something: what comes takes nothing out of the hand that still holds.
 func test_a_hand_that_takes_keeps_hold_of_what_it_gives() -> void:
 	_start()
@@ -291,6 +330,30 @@ func test_a_throw_starts_in_the_hand_that_goes_back() -> void:
 		fly.free()
 		_watch(0.5)
 	assert_eq(SwingArc.back_hand(Vector2i.LEFT) * Vector2(-1.0, 1.0), SwingArc.back_hand(Vector2i.RIGHT))
+
+
+# Nearly on a diagonal the hand it leaves and the body it comes from are not on the same side of whoever catches it.
+func test_a_throw_is_looked_for_and_taken_on_one_side() -> void:
+	_start()
+	session._add_player(PAPO)
+	for tiles: float in [2.0, 3.0, 5.0]:
+		for turn: int in 72:
+			var away: Vector2 = Vector2.from_angle(TAU * turn / 72.0) * tiles * 16.0
+			var papo: PlayerBody = _still(PAPO, (HERE + away).round(), DataEnums.Terrain.BEACH)
+			_watch(0.5, 0.1)
+			session.show_tossed.rpc(CoopSession.HOST_ID, PAPO, "coco", true, 1)
+			var fly: TakeFly = _flights()[0]
+			fly.set_process(false)
+			_watch(STEP_S)
+			var told: String = "%d degrees, %d tiles" % [turn * 5, tiles]
+			var seen: Vector2i = Facing.way_of(_look(papo).facing_way())
+			assert_eq(seen, -Facing.way_of(papo.position - me.position), "they look at whoever throws: " + told)
+			fly.step(fly.life_s)
+			_watch(STEP_S)
+			assert_eq(_look(papo).gesture.now, BodyGesture.TAKE, told)
+			assert_eq(Facing.way_of(_look(papo).facing_way()), seen, "and take it from there: " + told)
+			assert_eq(fly.side, seen, "in that hand: " + told)
+			fly.free()
 
 
 # A drink thrown to a friend whose bag is full is drunk as it comes: that is no hand-over, and takes a throw's time.

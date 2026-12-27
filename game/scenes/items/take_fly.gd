@@ -44,10 +44,14 @@ var fished: bool = false
 ## ahi-te-va: a throw brings its own time in the air and its own height; 0 is what the distance asks.
 var life_s: float = 0.0
 var hop_px: float = 0.0
-## de-mano-a-mano: the side of `target` that whoever it comes from is on; ZERO for what comes from no hand.
+## de-mano-a-mano: the side of `target` that whoever it comes from is on; ZERO for what comes from no hand. Told once, body
+## from body, as it leaves: a throw is looked for and taken on one side.
 var side: Vector2i = Vector2i.ZERO
 
 var _age_s: float = 0.0
+## de-mano-a-mano: from one hand into another beside it. Settled as it leaves: else whoever walks on meanwhile makes a
+## throw of it half way, and it jumps back.
+var _near: bool = false
 ## de-mano-a-mano: whoever hands it over with their back to us (null: nobody): it goes on the far side of them.
 var _before: PlayerBody = null
 var _off: Vector2 = Vector2.ZERO
@@ -100,10 +104,12 @@ func _ready() -> void:
 	if look != null and fished:
 		from = look.hands.fishing.caught(self, from)
 	_lay(from)
+	_near = side != Vector2i.ZERO and _gap_px() <= NEAR_PX
 	if look != null and life_s > 0.0:
+		if side == Vector2i.ZERO:
+			side = Facing.way_of(from - _hands())
 		# se-te-ve-en-el-cuerpo: whoever is thrown something looks at it coming.
-		look.look_for(from - _hands())
-		side = Facing.way_of(from - _hands())
+		look.look_for(Vector2(side) * PlayerLook.FACE_PX * 2.0)
 
 
 func _process(delta: float) -> void:
@@ -120,7 +126,7 @@ func step(delta: float) -> void:
 			var look := target.get_node_or_null(^"Look")
 			if look != null and look.has_method(&"bounce_take"):
 				# se-te-ve-en-el-cuerpo: a throw is taken from where it came.
-				look.call(&"bounce_take", from - _hands() if life_s > 0.0 else Vector2.ZERO)
+				look.call(&"bounce_take", Vector2(side) if life_s > 0.0 else Vector2.ZERO)
 			arrived.emit(target)
 		queue_free()
 		return
@@ -143,7 +149,7 @@ func _lay(at: Vector2) -> void:
 func flight_s() -> float:
 	if life_s > 0.0:
 		return life_s
-	return HAND_S if _by_hand() else clampf(LIFE_S + (_gap_px() - NEAR_PX) * S_PER_PX, LIFE_S, LONG_S)
+	return HAND_S if _near else clampf(LIFE_S + (_gap_px() - NEAR_PX) * S_PER_PX, LIFE_S, LONG_S)
 
 
 ## Where its middle is drawn now (global px).
@@ -155,17 +161,12 @@ func drawn_at() -> Vector2:
 func height_px() -> float:
 	if hop_px > 0.0:
 		return hop_px
-	return HAND_HOP_PX if _by_hand() else clampf(_gap_px() * HOP_PER_PX, HOP_PX, HOP_MAX_PX)
+	return HAND_HOP_PX if _near else clampf(_gap_px() * HOP_PER_PX, HOP_PX, HOP_MAX_PX)
 
 
 ## The share of its flight done, 0 to 1.
 func progress() -> float:
 	return clampf(_age_s / flight_s(), 0.0, 1.0)
-
-
-# From one hand into another beside it.
-func _by_hand() -> bool:
-	return side != Vector2i.ZERO and _gap_px() <= NEAR_PX
 
 
 func _gap_px() -> float:

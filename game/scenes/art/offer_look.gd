@@ -15,6 +15,8 @@ const HELD: Dictionary[Vector2i, Array] = {
 const KNEE_PX: float = 3.0
 ## de-mano-a-mano: beside a body that is in the water its middle is no lower than this: held over the water line, not in it.
 const DRY_Y: float = -3.0
+## And of who swims and faces us only the head shows: so much further on it is off their face, before the ring of foam.
+const CLEAR_PX: float = 6.0
 const FPS: float = 3.0
 const WAIT_STEPS: int = 3
 ## Over whoever takes it: one who lies with their head this way would cover all of it.
@@ -49,7 +51,8 @@ static func point(way: Vector2i, far: bool, low: float) -> Vector2:
 	var at: Vector2 = HELD[Vector2i.RIGHT if way.x != 0 else way][1 if far else 0]
 	if way.x != 0:
 		return Vector2(at.x * way.x, minf(at.y + low, DRY_Y))
-	return at + Vector2(0.0, low)
+	var clear: float = CLEAR_PX if way == Vector2i.DOWN and low >= PlayerPose.SWIM_DROP_PX - 2.0 else 0.0
+	return at + Vector2(0.0, low + clear)
 
 
 ## Where the thing that `body` hands on leaves their hand (global px): where this peer last drew it, or where the arm
