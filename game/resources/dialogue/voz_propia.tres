@@ -439,8 +439,8 @@ emotion = 5
 script = ExtResource("3_dl")
 id = &"propia_norte_2_3"
 speaker_id = &"player"
-text_es = "Se cerró el cielo. El destilador quedó interrupto, y el mar viene con más ganas."
-text_en = "The sky's shut. The still's been furloughed, and the sea's got more fight in it."
+text_es = "Se cerró el cielo: el sol quedó interrupto, y con él to' destilador. Y el mar viene con más ganas."
+text_en = "The sky's shut: the sun's been furloughed, and every still with it. And the sea's got more fight in it."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_propia_norte_2_4"]
@@ -1313,15 +1313,15 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_propia_marea_boya_a_bordo_
 script = ExtResource("3_dl")
 id = &"propia_clima_squall_guard_ashore_line_2"
 speaker_id = &"player"
-text_es = "Los guardias se mojan y yo también: lo primero que hacemos juntos. Que se vayan ellos."
-text_en = "The guards are getting wet and so am I: the first thing we've ever done together. They can leave first."
+text_es = "Los guardias se mojan y yo también: lo primero que hacemos juntos. Mejor que ni se enteren."
+text_en = "The guards are getting wet and so am I: the first thing we've ever done together. Better if they never find out."
 
 [sub_resource type="Resource" id="Line_propia_clima_squall_guard_ashore_line_3"]
 script = ExtResource("3_dl")
 id = &"propia_clima_squall_guard_ashore_line_3"
 speaker_id = &"player"
-text_es = "Con esta agua los guardias recogen y se van. Yo espero, que a mí nadie me paga por mojarme."
-text_en = "In this rain the guards will pack up and go. I'll wait: nobody's paying me to get wet."
+text_es = "Con esta agua los guardias recogen y se van: a ellos no les pagan por mojarse. A mí tampoco, y aquí 'toy."
+text_en = "In this rain the guards will pack up and go: nobody pays them to get wet. Nobody pays me either, and here I am."
 
 [sub_resource type="Resource" id="Line_propia_clima_squall_guard_ashore_line_4"]
 script = ExtResource("3_dl")

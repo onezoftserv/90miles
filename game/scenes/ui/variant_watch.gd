@@ -16,6 +16,10 @@ extends Node
 ## the libreta says that they are back.
 ## un-texto-a-la-vez: it waits for a talk to close too, and after STALE_S of waiting it goes unsaid: by then the
 ## player has seen the place.
+## a-su-hora: a line that names a way (`{rumbo}`, or in its own words) tells of what was seen from the water, so in fog or
+## a squall it waits for the air to clear, that clock standing still. By then it names the way from where the player is,
+## and goes unsaid if they came to the place meanwhile. With a hurricane coming it does not wait: there it says where the
+## roof is.
 
 ## Seconds the island stands before the line, so the landing has settled (the fork's words wait 3 s).
 const DELAY_S: float = 1.5
@@ -44,6 +48,8 @@ var _layout_id: int = 0
 var _told_at: Dictionary[String, bool] = {}
 var _pending: IslandLayoutData = null
 var _left_s: float = 0.0
+# a-su-hora: whether the pending line waited for the air to clear.
+var _held: bool = false
 var _text: HudText = HudText.load_default()
 
 
@@ -80,7 +86,13 @@ func step(delta: float) -> void:
 		_layout_id = id
 		_pending = layout if not ChainVariants.landing_line(layout, "es").is_empty() and not _told_at.has(_place_of(layout)) else null
 		_left_s = DELAY_S
+		_held = false
 	if _pending == null:
+		return
+	if _cannot_see(_pending):
+		_held = true
+		if _been_there(_pending):
+			_pending = null
 		return
 	_left_s -= delta
 	if _left_s < -STALE_S:
@@ -94,6 +106,39 @@ func step(delta: float) -> void:
 	if session.off_island(local_peer):
 		return
 	_announce(landed)
+
+
+# a-su-hora: whether `landed`'s line tells of a far place nobody can have seen in this weather.
+func _cannot_see(landed: IslandLayoutData) -> bool:
+	if session.sky == null or not LaunchSight.blind_in(session.sky.weather.current):
+		return false
+	if not ChainVariants.landing_far(landed) and not ChainVariants.landing_line(landed, "es").contains(HEADING):
+		return false
+	var storm: HurricaneKeeper = HurricaneKeeper.of(session)
+	return storm == null or not storm.sea_closed()
+
+
+# a-su-hora: whether the player came to the place `landed`'s line tells of, or, for one that names the way in its own
+# words, went far from the landing that way was seen from.
+func _been_there(landed: IslandLayoutData) -> bool:
+	var body: PlayerBody = session.body(local_peer)
+	var built: IslandLayout = _built()
+	if body == null or built == null:
+		return false
+	var near: float = InlandPiecesTuning.standard().seen_tiles
+	var poi: StringName = ChainVariants.landing_poi(landed)
+	if built.poi_cells.has(poi) and Vector2(built.poi_cells[poi] - body.cell()).length() <= near:
+		return true
+	if not ChainVariants.landing_far(landed) or built.landing_cells().is_empty():
+		return false
+	return Vector2(body.cell() - built.landing_cells()[0]).length() > near
+
+
+# The island this peer stands on as it was built, read by name as ChainVariants reads it; null without one.
+func _built() -> IslandLayout:
+	var travel: Node = session.get_node_or_null(ChainVariants.TRAVEL_PATH)
+	var island: Variant = travel.get(ChainVariants.ISLAND_PROPERTY) if travel != null else null
+	return (island as Object).get(&"built") as IslandLayout if is_instance_valid(island) else null
 
 
 # lo-que-acaba-de-pasar: the island `layout` is: what its line is remembered by, and its number on the journey (two reefs
@@ -124,16 +169,15 @@ func _announce(landed: IslandLayoutData) -> void:
 		notice.show_line(line, show_s(line))
 
 
-# The word for the way from the landing to the POI the line points at (read by name, as ChainVariants
-# reads the island).
+# The word for the way from the landing to the POI the line points at; a-su-hora: from the player, for a line that
+# waited.
 func _heading_key() -> StringName:
-	var travel: Node = session.get_node_or_null(ChainVariants.TRAVEL_PATH)
-	var island: Variant = travel.get(ChainVariants.ISLAND_PROPERTY) if travel != null else null
-	var built: IslandLayout = (island as Object).get(&"built") as IslandLayout if is_instance_valid(island) else null
+	var built: IslandLayout = _built()
 	var poi: StringName = ChainVariants.landing_poi(ChainVariants.layout_on(session))
 	if built == null or not built.poi_cells.has(poi) or built.landing_cells().is_empty():
 		return heading_key(Vector2i.ZERO)
-	return heading_key(built.poi_cells[poi] - built.landing_cells()[0])
+	var body: PlayerBody = session.body(local_peer) if _held else null
+	return heading_key(built.poi_cells[poi] - (body.cell() if body != null else built.landing_cells()[0]))
 
 
 ## The words key for the way `offset` points (cells, y down the screen): the longer of its two sides, or

@@ -60,6 +60,17 @@ static func blocks_aboard(at: Node, peers: Array[int]) -> Array[CompanionData]:
 	return found
 
 
+## no-vas-solo: whether `at`'s peer has a companion aboard with `peer` who is company to them
+## (CompanionKeeper.company_aboard).
+static func company_aboard(at: Node, peer: int) -> bool:
+	if at == null or not at.is_inside_tree():
+		return false
+	for node: Node in at.get_tree().get_nodes_in_group(&"companion_keepers"):
+		if node.multiplayer == at.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"company_aboard"):
+			return node.call(&"company_aboard", peer)
+	return false
+
+
 ## vale-la-pena: the seconds an open leak on a shared deck waits for the companions `blocks` aboard to plug
 ## it: the quickest one's, 0 when none does.
 static func plug_wait(blocks: Array[CompanionData]) -> float:

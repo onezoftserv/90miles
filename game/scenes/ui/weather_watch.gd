@@ -9,6 +9,7 @@ extends Node
 ## leave; a breeze says so to whoever has a sail, where the island offers a way out that needs it.
 ## lo-que-acaba-de-pasar: while the patrol's people are still on the island it says that, and the other once they are gone.
 ## un-texto-a-la-vez: it waits for a talk or another bubble to end, and then speaks of the weather there is.
+## a-su-hora: and for a sleeper to open their eyes.
 
 const LINE_S: float = 5.0
 
@@ -17,6 +18,9 @@ var local_peer: int = CoopSession.HOST_ID
 var notice: HudNotice = null
 ## Nothing is said while a screen is over the run.
 var screen_shown: bool = false
+## a-su-hora: whether this peer's screen is anything but clear now, as with a sleeper's eyes closed (RunHud answers): the
+## words wait for it.
+var covered: Callable = func() -> bool: return false
 ## The line said last ("" before the first), for tests.
 var last_line: String = ""
 
@@ -46,7 +50,7 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 
 ## One frame of reading: says the line on the frame a weather with one starts.
 func step() -> void:
-	if not is_instance_valid(session):
+	if not is_instance_valid(session) or covered.call():
 		return
 	var now: StringName = _current_id()
 	if now != _was:
