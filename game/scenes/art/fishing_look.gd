@@ -189,37 +189,39 @@ func hold(look: PlayerLook) -> void:
 
 
 ## The point of the water a line cast by `body` goes to: over the nearest deep water in the reach of the hold
-## (`HandWork.near_deep_water`), and on out the same way while it is deep.
-static func line_water(body: PlayerBody) -> Vector2:
+## (`HandWork.near_deep_water`), and on out the same way while it is deep. la-pita-en-lo-hondo: measured `from` where
+## the host has them throw it, not from where they are drawn: a teammate is seen a moment late, perhaps still over
+## the deep they came out of. And it always goes some way: the cell thrown from is never the water it lands on.
+static func line_water(body: PlayerBody, from: Vector2) -> Vector2:
 	var reach: int = maxi(Spoilage.tuning().line_reach_tiles, 0)
-	var here: Vector2i = body.cell()
+	var here := Vector2i(((from - body.global_position + body.position) / TILE_PX).floor())
 	var best := Vector2.INF
 	for dy: int in range(-reach, reach + 1):
 		for dx: int in range(-reach, reach + 1):
-			if body.terrain.terrain_at(here + Vector2i(dx, dy)) == DataEnums.Terrain.DEEP:
+			if (dx != 0 or dy != 0) and body.terrain.terrain_at(here + Vector2i(dx, dy)) == DataEnums.Terrain.DEEP:
 				var gap := Vector2(dx, dy) * TILE_PX
 				if gap.length() < best.length():
 					best = gap
 	if not best.is_finite():
-		return body.global_position + Vector2(0.0, TILE_PX)
+		return (from + Vector2(0.0, TILE_PX)).round()
 	var way: Vector2 = best.normalized()
 	var far: Vector2 = best
-	while far.length() + TILE_PX / 2.0 <= LINE_TILES * TILE_PX and _is_water(body, far + way * TILE_PX / 2.0, true):
+	while far.length() + TILE_PX / 2.0 <= LINE_TILES * TILE_PX and _is_water(body, here, far + way * TILE_PX / 2.0, true):
 		far += way * TILE_PX / 2.0
-	return (body.global_position + far).round()
+	return (from + far).round()
 
 
 ## The water the net, the spear and the jug work, `reach_px` from `body`: the way it faces, or the nearest way
 ## that is water.
 static func near_water(body: PlayerBody, faced: Vector2, reach_px: float) -> Vector2:
 	for way: Vector2 in [faced, Vector2.DOWN, Vector2.RIGHT, Vector2.LEFT, Vector2.UP]:
-		if _is_water(body, way * reach_px, false):
+		if _is_water(body, body.cell(), way * reach_px, false):
 			return (body.global_position + way * reach_px).round()
 	return (body.global_position + faced * reach_px).round()
 
 
-static func _is_water(body: PlayerBody, gap: Vector2, deep: bool) -> bool:
-	var ground: DataEnums.Terrain = body.terrain.terrain_at(body.cell() + Vector2i((gap / TILE_PX).round()))
+static func _is_water(body: PlayerBody, here: Vector2i, gap: Vector2, deep: bool) -> bool:
+	var ground: DataEnums.Terrain = body.terrain.terrain_at(here + Vector2i((gap / TILE_PX).round()))
 	return ground == DataEnums.Terrain.DEEP if deep else TerrainQuery.is_water(ground)
 
 
@@ -250,7 +252,7 @@ func _begin(asked: Kind, body: PlayerBody, look: PlayerLook, task: BodyTask) -> 
 	_takes_s = task.takes_s
 	match kind:
 		Kind.LINE:
-			water = (task.at + Vector2(0.0, TrollPoint.CAST_PX)).round() if _astern else line_water(body)
+			water = (task.at + Vector2(0.0, TrollPoint.CAST_PX)).round() if _astern else line_water(body, task.at)
 		Kind.NET:
 			water = near_water(body, look.facing_way(), NET_PX)
 		_:

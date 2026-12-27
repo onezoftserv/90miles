@@ -189,6 +189,33 @@ func test_the_client_sees_the_hosts_line_in_the_water() -> void:
 	assert_true(await wait_until(func() -> bool: return fishing.kind == FishingLook.Kind.NONE, TIMEOUT_S), "and the line come in")
 
 
+## la-pita-en-lo-hondo: whoever has just come out of the deep is still seen over it when their line goes out, a
+## moment ahead of where they are drawn. The client's game stopped for good there.
+func test_the_client_sees_the_line_of_one_who_has_just_come_out_of_the_deep() -> void:
+	var host := net.add_host(_shore)
+	var client := await net.join(_shore)
+	assert_not_null(client)
+	if client == null:
+		return
+	var angler := host.body(CoopSession.HOST_ID)
+	_still(angler)
+	_still(net.own_body(client))
+	angler.global_position = Vector2(152.0, 72.0)
+	angler.inventory.from_net([])
+	angler.inventory.add(&"fishing_line", 1)
+	angler.held_slot = 0
+	var seen := client.body(CoopSession.HOST_ID)
+	assert_true(await wait_until(func() -> bool: return seen.global_position.distance_to(angler.global_position) < 1.0, TIMEOUT_S))
+	assert_eq(client.terrain.terrain_at(seen.cell()), T.DEEP, "swimming")
+	angler.global_position = Vector2(136.0, 72.0)
+	await wait_physics_frames(1)
+	_still(angler, true)
+	var fishing: FishingLook = _look(seen).hands.fishing
+	assert_true(await wait_until(func() -> bool: return fishing.kind == FishingLook.Kind.LINE and fishing.out(), TIMEOUT_S), "the client sees the float on the water")
+	assert_eq(fishing.water, _look(angler).hands.fishing.water, "where the host drew it")
+	assert_eq(client.terrain.terrain_at(Vector2i((fishing.water / 16.0).floor())), T.DEEP, "deep water")
+
+
 func test_the_client_sees_the_jug_the_host_dips() -> void:
 	var host := net.add_host(_shore)
 	var client := await net.join(_shore)
