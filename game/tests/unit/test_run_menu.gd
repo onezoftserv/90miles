@@ -162,7 +162,7 @@ func test_ajustes_in_a_run_is_dark_nameless_saves_and_esc_returns() -> void:
 	assert_not_null(screen)
 	assert_false(screen.name_field.is_visible_in_tree(), "no name in a run")
 	assert_eq((screen.get_node(^"Panel") as PanelContainer).theme_type_variation, &"HudWindow")
-	assert_eq(_focused(), screen.fullscreen_box, "the first setting left has the focus")
+	assert_eq(_focused(), screen.language_picker, "the first setting left has the focus")
 	screen.open_comfort()
 	assert_eq(screen.comfort_screen.reduce_flashes_box.theme_type_variation, &"HudCheckBox", "dark in a run")
 	screen.comfort_screen.reduce_flashes_box.button_pressed = true

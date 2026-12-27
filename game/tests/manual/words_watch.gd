@@ -129,7 +129,7 @@ func _count_calls(hud: RunHud) -> void:
 		var bubble: SpeechBubble = shout.bubble if is_instance_valid(shout.bubble) else null
 		if shout.plate.has_area():
 			_told["on a plate"] += 1
-		elif bubble != null and SiteArrow.VIEW.has_point(shout.point) and not bubble.tucked:
+		elif bubble != null and bubble.visible and not bubble.tucked:
 			_told["over them"] += 1
 		elif bubble != null or shout.tucked:
 			_told["nowhere"] += 1

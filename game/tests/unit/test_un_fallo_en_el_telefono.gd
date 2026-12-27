@@ -26,6 +26,8 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	# The run's menu held the world still: whatever waited for a frame in the next script would wait for good.
+	get_tree().paused = false
 	PhoneNet.hand_over = _hand_over
 	RunTrail.enabled = false
 	FingerChecks.clear_glass(get_tree(), false)

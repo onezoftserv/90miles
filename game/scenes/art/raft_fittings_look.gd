@@ -35,6 +35,8 @@ const ISLAND_Z: int = -2
 
 var _shown: Array[StringName] = []
 var _sprites: Array[Sprite2D] = []
+# como-lo-traes: the first drawn row of `_sprites`, from the raft's middle.
+var _sprites_top: float = INF
 # la-balsa-con-nombre: what the players fly, where the fittings stand.
 var _flags: RaftFlagsLook = RaftFlagsLook.create()
 
@@ -123,10 +125,20 @@ func sprite_count() -> int:
 	return count
 
 
+## como-lo-traes: the first row drawn here, in the raft's pixels: the awning's, or of what a player flies; INF with
+## nothing on the raft. Asked ashore, where nothing rides.
+func top() -> float:
+	var highest: float = _sprites_top
+	for pole: Node2D in _flags.get_children():
+		highest = minf(highest, pole.position.y - RaftFlagsLook.FOOT.y)
+	return position.y + highest
+
+
 func _rebuild() -> void:
 	for sprite: Sprite2D in _sprites:
 		sprite.queue_free()
 	_sprites.clear()
+	_sprites_top = INF
 	for id: StringName in _shown:
 		var piece: Variant = PIECES.get(id)
 		if not piece is Array:
@@ -144,5 +156,6 @@ func _rebuild() -> void:
 			sprite.z_index = BEHIND.get(look, 0)
 			add_child(sprite)
 			_sprites.append(sprite)
+			_sprites_top = minf(_sprites_top, (spot as Vector2).y - texture.get_height() / 2.0 + texture.get_image().get_used_rect().position.y)
 	# The poles stand on the near edge of the deck, in front of the tarp.
 	move_child(_flags, -1)
