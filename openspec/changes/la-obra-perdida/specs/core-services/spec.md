@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The lost work is given back
-Whoever goes on with a run SHALL have at least the tuning's share (`work_back_share`, 0.85) of the thirst, hunger and energy that they had when the island last began for them, as they landed or as they last went on, and each companion of theirs of its thirst and hunger, because what they built on the island is lost with it. Health, Ánimo, wounds and hours SHALL give nothing back, and whoever lay dying when the run was left SHALL get nothing. The same alone, offline, and for each player of a party's run.
+Whoever goes on with a run SHALL have at least the tuning's share (`work_back_share`, 0.85) of the thirst, hunger and energy with which the island last began for them, as they landed or as they last went on, and each companion of its thirst and hunger, because what they built is lost. Health, Ánimo, wounds and hours SHALL give nothing back, and whoever lay dying SHALL get nothing. The same alone, offline, and for each player of a party.
 
 #### Scenario: Solo, left with the raft half built
 - **GIVEN** a solo player, offline, who landed with 100 thirst, hunger and energy and worked down to 36, 60 and 11
