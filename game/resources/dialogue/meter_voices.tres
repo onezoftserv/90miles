@@ -23,8 +23,8 @@ text_en = "Thirst is already knocking on my door."
 script = ExtResource("3_dl")
 id = &"meter_thirst_50_3"
 speaker_id = &"player"
-text_es = "La vieja de al lao diría: «¡Toma agua, que el sol no perdona!»"
-text_en = "The old lady next door would say: \"Drink water, the sun doesn't forgive!\""
+text_es = "La vieja de al lao diría: «¡Toma agua, que pareces una galleta de soda!»"
+text_en = "The old lady next door would say: \"Drink some water, you look like a soda cracker!\""
 emotion = 5
 
 [sub_resource type="Resource" id="Line_meter_thirst_50_4"]

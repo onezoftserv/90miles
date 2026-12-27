@@ -23,6 +23,8 @@ const SUNK: StringName = &"almendron_hundido"
 const GULL_ES: String = "El galleguito se baja primero y sube la playa caminando, como si la playa fuera suya."
 const CAR_ES: String = "Del almendrón quedan la llave en el bolsillo y el olor a gasolina en la ropa."
 const PILOTE_ES: String = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
+## donde-se-lee: whoever lands with nobody is told so as one.
+const PILOTE_ALONE_ES: String = "Pisas arena. Ahora empieza la otra cola: la de los papeles."
 const GULL_RETURNED_ES: String = "Al galleguito nadie lo devuelve: se va volando pa'l norte, sin papeles y sin acta."
 const CAR_RETURNED_ES: String = "Del almendrón te queda la llave en el bolsillo. En el guardacostas nadie te la pide."
 const SUNK_ES: String = "El almendrón se queda en el fondo, con la llave puesta y las ventanillas abiertas, como en la cuadra."
@@ -184,17 +186,22 @@ func test_a_condition_an_ending_cannot_read_never_holds() -> void:
 	assert_false(EndingScene.holds_one(item, {} as Dictionary[StringName, bool]), "negated or not")
 
 
+static func _pilote(ending: int) -> String:
+	return PILOTE_ALONE_ES if ending == DataEnums.Ending.SOLO else PILOTE_ES
+
+
 func test_the_epilogue_lines_wait_for_their_flags() -> void:
 	for ending: int in LANDINGS:
 		var plain := _pages(ending)
-		assert_true(plain.has(PILOTE_ES), "%s: the piling line needs no flag" % EndingScene.IDS[ending])
+		var pilote: String = _pilote(ending)
+		assert_true(plain.has(pilote), "%s: the piling line needs no flag" % EndingScene.IDS[ending])
 		assert_false(plain.has(GULL_ES) or plain.has(CAR_ES), "and nothing else without a flag")
 		var gull := _pages(ending, {}, [GULL])
 		assert_eq(gull.size(), plain.size() + 1, "the gull adds one line")
-		assert_eq(gull.find(GULL_ES), gull.find(PILOTE_ES) - 1, "right before the piling")
+		assert_eq(gull.find(GULL_ES), gull.find(pilote) - 1, "right before the piling")
 		var both := _pages(ending, {}, [GULL, CAR])
 		assert_eq(both.size(), plain.size() + 2)
-		assert_eq(both.slice(both.find(GULL_ES), both.find(GULL_ES) + 3), [GULL_ES, CAR_ES, PILOTE_ES] as Array[String], "the gull, the car, the piling")
+		assert_eq(both.slice(both.find(GULL_ES), both.find(GULL_ES) + 3), [GULL_ES, CAR_ES, pilote] as Array[String], "the gull, the car, the piling")
 		assert_false(_pages(ending, {}, [SUNK]).has(CAR_ES), "a sunk car alone says nothing on land")
 
 
@@ -218,7 +225,7 @@ func test_the_epilogue_comes_before_the_pages_a_companion_owns() -> void:
 	for ending: int in [DataEnums.Ending.LOS_QUE_LLEGAMOS, DataEnums.Ending.SOLO]:
 		var wall := _pages(ending, lost, [GULL])
 		assert_true(wall[-1].begins_with("En una pared de la garita"), "%s: her wall is last" % EndingScene.IDS[ending])
-		assert_eq(wall.find(PILOTE_ES), wall.size() - 2, "the piling right before it")
+		assert_eq(wall.find(_pilote(ending)), wall.size() - 2, "the piling right before it")
 	# Yunior has the last word of El Niño.
 	var kid := _pages(DataEnums.Ending.EL_NINO, {}, [GULL])
 	assert_true(kid[-1].begins_with("—Y ahora los créditos"), "his own credits close the scene")
@@ -259,7 +266,7 @@ func test_every_epilogue_line_is_written_in_both_languages() -> void:
 		# Re-pinned 2026-12-14 (el-trato): Rodríguez's favour (`captura_trato`) adds a fourth.
 		assert_eq(epilogue, 4, "%s: four epilogue lines" % EndingScene.IDS[ending])
 	var english := _pages(DataEnums.Ending.SOLO, {}, [GULL, CAR], DataEnums.Vessel.RAFT, 0, "en")
-	assert_true(english.has("We're on the sand. Now the other line starts: the one for papers."), "the piling in English")
+	assert_true(english.has("You're on the sand. Now the other line starts: the one for papers."), "the piling in English")
 	assert_true(english.has("The gull gets off first and walks up the beach, as if the beach were his."))
 
 

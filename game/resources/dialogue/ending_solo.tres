@@ -155,8 +155,8 @@ conditions = Array[ExtResource("4_cd")]([SubResource("Cond_almendron")])
 script = ExtResource("3_dl")
 id = &"ending_solo_epilogue_pilote"
 speaker_id = &"narrator"
-text_es = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
-text_en = "We're on the sand. Now the other line starts: the one for papers."
+text_es = "Pisas arena. Ahora empieza la otra cola: la de los papeles."
+text_en = "You're on the sand. Now the other line starts: the one for papers."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_credits"]
@@ -427,16 +427,16 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"ending_solo_epilogue_pilote_2"
 speaker_id = &"narrator"
-text_es = "Pisamos arena, y con los dos pies. Los pilotes, pa' los pelícanos."
-text_en = "We're standing on sand, both feet. The pilings out there are for pelicans."
+text_es = "Pisas arena, y con los dos pies. Los pilotes, pa' los pelícanos."
+text_en = "You're standing on sand, both feet. The pilings out there are for pelicans."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_epilogue_pilote_3"]
 script = ExtResource("3_dl")
 id = &"ending_solo_epilogue_pilote_3"
 speaker_id = &"narrator"
-text_es = "Pisamos arena. Ahora vienen las planillas, y esas también marean."
-text_en = "We're on the sand. Now come the forms, and those can make you seasick too."
+text_es = "Pisas arena. Ahora vienen las planillas, y esas también marean."
+text_en = "You're on the sand. Now come the forms, and those can make you seasick too."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_epilogue_trato_2"]

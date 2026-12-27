@@ -106,8 +106,13 @@ func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
 		notice.show_line(tuning.hint(now, locale), tuning.line_s, HudNotice.Priority.ALERT)
 
 
-static func _under_cover(player: PlayerBody) -> bool:
-	return player.terrain != null and player.terrain.is_sheltered(player.cell())
+# Under a roof, or down where the sea does not come in: a flooded pit or back room shelters nobody.
+func _under_cover(player: PlayerBody) -> bool:
+	var cell: Vector2i = player.cell()
+	if player.terrain == null or not player.terrain.is_sheltered(cell):
+		return false
+	var tide := TideKeeper.of(session)
+	return player.terrain.is_roofed(cell) or tide == null or not tide.surge_takes(cell)
 
 
 func _keeper() -> HurricaneKeeper:

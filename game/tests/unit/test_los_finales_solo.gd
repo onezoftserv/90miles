@@ -16,7 +16,7 @@ const CREDIT_DIALOGUE: StringName = &"test_los_finales_solo_credit"
 const CREDIT_ES: String = "Arriba, en el faro, alguien dejó la lámpara encendida."
 const GULL_ES: String = "El galleguito se baja primero y sube la playa caminando, como si la playa fuera suya."
 const CAR_ES: String = "Del almendrón quedan la llave en el bolsillo y el olor a gasolina en la ropa."
-const PILOTE_ES: String = "Pisamos arena. Ahora empieza la otra cola: la de los papeles."
+const PILOTE_ES: String = "Pisas arena. Ahora empieza la otra cola: la de los papeles."
 
 var settings_path: String = UserTmp.path("test_los_finales_solo_settings.cfg")
 
