@@ -1,7 +1,7 @@
 extends GutTest
 ## por-que-se-mueve with exactly 1 player, offline: the words beside the meters over the player's real body
 ## (the ground, the hour, the fire, the work), and what the character says once of how their body works
-## (ui-shell "Why a meter moves", "The rules of the meters are said").
+## (ui-shell "Why a meter moves", "The rules of the meters are said"). One test has a friend down beside them.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const FIRE_SCENE: PackedScene = preload("res://scenes/structures/fire.tscn")
@@ -76,6 +76,16 @@ func _live(seconds: float, move: Vector2 = Vector2.ZERO, run: bool = false) -> A
 	return said
 
 
+func _fire_beside() -> Fire:
+	var fire := FIRE_SCENE.instantiate() as Fire
+	session.add_child(fire)
+	fire.set_physics_process(false)
+	fire.global_position = body.global_position + Vector2(24.0, 0.0)
+	fire.burn_s = 100.0
+	fire._burn()
+	return fire
+
+
 func test_solo_the_sun_and_the_roof() -> void:
 	_hour(DataEnums.DayPhase.DAY, 200.0, true)
 	_live(5.0)
@@ -86,6 +96,136 @@ func test_solo_the_sun_and_the_roof() -> void:
 	_live(7.0)
 	assert_eq(hud.why_key(M.THIRST), &"", "its own pace again")
 	assert_eq(hud.why_key(M.HEAT), &"")
+
+
+# a-solas made whoever is alone in the run thirstier at rest: two arrows with no word stayed on for the Mecánico for ever.
+func test_solo_out_of_the_sun_the_second_arrow_goes_with_the_word() -> void:
+	body.background_id = &"mecanico"
+	var arrows := hud.bar_for(M.THIRST).trend_mark
+	_hour(DataEnums.DayPhase.DAY, 100.0)
+	_live(6.0)
+	assert_eq(arrows.mark, MeterTrend.Mark.DOWN_FAST)
+	ground.set_shaded(Rect2i(LAND, Vector2i.ONE))
+	_live(8.0)
+	assert_almost_eq(hud._trends[M.THIRST].rate(), -0.13, 0.001, "a fifth more for being alone, and his own wear")
+	assert_eq(arrows.mark, MeterTrend.Mark.DOWN)
+	assert_eq(hud.why_key(M.THIRST), &"")
+	# Somebody comes in, and it is a party's thirst again, with a party's arrows.
+	session._add_player(2)
+	session.body(2).set_physics_process(false)
+	_live(1.0)
+	assert_almost_eq(hud._trends[M.THIRST].fast_per_s, body.meters.tuning.thirst_per_s * 1.5 * MeterTrend.SLACK, 0.0001)
+
+
+func test_solo_cooking_at_noon() -> void:
+	_hour(DataEnums.DayPhase.DAY, 200.0, true)
+	ground.set_shaded(Rect2i(LAND, Vector2i.ONE))
+	var fire := _fire_beside()
+	for i: int in 60:
+		FireHeat.warm(fire, session.climate, STEP_S)
+		_live(STEP_S)
+	assert_eq(hud.why_key(M.HEAT), MeterWhy.FIRE, "one fire under a roof heats, and says so")
+	fire.free()
+
+
+func test_solo_sea_water_is_said_once_the_rate_has_settled() -> void:
+	_hour(DataEnums.DayPhase.DAY, 100.0)
+	_live(6.0)
+	ground.set_shaded(Rect2i(LAND, Vector2i.ONE))
+	body.meters.set_status(DataEnums.Status.POISON, true)
+	for i: int in 40:
+		_live(STEP_S)
+		assert_false(hud.why_key(M.THIRST) in [MeterWhy.SALT, MeterWhy.POISON], "whoever has just left the sun has drunk nothing")
+	body.meters.set_status(DataEnums.Status.POISON, false)
+	var cup := GameState.content.get_entry(&"items", &"seawater_cup") as ItemData
+	for use: ItemUseData in cup.uses:
+		for effect: EffectData in use.effects:
+			if effect.meter == M.THIRST and effect.amount < 0.0:
+				body.meters.add_over_time(effect.meter, effect.amount, effect.duration_s)
+	_live(9.0)
+	assert_eq(hud.why_key(M.THIRST), MeterWhy.SALT)
+	assert_eq(hud.why_tags().word_of(M.THIRST), "sal")
+
+
+# The old word stays until the new one has settled: the plate never blinks out between the two.
+func test_solo_the_salt_takes_the_place_of_the_sun() -> void:
+	_hour(DataEnums.DayPhase.DAY, 100.0)
+	_live(6.0)
+	assert_eq(hud.why_key(M.THIRST), MeterWhy.SUN)
+	body.meters.add_over_time(M.THIRST, -30.0, 120.0)
+	var words: Array[StringName] = [MeterWhy.SUN]
+	for i: int in roundi(9.0 / STEP_S):
+		_live(STEP_S)
+		if hud.why_key(M.THIRST) != words.back():
+			words.append(hud.why_key(M.THIRST))
+	assert_eq(words, [MeterWhy.SUN, MeterWhy.SALT] as Array[StringName])
+
+
+func test_solo_a_lone_musico_reads_that_it_is_the_music() -> void:
+	body.background_id = &"musico"
+	body.meters.morale = 40.0
+	var fire := _fire_beside()
+	_live(5.0)
+	assert_eq(MeterWhy.word(hud.why_key(M.MORALE), "es"), "candela")
+	var sabor := Sabor.of(body)
+	sabor.auto = false
+	sabor.value = sabor.tuning.max_value
+	assert_true(sabor.play())
+	for i: int in 50:
+		sabor.step(STEP_S)
+		_live(STEP_S)
+	assert_eq(hud.why_key(M.MORALE), MeterWhy.MUSIC)
+	# At the dominoes one hears it too; asleep it is the sleep that gives the strength.
+	assert_eq(Sabor.heard_by(body).id, &"bolero")
+	body.meters.energy = 60.0
+	for row: Array in [[PlayerBody.REST_TABLE, MeterWhy.MUSIC], [PlayerBody.REST_SLEEP, &""]]:
+		body.rest_state = row[0]
+		assert_eq(MeterWhy.of(body.meters, body).reason(M.ENERGY, MeterTrend.Mark.UP, 0.3), row[1])
+	body.rest_state = 0
+	body.meters.dead = true
+	assert_null(Sabor.heard_by(body), "nobody plays on from the dead")
+	body.meters.dead = false
+	fire.free()
+
+
+func test_solo_the_hurricane_lets_a_tired_player_lie_down() -> void:
+	_hour(DataEnums.DayPhase.DAY, RestTuning.standard().siesta_end_s + 10.0)
+	assert_false(MeterWhy._may_lie_down(body))
+	var storm := HurricaneKeeper.new()
+	storm.name = HurricaneKeeper.NAME
+	session.add_child(storm)
+	storm.set_process(false)
+	storm.set_physics_process(false)
+	var data := GameState.content.get_entry(&"weather", &"huracan") as WeatherData
+	assert_not_null(data)
+	var states: Array[WeatherData] = [GameState.content.get_entry(&"weather", &"calm") as WeatherData, data]
+	var sky := WorldSky.new(states, load(WorldSky.TUNING_PATH) as DayCycleTuning)
+	storm._sky = sky
+	storm.weather = data
+	assert_false(MeterWhy._may_lie_down(body), "not while the sky is only what it is")
+	sky.weather.current = data
+	assert_true(storm.is_blowing())
+	assert_true(MeterWhy._may_lie_down(body), "the rest button offers to wait it out")
+	storm.free()
+
+
+func test_two_friends_one_down_near_and_far() -> void:
+	_hour(DataEnums.DayPhase.DAY, 100.0)
+	body.meters.morale = 60.0
+	session._add_player(2)
+	var friend := session.body(2)
+	friend.player_input.enabled = false
+	friend.set_physics_process(false)
+	friend.meters.solo = false
+	friend.meters.add(M.HEALTH, -friend.meters.health)
+	assert_true(friend.meters.downed)
+	friend.global_position = body.global_position + Vector2(3.0 * PlayerBody.TILE_SIZE, 0.0)
+	_live(6.0)
+	assert_eq(hud.why_key(M.MORALE), &"", "beside them their company gives half of it back: too slow for an arrow")
+	friend.global_position = body.global_position + Vector2(7.0 * PlayerBody.TILE_SIZE, 0.0)
+	_live(6.0)
+	assert_eq(hud.why_key(M.MORALE), MeterWhy.FALLEN)
+	assert_eq(hud.why_tags().word_of(M.MORALE), "cayó alguien")
 
 
 func test_solo_what_to_do_stays_lit() -> void:
@@ -132,12 +272,7 @@ func test_solo_alone_in_the_dark_and_by_a_fire() -> void:
 	assert_eq(hud.why_key(M.MORALE), MeterWhy.ALONE)
 	assert_true(hud.bar_for(M.MORALE).visible)
 	assert_eq(said, [MeterLessons.ALONE] as Array[StringName])
-	var fire := FIRE_SCENE.instantiate() as Fire
-	session.add_child(fire)
-	fire.set_physics_process(false)
-	fire.global_position = body.global_position + Vector2(24.0, 0.0)
-	fire.burn_s = 100.0
-	fire._burn()
+	_fire_beside()
 	_live(4.0)
 	assert_ne(hud.why_key(M.MORALE), MeterWhy.ALONE, "a fire keeps them company")
 

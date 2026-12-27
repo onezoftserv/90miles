@@ -207,6 +207,11 @@ func test_solo_the_rest_key_tells_the_truth_aboard() -> void:
 	crossing.body_of(1).left_island = true
 	assert_eq(keeper.rest_for(1), RestKeeper.Note.NOT_TIME, "ashore and waiting for the others, nobody is at sea")
 	assert_eq(keeper.note_text(RestKeeper.Note.NOT_TIME), "", "and no hour would help either")
+	watch_signals(keeper)
+	keeper.show_note(RestKeeper.Note.NOT_TIME)
+	assert_signal_not_emitted(keeper, "noted", "with no words there is no sound of a refusal")
+	keeper.show_note(RestKeeper.Note.NO_SHADE)
+	assert_signal_emitted_with_parameters(keeper, "noted", [RestKeeper.Note.NO_SHADE])
 
 
 func test_solo_animo_gives_no_advice_that_the_sea_refuses() -> void:

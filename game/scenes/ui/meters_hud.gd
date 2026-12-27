@@ -107,6 +107,8 @@ var _dark_look: bool = false
 var _sudden_s: Dictionary[int, float] = {}
 var _look_left_s: float = 0.0
 var _still_s: float = 0.0
+# How long Sed has fallen faster than what this look knows explains: what is left is a poison or the sea water drunk.
+var _salt_s: float = 0.0
 # Where the body on show was at the last look: a client is not told what a teammate's hands do, only where
 # they are.
 var _last_place: Vector2 = Vector2.INF
@@ -456,7 +458,7 @@ func _step_why(meters: SurvivalMeters, delta: float) -> void:
 	_look_left_s -= delta
 	if _look_left_s > 0.0:
 		return
-	# What really went by since the last look: a slow frame makes it longer.
+	# What really went by since the last look: a slow frame, or a phone's thirty pictures a second, makes it longer.
 	var went_s: float = WHY_LOOK_S - _look_left_s
 	_look_left_s = WHY_LOOK_S
 	var body: PlayerBody = meters.get_parent() as PlayerBody if meters != null else null
@@ -464,19 +466,23 @@ func _step_why(meters: SurvivalMeters, delta: float) -> void:
 		return
 	var look := MeterWhy.of(meters, body)
 	_dark_look = look.alone_in_the_dark()
+	# a-solas: whoever is alone in the run rests thirstier, and somebody may join it at any time.
+	if look.context != null and _trends.has(DataEnums.Meter.THIRST):
+		_trends[DataEnums.Meter.THIRST].pace_thirst(meters.tuning, look.context.lone)
 	if look.context != null and body.net != null and body.net.role == PlayerNet.Role.REMOTE:
 		look.context.still = look.context.still and body.global_position.distance_to(_last_place) < STILL_PX
 		_last_place = body.global_position
-	_still_s = _still_s + went_s if look.context != null and look.context.still else 0.0
+	# As the host counts it (SurvivalMeters._breathe): hands at a job start the wait for the breath again.
+	_still_s = _still_s + went_s if look.context != null and look.context.still and not look.working else 0.0
 	var locale: String = CoopSession.locale_of(CoopSession.of(body)) if body != null else Habla.locale
 	for bar: MeterBar in bars():
 		var trend: MeterTrend = _trends.get(bar.meter)
 		var mark: MeterTrend.Mark = trend.mark() if trend != null else MeterTrend.Mark.NONE
 		var key: StringName = &""
 		if float(_sudden_s.get(bar.meter, 0.0)) <= 0.0:
-			key = look.reason(bar.meter, mark, trend.rate() if trend != null else 0.0, _still_s)
+			key = _settled(bar.meter, look.reason(bar.meter, mark, trend.rate() if trend != null else 0.0, _still_s), went_s)
 			_why_since_s[bar.meter] = 0.0 if key != &"" else float(_why_since_s.get(bar.meter, INF)) + went_s
-			if key == &"" and mark != MeterTrend.Mark.NONE and _why_marks.get(bar.meter) == mark and _why_since_s[bar.meter] <= MeterTrend.WINDOW_S and not (meters.dead or meters.downed or meters.last_stand):
+			if key == &"" and mark != MeterTrend.Mark.NONE and _why_marks.get(bar.meter) == mark and _why_since_s[bar.meter] <= MeterTrend.WINDOW_S + WHY_LOOK_S and not (meters.dead or meters.downed or meters.last_stand):
 				key = _why_keys.get(bar.meter, &"")
 		_why_keys[bar.meter] = key
 		_why_marks[bar.meter] = mark
@@ -487,6 +493,17 @@ func _step_why(meters: SurvivalMeters, delta: float) -> void:
 			continue
 		var advice: bool = MeterWhy.ADVICE.has(key)
 		_why.say(bar.meter, MeterWhy.word(key, locale), HudStyle.CREAM if advice else bar.trend_mark.color_of(mark), advice)
+
+
+# `key`, but for the salt and a poison, which are what is left when nothing else explains how Sed falls: said only
+# once that has gone on for longer than the rate remembers, or they would be said of whoever has just left the sun, a
+# job or the sea.
+func _settled(meter: DataEnums.Meter, key: StringName, went_s: float) -> StringName:
+	if meter != DataEnums.Meter.THIRST:
+		return key
+	var unexplained: bool = key == MeterWhy.SALT or key == MeterWhy.POISON
+	_salt_s = _salt_s + went_s if unexplained else 0.0
+	return &"" if unexplained and _salt_s <= MeterTrend.WINDOW_S + WHY_LOOK_S else key
 
 
 # Each word on its row's line, out of the window's right edge.
@@ -685,6 +702,7 @@ func _forget() -> void:
 	_sudden_s.clear()
 	_look_left_s = 0.0
 	_still_s = 0.0
+	_salt_s = 0.0
 	_last_place = Vector2.INF
 	_why_since_s.clear()
 	_morale_rested_s = INF

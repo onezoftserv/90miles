@@ -71,7 +71,8 @@ const BLEEDING_SUFFIX: String = "_bleeding"
 ## la-ultima-lectura: ashore in the rain, where what a thirsty player lacks is a tarp or a rain catcher.
 const RAINING_SUFFIX: String = "_lloviendo"
 ## habla-claro and sombra-en-el-mar (ui-shell "Heat at sea"): said by a rider on a crossing, where there is neither a
-## roof nor a tree to send them to, the water is no place to cool and nothing in the bag can be used.
+## roof nor a tree to send them to, the water is no place to cool and nothing in the bag can be used, and
+## (por-que-se-mueve) where nothing comes back.
 const AT_SEA_SUFFIX: String = "_at_sea"
 ## a-nado: the same for a line set said by a player who is in the water.
 const IN_WATER_SUFFIX: String = "_in_water"

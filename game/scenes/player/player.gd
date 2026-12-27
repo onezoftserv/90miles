@@ -440,11 +440,11 @@ func meter_context() -> MeterContext:
 
 
 ## lo-que-cuesta: whether crouching now would do nothing because this body, in an island's water, is too tired to
-## go under.
+## go under, or ran dry and is still getting its breath back (`winded`).
 func dive_refused() -> bool:
 	if downed or terrain == null or _departed() or movement_state == MovementStep.Move.DIVE:
 		return false
-	return MovementModel.too_tired_to_dive(terrain.terrain_at(cell()), meters.energy)
+	return winded or MovementModel.too_tired_to_dive(terrain.terrain_at(cell()), meters.energy)
 
 
 ## What the meters need to know about this body right now.

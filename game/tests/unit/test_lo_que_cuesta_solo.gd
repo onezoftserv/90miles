@@ -311,6 +311,19 @@ func test_solo_too_tired_to_dive_is_said_once_a_press() -> void:
 	assert_false(hud.notice.has_line(line))
 	hud._say_no_dive()
 	assert_false(hud.notice.has_line(line), "once a press, however long it is held")
+	# Whoever ran dry does not go under until they have their breath, with more than a dive costs too.
+	var rests: String = words.line(&"dive_tired", "es")
+	for energy: float in [MovementModel.DIVE_ENERGY_COST - 5.0, MovementModel.DIVE_ENERGY_COST + 5.0]:
+		body.intent = MoveIntent.new()
+		hud._say_no_dive()
+		body.winded = true
+		body.meters.energy = energy
+		body.intent = MoveIntent.create(Vector2.ZERO, false, true)
+		hud._say_no_dive()
+		assert_true(hud.notice.has_line(rests), "float first, says the notice at %s" % energy)
+		assert_false(hud.notice.has_line(line), "and names no number that would not be enough")
+		hud.notice.clear()
+	body.winded = false
 	body.position = Vector2(-4000.0, -4000.0)
 
 
