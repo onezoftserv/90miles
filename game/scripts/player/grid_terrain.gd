@@ -9,7 +9,7 @@ var current: Vector2 = DEFAULT_CURRENT
 ## Raised by whoever rewrites cells in place (the tide), so a view of this grid draws it again.
 var revision: int = 0
 ## Cells with a roof over them (a hut, a post, a canopy, the raft's toldo): shade that keeps the rain
-## off too.
+## off too, but for `open_shade`.
 var shaded: Dictionary[Vector2i, bool] = {}
 ## bajo-techo: the ground behind a building's roofed cells that its picture stands over, where a person is
 ## drawn inside the house, the shallows among it that a low tide may dry. It is shade, dry and shelter to

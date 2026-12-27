@@ -100,6 +100,35 @@ func test_solo_only_while_she_is_to_be_mended() -> void:
 	assert_eq(_way_said(), Vector2i.ZERO)
 
 
+# Begins the job `recipe_id` on the raft from her list, with nothing in the bag.
+func _begin(recipe_id: StringName) -> void:
+	body.global_position = raft.work_point.global_position
+	hud.craft_list.open_raft(raft)
+	for index: int in hud.craft_list.recipe_count():
+		if hud.craft_list._recipes[index].id == recipe_id:
+			assert_true(hud.craft_list.choose(index), "%s is begun" % recipe_id)
+	assert_not_null(raft.job)
+	assert_eq(raft.job.recipe.id, recipe_id)
+
+
+# A fitting begun and nothing in the bag for it: at her work the button is the fitting's, and no mend can be chosen.
+func test_solo_not_while_a_fitting_lies_half_done() -> void:
+	_ashore(40.0)
+	_begin(&"raft_toldo")
+	_prompt_at(raft.global_position)
+	assert_same(hud.prompt.target, raft.interactable)
+	assert_eq(_way_said(), Vector2i.ZERO, "%s" % hud.prompt.lines())
+	assert_has(hud.prompt.lines(), "Pa' remendar, acaba primero: Toldo.", "what stands before the mend")
+
+
+func test_solo_a_mend_begun_is_still_where_it_says() -> void:
+	_ashore(40.0)
+	_begin(&"raft_mend")
+	_prompt_at(raft.global_position)
+	assert_same(hud.prompt.target, raft.interactable)
+	assert_ne(_way_said(), Vector2i.ZERO, "%s" % hud.prompt.lines())
+
+
 ## la-jaba-dice-que-no: with a phone's large letters eight rows reached down over the player's face.
 func test_solo_on_a_phone_the_rows_of_a_launch_leave_the_face_alone() -> void:
 	WeatherManager.sky.start_at(DAY_S)

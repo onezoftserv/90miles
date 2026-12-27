@@ -11,7 +11,7 @@ msgid " (hospeda)"
 msgstr " (host)"
 
 msgid " (mirando lo que ganó)"
-msgstr " (looking at what they won)"
+msgstr " (seeing what they earned)"
 
 msgid " (modificado)"
 msgstr " (modified)"
@@ -446,7 +446,7 @@ msgid "El viaje no se pudo guardar. ¿Queda espacio en el disco?"
 msgstr "The run could not be saved. Is there room on the disk?"
 
 msgid "El viaje se acaba aquí. Te llevas lo que ganaste."
-msgstr "The run ends here. You keep what you won."
+msgstr "The run ends here. You keep what you earned."
 
 msgid "El viaje se guarda aquí con lo de cada uno y la partida se cierra para todos. Al abrirlo otra vez, se empieza en la orilla de esta isla, sin lo que se hizo ni se encontró en ella."
 msgstr "The run is saved here with what each player has, and the game closes for everyone. Opening it again starts on this island's shore, without what was done or found on it."
@@ -734,7 +734,7 @@ msgid "La libreta"
 msgstr "The libreta"
 
 msgid "La partida se cierra para todos. Te llevas lo que ganaste."
-msgstr "The game closes for everyone. You keep what you won."
+msgstr "The game closes for everyone. You keep what you earned."
 
 msgid "La partida se cierra y el viaje se pierde para todos."
 msgstr "The game closes and the run is lost for everyone."
@@ -842,7 +842,7 @@ msgid "Lo lleva tu balsa. Otra vez y se lo quitas."
 msgstr "It's on your raft. Press again to take it off."
 
 msgid "Lo que ganaste"
-msgstr "What you won"
+msgstr "What you earned"
 
 msgid "Lo que te llevas de una travesía a otra: lo aprendido, los puntos y los recuerdos que escoges."
 msgstr "What you carry from one run to the next: what you learned, your points and the keepsakes you pick."
@@ -1151,7 +1151,7 @@ msgid "Quien hospeda lo dio por terminado."
 msgstr "The host called it off."
 
 msgid "Quien hospeda lo dio por terminado. Lo que ganaste es tuyo."
-msgstr "The host called it off. What you won is yours."
+msgstr "The host called it off. What you earned is yours."
 
 msgid "Quien hospeda no contesta. Si la partida sigue abierta, dale a «Conectar» otra vez ya. Si se cerró, espera a que la abra."
 msgstr "The host isn't answering. If the game is still open, press \"Connect\" again right away. If it closed, wait for them to open it."
@@ -1184,7 +1184,7 @@ msgid "Sales de %s."
 msgstr "You set out as %s."
 
 msgid "Sales de la partida y te llevas lo que ganaste hasta aquí."
-msgstr "You leave the game and keep what you won so far."
+msgstr "You leave the game and keep what you earned so far."
 
 msgid "Salir"
 msgstr "Exit"
@@ -1277,7 +1277,7 @@ msgid "Si pierdes, la ayuda sube %s; si llegas, baja %s; si lo dejas a medias, i
 msgstr "Lose: up %s. Reach la Yuma: down %s. Leave halfway: no change."
 
 msgid "Si sales, el «Toc, toc» que mandaste ya no sirve. Espera aquí, o dale atrás otra vez."
-msgstr "If you leave, the \"Knock, knock\" you sent is no good any more. Wait here, or go back once more."
+msgstr "If you leave, the \"Knock, knock\" you sent is no good anymore. Wait here, or press Back again to leave."
 
 msgid "Sigue el viaje: isla %d, día %d."
 msgstr "The run goes on: island %d, day %d."
@@ -1316,7 +1316,7 @@ msgid "Te faltó una pa' tu marca."
 msgstr "One short of your best."
 
 msgid "Te llevas lo que ganaste."
-msgstr "You keep what you won."
+msgstr "You keep what you earned."
 
 msgid "Te queda un solo oficio por pasar al otro lado."
 msgstr "Just one oficio left to take across."
@@ -1397,7 +1397,7 @@ msgid "Tu router no contesta. No importa: con tu IP basta."
 msgstr "No answer from your router. No matter: your IP is enough."
 
 msgid "Tu teléfono no está en ninguna Wi-Fi, y con sus datos pocas veces se entra. Conéctate a una antes de mandar el «Toc, toc»."
-msgstr "Your phone isn't on Wi-Fi, and on its own data you seldom get in. Connect to one before you send the \"Knock, knock.\""
+msgstr "Your phone isn't on Wi-Fi, and on mobile data you seldom get in. Connect to one before you send the \"Knock, knock.\""
 
 msgid "Tu teléfono no está en ninguna Wi-Fi. Entra en una, o comparte la tuya y que los demás se conecten a ella."
 msgstr "Your phone isn't on any Wi-Fi. Join one, or share your own and have the others connect to it."

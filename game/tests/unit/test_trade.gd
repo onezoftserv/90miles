@@ -206,6 +206,118 @@ func test_solo_the_panel_follows_a_talk_and_the_host_trades() -> void:
 	assert_eq(trades.last_answer, TradeRules.Answer.NOT_NOW)
 
 
+# una-cosa-por-otra: he sells rope, and whoever holds out rope would give five for one.
+func test_solo_nobody_pays_for_a_thing_with_the_same_thing() -> void:
+	var shell := rig.shell()
+	await rig.go_to(shell, 3)
+	var trades := NpcKeeper.of(shell.session).trade
+	var body := shell.session.body(1)
+	var ramon := NpcKeeper.of(shell.session).body_of(RAMON)
+	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
+	PeopleRig.hold(body, &"rope", 5)
+	body.global_position = ramon.global_position + Vector2(8.0, 0.0)
+	ramon.interactable.use(body)
+	for press: int in 24:
+		NpcKeeper.of(shell.session).panel.press()
+	assert_true(trades.panel.is_open())
+	assert_eq(trades.panel.row_texts()[2], "Soga x1: es lo mismo")
+	assert_false(trades.panel._gets.visible, "the pictures say no price either")
+	assert_eq(trades.panel._pays._shown_count, 1)
+	assert_eq(trades.panel.row_texts()[2 + TraderData.of(RAMON).offers.size()], "Regalar: Soga x1", "one rope is not «sogas»")
+	trades.advance(1.0)
+	assert_false(trades.panel.choose(0), "nobody is asked")
+	assert_eq(trades.panel.answer_text(), "Eso mismo es lo que tienes en la mano.")
+	trades.send_ask(RAMON, 0, &"rope")
+	assert_eq(trades.last_answer, TradeRules.Answer.NOT_NOW, "nor does the host take it from an older panel")
+	assert_eq(body.inventory.count_id(&"rope"), 5)
+	trades.advance(1.0)
+	assert_true(trades.panel.choose(1), "for another thing he is asked as before")
+	assert_ne(trades.last_answer, TradeRules.Answer.NOT_NOW)
+
+
+func test_solo_a_price_of_one_names_no_plural() -> void:
+	var shell := rig.shell()
+	await rig.go_to(shell, 3)
+	var trades := NpcKeeper.of(shell.session).trade
+	var body := shell.session.body(1)
+	var ramon := NpcKeeper.of(shell.session).body_of(RAMON)
+	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
+	PeopleRig.hold(body, &"cuc_coin", 1)
+	body.global_position = ramon.global_position + Vector2(8.0, 0.0)
+	ramon.interactable.use(body)
+	for press: int in 24:
+		NpcKeeper.of(shell.session).panel.press()
+	assert_true(trades.panel.is_open())
+	var worth: int = TradeValues.standard().value_of(NpcRole.held_item(body))
+	for index: int in TraderData.of(RAMON).offers.size():
+		var row: String = trades.panel.row_texts()[2 + index]
+		var units: int = TradeRules.units_for(trades.price_of(RAMON, index), worth)
+		assert_true(row.ends_with(": con 1 basta") if units == 1 else row.ends_with(": %d chavitos" % units), row)
+	assert_eq(trades.panel.row_texts()[2], "Soga x1: con 1 basta", "one coin pays for his rope")
+
+
+# He sells the beach mushroom, which nobody knows by its look before it is named.
+func test_solo_he_does_not_say_what_an_unknown_plant_is() -> void:
+	var shell := rig.shell()
+	await rig.go_to(shell, 3)
+	var trades := NpcKeeper.of(shell.session).trade
+	var body := shell.session.body(1)
+	var ramon := NpcKeeper.of(shell.session).body_of(RAMON)
+	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
+	PeopleRig.hold(body, &"hongo_playa", 9)
+	assert_true(PlantLooks.hides(NpcRole.held_item(body), trades), "nobody has named it")
+	body.global_position = ramon.global_position + Vector2(8.0, 0.0)
+	ramon.interactable.use(body)
+	for press: int in 24:
+		NpcKeeper.of(shell.session).panel.press()
+	assert_true(trades.panel.is_open())
+	for row: String in trades.panel.row_texts():
+		assert_false(row.contains("lo mismo"), row)
+	var index: int = 0
+	while TraderData.of(RAMON).offers[index].item_id != &"hongo_playa":
+		index += 1
+	trades.advance(1.0)
+	assert_true(trades.panel.choose(index), "he is asked, as for any other thing")
+	assert_ne(trades.last_answer, TradeRules.Answer.NOT_NOW)
+	assert_false(PlantLooks.hides(GameState.content.get_entry(&"items", &"hongo_playa") as ItemData, trades), "and it has its name from then on")
+
+
+func test_the_worth_and_the_count_stay_in_sight_beside_any_name() -> void:
+	var words: HudText = HudText.load_default()
+	for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
+		Letra.size = size
+		for id: StringName in GameState.content.list_ids(&"items"):
+			var item := GameState.content.get_entry(&"items", id) as ItemData
+			for locale: String in ["es", "en"]:
+				var thing: String = item.get_display_name(locale)
+				for wide: bool in [true, false]:
+					var room: float = TradePanel.row_width() if wide else TradePanel.list_px()
+					var line: String = words.line(&"trade_offering", locale) % [thing, 5] if wide else words.line(&"trade_gift", locale) % thing
+					var row: String = TradePanel.fitted(line, thing, room)
+					assert_lte(Letra.width_px(row), room, row)
+					assert_eq(row.right(3), line.right(3), row)
+					assert_true(row == line or row.contains("…"), row)
+	Letra.size = Letra.Size.NORMAL
+
+
+func test_the_same_thing_is_told_in_one_row() -> void:
+	var words: HudText = HudText.load_default()
+	for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
+		Letra.size = size
+		for file: String in ResourceLoader.list_directory("res://resources/"):
+			if not file.begins_with("npc_trader_"):
+				continue
+			for offer: TradeOfferData in (load("res://resources/" + file) as TraderData).offers:
+				for locale: String in ["es", "en"]:
+					for said: StringName in [&"trade_row_one", &"trade_row_same"] as Array[StringName]:
+						if said == &"trade_row_same" and offer.is_favour():
+							continue
+						var row: String = words.line(said, locale) % [offer.display_name(locale), offer.count]
+						assert_eq(TradePanel.wrapped(row).size(), 1, "%s: %s" % [file, row])
+		for locale: String in ["es", "en"]:
+			assert_lte(TradePanel.wrapped(words.line(&"trade_same", locale)).size(), TradePanel.ANSWER_LINES)
+
+
 func test_solo_his_favour_calms_him_and_stock_runs_out() -> void:
 	var shell := rig.shell()
 	await rig.go_to(shell, 3)
