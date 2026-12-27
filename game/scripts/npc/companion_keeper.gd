@@ -1383,6 +1383,18 @@ func _carry_all(_onward: bool) -> void:
 		_tell(member)
 
 
+## Host, seguir-sin: the party goes on from here without a friend who is away. Every living companion on the island
+## comes too, but one who asked to stay, who stays as when the last player crosses.
+func go_along() -> void:
+	if not is_host():
+		return
+	for id: StringName in members:
+		var member: Member = members[id]
+		if member.where == Where.ISLAND and member.fate == EndingRoleData.NpcEndState.ANY and _alive(member) and _asked_to_stay(member):
+			_leave_behind(member)
+	_carry_all(true)
+
+
 func _died(member: Member) -> void:
 	member.fate = EndingRoleData.NpcEndState.DIED
 	session().run_record.clear_flag(StringName(ALIVE_FLAG % member.npc.id))
