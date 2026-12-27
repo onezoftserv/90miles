@@ -365,9 +365,9 @@ static func _in_storm(session: CoopSession, peer: int, hurricane: HurricaneKeepe
 	return run
 
 
-# techo-que-tape: the nearest cover from `here` that lasts, or the nearest there is when none does. While there is
-# time, a cover the surge will take is passed by. Once the storm blows any roof will do, since one with the sea on
-# its floor still shelters; a pit or a house's back room under water shelters nobody.
+# techo-que-tape, aunque-entre-el-mar: the nearest cover from `here` that lasts, or the nearest there is when none
+# does. While there is time, a cover the surge will take is passed by. Once the storm blows any roof will do, since
+# one with the sea on its floor still shelters; a pit or a house's back room under water shelters nobody.
 static func _roof_that_holds(session: CoopSession, hurricane: HurricaneKeeper, here: Vector2i) -> Vector2i:
 	var tide := TideKeeper.of(session)
 	if tide == null:

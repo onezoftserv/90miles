@@ -505,7 +505,7 @@ static func board_lines(raft: Raft, player: PlayerBody, run_session: CoopSession
 ## pa-remendar (inventory-hud "The launch says where the mending is"): the line the launch prompt of `raft` adds while
 ## the goal on the island `island` is to mend her. The launch answers round her own cell and the mending all over the
 ## rest of her, so whoever came to mend and stopped there set off on a raft that falls apart. Not while another job
-## (a fitting begun) lies on her: there her work would ask for that one's things.
+## (a fitting begun: primero-lo-empezado) lies on her: there her work would ask for that one's things.
 static func mend_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, island: IslandLayoutData, words: HudText, locale: String) -> PackedStringArray:
 	if player == null or run_session == null or raft.work_point == null:
 		return PackedStringArray()

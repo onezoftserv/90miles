@@ -395,7 +395,7 @@ func refusal_for(body: PlayerBody) -> Note:
 		return Note.WET
 	if body.meters.thirst <= 0.0:
 		return Note.THIRST
-	# techo-que-tape: no lying down in the wind, by a fire or by the beached car either.
+	# aunque-entre-el-mar: no lying down in the wind, by a fire or by the beached car either.
 	if _blowing() and not body.terrain.is_sheltered(cell):
 		return Note.WAIT_STORM
 	if kind == State.SIESTA:
@@ -775,7 +775,7 @@ func _step_peer(peer: int, delta: float) -> void:
 	if body.meters.thirst <= 0.0:
 		wake_for(peer, Note.THIRST)
 		return
-	# bajo-techo: the sea came in where they lay. techo-que-tape: the surge leaves whoever was in a pit or a back room
+	# bajo-techo: the sea came in where they lay. aunque-entre-el-mar: the surge leaves whoever was in a pit or back room
 	# out in the wind, and whoever is under a roof only wet; and nobody goes on lying in the wind.
 	var in_the_wind: bool = _blowing() and not body.terrain.is_sheltered(body.cell())
 	if TerrainQuery.is_water(body.terrain.terrain_at(body.cell())):

@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: The objective follows the hurricane
-While the storm key's hurricane is warned or blowing, the objective row of a player standing on the island SHALL read, in this order: a friend on the ground, when that comes first ("The goal while a friend is on the ground"); with the raft built and not tied, until 30 s before the storm, "Amarra la balsa ya"; from a minute before the storm until it passes, "Busca techo al <rumbo>" with the way to the nearest roof or dry pit that the surge has not taken and will not take, or, once the storm blows, to any roof if that is nearer, since one with the sea on its floor still shelters (the nearest cover of all when none lasts; "Cava un hueco en la duna" where there is none), and on such a cell "Aguanta aquí a que pase"; otherwise the usual goal, except that a raft ready to leave reads "Espera que pase el ciclón", because the sea is closed. Each within 27 glyphs. It reads only synced state. The same with exactly 1 player, offline.
+While the storm key's hurricane is warned or blowing, the objective row of a player standing on the island SHALL read, in this order: with the raft built and not tied, until 30 s before the storm, "Amarra la balsa ya"; from a minute before the storm until it passes, out in the open, "Busca techo al <rumbo>" with the way to the nearest roof or dry pit that the surge has not taken and will not take (the nearest of all when it takes every one; "Cava un hueco en la duna" where there is none), and on such a cell, or on any sheltered cell once the storm blows, "Aguanta aquí a que pase"; otherwise the usual goal, except that a raft ready to leave reads "Espera que pase el ciclón", because the sea is closed. Each within 27 glyphs. It reads only synced state. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, out in the open
 - **GIVEN** a 1-player run on the storm key, offline, with the player on open scrub
@@ -18,15 +18,10 @@ While the storm key's hurricane is warned or blowing, the objective row of a pla
 - **WHEN** 30 s are left before the hurricane
 - **THEN** both times the row reads "Busca techo al" and the way to a roof that stays dry
 
-#### Scenario: Solo, in the shack when it blows
-- **GIVEN** the same player under the rental shack's roof, and then in the back of it, behind the roof
-- **WHEN** the hurricane blows and the surge has come in there
-- **THEN** the row reads "Aguanta aquí a que pase", and then "Busca techo al" and the way to that same roof
-
-#### Scenario: Solo, in a pit on the beach
-- **GIVEN** a 1-player run on the storm key, offline, with the player in a pit on the second ring of the beach
-- **WHEN** the hurricane has blown for 10 s
-- **THEN** the row reads "Busca techo al" and the way to a cover that lasts
+#### Scenario: Solo, already under a roof when it blows
+- **GIVEN** the same player in the rental shack
+- **WHEN** the hurricane blows
+- **THEN** the row reads "Aguanta aquí a que pase"
 
 ### Requirement: When the raft-site arrow hides
 The raft-site arrow SHALL be hidden while what it points at (the site, or the other way off the goal is about) is on screen, while the local player has left the island on a crossing, while the crafting list or a sign note is open, while a screen is over the run, while it would touch a window of the HUD, a speech bubble, whoever is speaking, or a call of the guard, and while the player waits for the hurricane to pass under cover or has only a pit to dig. While the goal is a roof against the hurricane and that roof is on screen, the arrow SHALL stand right above it and point down at it, by the same rules; where that place is behind the windows at the top, it says which way, as for a roof off the screen. With exactly 1 player, offline, the same holds.
