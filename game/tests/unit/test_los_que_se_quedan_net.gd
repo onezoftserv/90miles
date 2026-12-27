@@ -118,7 +118,8 @@ func test_it_takes_everyones_word_and_ends_on_both_peers() -> void:
 	assert_true(await shells.wait(func() -> bool: return not papos.said.has(peer), SYNC_S), "on his screen too")
 	# quien-fue: Yuni had read that only their own word was missing.
 	assert_true(NoteLabel.shows(host.session, "Papo ya no se queda a vivir aquí. El viaje sigue."), "and Yuni reads that he is not staying")
-	assert_true(NoteLabel.shows(papo.session, "Te paraste de la silla. El viaje sigue."), "and he, what he always did")
+	assert_true(NoteLabel.shows(papo.session, "Ya no te quedas a vivir aquí. El viaje sigue."), "and he that he is not: it holds for whoever fell or was taken as well")
+	assert_eq(papos.line_for(peer, false, 2, true), ["", ""] as Array[String], "a death is told as a death, to him too")
 	var me := host.session.body(1)
 	me.global_position = hosts.global_position
 	hosts.use(me)

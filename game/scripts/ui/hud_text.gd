@@ -98,6 +98,9 @@ const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wa
 @export var clock_words: Dictionary[StringName, PackedStringArray] = {}
 ## The objective row's lines by key (OBJECTIVE_LINES).
 @export var objective_lines: Dictionary[StringName, PackedStringArray] = {}
+## al-caido-lo-suyo (ui-shell "What whoever died reads"): the goal lines, by the same keys and with the same slots, of
+## whoever died and looks on: what the party is about, and never an order. A goal that is not here reads the same.
+@export var watcher_lines: Dictionary[StringName, PackedStringArray] = {}
 ## el-canal-68 (content-data "Flag lines"): the line every player in the run reads once when the host
 ## sets a run flag during play, by flag id (Spanish, English): the fisherman's answer on the radio.
 @export var flag_lines: Dictionary[StringName, PackedStringArray] = {}
@@ -255,6 +258,18 @@ func wasted_status(status: DataEnums.Status, locale: String = Habla.locale) -> S
 
 func clock_word(key: StringName, locale: String = Habla.locale) -> String:
 	return pick(clock_words.get(key, PackedStringArray()), locale)
+
+
+var _for_watcher: HudText = null
+
+
+## al-caido-lo-suyo: this same text, but for the goal lines that whoever looks on reads as news (`watcher_lines`).
+func for_watcher() -> HudText:
+	if _for_watcher == null:
+		_for_watcher = duplicate() as HudText
+		_for_watcher.objective_lines = objective_lines.duplicate()
+		_for_watcher.objective_lines.merge(watcher_lines, true)
+	return _for_watcher
 
 
 func objective_line(key: StringName, locale: String = Habla.locale) -> String:

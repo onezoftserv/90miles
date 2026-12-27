@@ -103,6 +103,17 @@ func test_whoever_is_down_reads_whole_what_asks_nothing() -> void:
 	assert_eq(hud.current_line("es"), SwellTuning.standard().tied[0])
 
 
+# The swell's side comes before its order, in both languages: whoever lies there can still shout it.
+func test_whoever_is_down_reads_which_side_the_swell_comes_from() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 90.0, [CrossingBeat.create(20.0, K.SWELL, 0, CrossingBeat.Side.WEST)])
+	var hud := _hud(crossing)
+	hud.local_peer = 2
+	crossing.body_of(2).meters.downed = true
+	CrossingRig.run(crossing, 20.0 - crossing.swell.lead_s(crossing) + 0.1)
+	assert_eq(hud.current_line("es"), "¡Golpe de mar, izquierda!")
+	assert_eq(hud.current_line("en"), "Swell on the left!")
+
+
 # With the seconds their years give (downed_bonus_s) somebody alone lies on the deck too, in a last stand.
 func test_solo_on_the_deck_in_a_last_stand_reads_no_order() -> void:
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0, [CrossingBeat.create(30.0, K.SHARK_PASS, 0, CrossingBeat.Side.WEST)])

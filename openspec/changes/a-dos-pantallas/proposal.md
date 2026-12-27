@@ -25,6 +25,6 @@ None.
 
 ## Impact
 
-- Data: words in `game/resources/dialogue/`, `game/resources/set_pieces/`, `hud_text.tres`, `bottle_tuning.tres` and `lancha_turistica.tres`.
+- Data: words in `game/resources/dialogue/`, `game/resources/set_pieces/`, `hud_text.tres`, `lancha_turistica.tres` and the tunings of the swell, the arrivals, the stern line and what goes overboard.
 - Code: one condition in `SummaryScreen.heading_for`. Tests' helpers and one manual scene; nothing of the tool is in the game.
 - A player alone reads the same facts; no rule, number or chance changes.

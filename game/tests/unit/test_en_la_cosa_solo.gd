@@ -319,6 +319,7 @@ func test_whoever_died_reads_it_in_words_for_up_there() -> void:
 	body.meters.set_block_signals(false)
 	assert_eq(_notice(), "Se nos fue El Chino. Hazle un huequito ahí arriba, que viene con cuentos.")
 	assert_eq(watch.told, [&"se_nos_fue_arriba_1"] as Array[StringName])
+	assert_eq(GameState.content.get_entry(&"dialogue", &"se_nos_fue").states[1].lines.size(), 3, "three ways of them, as for the living")
 
 
 func test_a_death_on_the_way_is_told_on_the_beach_and_an_old_one_to_nobody() -> void:

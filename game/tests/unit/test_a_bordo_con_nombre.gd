@@ -219,6 +219,29 @@ func test_only_the_navigator_climbs_back_dripping() -> void:
 	assert_true(text.drift_held.has(_says(crossing)), _says(crossing))
 
 
+# Both swept off with the GPS's reading, which holds the course for whoever is aboard: nobody who fell in is cheered for
+# the steering, navigator or not, and whoever is still in the water reads nothing of the course.
+func test_with_both_swept_off_nobody_who_fell_in_is_cheered() -> void:
+	var crossing := _two()
+	crossing.route = CrossingDrift.with_current(crossing.route, 1.0)
+	crossing.drift.fixed = true
+	CrossingRig.run(crossing, 0.2)
+	assert_eq(crossing.drift.mode, CrossingDrift.Mode.HELD)
+	for peer: int in [1, 2]:
+		assert_false(crossing.drift.is_navigator(crossing.body_of(peer)))
+		crossing.throw_in(peer)
+	CrossingRig.run(crossing, 0.2)
+	assert_eq(crossing.drift.mode, CrossingDrift.Mode.PUSHED, "nobody is aboard")
+	crossing.bring_aboard(1)
+	CrossingRig.run(crossing, 0.2)
+	assert_eq(crossing.drift.mode, CrossingDrift.Mode.HELD)
+	assert_true(text.drift_held_again.has(crossing.drift.line_for(crossing, text, "es", 1)), crossing.drift.line_for(crossing, text, "es", 1))
+	assert_eq(crossing.drift.line_for(crossing, text, "es", 2), "", "Yadira is in the water")
+	crossing.bring_aboard(2)
+	CrossingRig.run(crossing, 0.2)
+	assert_true(text.drift_held_again.has(crossing.drift.line_for(crossing, text, "es", 2)), "and dripping as well")
+
+
 # --- what floats -------------------------------------------------------------------------------
 
 func test_what_fell_from_a_friends_hands_is_named_as_theirs() -> void:

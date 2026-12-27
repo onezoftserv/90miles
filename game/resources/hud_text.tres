@@ -686,7 +686,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"stay_said": PackedStringArray("Te sentaste. Por sentarse: %d. Si te alejas, no te quedas.", "You sat down. Still to sit: %d. Walk away and you're not staying."),
 &"stay_said_other": PackedStringArray("%s se quiere quedar a vivir aquí. Hace falta que se sienten to's.", "%s wants to stay and live here. Everyone has to sit down."),
 &"stay_said_last": PackedStringArray("%s se quiere quedar a vivir aquí, y na' más faltas tú. Si también quieres, siéntate.", "%s wants to stay and live here, and it's all up to you. Want to stay too? Sit down."),
-&"stay_taken_back": PackedStringArray("Te paraste de la silla. El viaje sigue.", "You got up from the chair. The journey goes on."),
+&"stay_taken_back": PackedStringArray("Ya no te quedas a vivir aquí. El viaje sigue.", "You're not staying after all. The journey goes on."),
 &"stay_taken_back_other": PackedStringArray("%s ya no se queda a vivir aquí. El viaje sigue.", "%s isn't staying after all. The journey goes on."),
 &"tide_back": PackedStringArray("La marea trajo de vuelta lo que %s llevaba pa' la balsa.", "The tide brought back what %s was carrying for the raft."),
 &"mate_stripped": PackedStringArray("La lancha sin luces dejó a %s sin na' en la jaba y se fue. Comparte lo tuyo.", "The boat with no lights took everything %s had and left. Share what you've got."),
@@ -1099,6 +1099,18 @@ objective_lines = Dictionary[StringName, PackedStringArray]({
 &"down_across": PackedStringArray("Llegaste, pero no te puedes parar", "You made it, but you can't stand up"),
 &"raise_sea": PackedStringArray("Al llegar, agua pa' %s · %d s", "Ashore, water for %s · %d s"),
 &"watched_down": PackedStringArray("%s 'tá en el suelo · %d s", "%s is down · %d s")
+})
+watcher_lines = Dictionary[StringName, PackedStringArray]({
+&"gather": PackedStringArray("Pa' la balsa: %d/%d %s", "For the raft: %d/%d %s"),
+&"deliver": PackedStringArray("Falta llevarlo a la balsa", "It has yet to reach the raft"),
+&"work": PackedStringArray("La balsa va por el %d%%", "The raft is %d%% together"),
+&"mend": PackedStringArray("La balsa 'tá floja: %d/%d", "The raft is loose: %d/%d"),
+&"wait_dark": PackedStringArray("Se espera la noche pa' zarpar", "Waiting for dark to set off"),
+&"launch_default": PackedStringArray("La balsa 'tá lista pa' zarpar", "The raft is ready to go"),
+&"at_sea": PackedStringArray("Falta llegar a tierra", "Still on the way to land"),
+&"way_back": PackedStringArray("Falta llevarlo pa' %s", "It has yet to reach %s"),
+&"way_leave": PackedStringArray("Lista la salida: %s", "The way off is ready: %s"),
+&"storm_wait": PackedStringArray("Se espera que pase el ciclón", "Waiting for the hurricane to pass")
 })
 flag_lines = Dictionary[StringName, PackedStringArray]({
 &"pescador_radio": PackedStringArray("El radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarlos.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),

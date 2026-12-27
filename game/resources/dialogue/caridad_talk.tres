@@ -1156,7 +1156,7 @@ script = ExtResource("3_line")
 id = &"caridad_ending_credits_los_que_llegamos_b"
 speaker_id = &"narrator"
 text_es = "En el cayo del faro, Caridad guardó un asiento al lao de la lámpara y dejó la puerta sin tranca. A quien falta ella no le pone cero: le pone «pendiente»."
-text_en = "On the lighthouse cay, Caridad kept a seat by the lamp and left the door unbarred. She doesn't fail the ones who are missing. She marks them \"incomplete.\""
+text_en = "On the lighthouse cay, Caridad kept a seat by the lamp and left the door unbarred. She never fails whoever's missing: she writes \"incomplete.\""
 emotion = 2
 
 [sub_resource type="Resource" id="State_34_ending_credits_los_que_llegamos_b"]

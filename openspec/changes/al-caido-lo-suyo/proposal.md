@@ -4,7 +4,7 @@ Whoever lies on the ground or has died goes on reading the screen, and it goes o
 
 ## What Changes
 
-- The goal of whoever died is about the friend they watch: on the ground with so many seconds, or at sea; ashore they read the raft's news and no errand.
+- The goal of whoever died is about the friend they watch: on the ground with so many seconds, or at sea; ashore they read the raft's news ("Pa' la balsa: 2/5 sogas", "La balsa 'tá lista pa' zarpar") and no errand.
 - At sea, whoever is on their feet reads who is down, how long they have and that they need water on landing.
 - Whoever lands on the ground reads that they made it; and whoever is still on the island, that a friend did and what to bring.
 - A death that is the last is told to the living, and coming back says that it happens once.

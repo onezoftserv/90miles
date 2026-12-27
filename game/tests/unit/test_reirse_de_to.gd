@@ -52,6 +52,8 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"se_nos_fue_1": "they still tell you off for not eating, from up there",
 	&"se_nos_fue_2": "tell their stories wrong, and they will come down to correct you",
 	&"se_nos_fue_arriba_1": "make room up there: they bring stories",
+	&"se_nos_fue_arriba_2": "the domino table up there, and no hurry to fill it",
+	&"se_nos_fue_arriba_3": "once you are gone they only speak well of you",
 	&"se_nos_fue_3": "the name goes along on the raft: it takes no seat and pays no fare",
 	&"turista_el_coco_done_2": "he cried without understanding a word",
 	&"turista_el_coco_after_3": "what died was the signal: his sister asks who is crying on his phone",

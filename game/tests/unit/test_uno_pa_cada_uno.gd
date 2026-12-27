@@ -100,7 +100,7 @@ func test_whoever_died_reads_how_the_friend_they_watch_does() -> void:
 	assert_eq(_goal(ME).line, "Lele 'tá en el suelo · 41 s")
 	session.body(7).meters.downed = false
 	_at_sea([7])
-	assert_eq(_goal(ME).line, "Aguanta hasta tierra", "their friend is at sea")
+	assert_eq(_goal(ME).line, "Falta llegar a tierra", "their friend is at sea")
 	session.watched = null
 	assert_eq(_goal(ME).line, "", "across, where nobody is watched (SpectateView), and nothing to do but wait")
 

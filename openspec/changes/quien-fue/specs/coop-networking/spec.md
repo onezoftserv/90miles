@@ -49,7 +49,7 @@ Resting SHALL be host state. A peer asks to lie down or to get up for its own pl
 - **THEN** the client's copy has the host's player in the bed and draws the mark over that body
 
 ### Requirement: Staying is everyone's word
-The host SHALL decide a stay. A player's hold on the chair gives their word, and the run ends only once every living player of the run has given it and still keeps it, so no player is ever kept there by the others. The host SHALL take a word back from a player who walks more than 5 tiles away, goes down, is caught, leaves, drops or dies. A downed or dropped living player holds the stay until they are up again or gone. Every peer SHALL hear each word given or taken back (who wants to stay, and how many have still to sit; the one player whose word is the last missing reads that it is theirs; who is not staying after all, whatever took the word back, unless it was their death), and the end, from the host alone. A player who was away when the others stayed SHALL get the same ending when they come back. Solo: the one player's word is everyone's, and nothing is sent.
+The host SHALL decide a stay. A player's hold on the chair gives their word, and the run ends only once every living player of the run has given it and still keeps it, so no player is ever kept there by the others. The host SHALL take a word back from a player who walks more than 5 tiles away, goes down, is caught, leaves, drops or dies. A downed or dropped living player holds the stay until they are up again or gone. Every peer SHALL hear each word given or taken back (who wants to stay, and how many have still to sit; the one player whose word is the last missing reads that it is theirs; who is not staying after all, that player included, in words that hold whatever took the word back, unless it was their death), and the end, from the host alone. A player who was away when the others stayed SHALL get the same ending when they come back. Solo: the one player's word is everyone's, and nothing is sent.
 
 #### Scenario: One word of two
 - **GIVEN** a host and a client on the storm key with the chair open
@@ -59,7 +59,7 @@ The host SHALL decide a stay. A player's hold on the chair gives their word, and
 #### Scenario: Walking away
 - **GIVEN** the client's player has given their word
 - **WHEN** they walk more than 5 tiles from the chair before the host's player sits
-- **THEN** the word is taken back on both peers, the client reads that they got up and the host "Papo ya no se queda a vivir aquí. El viaje sigue.", and the host's player sitting ends nothing
+- **THEN** the word is taken back on both peers, the client reads "Ya no te quedas a vivir aquí. El viaje sigue." and the host "Papo ya no se queda a vivir aquí. El viaje sigue.", and the host's player sitting ends nothing
 
 #### Scenario: Both sit
 - **GIVEN** both players by the chair

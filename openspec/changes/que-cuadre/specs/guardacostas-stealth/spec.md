@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Back aboard is read as back aboard
-When the squad a lure drew is back on its boat, every player who read that the guard had gone ashore SHALL read that they are watching the sea again, also when that boat sends its squad on a sweep in the same instant. That somebody was seen SHALL be read only when the boat's alert has another cause than a sweep. With exactly 1 player, offline, the same.
+When the squad a lure drew is back on its boat, every player who read that the guard had gone ashore SHALL read that they are watching the sea again, also when that boat sends its squad on a sweep in the same instant, except in a squall or in fog, when none of these lines is said ("The guard drawn by your own fire"). That somebody was seen SHALL be read only when the boat's alert has another cause than a sweep. With exactly 1 player, offline, the same.
 
 #### Scenario: Two friends and a sweep that was due
 - **GIVEN** two friends who read that the guard went to look at their smoke, and a boat whose sweep is due

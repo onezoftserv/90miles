@@ -39,4 +39,4 @@ None.
 
 - Code: `LureWatch`, `ShoreJobs`, `VoiceTurns`, `CoopSession`, `SmugglersKeeper`, `CaptureScene`, `LibretaKeeper`, `NpcTalkPanel`, `NpcKeeper`, `NewsKeeper`, `CompanionKeeper`, `InformerKeeper`; words in `hud_text.tres`, `beat_captura_us.tres`, `eusebio_talk.tres`.
 - Sent: the peers robbed, with the word that the smugglers left. The run's state keeps one more flag, `captura_por_separado`. Nothing else is new on the wire.
-- No price, loss or chance changes. A player alone hears about water before food when thirst is what kills their companion, and Eusebio's new greeting; the rest reads as before.
+- No price, loss or chance changes. A player alone hears about water before food when thirst is what kills their companion, Eusebio's new greeting, the whole answer of whoever is won over by a meal or a favour, and that the guard is back at sea when a sweep leaves at once; the rest reads as before.

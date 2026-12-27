@@ -57,7 +57,7 @@ When a player pays a favour, every other player who had heard its offer or its r
 - **THEN** they hear his thanks and no notice shows
 
 ### Requirement: Whoever comes after a friend settled
-A player who first meets a person the party has already settled with SHALL NOT be asked for it again. The informer paid for the day (`greet_paid`) and the inspector bribed for the day (`greet_bribed`) SHALL greet them as somebody whose people have paid, and say until when it lasts; to a player who met them in an earlier run ("NPC memory") each SHALL say so in other words that do not present him. These greetings answer this run, so they come before those a known face hears. The boatman whose motor runs SHALL greet them with the parts and the tow, before any greeting for a face he knows. Nothing about what is owed, taken or paid changes. Solo: the lone player pays after being greeted, so hears the greetings as they were.
+A player who first meets a person the party has already settled with SHALL NOT be asked for it again. The informer paid for the day (`greet_paid`) and the inspector bribed for the day (`greet_bribed`) SHALL greet them as somebody whose people have paid, and say until when it lasts; to a player who met them in an earlier run ("NPC memory") each SHALL say so in other words that do not present him, and so SHALL the inspector to a player of a party already fined in this run, or from which somebody ran ("The inspector knows whom he has stopped"). These greetings answer this run, so they come before those a known face hears. The boatman whose motor runs SHALL greet them with the parts and, while it is still to be had, the tow, before any greeting for a face he knows, and SHALL NOT speak of the motor as broken after it. Once his tow has left with others he SHALL say so to whoever talks to him, and ask for no parts nor speak of the rope. Nothing about what is owed, taken or paid changes. Solo: the lone player pays after being greeted, so hears the greetings as they were.
 
 #### Scenario: The tribute was paid
 - **GIVEN** a host whose player paid Eusebio today, and a client whose player has not met him
@@ -73,6 +73,16 @@ A player who first meets a person the party has already settled with SHALL NOT b
 - **GIVEN** a host whose player brought Yoyo all his parts
 - **WHEN** the client's player meets him
 - **THEN** he says that the motor runs and to tie the raft to his stern, and asks for no parts
+
+#### Scenario: The tow has left
+- **GIVEN** a host whose player brought Yoyo all his parts and set off with his tow, and a client whose player stayed
+- **WHEN** the client's player talks to him, for the first time or again
+- **THEN** he says that the motor runs and that today's tow has left, and asks for nothing
+
+#### Scenario: Fined, and paid for by a friend
+- **GIVEN** a party that Garrido has fined, and a friend who then paid him in advance
+- **WHEN** another player meets him
+- **THEN** he does not present himself: a fine is in his book, the group has paid too, and it lasts until dawn
 
 #### Scenario: Solo meets the informer
 - **GIVEN** one offline player who has not met Eusebio

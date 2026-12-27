@@ -157,11 +157,11 @@ func receive_word(peer: int, stays: bool, left: int, died: bool = false) -> void
 
 
 ## The line this peer reads (Spanish, English): its own word waits for the others, a teammate's names
-## them (and says so when only this peer's is missing), and so does a teammate's word taken back, unless they
-## `died`: that is told as a death.
+## them (and says so when only this peer's is missing), and so does a teammate's word taken back. Whatever took it
+## back (they walked off, fell, or the guard has them) the words hold, but for a death (`died`), told as a death.
 func line_for(peer: int, stays: bool, left: int, died: bool = false) -> Array[String]:
 	var own: bool = peer == multiplayer.get_unique_id()
-	if not stays and not own and died:
+	if not stays and died:
 		return ["", ""]
 	if not stays and own:
 		return [words.line(TAKEN_BACK, "es"), words.line(TAKEN_BACK, "en")]

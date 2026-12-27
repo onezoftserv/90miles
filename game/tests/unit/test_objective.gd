@@ -278,6 +278,54 @@ func test_a_worn_raft_is_mended_first() -> void:
 	assert_ne(_goal(shell).step, Objective.Step.MEND, "good enough to go")
 
 
+# al-caido-lo-suyo: whoever died reads how the party's raft does, as news: nothing sends them anywhere.
+func test_whoever_died_reads_of_the_raft_and_is_sent_nowhere() -> void:
+	var shell := _shell(NIGHT_S)
+	var session := shell.session
+	session._add_player(2)
+	session.body(2).player_input.enabled = false
+	for peer: int in [1, 2]:
+		_empty(session.body(peer).inventory)
+	var gone := session.body(1).meters
+	gone.set_block_signals(true)
+	gone.dead = true
+	gone.set_block_signals(false)
+	session.watched = session.body(2)
+	assert_eq(_goal(shell).step, Objective.Step.GATHER)
+	assert_true(_goal(shell).line.begins_with("Pa' la balsa: 0/"), _goal(shell).line)
+	_fill(_site(shell), 1.0)
+	await wait_process_frames(1)
+	var raft := session.get_node_or_null(^"Raft") as Raft
+	assert_not_null(raft)
+	if raft == null:
+		return
+	session.watched = session.body(2)
+	assert_eq(_goal(shell).line, "La balsa 'tá lista pa' zarpar")
+	assert_eq(_goal(shell, "en").line, "The raft is ready to go")
+	assert_eq(Objective.from(session, 2, shell.island.layout, text, "es").line, "Zarpa pa'l próximo cayo", "whoever is alive is told to")
+	raft.integrity = 18.0
+	assert_eq(_goal(shell).line, "La balsa 'tá floja: 18/100")
+	raft.integrity = raft.max_integrity
+	WeatherManager.sky.start_at(MORNING_S)
+	assert_eq(_goal(shell).line, "Se espera la noche pa' zarpar")
+
+
+# Every goal of whoever looks on is another goal's news: the same slots, other words, and room for them in the row.
+func test_the_lines_of_whoever_looks_on_say_the_same_goals_in_other_words() -> void:
+	var seen: HudText = text.for_watcher()
+	assert_same(seen, text.for_watcher(), "made once")
+	assert_gt(text.watcher_lines.size(), 0)
+	for key: StringName in text.watcher_lines:
+		assert_true(text.objective_lines.has(key), "%s is a goal" % key)
+		for locale: String in ["es", "en"]:
+			var line: String = seen.objective_line(key, locale)
+			assert_ne(line, text.objective_line(key, locale), "%s, %s" % [key, locale])
+			assert_eq(line.count("%d"), text.objective_line(key, locale).count("%d"), line)
+			assert_eq(line.count("%s"), text.objective_line(key, locale).count("%s"), line)
+			assert_lte(HudStyle.text_px(line), ROW_PX, line)
+	assert_eq(seen.objective_line(&"awaited_one", "es"), text.objective_line(&"awaited_one", "es"), "the rest reads the same")
+
+
 func _empty(bag: Inventory) -> void:
 	for i: int in bag.slots.size():
 		bag.take_whole(i)

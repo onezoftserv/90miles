@@ -148,7 +148,8 @@ static func raise_on_landing(session: CoopSession, peer: int, text: HudText, loc
 
 
 ## al-caido-lo-suyo: what whoever died reads of the friend they watch, or null: that they are on the ground, or that the
-## sea is what is left. With their friend about the raft's errands they read those, as the party's news.
+## sea is what is left. With their friend about the raft's errands they read of those, as the party's news and never as
+## an order (`HudText.for_watcher`).
 static func watching(session: CoopSession, text: HudText, locale: String) -> Goal:
 	if not is_instance_valid(session.watched) or session.watched.captive:
 		return null
@@ -239,6 +240,7 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	# watch: nothing with nobody to watch, across already or gone.
 	var looks_on: bool = own != null and own.meters.dead
 	if looks_on:
+		text = text.for_watcher()
 		var seen: Goal = watching(session, text, locale) if is_instance_valid(session.watched) else Goal.new()
 		if seen != null:
 			return seen
@@ -268,7 +270,7 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	if raft != null or (site != null and site.built):
 		if closed:
 			return Goal.new(Step.STORM_WAIT, text.objective_line(&"storm_wait", locale))
-		return launch(session, layout, text, locale)
+		return launch(session, layout if not looks_on else null, text, locale)
 	if way != null:
 		return _by_way(way, session, peer, closed, text, locale)
 	if site == null or site.recipe == null:

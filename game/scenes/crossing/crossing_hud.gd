@@ -813,11 +813,12 @@ func _opening_line(crossing: Crossing, locale: String) -> String:
 		var page: String = strait.opening_line(clock_s, locale, eased, _fisherman(crossing) != null, way, held)
 		if not page.is_empty():
 			return page
-	if not crossing.in_stream:
-		return crossing.cutter.opening_line(crossing, clock_s, locale, _viewer())
-	if clock_s < text.stream_line_s:
+	if crossing.in_stream and clock_s < text.stream_line_s:
 		return _stream_line(crossing, locale)
-	return crossing.cutter.opening_line(crossing, clock_s - text.stream_line_s, locale, _viewer())
+	# al-caido-lo-suyo: how to keep out of the cutter's light asks for hands: whoever is down is spared it.
+	if _is_down(crossing):
+		return ""
+	return crossing.cutter.opening_line(crossing, clock_s - (text.stream_line_s if crossing.in_stream else 0.0), locale, _viewer())
 
 
 # un-texto-a-la-vez: how the drift takes the vessel, for the pages a crossing opens with. The host works it out before
@@ -835,9 +836,11 @@ func _stream_line(crossing: Crossing, locale: String) -> String:
 	var mode: CrossingDrift.Mode = _course_mode(crossing)
 	if mode == CrossingDrift.Mode.NONE and CrossingDrift.cap_of(crossing.route) > 0.0:
 		return ""
+	# al-caido-lo-suyo: whoever is down is told to hold nothing: that the course is held, or no word.
+	var down: bool = _is_down(crossing)
 	if mode != CrossingDrift.Mode.HELD:
-		return _in_other_words("corriente", text.stream_opening, locale)
-	if crossing.drift.is_navigator(crossing.body_of(_viewer())):
+		return _in_other_words("corriente", text.stream_opening, locale) if not down else ""
+	if not down and crossing.drift.is_navigator(crossing.body_of(_viewer())):
 		return _in_other_words("corriente_tuya", text.stream_opening_yours, locale)
 	return _in_other_words("corriente_sola", text.stream_opening_crew, locale)
 

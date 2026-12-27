@@ -1,16 +1,47 @@
+## MODIFIED Requirements
+
+### Requirement: A player on the ground is told what gets them up
+While the local player is downed or in a last stand the objective row SHALL say so before any other goal, in the session's language, with the whole seconds left (a second begun counts), in the kit's yellow: with a teammate standing who could come, "En el suelo: pide agua · 72 s" ("You're down: ask for water · 72 s"); with nobody who could come and something in the bag that would stand the player up now, "En el suelo: tómate algo · 9 s" ("You're down: drink something · 9 s"); with nobody and nothing, "En el suelo y sin na' que tomar · 9 s" ("Down, with nothing to drink · 9 s"); on a crossing, where nobody drinks, "Sin fuerzas: aguanta hasta tierra · 60 s" ("Out of strength: hold on till land · 60 s"); across already, while the others are still to land, "Llegaste, pero no te puedes parar" ("You made it, but you can't stand up"), with no seconds ("A friend down across the sea"). Something that would stand them up is an item whose reviving use the host would accept this moment, so a coconut counts only with a blade. The dead and captives read no such line. Every line fits the row. With exactly 1 player, offline, the lines are those of nobody who could come.
+
+#### Scenario: Alone with water in the bag
+- **GIVEN** a solo player, offline, on land on run 1 with driftwood and a rain cup in the bag
+- **WHEN** their health reaches 0
+- **THEN** the row reads "En el suelo: tómate algo · 12 s" in yellow, and after they drink and stand it is the usual goal in its usual colour
+
+#### Scenario: Alone with nothing
+- **GIVEN** a solo player, offline, with only driftwood
+- **WHEN** their health reaches 0
+- **THEN** the row reads "En el suelo y sin na' que tomar · 12 s"
+
+#### Scenario: A coconut and no blade
+- **GIVEN** a solo player in a last stand with a coconut and nothing that opens it
+- **THEN** the row says there is nothing to drink; with a knife in the bag too, it says to drink
+
+#### Scenario: A friend stands
+- **GIVEN** two players on an island, the local one downed and the other standing
+- **THEN** the row reads "En el suelo: pide agua · 90 s"
+
+#### Scenario: Across on the ground
+- **GIVEN** two friends, one of whom landed on the ground while the other is still to come
+- **THEN** the first one's row reads "Llegaste, pero no te puedes parar", with no seconds, and once the other lands "En el suelo: pide agua" with the seconds that were left
+
 ## ADDED Requirements
 
 ### Requirement: What whoever died reads
-A player who died and watches the others, wherever they fell, SHALL be given no errand, and what the bag they left holds counts for nobody. While the friend they watch lies on the ground, also when that is the last one alive, their goal row SHALL say so with the seconds left ("Papo 'tá en el suelo · 41 s"), in the color of a warning; while that friend is on a crossing, "Aguanta hasta tierra"; with nobody to watch, as when everybody is across, nothing. Otherwise the row gives the party's news: what the stage being worked lacks, or who has the rest. A companion's death SHALL reach them in words of their own, which ask them neither to eat nor to take anything along. A page of the libreta that was waiting when they died SHALL NOT open; it stays written. With exactly 1 player a death ends the run.
+A player who died and watches the others, wherever they fell, SHALL be given no errand, and what the bag they left holds counts for nobody. While the friend they watch lies on the ground, also when that is the last one alive, their goal row SHALL say so with the seconds left ("Papo 'tá en el suelo · 41 s"), in the color of a warning; while that friend is on a crossing, that land is yet to be reached ("Falta llegar a tierra"); with nobody to watch, as when everybody is across, nothing. Otherwise the row gives the party's news, and never as an order (data, `watcher_lines`): what the stage being worked lacks ("Pa' la balsa: 2/5 sogas"), who has the rest, how far the work is, that the raft is loose, that the dark or the end of the hurricane is waited for, or that the raft or another way off is ready. A companion's death SHALL reach them in words of their own, three ways of them, which ask them neither to eat nor to take anything along. A page of the libreta that was waiting when they died SHALL NOT open; it stays written. With exactly 1 player a death ends the run.
 
 #### Scenario: The friend at sea
 - **GIVEN** Maikel dead on the first island and Yuni alone on the raft
 - **WHEN** he looks at the goal row
-- **THEN** it reads "Aguanta hasta tierra" and not what a new raft would take
+- **THEN** it reads "Falta llegar a tierra" and not what a new raft would take
 
 #### Scenario: All of it in a friend's bag
 - **GIVEN** Maikel dead, and Yuni carrying all the stage lacks while the build still lacks wood
 - **THEN** his row reads "Yuni trae lo que falta"
+
+#### Scenario: The raft is ready
+- **GIVEN** Maikel dead, and Yuni on her feet beside the finished raft, with the patrol boat out by day and then at night
+- **THEN** her row says to wait for the dark and then to set off, and his that the dark is waited for and then that the raft is ready
 
 #### Scenario: The friend falls
 - **WHEN** Yuni goes down with 41 s left

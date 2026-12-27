@@ -62,8 +62,8 @@ id = &"tumbar_la_pared"
 label_es = "Tumbar la pared: sale entera, pero suena"
 label_en = "Knock the wall down: it comes out whole, but loud"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_wall_raft"), SubResource("Effect_wall_noise"), SubResource("Effect_wall_report")])
-outcome_es = "¡Abajo la pared! La balsa salió entera... y el estruendo se oyó en to' el cayo."
-outcome_en = "Down comes the wall! The raft came out whole... and the crash was heard all over the cay."
+outcome_es = "¡Abajo la pared! La balsa de la sala salió entera... y el estruendo se oyó en to' el cayo."
+outcome_en = "Down comes the wall! The living-room raft came out whole... and the crash was heard all over the cay."
 
 [sub_resource type="Resource" id="Condition_mecanico"]
 script = ExtResource("4_condition")

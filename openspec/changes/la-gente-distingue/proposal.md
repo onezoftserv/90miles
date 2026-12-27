@@ -17,7 +17,7 @@ Two friends played side by side and what each one read was compared. The people 
 - Yoyo, Eusebio and Garrido greet whoever comes after a friend settled as somebody whose people have already paid.
 - The robber of a camp reads that they did it; the others read who.
 
-A player alone reads what they read before, but for the robbery, which now says "you robbed them" in Spanish as it did in English.
+A player alone reads what they read before, but for the robbery, which now says "you robbed them" in Spanish as it did in English, and for an errand asked in a low voice under Garrido's eye, which is now in their libreta.
 
 ## Capabilities
 

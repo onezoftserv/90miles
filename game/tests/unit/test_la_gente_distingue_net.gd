@@ -254,6 +254,14 @@ func _the_inspector(host: GameShell, papo: GameShell, yuni: PlayerBody, his: Pla
 	_forget(hosts, GARRIDO, his)
 	_use(garrido, his)
 	await _heard(papo, [&"garrido_greet_bribed_otra_vez_1", &"garrido_greet_bribed_2"], "a face from another run is not told his name again")
+	# la-ultima-lectura "The inspector knows whom he has stopped", with a friend who has paid since.
+	for flag: StringName in [InspectorKeeper.FINED_FLAG, InspectorKeeper.CALLED_FLAG]:
+		host.session.run_record.set_flag(flag)
+		_forget(hosts, GARRIDO, his)
+		_use(garrido, his)
+		var first: StringName = &"garrido_greet_bribed_multa_1" if flag == InspectorKeeper.FINED_FLAG else &"garrido_greet_bribed_fuga_1"
+		await _heard(papo, [first, &"garrido_greet_bribed_2"], "%s: he needs no introduction" % flag)
+		host.session.run_record.clear_flag(flag)
 
 
 # `notice` shows on `shell`'s HUD, once what was there before it (a landing's own words) has been read.
@@ -338,6 +346,17 @@ func _the_boatman(host: GameShell, papo: GameShell, yuni: PlayerBody, his: Playe
 	NpcKeeper.of(papo.session).last_heard = []
 	_use(yoyo, his)
 	await _heard(papo, [&"yoyo_greet_remolque_1"], "he asks for no parts he has")
+	# What he says of the weather after it is not that the motor is broken.
+	for line: StringName in [&"yoyo_noticias_turbonada", &"yoyo_noticias_neblina_b", &"yoyo_noticias_caloron_b"]:
+		var says := hosts.talk_of(YOYO).line(line)
+		assert_true(says.conditions.any(func(each: ConditionData) -> bool: return each.negate and each.ref_id == &"lanchero_tow"), "%s" % line)
+	# His tow goes with the first raft that leaves (LancheroTow.applied): whoever stays is not asked for parts he has.
+	host.session.run_record.clear_flag(&"lanchero_tow")
+	_use(yoyo, his)
+	await _heard(papo, [&"yoyo_sin_remolque_1"], "the rope is gone too")
+	_forget(hosts, YOYO, his)
+	_use(yoyo, his)
+	await _heard(papo, [&"yoyo_sin_remolque_1"], "also to a face he knows, met for the first time in the run")
 
 
 # Papo dials the code: he reads what the lock did, Yuni who opened it. Forced, the same the other way round.
