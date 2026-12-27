@@ -4,7 +4,8 @@ extends Control
 ## see it. A pointed spot gets four corners in the pointer's clothing colour and a plate over it, "Papo:
 ## ¡Mira! Coco", naming what this peer sees there; it follows a creature that walks. Out of view, the
 ## plate stands at the frame's edge with an arrow. A phrase said out of view, whose bubble nobody here
-## could read, gets the same plate and arrow, and so does (una-vuelta-mas) one said from behind the HUD's windows.
+## could read, gets the same plate and arrow. una-vuelta-mas, lo-que-no-cupo: one said in view whose bubble found no
+## room gets them at the nearest place that is free. Phrases are told at sea too, and with a list or a sign open.
 ## One of each a player, the newest. It sends only this player's own pointing and changes nothing of the run.
 ## Solo has none.
 
@@ -22,15 +23,19 @@ const CORNER_PX: float = 8.0
 const RISE_PX: float = 14.0
 const SLIDE_STEP_PX: float = 8.0
 const SLIDE_TRIES: int = 24
+const NEAR_GAP_PX: float = 2.0
 const CUE: StringName = &"ping_mark"
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 var avoid: Callable = func() -> Array[Rect2]: return []
+## A screen, a list, a trade or a sign is open: no spot is marked.
 var held: bool = false
+## lo-que-no-cupo: a screen covers the run: no phrase either.
+var screen_shown: bool = false
 ## con-ojos-frescos: what a plate over a spot also keeps off while there is another side for it: the names over the
-## friends' heads, and this player's own figure. RunHud sets it.
+## friends' heads, and the players' figures. RunHud sets it.
 var spare: Callable = func() -> Array[Rect2]: return []
 ## Whose arrow art the plates at the edge carry.
 var arrows: TeammatePointers = null
@@ -44,7 +49,7 @@ class Shout:
 	extends RefCounted
 
 	var peer_id: int = 0
-	## A pointed spot; otherwise a phrase, shown only while its speaker is out of view.
+	## A pointed spot; otherwise a phrase, shown only while its speaker is out of view or its bubble had no room.
 	var marks_spot: bool = false
 	## The spot in session coordinates, and the thing there it follows (or the speaker).
 	var at: Vector2 = Vector2.ZERO
@@ -58,6 +63,9 @@ class Shout:
 	var octant: int = -1
 	## una-vuelta-mas: which side of its spot the plate took (an index of `_beside`'s), or -1 before it has one.
 	var side: int = -1
+	## lo-que-no-cupo: a phrase's own bubble, and whether it had no room when last seen: the plate outlives it.
+	var bubble: SpeechBubble = null
+	var tucked: bool = false
 
 
 func _init() -> void:
@@ -132,19 +140,51 @@ func _on_phrase(peer_id: int, _slot: int) -> void:
 	if peer_id == local_peer or bubble == null:
 		return
 	# Somebody in another place (at sea, on the island left behind, waiting on the next shore) is heard with no
-	# bubble in sight: whoever watches a friend sees with that friend's eyes.
-	var eyes: int = session.peer_of(session.watched) if is_instance_valid(session.watched) else local_peer
-	if not speaker.is_visible_in_tree() or session.off_island(peer_id) != session.off_island(eyes):
+	# bubble in sight.
+	if not speaker.is_visible_in_tree() or not _together(peer_id):
 		said_elsewhere.emit("%s: %s" % [session.player_name(peer_id), bubble.text])
 		return
 	var shout: Shout = _add(peer_id, false, bubble.text, SHOUT_S)
 	if shout != null:
 		shout.follows = speaker
+		shout.bubble = bubble
 
 
-# A new one of its kind for `peer_id`, in place of the last; null when the two are not on one island.
+# lo-que-no-cupo: whose eyes this player sees with: a friend's while they watch one, their own as a crab.
+func _eyes() -> int:
+	return local_peer if Cangrejos.of(session).has(local_peer) else EarSpot.peer(session, local_peer)
+
+
+# A crab is always ashore, beside somebody living.
+func _is_ashore(peer_id: int) -> bool:
+	return Cangrejos.of(session).has(peer_id) or not session.off_island(peer_id)
+
+
+# lo-que-no-cupo: whether `peer_id`'s player and `_eyes` are in one place: one island, or one crossing.
+func _together(peer_id: int) -> bool:
+	var eyes: int = _eyes()
+	if _is_ashore(peer_id) and _is_ashore(eyes):
+		return true
+	var mine: Crossing = Crossing.ridden_by(session, eyes)
+	return mine != null and mine == Crossing.ridden_by(session, peer_id)
+
+
+# Whether `shout` is still about where this player is. A word said in one place is not read in the next, as with the
+# bubbles (CoopSession.fall_silent). One whose speaker and reader part before it could be read goes to the notice row.
+func _is_here(shout: Shout) -> bool:
+	if shout.marks_spot:
+		return _is_ashore(_eyes())
+	if _together(shout.peer_id):
+		return true
+	if _is_ashore(shout.peer_id) != _is_ashore(_eyes()) and shout.left_s > SHOUT_S / 2.0:
+		said_elsewhere.emit(shout.text)
+	return false
+
+
+# A new one of its kind for `peer_id`, in place of the last; null when the two are not in one place. Nobody points
+# at the sea from a crossing.
 func _add(peer_id: int, marks_spot: bool, words: String, seconds: float) -> Shout:
-	if session.off_island(peer_id) or session.off_island(local_peer):
+	if not _together(peer_id) or (marks_spot and not _is_ashore(_eyes())):
 		return null
 	shouts.erase(shout_of(peer_id, marks_spot))
 	var shout := Shout.new()
@@ -157,36 +197,50 @@ func _add(peer_id: int, marks_spot: bool, words: String, seconds: float) -> Shou
 	return shout
 
 
-## Ages the shouts and places them for this frame.
+## Ages the shouts and places them for this frame. In the reader's own seconds: a host's world runs faster while the
+## party rests.
 func tick(delta: float = 0.0) -> void:
 	if shouts.is_empty():
 		return
 	var kept: Array[Shout] = []
 	var blocked: Array[Rect2] = []
 	blocked.assign(avoid.call())
-	var away: bool = held or not is_instance_valid(session) or session.off_island(local_peer)
+	var gone: bool = not is_instance_valid(session)
 	for shout: Shout in shouts:
-		shout.left_s -= maxf(delta, 0.0)
-		var lost: bool = not shout.marks_spot and not is_instance_valid(shout.follows)
-		if shout.left_s <= 0.0 or lost:
+		shout.left_s -= EarClock.s(maxf(delta, 0.0))
+		var lost: bool = gone or (not shout.marks_spot and not is_instance_valid(shout.follows))
+		if shout.left_s <= 0.0 or lost or not _is_here(shout):
 			continue
 		kept.append(shout)
+		var was: Rect2 = shout.plate
 		shout.plate = Rect2()
-		if not away:
-			_place(shout, blocked)
+		if not (held if shout.marks_spot else screen_shown):
+			_place(shout, blocked, was)
 	shouts = kept
 	queue_redraw()
 
 
-func _place(shout: Shout, blocked: Array[Rect2]) -> void:
+# `was`: where its plate stood the frame before.
+func _place(shout: Shout, blocked: Array[Rect2], was: Rect2) -> void:
 	if is_instance_valid(shout.follows) and shout.follows.is_inside_tree():
 		shout.at = session.to_local(shout.follows.global_position)
 	shout.point = to_hud.call(session.get_global_transform_with_canvas() * shout.at)
 	var size := Vector2(ceilf(_width(shout.text)) + PAD_PX * 2.0, PLATE_HEIGHT)
 	shout.octant = -1
-	if SiteArrow.VIEW.has_point(shout.point) and not _is_tucked(shout):
+	# While their bubble can be read it is enough, also with their feet just out of the picture.
+	if not shout.marks_spot and not _is_tucked(shout):
+		return
+	if SiteArrow.VIEW.has_point(shout.point):
 		if shout.marks_spot:
 			shout.plate = _beside(shout.point, size, blocked, shout)
+		else:
+			size.x += SiteArrow.ARROW_SIZE.x + PAD_PX
+			var kept_off: Array[Rect2] = blocked.duplicate()
+			kept_off.append_array(spare.call())
+			shout.plate = _near(shout.point, size, blocked, kept_off, was)
+			shout.octant = posmod(roundi((shout.point - shout.plate.get_center()).angle() / (PI / 4.0)), 8)
+			if shout.plate.has_area():
+				blocked.append(shout.plate)
 		return
 	shout.octant = SiteArrow.octant_of(shout.point)
 	size.x += SiteArrow.ARROW_SIZE.x + PAD_PX
@@ -194,6 +248,9 @@ func _place(shout: Shout, blocked: Array[Rect2]) -> void:
 	var from: Vector2 = SiteArrow.place(shout.point).get_center() - size / 2.0
 	var rect := Rect2(from.clamp(frame.position, frame.end - size).floor(), size)
 	shout.plate = TeammatePointers.clear_place(rect, blocked, SLIDE_STEP_PX, SLIDE_TRIES)
+	# lo-que-no-cupo: with that edge taken (a notice, a line of one's own), a step inside the picture.
+	if not shout.plate.has_area():
+		shout.plate = _near(rect.get_center(), size, blocked, blocked, was)
 	if shout.plate.has_area():
 		blocked.append(shout.plate)
 
@@ -221,12 +278,43 @@ func _beside(point: Vector2, size: Vector2, blocked: Array[Rect2], shout: Shout 
 	return places[side]
 
 
-# una-vuelta-mas: whether a phrase's own bubble finds no room to be read (SpeechBubble.tucked).
+# lo-que-no-cupo: the place nearest `point` for a plate of `size` that touches none of `blocked`: the one it has
+# (`was`) while that is free, else one that covers nobody either (`kept_off`: `blocked`, the names and the players),
+# else any. Empty where there is none.
+static func _near(point: Vector2, size: Vector2, blocked: Array[Rect2], kept_off: Array[Rect2], was: Rect2 = Rect2()) -> Rect2:
+	if was.size == size and not _touches(was, blocked):
+		return was
+	var clear: Rect2 = _nearest(point, size, kept_off)
+	return clear if clear.has_area() else _nearest(point, size, blocked)
+
+
+# Over, under or beside whatever is in the way.
+static func _nearest(point: Vector2, size: Vector2, blocked: Array[Rect2]) -> Rect2:
+	var frame: Rect2 = SiteArrow.frame
+	var from: Vector2 = point - size / 2.0
+	var lefts: Array[float] = [from.x]
+	var tops: Array[float] = [from.y]
+	for rect: Rect2 in blocked:
+		lefts.append_array([rect.position.x - size.x - NEAR_GAP_PX, rect.end.x + NEAR_GAP_PX])
+		tops.append_array([rect.position.y - size.y - NEAR_GAP_PX, rect.end.y + NEAR_GAP_PX])
+	var best := Rect2()
+	var best_way: float = INF
+	for left: float in lefts:
+		for top: float in tops:
+			var place := Rect2(Vector2(left, top).clamp(frame.position, frame.end - size).floor(), size)
+			var way: float = place.get_center().distance_squared_to(point)
+			if way < best_way and not _touches(place, blocked):
+				best = place
+				best_way = way
+	return best
+
+
+# una-vuelta-mas: whether a phrase's own bubble found no room to be read (SpeechBubble.tucked). Once the bubble has
+# gone, as it was then: a phrase nobody could read keeps its plate for the whole of its time.
 func _is_tucked(shout: Shout) -> bool:
-	if shout.marks_spot or not is_instance_valid(shout.follows):
-		return false
-	var bubble := shout.follows.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
-	return bubble != null and bubble.tucked
+	if is_instance_valid(shout.bubble) and not shout.bubble.is_queued_for_deletion():
+		shout.tucked = shout.bubble.tucked
+	return shout.tucked
 
 
 static func _touches(place: Rect2, taken: Array[Rect2]) -> bool:
