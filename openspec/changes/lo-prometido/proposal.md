@@ -11,7 +11,7 @@ say on the screen something that is not so.
 - The second press of a launch goes only if it leaves the friends the first one named. If another would stay, it warns again.
 - With two friends rowed away by the guard together, the tide counts both for the raft it brings back, not only the last.
 - A broken raft floats again with wood from several bags: two friends in the water with one piece each are enough, as the
-  line says ("Con 2 maderas se reflota").
+  line says ("Vuelve con 2 maderas y flota").
 - Whoever loses the line while everybody else already waits on the next shore reads the 30 s their place is really kept,
   not 90.
 - Binoculars or a board in the hand of somebody too tired to leave name nobody as staying.

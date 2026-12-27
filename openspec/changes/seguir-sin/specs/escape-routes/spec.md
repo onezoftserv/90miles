@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Going on without waiting
-When at least one player waits alive on the next shore and every living player still on the island reads "En la luna" (ui-shell "Teammate state word"), any of those who wait MAY ask the host to go on. It SHALL NOT be offered while one of those ashore has no signal, is disconnected, or is on a route, nor while a call is already on. The host SHALL then call the ones ashore for 30 s, counted by each one's own copy of the game from when the call shows there. Any key, button, touch or real move of the mouse of theirs, in any window, SHALL stop the call for everybody; a mouse nudged by a table is nobody. Only when the copy of every called player has said that nobody answered SHALL the party go on: each called player lands with the rest, alive, with what they carry and their meters as they were, and every living companion still on the island comes too, but one who was asked to stay there. From the journey's last island there is nowhere to land, so the run SHALL end there for everybody as when the last friend crosses, and whoever was carried over arrived too, by the way off of a friend who waited. Nobody else can say it for them, and a word that comes sooner than the time allows is not believed. With no word from them 8 s past the time, or when what allowed the call is no longer so, the call SHALL end with nothing changed. Solo: nobody waits, so nothing is offered, asked or sent.
+When at least one player waits alive on the next shore and every living player still on the island reads "En la luna" (ui-shell "Teammate state word"), any of those who wait MAY ask the host to go on. It SHALL NOT be offered while one of those ashore has no signal, is disconnected, or is on a route, nor while a call is already on. The host SHALL then call the ones ashore for 30 s, counted by each one's own copy of the game from when the call shows there. Any key, button, touch or real move of the mouse of theirs, in any window, SHALL stop the call for everybody; a mouse nudged by a table is nobody. Only when the copy of every called player has said that nobody answered SHALL the party go on: each called player lands with the rest, alive, with what they carry and their meters as they were, and every living companion still on the island comes too, but one who asked to stay there. From the journey's last island there is nowhere to land, so the run SHALL end there for everybody as when the last friend crosses, and whoever was carried over arrived too, by the way off of a friend who waited. Nobody else can say it for them, and a word that comes sooner than the time allows is not believed. With no word from them 8 s past the time, or when what allowed the call is no longer so, the call SHALL end with nothing changed. Solo: nobody waits, so nothing is offered, asked or sent.
 
 #### Scenario: Nobody answers
 - **GIVEN** Yuni and chela on the next shore, and Papo ashore reading "En la luna" with 2 rope and thirst 41
@@ -29,7 +29,7 @@ When at least one player waits alive on the next shore and every living player s
 - **THEN** nobody is called and nobody is moved
 
 #### Scenario: From the last island
-- **GIVEN** two players on the journey's last island, one of whom crossed, and Tomás, asked to stay there
+- **GIVEN** two players on the journey's last island, one of whom crossed, and Tomás, who has asked to stay there
 - **WHEN** the other asks to go on and nobody answers
 - **THEN** both screens show the run's summary under "Llegaste", with the same ending, and it says that Tomás stayed
 
