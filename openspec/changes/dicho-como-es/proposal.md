@@ -15,6 +15,7 @@ Read in two windows and in runs drawn picture by picture (2026-12-23 and 2026-12
 - The newcomer reads "Llegaste. Los tuyos andan por aquí.", true near and far.
 - A page of the notice row stays 6 s, or as long as the row's own count says it takes to read.
 - The wreck's word is what lies there: "chaleco vacío".
+- News that waits behind a refusal is read before the next page of a hint, which used to take its place in the line, so that the news was never read.
 - No number of the game moves.
 
 ## Capabilities
@@ -24,10 +25,10 @@ Read in two windows and in runs drawn picture by picture (2026-12-23 and 2026-12
 ### Modified Capabilities
 - `survival-meters`: a new requirement beside "A day in the family's bed", "The hour a bed lets go".
 - `ui-shell`: two new requirements, "The hurricane from under a roof" and "A stranger's raft is not yours".
-- `inventory-hud`: "Pages wait their turn", how long a page is shown; its last rules stand apart as "What a page gives way to", unchanged.
+- `inventory-hud`: "Pages wait their turn", how long a page is shown; its last rules stand apart as "What a page gives way to", which now names the news that waits.
 
 ## Impact
 
-- `game/scripts/world/rest_keeper.gd`, `game/scenes/ui/hurricane_watch.gd`, `game/scenes/ui/notice_pages.gd`, `game/scripts/world/hurricane_tuning.gd`.
+- `game/scripts/world/rest_keeper.gd`, `game/scenes/ui/hurricane_watch.gd`, `game/scenes/ui/notice_pages.gd`, `game/scenes/ui/hud_notice.gd`, `game/scripts/world/hurricane_tuning.gd`.
 - Texts: `hud_text.tres`, `hurricane_tuning.tres`, `voz_propia.tres`, `llegadas_tuning.tres`, `animo_auras.tres`.
 - Tests: `test_dicho_como_es_solo.gd` (one player, offline), and four that pinned the old words or the old 6 s.

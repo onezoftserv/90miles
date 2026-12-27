@@ -203,7 +203,7 @@ func _slot_taken(slot: int) -> bool:
 # water, at sea, by a palm, or on an island with no shade (never at sea, where the water is no place to cool).
 # por-que-se-mueve: a swimmer's set may have its own twin for a crossing, where nothing in the bag stops the blood.
 func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: PlayerBody) -> StringName:
-	if key.begins_with(HEAT_KEYS) and spoken.count(GLARE_KEY) > 0 and NorteTuning.standard().clouds(session.sky.norte):
+	if key.begins_with(HEAT_KEYS) and spoken.count(GLARE_KEY) > 0 and session.sky != null and NorteTuning.standard().clouds(session.sky.norte):
 		key = GLARE_KEY
 	var wet := StringName(key + IN_WATER_SUFFIX)
 	var swims: bool = spoken.count(wet) > 0 and player.movement_state == MovementStep.Move.SWIM

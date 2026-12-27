@@ -1,12 +1,17 @@
 ## ADDED Requirements
 
 ### Requirement: What a page gives way to
-The answer to what a player just did SHALL go over a page of the notice row that is on show, and the rest of the pages after it. What no longer holds SHALL be dropped: the fork's pages (what is ahead, and what is still to be seen beyond it) when the heading is turned or held, and every page once the player is away from the island. Each player's own screen, the same with exactly 1 player, offline.
+The answer to what a player just did SHALL go over a page of the notice row that is on show, and the rest of the pages after it. News that waits behind such an answer SHALL be read before the next page, as news on show is. What no longer holds SHALL be dropped: the fork's pages (what is ahead, and what is still to be seen beyond it) when the heading is turned or held, and every page once the player is away from the island. Each player's own screen, the same with exactly 1 player, offline.
 
 #### Scenario: Solo, a rope tied in the middle of a hint
 - **GIVEN** one offline player whose row shows the first page of a hint
 - **WHEN** they put a rope into the raft
 - **THEN** the row says what went in, and then the hint's next page
+
+#### Scenario: News behind a refusal
+- **GIVEN** a player who was just refused something, with news waiting behind the refusal and a hint still to be said
+- **WHEN** the refusal goes
+- **THEN** the news is read, and then the hint
 
 #### Scenario: Solo, under way before the fork is said
 - **GIVEN** one offline player with the fork's line still waiting

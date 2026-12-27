@@ -2044,6 +2044,8 @@ func _watch_bow(delta: float) -> void:
 	if watch != lookout:
 		lookout = watch
 		_dirty = true
+	if lookout != 0 and is_instance_valid(_session):
+		_session.keeps_watch(lookout)
 	var lead: float = maxf(early_lead_s(), tuning.lamp_lead_s if farol_lit() else 0.0)
 	if lead <= 0.0:
 		return

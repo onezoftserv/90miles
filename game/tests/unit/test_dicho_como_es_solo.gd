@@ -1,6 +1,6 @@
 extends GutTest
 ## dicho-como-es with exactly 1 player, offline (survival-meters "A day in the family's bed", ui-shell "Telling
-## the hurricane", inventory-hud "Pages wait their turn"): five things that were said a little off, seen in two
+## the hurricane", inventory-hud "Pages wait their turn"): what was said a little off, seen in two
 ## windows and in whole runs. The bed said "you get up at 22:30" with the clock at 22:57; whoever was already under
 ## the family's roof told themselves to get inside; a newcomer read that their people were "somewhere on this
 ## island" with a friend standing beside them; and a long page left before the row's own count said it was read.
@@ -131,6 +131,26 @@ func test_the_wrecked_raft_of_others_is_not_called_yours() -> void:
 	assert_false(aura.why("en").contains("raft"), aura.why("en"))
 	var piece := load("res://resources/set_pieces/balsa_rota.tres") as SetPieceData
 	assert_string_contains(piece.description_es, aura.why("es"), "it names what lies there")
+
+
+# What a player was just refused is on the row, news waits behind it, and a hint has a page to say: the page used
+# to take the news' place in the line, and the news was never read.
+func test_a_page_does_not_push_off_news_that_waits() -> void:
+	var notice := NOTICE_SCENE.instantiate() as HudNotice
+	add_child_autofree(notice)
+	notice.set_process(false)
+	notice.show_line("El machete no corta agua.", 3.0, HudNotice.Priority.REFUSAL)
+	notice.show_line("El mar trajo otra vez lo de Papo.", 4.0, HudNotice.Priority.NEWS)
+	assert_eq(notice.waiting_text(), "El mar trajo otra vez lo de Papo.", "it waits its turn")
+	assert_true(notice.shows_news(), "news has the row, on show or waiting for it")
+	notice.pages.add("Una pista larga.", &"prueba")
+	for i: int in 400:
+		notice._process(STEP_S)
+		notice.pages.step(STEP_S)
+		if notice.shown_text() == "El mar trajo otra vez lo de Papo.":
+			break
+	assert_eq(notice.shown_text(), "El mar trajo otra vez lo de Papo.", "it is read after the refusal")
+	assert_eq(notice.pages.left(), 1, "and the hint waits for it")
 
 
 # The mangrove's way off, as the row says it: two pages, both longer than PAGE_S by the row's own count.

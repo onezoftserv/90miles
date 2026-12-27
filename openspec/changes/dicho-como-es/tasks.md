@@ -7,6 +7,7 @@
 ## 2. The pages
 
 - [x] 2.1 `NoticePages.page_s`: 6 s, or the row's own reading time when it is longer
+- [x] 2.2 `HudNotice.shows_news`: news that waits counts too
 
 ## 3. Tests
 
