@@ -1,6 +1,6 @@
 # Texts of a-dos-pantallas
 
-110 texts, new or reworded, of the six changes that came out of reading whole runs of two friends on both screens: `a-dos-pantallas`, `a-bordo-con-nombre`, `la-gente-distingue`, `quien-fue`, `que-cuadre` and `al-caido-lo-suyo`. Made from the data by comparing it with main; the title of each table is its file, and "Before" is the Spanish that was there, or "new".
+130 texts, new or reworded, of the six changes that came out of reading whole runs of two friends on both screens: `a-dos-pantallas`, `a-bordo-con-nombre`, `la-gente-distingue`, `quien-fue`, `que-cuadre` and `al-caido-lo-suyo`. Made from the data by comparing it with main; the title of each table is its file, and "Before" is the Spanish that was there, or "new".
 
 ## alfredo_talk
 
@@ -13,6 +13,7 @@
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
 | `desarmarla outcome` | La balsa de la sala, desarmá. Las cámaras salieron enteras; el piso, a pedazos. | The living-room raft, taken apart. The tubes came out whole; the deck, in pieces. | Desarmá. Las cámaras salieron enteras; el piso, a pedazos. |
+| `tumbar_la_pared outcome` | ¡Abajo la pared! La balsa de la sala salió entera... y el estruendo se oyó en to' el cayo. | Down comes the wall! The living-room raft came out whole... and the crash was heard all over the cay. | ¡Abajo la pared! La balsa salió entera... y el estruendo se oyó en to' el cayo. |
 | `por_la_ventana outcome` | La balsa de la sala, de canto, despacito, por la ventana... ¡y salió! Ni un rasguño, ni un ruido. | The living-room raft, on its edge, slowly, through the window... and it's out! Not a scratch, not a sound. | De canto, despacito, por la ventana... ¡y salió! Ni un rasguño, ni un ruido. |
 
 ## beat_captura_us
@@ -35,6 +36,7 @@
 | `caridad_el_queroseno_met_after_1` | Su gente ya me trajo el queroseno. Esta noche el faro prende, y ustedes salen debajo de la luz. | Your people already brought me the kerosene. Tonight the lighthouse is lit, and you set out under its light. | Sus amigos ya me trajeron el queroseno. Esta noche el faro prende, y ustedes salen debajo de la luz. |
 | `caridad_la_carta_after_1` | Que la carta para mi hermano Octavio no se moje. Lo demás lo aguanta: ya ha esperado bastante. | Do not let the letter to my brother Octavio get wet. It can take the rest: it has waited long enough. | ¿Todavía tiene la carta? Cuídela del agua. Lo demás lo aguanta: ya ha esperado bastante. |
 | `caridad_la_carta_after_told_1` | La carta para mi hermano va igual, aunque Octavio ya no esté. Y que se lea en voz alta, donde él descanse. | The letter to my brother goes all the same, even with Octavio gone. And let it be read aloud, wherever he lies. | Lleve la carta igual. Ya se lo dije: léala en voz alta donde esté él. |
+| `caridad_ending_credits_los_que_llegamos_b` | En el cayo del faro, Caridad guardó un asiento al lao de la lámpara y dejó la puerta sin tranca. A quien falta ella no le pone cero: le pone «pendiente». | On the lighthouse cay, Caridad kept a seat by the lamp and left the door unbarred. She never fails whoever's missing: she writes "incomplete." | the English: On the lighthouse cay, Caridad kept a seat by the lamp and left the door unbarred. She doesn't fail the ones who are missing. She marks them "incomplete." |
 
 ## cofre_del_capitan
 
@@ -122,6 +124,8 @@
 | `garrido_greet_bribed_1` | Inspector Garrido, Inspección Pesquera. Su grupo ya abonó por adelantado. Reciba un saludo revolucionario: va incluido. | Inspector Garrido, Fisheries Inspection. Your group has settled in advance. Receive a revolutionary greeting: it is included. | new |
 | `garrido_greet_bribed_2` | Hasta el amanecer, la langosta que porte es asunto suyo. Después vuelve a ser del Estado: decomiso, multa y, si corre, la lancha. | Until dawn, any lobster you carry is your own affair. After that it is State property again: confiscation, a fine and, if you run, the patrol boat. | new |
 | `garrido_greet_bribed_otra_vez_1` | Su cara ya consta en mis registros. Su grupo abonó por adelantado, así que hoy consta que no la he visto. | Your face is already in my records. Your group has settled in advance, so today the record shows that I have not seen it. | new |
+| `garrido_greet_bribed_multa_1` | Inspector Garrido. Ya consta una multa en mi libro, y con eso sobran las presentaciones. Su grupo, además, abonó por adelantado. Así da gusto: pagan antes y pagan después. | Inspector Garrido. There is already a fine in my book, which makes introductions unnecessary. Your group has also settled in advance. A pleasure: you pay before and you pay after. | new |
+| `garrido_greet_bribed_fuga_1` | Inspector Garrido. Consta una fuga, y quien huyó se le parece muchísimo. Su grupo abonó por adelantado, así que hoy el parecido es pura casualidad. | Inspector Garrido. A flight is on record, and the fugitive looks a lot like you. Your group has settled in advance, so today the likeness is pure coincidence. | new |
 
 ## hud_text
 
@@ -133,6 +137,7 @@
 | `lines.domino_opened_by` | %s abrió una caja con candado de dominó, sin un ruido. | %s opened a box with a domino padlock on it, without a sound. | new |
 | `lines.dominoes_feast` | Mientras se jugaba, los cangrejos se dieron banquete con to' lo que quedó destapao. | While the game went on, the crabs feasted on everything left uncovered. | the English: While you were playing, the crabs feasted on everything left uncovered. |
 | `lines.errand_paid_by` | %s ya cumplió ese encargo: lo de %s. | %s already took care of that errand: the one for %s. | new |
+| `lines.stay_taken_back` | Ya no te quedas a vivir aquí. El viaje sigue. | You're not staying after all. The journey goes on. | Te paraste de la silla. El viaje sigue. |
 | `lines.stay_taken_back_other` | %s ya no se queda a vivir aquí. El viaje sigue. | %s isn't staying after all. The journey goes on. | new |
 | `lines.mate_stripped` | La lancha sin luces dejó a %s sin na' en la jaba y se fue. Comparte lo tuyo. | The boat with no lights took everything %s had and left. Share what you've got. | new |
 | `lines.gone_without_you` | %s se fue sin ti. | %s left without you. | new |
@@ -152,6 +157,16 @@
 | `objective_lines.down_across` | Llegaste, pero no te puedes parar | You made it, but you can't stand up | new |
 | `objective_lines.raise_sea` | Al llegar, agua pa' %s · %d s | Ashore, water for %s · %d s | new |
 | `objective_lines.watched_down` | %s 'tá en el suelo · %d s | %s is down · %d s | new |
+| `watcher_lines.gather` | Pa' la balsa: %d/%d %s | For the raft: %d/%d %s | new |
+| `watcher_lines.deliver` | Falta llevarlo a la balsa | It has yet to reach the raft | new |
+| `watcher_lines.work` | La balsa va por el %d%% | The raft is %d%% together | new |
+| `watcher_lines.mend` | La balsa 'tá floja: %d/%d | The raft is loose: %d/%d | new |
+| `watcher_lines.wait_dark` | Se espera la noche pa' zarpar | Waiting for dark to set off | new |
+| `watcher_lines.launch_default` | La balsa 'tá lista pa' zarpar | The raft is ready to go | new |
+| `watcher_lines.at_sea` | Falta llegar a tierra | Still on the way to land | new |
+| `watcher_lines.way_back` | Falta llevarlo pa' %s | It has yet to reach %s | new |
+| `watcher_lines.way_leave` | Lista la salida: %s | The way off is ready: %s | new |
+| `watcher_lines.storm_wait` | Se espera que pase el ciclón | Waiting for the hurricane to pass | new |
 | `flag_lines.pescador_dron` | El dron vio el saludo, dio una vuelta y se fue pa'l norte. Esa noticia llega a Miami antes que tú. | The drone saw the wave, circled once and went north. That news will reach Miami before you do. | El dron te dio una vuelta encima y se fue pa'l norte. Esa noticia llega a Miami antes que tú. |
 | `flag_lines.avioneta_aviso` | La avioneta vio que aquí hay gente. Ahora tira una caja... y ya dio el aviso: el guardacostas americano te va a buscar en la próxima travesía. | The plane saw there are people here. Now it's dropping a box... and it has called it in: the American cutter will be looking for you on the next crossing. | La avioneta te vio. Ahora te tira una caja... y ya dio el aviso: el guardacostas americano te va a buscar en la próxima travesía. |
 | `flag_lines.lancha_seis_aviso` | La lancha de las seis siguió de largo, pero algo vio. Ya dieron el aviso por radio: el guardacostas te va a estar esperando a la salida. | The six o'clock launch went on by, but it saw something. They've radioed it in: the cutter will be waiting when you leave. | La lancha de las seis siguió de largo, pero te vio. Ya dieron el aviso por radio: el guardacostas te va a estar esperando a la salida. |
@@ -260,12 +275,21 @@
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
 | `se_nos_fue_arriba_1` | Se nos fue %s. Hazle un huequito ahí arriba, que viene con cuentos. | We've lost %s. Make some room up there: there are stories coming. | new |
+| `se_nos_fue_arriba_2` | Subió %s. Ve armando la mesa de dominó allá arriba, y que las sillas vacías se queden vacías. | %s is on the way up. Get the domino table ready, and may the empty chairs stay empty. | new |
+| `se_nos_fue_arriba_3` | %s va pa' donde tú 'tás. Pregúntale qué dicen de ti aquí abajo: ahora na' más dicen cosas buenas. | %s is headed your way. Ask what people say about you down here: it's all nice things now. | new |
 
 ## shore_soldier
 
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
 | `shore_soldier sight_line` | Guardias. Aquí no hay na' que ver, {compañero\|compañero}. | Guards. Nothing to see here, {compañero\|compañero}. | the English: Guards. Nothing to see here, compañero. |
+
+## swell_tuning
+
+| Id | Spanish | English | Before |
+| --- | --- | --- | --- |
+| `from_west` | ¡Golpe de mar, izquierda! ¡Agárrate! | Swell on the left! Hold on! | ¡Golpe de mar! Izquierda. ¡Agárrate! |
+| `from_east` | ¡Golpe de mar, derecha! ¡Agárrate! | Swell on the right! Hold on! | ¡Golpe de mar! Derecha. ¡Agárrate! |
 
 ## tania_talk
 
@@ -304,6 +328,7 @@
 | Id | Spanish | English | Before |
 | --- | --- | --- | --- |
 | `yoyo_greet_remolque_1` | ¡Psst! Tu gente ya me trajo las piezas y el motor camina. Cuando zarpes, amarra la balsa a mi popa. | Psst! Your people already brought me the parts and the motor runs. When you set off, tie the raft to my stern. | new |
+| `yoyo_sin_remolque_1` | ¡Psst! El motor camina, pero el remolque de hoy ya se lo llevó tu gente. Así es la cola: el último coge el cuento. | Psst! The motor runs, but your people already took today's tow. That's a line for you: whoever's last gets the story. | new |
 
 ## yunior_talk
 
