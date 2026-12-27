@@ -233,6 +233,18 @@ func test_a_line_cut_without_a_goodbye_comes_back_by_the_same_port() -> void:
 	assert_true(_is_in(), "nobody hangs up on the new one")
 
 
+# Two tests side by side used to want the same port, and one took it in the middle of the other's cut.
+func test_each_friend_takes_a_port_of_their_own() -> void:
+	var ports: Dictionary[int, bool] = {}
+	for _i: int in 4:
+		seed(1)
+		var door: FriendDoor = FriendDoor.open(HouseNote.of(HouseNote.Kind.INVITES, HERE, [], 7999))
+		ports[door.port] = true
+		door.close()
+	assert_gt(ports.size(), 1, "whatever the shared dice say")
+	assert_lt(FriendDoor.FIRST_PORT + FriendDoor.PORTS, 32768, "and none that a system hands out to another program")
+
+
 func test_only_the_friends_own_word_opens_the_door() -> void:
 	var asked: NetRequest = _knock_at(7999)
 	var door: FriendDoor = asked.target.door
