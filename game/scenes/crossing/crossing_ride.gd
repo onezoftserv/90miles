@@ -27,6 +27,10 @@ const ABOARD_SLACK_PX: float = 6.0
 ## the hull's picture: hands on it.
 const BESIDE_PX: float = 48.0
 const HOLD_PX: float = 4.0
+## tendio-en-la-arena: whoever lies in the water there is as long as a person is tall, so they drift this much farther out,
+## the whole of them and the foam round them off the hull, and take this long.
+const LIES_PX: float = 14.0
+const LIES_S: float = 0.35
 
 var tuning: RideTuning = RideTuning.standard()
 ## How far the sea is still drawn from where the vessel is, in tiles east (the drawn place less the real one).
@@ -47,6 +51,10 @@ var _slip_age_s: float = 0.0
 var _track: PackedFloat32Array = PackedFloat32Array()
 var _track_left_s: float = 0.0
 var _riding: Array[PlayerLook] = []
+# Rider -> whether they are in the sea; the dead stay where they died.
+var _at_sea: Dictionary[int, bool] = {}
+# Rider -> how much of LIES_PX they have drifted out, 0 to 1.
+var _lies: Dictionary[int, float] = {}
 
 
 func _init() -> void:
@@ -99,7 +107,7 @@ func step(delta: float) -> void:
 	_step_slip(crossing, delta)
 	_step_track(crossing, delta)
 	_step_hulls(crossing)
-	_carry_riders(crossing)
+	_carry_riders(crossing, delta)
 
 
 ## The hulls there are: one shared deck, or a board a rider.
@@ -167,8 +175,8 @@ static func hull_rect(crossing: Crossing, index: int) -> Rect2:
 
 ## la-balsa-de-verdad: how far from `point` whoever is in the water beside the vessel of `peer` is drawn, in whole
 ## pixels. A hull's picture reaches past the deck the rules know, so at the deck's edge a swimmer is drawn at
-## the picture's, holding on to it, and little by little at their own place as they swim off. Nothing to the
-## north, where they go under it.
+## the picture's, holding on to it, and little by little at their own place as they swim off. One who lies there
+## is farther out. Nothing to the north, where they go under it.
 static func beside(crossing: Crossing, peer: int, point: Vector2) -> Vector2:
 	var vessel: VesselIntegrity = crossing.vessel_of(peer)
 	if vessel == null or not vessel.intact():
@@ -179,8 +187,16 @@ static func beside(crossing: Crossing, peer: int, point: Vector2) -> Vector2:
 	var near := Vector2(clampf(1.0 - off.x / BESIDE_PX, 0.0, 1.0), clampf(1.0 - off.y / BESIDE_PX, 0.0, 1.0))
 	# On the deck's own span it grows from the middle to the side, and from the bow to the stern.
 	var along := Vector2(clampf((point.x - deck.get_center().x) / (deck.size.x / 2.0), -1.0, 1.0), clampf((point.y - deck.position.y) / deck.size.y, 0.0, 1.0))
-	var past := Vector2((hull.size.x - deck.size.x) / 2.0 + HOLD_PX, hull.end.y - deck.end.y)
+	var past := Vector2((hull.size.x - deck.size.x) / 2.0 + HOLD_PX + _lies_out(crossing, peer, hull), hull.end.y - deck.end.y)
 	return (past * along * near.x * near.y).round()
+
+
+# How much farther out than a swimmer `peer`, who lies in the water, is by now: between two boards in the middle.
+static func _lies_out(crossing: Crossing, peer: int, hull: Rect2) -> float:
+	var ride := of(crossing)
+	var share: float = ride._lies.get(peer, 0.0) if ride != null else 0.0
+	var room: float = (Crossing.BOARD_STEP_TILES * Crossing.TILE_PX - hull.size.x) / 2.0 - HOLD_PX if crossing.is_board_route() else LIES_PX
+	return minf(LIES_PX, room) * share
 
 
 ## A blow lands on hull `index`: it recoils by `table` (RideTuning's), pushed `way` (-1 west, 1 east, 0 only down).
@@ -340,7 +356,7 @@ func _step_track(crossing: Crossing, delta: float) -> void:
 
 
 # Everybody on the planks is drawn with them; whoever swims goes up and down with the big swell alone, as it gets to them.
-func _carry_riders(crossing: Crossing) -> void:
+func _carry_riders(crossing: Crossing, delta: float) -> void:
 	var now: Array[PlayerLook] = []
 	for peer: int in crossing.peers():
 		var body := crossing.body_of(peer)
@@ -350,7 +366,10 @@ func _carry_riders(crossing: Crossing) -> void:
 		var state: Crossing.Rider = crossing.rider_state(peer)
 		look.ride_px = Vector2.ZERO
 		look.beside_px = Vector2.ZERO
-		if state == Crossing.Rider.IN_WATER and crossing.sea_rect().has_point(body.global_position):
+		var at_sea: bool = _is_at_sea(crossing, peer, body)
+		var lies: bool = at_sea and look.water != null and look.water.lying.floats()
+		_lies[peer] = move_toward(_lies.get(peer, 0.0), 1.0 if lies else 0.0, delta / LIES_S) if at_sea else 0.0
+		if (state == Crossing.Rider.IN_WATER or (state == Crossing.Rider.DEAD and at_sea)) and crossing.sea_rect().has_point(body.global_position):
 			look.beside_px = beside(crossing, peer, body.global_position)
 			look.ride_px = Vector2(0.0, _swell(crossing, body.global_position.x).x) + look.beside_px
 		elif state != Crossing.Rider.IN_WATER and crossing.deck_rect_of(peer).grow(ABOARD_SLACK_PX).has_point(body.global_position):
@@ -361,3 +380,14 @@ func _carry_riders(crossing: Crossing) -> void:
 			look.ride_px = Vector2.ZERO
 			look.beside_px = Vector2.ZERO
 	_riding = now
+
+
+# Whether `peer` is in the sea and not on their vessel. The dead stay where they died; one first seen dead is in it unless
+# they lie on their deck.
+func _is_at_sea(crossing: Crossing, peer: int, body: PlayerBody) -> bool:
+	var state: Crossing.Rider = crossing.rider_state(peer)
+	if state != Crossing.Rider.DEAD:
+		_at_sea[peer] = state == Crossing.Rider.IN_WATER and not crossing.has_come_aboard(peer)
+	elif not _at_sea.has(peer):
+		_at_sea[peer] = not crossing.deck_rect_of(peer).has_point(body.global_position)
+	return _at_sea[peer]

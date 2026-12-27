@@ -11,7 +11,7 @@ enum Size {
 	MEDIUM,
 	## 6x3: the smallest things.
 	SMALL,
-	## 23x5: a downed or dead player lying along the ground (art-sprite-polish D8).
+	## 23x5: what lies low and flat (it was a lying body's until tendio-en-la-arena).
 	LYING,
 	## 84x22: a raft, or its half-built site, resting on the sand (art-terrain-polish D3).
 	WIDE,
@@ -21,6 +21,8 @@ enum Size {
 	HOTEL,
 	## 30x11: the foot of the manchineel, the one tree that is a creature (las-matas-de-verdad D6).
 	TREE,
+	## 29x7: whoever lies along the ground, showing all along their near side (tendio-en-la-arena).
+	BODY,
 }
 
 ## The ellipse of each Size, in the enum's order (set in shadow.tscn).

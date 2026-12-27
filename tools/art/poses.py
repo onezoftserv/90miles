@@ -5,11 +5,9 @@ The frame layout is a 320x128 sheet of 10x4 cells of 32x32. Rows 0-2 are the dow
 right) and up facings, with walk in columns 0-5 (idle is column 0), crouch in 6-7 and swim in 8-9;
 row 3 holds downed in columns 0-1 and dead in column 2. Every rule is a pure pixel remap, so
 applying it per layer and compositing equals compositing and applying it. Downed, its breath frame
-and dead lie along the ground (art-sprite-polish D8): the rows below the shoulders turn clockwise
-as the old TURN_DOWN did, the head block (the head and its neck row) moves to their end unturned,
-so the face stays upright with the eyes side by side and the neck, not the eye row, is its outlined
-bottom edge, and the shoulder rows between are left out (long hair hanging there would otherwise
-turn with the body, away from the head).
+and dead lie on their back along the ground (tendio-en-la-arena): the whole figure turns clockwise,
+head to the right, bent a little at the neck so that the head rests lower than the chest, with the
+far foot a pixel apart from the other.
 """
 from dataclasses import dataclass
 from typing import Callable
@@ -27,20 +25,14 @@ CROUCH_FROM, CROUCH_COLUMNS = (0, 1), (6, 7)
 SWIM_FROM, SWIM_COLUMNS = (1, 3), (8, 9)
 DOWNED_ROW, DOWNED_COLUMNS, DEAD_COLUMN = 3, (0, 1), 2
 CROUCH_DELETED_ROWS = frozenset({21, 22, 23, 27, 28, 29})
-DOWNED_DROP = 8
-## The first row below the head block on a MetroCity walk frame: rows 0 to NECK_ROW - 1 are the
-## head and its neck row (17), which lie upright.
-NECK_ROW = 18
-## The shoulders' top, left out when lying.
-LIE_DELETED_ROWS = frozenset({18, 19})
-## Where the head block moves when lying: against the turned body (whose columns end at
-## 31 - 20 = 11), its bottom on the feet row 30. se-te-ve-en-el-cuerpo: the widest row of the head itself starts
-## at HEAD_LEFT, and it is the head, not the hair round it, that meets the shoulders; hair or a hat wider than
-## that lies over them.
-HEAD_LEFT = 9
-HEAD_SHIFT = (CELL - 1 - max(LIE_DELETED_ROWS) - HEAD_LEFT, 13)
-## The lying body's chest (its shirt), which the breath frame lifts 1 px.
-CHEST_COLUMNS = range(7, 12)
+## tendio-en-la-arena: how many px lower a row of the standing figure lies once it is turned, by the first row it
+## counts from: the crown of the head, the face with its neck and shoulders, and the rest of the body. A pixel a
+## step, so that nothing tears; the widest hat there is (columns 6 to 26) still lies whole in its cell.
+LIE_DROPS = ((0, 5), (14, 4), (20, 3))
+## The foot farther from us, the one of the left half, a pixel away from the other: from under the hem of a skirt.
+FOOT_ROW, FAR_HALF = 28, 16
+## The rows of the chest and the shoulders, which the breath frame lifts 1 px.
+CHEST_ROWS = range(18, 25)
 NEIGHBOURS = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
@@ -68,52 +60,44 @@ def _crouch(x, y):
 
 
 CROUCH = Rule("crouch", _crouch, CROUCH_DELETED_ROWS)
-TURN_DOWN = Rule("downed", lambda x, y: (CELL - 1 - y, x + DOWNED_DROP))
 
 
-def _lie(x, y):
-    if y in LIE_DELETED_ROWS:
-        return None
-    if y < NECK_ROW:
-        return (x + HEAD_SHIFT[0], y + HEAD_SHIFT[1])
-    return (CELL - 1 - y, x + DOWNED_DROP)
-
-
-LIE = Rule("lying", _lie, LIE_DELETED_ROWS)
-
-
-def _breath_of(lie, neck_row, chest):
-    """The lying rule `lie` with the chest 1 px up. se-te-ve-en-el-cuerpo: the chest alone: a hat's brim or long
-    hair that lies over it belongs to the head and stays."""
+def _lying(drops):
+    """The lying rule of a figure whose rows lie as low as `drops` says."""
     def mapping(x, y):
-        target = lie(x, y)
-        if target is None or y < neck_row or target[0] not in chest:
-            return target
-        return (target[0], target[1] - 1)
+        low = [drop for first, drop in drops if y >= first][-1]
+        if y >= FOOT_ROW and x < FAR_HALF:
+            low -= 1
+        return (CELL - 1 - y, x + low)
 
     return mapping
 
 
-LIE_BREATH = Rule("lying breath", _breath_of(_lie, NECK_ROW, CHEST_COLUMNS), LIE_DELETED_ROWS)
+def _breath_of(lie, chest):
+    """The lying rule `lie` with the rows of the `chest` 1 px up, and whatever hangs over them; the head stays."""
+    def mapping(x, y):
+        tx, ty = lie(x, y)
+        return (tx, ty - 1) if y in chest else (tx, ty)
+
+    return mapping
+
+
+LIE = Rule("lying", _lying(LIE_DROPS))
+LIE_BREATH = Rule("lying breath", _breath_of(LIE.mapping, CHEST_ROWS))
 
 ## el-chama (caras-propias 5.1): the boy's figure, Yunior's. It is the MetroCity figure with three
 ## torso rows taken out of every walk frame (BOY_SHRINK_ROWS of a frame at rest; on a raised walk
 ## frame the same body rows sit one higher, WALK_BOBS), so his head sits BOY_DROP px lower over the
 ## same feet and the same footprint. His pose rules are the MetroCity rules moved to his rows: the
-## crouch takes out his lower torso row and the same shorts and leg rows, the lying head block is
-## his head with its neck row, and his shorter body turns to lie the same way, its feet 2 px nearer
-## the head. A part drawn for him names the figure (`over` body_boy, LookPart.figure "boy").
+## crouch takes out his lower torso row and the same shorts and leg rows, and he lies as a grown one
+## does, bent at his own neck. A part drawn for him names the figure (`over` body_boy, LookPart.figure "boy").
 WALK_BOBS = (0, -1, -1, 0, -1, -1)
 BOY_SHRINK_ROWS = frozenset({19, 21, 23})
 BOY_DROP = len(BOY_SHRINK_ROWS)
 BOY_CROUCH_DELETED_ROWS = frozenset({23, 27, 28, 29})
-BOY_NECK_ROW = NECK_ROW + BOY_DROP
-BOY_LIE_DELETED_ROWS = frozenset({BOY_NECK_ROW})
-BOY_HEAD_SHIFT = (HEAD_SHIFT[0], HEAD_SHIFT[1] - BOY_DROP)
-## A boy row y below his neck row lies at column BOY_TURN_END - y (the MetroCity 31 - y, 2 columns
-## on, so his shoulders meet the head block where a grown body's do).
-BOY_TURN_END = CELL + 1
-BOY_CHEST_COLUMNS = range(9, 12)
+## His head is BOY_DROP rows lower and his chest begins two lower (the third row taken out is below it).
+BOY_LIE_DROPS = ((0, 5), (14 + BOY_DROP, 4), (22, 3))
+BOY_CHEST_ROWS = range(18 + BOY_DROP, 25)
 
 
 def _shrink_rule(bob):
@@ -141,17 +125,9 @@ def _crouch_boy(x, y):
     return (x, y)
 
 
-def _lie_boy(x, y):
-    if y in BOY_LIE_DELETED_ROWS:
-        return None
-    if y < BOY_NECK_ROW:
-        return (x + BOY_HEAD_SHIFT[0], y + BOY_HEAD_SHIFT[1])
-    return (BOY_TURN_END - y, x + DOWNED_DROP)
-
-
 CROUCH_BOY = Rule("boy crouch", _crouch_boy, BOY_CROUCH_DELETED_ROWS)
-LIE_BOY = Rule("boy lying", _lie_boy, BOY_LIE_DELETED_ROWS)
-LIE_BREATH_BOY = Rule("boy lying breath", _breath_of(_lie_boy, BOY_NECK_ROW, BOY_CHEST_COLUMNS), BOY_LIE_DELETED_ROWS)
+LIE_BOY = Rule("boy lying", _lying(BOY_LIE_DROPS))
+LIE_BREATH_BOY = Rule("boy lying breath", _breath_of(LIE_BOY.mapping, BOY_CHEST_ROWS))
 
 ## la-panza (caras-propias 5.2): the figure of a woman seven months pregnant, Marisol's. It is the
 ## MetroCity figure with a belly laid on every walk frame (the recipe's `bump` drawing of frame 0,

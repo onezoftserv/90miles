@@ -101,13 +101,17 @@ def somebody(npc, looks=LOOKS, folder=None):
 
 
 POSES = {"down": (0, 0), "side": (0, 1), "up": (0, 2), "crouch": (6, 0), "swim": (8, 0), "swim_up": (8, 2),
-         "swim_side": (8, 1), "downed": (0, 3)}
+         "swim_side": (8, 1), "downed": (0, 3), "dead": (2, 3)}
+
+
+LIES, LIE_DROP = ("downed", "dead"), 3  # PlayerPose.LIE_DROP_PX: the game draws whoever lies this much lower
 
 
 def pose(sheet, name="down", frame=0):
-    """One 32x32 cell of a person's sheet; the feet are on its row 30."""
+    """One 32x32 cell of a person's sheet; the feet, or the head of whoever lies, are on its row 30."""
     column, row = POSES[name]
-    return cut(sheet, (column + frame) * CELL, row * CELL, CELL, CELL)
+    cell = cut(sheet, (column + frame) * CELL, row * CELL, CELL, CELL)
+    return cut(cell, 0, -LIE_DROP, CELL, CELL) if name in LIES else cell
 
 
 def recipe_parts(recipe, out):

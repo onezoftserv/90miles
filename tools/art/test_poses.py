@@ -75,9 +75,9 @@ class CrouchRuleTest(unittest.TestCase):
 class RuleErrorTest(unittest.TestCase):
     def test_a_rule_that_pushes_a_pixel_out_of_its_cell_names_the_part_and_the_cell(self):
         frame = png.blank(32, 32)
-        frame.set(28, 10, (1, 2, 3, 255))  # turned clockwise and moved 8 px down: y = 28 + 8
+        frame.set(28, 10, (1, 2, 3, 255))  # turned clockwise and moved 5 px down: y = 28 + 5
         with self.assertRaises(poses.PoseError) as caught:
-            poses.apply_rule(poses.TURN_DOWN, frame, "hair_9", (0, 3))
+            poses.apply_rule(poses.LIE, frame, "hair_9", (0, 3))
         self.assertIn("hair_9", str(caught.exception))
         self.assertIn("(0, 3)", str(caught.exception))
         self.assertIn("out of", str(caught.exception))
@@ -121,31 +121,23 @@ class LayoutTest(unittest.TestCase):
                 if (column, row) not in used:
                     self.assertTrue(poses.cell(sheet, column, row).is_empty(), f"unused cell ({column}, {row})")
 
-    def test_downed_lies_the_body_down_and_keeps_the_head_upright_with_a_chest_lift(self):
-        # art-sprite-polish D8: the rows from the neck down turn clockwise and drop as before; the
-        # head block above the neck moves to their end unturned, so the face stays upright.
+    def test_downed_lays_the_whole_figure_on_its_back_with_a_chest_lift(self):
+        # tendio-en-la-arena: every pixel of the standing figure is there, turned clockwise.
         walk = walk_set(lambda seed: figure(seed))
         sheet = poses.build_sheet(walk, "body")
         source = walk["down"][0]
         downed = poses.cell(sheet, 0, poses.DOWNED_ROW)
         lifted = poses.cell(sheet, 1, poses.DOWNED_ROW)
-        dx, dy = poses.HEAD_SHIFT
+        self.assertEqual(sum(row.count(True) for row in mask(downed)), sum(row.count(True) for row in mask(source)))
         for y in range(32):
             for x in range(32):
-                if y in poses.LIE_DELETED_ROWS:
+                if not source.alpha(x, y):
                     continue
-                if y < poses.NECK_ROW:
-                    tx, ty = x + dx, y + dy
-                else:
-                    tx, ty = 31 - y, x + poses.DOWNED_DROP
-                # every drawn pixel lands where the rule sends it (the map is not one-to-one over
-                # the clear pixels: a clear head-row pixel can share a target with the turned body)
-                if source.alpha(x, y):
-                    self.assertEqual(downed.get(tx, ty), source.get(x, y), f"({x}, {y})")
-        for y in range(31):
-            for x in range(32):
-                expected = downed.get(x, y + 1) if x in poses.CHEST_COLUMNS else downed.get(x, y)
-                self.assertEqual(lifted.get(x, y), expected, f"({x}, {y})")
+                low = 5 if y < 14 else 4 if y < 20 else 3
+                if y >= 28 and x < 16:
+                    low -= 1
+                self.assertEqual(downed.get(31 - y, x + low), source.get(x, y), f"({x}, {y})")
+                self.assertEqual(lifted.get(31 - y, x + low - (18 <= y <= 24)), source.get(x, y), f"({x}, {y}), breathing")
 
 
 ## balsero_art.tres water_row: the rows above it are drawn while swimming.
@@ -168,33 +160,43 @@ class SwimBobTest(unittest.TestCase):
 
 
 class LyingPoseTest(unittest.TestCase):
-    """art-sprite-polish D8 (C25, SP9): a downed or dead body lies along the ground, face upright."""
+    """tendio-en-la-arena: a downed or dead body lies on its back along the ground, head to the right."""
 
-    def test_every_head_row_stays_one_row_so_the_eyes_stay_side_by_side(self):
-        for y in range(poses.NECK_ROW):
-            self.assertEqual(len({poses.LIE.mapping(x, y)[1] for x in range(poses.CELL)}), 1, f"head row {y}")
-            self.assertEqual([poses.LIE.mapping(x, y)[0] - x for x in range(poses.CELL)], [poses.HEAD_SHIFT[0]] * poses.CELL)
+    def _lying(self, name, column):
+        cell = poses.cell(png.read_png(palette.ART / "characters" / "parts" / f"{name}.png"), column, poses.DOWNED_ROW)
+        return [(x, y) for y in range(poses.CELL) for x in range(poses.CELL) if cell.alpha(x, y)]
 
-    def test_the_neck_and_shoulder_rows_are_left_out_and_the_head_meets_the_body(self):
-        self.assertEqual(poses.LIE.deleted_rows, poses.LIE_DELETED_ROWS)
-        for y in poses.LIE_DELETED_ROWS:
-            self.assertTrue(all(poses.LIE.mapping(x, y) is None for x in range(poses.CELL)), f"row {y}")
-        body_end = poses.CELL - 1 - (max(poses.LIE_DELETED_ROWS) + 1)
-        # se-te-ve-en-el-cuerpo: measured on the heads there are; the 7 that stood here was the hair's.
-        for name in ("body_man", "body_woman"):
-            standing = poses.cell(png.read_png(palette.ART / "characters" / "parts" / f"{name}.png"), 0, 0)
-            head_left = min(x for y in range(poses.NECK_ROW) for x in range(poses.CELL) if standing.alpha(x, y))
-            self.assertEqual(head_left, poses.HEAD_LEFT, name)
-        self.assertEqual(poses.HEAD_LEFT + poses.HEAD_SHIFT[0], body_end + 1, "the head starts on the column after the body")
+    def test_no_pixel_of_the_figure_is_left_out(self):
+        for rule in (poses.LIE, poses.LIE_BREATH, poses.LIE_BOY, poses.LIE_BREATH_BOY):
+            self.assertEqual(rule.deleted_rows, frozenset(), rule.name)
+            laid = [rule.mapping(x, y) for y in range(poses.CELL) for x in range(poses.CELL)]
+            self.assertNotIn(None, laid, rule.name)
+
+    def test_the_bend_goes_a_pixel_at_a_time_so_nothing_tears(self):
+        for drops in (poses.LIE_DROPS, poses.BOY_LIE_DROPS):
+            lows = [low for _first, low in drops]
+            self.assertEqual(lows, sorted(lows, reverse=True), "the head rests lowest")
+            self.assertEqual({a - b for a, b in zip(lows, lows[1:])}, {1})
+
+    def test_the_widest_hat_there_is_lies_whole_in_its_cell(self):
+        parts = palette.ART / "characters" / "parts"
+        for path in sorted(parts.glob("*.png")):
+            standing = poses.cell(png.read_png(path), 0, 0)
+            for y in range(poses.CELL):
+                for x in range(poses.CELL):
+                    if standing.alpha(x, y):
+                        self.assertIn(poses.LIE.mapping(x, y)[1], range(poses.CELL), f"{path.stem} ({x}, {y})")
 
     def test_no_worn_figure_has_a_gap_between_its_head_and_its_shoulders(self):
-        parts = palette.ART / "characters" / "parts"
         for name in poses.BODY_FIGURES:
-            sheet = png.read_png(parts / f"{name}.png")
             for column in (*poses.DOWNED_COLUMNS, poses.DEAD_COLUMN):
-                cell = poses.cell(sheet, column, poses.DOWNED_ROW)
-                drawn = {x for y in range(poses.CELL) for x in range(poses.CELL) if cell.alpha(x, y)}
+                drawn = {x for x, _y in self._lying(name, column)}
                 self.assertEqual(drawn, set(range(min(drawn), max(drawn) + 1)), f"{name}, column {column}")
+
+    def test_the_two_feet_lie_apart(self):
+        for name in poses.BODY_FIGURES:
+            feet = sorted(y for x, y in self._lying(name, poses.DEAD_COLUMN) if x == poses.CELL - 1 - 30)
+            self.assertGreaterEqual(max(b - a for a, b in zip(feet, feet[1:])), 3, f"{name}: two clear rows at least between them, {feet}")
 
     def test_downed_breath_and_dead_are_made_by_the_lying_rule(self):
         rules = {(m.column, m.row): m.rules for m in poses.MADE_CELLS}
@@ -202,22 +204,22 @@ class LyingPoseTest(unittest.TestCase):
         self.assertEqual(rules[(poses.DOWNED_COLUMNS[1], poses.DOWNED_ROW)], (poses.LIE_BREATH,))
         self.assertEqual(rules[(poses.DEAD_COLUMN, poses.DOWNED_ROW)], (poses.LIE,))
 
-    def test_a_breath_lifts_the_chest_and_no_hat(self):
-        # se-te-ve-en-el-cuerpo: a brim that lies over the shirt (column 11) stays when the shirt goes up.
-        self.assertEqual(poses.LIE_BREATH.mapping(8, 12), poses.LIE.mapping(8, 12))
-        self.assertEqual(poses.LIE.mapping(8, 12), (11, 25))
-        self.assertEqual(poses.LIE_BREATH.mapping(12, 20), (11, 19))
-        self.assertEqual(poses.LIE_BREATH.mapping(12, 30), poses.LIE.mapping(12, 30), "nor the feet")
+    def test_a_breath_lifts_the_chest_and_neither_the_head_nor_the_feet(self):
+        for y in range(poses.CELL):
+            x, low = poses.LIE.mapping(12, y)
+            self.assertEqual(poses.LIE_BREATH.mapping(12, y), (x, low - (y in range(18, 25))), f"row {y}")
 
-    def test_the_tracked_lying_figures_are_wider_than_tall_on_the_same_feet_line(self):
-        for name in ("body_man", "body_woman"):
-            sheet = png.read_png(palette.ART / "characters" / "parts" / f"{name}.png")
+    def test_the_tracked_lying_figures_are_as_long_as_they_stand_tall(self):
+        for name in poses.BODY_FIGURES:
+            standing = poses.cell(png.read_png(palette.ART / "characters" / "parts" / f"{name}.png"), 0, 0)
+            rows = [y for y in range(32) for x in range(32) if standing.alpha(x, y)]
             for column in (poses.DOWNED_COLUMNS[0], poses.DEAD_COLUMN):
-                cell = poses.cell(sheet, column, poses.DOWNED_ROW)
-                xs = [x for y in range(32) for x in range(32) if cell.alpha(x, y)]
-                ys = [y for y in range(32) for x in range(32) if cell.alpha(x, y)]
+                drawn = self._lying(name, column)
+                xs, ys = [x for x, _y in drawn], [y for _x, y in drawn]
+                self.assertEqual(max(xs) - min(xs), max(rows) - min(rows), f"{name} column {column}: as long as tall")
                 self.assertGreater(max(xs) - min(xs), max(ys) - min(ys), f"{name} column {column} lies wider than tall")
-                self.assertEqual(max(ys), 30, f"{name} column {column}: the feet line, row 30, is kept")
+                # The game draws whoever lies 3 px lower (PlayerPose.LIE_DROP_PX): on the feet line, row 30.
+                self.assertEqual(max(ys), 27, f"{name} column {column}: the head's lowest row")
 
 
 class CompositeTest(unittest.TestCase):
@@ -314,16 +316,17 @@ class BoyFigureTest(unittest.TestCase):
         self.assertEqual([mapping[y] for y in (24, 25, 26)], [(0, 27), (0, 28), (0, 29)])
         self.assertEqual(mapping[30], (0, 30), "on the same feet")
 
-    def test_lying_his_head_block_moves_unturned_and_his_shorter_body_turns_to_meet_it(self):
-        self.assertEqual(poses.BOY_NECK_ROW, 21)
-        self.assertEqual(poses.LIE_BOY.mapping(12, 20), (15, 30), "his neck row lies on the feet line, as a grown one's")
-        self.assertEqual(poses.LIE.mapping(12, 17), (15, 30))
-        self.assertIsNone(poses.LIE_BOY.mapping(12, 21), "his shoulder row is left out")
-        self.assertEqual(poses.LIE_BOY.mapping(12, 22), (11, 20), "his shoulders meet the head where a grown body's do")
-        self.assertEqual(poses.LIE.mapping(12, 20), (11, 20))
-        self.assertEqual(poses.LIE_BOY.mapping(12, 30), (3, 20), "his feet lie 2 px nearer the head")
-        self.assertEqual(poses.LIE.mapping(12, 30), (1, 20))
-        self.assertEqual(list(poses.BOY_CHEST_COLUMNS), [9, 10, 11])
+    def test_he_lies_as_a_grown_one_does_bent_at_his_own_neck(self):
+        # His body's rows are the grown ones less the three taken out, everything above them 3 px lower.
+        grown = {y: poses.SHRINKS[0].mapping(12, y) for y in range(poses.CELL)}
+        self.assertEqual(poses.BOY_LIE_DROPS, ((0, 5), (17, 4), (22, 3)))
+        for y, his in grown.items():
+            if his is None:
+                continue
+            with self.subTest(row=y):
+                self.assertEqual(poses.LIE_BOY.mapping(12, his[1])[1], poses.LIE.mapping(12, y)[1], "as low as a grown one's")
+                self.assertEqual(poses.LIE_BREATH_BOY.mapping(12, his[1])[1], poses.LIE_BREATH.mapping(12, y)[1], "and he breathes with the same chest")
+        self.assertEqual(poses.LIE_BOY.mapping(12, 30), poses.LIE.mapping(12, 30), "his feet lie where a grown one's do")
 
     def test_each_figure_has_its_made_cells_and_an_unknown_one_is_refused(self):
         self.assertIs(poses.made_cells(), poses.MADE_CELLS)

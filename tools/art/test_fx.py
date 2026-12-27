@@ -16,7 +16,7 @@ PALE = png.parse_colour("#cbdbfc")
 
 
 class LyingShadowTest(unittest.TestCase):
-    """art-sprite-polish D8: the lying body's shadow, a soft 23x5 ellipse in MetroCity's colour and alpha."""
+    """art-sprite-polish D8: a lying animal's shadow, a soft 23x5 ellipse in MetroCity's colour and alpha."""
 
     def test_the_lying_shadow_is_a_soft_mirrored_ellipse_that_fills_its_box(self):
         image = fx.build(fx.load_recipe(), palette.load_palette())["shadows/shadow_23x5"]
@@ -35,10 +35,10 @@ class LyingShadowTest(unittest.TestCase):
 
 
 class WideShadowTest(unittest.TestCase):
-    """The soft ellipses in the same colour and alpha: a small plane's, 30x11 (art-terrain-polish D3, C14), and the
-    raft's on the sand, 84x22 (la-balsa-de-verdad)."""
+    """The soft ellipses in the same colour and alpha: a person's who lies, 29x7 (tendio-en-la-arena), a small
+    plane's, 30x11 (art-terrain-polish D3, C14), and the raft's on the sand, 84x22 (la-balsa-de-verdad)."""
 
-    WIDE = {"shadows/shadow_30x11": (30, 11), "shadows/shadow_84x22": (84, 22)}
+    WIDE = {"shadows/shadow_29x7": (29, 7), "shadows/shadow_30x11": (30, 11), "shadows/shadow_84x22": (84, 22)}
 
     def test_the_wide_shadows_are_soft_mirrored_ellipses_that_fill_their_box(self):
         images = fx.build(fx.load_recipe(), palette.load_palette())
