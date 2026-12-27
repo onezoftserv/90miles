@@ -146,6 +146,23 @@ func test_a_bolts_warning_says_what_comes_ashore_and_at_sea() -> void:
 		assert_eq(written.side_of(reading[1]), 1, "from the side it will fall")
 
 
+# el-rayo-ya-cayo: a bolt falls 1.5 s after its mark: "Viene un rayo" beside the thunder of that same bolt told of another.
+func test_a_bolts_warning_is_gone_as_it_falls() -> void:
+	var sounds := load(IslandSoundTuning.STANDARD_PATH) as IslandSoundTuning
+	var bolts := load("res://resources/weather/rayos.tres") as WeatherData
+	var warning: SoundData = AudioManager.bank.entry(sounds.mark_id)
+	assert_almost_eq(warning.caption_s, bolts.warning_lead_s, 0.001, "written for as long as the bolt takes to fall")
+	Habla.set_locale("es")
+	AudioManager.play_sfx(sounds.mark_id)
+	written.step(bolts.warning_lead_s - 0.1)
+	assert_eq(written.texts(), ["Viene un rayo"] as Array[String])
+	AudioManager.play_sfx(&"thunder")
+	written.step(0.11)
+	assert_eq(written.texts(), ["Trueno"] as Array[String], "the bolt that was coming has come")
+	written.step(WrittenSounds.SHOW_S - 0.2)
+	assert_eq(written.texts(), ["Trueno"] as Array[String], "every other sound stays as long as it did")
+
+
 func test_a_sound_all_around_has_no_side_and_a_hand_at_work_no_words() -> void:
 	AudioManager.play_sfx(&"thunder")
 	AudioManager.play_sfx(&"pickup")

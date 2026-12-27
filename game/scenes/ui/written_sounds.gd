@@ -182,8 +182,10 @@ func _step_loops() -> void:
 
 
 func _write(id: StringName, pan: float, lasting: bool) -> void:
-	if writes():
-		say(Habla.field((audio.get(&"bank") as SoundBank).entry(id), "caption"), SHOW_S, pan, lasting)
+	if not writes():
+		return
+	var sound: SoundData = (audio.get(&"bank") as SoundBank).entry(id)
+	say(Habla.field(sound, "caption"), sound.caption_s if sound != null and sound.caption_s > 0.0 else SHOW_S, pan, lasting)
 
 
 ## A row that says `text` for `seconds`, heard from `pan` (-1 left to 1 right).
