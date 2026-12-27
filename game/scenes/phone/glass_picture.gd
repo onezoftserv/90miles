@@ -279,7 +279,9 @@ func _draw() -> void:
 func line_of(id: StringName) -> PackedVector2Array:
 	var made: TouchButton = glass.button(id)
 	var row: Array = _rows()[id]
-	return _line(_words[id], Vector2(made.center.x + (float(row[1]) if row.size() > 1 else NAN), _at[id]), made.center, made.radius)
+	# segunda-lectura: on the other side of the glass the line turns on the button's other side too.
+	var turn: float = (float(row[1]) if row.size() > 1 else NAN) * (-1.0 if glass.is_turned(id) else 1.0)
+	return _line(_words[id], Vector2(made.center.x + turn, _at[id]), made.center, made.radius)
 
 
 # From the words along their row to the edge of the round thing they are about, or to `turn` and up or down to it.

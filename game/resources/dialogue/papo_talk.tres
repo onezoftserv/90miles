@@ -72,8 +72,8 @@ choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubRe
 script = ExtResource("3_line")
 id = &"papo_join_again"
 speaker_id = &"papo"
-text_es = "¿Y qué, lo pensaste? Yo arreglo y tú cargas. El pomo lleno, eso sí."
-text_en = "So, did you think it over? I fix, you haul. And my flask stays full."
+text_es = "¿Y qué, te embullas? Yo arreglo y tú cargas. El pomo lleno, eso sí."
+text_en = "So, are you in? I fix, you haul. And my flask stays full."
 emotion = 1
 
 [sub_resource type="Resource" id="State_join_again"]
@@ -1889,8 +1889,8 @@ negate = true
 script = ExtResource("3_line")
 id = &"papo_greet_ciclon_2"
 speaker_id = &"papo"
-text_es = "Papo, mecánico. Mucho gusto, y baja la cabeza. Lo demás te lo cuento cuando pare el aire."
-text_en = "Papo, mechanic. Nice to meet you, now get your head down. I'll tell you the rest when the wind quits."
+text_es = "Papo, mecánico. Mucho gusto, y baja la cabeza, que esa pieza sí que no la sé inventar."
+text_en = "Papo, mechanic. Nice to meet you, now get your head down: that's one part I can't improvise."
 
 [sub_resource type="Resource" id="State_greet_ciclon_nuevo"]
 script = ExtResource("2_state")

@@ -74,8 +74,8 @@ script = ExtResource("2_route")
 route_id = &"wreck_repair"
 starter_poi_id = &"varadero"
 weight = 1.5
-hint_es = "Hay una lancha varada en el varadero, al lado de los rodillos de la playa. Los clavos, la resina y el bidón andan regaos por el cayo, y el «Segunda Hipoteca» tiene más allá abajo."
-hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails, the resin and the fuel drum are scattered around the cay, and the \"Second Mortgage\" has more down below."
+hint_es = "Hay una lancha varada en el varadero, al lado de los rodillos de la playa. Los clavos, la resina y el bidón andan regaos por el cayo, y el yate «Segunda Hipoteca» tiene más clavos y resina en el fondo."
+hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails, the resin and the fuel drum are scattered around the cay, and the yacht \"Second Mortgage\" has more nails and resin down below."
 
 [sub_resource type="Resource" id="Resource_yates_tabla"]
 script = ExtResource("2_route")

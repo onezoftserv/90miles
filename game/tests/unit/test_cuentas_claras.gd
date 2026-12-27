@@ -16,8 +16,6 @@ const INTRODUCES: Dictionary[StringName, String] = {
 	&"el_chino_libreta_2": "Un tipo escondido",
 	&"los_del_motor_libreta_1": "Tres cubanos, una balsa rota",
 	&"otros_balseros_libreta_1": "Otra balsa",
-	&"ramon_libreta_1": "Un viejo cuida nasas",
-	&"ramon_libreta_3": "un pescador",
 	&"ramon_libreta_known_2": "El viejo de las nasas",
 	&"senora_del_cayo_met_1": "Una señora vive en este cayo",
 	&"turista_met_1": "un canadiense",

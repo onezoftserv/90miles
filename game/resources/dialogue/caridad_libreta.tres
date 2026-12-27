@@ -8,15 +8,15 @@
 script = ExtResource("3_line")
 id = &"caridad_libreta_1"
 speaker_id = &"player"
-text_es = "En la casa del farero vive una vieja que prende el faro a mano. Me corrigió dos palabras y un nudo antes de decirme su nombre."
-text_en = "In the keeper's house lives an old woman who lights the lighthouse by hand. She corrected two of my words and a knot before telling me her name."
+text_es = "En la casa del farero vive una vieja que prende el faro a mano. Me trató de usted, y escondí las uñas por si me las revisaba."
+text_en = "In the keeper's house lives an old woman who lights the lighthouse by hand. She talks like a teacher, so I hid my fingernails in case she checked them."
 
 [sub_resource type="Resource" id="Line_caridad_libreta_2"]
 script = ExtResource("3_line")
 id = &"caridad_libreta_2"
 speaker_id = &"player"
-text_es = "Caridad, la del faro. Fue maestra de navegación hasta que la botaron por no denunciar a su hermano. Todavía mira el mar como si lo fuera a examinar."
-text_en = "Caridad, the lighthouse woman. She taught navigation until they threw her out for not denouncing her brother. She still looks at the sea like she's about to grade it."
+text_es = "Caridad, la del faro. Mira el mar como si lo fuera a examinar. A mí ya me examinó, y no me dijo la nota."
+text_en = "Caridad, the lighthouse woman. She looks at the sea like she's about to grade it. She's already graded me, and she won't say what I got."
 
 [sub_resource type="Resource" id="Line_caridad_libreta_3"]
 script = ExtResource("3_line")

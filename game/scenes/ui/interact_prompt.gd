@@ -382,9 +382,9 @@ static func route_launch_lines(route: RouteData, player: PlayerBody, run_session
 	return shown
 
 
-## el-bote-amarrado (escape-routes "The family's boat's crossing"): the rough-sea refusal line a
-## carrier's launch prompt adds while the session's hurricane is warned or blowing (the launch is
-## refused then, as the raft's is); none on any other island or once it has passed.
+## el-bote-amarrado (escape-routes "The family's boat's crossing"): the refusal line that nothing
+## leaves until the hurricane passes, which a carrier's launch prompt adds while the session's hurricane is
+## warned or blowing (the launch is refused then, as the raft's is); none on any other island or once it has passed.
 static func sea_closed_lines(run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	var shown: PackedStringArray = []
 	var hurricane := HurricaneKeeper.of(run_session)

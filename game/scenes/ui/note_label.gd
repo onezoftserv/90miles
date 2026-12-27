@@ -146,7 +146,11 @@ func _process(delta: float) -> void:
 
 ## Counts the text's time down by `delta` and hides it when it runs out.
 func step(delta: float) -> void:
-	if not visible or _covered:
+	if not visible:
+		return
+	# segunda-lectura: a goal that takes a second row meanwhile, or gives it back, moves what stands under it.
+	position.y = POSITION.y + ObjectiveRow.drop_px()
+	if _covered:
 		return
 	time_left_s -= delta
 	if time_left_s <= 0.0:

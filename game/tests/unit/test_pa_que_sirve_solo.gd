@@ -85,6 +85,10 @@ func test_the_words_come_from_the_numbers() -> void:
 	assert_eq(_does(&"raft_mend"), PackedStringArray(["Balsa +35"]))
 	raft.integrity = 83.0
 	assert_eq(_does(&"raft_mend"), PackedStringArray(["Balsa +35 (cabían 17)"]))
+	# cada-loco-con-su-tema: "(no cabe)" would say that the raft does not fit.
+	raft.integrity = raft.max_integrity
+	assert_eq(_does(&"raft_mend"), PackedStringArray(["Balsa +35 (ya entera)"]))
+	assert_eq(RaftWork.does_lines(_recipe(&"raft_mend"), raft, text, "en"), PackedStringArray(["Raft +35 (already whole)"]))
 
 
 func test_solo_a_finished_mend_is_said_with_what_it_added() -> void:

@@ -32,6 +32,9 @@ const PATH: String = "res://resources/hurricane_tuning.tres"
 ## a-su-hora: how they say it with the raft tied already.
 @export var warned_tied_es: String
 @export var warned_tied_en: String
+## cada-loco-con-su-tema: and with no raft on the beach to tie.
+@export var warned_no_raft_es: String
+@export var warned_no_raft_en: String
 @export var started_es: String
 @export var started_en: String
 ## dicho-como-es: what they say as it comes in when they are already under a roof or in a dry pit.
@@ -101,13 +104,15 @@ func sea_rising(weather: WeatherData, elapsed_s: float) -> bool:
 	return elapsed_s < falls_at
 
 
-## The line said for `moment` (&"warned", &"warned_tied", &"started", &"covered" or &"passed") in `locale`.
+## The line said for `moment` (&"warned", &"warned_tied", &"warned_no_raft", &"started", &"covered" or &"passed") in `locale`.
 func line(moment: StringName, locale: String) -> String:
 	match moment:
 		&"warned":
 			return Habla.both(warned_es, warned_en, locale)
 		&"warned_tied":
 			return Habla.both(warned_tied_es, warned_tied_en, locale)
+		&"warned_no_raft":
+			return Habla.both(warned_no_raft_es, warned_no_raft_en, locale)
 		&"started":
 			return Habla.both(started_es, started_en, locale)
 		&"covered":

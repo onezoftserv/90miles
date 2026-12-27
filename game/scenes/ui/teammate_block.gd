@@ -139,6 +139,8 @@ func show_teammate(shown_name: String, shown_health: float, shown_state: String,
 	bar.value = shown
 	errand = shown_errand if shown_state.is_empty() else ""
 	state_label.text = shown_state if errand.is_empty() else errand
+	_fit(name_label)
+	_fit(state_label)
 	if shown_state.is_empty():
 		state_label.theme_type_variation = &""
 		state_label.add_theme_color_override(&"font_color", DROPPED_COLOR)
@@ -148,6 +150,11 @@ func show_teammate(shown_name: String, shown_health: float, shown_state: String,
 	else:
 		state_label.remove_theme_color_override(&"font_color")
 		state_label.theme_type_variation = &"AlertLabel"
+
+
+# segunda-lectura: whole in its place: what has no room there in large letters, as a name of 16, is read in the small ones.
+static func _fit(label: Label) -> void:
+	Letra.dress(label, true, Letra.Size.NORMAL if Letra.width_px(label.atr(label.text)) > label.custom_minimum_size.x else Letra.size)
 
 
 ## Shows the teammate's thirst (0-100) under the health bar, or hides it (`shown` false: dead).

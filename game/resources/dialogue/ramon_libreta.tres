@@ -8,8 +8,8 @@
 script = ExtResource("3_line")
 id = &"ramon_libreta_1"
 speaker_id = &"player"
-text_es = "Un viejo cuida nasas en este cayo. Preguntó por una balsa azul y no me dejó contestar: con esta cara, dice, no juegue dominó."
-text_en = "An old man minds lobster traps here. Asked about a blue raft and read the answer off my face. Never play dominoes, he says."
+text_es = "Ramón cuida nasas en este cayo. Preguntó por una balsa azul y no me dejó contestar: dice que con esta cara no juegue dominó."
+text_en = "Ramón minds lobster traps here. Asked about a blue raft and read the answer off my face. Never play dominoes, he says."
 
 [sub_resource type="Resource" id="Line_ramon_libreta_2"]
 script = ExtResource("3_line")
@@ -22,8 +22,8 @@ text_en = "Ramón, fisherman. His boy left three years ago. Says the sea keeps t
 script = ExtResource("3_line")
 id = &"ramon_libreta_3"
 speaker_id = &"player"
-text_es = "Aquí hay un pescador que busca una balsa azul. El muchacho que iba en ella, dice, salió a él: buenos brazos y mala cabeza."
-text_en = "There's a fisherman here looking for a blue raft. The boy on it takes after his father, he says: good arms, bad ideas."
+text_es = "Ramón, pescador, busca una balsa azul. El muchacho que iba en ella, dice, salió a él: buenos brazos y mala cabeza."
+text_en = "Ramón, a fisherman, is looking for a blue raft. The boy on it takes after his father, he says: good arms, bad ideas."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

@@ -454,11 +454,12 @@ func _take_ui_voice() -> AudioStreamPlayer:
 
 
 # la-musica-callada: a loop plays a copy of its bank stream that has no resource path, made once per
-# id (the copy shares the sample data). A stopped stream's playback is let go by the audio thread on
-# its next mix; a loop stopped as the game quits (the title music, playing from the first frame) can
-# miss that mix, and the engine clears its resource cache before the audio server, so a playback
-# still held there kept the cached .wav alive and the exit reported "1 resources still in use" (CI's
-# main-scene launch, now and then). The copy is outside the cache, so nothing cached is held.
+# id and kept for as long as its file is (`_put_away`; the copy shares the sample data). A stopped
+# stream's playback is let go by the audio thread on its next mix; a loop stopped as the game quits
+# (the title music, playing from the first frame) can miss that mix, and the engine clears its resource
+# cache before the audio server, so a playback still held there kept the cached .wav alive and the exit
+# reported "1 resources still in use" (CI's main-scene launch, now and then). The copy is outside the
+# cache, so nothing cached is held.
 func _loop_stream(id: StringName, stream: AudioStream) -> AudioStream:
 	if stream == null or stream.resource_path.is_empty():
 		return stream

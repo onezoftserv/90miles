@@ -219,7 +219,7 @@ func test_a_row_breaks_where_a_thing_ends() -> void:
 	assert_eq(HudStyle.words_of("Sed +15 (cabían 2) · Hambre +5"), PackedStringArray(["Sed", "+15", "(cabían 2) ·", "Hambre", "+5"]))
 	assert_eq(HudStyle.words_of("Dale (con las dos manos) duro"), PackedStringArray(["Dale", "(con", "las", "dos", "manos)", "duro"]), "a long one may break")
 	assert_eq(HudStyle.words_of("Pulsa [Cruz ↑] (o +)"), PackedStringArray(["Pulsa", "[Cruz ↑]", "(o +)"]))
-	var line: String = "Sed +15 (cabían 2) · Hambre +5 (cabían 0) · Energía +10 (cabían 0) · Calor -20"
+	var line: String = "Sed +15 (cabían 2) · Hambre +5 (no cabe) · Energía +10 (cabían 7) · Calor -20"
 	for wide: int in range(70, 320, 10):
 		var rows: PackedStringArray = HudStyle.wrap(line, wide)
 		assert_eq(" ".join(rows), line, "nothing is lost at %d" % wide)

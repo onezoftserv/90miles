@@ -29,7 +29,8 @@ static func does_lines(recipe: RecipeData, raft: Raft, words: HudText, locale: S
 			var line: String = words.line(&"raft_does_mend", locale) % added
 			var useful: int = roundi(gain(recipe, raft)) if raft != null else added
 			if useful < added:
-				line = words.line(&"effect_useful", locale) % [line, useful]
+				# cada-loco-con-su-tema: of a raft that needs none, "(no cabe)" would say that it does not fit.
+				line = words.useful(line, useful, locale) if useful > 0 else words.line(&"raft_does_whole", locale) % line
 			shown.append(line)
 		RecipeData.OutputKind.VESSEL_TIE:
 			shown.append(words.line(&"raft_does_tie", locale))

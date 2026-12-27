@@ -268,7 +268,7 @@ func test_solo_brackish_water_says_that_it_takes_half_back() -> void:
 
 func test_solo_raw_food_says_how_bad_it_is_and_its_card_how_often() -> void:
 	body.background_id = &"maestro"
-	# Hungry and tired: with nothing to gain, "(cabían 0)" twice takes the room, and the row leaves out how bad.
+	# Hungry and tired: with nothing to gain, "(no cabe)" twice takes the room, and the row leaves out how bad.
 	body.meters.hunger = 40.0
 	body.meters.energy = 40.0
 	var crab := GameState.content.get_entry(&"items", &"crab_raw") as ItemData

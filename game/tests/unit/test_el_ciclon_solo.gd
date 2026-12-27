@@ -216,7 +216,7 @@ func test_the_landing_warns_it_rosita_says_it_and_the_hud_counts_it_down() -> vo
 	hud.refresh()
 	assert_eq(hud.weather_label.text, "Ciclón 2:00", "the countdown in the weather window")
 	assert_eq(hud.hurricane_watch.told, [HurricaneWatch.WARNED] as Array[StringName], "the warning told once")
-	assert_eq(hud.hurricane_watch.last_line, keeper.tuning.line(HurricaneWatch.WARNED, "es"), "in the lone player's voice")
+	assert_eq(hud.hurricane_watch.last_line, keeper.tuning.line(HurricaneWatch.NO_RAFT, "es"), "in the lone player's voice, with no raft on this beach")
 	_turn(shell, WARNING_S - 30.0 + 1.0)
 	assert_true(keeper.is_blowing(), "the storm comes in at two and a half minutes")
 	assert_true(keeper.came)
