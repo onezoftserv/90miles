@@ -109,3 +109,20 @@ func test_the_lookout_stands_still_for_everybody() -> void:
 	assert_false(watch.net.net_idle, "that is what the watch is")
 	var idler := crossing.body_of(2)
 	assert_true(_after(session, 2, idler, LONG_S), "and whoever just rides along is not")
+
+
+# The crossing calls everybody at a bow "on watch", and only the first of them the lookout.
+func test_a_second_friend_at_the_bow_is_on_watch_too() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(150.0, CrossingBeat.Kind.DEBRIS, 1)]
+	var crossing := CrossingRig.make(self, &"raft", 2, 200.0, 190.0, beats)
+	var session: CoopSession = crossing.session()
+	for peer: int in [1, 2] as Array[int]:
+		crossing.body_of(peer).global_position = crossing.bow_spot(peer)
+		session.count_idle(peer, crossing.body_of(peer), 0.1)
+	for _s: int in 100:
+		CrossingRig.run(crossing, 1.0)
+		for peer: int in [1, 2] as Array[int]:
+			session.count_idle(peer, crossing.body_of(peer), 1.0)
+	assert_eq(crossing.lookout, 1, "one lookout")
+	for peer: int in [1, 2] as Array[int]:
+		assert_false(crossing.body_of(peer).net.net_idle, "peer %d keeps watch" % peer)

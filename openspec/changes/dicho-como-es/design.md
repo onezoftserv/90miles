@@ -11,7 +11,7 @@ None of the six was a wrong rule: each sentence was written for the usual case a
 
 ## Decisions
 
-1. **"Mañana" is worked out from the clock, not kept.** The keeper holds only the hour of the day the bed lets go. It is tomorrow's as long as the clock has not passed it by less than a day, which is `bed_until_s <= time_of_day_s`. When the day turns the word goes by itself, on every peer.
+1. **"Mañana" is worked out from the clock, not kept.** The keeper holds only the hour of the day the bed lets go. It is tomorrow's when the clock on the screen has passed it since midnight. The game's own day turns at dawn (6:00), so both hours are counted from midnight first: whoever lies down at 5:30 reads "mañana" all day long, and whoever lies down at 22:30 only until midnight. The word goes by itself, on every peer.
 2. **The hurricane's first line looks at the roof once**, when it starts, with the island's own test for shelter (`terrain.is_sheltered`), the one that decides the harm. The bystander's other lines stay.
 3. **One line for the newcomer and not two.** Asking how far each friend is would need a number for "beside you". "Por aquí" is true at one step and at forty.
 4. **`NoticePages.page_s(text)`** is the longer of 6 s and `HudNotice.read_s(text)`. The row already counts reading time for everything else, so there is one count and not two. Short pages keep their 6 s: players have learnt that pace.

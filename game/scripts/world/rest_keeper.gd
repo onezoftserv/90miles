@@ -509,13 +509,18 @@ func table_count_text() -> String:
 	return _texts().line(&"rest_table_count", CoopSession.locale_of(_session)) % [asleep, needed]
 
 
+# dicho-como-es: the game's own day turns at dawn, and a clock's at midnight.
+static func _since_midnight_s(time_of_day_s: float) -> float:
+	return fposmod(time_of_day_s + DayClock.DAWN_HOUR * DayClock.HOUR_S, DayClock.DAY_S)
+
+
 ## la-cama: the line under a bed sleeper's title: when they get up ("Te levantas a las 14:00"), with the
 ## party's count after it in co-op; "" before the host has said. dicho-como-es: an hour the clock has already
-## passed today is tomorrow's, and says so.
+## passed since midnight is tomorrow's, and says so.
 func bed_text(locale: String) -> String:
 	var parts: PackedStringArray = []
 	if bed_until_s >= 0.0:
-		var tomorrow: bool = _session != null and bed_until_s <= _session.climate.time_of_day_s
+		var tomorrow: bool = _session != null and _since_midnight_s(bed_until_s) <= _since_midnight_s(_session.climate.time_of_day_s)
 		parts.append(_texts().line(&"rest_bed_until_tomorrow" if tomorrow else &"rest_bed_until", locale) % clock_text(bed_until_s))
 	var count: String = waiting_text() if _friend_at_sea() else count_text()
 	if not count.is_empty():

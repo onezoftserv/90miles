@@ -772,6 +772,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"rest_woke_hit": PackedStringArray("¡Te despertaron de mala manera!", "You were woken the hard way!"),
 &"rest_woke_rested": PackedStringArray("Amaneció. Dormiste la noche entera.", "Dawn. You slept the night through."),
 &"why_sun": PackedStringArray("al sol", "sun"),
+&"why_glare": PackedStringArray("resol", "glare"),
 &"why_sea": PackedStringArray("a nado", "swim"),
 &"why_work": PackedStringArray("obra", "work"),
 &"why_sting": PackedStringArray("picá", "sting"),

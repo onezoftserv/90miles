@@ -39,7 +39,7 @@ const VIEW_WIDTH: float = 640.0
 ## route's hint, a capture, a broken raft). REFUSAL: the answer to the player's own press.
 enum Priority { NEWS, ALERT, REFUSAL }
 ## en-la-mala: the longest a line waits in the slot before it is dropped.
-const WAIT_MAX_S: float = 8.0
+const WAIT_MAX_S: float = 10.0
 
 ## con-nombre-y-apellido: how far the row stands over its place, for a window under it (SuertesRow).
 var raised_px: float = 0.0:

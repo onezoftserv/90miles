@@ -11,6 +11,8 @@ const NOTICE_SCENE: PackedScene = preload("res://scenes/ui/hud_notice.tscn")
 const CHAIN: StringName = &"storm_family"
 const LAND_S: float = 20.0
 const TEN_PM_S: float = 480.0
+const MIDNIGHT_S: float = 540.0
+const HALF_PAST_FIVE_S: float = 705.0
 const STEP_S: float = 0.1
 ## What sends somebody to a roof or a pit, in either language.
 const GO_IN: Array[String] = ["pa' dentro", "techo o", "hueco", "inside", "into the pit", "a roof or"]
@@ -53,7 +55,7 @@ func _on_the_key() -> GameShell:
 	return shell
 
 
-func test_solo_the_bed_says_tomorrow_until_the_day_turns() -> void:
+func test_solo_the_bed_says_tomorrow_until_midnight() -> void:
 	var shell: GameShell = await _on_the_key()
 	assert_not_null(shell)
 	if shell == null:
@@ -62,15 +64,22 @@ func test_solo_the_bed_says_tomorrow_until_the_day_turns() -> void:
 	var keeper := shell.session.get_node(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
 	var climate: ClimateState = shell.session.climate
 	keeper.bed_until_s = TEN_PM_S
-	for now: float in [TEN_PM_S, TEN_PM_S + 30.0, DayClock.DAY_S - 1.0]:
+	for now: float in [TEN_PM_S, TEN_PM_S + 30.0, MIDNIGHT_S - 0.5]:
 		climate.time_of_day_s = now
 		assert_eq(keeper.bed_text("es"), "Te levantas mañana a las 22:00", "at %s" % RestKeeper.clock_text(now))
 		assert_eq(keeper.bed_text("en"), "You get up tomorrow at 22:00")
-	for now: float in [0.0, TEN_PM_S - 60.0]:
+	for now: float in [MIDNIGHT_S, DayClock.DAY_S - 1.0, 0.0, TEN_PM_S - 60.0]:
 		climate.time_of_day_s = now
 		assert_eq(keeper.bed_text("es"), "Te levantas a las 22:00", "today, at %s" % RestKeeper.clock_text(now))
 		assert_eq(keeper.bed_text("en"), "You get up at 22:00")
 
+	# To bed before dawn: the game's own day turns half an hour later, and the hour is still tomorrow's.
+	keeper.bed_until_s = HALF_PAST_FIVE_S
+	for now: float in [HALF_PAST_FIVE_S, DayClock.DAY_S - 1.0, 2.5, MIDNIGHT_S - 0.5]:
+		climate.time_of_day_s = now
+		assert_eq(keeper.bed_text("es"), "Te levantas mañana a las 05:30", "at %s" % RestKeeper.clock_text(now))
+	climate.time_of_day_s = MIDNIGHT_S
+	assert_eq(keeper.bed_text("es"), "Te levantas a las 05:30")
 
 func test_solo_under_the_roof_nobody_is_sent_inside() -> void:
 	var shell: GameShell = await _on_the_key()

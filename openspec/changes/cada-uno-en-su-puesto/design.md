@@ -11,7 +11,7 @@
 ## Decisions
 
 1. **Asked of the moment, not of the clock.** A longer time than 90 s would cover the hurricane and make the word useless for whoever really left the keyboard.
-2. **The reasons are the game's own.** The roof is the hurricane's own test (`GridTerrain.is_sheltered`), the green is the guard's own (`MovementStep.Stealth.HIDDEN` while crouched), the watch is the crossing's own (`Crossing.lookout`). None is guessed anew.
+2. **The reasons are the game's own.** The roof is the hurricane's own test (`GridTerrain.is_sheltered`), the green is the guard's own (`MovementStep.Stealth.HIDDEN` while crouched), the watch is the crossing's own (whoever it counts at a bow, the lookout or not). None is guessed anew.
 3. **The crossing tells the session** (`keeps_watch`) as a phrase or a pointed spot does, so the count knows nothing of rafts.
 4. **While the hurricane is only warned it counts as before.** There is a raft to tie down then.
 5. **Solo**: there are no rows, and the count changes nothing of the run.

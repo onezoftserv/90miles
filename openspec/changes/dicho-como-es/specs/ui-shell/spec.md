@@ -22,7 +22,7 @@ The word beside Ánimo that names a place SHALL NOT read as something about the 
 - **THEN** the word beside Ánimo speaks of the empty vest and of no raft
 
 ### Requirement: No sleeping tip with a hurricane on its way
-While the island's hurricane is warned or blowing, the tip that says how the night goes by ("Fogatica y [R] al lado: la noche vuela", and its line for a party) SHALL NOT be shown: the goal says to tie the raft down and to find a roof, and a small fire gives neither. Without a hurricane the tip comes as before. The same with exactly 1 player, offline.
+While the island's hurricane is warned or blowing, the tip that says how the night goes by ("Fogatica y [R] al lado: descansas y la noche vuela", and its line for a party) SHALL NOT be shown: the goal says to tie the raft down and to find a roof, and a small fire gives neither. Without a hurricane the tip comes as before. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, night on the storm key
 - **GIVEN** one offline player awake at night with nowhere to sleep, the hurricane two minutes away
