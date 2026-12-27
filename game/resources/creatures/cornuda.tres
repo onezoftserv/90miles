@@ -36,7 +36,5 @@ retreat_time_s = 8.0
 windup_s = 2.0
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
 hurt_sound_id = &"hit_fish"
-state_sound_ids = Dictionary[StringName, StringName]({
-&"STRIKE": &"shark_lunge"
-})
 windup_sound_id = &"fin_rise"
+bite_sound_id = &"jaws_snap"

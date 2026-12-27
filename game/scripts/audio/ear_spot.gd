@@ -28,14 +28,26 @@ static func peer(session: CoopSession, peer_id: int) -> int:
 static func at(session: CoopSession, peer_id: int) -> Variant:
 	if not is_instance_valid(session):
 		return null
-	var crabs: Node = session.get_node_or_null(CRABS)
-	var looks: Dictionary = crabs.get(&"looks") if crabs != null else {}
-	if looks.has(peer_id) and is_instance_valid(looks[peer_id]):
-		return (looks[peer_id] as Node2D).global_position
+	var crab: Node2D = _crab(session, peer_id)
+	if crab != null:
+		return crab.global_position
 	var heard_with: PlayerBody = body(session, peer_id)
 	return heard_with.global_position if is_instance_valid(heard_with) else null
+
+
+## la-mar-con-lo-suyo: whether `peer_id`'s player walks as a crab: ashore, beside whoever stayed, though the friend they
+## watched may have sailed (Cangrejos keeps it there, and nobody chooses whom to watch as a crab).
+static func as_crab(session: CoopSession, peer_id: int) -> bool:
+	return is_instance_valid(session) and _crab(session, peer_id) != null
 
 
 ## Whether this peer hears with a teammate's ears.
 static func watching(session: CoopSession) -> bool:
 	return is_instance_valid(session) and is_instance_valid(session.watched) and session.watched.is_inside_tree()
+
+
+# The crab of `peer_id`'s player as this peer draws it, or null.
+static func _crab(session: CoopSession, peer_id: int) -> Node2D:
+	var crabs: Node = session.get_node_or_null(CRABS)
+	var looks: Dictionary = crabs.get(&"looks") if crabs != null else {}
+	return looks[peer_id] as Node2D if looks.has(peer_id) and is_instance_valid(looks[peer_id]) else null

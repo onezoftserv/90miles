@@ -107,6 +107,8 @@ var _clock_s: float = 0.0
 var _seen_warned_s: Dictionary[int, float] = {}
 # uno-se-apura: the same for the warning of a friend who would stay ashore.
 var _leaves_warned_s: Dictionary[int, float] = {}
+# lo-prometido: whom that warning named, by peer.
+var _leaves_named: Dictionary[int, Array] = {}
 
 var _session: CoopSession
 # las-nasas: the island's ground and size (place_sightings), where a granted carrier is put on the host.
@@ -667,9 +669,15 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		return false
 	# uno-se-apura: a launch that would leave a friend ashore is only a warning the first time (nothing spent).
 	var left: Array[PlayerBody] = RouteStay.friends(_session, _on_island(), riders)
-	if not left.is_empty() and not _confirms(_leaves_warned_s, peer):
-		_warn_of(left, peer, route_id)
-		return false
+	if not left.is_empty():
+		# lo-prometido: a second press means the friends the first one named, and nobody else.
+		var named: Array = _leaves_named.get(peer, [])
+		if left.any(func(friend: PlayerBody) -> bool: return not named.has(peer_of(friend))):
+			_leaves_warned_s.erase(peer)
+		if not _confirms(_leaves_warned_s, peer):
+			_leaves_named[peer] = left.map(func(friend: PlayerBody) -> int: return peer_of(friend))
+			_warn_of(left, peer, route_id)
+			return false
 	# fishing-boat: the carrier may not stop; it is asked once an in-game hour, and a refusal spends nothing.
 	# la-candela-del-farallon: unless its sure conditions hold for the hailer (a beacon on the cliffs).
 	# que-te-vean: a hail made with the horn in hand is blown: the noise is heard, by the guard too.

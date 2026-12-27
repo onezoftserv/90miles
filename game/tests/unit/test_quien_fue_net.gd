@@ -8,7 +8,7 @@ const SYNC_S: float = 10.0
 const LAND_S: float = 30.0
 const RUN_SEED: int = 7
 const LEFT: String = "Yuni se fue sin ti."
-const GOING: String = "Yuni se va ya. ¡Corre o pega un grito, que te deja!"
+const GOING: String = "Yuni se va ya. ¡Pega un grito, que te deja!"
 const STORM := preload("res://tests/unit/test_el_ciclon_solo.gd")
 
 var shells: ShellHarness

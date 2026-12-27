@@ -10,7 +10,7 @@ and DCSS are played by one person and have no such case.
 
 ### D1. One departure, one line that names whoever left
 
-Before a launch that leaves a friend, that friend already reads "Yuni se va ya. ¡Corre o pega un grito, que te deja!"
+Before a launch that leaves a friend, that friend already reads "Yuni se va ya. ¡Pega un grito, que te deja!"
 (`uno-se-apura`). After it, up to three lines could come in the same second: the raft's note, the heading's line and a new
 "Yuni se fue sin ti." So the new line is the last resort, said only where nothing else has just named the same players:
 

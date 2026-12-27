@@ -17,8 +17,12 @@ const UNWRITTEN: Array[StringName] = [
 	&"lost_tune", &"arrival", &"boss_sting", &"music_night_criolla", &"sea_day", &"sea_night", &"sea_storm",
 	&"tune_sandbar", &"tune_coast_cay", &"tune_reef", &"tune_mangrove", &"tune_rocky", &"tune_lighthouse", &"tune_storm",
 	&"tune_wreck", &"tune_final", &"tune_pregon", &"tune_sucu", &"tune_siesta", &"radio_novela", &"radio_pelota",
+	# otra-conga: scores too. That they are looked for, a player who cannot hear the hunt reads in the boat's and the squad's
+	# calls, and sees in the light and the open eye.
+	&"music_danger_mozambique", &"music_hunt", &"music_patrol_retreta", &"tune_sandbar_tres",
 	# The player's own body: the meters, the hit marks and the ripple at their feet.
-	&"hurt_hit", &"hurt_big", &"hurt_drain", &"thirst_low", &"morale_up", &"morale_down", &"footstep", &"swim_stroke",
+	# 2026-12-27, change un-no-tambien-se-oye: a dry mouth is written like an empty belly and a tired body: "Boca seca".
+	&"hurt_hit", &"hurt_big", &"hurt_drain", &"morale_up", &"morale_down", &"footstep", &"swim_stroke",
 	&"step_rock", &"step_brush", &"step_mud", &"step_wet", &"step_wood", &"step_steel", &"jelly_sting",
 	# Work, fights and trades in front of them.
 	&"pickup", &"use_done", &"work_wood", &"work_sand", &"work_leaf", &"swing", &"hit_flesh", &"hit_shell", &"hit_fish",
@@ -76,6 +80,7 @@ var _now_s: float = 100.0
 
 
 func before_each() -> void:
+	WrittenSounds.corner = WrittenSounds.CORNER
 	WrittenSounds.on = true
 	AudioManager.stop_run_loops()
 	AudioManager.reset_guard()

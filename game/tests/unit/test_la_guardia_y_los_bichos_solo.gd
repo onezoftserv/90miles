@@ -256,21 +256,26 @@ func test_a_shark_is_heard_as_its_fin_rises_and_as_it_strikes() -> void:
 	_run(STEP_S)
 	assert_eq(_heard(), [&"fin_rise"] as Array[StringName])
 	shark.windup = 0.0
+	# 2026-12-27, change cuando-toca-el-agua: its rush is heard as it is drawn and no longer from the state its strike
+	# leaves, which is its jaws' own: they are not seen to shut here, so they are heard bite_late_s after.
+	(shark.get_node(^"Look") as CreatureLook).swim.lunged.emit(shark.global_position)
+	assert_eq(_heard(), [&"shark_lunge"] as Array[StringName], "it goes for them")
 	_state(shark, &"RETREAT")
-	_run(STEP_S)
-	assert_eq(_heard(), [&"shark_lunge"] as Array[StringName], "alone, the only state a strike leaves to be seen")
+	_run(0.5)
+	assert_eq(_heard(), [&"jaws_snap"] as Array[StringName], "alone, the only state a strike leaves to be seen")
 
 
-# lo-esquivaste: at a friend its jaws are out for as long as their line takes, and it is heard as they come out.
-func test_a_sharks_lunge_at_a_friend_is_heard_with_its_jaws_and_once() -> void:
+# lo-esquivaste: at a friend its jaws are out for as long as their line takes, and they are heard once.
+# 2026-12-27, change cuando-toca-el-agua: it is the jaws that the strike says (see above), and the rush its drawing.
+func test_a_sharks_bite_at_a_friend_is_heard_once() -> void:
 	for id: StringName in [&"reef_shark", &"tiburon_toro", &"el_tigre"]:
 		for after: StringName in [&"RETREAT", &"GIVE_UP"]:
 			var shark := _creature(id, &"CIRCLE")
 			_state(shark, &"STRIKE")
-			_run(STEP_S)
-			assert_eq(_heard(), [&"shark_lunge"] as Array[StringName], "%s: with its jaws" % id)
+			_run(0.5)
+			assert_eq(_heard(), [&"jaws_snap"] as Array[StringName], "%s: with its jaws" % id)
 			_state(shark, after)
-			_run(STEP_S)
+			_run(0.5)
 			assert_eq(_heard(), NONE, "%s: and not again as it turns to %s" % [id, after])
 
 

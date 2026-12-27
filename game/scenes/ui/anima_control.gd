@@ -11,6 +11,10 @@ extends Control
 ## the watching panel's, with the keys as caps.
 ## quien-mira-se-entera: the notices stand over that window.
 
+## un-no-tambien-se-oye: the ánima asks the host for `act` (Anima.Act), told first: a host has its answer at once. A crab's
+## claws are the same warning, and answered the same way. For a sound.
+signal asks(act: int)
+
 const NODE_NAME: StringName = &"AnimaControl"
 const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
 ## de-cangrejo: the key that turns the ánima into a crab and back, and what the three keys ask as one.
@@ -119,10 +123,13 @@ func ask(act: int) -> bool:
 	if not active() or not Anima.is_act(act):
 		return false
 	if as_crab():
+		if CRAB_ASKS[act] == Cangrejos.Ask.SNAP:
+			asks.emit(Anima.Act.WARN)
 		_crabs().ask(CRAB_ASKS[act])
 		return true
 	var at: Vector2 = spot(_wanted())
 	asked.append([act, at])
+	asks.emit(act)
 	hud.session.ask_anima(act, at)
 	return true
 
@@ -208,7 +215,7 @@ func _input(event: InputEvent) -> void:
 		return
 	var act: int = act_of(event)
 	# seguir-sin: whether anybody is away is the keeper's to say.
-	if from_afar() and not event is InputEventJoypadMotion and event.is_action_pressed(GO_ON_ACTION):
+	if from_afar() and event.is_action_pressed(GO_ON_ACTION) and (not event is InputEventJoypadMotion or Input.is_action_just_pressed_by_event(GO_ON_ACTION, event)):
 		SeguirSin.of(hud.session).ask()
 		get_viewport().set_input_as_handled()
 		return

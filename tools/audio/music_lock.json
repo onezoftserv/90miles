@@ -109,6 +109,24 @@
    "loudest_db": -18.29,
    "held_db": -20.0
   },
+  "music_danger_mozambique": {
+   "score": "66aae3bde40128a7",
+   "band": "d61928048206bb00",
+   "file": "d07fd250ee4e8e0c",
+   "seconds": 103.385,
+   "frames": 4559262,
+   "loudest_db": -16.21,
+   "held_db": -17.95
+  },
+  "music_hunt": {
+   "score": "9a656ecf8f8340a1",
+   "band": "d61928048206bb00",
+   "file": "b11d12e08ff3f876",
+   "seconds": 124.138,
+   "frames": 5474483,
+   "loudest_db": -15.13,
+   "held_db": -17.63
+  },
   "music_night": {
    "score": "700f14e9d84c74ca",
    "band": "d61928048206bb00",
@@ -135,6 +153,15 @@
    "frames": 1539491,
    "loudest_db": -18.6,
    "held_db": -19.53
+  },
+  "music_patrol_retreta": {
+   "score": "a67d5ef7a8c6619f",
+   "band": "d61928048206bb00",
+   "file": "f9507a057e94eec7",
+   "seconds": 100.364,
+   "frames": 4426036,
+   "loudest_db": -17.94,
+   "held_db": -19.12
   },
   "music_title": {
    "score": "0693c43efc092d8c",
@@ -306,6 +333,15 @@
    "frames": 3087000,
    "loudest_db": -16.94,
    "held_db": -19.58
+  },
+  "tune_sandbar_tres": {
+   "score": "278d071cdee2ed2b",
+   "band": "d61928048206bb00",
+   "file": "13f96a8bb695c2c6",
+   "seconds": 102.857,
+   "frames": 4536000,
+   "loudest_db": -17.8,
+   "held_db": -18.8
   },
   "tune_siesta": {
    "score": "9e7a372e8d1d4d77",

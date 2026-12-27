@@ -27,13 +27,22 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 
 @export_group("The meters")
 ## Falling to `low_at` plays it once, and it can play again once the meter has been over `rearm_above`.
+## un-no-tambien-se-oye: thirst waits its turn like the rest, at steps of its own: where the Sed bar starts to pulse
+## (MeterBar.CRITICAL_LOW), and a cup over it.
+@export var thirst_id: StringName = &"thirst_low"
+@export var thirst_low_at: float = 25.0
+@export var thirst_rearm_above: float = 30.0
 @export var hunger_id: StringName = &"hunger_low"
 @export var health_id: StringName = &"health_low"
 @export var tired_id: StringName = &"tired_low"
 @export var low_at: float = 25.0
 @export var rearm_above: float = 35.0
 @export var sunstroke_id: StringName = &"sun_dizzy"
+## Out of breath, swimming off an island; un-no-tambien-se-oye: and in the water of a crossing with `drown_lead_s` of
+## strength left (CrossingText: the row says so then too), once each time they are in it, before what waits its turn.
 @export var winded_id: StringName = &"out_of_breath"
+## un-no-tambien-se-oye: whoever falls in or climbs out is heard to do it first: no word of their strength before this.
+@export var splash_s: float = 0.8
 ## Two warnings are never closer than this, in seconds: a bad moment is not a drum roll.
 @export var gap_s: float = 1.4
 
@@ -101,7 +110,7 @@ static func standard() -> AlarmSoundTuning:
 ## What is wrong with it, one line each.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
-	if rearm_above <= low_at:
+	if rearm_above <= low_at or thirst_rearm_above <= thirst_low_at:
 		found.append("a warning must arm again above where it plays")
 	if turned_id.is_empty() or plant_id.is_empty():
 		found.append("food that turns and a plant that is named need a sound")
@@ -115,7 +124,7 @@ func problems() -> PackedStringArray:
 		found.append("nobody cheers just after a death")
 	if skill_after_act_s < 0.0 or skill_after_act_s >= JourneyRow.ACT_SHOW_S:
 		found.append("a level is told while the name of the act is still up")
-	if gap_s < 0.0 or settle_s < 0.0:
+	if gap_s < 0.0 or settle_s < 0.0 or splash_s < 0.0 or splash_s >= CrossingText.standard().drown_lead_s:
 		found.append("its times must not be below 0")
 	for key: StringName in boss_feats:
 		if not FeatLines.standard().has_feat(key):
@@ -123,7 +132,7 @@ func problems() -> PackedStringArray:
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
 	if signal_good_s <= 0.0 or animal_after_s < 0.0 or note_after_s <= 0.0 or note_every_s <= 0.0 or note_end_s < 0.0:
 		found.append("a line that holds, a new animal and a note need times that run forward")
-	for id: StringName in [signal_gone_id, signal_back_id, animal_id, note_id]:
+	for id: StringName in [signal_gone_id, signal_back_id, animal_id, note_id, thirst_id, winded_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
 	return found

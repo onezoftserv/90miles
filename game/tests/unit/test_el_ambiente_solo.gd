@@ -82,7 +82,9 @@ func test_the_boss_stem_takes_over_while_its_bar_shows() -> void:
 	music.step(0.1)
 	assert_true(bar.shown)
 	assert_eq(AudioManager.music_target(&"music_boss"), music.tuning.boss_level)
-	assert_eq(AudioManager.music_target(&"music_danger"), 0.0, "the boss stem replaces the danger stem")
+	# 2026-12-23, change otra-conga: the danger has more than one tune, and people who look have one of their own.
+	for id: StringName in music.tuning.danger_tunes() + ([music.tuning.hunt_id] as Array[StringName]):
+		assert_eq(AudioManager.music_target(id), 0.0, "the boss stem replaces %s" % id)
 	tiger.global_position = body.global_position + Vector2(40.0 * TILE, 0.0)
 	bar.step()
 	music.step(0.1)

@@ -30,6 +30,9 @@ extends CanvasLayer
 ## (`raft_chip`: the built raft ashore, the viewer's vessel at sea). Each teammate block also shows
 ## thirst. All of it reads what this peer already holds.
 
+## un-no-tambien-se-oye: the notice row has just answered a press of the local player's with a no. For a sound.
+signal said_no
+
 const WHEEL_SCENE: PackedScene = preload("res://scenes/ui/quick_chat_wheel.tscn")
 const PAUSE_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
 const NAME_TAG_SCENE: PackedScene = preload("res://scenes/ui/name_tag.tscn")
@@ -93,6 +96,8 @@ var solo: bool = true
 ## The quick-chat wheel, or null in solo.
 var wheel: QuickChatWheel
 var pause_menu: PauseMenu
+## seguir-sin: the window that calls back whoever left the keyboard; null in solo.
+var luna: LunaCall = null
 # la-practica: the local player's Practica, whose level gains the notice row tells.
 var _practica: Practica = null
 # la-ultima-lectura: the levels gained that nobody has had time to read, with how long each has been on the row.
@@ -334,9 +339,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		var held := TakenWait.new()
 		held.hud = self
 		add_child(held)
-		var moon := LunaCall.new()
-		moon.hud = self
-		add_child(moon)
+		luna = LunaCall.new()
+		luna.hud = self
+		add_child(luna)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -681,6 +686,9 @@ func _input(event: InputEvent) -> void:
 func input_open() -> bool:
 	if screen_shown or not is_inside_tree() or get_tree().paused:
 		return false
+	# seguir-sin: the key that answers a call does nothing else.
+	if luna != null and luna.holds():
+		return false
 	return pause_menu == null or not pause_menu.visible
 
 
@@ -946,6 +954,7 @@ func _say_no_dive() -> void:
 	var crouches: bool = body != null and body.intent != null and body.intent.crouch
 	if crouches and not _crouched and not screen_shown and body.dive_refused():
 		notice.show_line(_text.line(&"dive_tired" if body.winded else &"no_dive", CoopSession.locale_of(session)))
+		said_no.emit()
 	_crouched = crouches
 
 
@@ -975,6 +984,7 @@ func _say_ground() -> void:
 		named = body.crafter.ground_wish().get_display_name(locale)
 	var line: String = prompt.text.refusal(why, locale)
 	notice.show_line(line % named if line.contains("%s") else line, HudNotice.AUTO_S, HudNotice.Priority.REFUSAL)
+	said_no.emit()
 
 
 # sin-soga-pero-zarpa: with a fish on the stern line it says when to let go too, or the line parts.
@@ -1152,7 +1162,8 @@ func refresh() -> void:
 	if wheel != null and not staged:
 		# con-un-ojo-abierto: nor over somebody lying down, whose every key gets them up.
 		prompt.modulate.a = 0.0 if wheel.visible or (_local_body != null and _local_body.rest_state != 0) else 1.0
-	note_label.cover(sign_note.is_open())
+	# lo-prometido: a note waits under the libreta too (with friends the run goes on behind it).
+	note_label.cover(sign_note.is_open() or (pause_menu != null and pause_menu.visible and pause_menu.view != null))
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
 	if meter_voices != null:
 		meter_voices.held = screen_shown or danger_called()

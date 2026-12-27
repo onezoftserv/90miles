@@ -93,6 +93,7 @@ func choose(index: int) -> bool:
 	var held := NpcRole.held_item(_body())
 	if held == null:
 		show_answer(text.line(&"trade_nothing", locale))
+		MenuSounds.say(MenuSoundTuning.Said.REFUSED)
 		return false
 	trades.send_ask(npc.id, index if index < trader.offers.size() else TradeKeeper.GIFT, held.id)
 	return true

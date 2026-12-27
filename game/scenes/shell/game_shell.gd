@@ -1077,7 +1077,8 @@ func _on_host_lost() -> void:
 		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED), NetFailure.Reason.JOIN_DROPPED)
 		return
 	_was_in = _request.target.label if _request != null and _request.target != null else ""
-	_way_back_until_s = float(clock.call()) + CoopSession.DISCONNECT_DOWNED_S
+	var kept_s: float = session.place_kept_s(_own_body()) if is_instance_valid(session) else CoopSession.DISCONNECT_DOWNED_S
+	_way_back_until_s = float(clock.call()) + kept_s
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()
@@ -1113,7 +1114,7 @@ func _on_host_lost() -> void:
 	host_lost_screen.back_requested.connect(_leave_host_lost)
 	if way_back != null and not called_off:
 		host_lost_screen.return_requested.connect(_return_to_run.bind(way_back))
-		host_lost_screen.offer_return(dead, returns)
+		host_lost_screen.offer_return(dead, returns, kept_s)
 	if session != null and session.put_away:
 		host_lost_screen.tell_put_away(dead, returns)
 	elif called_off:
@@ -1509,6 +1510,8 @@ func _build_run(as_client: bool = false) -> void:
 	travel.leaves_threads = true
 	travel.island_loaded.connect(_on_island_loaded)
 	travel.left_the_chain.connect(_check_run_over)
+	# seguir-sin: past the last island there is no travel to wait for: the friend carried over ends the run.
+	SeguirSin.of(session).brought.connect(func(_peers: Array[int]) -> void: _check_run_over())
 	# la-travesia: this peer's libreta (its profile sits beside the settings file).
 	LibretaKeeper.attach(travel, Perfil.path_beside(settings_path))
 	# travel-fade: an island's line is also read on the fade that brings the island in.
@@ -1623,6 +1626,11 @@ func _enter_run() -> void:
 	hud.add_child(hand_sounds)
 	hand_sounds.bind(session, session.multiplayer.get_unique_id(), hud.prompt, hud.strip)
 	hud.worn_watch.blown_off.connect(hand_sounds.hat_gone)
+	# un-no-tambien-se-oye: a press that got a no, and what a dead player asks for (never solo).
+	hud.said_no.connect(hand_sounds.refused)
+	var anima_keys := hud.get_node_or_null(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
+	if anima_keys != null:
+		anima_keys.asks.connect(hand_sounds.anima_asked)
 	# los-avisos: what goes wrong and what goes right with this peer's player and their party; freed with the HUD.
 	var alarm_sounds := AlarmSounds.new()
 	hud.add_child(alarm_sounds)
@@ -1649,6 +1657,7 @@ func _enter_run() -> void:
 	var vitrola := Vitrola.new()
 	if travel != null:
 		vitrola.family_source = travel.chain_family
+		vitrola.run_source = _run_number
 	hud.add_child(vitrola)
 	vitrola.bind(session, session.multiplayer.get_unique_id())
 	# work-wobble: this peer's work tells (wobble, chips, tick), drawn in the world; freed with the tint.
@@ -1668,6 +1677,12 @@ func _enter_run() -> void:
 		monte.island_source = func() -> Array[StringName]: return [travel.history.current_id(), travel.chain_variant()]
 	hud.add_child(monte)
 	monte.bind(session, session.multiplayer.get_unique_id())
+
+
+# otra-conga: which run of this install's this is, from 1, by its own profile.
+func _run_number() -> int:
+	var libreta := LibretaKeeper.of(session)
+	return libreta.perfil.run_number(travel.run_seed()) if libreta != null else 1
 
 
 # Host, una-sola-cuenta: seconds since the run began, under 0 with no run under way: nothing to tell.

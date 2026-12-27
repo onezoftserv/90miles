@@ -79,5 +79,43 @@ func test_everybody_reads_that_tomas_stayed() -> void:
 	assert_eq(_pages(tito), _pages(host), "and for Tito")
 
 
+# seguir-sin: past the last island there is no travel to wait for, so the friend who is carried over ends the run, on
+# every screen; and Tomás, who asked to stay, stays.
+func test_going_on_without_a_friend_from_the_last_island_ends_the_run() -> void:
+	var host := shells.add_host("Yuni", func() -> int: return 7)
+	var papo := await shells.join_lobby("Papo")
+	papo.session.sky = null
+	assert_true(await shells.begin_run(), "in the run")
+	host.travel.travel(LAST)
+	var both: Array[GameShell] = [host, papo]
+	var id: int = shells.peer_id(papo)
+	var here := func() -> bool: return both.all(func(s: GameShell) -> bool: return s.travel != null and s.travel.history.current_id() == LAST and is_instance_valid(s.island) and s.session.body(id) != null)
+	assert_true(await shells.wait(here, LAND_S), "both on the last island")
+	shells.silence_input()
+	CompanionKeeper.of(host.session)._join(TOMAS, host.session.body(1).global_position)
+	assert_true(await shells.wait(func() -> bool: return CompanionKeeper.of(papo.session).has_joined(TOMAS), SYNC_S))
+	for shell: GameShell in both:
+		(shell.session.get_node(^"Routes") as IslandRoutes).join_departed(1, &"raft")
+		IslandArrival.hold(shell.session.body(1))
+	await wait_physics_frames(60)
+	host.session._idle._still_s[id] = 500.0
+	var keeper := SeguirSin.of(host.session)
+	assert_true(await shells.wait(func() -> bool: return keeper.may_ask(1), SYNC_S), "he is on the moon")
+	keeper.ask()
+	assert_true(await shells.wait(func() -> bool: return SeguirSin.of(papo.session).calling.has(id), SYNC_S))
+	keeper._rung_s = SeguirSin.CALL_S
+	SeguirSin.of(papo.session).left_s = 0.05
+	var over := func() -> bool: return both.all(func(s: GameShell) -> bool: return s.flow == GameShell.Flow.SUMMARY)
+	assert_true(await shells.wait(over, LAND_S), "both read the summary")
+	if not over.call():
+		return
+	for shell: GameShell in both:
+		var shown: RunSummary = (shell.screen as SummaryScreen).summary
+		assert_eq(shown.companion_fates.get(TOMAS), EndingRoleData.NpcEndState.STAYED, "%s: he stayed" % shell.session.local_name)
+		assert_true(shell.travel.landed, "%s: at mile 90" % shell.session.local_name)
+		assert_eq(SummaryScreen.heading_for(shown, shells.peer_id(shell)), SummaryScreen.ARRIVED_HEADING, "whoever was carried over arrived too")
+	assert_eq(_pages(papo), _pages(host), "the same ending")
+
+
 func _pages(shell: GameShell) -> Array:
 	return (shell.screen as SummaryScreen).summary.ending_pages.map(func(page: Dictionary) -> String: return page["text"])

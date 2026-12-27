@@ -224,13 +224,14 @@ func test_solo_a_trade_is_one_sound_and_so_is_a_no() -> void:
 	await _press()
 	assert_eq(trades.last_answer, TradeRules.Answer.SHORT)
 	assert_eq(heard, [&"refuse"] as Array[StringName])
-	# With nothing in hand nobody is asked, and the press is all there is.
+	# With nothing in hand nobody is asked.
+	# 2026-12-27, change un-no-tambien-se-oye: and the window says so, which is a no like any other and no press that works.
 	for slot: InventorySlot in body.inventory.slots:
 		slot.clear()
 	await wait_seconds(0.3)
 	heard.clear()
 	await _press()
-	assert_eq(heard, [&"ui_press"] as Array[StringName])
+	assert_eq(heard, [&"refuse"] as Array[StringName])
 	# And what is picked up later is heard as ever.
 	heard.clear()
 	body.inventory.add(&"cloth", 1)

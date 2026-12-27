@@ -177,6 +177,8 @@ var _lash: RescuePoint
 # a-flote: the point on a broken raft's deck where a rider in the water floats it again.
 var _refloat_point: RescuePoint
 var _dirty: bool = true
+## lo-prometido: the wood for floating the broken raft in the bags of everybody in the water, as the host counts it.
+var wood_shared: int = 0
 # vale-la-pena, host: the seconds a companion aboard has been at the shared deck's oldest leak.
 var _crew_plug_s: float = 0.0
 var _resync_left_s: float = 0.0
@@ -630,6 +632,10 @@ func advance(delta: float) -> void:
 		encounter.step(self)
 	overboard.step(self)
 	_refresh_points()
+	var wood: int = _wood_in_water() if can_refloat() else 0
+	if wood != wood_shared:
+		wood_shared = wood
+		_dirty = true
 	if elapsed_s >= plan.length_s - EPSILON_S:
 		_finish()
 		return
@@ -1323,6 +1329,7 @@ func play_state() -> Dictionary:
 	play["cutter"] = cutter.to_array()
 	play["boss"] = boss_pass
 	play["cling"] = _clinging.keys()
+	play["wood"] = wood_shared
 	return play
 
 
@@ -1346,6 +1353,8 @@ func apply_play(play: Dictionary) -> void:
 	cutter.read(play.get("cutter"))
 	_read_boss(play.get("boss"))
 	_read_clinging(play.get("cling"))
+	if play.get("wood") is int:
+		wood_shared = maxi(play["wood"], 0)
 	if play.has("steer"):
 		steer.read(play["steer"], tuning)
 	if play.has("leaks") and leaks.read(play["leaks"], tuning.max_leaks * (NetPeers.MAX_PLAYERS + 1)):
@@ -1534,11 +1543,29 @@ func can_refloat() -> bool:
 		and not integrity.refloated and tuning.refloat_count > 0 and not finished
 
 
-## a-flote: whether rider `peer` can float the raft again: in the water, alive, carrying the wood.
+## a-flote: whether rider `peer` can float the raft again: in the water, alive, carrying the wood, or
+## (lo-prometido) a piece of it when the rest is in the bags of friends in the water.
 func can_refloat_by(peer: int) -> bool:
+	var own: int = _wood_of(peer)
+	return can_refloat() and own > 0 and maxi(own, _wood_in_water()) >= tuning.refloat_count
+
+
+# The wood that floats a raft in the bag of rider `peer`, 0 unless they are alive in the water with their line up.
+func _wood_of(peer: int) -> int:
 	var body := body_of(peer)
-	return can_refloat() and body != null and not body.meters.dead and rider_state(peer) == Rider.IN_WATER \
-		and body.inventory.count_id(tuning.refloat_item) >= tuning.refloat_count
+	if body == null or body.meters.dead or rider_state(peer) != Rider.IN_WATER or (is_instance_valid(_session) and _session.is_dropped(peer)):
+		return 0
+	return body.inventory.count_id(tuning.refloat_item)
+
+
+# lo-prometido: the wood of everybody in the water. A client knows only its own bag, so the host says the number.
+func _wood_in_water() -> int:
+	if not multiplayer.is_server():
+		return wood_shared
+	var pieces: int = 0
+	for peer: int in _peers:
+		pieces += _wood_of(peer)
+	return pieces
 
 
 ## Host: a-flote, rider `peer` lashes their wood into the wreck and the raft floats again at
@@ -1547,9 +1574,12 @@ func can_refloat_by(peer: int) -> bool:
 func refloat_by(peer: int) -> bool:
 	if not can_refloat_by(peer):
 		return false
-	var body := body_of(peer)
-	if not body.inventory.remove_id(tuning.refloat_item, tuning.refloat_count):
-		return false
+	# Their own wood first, then the friends' in the water, in rider order.
+	var asked: int = tuning.refloat_count
+	for giver: int in [peer] + _peers.filter(func(other: int) -> bool: return other != peer):
+		var pieces: int = mini(_wood_of(giver), asked)
+		if pieces > 0 and body_of(giver).inventory.remove_id(tuning.refloat_item, pieces):
+			asked -= pieces
 	if not integrity.refloat(tuning.refloat_integrity):
 		return false
 	_raise_deck()
