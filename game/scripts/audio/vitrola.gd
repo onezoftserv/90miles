@@ -11,6 +11,7 @@ extends Node
 ##   rests: it stops for them, and comes back a while after they have gone, never in the middle of a tune.
 ## - que-la-musica-respire: on an island it does not begin a tune that the patrol's march is about to stop, and a tune
 ##   that was stopped before anybody could hear it is still the next one.
+## - otra-conga: a place with more than one tune of its own begins with another one each run, by turns.
 ## - A player who is dead or gone hears none.
 ## It reads state this peer already holds, writes nothing to the session, adds no synced property or RPC, and its
 ## dice are its own, so it never changes the simulation. Solo and offline it works the same.
@@ -28,6 +29,8 @@ var family_source: Callable = func() -> int: return -1
 ## This peer's sky, read each frame; tests replace them.
 var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
 var weather_source: Callable = func() -> StringName: return WeatherManager.weather_id()
+## otra-conga: which of this install's runs this is, from 1 (Perfil.run_number).
+var run_source: Callable = func() -> int: return 1
 ## The patrol boats of the island (PatrolForecast).
 var boats_source: Callable = func() -> Array[Node]: return PatrolForecast.boats_of(session)
 
@@ -138,19 +141,20 @@ func next_tune() -> StringName:
 
 
 func _pool_of(here: Place, kind: int) -> Array[StringName]:
+	var turn: int = int(run_source.call()) - 1
 	match here:
 		Place.ISLAND:
-			return tuning.island_pool(kind)
+			return tuning.island_pool(kind, turn)
 		Place.ISLAND_SQUALL:
-			return tuning.squall
+			return VitrolaTuning.by_turn(tuning.squall, turn)
 		Place.ISLAND_NIGHT:
-			return tuning.night
+			return VitrolaTuning.by_turn(tuning.night, turn)
 		Place.SEA:
-			return tuning.sea_day
+			return VitrolaTuning.by_turn(tuning.sea_day, turn)
 		Place.SEA_SQUALL:
-			return tuning.sea_squall
+			return VitrolaTuning.by_turn(tuning.sea_squall, turn)
 		Place.SEA_NIGHT:
-			return tuning.sea_night
+			return VitrolaTuning.by_turn(tuning.sea_night, turn)
 	return []
 
 

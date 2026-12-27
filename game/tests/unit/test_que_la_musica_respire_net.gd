@@ -145,6 +145,9 @@ func _launch(host: GameShell, papo: GameShell, who: Array[int]) -> bool:
 		host.session.body(id).global_position = raft.global_position + (Vector2.ZERO if who.has(id) else Vector2(0.0, -30.0 * TILE))
 	WeatherManager.sky.start_at(NIGHT_S)
 	await wait_physics_frames(3)
+	# 2026-12-27, change uno-se-apura: the first press of a launch that leaves a living friend ashore only warns.
+	if host.session.peer_ids().any(func(id: int) -> bool: return not who.has(id) and not host.session.body(id).meters.dead):
+		assert_false(host.session.start_route_for(who[0], &"raft"), "a friend would stay ashore")
 	assert_true(host.session.start_route_for(who[0], &"raft"), "the raft leaves")
 	var at_sea := func() -> bool: return not host.crossings.is_empty() and not papo.crossings.is_empty() and (papo.crossings[0] as Crossing).plan != null
 	if not await _soon(at_sea, "at sea on both"):
@@ -294,31 +297,39 @@ func _music(session: CoopSession) -> DangerMusic:
 	music.set_process(false)
 	listeners.append(music)
 	music.bind(session, session.multiplayer.get_unique_id())
+	# 2026-12-23, change otra-conga: two tunes by turns, and the dice say which begins.
+	music.begin_with(0)
 	return music
 
 
-func test_the_soldier_beside_the_guest_is_loud_for_the_guest_and_far_for_the_host() -> void:
+# The level asked of the danger's tune, whichever of them it is by now (otra-conga).
+func _danger(music: DangerMusic) -> float:
+	return music.audio.music_target(music.danger_turns.now())
+
+
+# 2026-12-23, change otra-conga: a raider in place of a soldier who looks for somebody, who is heard on tiptoe now (test_otra_conga_net.gd).
+func test_the_raider_beside_the_guest_is_loud_for_the_guest_and_far_for_the_host() -> void:
 	var guest: CoopSession = await _pair()
 	var host: CoopSession = net.sessions[0]
 	var here: Vector2 = host.body(HOST).global_position
 	var there: Vector2 = here + Vector2(40.0 * TILE, 0.0)
 	host.body(net.peer_id(guest)).global_position = there
 	await _soon(func() -> bool: return net.own_body(guest).global_position.distance_to(there) < 1.0, "the guest stands far off")
-	var pair: Array[Creature] = await _spawn(guest, &"shore_soldier", there + Vector2(3.0 * TILE, 0.0), SearchCapture.State.SEARCH)
+	var pair: Array[Creature] = await _spawn(guest, &"raid_crab", there + Vector2(3.0 * TILE, 0.0), NightRaid.State.MARCH)
 	var on_host := _music(host)
 	var on_guest := _music(guest)
 	assert_eq([on_host.threat_kind(), on_guest.threat_kind()], [DangerMusic.Threat.FAR, DangerMusic.Threat.NEAR])
 	for i: int in roundi((DANGER.ease_after_s + DANGER.ease_over_s + 1.0) / 0.5):
 		on_host.step(0.5)
 		on_guest.step(0.5)
-	assert_almost_eq(on_host.audio.music_target(DANGER.danger_id), DANGER.danger_level * DANGER.ease_level, 0.0001, "eased")
-	assert_eq(on_guest.audio.music_target(DANGER.danger_id), DANGER.danger_level, "whole")
-	# He walks to the host.
+	assert_almost_eq(_danger(on_host), DANGER.danger_level * DANGER.ease_level, 0.0001, "eased")
+	assert_eq(_danger(on_guest), DANGER.danger_level, "whole")
+	# It walks to the host.
 	pair[0].global_position = here + Vector2(4.0 * TILE, 0.0)
-	await _soon(func() -> bool: return pair[1].global_position.distance_to(pair[0].global_position) < 1.0, "the guest sees him there")
+	await _soon(func() -> bool: return pair[1].global_position.distance_to(pair[0].global_position) < 1.0, "the guest sees it there")
 	on_host.step(0.1)
 	on_guest.step(0.1)
-	assert_eq(on_host.audio.music_target(DANGER.danger_id), DANGER.danger_level, "at once")
+	assert_eq(_danger(on_host), DANGER.danger_level, "at once")
 	assert_eq(on_guest.threat_kind(), DangerMusic.Threat.FAR)
 
 

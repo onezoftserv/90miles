@@ -18,14 +18,15 @@ static func route_of(item: ItemData, use_index: int) -> RouteData:
 
 
 ## uno-se-apura: the friends among `candidates` whom a launch with `riders` would leave ashore though they
-## could still come: living, in play, free and connected. One who is down counts: they need the others most.
+## could still come: living, in play, free, and connected or at their phone (a phone says when its player leaves the
+## game for a moment). One who is down counts: they need the others most.
 static func friends(run_session: CoopSession, candidates: Array[PlayerBody], riders: Array[PlayerBody]) -> Array[PlayerBody]:
 	var left: Array[PlayerBody] = []
 	for other: PlayerBody in candidates:
 		if other == null or riders.has(other) or other.meters.dead or other.captive or other.taken:
 			continue
 		var peer: int = run_session.peer_of(other)
-		if not run_session.off_island(peer) and not run_session.is_dropped(peer):
+		if not run_session.off_island(peer) and (not run_session.is_dropped(peer) or run_session.is_away(peer)):
 			left.append(other)
 	return left
 
@@ -59,3 +60,28 @@ static func names(route: RouteData, sender: PlayerBody, run_session: CoopSession
 			found.append_array(node.call(&"staying_names", route, anchor, maxi(riders.size(), 1), locale))
 			break
 	return found
+
+
+## What the rider `peer` reads while waiting on the shore after their crossing ended: who is still playing, a
+## disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting there. desde-la-otra-orilla: it
+## is their goal (Objective).
+static func waiting_line(run_session: CoopSession, peer: int) -> String:
+	var own := run_session.body(peer)
+	if own == null or not own.left_island or own.meters.dead:
+		return ""
+	# sin-gasolina: rowed away by the coast guard, not ahead of anybody: the HUD counts for them.
+	if SinGasolina.of(run_session).waits(own):
+		return ""
+	var names: Array[String] = []
+	for peer_id: int in run_session.peer_ids():
+		var other := run_session.body(peer_id)
+		if not other.left_island and not other.meters.dead:
+			var shown: String = run_session.player_name(peer_id)
+			if run_session.is_dropped(peer_id):
+				shown += Habla.t(" ({desconectado|desconectada})", run_session.is_woman(peer_id))
+			names.append(shown)
+	if names.is_empty():
+		return ""
+	# con-la-patrulla-encima: whoever the cutter rammed reached no shore.
+	var held: bool = own.taken or own.captive
+	return Habla.t("Te tiene la patrulla. Esperando a: %s" if held else "En la orilla. Esperando a: %s") % ", ".join(names)

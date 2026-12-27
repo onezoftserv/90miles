@@ -188,3 +188,23 @@ func test_every_line_is_said_in_english_too() -> void:
 	for line: String in [HostLostScreen.AWAY_TITLE, HostLostScreen.AWAY, HostLostScreen.AWAY_NEXT, HostLostScreen.AWAY_LEAVE, TeammateBlock.AWAY_WORD]:
 		assert_ne(Habla.t(line), line)
 	Habla.set_locale("es")
+
+
+# toc-toc: in by a message, no door ever opened by itself, and after a call the way back is the same one.
+func test_after_a_call_a_friend_from_another_house_goes_back_the_way_they_came() -> void:
+	var call := _call()
+	_shell.start_solo()
+	var way_in := NetJoinTarget.at_address("198.51.100.7", 7780)
+	way_in.from_port = 21345
+	_shell._request = NetRequest.new(NetRequest.Kind.JOIN, 0, way_in)
+	_shell._way_in = way_in
+	call.leave(_shell)
+	_now += PhoneCall.SHORT_S
+	call.come_back(_shell)
+	assert_eq(_shell._request.target, way_in, "out of the port the host calls at")
+	NetManager._fail_join(NetFailure.Reason.NO_ANSWER_OUTSIDE, [7780])
+	var join := _shell.screen as JoinScreen
+	assert_eq(join.status.text, JoinScreen.NOT_BACK_YET)
+	assert_eq(get_viewport().gui_get_focus_owner(), join.connect_button)
+	join.connect_button.pressed.emit()
+	assert_eq(_shell._request.target, way_in)

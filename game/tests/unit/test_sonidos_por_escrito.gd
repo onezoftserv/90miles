@@ -17,6 +17,9 @@ const UNWRITTEN: Array[StringName] = [
 	&"lost_tune", &"arrival", &"boss_sting", &"music_night_criolla", &"sea_day", &"sea_night", &"sea_storm",
 	&"tune_sandbar", &"tune_coast_cay", &"tune_reef", &"tune_mangrove", &"tune_rocky", &"tune_lighthouse", &"tune_storm",
 	&"tune_wreck", &"tune_final", &"tune_pregon", &"tune_sucu", &"tune_siesta", &"radio_novela", &"radio_pelota",
+	# otra-conga: scores too. That they are looked for, a player who cannot hear the hunt reads in the boat's and the squad's
+	# calls, and sees in the light and the open eye.
+	&"music_danger_mozambique", &"music_hunt", &"music_patrol_retreta", &"tune_sandbar_tres",
 	# The player's own body: the meters, the hit marks and the ripple at their feet.
 	&"hurt_hit", &"hurt_big", &"hurt_drain", &"thirst_low", &"morale_up", &"morale_down", &"footstep", &"swim_stroke",
 	&"step_rock", &"step_brush", &"step_mud", &"step_wet", &"step_wood", &"step_steel", &"jelly_sting",
@@ -176,7 +179,9 @@ func test_the_rows_that_fit_hold_the_newest_and_warnings_leave_one() -> void:
 	# con-el-telefono-callao: a list opens on a phone, and under it two fit.
 	WrittenSounds.room_px = 2.0 * Letra.row_px()
 	written.step(0.1)
-	assert_eq(written.texts().size(), 1, "one of the warnings makes way")
+	assert_eq(written.texts().size(), 2, "both are used")
+	assert_true(written.texts().has("Trueno"), "one of the warnings makes way, and not what was just heard: %s" % [written.texts()])
+	written.step(WrittenSounds.SHOW_S)
 	_now_s += 10.0
 	AudioManager.play_sfx(&"thunder")
 	written.step(0.1)

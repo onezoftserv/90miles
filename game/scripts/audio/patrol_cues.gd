@@ -91,8 +91,10 @@ func heard_now() -> StepNoise.Heard:
 
 func _step_landings() -> void:
 	# letra-entera: a player away from the island (at sea too) does not hear its landings.
+	# la-mar-con-lo-suyo: a crab is ashore, wherever the friend its player watched is.
 	var ear: Variant = EarSpot.at(session, local_peer)
-	var listening: bool = ear != null and not session.off_island(EarSpot.peer(session, local_peer))
+	var ashore: bool = EarSpot.as_crab(session, local_peer) or not session.off_island(EarSpot.peer(session, local_peer))
+	var listening: bool = ear != null and ashore
 	var eye: Vector2 = ear if ear != null else Vector2.ZERO
 	var seen: Dictionary[int, bool] = {}
 	for boat: Creature in _boats():

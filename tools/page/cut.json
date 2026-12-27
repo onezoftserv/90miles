@@ -16,7 +16,7 @@
     {"take": "tromba", "at": 3.0, "s": 1.8, "clip": "ciclon", "zoom": 2, "center": [320, 170]},
     {"take": "aguanta", "at": 0.6, "s": 1.6, "hud": true, "game": 1.0, "clip": "ciclon"},
     {"take": "aguanta", "at": 2.2, "s": 1.8, "hud": true, "game": 1.0, "clip": "ciclon", "zoom": 2, "center": [330, 150]},
-    {"take": "pelota", "at": 0.3, "s": 3.0, "zoom": 2, "center": [416, 182], "es": "Hasta 4 jugadores.", "en": "Up to 4 players."},
+    {"take": "pelota", "at": 0.3, "s": 3.0, "zoom": 2, "center": [406, 182], "es": "Hasta 4 jugadores.", "en": "Up to 4 players."},
     {"take": "faro", "at": 1.6, "s": 2.6, "es": "O tú solo, sin nadie a quien echarle la culpa.", "en": "Or just you,\nwith nobody to blame."},
     {"take": "titulo", "at": 0.5, "s": 2.6, "clip": "balsa", "size": 32, "place": "middle", "es": "Tu vieja nunca se creyó lo de Varadero.", "en": "Your mom never bought the Varadero story."},
     {"take": "titulo", "at": 3.1, "s": 3.2, "size": 32, "place": "middle", "es": "\n1 a 4 jugadores, con internet o sin él.\nWindows. Gratis, o paga lo que quieras.", "en": "\n1 to 4 players, online or offline.\nWindows. Free, or pay what you want."}
@@ -24,7 +24,7 @@
   "shots": [
     {"name": "01-almendron", "take": "almendron", "still": "almendron_13", "hud": false, "zoom": 2},
     {"name": "02-guardacostas", "take": "guardacostas", "still": "guardacostas_08", "hud": true},
-    {"name": "03-pelota", "take": "pelota", "still": "pelota_bateada", "hud": false, "zoom": 2, "center": [416, 185]},
+    {"name": "03-pelota", "take": "pelota", "still": "pelota_bateada", "hud": false, "zoom": 2, "center": [406, 185]},
     {"name": "04-balsa", "take": "balsa", "still": "balsa_a_medias", "hud": true},
     {"name": "05-patrulla", "take": "patrulla", "still": "patrulla_02", "hud": true},
     {"name": "06-rayo", "take": "mar", "still": "mar_rayo", "hud": false, "zoom": 2, "center": [320, 186]},

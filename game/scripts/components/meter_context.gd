@@ -71,3 +71,8 @@ var cared_for: bool = false
 ## Day phase, on land, not in shade, under a sky that lets the sun through.
 func in_direct_sun() -> bool:
 	return phase == DataEnums.DayPhase.DAY and sun_out and not shaded and not in_water
+
+
+## Night, and nothing here keeps the player company: the hours that take Ánimo by themselves.
+func alone_in_the_dark() -> bool:
+	return phase == DataEnums.DayPhase.NIGHT and not teammate_nearby and not near_fire and not aura_keeps_company

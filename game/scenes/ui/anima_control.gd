@@ -1,7 +1,7 @@
 class_name AnimaControl
 extends Control
 ## anima (ui-shell "Ánima keys"): the dead local player's hands. While they watch a teammate as one
-## of the dead (never while only waiting on the shore, never solo), three keys ask the host for the
+## of the dead, or alive from the next shore (desde-la-otra-orilla; never solo), three keys ask the host for the
 ## three things an ánima may do, at the spot they look at: interact points, use warns, give nudges.
 ## The spot is the mouse's place in the world on a keyboard, or the walk stick's lean from the
 ## watched teammate on a gamepad, kept within reach of that teammate. It also shows one hint line
@@ -16,7 +16,12 @@ const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
 ## de-cangrejo: the key that turns the ánima into a crab and back, and what the three keys ask as one.
 const CRAB_ACTION: StringName = &"attack"
 const CRAB_ASKS: Array[Cangrejos.Ask] = [Cangrejos.Ask.CARRY, Cangrejos.Ask.SNAP, Cangrejos.Ask.JOKE]
+## seguir-sin: the key that asks to go on without a friend who is away from the keyboard.
+const GO_ON_ACTION: StringName = &"rest"
 const WALK_AGAIN_S: float = 0.1
+## How far short of the host's reach a spot stays, in tiles: on the very edge the host, for whom the friend stands a
+## step further on, would refuse it without a word.
+const EDGE_TILES: float = 0.5
 ## The window's foot over the watching panel's top.
 const GAP_PX: float = 2.0
 ## quien-mira-se-entera: the notice's foot over this window's top; the two frames take 3 px of it.
@@ -59,14 +64,19 @@ func _ready() -> void:
 		lines.add_child(label)
 
 
-## Whether the local player is an ánima now: dead, in co-op, and watching a living teammate.
+## Whether the local player may help so now: dead or waiting on the next shore, in co-op, and watching a
+## living teammate.
 func active() -> bool:
 	if hud == null or not is_instance_valid(hud) or hud.solo or not is_instance_valid(hud.session):
 		return false
 	var own: PlayerBody = hud.spectate.own
-	if not is_instance_valid(own) or own.meters == null or not own.meters.dead:
-		return false
-	return hud.spectate.active()
+	# Under the host-lost screen the body is already gone: a freed one can't go into a typed argument.
+	return is_instance_valid(own) and Anima.may_help(own) and hud.spectate.active()
+
+
+## desde-la-otra-orilla: whether they do it alive, from the next shore: no crab, and nothing about coming back.
+func from_afar() -> bool:
+	return active() and Anima.waits_ashore(hud.spectate.own)
 
 
 ## de-cangrejo: whether the local player walks as a crab now.
@@ -89,7 +99,7 @@ func spot(wanted: Vector2) -> Vector2:
 	var watched: PlayerBody = hud.spectate.watched()
 	if watched == null:
 		return Vector2.ZERO
-	var reach_px: float = tuning.reach_tiles * Anima.TILE_PX
+	var reach_px: float = (tuning.reach_tiles - EDGE_TILES) * Anima.TILE_PX
 	var lean: Vector2 = (wanted - watched.global_position).limit_length(reach_px)
 	return hud.session.to_local(watched.global_position + lean)
 
@@ -125,7 +135,7 @@ func hint_text(device: InputLabels.Device, text: HudText, locale: String) -> Str
 	if as_crab():
 		keys.append(InputLabels.label_for(CRAB_ACTION, device, text, locale))
 		return text.line(&"crab_keys_full" if _crabs().carries(hud.local_peer) else &"crab_keys", locale) % keys
-	return tuning.hint(locale) % keys
+	return tuning.hint(locale, from_afar()) % keys
 
 
 ## el-que-vuelve: what the dead player reads of coming back, in `locale`; de-cangrejo: and the key to walk
@@ -136,6 +146,16 @@ func returns_text(text: HudText, locale: String) -> String:
 	if as_crab() or not _crabs().may_come(hud.local_peer):
 		return line
 	return line + "  " + text.line(&"crab_come", locale) % InputLabels.label_for(CRAB_ACTION, hud.device, text, locale)
+
+
+## seguir-sin: what whoever waits on the next shore reads of going on without a friend who is away, or "".
+func go_on_text(locale: String) -> String:
+	return LunaCall.offer(SeguirSin.of(hud.session), hud.local_peer, HudText.load_default(), locale, hud.device)
+
+
+## seguir-sin: whether that key does anything now.
+func offers_go_on() -> bool:
+	return from_afar() and SeguirSin.of(hud.session).may_ask(hud.local_peer)
 
 
 func hint_shown() -> bool:
@@ -156,7 +176,8 @@ func _process(delta: float) -> void:
 	if not on:
 		return
 	_hint.text = hint_text(hud.device, HudText.load_default(), CoopSession.locale_of(hud.session))
-	_returns.text = returns_text(HudText.load_default(), CoopSession.locale_of(hud.session))
+	_returns.text = go_on_text(CoopSession.locale_of(hud.session)) if from_afar() else returns_text(HudText.load_default(), CoopSession.locale_of(hud.session))
+	_returns.visible = not _returns.text.is_empty()
 	var under: Control = hud.watching_panel
 	panel.size = panel.get_combined_minimum_size()
 	panel.position = Vector2(under.position.x + (under.size.x - panel.size.x) / 2.0, under.position.y - GAP_PX - panel.size.y).round()
@@ -169,7 +190,7 @@ func _step_crab(delta: float, on: bool) -> void:
 		return
 	var crab: bool = as_crab()
 	hud.spectate.crab = _crabs().looks[hud.local_peer] if crab else null
-	if on and Input.is_action_just_pressed(CRAB_ACTION):
+	if on and not from_afar() and Input.is_action_just_pressed(CRAB_ACTION):
 		_crabs().ask(Cangrejos.Ask.GO if crab else Cangrejos.Ask.COME, hud.session.peer_of(hud.spectate.watched()))
 	if not crab:
 		_toward = Vector2.ZERO
@@ -186,6 +207,11 @@ func _input(event: InputEvent) -> void:
 	if not active() or not hud.input_open():
 		return
 	var act: int = act_of(event)
+	# seguir-sin: whether anybody is away is the keeper's to say.
+	if from_afar() and not event is InputEventJoypadMotion and event.is_action_pressed(GO_ON_ACTION):
+		SeguirSin.of(hud.session).ask()
+		get_viewport().set_input_as_handled()
+		return
 	if act >= 0 and ask(act):
 		get_viewport().set_input_as_handled()
 

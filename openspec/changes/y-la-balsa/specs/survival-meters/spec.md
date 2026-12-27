@@ -6,7 +6,7 @@ While somebody has the party's raft ("A held raft" of `escape-routes`), a player
 #### Scenario: Solo lets the hours go by
 - **GIVEN** one offline player at 08:00 under the umbrella whose raft the clerk has just chained, with thirst 80 and no patrol boat out
 - **WHEN** they press rest
-- **THEN** the pace is 20 until his hours are up, and they get up with 24 less thirst and the raft free
+- **THEN** the pace is 20 until his hours are up, and they get up with 28.8 less thirst and the raft free
 
 #### Scenario: Solo, night falls meanwhile
 - **GIVEN** one offline player with no fire who lies down under the umbrella at 15:00

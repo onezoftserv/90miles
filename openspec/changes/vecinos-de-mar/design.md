@@ -16,8 +16,8 @@ Crossings 1 and 2 are full. In 168,000 plans made with the game's own code, no s
 
   | | Careful | Novice |
   | --- | --- | --- |
-  | Runs with a neighbour (dealt 50%) | 65% | 51% |
-  | Different ones met by run 20, of eight | 7.5 | 6.0 |
+  | Runs with a neighbour (dealt 50%) | 69% | 66% |
+  | Different ones met by run 20, of eight | 7.9 | 7.8 |
   | The same if the numbers were not chosen | 5.8 | 5.6 |
 
 - **D2. Not in the first two trips of a new player.** The first two crossings a person ever makes teach them the raft, and somebody asking for a coconut in the middle would be one thing too many. Nothing in the deal knows how many trips anybody has, so it is the chooser of `quien-es-el-ultimo` that puts the numbers with a neighbour last for those two; the change modifies its rule to say so. Somebody who comes from v1 has more than two trips behind them, and may meet one on their first run of v2.
@@ -45,7 +45,7 @@ Crossings 1 and 2 are full. In 168,000 plans made with the game's own code, no s
 
 ## Risks / Trade-offs
 
-- **Eight jokes.** By run 20 a careful player has heard seven. The other opening line, the two answers and the two more of the next change stretch it; it ends.
+- **Eight jokes.** By run 20 anybody has heard nearly all eight. The other opening line, the two answers and the two more of the next change stretch it; it ends.
 - **The first crossing gets emptier for 15 seconds**, and safer. For a third-run player that is the point. The bot's count says by how much (tasks 6.1).
 - **A swell's or a waterspout's call can still have the line row** while they talk (1.4 s of the 15 on average). They talk in a bubble, so both are read.
 - **The ice seller and the coconut.** It is the first thing at sea that takes a drink from somebody who may need it. The prompt says the price before the hold.

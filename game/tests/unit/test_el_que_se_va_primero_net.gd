@@ -145,5 +145,16 @@ func test_leaving_is_no_way_out_of_trouble() -> void:
 func test_nobody_else_takes_his_part() -> void:
 	await _papo_goes()
 	var id: String = papo.settings.identity.id
-	var outcome := host.session._identities.claim(id, "f".repeat(PlayerIdentity.SECRET_LENGTH), 99, func(_peer: int) -> bool: return false)
+	var outcome := host.session._identities.claim(id, PlayerIdentity.create().proof(), 99, func(_peer: int) -> bool: return false)
 	assert_eq(outcome.kind, IdentityRegistry.Claim.GUEST)
+
+
+## The dead who leave are kept dead, and their name is as much theirs as anybody's (la-firma).
+func test_nobody_else_takes_the_part_of_the_dead() -> void:
+	var id: String = papo.settings.identity.id
+	_his().meters.dead = true
+	await _papo_goes()
+	var nobody := func(_peer: int) -> bool: return false
+	assert_eq(host.session._identities.claim(id, PlayerIdentity.create().proof(), 99, nobody).kind, IdentityRegistry.Claim.GUEST)
+	assert_eq(_keeper()._arrival["players"][id]["proof"], papo.settings.identity.proof())
+	assert_ne(host.session._identities.claim(id, papo.settings.identity.proof(), 100, nobody).kind, IdentityRegistry.Claim.GUEST)

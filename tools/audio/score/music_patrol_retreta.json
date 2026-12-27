@@ -1,0 +1,243 @@
+{
+ "id": "music_patrol_retreta",
+ "about": "The patrol on a Sunday: the town band's march in six, in B flat, with the cornet in front, the piccolo answering and the tuba sure that the park is his. The trombone at the back ends the call when everybody else has ended it, asks a question in the hole, comes in a bar late and drags everybody into the trio, and then starts the other patrol march, in two, all by himself.",
+ "bpm": 165,
+ "meter": 3,
+ "seed": 44,
+ "room": "patio",
+ "loud_db": -18.2,
+ "form": ["call", "A", "B", "late", "trio", "stop", "trio2", "drums"],
+ "band": {
+  "cornet": {
+   "voice": "trumpet",
+   "db": -3,
+   "gate": 0.88
+  },
+  "piccolo": {
+   "db": -5
+  },
+  "clarinet": {
+   "db": -2
+  },
+  "wah": {
+   "voice": "trombone_wah",
+   "db": -2
+  },
+  "trombone": {
+   "db": -4
+  },
+  "horns": {
+   "voice": "trombone",
+   "db": -11,
+   "gate": 0.4
+  },
+  "pad": {
+   "voice": "trombone",
+   "db": -15
+  },
+  "tuba": {
+   "db": -3.5,
+   "gate": 0.8
+  },
+  "snare": {
+   "play": "snare_march",
+   "db": -6
+  },
+  "bombo": {
+   "play": "bombo_march",
+   "db": -8
+  },
+  "plates": {
+   "voice": "cymbal",
+   "play": "timbal_fanfare",
+   "db": -8
+  },
+  "wood": {
+   "voice": "wood_block",
+   "play": "wood_march",
+   "db": -13
+  }
+ },
+ "sections": {
+  "call": {
+   "chords": "Bb | Gm | Cm7 F7 | F7",
+   "who": ["bombo"],
+   "lines": {
+    "cornet": "F5q.*0.9 Bb4e C5e*0.65 C#5e*0.65 | D5q*0.9 Bb4e*0.65 G4q. | Eb5q*0.9 C5q A4q | F4q.*0.9 rq.",
+    "piccolo": "F6q.*0.9 Bb5e C6e*0.65 C#6e*0.65 | D6q*0.9 Bb5e*0.65 G5q. | Eb6q*0.9 C6q A5q | F5q.*0.9 rq.",
+    "trombone": "F4q. Bb3e C4e C#4e | D4q Bb3e G3q. | Eb4q C4q A3q | F3q. rq.",
+    "tuba": "Bb1q. F2q. | G2q. D2q. | C2q Eb2q F2q | F1q. rq.",
+    "snare": "C4q.*0.75 C4e*0.75 C4e*0.38 C4e*0.38 | C4q*0.75 C4e*0.38 C4q.*0.75 | C4q*0.75 C4q*0.75 C4q*0.75 | C4q.*0.75 C4s*0.38 C4s*0.38 C4s*0.75 C4s*0.38 C4s*0.38 C4s*0.38",
+    "plates": "C4h.*0.75 | rh. | rh. | rh.",
+    "wah": "rh. | rh. | rh. | rq. A3q*0.75 F3e*0.85"
+   },
+   "db": -1.7,
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "Bb | Bb | Cm7 | F7 | Bb | Bb7 | Eb C7 | F7",
+    "Bb | Bb | Cm7 | D7 | Gm | Bb/F | C7 F7 | Bb"],
+   "who": ["bombo"],
+   "lines": {
+    "cornet": [
+     "Bb4q*0.9 D5e*0.65 F5q E5e*0.65 | F5e D5e*0.65 Bb4e*0.65 F4q re | C5q*0.9 Eb5e*0.65 G5q F#5e*0.65 | G5e Eb5e*0.65 C5e*0.65 A4q re | D5q*0.9 F5e*0.65 Bb5q A5e*0.65 | Ab5q*0.9 G5e*0.65 F5q D5e*0.65 | Eb5q.*0.9 E5q. | F5q*0.9 re rq.",
+     "rh. | rq. D5e Bb4e*0.65 B4e*0.7 | C5q*0.9 Eb5e*0.65 G5q F#5e*0.65 | A5e F#5e*0.65 D5e*0.65 C5q re | Bb4q*0.9 D5e*0.65 G5q Bb5e*0.65 | F5q*0.9 D5e*0.65 Bb4q D5e*0.65 | E5q*0.9 C5q A4q | Bb4e re Bb4e*0.65 Bb4q re"],
+    "piccolo": [
+     "rh. | rq. Bb5e A5e*0.65 Bb5e*0.65 | rh. | rq. C6e B5e*0.65 C6e*0.65 | rh. | rh. | rh. | rh.",
+     "Bb5q*0.9 D6e*0.65 F6q E6e*0.65 | F6e D6e*0.65 Bb5e*0.65 F5q re | rh. | rq. A5e G5e*0.65 F#5e*0.65 | D6q.*0.9 rq. | rh. | G5q*0.9 E5q C5q | D5e re D5e*0.65 D5q re"],
+    "wah": [
+     "rh. | rh. | rh. | rh. | rh. | rh. | rh. | rq. C4e*0.7 Eb4q*0.85",
+     "rh. | rh. | rh. | rh. | rh. | rh. | rh. | rq. A3s*0.6 Bb3s*0.65 B3s*0.7 C4s*0.75 C#4s*0.85 D4s*0.9"],
+    "horns": [
+     "rq F3+Bb3+D4e rq F3+Bb3+D4e | rq F3+Bb3+D4e rq F3+Bb3+D4e | rq G3+Bb3+Eb4e rq G3+Bb3+Eb4e | rq A3+C4+Eb4e rq A3+C4+Eb4e | rq F3+Bb3+D4e rq F3+Bb3+D4e | rq F3+Ab3+D4e rq F3+Ab3+D4e | rq G3+Bb3+Eb4e rq G3+Bb3+E4e | rq A3+C4+Eb4e rq A3+C4+Eb4e",
+     "rh. | rh. | rq G3+Bb3+Eb4e rq G3+Bb3+Eb4e | rq A3+C4+F#4e rq A3+C4+F#4e | rq G3+Bb3+D4e rq G3+Bb3+D4e | rq F3+Bb3+D4e rq F3+Bb3+D4e | rq G3+Bb3+E4e rq A3+C4+Eb4e | rh."],
+    "tuba": [
+     "Bb1q. F2q. | Bb1q. F1q. | C2q. G2q. | F2q. C2q. | Bb1q. D2q. | Bb1q. D2q. | Eb2q. C2q. | F2q re F1e G1e A1e",
+     "Bb1q. F2q. | Bb1q. F1q. | C2q. G2q. | D2q. A2q. | G2q. D2q. | F2q. Bb1q. | C2q. F2q. | Bb1e re F1e Bb1q re"],
+    "snare": [
+     "C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4q.*0.75 C4q.*0.75 | C4h.*0.75",
+     "C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.75 C4e*0.38 C4e*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.75 C4e*0.38 C4e*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.75 C4e*0.38 C4e*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4q*0.75 C4e*0.75 C4s*0.75 C4s*0.38 | C4q*0.75 C4e*0.75 C4q.*0.75"]
+   },
+   "db": 1.0,
+   "fill": false
+  },
+  "B": {
+   "chords": [
+    "Gm | Gm | D7 | D7 | D7 | D7 | Gm | Gm",
+    "Eb | Eb | Bb | Bb | C7 | C7 | F7 | F7"],
+   "who": ["bombo"],
+   "lines": {
+    "trombone": [
+     "G3q. Bb3q. | D4q. C#4e D4e Eb4e | D4q. rq. | rh. | F#3q. A3q. | C4q. B3e C4e D4e | Bb3q. rq. | rh.",
+     "G4q. F4e Eb4e D4e | Eb4q. Bb3q re | D4q. C4e Bb3e A3e | Bb3q. F3q re | E4q. D4e C4e B3e | C4q. G3q re | F3q*0.6 A3q*0.6 C4q*0.6 | Eb4q.*0.7 rq."],
+    "piccolo": [
+     "rh. | rh. | rq. D5e Eb5e*0.65 F#5e*0.65 | A5q*0.9 F#5e*0.65 D5q. | rh. | rh. | rq. G5e A5e*0.65 Bb5e*0.65 | D6q*0.9 Bb5e*0.65 G5q.",
+     "rh. | rq. G5e F5e*0.65 Eb5e*0.65 | rh. | rq. F5e Eb5e*0.65 D5e*0.65 | rh. | rq. G5e E5e*0.65 C5e*0.65 | F5q*0.7 A5q*0.65 C6q*0.65 | Eb6q.*0.7 rq."],
+    "cornet": [
+     "rh. | rh. | rq. A4e C5e*0.65 D5e*0.65 | F#5q*0.9 D5e*0.65 A4q. | rh. | rh. | rq. D5e F#5e*0.65 G5e*0.65 | Bb5q*0.9 G5e*0.65 D5q.",
+     "rq Bb4e*0.65 Bb4q. | rh. | rq Bb4e*0.65 Bb4q. | rh. | rq Bb4e*0.65 Bb4q. | rh. | F4q*0.7 A4q*0.7 C5q*0.65 | Eb5q.*0.7 rq."],
+    "tuba": [
+     "G2q. D2q. | G1q. Bb1q. | D2q. A2q. | F#2q. D2q. | D2q. A1q. | D2q. F#2q. | G2q. D2q. | G1q. D2q.",
+     "Eb2q. Bb1q. | G1q. Eb2q. | Bb1q. F2q. | D2q. Bb1q. | C2q. G2q. | E2q. C2q. | F1q*0.75 A1q*0.7 C2q*0.65 | F2q.*0.65 rq."],
+    "horns": [
+     "rh. | rh. | rq A3+C4+F#4e rq A3+C4+F#4e | rq A3+C4+F#4e rq A3+C4+F#4e | rh. | rh. | rq G3+Bb3+D4e rq G3+Bb3+D4e | rq G3+Bb3+D4e rq G3+Bb3+D4e",
+     "rh. | rq G3+Bb3+Eb4e rq G3+Bb3+Eb4e | rh. | rq F3+Bb3+D4e rq F3+Bb3+D4e | rh. | rq G3+Bb3+E4e rq G3+Bb3+E4e | rh. | rh."],
+    "snare": [
+     "C4q.*0.75 C4q.*0.75 | C4q.*0.75 C4e*0.75 C4e*0.38 C4e*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4e*0.38 C4e*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4q.*0.75 | C4q.*0.75 C4q.*0.75 | C4q.*0.75 C4e*0.75 C4e*0.38 C4e*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4e*0.38 C4e*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4q.*0.75",
+     "C4q.*0.75 C4q.*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4e*0.38 C4e*0.38 | C4q.*0.75 C4q.*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4e*0.38 C4e*0.38 | C4q.*0.75 C4q.*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4e*0.38 C4e*0.38 | C4q*0.75 C4q*0.75 C4q*0.75 | C4h.*0.75"],
+    "plates": [
+     "rh. | rh. | C4h.*0.75 | rh. | rh. | rh. | C4h.*0.75 | rh.",
+     "rh. | rh. | rh. | rh. | rh. | rh. | rh. | C4h.*0.75"]
+   },
+   "fill": false
+  },
+  "late": {
+   "chords": "Bb | Bb | Cm7 | F7 | Bb | Bb7 | C7 F7 | Bb | C7 F7 | Bb Bb7",
+   "who": [],
+   "lines": {
+    "cornet": "Bb4q*0.9 D5e*0.65 F5q E5e*0.65 | F5e D5e*0.65 Bb4e*0.65 F4q re | C5q*0.9 Eb5e*0.65 G5q F#5e*0.65 | G5e Eb5e*0.65 C5e*0.65 A4q re | D5q*0.9 F5e*0.65 Bb5q A5e*0.65 | Ab5q*0.9 G5e*0.65 F5q D5e*0.65 | E5q*0.9 C5q A4q | Bb4e re Bb4e*0.65 Bb4q re | rh. | rh.",
+    "piccolo": "rh. | rh. | rh. | rh. | D6q*0.9 F6e*0.65 Bb6q A6e*0.65 | Ab6q*0.9 G6e*0.65 F6q D6e*0.65 | E6q*0.9 C6q A5q | Bb5e re Bb5e*0.65 Bb5q re | rh. | rh.",
+    "wah": "rh. | Bb3q*0.9 D4e*0.65 F4q E4e*0.65 | F4e D4e*0.65 Bb3e*0.65 F3q. | C4q*0.9 Eb4e*0.65 G4q F#4e*0.65 | G4e*0.65 Eb4e*0.55 C4e*0.5 Bb3q.*0.45 | rh. | rh. | rh. | E4q*0.9 C4q A3q | Bb3q.*0.9 Ab3q.",
+    "horns": "rq F3+Bb3+D4e rq F3+Bb3+D4e | rq F3+Bb3+D4e rq F3+Bb3+D4e | rq G3+Bb3+Eb4e rq G3+Bb3+Eb4e | rq A3+C4+Eb4e rq A3+C4+Eb4e | rq F3+Bb3+D4e rq F3+Bb3+D4e | rq F3+Ab3+D4e rq F3+Ab3+D4e | rq G3+Bb3+E4e rq A3+C4+Eb4e | rh. | rh. | rh.",
+    "tuba": "Bb1q. F2q. | Bb1q. F1q. | C2q. G2q. | F2q. C2q. | Bb1q. F2q. | Bb1q. D2q. | C2q. F2q. | Bb1e re F1e Bb1q re | rh. | rh.",
+    "snare": "C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4q*0.75 C4e*0.75 C4s*0.75 C4s*0.38 | C4q*0.75 C4e*0.75 C4q.*0.75 | rh. | rh.",
+    "bombo": "C4q.*0.7 C4q.*0.7 | C4q.*0.7 C4q.*0.7 | C4q.*0.7 C4q.*0.7 | C4q.*0.7 C4q.*0.7 | C4q.*0.7 C4q.*0.7 | C4q.*0.7 C4q.*0.7 | C4q.*0.7 C4q.*0.7 | C4q*0.7 C4e*0.7 C4q.*0.7 | rh. | rh."
+   },
+   "fill": false,
+   "levels": {"piccolo": -1.5}
+  },
+  "trio": {
+   "chords": [
+    "Eb | Cm7 | Fm7 | Bb7 | Eb | C7 | Fm7 Bb7 | Eb",
+    "Eb | Eb7 | Ab | Abm6 | Eb/Bb | C7 | Fm7 Bb7 | Eb"],
+   "who": [],
+   "lines": {
+    "clarinet": [
+     "G4q.*0.9 Ab4e A4e*0.65 Bb4e*0.65 | Eb5q.*0.9 C5q. | Ab4q.*0.9 Bb4e B4e*0.65 C5e*0.65 | F5q.*0.9 D5q re | G5q.*0.9 Eb5q F5e*0.65 | E5q*0.9 C5e*0.65 G4q Bb4e*0.65 | Ab4q*0.9 F4q D4q | Eb4q.*0.9 rq.",
+     "G4q.*0.9 Ab4e A4e*0.65 Bb4e*0.65 | Eb5q.*0.9 Db5q. | C5q.*0.9 C5e D5e*0.65 Eb5e*0.65 | F5q.*0.9 B4q re | Bb4q*0.9 Eb5e*0.65 G5q F5e*0.65 | E5q*0.9 D5e*0.65 C5q Bb4e*0.65 | Ab4q*0.9 C5q D5q | Eb5q.*0.9 rq."],
+    "horns": [
+     "rq G3+Bb3+Eb4e*0.6 rq G3+Bb3+Eb4e*0.6 | rq G3+Bb3+Eb4e*0.6 rq G3+Bb3+Eb4e*0.6 | rq Ab3+C4+Eb4e*0.6 rq Ab3+C4+Eb4e*0.6 | rq F3+Ab3+D4e*0.6 rq F3+Ab3+D4e*0.6 | rq G3+Bb3+Eb4e*0.6 rq G3+Bb3+Eb4e*0.6 | rq G3+Bb3+E4e*0.6 rq G3+Bb3+E4e*0.6 | rq Ab3+C4+Eb4e*0.6 rq F3+Ab3+D4e*0.6 | rq G3+Bb3+Eb4e*0.6 rq G3+Bb3+Eb4e*0.6",
+     "rh. | rh. | rh. | rh. | rh. | rh. | rh. | rh."],
+    "pad": [
+     "rh. | rh. | rh. | rh. | rh. | rh. | rh. | rh.",
+     "G3+Eb4h. | G3+Db4h. | Ab3+C4h.*0.65 | Ab3+Cb4h. | G3+Bb3h. | Bb3+E4h. | Ab3+Eb4q. Ab3+D4q. | G3+Eb4q. rq."],
+    "tuba": [
+     "Eb2q. rq. | C2q. rq. | F2q. rq. | Bb1q. rq. | Eb2q. rq. | C2q. rq. | F2q. Bb1q. | Eb2q. Bb1q.",
+     "Eb2q. rq. | Db2q. rq. | C2q. rq. | B1q. rq. | Bb1q. rq. | C2q. rq. | F2q. Bb1q. | Eb2q. Eb2e D2e Db2e"],
+    "wood": [
+     "C4q*0.75 C4q.*0.75 C4e*0.75 | re C4q*0.75 C4q.*0.75 | C4q*0.75 C4q.*0.75 C4e*0.75 | re C4q*0.75 C4q.*0.75 | C4q*0.75 C4q.*0.75 C4e*0.75 | re C4q*0.75 C4q.*0.75 | C4q*0.75 C4q.*0.75 C4e*0.75 | re C4q*0.75 C4q.*0.75",
+     "C4q*0.75 C4q.*0.75 C4e*0.75 | re C4q*0.75 C4q.*0.75 | C4q*0.75 C4q.*0.75 C4e*0.75 | re C4q*0.75 C4q.*0.75 | C4q*0.75 C4q.*0.75 C4e*0.75 | re C4q*0.75 C4q.*0.75 | C4q*0.75 C4q.*0.75 C4e*0.75 | re C4q*0.75 C4q.*0.75"],
+    "piccolo": [
+     "rh. | rh. | rh. | rh. | rh. | rh. | rh. | rq. Bb5e*0.6 A5e*0.6 Bb5e*0.6",
+     "rh. | rh. | rh. | rh. | rh. | rh. | rh. | rh."]
+   },
+   "levels": {"tuba": -3, "clarinet": -1, "pad": -1, "wood": 3},
+   "fill": false
+  },
+  "stop": {
+   "chords": [
+    "Cm | Cm | G7 | G7 | Ab | F7 | Bb7 | Bb7",
+    "Eb | Eb | Eb | Bb7"],
+   "who": [],
+   "lines": {
+    "trombone": "C4q. B3e C4e D4e | Eb4q. rq. | D4q. C#4e D4e Eb4e | F4q. rq. | Eb4q Eb4e C4q C4e | A3q A3e C4q Eb4e | Bb3q*0.75 D4q*0.7 F4q*0.7 | Ab4q.*0.75 rq. | rh. | rh. | rh. | rh.",
+    "cornet": "rh. | rq. C5e Eb5e*0.65 G5e*0.65 | rh. | rq. F5e D5e*0.65 B4e*0.65 | Eb5q.*0.9 re Ab4e*0.65 C5e*0.65 | Eb5q.*0.9 re F4e*0.65 A4e*0.65 | Bb4q*0.8 D5q*0.75 F5q*0.7 | Ab5q.*0.75 rq. | rh. | rh. | rh. | rh.",
+    "piccolo": "rh. | rq. C6e Eb6e*0.65 G6e*0.65 | rh. | rq. F6e D6e*0.65 B5e*0.65 | rh. | rh. | Bb5q*0.75 D6q*0.7 F6q*0.65 | Ab6q.*0.7 rq. | rh. | rh. | rh. | rh.",
+    "tuba": "C2q. B1e C2e D2e | Eb2q. C2q. | G2q. F#2e G2e A2e | B1q. G1q. | Ab1q. Eb2q. | F2q. A1q. | Bb1q*0.75 D2q*0.7 F2q*0.65 | Bb1q.*0.75 rq. | rh. | rh. | rh. | rh.",
+    "wah": "rh. | rh. | rh. | rh. | rh. | rh. | rh. | rh. | Bb3q.*0.9 Eb4e. Eb4e. | G4e. F4e. Eb4q. | Bb3q.*0.9 G3e. G3e. | Bb3q.*0.9 rq.",
+    "snare": "C4h.*0.75 | C4q.*0.75 C4e*0.75 C4e*0.38 C4e*0.38 | C4h.*0.75 | C4q.*0.75 C4e*0.75 C4e*0.38 C4e*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 | C4q*0.75 C4q*0.75 C4q*0.75 | C4h.*0.75 | rh. | rh. | rh. | rq. C4s*0.38 C4s*0.38 C4s*0.38 C4s*0.38 C4s*0.38 C4s*0.38",
+    "bombo": "C4h.*0.75 | C4q.*0.75 C4q.*0.75 | C4h.*0.75 | C4q.*0.75 C4q.*0.75 | C4q.*0.75 C4q.*0.75 | C4q.*0.75 C4q.*0.75 | C4q*0.75 C4q*0.75 C4q*0.75 | C4h.*0.75 | rh. | rh. | rh. | rq. C4q.*0.75",
+    "wood": "rh. | rh. | rh. | rh. | rh. | rh. | rh. | rh. | C4q*0.75 C4q.*0.75 C4e*0.75 | re C4q*0.75 C4q.*0.75 | C4q*0.75 C4q.*0.75 C4e*0.75 | re C4h*0.75 re",
+    "plates": "rh. | rh. | rh. | rh. | rh. | rh. | rh. | C4h.*0.75 | rh. | rh. | rh. | rh."
+   },
+   "levels": {"wah": 3, "wood": 5},
+   "fill": false
+  },
+  "trio2": {
+   "chords": [
+    "Eb | Cm7 | Fm7 | Bb7 | Eb | C7 | Fm7 Bb7 | Eb",
+    "Eb | Eb7 | Ab | Abm6 | Eb/Bb | C7 | Fm7 Bb7 | Eb"],
+   "who": ["bombo"],
+   "lines": {
+    "cornet": [
+     "G4q.*0.9 Ab4e A4e*0.65 Bb4e*0.65 | Eb5q.*0.9 C5q. | Ab4q.*0.9 Bb4e B4e*0.65 C5e*0.65 | F5q.*0.9 D5q re | G5q.*0.9 Eb5q F5e*0.65 | E5q*0.9 C5e*0.65 G4q Bb4e*0.65 | Ab4q*0.9 F4q D4q | Eb4q.*0.9 rq.",
+     "G4q.*0.9 Ab4e A4e*0.65 Bb4e*0.65 | Eb5q.*0.9 Db5q. | C5q.*0.9 C5e D5e*0.65 Eb5e*0.65 | F5q.*0.9 B4q re | Bb4q*0.9 Eb5e*0.65 G5q F5e*0.65 | E5q*0.9 D5e*0.65 C5q Bb4e*0.65 | Ab4q*0.9 C5q D5q | Eb5e re Eb5e*0.65 Eb5q re"],
+    "clarinet": [
+     "Eb4q.*0.9 F4e F#4e*0.65 G4e*0.65 | G4q.*0.9 Eb4q. | F4q.*0.9 F4e G4e*0.65 Ab4e*0.65 | D5q.*0.9 Ab4q re | Bb4q.*0.9 G4q Ab4e*0.65 | G4q*0.9 G4e*0.65 E4q E4e*0.65 | F4q*0.9 D4q Bb3q | Bb3q.*0.9 rq.",
+     "Eb4q.*0.9 F4e F#4e*0.65 G4e*0.65 | G4q.*0.9 Bb4q. | Ab4q.*0.9 Ab4e Bb4e*0.65 C5e*0.65 | B4q.*0.9 F4q re | G4q*0.9 Bb4e*0.65 Eb5q D5e*0.65 | C5q*0.9 Bb4e*0.65 G4q G4e*0.65 | F4q*0.9 Ab4q Ab4q | G4e re G4e*0.65 G4q re"],
+    "piccolo": [
+     "rh. | rh. | rh. | rh. | rh. | rh. | rh. | rq. Bb5e A5e*0.65 Bb5e*0.65",
+     "Eb6q.*0.9 rq. | re Bb5e*0.65 A5e*0.65 Bb5q. | Ab5q.*0.9 rq. | re B5e*0.65 Ab5e*0.65 F5q. | G5q.*0.9 rq. | re C6e*0.65 Bb5e*0.65 G5q. | F5q*0.9 Ab5q Bb5q | G5e re Bb5e*0.65 Eb6q re"],
+    "trombone": [
+     "Eb4q. rq. | Eb4q. G3e Bb3e Eb4e | F4q. rq. | Ab3q. Bb3e D4e F4e | Eb4q. Bb3q re | Bb3q. C4e D4e E4e | F4q Ab3q Ab3q | G3q. Bb3q.",
+     "Eb4q. rq. | Db4q. Bb3e C4e Db4e | C4q. rq. | B3q. Ab3e B3e F4e | Eb4q. Bb3q re | C4q. D4e E4e C4e | F4q Eb4q D4q | Eb4e re Bb3e Eb4q re"],
+    "horns": [
+     "rq G3+Bb3+Eb4e rq G3+Bb3+Eb4e | rq G3+Bb3+Eb4e rq G3+Bb3+Eb4e | rq Ab3+C4+Eb4e rq Ab3+C4+Eb4e | rq F3+Ab3+D4e rq F3+Ab3+D4e | rq G3+Bb3+Eb4e rq G3+Bb3+Eb4e | rq G3+Bb3+E4e rq G3+Bb3+E4e | rh. | rh.",
+     "rq G3+Bb3+Eb4e rq G3+Bb3+Eb4e | rq G3+Bb3+Db4e rq G3+Bb3+Db4e | rq Ab3+C4+Eb4e rq Ab3+C4+Eb4e | rq Ab3+B3+F4e rq Ab3+B3+F4e | rq G3+Bb3+Eb4e rq G3+Bb3+Eb4e | rq G3+Bb3+E4e rq G3+Bb3+E4e | rh. | rh."],
+    "tuba": [
+     "Eb2q. Bb1q. | C2q. C2q. | F2q. C2q. | Bb1q. D2q. | Eb2q. Bb1q. | C2q. E2q. | F2q F2q Bb1q | Eb2q. Bb1q.",
+     "Eb2q. Bb1q. | Eb2q. Db2q. | C2q. Ab1q. | B1q. Ab1q. | Bb1q. Eb2q. | C2q. E2q. | F2q F2q Bb1q | Eb2e re Bb1e Eb2q re"],
+    "snare": [
+     "C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4s*0.38 C4s*0.38 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4s*0.38 C4s*0.38 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4s*0.38 C4s*0.38 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.38 C4q*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4q*0.75 C4q*0.75 | C4q.*0.75 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38",
+     "C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4s*0.38 C4s*0.38 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.75 C4e*0.38 C4e*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4s*0.38 C4s*0.38 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.75 C4e*0.38 C4e*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4s*0.38 C4s*0.38 C4s*0.38 C4s*0.38 | C4e*0.75 C4e*0.38 C4e*0.75 C4e*0.38 C4e*0.75 C4s*0.38 C4s*0.38 | C4q*0.75 C4q*0.75 C4e*0.75 C4s*0.75 C4s*0.38 | C4q*0.75 C4e*0.75 C4q.*0.75"],
+    "plates": [
+     "C4h.*0.75 | rh. | rh. | rh. | rh. | rh. | rh. | rh.",
+     "C4h.*0.75 | rh. | rh. | rh. | rh. | rh. | rh. | C4q*0.75 C4e*0.75 C4q.*0.75"]
+   },
+   "db": -3,
+   "fill": false
+  },
+  "drums": {
+   "chords": "F7 | F7",
+   "who": ["bombo"],
+   "lines": {
+    "wah": "rq Eb3e*0.85 rq. | rh.",
+    "tuba": "F2q. rq. | F1q. A1e C2e Eb2e",
+    "snare": "C4q*0.75 C4s*0.38 C4s*0.38 C4e*0.75 C4e*0.38 C4e*0.38 | C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.38 C4s*0.75 C4s*0.75 C4s*0.75 C4s*0.75"
+   },
+   "db": 3,
+   "fill": false
+  }
+ }
+}

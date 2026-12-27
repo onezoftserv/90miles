@@ -66,6 +66,11 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export var rope_haul_id: StringName = &"rope_haul"
 @export var haul_every_s: float = 1.3
 @export var haul_together_s: float = 0.7
+## la-mar-con-lo-suyo: a pull's pitch on a slack rope and on one nearly fast. With hands on two ropes at once the
+## listener's own is the one heard as it is, or else the first, and any other is so much softer.
+@export_range(0.5, 2.0, 0.01) var haul_slack_pitch: float = 0.92
+@export_range(0.5, 2.0, 0.01) var haul_tight_pitch: float = 1.12
+@export_range(-24.0, 0.0, 0.5) var haul_other_db: float = -3.0
 @export var rope_tight_id: StringName = &"rope_tight"
 @export var ropes_held_id: StringName = &"ropes_held"
 ## The rope of a raft in tow takes its weight: this long after leaving, and then after a gap within these.
@@ -80,6 +85,12 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export_range(0.0, 1.0, 0.01) var spout_from: float = 0.12
 @export var rock_ahead_id: StringName = &"rompe_cerca"
 @export_range(0.0, 1.0, 0.01) var rock_from: float = 0.3
+## la-mar-con-lo-suyo: the rock's first level in a squall, where the rain and the wind cover the other.
+@export_range(0.0, 1.0, 0.01) var rock_from_squall: float = 0.65
+## la-mar-con-lo-suyo: floating sticks the vessel is headed for, once for each lot, unless it is less than so many
+## seconds before they hit.
+@export var sticks_ahead_id: StringName = &"palos_cerca"
+@export var sticks_least_s: float = 0.8
 ## A lane this many tiles off the vessel is heard fully from its side, at this pan.
 @export var lane_tiles: float = 5.0
 @export_range(0.0, 1.0, 0.01) var lane_pan: float = 0.7
@@ -161,12 +172,29 @@ func problems() -> PackedStringArray:
 		found.append("a splash that is not seen needs a time above 0, and what was in the hand is heard no sooner")
 	if haul_every_s <= 0.0 or haul_together_s <= 0.0 or haul_together_s > haul_every_s:
 		found.append("two pull a rope no slower than one")
+	if haul_slack_pitch <= 0.0 or haul_tight_pitch <= haul_slack_pitch:
+		found.append("a rope must be heard higher as it comes tight")
+	if rock_from_squall < rock_from:
+		found.append("a rock must start no softer in a squall")
+	if sticks_least_s <= 0.0:
+		found.append("the sticks must be told before they hit")
 	if tow_after_s < 0.0 or tow_gap_s.x <= 0.0 or tow_gap_s.y < tow_gap_s.x:
 		found.append("the pause between two creaks of the tow must be above 0 and rise")
 	if weak_rearm_share <= weak_share or weak_share <= 0.0 or weak_after_s < 0.0:
 		found.append("a hull nearly gone must arm again above where it is told")
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
-	for id: StringName in [shore_seen_id, weak_id, fall_id, plop_id, bite_id]:
+	for id: StringName in [shore_seen_id, weak_id, fall_id, plop_id, bite_id, sticks_ahead_id, rope_haul_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
+	if haul_tight_pitch > haul_slack_pitch and bank.entry(rope_haul_id) != null and not _climbs(bank.entry(rope_haul_id).pitch_spread):
+		found.append("a pull must never be heard lower than the one before it")
 	return found
+
+
+# la-mar-con-lo-suyo: the bank moves each pull up or down by chance, as far as `spread`. Whether the least that a rope
+# climbs from one pull to the next is more than that, at the top of it, where a step is the smallest share.
+func _climbs(spread: float) -> bool:
+	var ropes := RopesTuning.standard()
+	var share: float = minf(haul_every_s / ropes.alone_s, haul_together_s / ropes.together_s)
+	var before: float = haul_tight_pitch - (haul_tight_pitch - haul_slack_pitch) * share
+	return haul_tight_pitch * (1.0 - spread) > before * (1.0 + spread)

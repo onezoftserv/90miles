@@ -366,6 +366,22 @@ func next_turn_in_s() -> float:
 	return Tide.next_turn_in_s(tuning, time_s())
 
 
+## al-despertar: seconds until the day's tide, the king tide or a flood step puts the dry `cell` under water, on
+## this peer's clock; INF for ground that none of them reaches. The hurricane's surge is not foreseen.
+func dry_left_s(cell: Vector2i) -> float:
+	if live == null or tuning == null:
+		return INF
+	if bar_floods:
+		for step: int in range(bar_step + 1, bar_steps() + 1):
+			if rings.has(cell) and rings[cell] <= ring_cut(step, bar_steps(), deepest_ring):
+				return maxf(0.0, tuning.flood_at[step - 1] * bar_limit_s - bar_clock_s)
+		return INF
+	var left_s: float = next_turn_in_s() if low and (band.has(cell) or _rim_set.has(cell)) else INF
+	if _flood_set.has(cell) and king_flag() and not king:
+		left_s = minf(left_s, fposmod(viva.from_s - time_s(), DayClock.DAY_S))
+	return left_s
+
+
 ## la-tierra-viva, for drawing only: the dry cells the next turn or flood step puts under water, when it
 ## comes within `within_s` seconds on this peer's clock: {cells, in_s, king}; empty otherwise. The king tide
 ## comes with the day's own turn, so its ground is told with it; the hurricane's surge is not foreseen.

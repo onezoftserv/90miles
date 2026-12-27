@@ -212,6 +212,8 @@ SPEC_IDS = {
     "bat_crack", "bat_foul", "bat_homer", "ball_out", "ball_down", "strike_call", "out_of_gas",
     # 2026-12-23, change con-el-oido-puesto: the groan of a vessel nearly done for.
     "hull_weary",
+    # 2026-12-23, change la-mar-con-lo-suyo: floating sticks ahead, told before they hit.
+    "palos_cerca",
 }
 
 

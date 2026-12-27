@@ -22,6 +22,11 @@ const ICON_PX: float = 16.0
 const STICK_RADIUS: float = 34.0
 const STICK_DEAD: float = 7.0
 const RUN_AT: float = 46.0
+## el-dedo-apunta: how far out the thumb looks at the farthest spot a friend can be helped at.
+const AIM_AT: float = 92.0
+## And how much of the stick that is: a step short of the end of their reach, since the friend walks on while the ask
+## travels to the host.
+const AIM_MOST: float = 0.96
 ## A thumb this near the glass's edge is as far as it goes.
 const THUMB_EDGE: float = 6.0
 const KNOB_RADIUS: float = 15.0
@@ -90,6 +95,8 @@ var _prompt_finger: int = -1
 var _wheel_from: Vector2 = Vector2.ZERO
 # The player is out of the run and watches a teammate.
 var _watching: bool = false
+# el-dedo-apunta: the stick looks for a spot by the friend who is watched, and walks nobody, not even a crab.
+var _pointing: bool = false
 # telefono-humilde: what is on the glass now, as it was drawn last.
 var _drawn: Array = []
 
@@ -369,21 +376,26 @@ func set_mode(to: Mode) -> void:
 	if watching != _watching:
 		_watching = watching
 		_put_sideways()
-	var sky: bool = mode == Mode.WINDOW and _sky_open()
+	_pointing = watching and not is_instance_valid(shell.hud.spectate.crab)
+	var sky: bool = mode == Mode.WINDOW and _open_list() is SkyPanel
+	var rows: bool = mode == Mode.WINDOW and (not is_instance_valid(shell) or _open_list() != null)
 	for made: TouchButton in buttons:
 		match made.id:
 			&"back":
 				# Every menu has its own way out; with no bars this one would stand on it.
 				made.shown = mode == Mode.WINDOW or (mode == Mode.MENU and away and fit.has_bars())
 			&"up", &"down":
-				made.shown = mode == Mode.WINDOW
+				# A paper and a talk have no rows to go along.
+				made.shown = rows
 			&"left", &"right":
 				made.shown = sky or (watching and _somebody_else())
 			&"hand":
 				made.shown = mode != Mode.MENU
 			&"attack":
 				made.shown = mode == Mode.PLAY and (not watching or _makes_a_crab())
-			&"crouch", &"rest", &"card":
+			&"rest":
+				made.shown = mode == Mode.PLAY and (not watching or _goes_on())
+			&"crouch", &"card":
 				made.shown = mode == Mode.PLAY and not watching
 			&"chat":
 				made.shown = mode == Mode.PLAY and party
@@ -391,7 +403,7 @@ func set_mode(to: Mode) -> void:
 				made.shown = mode == Mode.PLAY
 		if not made.shown and made.down and not made.leaving:
 			_let_go(made)
-	var laid: Array = [mode, watching, sky]
+	var laid: Array = [mode, watching, sky, rows]
 	if laid != _laid:
 		_laid = laid
 		place_written(not TouchNames.away)
@@ -409,6 +421,12 @@ func _makes_a_crab() -> bool:
 	return anima != null and anima.offers_crab()
 
 
+# seguir-sin: whoever waits on the next shore for a friend who is away asks to go on with the button for resting.
+func _goes_on() -> bool:
+	var anima: AnimaControl = _anima()
+	return anima != null and anima.offers_go_on()
+
+
 # The hands of a dead player in a party, or null alone.
 func _anima() -> AnimaControl:
 	return shell.hud.get_node_or_null(NodePath(AnimaControl.NODE_NAME)) as AnimaControl
@@ -420,12 +438,12 @@ func _ending_shown() -> bool:
 	return summary != null and summary.ending != null
 
 
-# The one window where left and right mean something.
-func _sky_open() -> bool:
+# The window with rows that is open, or null: up and down go along them, and in a sky (SkyPanel) left and right too.
+func _open_list() -> Control:
 	for child: Node in shell.hud.get_children() if is_instance_valid(shell) and is_instance_valid(shell.hud) else []:
-		if child is SkyPanel and (child as SkyPanel).is_open():
-			return true
-	return false
+		if (child is HudHoldPanel and (child as HudHoldPanel).is_open()) or (child is CraftList and (child as CraftList).is_open()):
+			return child as Control
+	return null
 
 
 # The hand and the bag are bright when they would do something; a dead player's three hands always, since only the
@@ -621,13 +639,31 @@ func _let_go(made: TouchButton) -> void:
 func _steer() -> void:
 	var pull: Vector2 = _stick_to - _stick_at if _stick_finger >= 0 and mode == Mode.PLAY else Vector2.ZERO
 	var far: float = pull.length()
-	_set_stick(pull / far if far >= STICK_DEAD else Vector2.ZERO)
-	_set_running(far >= STICK_DEAD and far >= run_at(pull / far))
+	var way: Vector2 = pull / far if far >= STICK_DEAD else Vector2.ZERO
+	if _pointing:
+		_set_stick(way * _lean(far, way))
+		_set_running(false)
+		return
+	_set_stick(way)
+	_set_running(far >= STICK_DEAD and far >= run_at(way))
+
+
+# How far a thumb `far` from the middle, going `way`, leans the stick: from the friend's own feet, where the game
+# begins to read a stick, to nearly all of it.
+func _lean(far: float, way: Vector2) -> float:
+	if way == Vector2.ZERO:
+		return 0.0
+	return clampf(remap(far, STICK_DEAD, reach_of(way, AIM_AT), InputMap.action_get_deadzone(&"move_left"), AIM_MOST), 0.0, AIM_MOST)
 
 
 ## How far from the stick's middle the thumb runs, going `way`: past the ring, or nearer where the glass
 ## ends before that.
 func run_at(way: Vector2) -> float:
+	return reach_of(way, RUN_AT)
+
+
+## `wanted` from the stick's middle, going `way`, or as far as the glass lets a thumb go.
+func reach_of(way: Vector2, wanted: float) -> float:
 	var room: float = INF
 	if way.x < 0.0:
 		room = _stick_at.x / -way.x
@@ -635,7 +671,7 @@ func run_at(way: Vector2) -> float:
 		room = (fit.size().x - _stick_at.x) / way.x
 	if way.y > 0.0:
 		room = minf(room, (fit.size().y - _stick_at.y) / way.y)
-	return minf(RUN_AT, room - THUMB_EDGE)
+	return minf(wanted, room - THUMB_EDGE)
 
 
 func _drop_stick() -> void:

@@ -1,0 +1,279 @@
+{
+ "id": "music_danger_mozambique",
+ "about": "Something is after you, on another street: a mozambique in B minor. The tuba leaves the first beat empty and pushes from behind it, the trombones shout, the low drums talk to each other and answer the trombone back, and for sixteen bars somebody (a crab) has the frying pan. In the end the whole street claps the clave.",
+ "bpm": 130,
+ "clave": "2-3",
+ "seed": 45,
+ "room": "patio",
+ "swing": 0.12,
+ "wet": 0.9,
+ "form": ["V", "A", "B", "P", "A2", "W", "C", "T"],
+ "band": {
+  "bone": {
+   "voice": "trombone",
+   "db": 0,
+   "gate": 0.8
+  },
+  "low": {
+   "voice": "trombone",
+   "db": -6,
+   "gate": 0.75,
+   "pan": 0.25
+  },
+  "trumpet": {
+   "db": -2,
+   "gate": 0.8
+  },
+  "wah": {
+   "voice": "trombone_wah",
+   "db": 0
+  },
+  "tuba": {
+   "db": -5,
+   "gate": 0.8
+  },
+  "bombo": {
+   "play": "bombo_conga",
+   "db": -5
+  },
+  "neck": {
+   "voice": "campana_neck",
+   "play": "campana_cha",
+   "db": 1
+  },
+  "bell": {
+   "voice": "campana",
+   "play": "campana_mambo",
+   "db": -4.5
+  },
+  "pan": {
+   "voice": "sarten",
+   "play": "sartenes",
+   "db": -1.5
+  },
+  "conga": {
+   "play": "conga_guaguanco",
+   "db": -2
+  },
+  "tumba": {
+   "play": "conga_comparsa",
+   "db": -2.5
+  },
+  "quinto": {
+   "play": "quinto_talk",
+   "db": -4
+  },
+  "shekere": {
+   "play": "shekere",
+   "db": -3
+  },
+  "claps": {
+   "voice": "clap",
+   "play": "claps",
+   "db": -4
+  }
+ },
+ "sections": {
+  "V": {
+   "chords": "Bm | Bm | G7 | F#7",
+   "who": ["conga", "shekere"],
+   "fill": false,
+   "lines": {
+    "bone": "re B3e*0.95 B3e*0.95 re rh | rh D4e.*0.95 C#4s*0.8 re B3e | re B3e*0.95 B3e*0.95 re rh | rh C#4e.*0.95 E4s*0.8 re F#4e*0.95",
+    "low": "re F#3e F#3e re rh | rh F#3e. E3s re D3e | re G3e G3e re rh | rh F#3e. A#3s re C#4e",
+    "tuba": "B1q B1q re. F#2e. B1e | rq B1e B1e*0.6 re. F#2e. G1e | rq G1q re. D2e. F#1e | rq F#1e F#1e*0.6 re. C#2e. B1e",
+    "neck": "C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6",
+    "bombo": "C4q*0.95 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95",
+    "pan": "re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6"
+   }
+  },
+  "A": {
+   "chords": [
+    "Bm | Bm | G7 | F#7",
+    "Bm | Bm | G7 F#7 | Bm"],
+   "who": ["conga", "shekere"],
+   "fill": false,
+   "lines": {
+    "bone": [
+     "re D4e*0.7 F#4e.*0.95 E4s*0.7 re. D4e.*0.95 B3e*0.8 | re B3e*0.7 C#4s*0.8 D4e.*0.95 rh | re D4e*0.7 F4e.*0.95 E4s*0.7 re. D4e.*0.95 B3e*0.8 | re A#3e*0.7 C#4s*0.8 E4e.*0.95 rh",
+     "re D4e*0.7 F#4e.*0.95 E4s*0.7 re. D4e.*0.95 F#4e*0.95 | re F#4s*0.9 F#4s*0.95 re E4e D4e.*0.9 B3s*0.7 rq | re G3e*0.7 B3e*0.8 D4e*0.95 C#4e.*0.95 A#3s*0.7 re F#3e | re B3e*0.95 B3e*0.95 re B3e*0.95 re rq"],
+    "trumpet": [
+     "rw | rh re. F#5+D5s re D5+B4e | rw | rh re E5+C#5s E5+C#5s re C#5+A#4e",
+     "rw | rh rq re F#5+D5e | rw | rh re. F#5+D5s*0.95 re B5+F#5e*0.95"],
+    "tuba": [
+     "rq B1q re. F#2e. B1e | rq B1e B1e*0.6 re. F#2e. G1e | rq G1q re. D2e. F#1e | rq F#1e F#1e*0.6 re. C#2e. B1e",
+     "rq B1q re. F#2e. B1e | rq B1e B1e*0.6 re. F#2e. G1e | rq G1q F#1q. B1e | re B1e B1e re B1q rq"],
+    "neck": [
+     "C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6",
+     "C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6"],
+    "bombo": [
+     "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95",
+     "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | re C4e*0.95 C4q*0.95 C4q*0.95 rq"],
+    "pan": [
+     "re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6",
+     "re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4e*0.85 C4q*0.85 C4q*0.85 C4s*0.85 C4s*0.6 C4s*0.85 C4s*0.6"]
+   }
+  },
+  "B": {
+   "chords": [
+    "D | A7 | A7 | D",
+    "G | D/F# | C#m7b5 | F#7"],
+   "who": ["conga", "shekere"],
+   "levels": {"trumpet": 1.5},
+   "fill": false,
+   "lines": {
+    "trumpet": [
+     "F#5q. E5e D5q A4q | G5q. F#5e E5q. re | E5q. D5e C#5q A4q | F#5h. rq",
+     "B4q. D5e G5q. F#5e | A5q F#5q D5q. re | E5q. C#5e B4q G4q | A#4q. C#5e F#5q rq"],
+    "low": [
+     "re F#3e A3e re re. A3s re F#3e | re E3e G3e re re. G3s re E3e | re G3e A3e re re. A3s re G3e | re F#3e A3e re re. A3s re F#3e",
+     "re G3e B3e re re. B3s re G3e | re F#3e A3e re re. A3s re F#3e | re E3e G3e re re. G3s re E3e | re F#3e A#3e re re. A#3s re C#4e"],
+    "wah": [
+     "rw | rw | rw | rh F#3e.*0.7 A3s*0.7 D4e re",
+     "rw | rw | rw | rh rq C#4e*0.7 A#3e*0.7"],
+    "tuba": [
+     "rq D2q re. A2e. A1e | rq A1e A1e*0.6 re. E2e. A1e | rq A1q re. E2e. D2e | rq D2e D2e*0.6 re. A2e. G1e",
+     "rq G1q re. D2e. F#2e | rq F#2e F#2e*0.6 re. D2e. C#2e | rq C#2q re. G2e. F#1e | rq F#1e F#1e*0.6 re. C#2e. B1e"],
+    "neck": [
+     "C4e*0.6 C4e*0.4 C4s*0.6 C4e*0.4 C4e*0.4 C4s*0.4 C4e*0.6 C4e*0.4 C4e*0.4 | C4e*0.6 C4e*0.4 C4s*0.6 C4e*0.4 C4e*0.4 C4s*0.4 C4e*0.6 C4e*0.4 C4e*0.4 | C4e*0.6 C4e*0.4 C4s*0.6 C4e*0.4 C4e*0.4 C4s*0.4 C4e*0.6 C4e*0.4 C4e*0.4 | C4e*0.6 C4e*0.4 C4s*0.6 C4e*0.4 C4e*0.4 C4s*0.4 C4e*0.6 C4e*0.4 C4e*0.4",
+     "C4e*0.6 C4e*0.4 C4s*0.6 C4e*0.4 C4e*0.4 C4s*0.4 C4e*0.6 C4e*0.4 C4e*0.4 | C4e*0.6 C4e*0.4 C4s*0.6 C4e*0.4 C4e*0.4 C4s*0.4 C4e*0.6 C4e*0.4 C4e*0.4 | C4e*0.6 C4e*0.4 C4s*0.6 C4e*0.4 C4e*0.4 C4s*0.4 C4e*0.6 C4e*0.4 C4e*0.4 | C4e*0.6 C4e*0.4 C4s*0.6 C4e*0.4 C4e*0.4 C4s*0.4 C4e*0.6 C4e*0.4 C4e*0.4"],
+    "bombo": [
+     "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95",
+     "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95"]
+   }
+  },
+  "P": {
+   "chords": [
+    "Bm | Bm | Bm | Bm",
+    "Bm | Bm | G7 | F#7"],
+   "db": 1.5,
+   "lines": {
+    "tumba": [
+     "re C4e*0.95 C4q*0.75 C4e*0.95 C4s*0.75 C4q*0.75 rs | rw | re C4e*0.95 C4q*0.75 C4e.*0.95 C4e*0.75 C4e.*0.95 | rw",
+     "re C4e*0.95 C4q*0.75 C4e*0.95 C4s*0.75 C4q*0.75 rs | re C4q*0.75 C4q*0.95 rq C4e*0.95 | re C4s*0.95 C4s*0.75 C4q*0.95 C4e.*0.95 C4e.*0.75 C4e*0.95 | re C4s*0.95 C4s*0.75 C4q*0.95 C4e.*0.95 C4s*0.75 C4q*0.95"],
+    "quinto": [
+     "rw | re C4e*0.75 C4e*0.75 C4s*0.95 C4e.*0.75 C4q*0.75 C4e*0.95 | rw | C4s*0.95 C4s*0.75 C4q*0.75 C4q*0.95 rq.",
+     "rh. C4e*0.75 C4s*0.75 C4s*0.95 | re. C4s*0.75 C4q*0.95 C4e*0.75 C4s*0.75 C4q*0.95 rs | rq. C4s*0.75 C4q*0.95 re C4s*0.75 C4e*0.95 | rq. C4q*0.75 re. C4s*0.75 C4s*0.75 C4s*0.95"],
+    "bombo": [
+     "C4q*0.95 rh. | C4q*0.4 re C4e*0.4 C4q*0.4 C4q*0.4 | C4q*0.95 rh. | C4q*0.4 re C4q*0.4 rq.",
+     "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4q*0.95 C4q*0.95 C4e*0.95 C4e*0.95 C4e*0.95 C4e*0.95"],
+    "shekere": [
+     "C4q*0.6 C4q*0.4 C4q*0.6 C4q*0.4 | C4q*0.6 C4q*0.4 C4q*0.6 C4q*0.4 | C4q*0.6 C4q*0.4 C4q*0.6 C4q*0.4 | C4q*0.6 C4q*0.4 rh",
+     "C4q*0.6 C4q*0.4 C4q*0.6 C4q*0.4 | C4q*0.6 C4q*0.4 C4q*0.6 C4q*0.4 | C4q*0.6 C4q*0.4 C4q*0.6 C4q*0.4 | C4q*0.6 C4q*0.4 C4q*0.6 C4q*0.4"],
+    "claps": [
+     "rq C4q*0.6 rq C4q*0.6 | rq C4q*0.6 rq C4q*0.6 | rq C4q*0.6 rq C4q*0.6 | rq C4q*0.6 rh",
+     "rq C4q*0.6 rq C4q*0.6 | rq C4q*0.6 rq C4q*0.6 | rq C4q*0.6 rq C4q*0.6 | rq C4q*0.6 rq C4q*0.6"],
+    "pan": [
+     "rw | rw | rw | rh. rs C4e.*0.85",
+     "rw | rw | rw | rw"],
+    "bone": [
+     "rw | rw | rw | rw",
+     "rw | rw | rh re B2e*0.7 rq | rh F#3e F#3e A#3e C#4e"],
+    "low": [
+     "rw | rw | rw | rw",
+     "rw | rw | rh re G2e*0.7 rq | rh F#2e F#2e A#2e C#3e"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Bm | Bm | G7 | F#7",
+    "Bm | Em | G7 F#7 | Bm"],
+   "who": ["conga", "shekere"],
+   "levels": {"trumpet": 2.5, "bone": -1.5},
+   "fill": false,
+   "lines": {
+    "trumpet": [
+     "re D5e*0.7 F#5e. E5s*0.7 re. D5e. B4e | re B4e*0.7 C#5s D5e. rh | re D5e*0.7 F5e. E5s*0.7 re. D5e. B4e | re A#4e*0.7 C#5s E5e. rh",
+     "re D5e*0.7 F#5e. E5s*0.7 re. D5e. F#5e | re G5s G5s re F#5e E5e. B4s*0.7 rq | re G4e*0.7 B4e D5e C#5e. A#4s*0.7 re F#4e | re B4e B4e re B4e re rq"],
+    "bone": [
+     "rw | rh re D4s D4s re B3e | rw | rh E4e. C#4s re A#3e",
+     "rw | rh re B3e E4e G4e | re B3e*0.7 D4e F4e E4e. C#4s*0.7 re A#3e | re F#3e F#3e re F#3e. B3s re D4e"],
+    "low": [
+     "rh B2q re F#3e | re B2e F#3e re rh | rh G2q re D3e | re A#2e F#3e re rh",
+     "rh B2q re F#3e | re E3e G3e re rh | G2q D3q F#3q. C#3e | re D3e D3e re D3e re rq"],
+    "tuba": [
+     "rq B1q re. F#2e. B1e | rq B1e B1e*0.6 re. F#2e. G1e | rq G1q re. D2e. F#1e | rq F#1e F#1e*0.6 re. C#2e. B1e",
+     "rq B1q re. F#2e. E1e | rq E1e E1e*0.6 re. B1e. G1e | rq G1q F#1q. B1e | re B1e B1e re B1q rq"],
+    "bell": [
+     "C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6",
+     "C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6"],
+    "bombo": [
+     "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95",
+     "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | re C4e*0.95 C4q*0.95 C4q*0.95 C4e*0.75 C4s*0.75 C4s*0.75"],
+    "pan": [
+     "re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6",
+     "re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4e*0.85 C4q*0.85 C4q*0.85 rq"]
+   }
+  },
+  "W": {
+   "chords": [
+    "Em | Em | Bm | Bm",
+    "G7 | G7 | F#7 | F#7"],
+   "who": ["shekere", "claps", "neck"],
+   "db": 1.5,
+   "levels": {"neck": -4},
+   "fill": false,
+   "lines": {
+    "wah": [
+     "re E3e G3e B3e D4q. B3e | rw | re F#3e B3e re B3e. A3s F#3q | rw",
+     "F4e re D4q B3e. G3s re F3e | rw | re F#3s A#3s C#4e re E4e. C#4s re A#3e | rh F#3e*0.6 re rq"],
+    "tumba": [
+     "rw | re C4e*0.95 C4e*0.75 C4e*0.75 C4q*0.95 re C4e*0.75 | rw | re C4e*0.95 C4q*0.75 C4e.*0.95 C4s*0.75 C4q*0.95",
+     "rw | C4q*0.95 C4q*0.75 C4e.*0.95 C4e.*0.75 C4e*0.75 | rw | re C4s*0.95 C4s*0.75 C4q*0.95 rh"],
+    "quinto": [
+     "rw | rh. C4q*0.75 | rw | rh. re C4s*0.75 C4s*0.95",
+     "rw | rw | rw | rh re C4s*0.75 C4s*0.75 C4s*0.75 C4s*0.75 C4s*0.75 C4s*0.95"],
+    "tuba": [
+     "E1q rq re. B1e. E2e | rw | B1q rq re. F#2e. B2e | rw",
+     "G1q rq re. D2e. G2e | rw | F#1q rq re. C#2e. F#2e | rw"],
+    "bombo": [
+     "C4q*0.4 C4q*0.75 re. C4q*0.75 rs | C4q*0.4 rq C4q*0.4 rq | C4q*0.4 C4q*0.75 re. C4q*0.75 rs | C4q*0.4 rq C4q*0.4 rq",
+     "C4q*0.4 C4q*0.75 re. C4q*0.75 rs | C4q*0.4 rq C4q*0.4 rq | C4q*0.4 C4q*0.75 re. C4q*0.75 rs | C4q*0.4 rq C4q*0.4 rq"]
+   }
+  },
+  "C": {
+   "chords": [
+    "Em | Bm | F#7 | Bm",
+    "Em | Bm | F#7 | Bm"],
+   "who": ["conga", "shekere", "bell"],
+   "levels": {"trumpet": 2, "bone": -1, "claps": 3},
+   "fill": false,
+   "lines": {
+    "low": [
+     "re G3e B3e G3e E3e. G3s re B3e | re F#3e B3e F#3e D3e. F#3s re B3e | re F#3e A#3e F#3e C#3e. F#3s re A#3e | re F#3e B3e F#3e D3q rq",
+     "re G3e B3e G3e E3e. G3s re B3e | re F#3e B3e F#3e D3e. F#3s re B3e | re F#3e A#3e F#3e C#3e. F#3s re A#3e | re F#3e B3e F#3e D3q rq"],
+    "bone": [
+     "rw | rw | rw | rw",
+     "re G4e G4e re E4q rq | re F#4e F#4e re D4q rq | re E4e E4e re C#4q rq | re D4e D4e re B3e. B3s re B3e"],
+    "trumpet": [
+     "rh B4e.*0.7 E5s*0.8 re G5e | rh B4e.*0.7 D5s*0.8 re F#5e | rh A#4e.*0.7 C#5s*0.8 re E5e | re F#5+D5e D5+B4q rh",
+     "rh B4e.*0.7 E5s*0.8 re G5e | rh B4e.*0.7 D5s*0.8 re F#5e | rh A#4e.*0.7 C#5s*0.8 re E5e | re F#5+D5e F#5+D5e re D5+B4e re rq"],
+    "tuba": [
+     "rq E1q re. B1e. B1e | rq B1e B1e*0.6 re. F#2e. F#1e | rq F#1q re. C#2e. B1e | rq B1e B1e*0.6 re. F#2e. E1e",
+     "rq E1q re. B1e. B1e | rq B1e B1e*0.6 re. F#2e. F#1e | rq F#1q re. C#2e. B1e | rq B1e B1e*0.6 re. F#2e. B1e"],
+    "bombo": [
+     "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95",
+     "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95"],
+    "pan": [
+     "rw | rw | rw | rw",
+     "re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6 | re C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4e.*0.6 C4s*0.85 C4s*0.6"],
+    "claps": [
+     "rw | rw | rw | rw",
+     "re C4e*0.6 C4q*0.6 C4e.*0.6 C4e.*0.6 C4e*0.6 | re C4e*0.6 C4q*0.6 C4e.*0.6 C4e.*0.6 C4e*0.6 | re C4e*0.6 C4q*0.6 C4e.*0.6 C4e.*0.6 C4e*0.6 | re C4e*0.6 C4q*0.6 C4e.*0.6 C4e.*0.6 C4e*0.6"]
+   }
+  },
+  "T": {
+   "chords": "Bm | G7 | C#m7b5 | F#7",
+   "who": ["conga", "shekere"],
+   "fill": false,
+   "lines": {
+    "bone": "rw | rh F4e. D4s re B3e | rw | rh C#4e. E4s re A#3e",
+    "tuba": "rq B1q re. F#2e. G1e | rq G1e G1e*0.6 re. D2e. C#2e | rq C#2q re. G2e. F#1e | rq F#1e F#1e*0.6 re. C#2e. B1e",
+    "neck": "C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6 | C4e*0.85 C4e*0.6 C4s*0.85 C4e*0.6 C4e*0.6 C4s*0.6 C4e*0.85 C4e*0.6 C4e*0.6",
+    "bombo": "C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4q*0.95 re. C4e*0.95 C4s*0.75 C4e*0.95 | C4q*0.4 C4q*0.95 re. C4e.*0.95 C4e*0.75 | C4e.*0.4 C4s*0.75 C4e.*0.95 C4s*0.4 C4e*0.4 C4s*0.4 C4s*0.95 C4e*0.75 C4s*0.95 C4s*0.95",
+    "tumba": "re C4e*0.95 C4q*0.75 C4e*0.95 C4s*0.75 C4q*0.75 rs | rw | re C4e*0.95 C4q*0.75 C4e*0.95 C4s*0.75 C4q*0.75 rs | rw",
+    "quinto": "rw | re C4e*0.75 C4e*0.75 C4s*0.95 C4q*0.75 rq rs | rw | re C4e*0.75 C4e*0.75 C4s*0.95 C4q*0.75 rq rs"
+   }
+  }
+ }
+}

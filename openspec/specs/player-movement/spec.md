@@ -375,7 +375,7 @@ When a player presses at an unfinished build site or raft job to put in what the
 - **THEN** the job has all it needs on both peers and the motor is gone from both
 
 ### Requirement: One press instead of a hold
-With "Un toque en vez de mantener la tecla" a press of interact SHALL stay held after the key comes up for as long as what it began goes on: a timed hold still filling, a staged site with work left, a paddle, the hold-on point before a swell, a fish on the line, a downed teammate dragged or a heavy find carried. It lets go with the next press, which does nothing else; when the player walks after standing still at the work, except while dragging or carrying; and when the work ends, a line parts, a window opens or the player falls. When work that lasts as long as the button (a stage, a paddle, a drag, a carry, a fish) ends by itself with the player standing, a press in the next 0.3 s SHALL begin nothing: it was on its way to let go. While something grips the player one press gets loose as steady tapping does. It shapes only this peer's own intents, so the host's rules, times and costs are the same. Keeping the key down works as without it. The keys that use an item, hand one over, show its card and open the quick chat take one press as well. With 1 player it works offline.
+With "Un toque en vez de mantener la tecla" a press of interact SHALL stay held after the key comes up for as long as what it began goes on: a timed hold still filling (except the one that ends one's own wait on the ground, survival-meters "Nothing left to wait for"), a staged site with work left, a paddle, the hold-on point before a swell, a fish on the line, a downed teammate dragged or a heavy find carried. It lets go with the next press, which does nothing else; when the player walks after standing still at the work, except while dragging or carrying; and when the work ends, a line parts, a window opens or the player falls. When work that lasts as long as the button (a stage, a paddle, a drag, a carry, a fish) ends by itself with the player standing, a press in the next 0.3 s SHALL begin nothing: it was on its way to let go. While something grips the player one press gets loose as steady tapping does. It shapes only this peer's own intents, so the host's rules, times and costs are the same. Keeping the key down works as without it. The keys that use an item, hand one over, show its card and open the quick chat take one press as well. With 1 player it works offline.
 
 #### Scenario: The raft by one press
 - **GIVEN** exactly 1 player with the option on at the raft's site, the stage's inputs in
@@ -573,3 +573,27 @@ While something wide (a bench) is in reach too, a sign SHALL count as 12 px fart
 - **GIVEN** one offline player halfway between a workbench and a sign two tiles below it
 - **WHEN** they press interact
 - **THEN** the bench's list opens; at the sign's foot, the sign is read
+
+### Requirement: What a site waits for comes first
+While a building site has no work to do because it waits for materials and the player has none of them, nor lies a heavy find it needs beside it, a find it waits for that lies within the player's reach and fits their bag SHALL get their press before the site. With one of them in the bag, or work to do, the site SHALL get it as before. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, a rope on the raft's site
+- **GIVEN** one offline player with an empty bag, standing at an empty raft site with a rope lying on it a step away
+- **WHEN** they look at the prompt
+- **THEN** it offers to pick up the rope, and once it is in the bag it offers to build
+
+#### Scenario: Something it does not ask for
+- **GIVEN** the same player, with salt lying there instead
+- **THEN** the prompt offers to build
+
+#### Scenario: Work to do
+- **GIVEN** a site with all its stage needs, and a plank lying on it
+- **THEN** the prompt offers to build
+
+### Requirement: Beside the raft is beside her as she is drawn
+Where "Delivering a heavy find" says within 2 tiles of any part of the built raft, the raft SHALL be the six tiles by three that she is drawn on: a find on her deck or within 2 tiles of any of its cells rides with her, and the launch prompt names it. Of several, the nearest to her deck rides; of those on it, the nearest to the cell she sails from. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, at the far end
+- **GIVEN** one offline player whose raft lies on the beach and who rolled a battery to the cell just past her far end
+- **WHEN** they stand at her launch and set off
+- **THEN** the prompt named the battery, and it lies beside the raft on the next island

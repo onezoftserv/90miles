@@ -719,11 +719,12 @@
       "id": "swell_call",
       "folder": "sfx",
       "length_s": 1.6,
-      "about": "el-griterio, golpe-de-mar: a swell is called: a wave rising out of the sea, a low roar and a hiss that grow for a second and a half.",
+      "about": "el-griterio, golpe-de-mar: a swell is called: a wave rising out of the sea, a low roar and a hiss that grow for a second and a half, and a hollow tone that climbs with it (la-mar-con-lo-suyo), for the sea is roar and hiss too.",
       "parts": [
         {"wave": "brown", "seed": 471, "lowpass": 260, "length": 1.55, "volume": 0.9, "env": {"attack": 1.2, "decay": 0.05, "sustain": 0.9, "release": 0.3}},
         {"wave": "noise", "freq": 16000, "seed": 472, "highpass": 900, "lowpass": 4200, "length": 1.55, "volume": 0.45, "env": {"attack": 1.3, "decay": 0.05, "sustain": 0.8, "release": 0.25}},
-        {"wave": "sine", "freq": 48, "to": 72, "length": 1.5, "volume": 0.35, "env": {"attack": 1.1, "decay": 0.1, "sustain": 0.8, "release": 0.3}}
+        {"wave": "sine", "freq": 48, "to": 72, "length": 1.5, "volume": 0.35, "env": {"attack": 1.1, "decay": 0.1, "sustain": 0.8, "release": 0.3}},
+        {"wave": "triangle", "freq": 240, "to": 760, "length": 1.5, "volume": 0.4, "vibrato": {"rate": 5, "depth": 0.02}, "env": {"attack": 0.9, "decay": 0.05, "sustain": 0.9, "release": 0.2}}
       ]
     },
     {
@@ -1407,12 +1408,12 @@
       "length_s": 4.0,
       "loop": true,
       "crossfade_s": 0.4,
-      "about": "la-balsa-suena: the hole left open: a thin stream filling the raft with uneven gurgling bubbles, a bit comic, like a tap somebody left running.",
+      "about": "la-balsa-suena: the hole left open: a thin stream filling the raft with uneven gurgling bubbles, a bit comic, like a tap somebody left running. la-mar-con-lo-suyo: more bubble and less stream, so it is not one more wave.",
       "parts": [
-        {"wave": "noise", "freq": 16000, "seed": 2130, "highpass": 2500, "lowpass": {"min": 2300, "max": 3300, "min_s": 0.07, "max_s": 0.22, "seed": 2131}, "poles": 3, "volume": 1.1},
-        {"wave": "sine", "freq": 380, "steps": [[0.37, 430], [0.63, 340], [1.14, 460], [1.4, 360], [1.65, 310], [2.42, 420], [2.94, 350], [3.45, 420], [4.22, 350]], "vibrato": {"rate": 3.9, "depth": 0.3}, "gate": {"every_s": 0.2564, "len_s": 0.2564, "rate": 3.9, "duty": 0.5, "offset_s": 0.192}, "volume": 0.42, "swell": {"min_s": 0.15, "max_s": 0.55, "floor": 0.05, "rise": 0.3, "seed": 2186}},
-        {"wave": "sine", "freq": 570, "steps": [[0.41, 500], [0.74, 580], [1.24, 440], [1.74, 630], [2.24, 490], [2.74, 580], [3.24, 470], [3.41, 530], [3.91, 650], [4.07, 530]], "vibrato": {"rate": 6.0, "depth": 0.3}, "gate": {"every_s": 0.1667, "len_s": 0.1667, "rate": 6.0, "duty": 0.5, "offset_s": 0.125}, "volume": 0.4, "swell": {"min_s": 0.12, "max_s": 0.45, "floor": 0.0, "rise": 0.3, "seed": 2174}},
-        {"wave": "sine", "freq": 980, "steps": [[0.22, 950], [0.31, 730], [0.48, 1050], [0.75, 1190], [1.01, 1010], [1.19, 880], [1.37, 740], [1.54, 1050], [1.72, 770], [1.9, 950], [2.16, 810], [2.43, 1150], [2.61, 750], [2.78, 990], [2.96, 1160], [3.14, 1010], [3.31, 840], [3.58, 1060], [3.67, 920], [3.85, 1080], [4.02, 910], [4.2, 720], [4.29, 880]], "vibrato": {"rate": 11.3, "depth": 0.27}, "gate": {"every_s": 0.0885, "len_s": 0.0885, "rate": 11.3, "duty": 0.5, "offset_s": 0.066}, "volume": 0.36, "swell": {"min_s": 0.09, "max_s": 0.33, "floor": 0.0, "rise": 0.3, "seed": 2142}}
+        {"wave": "noise", "freq": 16000, "seed": 2130, "highpass": 2500, "lowpass": {"min": 2300, "max": 3300, "min_s": 0.07, "max_s": 0.22, "seed": 2131}, "poles": 3, "volume": 0.3},
+        {"wave": "sine", "freq": 570, "steps": [[0.37, 645], [0.63, 510], [1.14, 690], [1.4, 540], [1.65, 465], [2.42, 630], [2.94, 525], [3.45, 630], [4.22, 525]], "vibrato": {"rate": 3.9, "depth": 0.3}, "gate": {"every_s": 0.2564, "len_s": 0.2564, "rate": 3.9, "duty": 0.5, "offset_s": 0.192}, "volume": 0.42, "swell": {"min_s": 0.15, "max_s": 0.55, "floor": 0.05, "rise": 0.3, "seed": 2186}},
+        {"wave": "sine", "freq": 855, "steps": [[0.41, 750], [0.74, 870], [1.24, 660], [1.74, 945], [2.24, 735], [2.74, 870], [3.24, 705], [3.41, 795], [3.91, 975], [4.07, 795]], "vibrato": {"rate": 6.0, "depth": 0.3}, "gate": {"every_s": 0.1667, "len_s": 0.1667, "rate": 6.0, "duty": 0.5, "offset_s": 0.125}, "volume": 0.4, "swell": {"min_s": 0.12, "max_s": 0.45, "floor": 0.0, "rise": 0.3, "seed": 2174}},
+        {"wave": "sine", "freq": 1470, "steps": [[0.22, 1425], [0.31, 1095], [0.48, 1575], [0.75, 1785], [1.01, 1515], [1.19, 1320], [1.37, 1110], [1.54, 1575], [1.72, 1155], [1.9, 1425], [2.16, 1215], [2.43, 1725], [2.61, 1125], [2.78, 1485], [2.96, 1740], [3.14, 1515], [3.31, 1260], [3.58, 1590], [3.67, 1380], [3.85, 1620], [4.02, 1365], [4.2, 1080], [4.29, 1320]], "vibrato": {"rate": 11.3, "depth": 0.27}, "gate": {"every_s": 0.0885, "len_s": 0.0885, "rate": 11.3, "duty": 0.5, "offset_s": 0.066}, "volume": 0.36, "swell": {"min_s": 0.09, "max_s": 0.33, "floor": 0.0, "rise": 0.3, "seed": 2142}}
       ]
     },
     {
@@ -5291,6 +5292,21 @@
         {"wave": "noise", "freq": 3400, "seed": 6103, "highpass": 400, "lowpass": 1800, "start": 0.928, "length": 0.05, "volume": 0.8, "env": {"attack": 0.001, "decay": 0.015, "sustain": 0.3, "release": 0.03}},
         {"wave": "triangle", "freq": 300, "to": 240, "start": 1.13, "length": 0.14, "volume": 0.8, "env": {"attack": 0.002, "decay": 0.035, "sustain": 0.35, "release": 0.09}},
         {"wave": "noise", "freq": 2600, "seed": 6104, "highpass": 350, "lowpass": 1400, "start": 1.128, "length": 0.05, "volume": 0.6, "env": {"attack": 0.001, "decay": 0.015, "sustain": 0.3, "release": 0.03}}
+      ]
+    },
+    {
+      "id": "palos_cerca",
+      "folder": "sfx",
+      "length_s": 0.64,
+      "about": "la-mar-con-lo-suyo, floating sticks the vessel is headed for: two hollow logs knock out there, the second a fourth higher, like a question, and the water laps over them.",
+      "parts": [
+        {"wave": "triangle", "freq": 465, "to": 432, "start": 0.0, "length": 0.16, "volume": 1.0, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.4, "release": 0.096}},
+        {"wave": "sine", "freq": 1283, "start": 0.0, "length": 0.05, "volume": 0.42, "env": {"attack": 0.0005, "decay": 0.012, "sustain": 0.3, "release": 0.03}},
+        {"wave": "noise", "freq": 7000, "seed": 5701, "highpass": 500, "lowpass": 2400, "start": 0.0, "length": 0.02, "volume": 0.6, "env": {"attack": 0, "decay": 0.006, "sustain": 0.3, "release": 0.01}},
+        {"wave": "triangle", "freq": 620, "to": 577, "start": 0.24, "length": 0.16, "volume": 0.95, "env": {"attack": 0.0005, "decay": 0.03, "sustain": 0.4, "release": 0.096}},
+        {"wave": "sine", "freq": 1711, "start": 0.24, "length": 0.05, "volume": 0.4, "env": {"attack": 0.0005, "decay": 0.012, "sustain": 0.3, "release": 0.03}},
+        {"wave": "noise", "freq": 7000, "seed": 5702, "highpass": 500, "lowpass": 2400, "start": 0.24, "length": 0.02, "volume": 0.57, "env": {"attack": 0, "decay": 0.006, "sustain": 0.3, "release": 0.01}},
+        {"wave": "noise", "freq": 6000, "seed": 5703, "highpass": 350, "lowpass": 1100, "start": 0.3, "length": 0.32, "volume": 0.5, "env": {"attack": 0.07, "decay": 0.05, "sustain": 0.7, "release": 0.18}}
       ]
     }
   ]

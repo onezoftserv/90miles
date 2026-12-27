@@ -54,7 +54,7 @@ const NO_SHADE_SUFFIX: String = "_no_shade"
 ## a-nado: the same for a line set said by a player who is in the water.
 const IN_WATER_SUFFIX: String = "_in_water"
 ## sombra-en-el-mar (ui-shell "Heat at sea"): the same for a line set said by a rider on a crossing, where there is
-## neither a roof nor a tree to send them to.
+## neither a roof nor a tree to send them to, and (por-que-se-mueve) where nothing comes back.
 const AT_SEA_SUFFIX: String = "_at_sea"
 ## bajo-techo (ui-shell "A palm is no roof"): the set said once a run in place of a heat step's by a player who
 ## stands by a palm, waiting for a shade it does not give.
@@ -180,9 +180,13 @@ func tick(delta: float) -> void:
 		wrap_bubble(bubble, tuning.wrap_px)
 		if peer_id == multiplayer.get_unique_id():
 			_since_line_s = 0.0
-		line_spoken.emit(peer_id, key, line.id)
 		# el-cuerpo-no-se-repite: a teammate's too: it is read here, and the host's memory chooses for them.
-		OtrosOjos.keep(session, line.id)
+		# lo-que-no-cupo: once it has been, that is: they may stand behind a window.
+		if peer_id == local_peer:
+			OtrosOjos.keep(session, line.id)
+		else:
+			bubble.when_read = OtrosOjos.keep.bind(session, line.id)
+		line_spoken.emit(peer_id, key, line.id)
 
 
 # Whether somebody in the run has look slot `slot`: a newcomer to a full party shares a dropped player's.

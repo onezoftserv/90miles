@@ -3,7 +3,9 @@ extends Node
 ## lo-que-trae-la-mar: one per peer, under the run's HUD beside SeaSounds. Each frame it reads the crossing this
 ## peer's player rides, from state every peer already holds, and plays what the sea brings, from its side:
 ## - What to dodge, while there is time: a waterspout turning nearer, and the water breaking on a rock the vessel
-##   runs into if nobody paddles (CrossingCourse), gone the moment it is clear. Both are loops that grow.
+##   runs into if nobody paddles (CrossingCourse), gone the moment it is clear. Both are loops that grow. In a squall
+##   the rock starts louder (la-mar-con-lo-suyo): the rain and the wind would cover it, and nobody sees far then.
+##   la-mar-con-lo-suyo: floating sticks on that course knock twice, once for each lot, as the row calls them.
 ## - A fin coming up, the tiger's own sting, the lunge, and the tail of one that was shooed. cuando-toca-el-agua: the
 ##   lunge as the shark is drawn to rush, and its jaws as they shut on somebody in the water (CrossingSharks), or at once
 ##   when that bite is their end.
@@ -44,15 +46,19 @@ var local_peer: int = CoopSession.HOST_ID
 var tuning: SeaSoundTuning = null
 ## Plays what this notices, around this peer's player.
 var out := CueOut.new()
+## This peer's sky, read each frame; tests replace it.
+var weather_source: Callable = func() -> StringName: return WeatherManager.weather_id()
 
+var _bank: SoundBank = null
 # The crossing last read (its instance id, 0 for none), and what it had shown: the fins up, struck and shooed, the
-# beats called early, the mats met, and each encounter's state and whether it was seen.
+# beats called early, the mats met, the sticks told, and each encounter's state and whether it was seen.
 var _key: int = 0
 var _fins: Dictionary[int, bool] = {}
 var _struck: Dictionary[int, bool] = {}
 var _shooed: Dictionary[int, bool] = {}
 var _early: Dictionary[int, bool] = {}
 var _mats: Dictionary[int, bool] = {}
+var _sticks: Dictionary[int, bool] = {}
 # cuando-toca-el-agua: seconds this has listened, and when jaws were last heard as they were drawn shut, and as somebody
 # died of them.
 var _now_s: float = 0.0
@@ -102,6 +108,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	local_peer = peer_id
 	if tuning == null:
 		tuning = SeaSoundTuning.standard()
+	_bank = load(SoundBank.STANDARD_PATH) as SoundBank
 	out.bind(run_session, peer_id)
 	_bound = true
 	step(0.0)
@@ -123,7 +130,7 @@ func step(delta: float) -> void:
 	if fresh:
 		_forget()
 	# A crossing first seen is read as any other step, without a one-shot of what it already shows.
-	_step_course(crossing)
+	_step_course(crossing, fresh)
 	_step_sharks(crossing, fresh)
 	_step_watch(crossing, fresh)
 	_step_mats(crossing, fresh)
@@ -136,7 +143,7 @@ func step(delta: float) -> void:
 
 
 func _forget() -> void:
-	for marks: Dictionary[int, bool] in [_fins, _struck, _shooed, _early, _mats]:
+	for marks: Dictionary[int, bool] in [_fins, _struck, _shooed, _early, _mats, _sticks]:
 		marks.clear()
 	_met.clear()
 	_seen.clear()
@@ -153,7 +160,7 @@ func _forget() -> void:
 
 # --- what to dodge --------------------------------------------------------------------------------
 
-func _step_course(crossing: Crossing) -> void:
+func _step_course(crossing: Crossing, fresh: bool) -> void:
 	var spout: CrossingBeat = crossing.waterspout_coming()
 	if spout != null:
 		var near: float = 1.0 - (spout.time_s - crossing.elapsed_s) / maxf(crossing.tuning.waterspout_warn_s, 0.1)
@@ -163,9 +170,29 @@ func _step_course(crossing: Crossing) -> void:
 	var rock: CrossingBeat = rock_ahead(crossing)
 	if rock != null:
 		var near: float = 1.0 - (rock.time_s - crossing.elapsed_s) / maxf(crossing.tuning.hazard_lead_s, 0.1)
-		out.ask(tuning.rock_ahead_id, _grown(tuning.rock_from, near), _lane_side(crossing, rock))
+		var from: float = tuning.rock_from_squall if RunAmbience.is_squall(weather_source.call(), _bank) else tuning.rock_from
+		out.ask(tuning.rock_ahead_id, _grown(from, near), _lane_side(crossing, rock))
 	else:
 		out.ask(tuning.rock_ahead_id, 0.0)
+	_step_sticks(crossing, fresh)
+
+
+# la-mar-con-lo-suyo: the sticks the vessel runs into if nobody touches the paddle, once for each lot, as they come onto
+# the sea or as she is steered into their way. For whoever has a deck under them, as the row that calls them.
+func _step_sticks(crossing: Crossing, fresh: bool) -> void:
+	var aboard: bool = crossing.rider_state(_ear_peer()) != Crossing.Rider.IN_WATER and crossing.vessel_of(_ear_peer()).intact()
+	for index: int in crossing.plan.events.size():
+		var beat: CrossingBeat = crossing.plan.beat_at(index)
+		if beat.kind != CrossingBeat.Kind.DEBRIS or beat.is_sargassum() or _sticks.has(index):
+			continue
+		var left_s: float = beat.time_s - crossing.elapsed_s
+		# Any later and it would be heard with the blow.
+		if left_s > crossing.tuning.hazard_lead_s or left_s < tuning.sticks_least_s:
+			continue
+		if fresh or (aboard and CrossingCourse.hits(crossing, beat)):
+			_sticks[index] = true
+			if not fresh:
+				out.play(tuning.sticks_ahead_id, 0.0, _lane_side(crossing, beat))
 
 
 ## The next rock `crossing`'s vessel runs into if nobody touches the paddle, once it is on the sea; or null.

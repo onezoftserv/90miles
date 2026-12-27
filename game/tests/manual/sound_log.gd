@@ -36,6 +36,9 @@ func _main() -> void:
 	bot.frame_every_s = every_s
 	bot.hold_end_frames = maxi(int(hold_s * MOVIE_FPS), 1)
 	AudioManager.clock = func() -> float: return bot.game_s
+	# otra-conga: the bot's tree stands still between its steps, and whose turn it is among the tunes hangs on what the
+	# service still holds.
+	AudioManager.process_mode = Node.PROCESS_MODE_ALWAYS
 	AudioManager.sfx_played.connect(_on_sfx)
 	AudioManager.sfx_placed.connect(_on_placed)
 	AudioManager.loop_level_set.connect(func(id: StringName, level: float) -> void: _write({"kind": "loop", "id": id, "level": level}))

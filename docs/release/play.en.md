@@ -47,7 +47,7 @@ One person can win it, offline, waiting for nobody. It's hard. You won't make it
 
 With friends
 
-One player hosts and sends the invitation by any app; the rest paste it under "Join". Phones and computers play together when everyone has the same version. On the same Wi-Fi, that's all. From different houses, the host opens "From another house," presses "Open to the internet" and sends the invitation in that window, not the other one: the game asks the router to let the others in. If the router won't, the same window says how to do it by hand. On mobile data it almost never works: then let a friend host. And yes, we know: more paperwork.
+One player hosts and sends the invitation by any app; the rest paste it under "Join". Phones and computers play together when everyone has the same version. On the same Wi-Fi, that's all. From different houses, the host opens "From another house," presses "Open to the internet" and sends the invitation in that window, not the other one: the game asks the router to let the others in. If the router won't, whoever can't get in is offered "Knock, knock," a message to paste there. If that fails, let a friend host. And yes, we know: more paperwork.
 
 The game starts in Spanish. The first window has a "Language: English" button; later, the language is in "Ajustes".
 
