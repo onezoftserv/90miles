@@ -8,6 +8,8 @@ extends Node
 ## is there: a squall says the patrol is in port, and with a raft on the beach that now is the time to
 ## leave; a breeze says so to whoever has a sail, where the island offers a way out that needs it.
 ## donde-se-lee: a day of heat that begins under a norte's clouds is told as one with clouds.
+## lo-que-acaba-de-pasar: while the patrol's people are still on the island it says that, and the other once they are gone.
+## un-texto-a-la-vez: it waits for a talk or another bubble to end, and then speaks of the weather there is.
 
 const LINE_S: float = 5.0
 
@@ -20,6 +22,8 @@ var screen_shown: bool = false
 var last_line: String = ""
 
 var _was: StringName = &""
+# lo-que-acaba-de-pasar: the player said that the guards are still ashore, and what their leaving means is to be said.
+var _until_they_leave: bool = false
 
 
 func _init() -> void:
@@ -37,6 +41,7 @@ func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
 	local_peer = peer_id
 	notice = row
 	_was = _current_id()
+	_until_they_leave = false
 	step()
 
 
@@ -45,13 +50,18 @@ func step() -> void:
 	if not is_instance_valid(session):
 		return
 	var now: StringName = _current_id()
-	if now == _was:
+	if now != _was:
+		_until_they_leave = false
+	elif not _until_they_leave or squad_ashore():
+		return
+	if OwnVoice.busy(session, local_peer):
 		return
 	_was = now
 	var weather := WeatherManager.sky.weather.current if WeatherManager.sky != null else null
 	if weather == null:
 		return
 	var field: StringName = field_for(weather)
+	_until_they_leave = field == &"guard_ashore_line"
 	var line: PackedStringArray = weather.get(field)
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and not line.is_empty():
@@ -79,11 +89,18 @@ func field_for(weather: WeatherData) -> StringName:
 	if can_leave and weather.sails_work and CrossingSail.fitted(raft.fittings) and not weather.sail_line.is_empty() and _opens_a_way_out(weather) and not LaunchSight.waits_for_dark(session, raft.global_position):
 		return &"sail_line"
 	if weather.patrols_in_port and not LaunchSight.boats_of(session).is_empty():
+		if squad_ashore() and not weather.guard_ashore_line.is_empty():
+			return &"guard_ashore_line"
 		if can_leave and not weather.launch_line.is_empty():
 			return &"launch_line"
 		if not weather.guard_away_line.is_empty():
 			return &"guard_away_line"
 	return &"ashore_line" if not weather.ashore_line.is_empty() else &"start_line"
+
+
+## lo-que-acaba-de-pasar: whether a boat of this island has its people ashore, or rowing in or out.
+func squad_ashore() -> bool:
+	return LaunchSight.squad_out(session)
 
 
 # lo-que-dice-la-mar: whether a route offered here leaves on the raft and needs `weather` (the tarp sail in

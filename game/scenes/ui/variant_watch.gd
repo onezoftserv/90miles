@@ -12,6 +12,10 @@ extends Node
 ## to be over (the hurricane's warning), and a line that holds `{rumbo}` names which way the island's
 ## signature POI lies from the landing (pa-donde-queda: every island whose line speaks of a place that is
 ## out of the picture there).
+## lo-que-acaba-de-pasar: a place it has told in this run is not told again when the guard takes the party back there:
+## the libreta says that they are back.
+## un-texto-a-la-vez: it waits for a talk to close too, and after STALE_S of waiting it goes unsaid: by then the
+## player has seen the place.
 
 ## Seconds the island stands before the line, so the landing has settled (the fork's words wait 3 s).
 const DELAY_S: float = 1.5
@@ -20,6 +24,8 @@ const DELAY_S: float = 1.5
 const HEADING: String = "{rumbo}"
 ## The least the bubble or the notice shows, in seconds; a longer line shows for its reading time.
 const LINE_S: float = 4.0
+## un-texto-a-la-vez: how long the line waits for its turn before it is old news.
+const STALE_S: float = 90.0
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -34,6 +40,8 @@ var told: Array[StringName] = []
 var last_line: String = ""
 
 var _layout_id: int = 0
+# lo-que-acaba-de-pasar: the islands told in this run (`_place_of`).
+var _told_at: Dictionary[String, bool] = {}
 var _pending: IslandLayoutData = null
 var _left_s: float = 0.0
 var _text: HudText = HudText.load_default()
@@ -51,6 +59,8 @@ func _process(delta: float) -> void:
 ## Follows `run_session`'s island from now on as `peer_id`'s player, writing on `row` when that player
 ## cannot speak. The island it finds now is told as a landing (a joiner hears it).
 func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
+	if session != run_session:
+		_told_at.clear()
 	session = run_session
 	local_peer = peer_id
 	notice = row
@@ -68,12 +78,15 @@ func step(delta: float) -> void:
 	var id: int = layout.get_instance_id() if layout != null else 0
 	if id != _layout_id:
 		_layout_id = id
-		_pending = layout if not ChainVariants.landing_line(layout, "es").is_empty() else null
+		_pending = layout if not ChainVariants.landing_line(layout, "es").is_empty() and not _told_at.has(_place_of(layout)) else null
 		_left_s = DELAY_S
 	if _pending == null:
 		return
 	_left_s -= delta
-	if _left_s > 0.0 or screen_shown or _is_speaking():
+	if _left_s < -STALE_S:
+		_pending = null
+		return
+	if _left_s > 0.0 or screen_shown or OwnVoice.busy(session, local_peer):
 		return
 	var landed: IslandLayoutData = _pending
 	_pending = null
@@ -81,6 +94,12 @@ func step(delta: float) -> void:
 	if session.off_island(local_peer):
 		return
 	_announce(landed)
+
+
+# lo-que-acaba-de-pasar: the island `layout` is: what its line is remembered by, and its number on the journey (two reefs
+# may have the same shape).
+func _place_of(layout: IslandLayoutData) -> String:
+	return "%s/%d" % [ChainVariants.landing_key(layout), ConditionCheck.journey_index_of(session.body(local_peer))]
 
 
 ## Seconds a landing line shows: its reading time, as a page of the libreta, and never under LINE_S.
@@ -91,6 +110,7 @@ static func show_s(line: String) -> float:
 func _announce(landed: IslandLayoutData) -> void:
 	var variant: StringName = ChainVariants.variant_id(landed)
 	told.append(variant if not variant.is_empty() else IslandSource.source_id(landed))
+	_told_at[_place_of(landed)] = true
 	var locale: String = CoopSession.locale_of(session)
 	var line: String = OtrosOjos.say(session, ChainVariants.landing_key(landed), ChainVariants.landing_line(landed, locale), locale)
 	if line.contains(HEADING):
@@ -102,12 +122,6 @@ func _announce(landed: IslandLayoutData) -> void:
 	elif is_instance_valid(notice):
 		last_line = line
 		notice.show_line(line, show_s(line))
-
-
-# Whether this peer's own player has a bubble up: two lines at once would leave only the second.
-func _is_speaking() -> bool:
-	var player: PlayerBody = session.body(local_peer)
-	return player != null and player.has_node(NodePath(CoopSession.BUBBLE_NAME))
 
 
 # The word for the way from the landing to the POI the line points at (read by name, as ChainVariants

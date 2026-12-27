@@ -11,6 +11,7 @@ extends Control
 ## shows when the row comes free; a line at or above it shows at once, and a lower line it covers
 ## that is still up waits in the slot instead (DCSS ranks its lines by `msg_channel_type`, a danger
 ## line over a plain one; one slot here, not a log). A line waits at most WAIT_MAX_S: older news is gone.
+## un-texto-a-la-vez: a line another one covers comes back with its whole time, or not at all once most of it was read.
 
 const SHOW_S: float = 2.0
 ## el-precio-dicho: a line given no time stays SHOW_S, and READ_S_PER_GLYPH more for each glyph past
@@ -40,6 +41,8 @@ const VIEW_WIDTH: float = 640.0
 enum Priority { NEWS, ALERT, REFUSAL }
 ## en-la-mala: the longest a line waits in the slot before it is dropped.
 const WAIT_MAX_S: float = 10.0
+## un-texto-a-la-vez: the share of its time after which a covered line counts as read.
+const READ_SHARE: float = 0.5
 
 ## con-nombre-y-apellido: how far the row stands over its place, for a window under it (SuertesRow).
 var raised_px: float = 0.0:
@@ -113,8 +116,8 @@ func show_line(text: String, seconds: float = AUTO_S, priority: Priority = Prior
 	if on_show and priority < _priority and not (priority == Priority.ALERT and _yields()):
 		_wait(text, seconds, priority)
 		return
-	if on_show and priority > _priority and not _text.is_empty():
-		_wait(_text, _left_s, _priority as Priority)
+	if on_show and priority > _priority and not _text.is_empty() and _for_s - _left_s <= _for_s * READ_SHARE:
+		_wait(_text, _for_s, _priority as Priority)
 	_show_now(text, seconds, priority)
 
 

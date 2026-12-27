@@ -86,9 +86,15 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 ## The line every player reads on the HUD's notice row during the warning.
 @export var warning_es: String = "¡Ahí vienen los cangrejos!"
 @export var warning_en: String = "Here come the crabs!"
+## lo-que-acaba-de-pasar: its other ways, in pairs, Spanish then English: a run hears one every night.
+@export var warning_more: PackedStringArray = []
 ## The line as the wave leaves the nest.
 @export var raid_es: String = "¡Los cangrejos, caballero! Pa'l agua o pa' la candela."
 @export var raid_en: String = "Crabs! Into the water or by the fire."
+## la-ultima-lectura: the same, Spanish then English, under a weather that puts every fire out, and in the hurricane,
+## when nobody is sent into the sea either.
+@export var raid_rain_line: PackedStringArray = []
+@export var raid_storm_line: PackedStringArray = []
 ## Seconds the raid line shows.
 @export var raid_line_s: float = 4.0
 ## SoundBank id played as the warning starts and as the wave leaves; empty plays nothing.
@@ -148,9 +154,21 @@ func grouped_flags(positions: Array[Vector2]) -> Array[bool]:
 	return flags
 
 
-## The warning line in `locale`.
-func warning_line(locale: String = Habla.locale) -> String:
-	return Habla.both(warning_es, warning_en, locale)
+## The warning line in `locale`, in its way number `way` (0 the plain one).
+func warning_line(locale: String = Habla.locale, way: int = 0) -> String:
+	var ways: PackedStringArray = warning_ways()
+	var at: int = posmod(way, warning_way_count()) * 2
+	return Habla.both(ways[at], ways[at + 1], locale)
+
+
+## How many ways the warning has.
+func warning_way_count() -> int:
+	return floori(warning_ways().size() / 2.0)
+
+
+## Every way of the warning, in pairs, the plain one first.
+func warning_ways() -> PackedStringArray:
+	return PackedStringArray([warning_es, warning_en]) + warning_more
 
 
 ## The line as the wave leaves, in `locale`.

@@ -45,10 +45,11 @@ func test_solo_a_rock_ahead_says_which_way_to_swim() -> void:
 	_put(crossing, 0.5)
 	assert_eq(_danger(crossing), text.rock_swim_east[0], "the nearer side")
 	assert_eq(_danger(crossing, "en"), text.rock_swim_east[1])
-	_put(crossing, -0.5)
-	assert_eq(_danger(crossing), text.rock_swim_west[0])
 	_put(crossing, 3.0)
 	assert_eq(_danger(crossing), "", "out of its lane")
+	# la-ultima-lectura: in it again, on the other side of its middle (while they are in it the side stays).
+	_put(crossing, -0.5)
+	assert_eq(_danger(crossing), text.rock_swim_west[0])
 
 
 func test_solo_following_the_call_saves_the_swimmer() -> void:

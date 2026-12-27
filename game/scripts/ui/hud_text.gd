@@ -29,7 +29,7 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"down_drink"
 ## damage-feedback adds a cure's float ("Sin %s": the status word) and the effect line's parts
 ## (inventory-hud "Effect line"): statuses cured ("Cura %s"), the word joining them, a revive,
 ## a change over time ("%s en %d s": the change, the seconds), a delay ("%s a los %d s"), what is
-## useful of a gain ("%s (+%d útil)"), an item given or spent ("%s" its name), a route started
+## useful of a gain ("%s (cabían %d)"), an item given or spent ("%s" its name), a route started
 ## ("%s" its name), a noise and smoke (guardacostas-stealth's NOISE and SMOKE).
 ## island-pressure adds a staged build's stage line ("Etapa %d/%d: %s": the stage, the count, its
 ## name), a build that costs energy worked with none, and the launch warnings: the day's two lines and

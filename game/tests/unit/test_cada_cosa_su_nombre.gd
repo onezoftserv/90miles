@@ -56,7 +56,7 @@ func test_solo_points_and_the_seas_help_have_a_name_each() -> void:
 	var made := _told(perfil, 6)
 	made.experiencia_before = 2
 	made.experiencia_after = 0
-	made.has_landed = true
+	made.landings = 1
 	var said: String = "\n".join(SummaryScreen.won_lines(made))
 	assert_string_contains(said, "Puntos: +6 (tienes 6). Gástalos en Recuerdos.")
 	assert_string_contains(said, "Ayuda del mar: 0 (antes 2). Llegaste")

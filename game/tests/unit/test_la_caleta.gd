@@ -200,7 +200,8 @@ func test_his_lines_at_the_boat_and_his_memory_of_either_trip() -> void:
 	for state: DialogueStateData in talk.dialogue.states:
 		if String(state.state).begins_with("esperanza_ii_"):
 			sizes[state.state] = state.lines.size()
-			if state.state != &"esperanza_ii_greet":
+			# gente-con-memoria: a second greeting at the boat, for whoever met him at his traps.
+			if not String(state.state).begins_with("esperanza_ii_greet"):
 				assert_eq(state.pick, DialogueStateData.Pick.CYCLE, "%s rotates" % state.state)
 	assert_gte(sizes.get(&"esperanza_ii_ready", 0), 1)
 	assert_gte(sizes.get(&"esperanza_ii_chat", 0), 2)

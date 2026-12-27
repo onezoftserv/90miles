@@ -254,7 +254,7 @@ script = ExtResource("3_line")
 id = &"lancheros_del_fardo_call_got_away_b_1"
 speaker_id = &"lancheros_del_fardo"
 text_es = "¡Deja! ¡El próximo fardo lo amarramos! ¡Pa' la lancha!"
-text_en = "Leave it! Next time we tie the bale down! To the boat!"
+text_en = "Forget it! Next time we tie the bale down! To the boat!"
 
 [sub_resource type="Resource" id="State_call_got_away_b"]
 script = ExtResource("2_state")

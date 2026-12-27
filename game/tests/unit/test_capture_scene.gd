@@ -111,7 +111,8 @@ func test_alone_the_captain_speaks_in_the_singular_reads_the_act_formally_and_en
 			cuban = true
 	assert_true(cuban, "in person he speaks Cuban")
 	assert_eq(speakers[0], "El Capitán Rodríguez")
-	assert_eq(lines.back(), &"captura_return_acta", "the scene ends with the outcome's lines")
+	# gente-con-memoria: the act is read and he goes; nothing is read after he has said goodbye.
+	assert_eq(lines.slice(-2), [&"captura_return_acta", &"captura_puerto"] as Array[StringName], "the scene ends with the outcome's lines")
 
 
 # --- the check and the outcomes -------------------------------------------------------------------
@@ -181,7 +182,7 @@ func test_a_maestro_below_60_fails_and_one_at_60_passes() -> void:
 	body.meters.morale = 59.0
 	await _capture()
 	await _play_out()
-	assert_true(lines.has(&"captura_return_singular"), "59 fails")
+	assert_true(lines.has(&"captura_primer_cayo_singular"), "59 fails, on the first cay (gente-con-memoria)")
 	assert_eq(shell.island.layout.id, SANDBAR)
 	lines.clear()
 	texts.clear()

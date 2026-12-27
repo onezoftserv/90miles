@@ -125,10 +125,10 @@ func test_the_flags_name_the_route_and_have_lines() -> void:
 	assert_eq(route.storm_lost_flag(), LOST_FLAG)
 	var words: HudText = HudText.load_default()
 	assert_string_contains(words.flag_line(TIED_FLAG, "es"), "El bote de la familia 'tá amarrao")
-	assert_string_contains(words.flag_line(TIED_FLAG, "es"), "el marido de Rosita te saca de aquí")
+	assert_string_contains(words.flag_line(TIED_FLAG, "es"), "el dueño te saca de aquí")
 	assert_string_contains(words.flag_line(TIED_FLAG, "en"), "The family's boat is tied down")
-	assert_eq(words.flag_line(LOST_FLAG, "es"), "El ciclón se llevó el bote de la familia.")
-	assert_eq(words.flag_line(LOST_FLAG, "en"), "The hurricane took the family's boat.")
+	assert_eq(words.flag_line(LOST_FLAG, "es"), "Llegó el ciclón, y lo primero que cogió fue el bote de la familia.")
+	assert_eq(words.flag_line(LOST_FLAG, "en"), "The hurricane's here, and the first thing it took was the family's boat.")
 	for id: StringName in [&"free_bote_familia", &"route_bote_familia"]:
 		assert_eq(words.prompt_verbs.get(id, PackedStringArray()).size(), 2, "%s: a verb in both tongues" % id)
 		assert_eq(words.prompt_labels.get(id, PackedStringArray()).size(), 2, "%s: a label in both tongues" % id)
@@ -148,8 +148,10 @@ func test_the_storm_keys_table_holds_the_boat_at_the_house() -> void:
 	assert_true(row.guaranteed, "always offered on the standard key")
 	assert_eq(row.starter_poi_id, HOUSE, "started at the family's house")
 	assert_true(row.starter_required, "dropped if the house found no place")
-	assert_string_contains(row.hint_es, "amarrarlo antes del ciclón")
-	assert_string_contains(row.hint_en, "Help tie it down before the hurricane")
+	# la-ultima-lectura: the notice points at the boat, and the deal is Rosita's to tell.
+	assert_string_contains(row.hint_es, "Pregunta por él antes del ciclón")
+	assert_string_contains(row.hint_en, "Ask about it before the hurricane")
+	assert_eq(row.told_by_npc_id, &"rosita")
 	assert_false(row.island_lays_finds, "the boat lays nothing on the key")
 	# The launch's row is as it was: rolled at a chance, started at the haul-out.
 	var launch: ChainRouteEntryData = _row(LAUNCH)

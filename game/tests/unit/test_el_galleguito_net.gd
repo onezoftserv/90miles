@@ -8,7 +8,7 @@ extends GutTest
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const GULL: StringName = &"galleguito"
-const RIDER_ES: String = "Se me sentó en la cabeza como si tuviera visa."
+const RIDER_ES: String = "Una gaviota se me sentó en la cabeza como si tuviera visa."
 const SEEN_ES: String = "No lo espantes. Si un pájaro de costa se monta aquí, es que la costa 'tá cerca."
 const THEFT_ES: String = "¡Oye, que eso era mío! ...Bueno. Peaje es peaje."
 const TIMEOUT_S: float = 6.0

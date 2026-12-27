@@ -137,8 +137,8 @@ ref_id = &"almendron_a_bordo"
 script = ExtResource("3_dl")
 id = &"ending_solo_epilogue_galleguito"
 speaker_id = &"narrator"
-text_es = "El galleguito se baja primero y sube la playa caminando, como si la playa fuera suya."
-text_en = "The gull gets off first and walks up the beach, as if the beach were his."
+text_es = "El galleguito ni saluda: sube la playa caminando, como si fuera suya."
+text_en = "The gull doesn't even say hello: he strolls up the beach like he owns it."
 emotion = 1
 conditions = Array[ExtResource("4_cd")]([SubResource("Cond_galleguito")])
 
@@ -155,8 +155,8 @@ conditions = Array[ExtResource("4_cd")]([SubResource("Cond_almendron")])
 script = ExtResource("3_dl")
 id = &"ending_solo_epilogue_pilote"
 speaker_id = &"narrator"
-text_es = "Pisas arena. Ahora empieza la otra cola: la de los papeles."
-text_en = "You're on the sand. Now the other line starts: the one for papers."
+text_es = "Pisas arena. Ahora faltan los papeles, que nadan más despacio que tú."
+text_en = "You're on the sand. Now for the papers: they swim slower than you do."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_credits"]
@@ -427,8 +427,8 @@ emotion = 2
 script = ExtResource("3_dl")
 id = &"ending_solo_epilogue_pilote_2"
 speaker_id = &"narrator"
-text_es = "Pisas arena, y con los dos pies. Los pilotes, pa' los pelícanos."
-text_en = "You're standing on sand, both feet. The pilings out there are for pelicans."
+text_es = "Pisas arena, con los dos pies y un pelícano de testigo. Que firme él."
+text_en = "You're standing on sand, both feet, with a pelican for a witness. Let him sign."
 emotion = 0
 
 [sub_resource type="Resource" id="Line_epilogue_pilote_3"]

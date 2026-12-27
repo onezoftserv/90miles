@@ -6,6 +6,7 @@
 script = ExtResource("1_piece")
 description_es = "Una balsa desbaratá contra la arena: tablas, una cámara reventá y un chaleco vacío, todavía abrochao. Nadie alrededor. Quita hasta las ganas de hacer chistes, y eso que somos cubanos."
 description_en = "A raft broken up on the sand: planks, a burst inner tube and an empty life vest, still buckled. Nobody around. It even kills the urge to crack a joke, and for a Cuban that's saying something."
+more_descriptions = PackedStringArray("Una balsa desbaratá en la arena, sin nadie. En una tabla, a lápiz: «Si la encuentran, la soga es prestada». Y uno ahí, sin saber a quién devolvérsela.", "A raft broken up on the sand, and nobody. On a plank, in pencil: \"If you find it, the rope is borrowed.\" And there you stand, not knowing who to give it back to.", "Una balsa desbaratá en la arena. Clavada en un palo, la lista del viaje: agua, galletas, dominó. El dominó no 'tá: alguien se bajó con las prioridades claras.", "A raft broken up on the sand. Nailed to a pole, the packing list: water, crackers, dominoes. The dominoes are gone: somebody got off with their priorities straight.")
 min_island = 2
 chance = 0.5
 once_per_run = false

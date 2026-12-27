@@ -9,6 +9,7 @@ extends Node
 ## is the same on the host, a client and a solo player, and never changes the simulation.
 ## el-parte-del-ciclon: a moment that comes while this peer's screen is covered (the crossing's black, a
 ## screen over the run, a sleeper's closed eyes) is told as soon as they can see again.
+## un-texto-a-la-vez: that it passed is no danger: it waits for a talk or another bubble to end.
 
 const WARNED: StringName = &"warned"
 const STARTED: StringName = &"started"
@@ -86,6 +87,8 @@ func step() -> void:
 		_keeper_id = id
 		_moment = &""
 	var now: StringName = moment()
+	if now == PASSED and _moment != PASSED and OwnVoice.busy(session, local_peer):
+		return
 	if now != _moment and not now.is_empty():
 		_announce(keeper, now)
 	_moment = now
@@ -102,6 +105,10 @@ func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
 		var way: StringName = COVERED if now == STARTED and _under_cover(player) else now
 		last_line = OtrosOjos.say(session, StringName("ciclon_%s" % way), tuning.line(way, locale), locale)
 		session.say_in_turn(player, last_line, tuning.line_s)
+		# lo-que-acaba-de-pasar: what to do about a hurricane is read whole, whatever comes into view meanwhile.
+		var up := player.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+		if now != PASSED and up != null and up.text == last_line:
+			up.set_meta(SpeechBubble.ORDER, true)
 	elif is_instance_valid(notice):
 		notice.show_line(tuning.hint(now, locale), tuning.line_s, HudNotice.Priority.ALERT)
 

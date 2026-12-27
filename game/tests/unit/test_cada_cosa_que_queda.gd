@@ -33,7 +33,7 @@ const CAPTION_TOP: float = 116.0
 const HANDSET: Vector2 = Vector2(9.0, 18.0)
 ## How much of a chair's back shows over what lies on it.
 const BACK_IN_SIGHT: float = 3.0
-const LEFT_ON_CHAIRS: Array[String] = ["celular", "celular_cargado", "gorra", "pelota", "pomo", "tarjeta"]
+const LEFT_ON_CHAIRS: Array[String] = ["celular", "celular_cargado", "pelota", "pomo", "sombrero", "tarjeta"]
 const CREW: Array[StringName] = [&"alfredo", &"dayana", &"el_chino", &"marisol", &"papo", &"ramon", &"tomas", &"yunior", &"yusnavy"]
 
 

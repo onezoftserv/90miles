@@ -12,6 +12,9 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## How long each warning line has the row to itself; one that asks something of the reader stays past
 ## it until it lands or is done (el-aviso-primero).
 @export var line_s: float
+## con-los-ojos-en-el-mar: how long a line of two rows must have been up to count as read: one cut shorter by a
+## danger comes back whole after it, one read this long does not come back.
+@export var read_s: float = 2.5
 @export var squall_far: PackedStringArray
 @export var squall_near: PackedStringArray
 ## aguanta-ahi: the same call for a rider who is tied down already.
@@ -107,9 +110,14 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## overshoot line, and the tell when a navigator aboard holds the course.
 @export var drift_warn: PackedStringArray
 @export var drift_held: PackedStringArray
+## un-texto-a-la-vez: the same once a navigator who had been off the vessel is back aboard.
+@export var drift_held_again: PackedStringArray
 ## la-corriente: the line a crossing in the Gulf Stream (one that leaves a mid or far island) opens
 ## with, shown from its start for `stream_line_s`: two rows, so longer than a warning's `line_s`.
 @export var stream_opening: PackedStringArray
+## un-texto-a-la-vez: the same with the course already held, to the navigator and to anybody else aboard.
+@export var stream_opening_yours: PackedStringArray
+@export var stream_opening_crew: PackedStringArray
 @export var stream_line_s: float = 6.0
 ## las-manos-libres: a rider with free hands and a quiet row for `job_quiet_s` is told a job nobody is
 ## at, for `job_show_s`: the paddle, the watch at the bow, or the hand line at the stern.

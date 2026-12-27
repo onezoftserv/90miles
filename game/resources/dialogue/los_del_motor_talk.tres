@@ -344,6 +344,15 @@ negate = true
 script = ExtResource("4_condition")
 ref_id = &"huracan_paso"
 
+[sub_resource type="Resource" id="Condition_fixed"]
+script = ExtResource("4_condition")
+ref_id = &"motor_de_la_discordia_done"
+
+[sub_resource type="Resource" id="Condition_not_fixed"]
+script = ExtResource("4_condition")
+ref_id = &"motor_de_la_discordia_done"
+negate = true
+
 [sub_resource type="Resource" id="Line_los_del_motor_call_storm_1"]
 script = ExtResource("3_line")
 id = &"los_del_motor_call_storm_1"
@@ -415,7 +424,7 @@ emotion = 5
 script = ExtResource("2_state")
 state = &"chat"
 pick = 2
-conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed")])
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_not_fixed")])
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_chat_storm_passed_1")])
 
@@ -517,8 +526,8 @@ ref_id = &"squall"
 script = ExtResource("3_line")
 id = &"los_del_motor_noticias_turbonada"
 speaker_id = &"los_del_motor"
-text_es = "¡Que conste en acta que llueve! ¿Quién trajo los pomos? ¡Yo dije pomos!"
-text_en = "Let the minutes show that it's raining! Who brought the bottles? I said bottles!"
+text_es = "¡Que conste en acta que llueve! ¿Quién trajo la lona? ¡Yo dije lona!"
+text_en = "Let the minutes show that it's raining! Who brought the tarp? I said tarp!"
 emotion = 5
 slot = &"turbonada"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
@@ -593,7 +602,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_noticias_caloron_b"
 speaker_id = &"los_del_motor"
 text_es = "Moción: meter la cabeza en el agua. Aprobada por unanimidad. Nos asustamos los tres."
-text_en = "Motion: stick our heads in the water. Passed unanimously. Scared all three of us."
+text_en = "Motion: stick our heads in the water. Passed unanimously. That scared all three of us."
 emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
@@ -900,8 +909,141 @@ script = ExtResource("2_state")
 state = &"ending_robbed"
 lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_ending_robbed_1_b")])
 
+[sub_resource type="Resource" id="Line_los_del_motor_call_friends_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_call_friends_1"
+speaker_id = &"los_del_motor"
+text_es = "¡Oye! ¡Ven a oír el motor, que suena a domingo!"
+text_en = "Hey! Come hear the motor, it sounds like a Sunday!"
+emotion = 1
+
+[sub_resource type="Resource" id="State_call_friends"]
+script = ExtResource("2_state")
+state = &"call_friends"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_friends_1")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_call_friends_b_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_call_friends_b_1"
+speaker_id = &"los_del_motor"
+text_es = "¡Orden, caballero, que llegó quien arregló esto! ¡Moción de abrazo!"
+text_en = "Order, people! It's the one who fixed this! Motion to hug!"
+emotion = 1
+
+[sub_resource type="Resource" id="State_call_friends_b"]
+script = ExtResource("2_state")
+state = &"call_friends"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_friends_b_1")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_call_squad_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_call_squad_1"
+speaker_id = &"los_del_motor"
+text_es = "¡Discutan bajito, caballero, que viene la guardia!"
+text_en = "Argue quietly, people, the guards are coming!"
+emotion = 4
+
+[sub_resource type="Resource" id="State_call_squad"]
+script = ExtResource("2_state")
+state = &"call_squad"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_squad_1")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_call_squad_b_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_call_squad_b_1"
+speaker_id = &"los_del_motor"
+text_es = "¡La guardia! ¡Se aplaza la votación! ¡Y baja la mano, que te ven!"
+text_en = "The guards! The vote's postponed! And put your hand down, they'll see you!"
+emotion = 4
+
+[sub_resource type="Resource" id="State_call_squad_b"]
+script = ExtResource("2_state")
+state = &"call_squad"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_squad_b_1")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_call_squad_gone_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_call_squad_gone_1"
+speaker_id = &"los_del_motor"
+text_es = "¿Ya se fueron? Bueno: la culpa sigue siendo tuya."
+text_en = "Are they gone? Good: it's still your fault."
+emotion = 5
+
+[sub_resource type="Resource" id="State_call_squad_gone"]
+script = ExtResource("2_state")
+state = &"call_squad_gone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_squad_gone_1")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_call_squad_gone_b_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_call_squad_gone_b_1"
+speaker_id = &"los_del_motor"
+text_es = "¡Se fueron! ¿Por dónde íbamos? ¡Ah, sí: animal!"
+text_en = "They left! Where were we? Oh, right: you animal!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_call_squad_gone_b"]
+script = ExtResource("2_state")
+state = &"call_squad_gone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_squad_gone_b_1")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_call_friends_c_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_call_friends_c_1"
+speaker_id = &"los_del_motor"
+text_es = "¡Anoche arrancó solo! ¡Treinta segundos! ¡Te los dedicamos!"
+text_en = "It started by itself last night! Thirty seconds! We dedicated them to you!"
+emotion = 1
+
+[sub_resource type="Resource" id="State_call_friends_c"]
+script = ExtResource("2_state")
+state = &"call_friends"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_friends_c_1")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_call_squad_c_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_call_squad_c_1"
+speaker_id = &"los_del_motor"
+text_es = "¡La guardia! ¡El primero que se calle gana!"
+text_en = "The guards! First one to shut up wins!"
+emotion = 4
+
+[sub_resource type="Resource" id="State_call_squad_c"]
+script = ExtResource("2_state")
+state = &"call_squad"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_squad_c_1")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_call_squad_gone_c_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_call_squad_gone_c_1"
+speaker_id = &"los_del_motor"
+text_es = "¡Se acabó la tregua! ¡Tiene la palabra el de la lavadora!"
+text_en = "Truce is over! The man with the washing machine has the floor!"
+emotion = 5
+
+[sub_resource type="Resource" id="State_call_squad_gone_c"]
+script = ExtResource("2_state")
+state = &"call_squad_gone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_call_squad_gone_c_1")])
+
+[sub_resource type="Resource" id="Line_los_del_motor_chat_storm_passed_fixed_1"]
+script = ExtResource("3_line")
+id = &"los_del_motor_chat_storm_passed_fixed_1"
+speaker_id = &"los_del_motor"
+text_es = "Pasó el ciclón y el motor prendió a la primera. Mi cuñado dice que fue del susto, y que el susto se lo dio él."
+text_en = "The hurricane passed and the motor started first try. My brother-in-law says he's the one who scared it straight."
+emotion = 7
+
+[sub_resource type="Resource" id="State_chat_storm_passed_fixed"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_fixed")])
+priority = 1
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_chat_storm_passed_fixed_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"los_del_motor"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_motor_de_la_discordia_offer"), SubResource("State_motor_de_la_discordia_active"), SubResource("State_motor_de_la_discordia_done"), SubResource("State_motor_de_la_discordia_after"), SubResource("State_motor_de_la_discordia_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_motor_de_la_discordia_prompt"), SubResource("State_pelea"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_fixed"), SubResource("State_ending_robbed"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_motor_de_la_discordia_offer_b"), SubResource("State_motor_de_la_discordia_offer_c"), SubResource("State_call_hail_b"), SubResource("State_call_hail_c"), SubResource("State_call_robbed_b"), SubResource("State_call_thieves_b"), SubResource("State_call_storm_b"), SubResource("State_pelea_b"), SubResource("State_pelea_c"), SubResource("State_ending_fixed_b"), SubResource("State_ending_robbed_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_motor_de_la_discordia_offer"), SubResource("State_motor_de_la_discordia_active"), SubResource("State_motor_de_la_discordia_done"), SubResource("State_motor_de_la_discordia_after"), SubResource("State_motor_de_la_discordia_met_after"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_motor_de_la_discordia_prompt"), SubResource("State_pelea"), SubResource("State_call_hail"), SubResource("State_call_robbed"), SubResource("State_call_thieves"), SubResource("State_robbed_notice"), SubResource("State_robbed_talk"), SubResource("State_ending_fixed"), SubResource("State_ending_robbed"), SubResource("State_call_storm"), SubResource("State_greet_storm"), SubResource("State_chat_storm"), SubResource("State_chat_storm_passed"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_motor_de_la_discordia_offer_b"), SubResource("State_motor_de_la_discordia_offer_c"), SubResource("State_call_hail_b"), SubResource("State_call_hail_c"), SubResource("State_call_robbed_b"), SubResource("State_call_thieves_b"), SubResource("State_call_storm_b"), SubResource("State_pelea_b"), SubResource("State_pelea_c"), SubResource("State_ending_fixed_b"), SubResource("State_ending_robbed_b"), SubResource("State_call_friends"), SubResource("State_call_friends_b"), SubResource("State_call_squad"), SubResource("State_call_squad_b"), SubResource("State_call_squad_gone"), SubResource("State_call_squad_gone_b"), SubResource("State_call_friends_c"), SubResource("State_call_squad_c"), SubResource("State_call_squad_gone_c"), SubResource("State_chat_storm_passed_fixed")])
 id = &"los_del_motor_talk"

@@ -44,6 +44,13 @@ static func show_read(run_session: CoopSession, text: String) -> void:
 			note.show_text(text)
 
 
+## la-ultima-lectura: whether a HUD bound to `run_session` has `text` up now.
+static func shows(run_session: CoopSession, text: String) -> bool:
+	return run_session != null and run_session.is_inside_tree() and run_session.get_tree().get_nodes_in_group(GROUP).any(func(node: Node) -> bool:
+		var note := node as NoteLabel
+		return note != null and note.session == run_session and note.shown_text() == text)
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE

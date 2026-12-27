@@ -52,6 +52,8 @@ func _said(id: StringName, index: int) -> Array[String]:
 			keeper.step()
 			watch.step()
 			said.append(watch.last_line)
+			# un-texto-a-la-vez: the next one waits for this bubble to end.
+			AlbumRig.free_bubble_in(session)
 		return said
 	return []
 

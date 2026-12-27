@@ -13,9 +13,11 @@ extends Node
 ## what the top shows (every stop left with every island it may offer, or the next stop alone, or only
 ## water on the last island), then the hints of the routes that climb found. Lookouts are found by
 ## their group and followed by their signal's name, for the same reason.
+## un-texto-a-la-vez: the whole lesson (what the arrow post is for) is for the first fork of a run, and only for
+## whoever has crossed in fewer than LESSON_RUNS runs; every other fork is told by its islands alone.
 ## la-ultima-parada: landing on the last island in a carrier that goes no further, the row says so.
 ## lo-que-te-falta: after the fork's line, and after this peer's own turn of the arrow, a page says which of the cays
-## offered this player knows and has not seen every face of. It reads this install's profile, never what the run rolled.
+## offered this player knows and has not seen every face of (la-ultima-lectura: on landing, once a run for each). It reads this install's profile, never what the run rolled.
 
 ## Seconds after an island loads before the fork is told: the travel fade is over by then.
 const ARRIVAL_DELAY_S: float = 3.0
@@ -23,16 +25,18 @@ const ARRIVAL_DELAY_S: float = 3.0
 const PAGES_BY: StringName = &"rumbo"
 ## Seconds a turn or a held heading shows.
 const LINE_S: float = 4.0
+const LESSON_RUNS: int = 2
 ## The session's island keeper, by name (GameShell names its IslandTravel so).
 const TRAVEL_NAME: NodePath = ^"Travel"
 ## el-faro: the group every lookout joins (Lookout.LOOKOUT_GROUP) and the session's routes node.
 const LOOKOUT_GROUP: StringName = &"lookouts"
-const ROUTES_PATH: NodePath = ^"Routes"
 ## The keeper of this peer's profile, beside the island keeper, by name for the same reason.
 const RECUERDOS_NAME: NodePath = ^"Recuerdos"
 
 var session: CoopSession = null
 var notice: HudNotice = null
+## la-ultima-lectura: whoever tells of a way off tells of those a climb found, by the same rules (RunHud sets it).
+var route_words: RouteWords = null
 ## The peer whose HUD this is (0: the session's own).
 var local_peer: int = 0
 var text: HudText = HudText.load_default()
@@ -42,6 +46,9 @@ var last_line: String = ""
 var _travel: Node = null
 # Seconds left before the fork ahead is told; negative while nothing is due.
 var _arrival_left_s: float = -1.0
+var _fork_told: bool = false
+# la-ultima-lectura: the cays a fork of this run has already said there is more to see of.
+var _faces_told: Dictionary[StringName, bool] = {}
 
 
 func _init() -> void:
@@ -55,6 +62,9 @@ func _process(delta: float) -> void:
 ## Follows `run_session`'s headings from now on, writing on `row` for `peer_id`'s player (0: the
 ## session's own). Nothing without an island keeper (a level with no travel).
 func bind(run_session: CoopSession, row: HudNotice, peer_id: int = 0) -> void:
+	if session != run_session:
+		_fork_told = false
+		_faces_told.clear()
 	session = run_session
 	notice = row
 	local_peer = peer_id
@@ -89,15 +99,24 @@ static func mid_sentence(island: String) -> String:
 	return Habla.inside(island)
 
 
-## The fork's line in `locale` for the islands `offered`: their names joined ("A, B o C").
-func fork_line(offered: Array[StringName], locale: String) -> String:
+## The fork's line in `locale` for the islands `offered`: their names joined ("A, B o C"), and what the arrow
+## post says unless it is `known`.
+func fork_line(offered: Array[StringName], locale: String, known: bool = false) -> String:
 	var names := PackedStringArray()
 	for id: StringName in offered:
 		names.append(mid_sentence(RumboPost.heading_name(id, locale)))
 	var joined: String = names[-1] if names.size() > 0 else ""
 	if names.size() > 1:
 		joined = "%s%s%s" % [", ".join(names.slice(0, names.size() - 1)), text.line(&"rumbo_or", locale), names[-1]]
-	return text.line(&"rumbo_fork", locale) % joined
+	return text.line(&"rumbo_fork_known" if known else &"rumbo_fork", locale) % joined
+
+
+## In how many runs before this one this peer's player crossed at all (0 with no profile).
+func runs_crossed() -> int:
+	var keeper: RecuerdosKeeper = RecuerdosKeeper.of(session) if is_instance_valid(session) else null
+	if keeper == null or keeper.perfil == null:
+		return 0
+	return keeper.perfil.run_log.filter(func(entry: Dictionary) -> bool: return int(entry.get("islands", 0)) > 1).size()
 
 
 ## lo-que-te-falta: what the player has still to see at the cays `offered`, in `locale`; "" when nothing is.
@@ -184,13 +203,10 @@ func _on_looked_out(_by_peer: int, found: PackedStringArray, lookout: Node) -> v
 	last_line = lookout_line(ahead, next_only, locale)
 	_arrival_left_s = -1.0
 	_forget_pages()
-	var lines := PackedStringArray([last_line])
-	var routes := session.get_node_or_null(ROUTES_PATH)
-	for route_id: String in found:
-		var hint: String = String(routes.call(&"hint_of", StringName(route_id), locale)) if routes != null else ""
-		if not hint.is_empty():
-			lines.append(hint)
-	notice.pages.answer(lines, PAGES_BY)
+	notice.pages.answer(PackedStringArray([last_line]), PAGES_BY)
+	if route_words != null:
+		for route_id: String in found:
+			route_words.tell(StringName(route_id))
 
 
 # la-neblina: a player went up a lookout in the fog: nothing to see.
@@ -210,14 +226,17 @@ func _tell_fork() -> void:
 	var offered: Array[StringName] = []
 	if fork_ahead():
 		offered.assign(_travel.call(&"departure_choices"))
-		last_line = fork_line(offered, locale)
+		last_line = fork_line(offered, locale, _fork_told or runs_crossed() >= LESSON_RUNS)
+		_fork_told = true
 	else:
 		last_line = spent_line(locale)
 		if last_line.is_empty():
 			return
 	_forget_pages()
 	notice.pages.add(last_line, PAGES_BY)
-	_add_faces(offered, locale)
+	_add_faces(offered.filter(func(id: StringName) -> bool: return not _faces_told.has(id)), locale)
+	for id: StringName in offered:
+		_faces_told[id] = true
 
 
 func _on_heading_changed(_index: int, island_id: StringName, by_peer: int) -> void:

@@ -76,6 +76,9 @@ enum Hazard {
 @export var ashore_line: PackedStringArray = PackedStringArray()
 ## The same where the island has a patrol, for a weather that keeps it in port.
 @export var guard_away_line: PackedStringArray = PackedStringArray()
+## lo-que-acaba-de-pasar: the same while the patrol's people are still ashore, before the boat goes; one of the two
+## lines about its being gone comes once they are.
+@export var guard_ashore_line: PackedStringArray = PackedStringArray()
 ## The same with a raft on the beach to leave on while the patrol is in port.
 @export var launch_line: PackedStringArray = PackedStringArray()
 ## The same with a sail on that raft, for a weather that fills it, when no patrol would see it leave.

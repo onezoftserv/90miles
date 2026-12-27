@@ -32,6 +32,8 @@ const PATH: String = "res://resources/humareda_tuning.tres"
 @export_group("The window")
 ## While a squad is out for it, a launch more than this many tiles from it is seen by no boat.
 @export var unseen_beyond_tiles: float
+## Seconds after the last squad is back aboard, with none ashore again, at which the guard watches the sea.
+@export var back_after_s: float
 
 static var _standard: HumaredaTuning = null
 

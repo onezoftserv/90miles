@@ -126,11 +126,10 @@ func test_the_landing_writes_its_line_once() -> void:
 	assert_eq(book.last_entry()["id"], land["id"], "the landing is the last line")
 
 
-func test_one_landing_line_opens_the_other_queue() -> void:
-	var found: bool = false
-	for n: int in _lines.count(Libreta.LANDING):
-		found = found or _lines.line_for(Libreta.LANDING, n, 0).text_es.contains("la otra cola: la de los papeles")
-	assert_true(found)
+# letra-fresca: the ending's own scene says that the papers are next, a page before; the libreta says other things.
+func test_no_landing_line_repeats_the_papers_of_the_scene() -> void:
+	for line: DialogueLineData in _lines.pool(Libreta.LANDING):
+		assert_false(line.text_es.contains("papeles") or line.text_en.contains("papers"), line.id)
 	assert_eq(_lines.count(Libreta.LANDING), 9)
 
 
@@ -172,7 +171,7 @@ func test_the_sandbar_note_fits_the_sign_note_with_any_line() -> void:
 		assert_string_contains(note, longest[locale])
 		assert_lte(SignNote.wrap_count(note), SignNote.MAX_LINES, "the note in %s" % locale)
 	var first: String = Libreta.left_note(_lines, "es")
-	assert_string_contains(first, "pa' quien venga detrás")
+	assert_string_contains(first, "todavía mojá")
 	assert_string_contains(first, _lines.line_for(Libreta.LEFT_DEFAULT, 0, 0).text_es)
 
 

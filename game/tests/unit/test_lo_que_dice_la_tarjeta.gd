@@ -187,7 +187,7 @@ func test_the_tip_for_the_thirsty_is_one_that_helps() -> void:
 			if line.id == &"tip_thirst_2":
 				said = line
 	assert_gte(tips.count(&"thirst"), 2, "and those of la-misma-piedra")
-	assert_string_contains(said.text_es, "antes de zarpar")
-	assert_string_contains(said.text_en, "before you set off")
+	assert_string_contains(said.text_es, "en cada cayo")
+	assert_string_contains(said.text_en, "on every cay")
 	for vessel: String in ["pomo", "jug"]:
 		assert_false((said.text_es + said.text_en).contains(vessel), "no %s to fill: it is drunk ashore" % vessel)

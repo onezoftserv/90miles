@@ -79,8 +79,10 @@ func _count(id: StringName) -> int:
 	return played.count(id)
 
 
+# la-ultima-lectura: what comes out of it is on the row in quotation marks.
 func _is_loudhailer(line: String) -> bool:
-	return line != "" and (tuning.loudhailer.has(line) or tuning.chase_hail.has(line) or tuning.caught.has(line))
+	var words: String = line.trim_prefix("«").trim_suffix("»")
+	return line == "«%s»" % words and (tuning.loudhailer + tuning.chase_hail + tuning.caught).has(words)
 
 
 # One step of the crossing, then of the sound when it listens.
@@ -222,7 +224,7 @@ func test_standing_the_hails_stop_at_the_spot_and_the_chase_adds_its_own() -> vo
 	assert_eq(shown, sweep_lines + 1, "the lines before the spot and the chase's hail")
 	assert_eq(CutterSwell.hails(crossing), sweep_lines + 1, "still counted on the finished crossing")
 	assert_true(CutterSwell.spotted(crossing))
-	assert_eq(crossing.cutter.line_for(crossing, "es"), tuning.caught[0], "the arrest line shows once rammed")
+	assert_eq(crossing.cutter.line_for(crossing, "es"), "«%s»" % tuning.caught[0], "the arrest line shows once rammed")
 
 
 func test_spotted_then_lost_in_the_dark_hails_the_chase_once() -> void:

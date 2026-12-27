@@ -129,6 +129,9 @@ func test_solo_landing_with_a_way_off_and_a_fork_ahead() -> void:
 	var shown: Array = _read(notice, NoticePages.PAGE_S * said.size()).map(func(line: Array) -> String: return line[0])
 	assert_eq(PackedStringArray(shown), said, "the way off, and then the fork")
 	# Turning the heading leaves nothing more to say of the fork, and the way off is still told.
+	# (la-ultima-lectura: a hint read whole is told once a run, so what was read of it is forgotten here.)
+	hud.route_words._told.clear()
+	RecuerdosKeeper.of(shell.session)._heard.clear()
 	hud.route_words._on_found(_route_with_hint(routes))
 	hud.rumbo_words._tell_fork()
 	hud.rumbo_words._on_heading_changed(2, shell.travel.next_offers()[0], 1)

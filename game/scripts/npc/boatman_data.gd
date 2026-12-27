@@ -21,6 +21,8 @@ const PATH: String = "res://resources/npc_boatman_%s.tres"
 @export var scatter_min_tiles: float = 5.0
 ## He leaves when dusk starts, but never sooner than this many seconds after the party lands.
 @export var min_stay_s: float = 150.0
+## lo-que-acaba-de-pasar: and never sooner than this many seconds after somebody first talks to him.
+@export var talk_stay_s: float = 90.0
 ## He calls to hurry once, when this many seconds are left.
 @export var hurry_s: float = 60.0
 ## The run flag the fixed motor sets: the next crossing is towed, and the flag is spent.

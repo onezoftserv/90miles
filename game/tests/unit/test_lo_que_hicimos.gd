@@ -63,14 +63,15 @@ func _lines(person: StringName, topic: StringName) -> Array[DialogueLineData]:
 	return found
 
 
-# Every flag that brings `line` up: its own, or the ones an ANY_OF holds.
+# Every flag that brings `line` up: its own, or the ones an ANY_OF holds. en-la-cosa: a negated one only says who
+# may say it (somebody who was not there).
 func _flags(line: DialogueLineData) -> Array[StringName]:
 	var found: Array[StringName] = []
 	for condition: ConditionData in line.conditions:
 		if condition.kind == ConditionData.Kind.ANY_OF:
 			for child: DataPart in condition.children:
 				found.append((child as ConditionData).ref_id)
-		else:
+		elif not condition.negate:
 			found.append(condition.ref_id)
 	return found
 
@@ -101,7 +102,7 @@ func test_every_companion_has_a_word_for_each_deed_in_both_languages() -> void:
 	for id: StringName in MATES:
 		for deed: StringName in DEEDS:
 			var lines := _lines(id, deed)
-			assert_eq(lines.size(), 1, "%s on %s" % [id, deed])
+			assert_gte(lines.size(), 1, "%s on %s" % [id, deed])
 			for line: DialogueLineData in lines:
 				assert_false(line.conditions.is_empty(), String(line.id))
 				for text: String in [line.text_es, line.text_en]:
@@ -117,7 +118,8 @@ func test_a_deed_is_something_the_game_marks_and_the_same_for_all() -> void:
 		for flag: StringName in flags:
 			assert_true(real.has(flag), "%s: nothing sets %s" % [deed, flag])
 		for id: StringName in MATES:
-			assert_eq(_flags(_lines(id, deed)[0]), flags, "%s on %s" % [id, deed])
+			for line: DialogueLineData in _lines(id, deed):
+				assert_eq(_flags(line), flags, "%s on %s" % [line.id, deed])
 
 
 func test_nobody_thanks_the_player_for_a_favour_done_to_themselves() -> void:

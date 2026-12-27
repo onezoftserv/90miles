@@ -76,11 +76,6 @@ speaker_id = &"lancheros"
 text_es = "¿Qué tú miras? Vacía los bolsillos y deja la guapería, que esto es rapidito."
 text_en = "What are you looking at? Empty your pockets and don't play tough, this is quick."
 
-[sub_resource type="Resource" id="State_rob_talk"]
-script = ExtResource("2_state")
-state = &"rob_talk"
-lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_rob_talk_1")])
-
 [sub_resource type="Resource" id="Line_lancheros_call_deal_1"]
 script = ExtResource("3_line")
 id = &"lancheros_call_deal_1"
@@ -261,8 +256,74 @@ script = ExtResource("2_state")
 state = &"call_got_away"
 lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_got_away_c_1")])
 
+[sub_resource type="Resource" id="Condition_acta"]
+script = ExtResource("k_condition")
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_lancheros_offer_b_1"]
+script = ExtResource("3_line")
+id = &"lancheros_offer_b_1"
+speaker_id = &"lancheros"
+text_es = "¿Pa'l Norte otra vez? El precio no ha subido: to' lo que traigas encima. En este mar somos lo único estable."
+text_en = "North again? The price hasn't gone up: everything you've got on you. We're the only stable thing on this sea."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_lancheros_offer_b_2"]
+script = ExtResource("3_line")
+id = &"lancheros_offer_b_2"
+speaker_id = &"lancheros"
+text_es = "La foto de tu gente no entra en la cuenta. Háblame otra vez y arrancamos, sin luces y sin despedida."
+text_en = "Your family's photo doesn't count. Talk to me again and we're off, no lights and no goodbyes."
+
+[sub_resource type="Resource" id="State_offer_b"]
+script = ExtResource("2_state")
+state = &"offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_offer_b_1"), SubResource("Line_lancheros_offer_b_2")])
+
+[sub_resource type="Resource" id="State_offer_again"]
+script = ExtResource("2_state")
+state = &"offer_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_offer_b_1"), SubResource("Line_lancheros_offer_b_2")])
+
+[sub_resource type="Resource" id="Line_lancheros_offer_acta_1"]
+script = ExtResource("3_line")
+id = &"lancheros_offer_acta_1"
+speaker_id = &"lancheros"
+text_es = "¿Te cogieron? Eso te pasa por remar con gente honrada. El precio sigue igual: lo que tengas encima, menos la foto."
+text_en = "They caught you? That's what you get for rowing with honest people. Same price: whatever you're carrying, minus the photo."
+emotion = 5
+
+[sub_resource type="Resource" id="State_offer_again_acta"]
+script = ExtResource("2_state")
+state = &"offer_again"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_acta")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_offer_acta_1"), SubResource("Line_lancheros_offer_4")])
+
+[sub_resource type="Resource" id="Line_lancheros_rob_talk_2"]
+script = ExtResource("3_line")
+id = &"lancheros_rob_talk_2"
+speaker_id = &"lancheros"
+text_es = "No me mires así, asere, que yo también tengo jefe. Y el mío sí cuenta."
+text_en = "Don't look at me like that, asere, I've got a boss too. And mine can count."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_lancheros_rob_talk_3"]
+script = ExtResource("3_line")
+id = &"lancheros_rob_talk_3"
+speaker_id = &"lancheros"
+text_es = "¿Que si me da pena? Muchísima. Dame el bulto, que te lo cargo yo."
+text_en = "Do I feel bad? Awful. Hand me the bag, I'll carry it for you."
+emotion = 5
+
+[sub_resource type="Resource" id="State_rob_talk"]
+script = ExtResource("2_state")
+state = &"rob_talk"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_rob_talk_1"), SubResource("Line_lancheros_rob_talk_2"), SubResource("Line_lancheros_rob_talk_3")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"lancheros"
-states = Array[ExtResource("2_state")]([SubResource("State_offer"), SubResource("State_offer_empty"), SubResource("State_deal_done"), SubResource("State_rob_talk"), SubResource("State_call_deal"), SubResource("State_call_rob"), SubResource("State_call_robbed"), SubResource("State_call_got_away"), SubResource("State_pay_prompt"), SubResource("State_left_notice"), SubResource("State_left_dealt_notice"), SubResource("State_call_deal_b"), SubResource("State_call_deal_c"), SubResource("State_call_rob_b"), SubResource("State_call_rob_c"), SubResource("State_call_robbed_b"), SubResource("State_call_robbed_c"), SubResource("State_call_got_away_b"), SubResource("State_call_got_away_c")])
+states = Array[ExtResource("2_state")]([SubResource("State_offer"), SubResource("State_offer_empty"), SubResource("State_deal_done"), SubResource("State_rob_talk"), SubResource("State_call_deal"), SubResource("State_call_rob"), SubResource("State_call_robbed"), SubResource("State_call_got_away"), SubResource("State_pay_prompt"), SubResource("State_left_notice"), SubResource("State_left_dealt_notice"), SubResource("State_call_deal_b"), SubResource("State_call_deal_c"), SubResource("State_call_rob_b"), SubResource("State_call_rob_c"), SubResource("State_call_robbed_b"), SubResource("State_call_robbed_c"), SubResource("State_call_got_away_b"), SubResource("State_call_got_away_c"), SubResource("State_offer_b"), SubResource("State_offer_again"), SubResource("State_offer_again_acta")])
 id = &"lancheros_talk"

@@ -117,7 +117,7 @@ func test_a_crew_without_the_wood_reads_how_much_floats_it() -> void:
 	hud._refresh()
 	crossing.integrity.hit(crossing.integrity.value)
 	hud._refresh()
-	assert_string_contains(hud.current_line("es"), "Con 2 maderas se reflota")
+	assert_string_contains(hud.current_line("es"), "Vuelve con 2 maderas y flota")
 
 
 func test_solo_driftwood_fished_from_the_sea_counts() -> void:
@@ -180,8 +180,8 @@ func test_solo_the_line_says_how_and_then_that_it_floats() -> void:
 	assert_eq(hud.current_line("es"), "¡Se desbarató la balsa! Te falta madera pa' reflotarla (2). ¡A nadar!")
 	assert_eq(hud.current_line("en"), "The raft came apart! Too little driftwood to refloat her (2 short). Swim!")
 	crossing.body_of(1).inventory.add(&"driftwood", 2)
-	assert_eq(hud.current_line("es"), "¡Se desbarató la balsa! Con 2 maderas se reflota, una vez na' más.")
-	assert_eq(hud.current_line("en"), "The raft came apart! 2 pieces of driftwood float her again, just once.")
+	assert_eq(hud.current_line("es"), "¡Se desbarató la balsa! Vuelve con 2 maderas y flota, una vez na' más.")
+	assert_eq(hud.current_line("en"), "The raft came apart! Swim to it with 2 pieces of driftwood: it'll float once more.")
 	_lash(crossing)
 	hud._refresh()
 	assert_eq(hud.current_line("es"), "¡Flota otra vez! Súbete, que no aguanta mucho.")
