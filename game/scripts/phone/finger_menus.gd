@@ -161,7 +161,7 @@ static func _grown(from: Theme, tall: float) -> Theme:
 		# A default font hides the theme's own: the title's bigger letters keep theirs.
 		if from.has_font_size(&"font_size", type) and from.get_font_size(&"font_size", type) > Letra.LARGE_FONT_PX:
 			made.set_font_size(&"font_size", type, from.get_font_size(&"font_size", type))
-	made.set_stylebox(&"focus", &"ScrollContainer", from.get_stylebox(&"focus", &"Button"))
+	made.set_stylebox(&"focus", &"ScrollContainer", _ring_inside())
 	for pressed: StringName in PRESSED:
 		# A kind of button with boxes of its own keeps them: what is set here for every button would hide them.
 		for type: StringName in [pressed] + Array(from.get_type_variation_list(pressed)):
@@ -569,7 +569,8 @@ static func _lobby(screen: LobbyScreen) -> void:
 	var journey_waits: Array[bool] = [false]
 	var one: Callable = func() -> void:
 		screen.note.visible = screen.start_button.visible and not screen.knock.visible
-		if screen.knock.visible and screen.rematch_line.visible:
+		# A computer's rows leave room for both.
+		if TouchNames.on and screen.knock.visible and screen.rematch_line.visible:
 			journey_waits[0] = true
 			screen.rematch_line.hide()
 		elif journey_waits[0] and not screen.knock.visible:
@@ -788,9 +789,21 @@ static func scrolled(inner: Control, only_read: bool = false) -> ScrollContainer
 	_move(inner, scroll)
 	parent.move_child(scroll, place)
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	if only_read and not TouchNames.on:
-		_read_on(scroll)
+	if not TouchNames.on:
+		# A list draws nothing outside itself, and a row is as wide as the list.
+		scroll.theme = Theme.new()
+		for type: StringName in [&"Button", &"LineEdit"]:
+			scroll.theme.set_stylebox(&"focus", type, _ring_inside())
+		if only_read:
+			_read_on(scroll)
 	return scroll
+
+
+# The ring of what has the focus, inside its edge and not just outside it.
+static func _ring_inside() -> StyleBox:
+	var ring := ThemeDB.get_project_theme().get_stylebox(&"focus", &"Button").duplicate() as StyleBoxTexture
+	ring.set_expand_margin_all(0.0)
+	return ring
 
 
 # los-menus-en-grande: nobody drags it with keys or a gamepad. While there is more than it shows it takes the focus, as
@@ -800,11 +813,15 @@ static func _read_on(box: ScrollContainer) -> void:
 	var ask := func() -> void: box.focus_mode = Control.FOCUS_ALL if bar.max_value > bar.page else Control.FOCUS_NONE
 	bar.changed.connect(ask)
 	ask.call()
-	box.draw_focus_border = true
+	# Only while the box itself has the focus, and not something in it.
+	box.focus_entered.connect(box.set_draw_focus_border.bind(true))
+	box.focus_exited.connect(box.set_draw_focus_border.bind(false))
+	ReadOn.hold(box, box.has_focus)
 	box.gui_input.connect(func(event: InputEvent) -> void:
-		for way: Array in [[&"ui_down", 1], [&"ui_up", -1]]:
-			if event.is_action_pressed(way[0], true):
-				var was: int = box.scroll_vertical
-				box.scroll_vertical += way[1] * int(READ_ON_ROWS * Letra.ROW_PX[Letra.Size.LARGE])
-				if box.scroll_vertical != was:
-					box.accept_event())
+		if not ReadOn.takes(event):
+			return
+		var way: int = ReadOn.way_of(event)
+		var was: int = box.scroll_vertical
+		box.scroll_vertical += way * int(READ_ON_ROWS * Letra.ROW_PX[Letra.Size.LARGE])
+		if way == 0 or box.scroll_vertical != was:
+			box.accept_event())

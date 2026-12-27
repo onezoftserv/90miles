@@ -6,13 +6,14 @@ With "Grande" a player reads the whole run from the sofa (`que-se-vea-de-lejos`)
 The phone has had a layout in large letters for each of those windows since 1.5's `a-la-medida-del-dedo` and the changes after it. A computer never got them.
 
 ## What Changes
-- On a computer, whoever picks "Grande" gets those layouts in every window of the shell: the letters at 16 pixels, whatever is pressed at least 24 pixels high instead of a finger's 32, and what does not fit scrolls. Everything that only a computer has stays in them: the screen's scale and full screen, every key in "Controles", "Guardar un archivo", copying instead of sending.
+- On a computer, whoever picks "Grande" gets those layouts in every window of the shell: the letters at 16 pixels, whatever is pressed at least 24 pixels high instead of a finger's 32, and what does not fit scrolls. Every button and setting that only a computer has stays in them: the screen's scale and full screen, every key in "Controles", "Guardar en un archivo", copying instead of sending.
 - They work without a mouse and without a finger. Every button is reached with the arrows and with a gamepad, a text longer than its box is read on with up and down, and the map shows the whole island, so that there is nothing to drag.
 - The first window has a button, "Letra grande", that is large before it is pressed. Pressed again it goes back. The name that was being written stays.
+- A text longer than its box goes on one step for each push of a gamepad's stick, where one push used to be several, and by itself while the direction is held, as with the keys. This one is for both sizes: the credits, the report, the libreta and the summary read so with "Normal" too.
 - The size is seen as soon as it is picked, from the title and in the middle of a run, with the focus where it was. In Comodidad it is now called "Tamaño de la letra".
 - With "Normal" every window is the one its scene draws, piece by piece, and a test says so.
 
 ## Impact
 - Specs: `ui-shell`, `phone-play` (six requirements that said "on a computer they stay as their scenes draw them").
-- Code: `finger_menus.gd`, `finger_map.gd`, `game_shell.gd`, `settings_screen.gd`, `pause_menu.gd`, `title_screen.gd`, `name_prompt.gd`, `oficio_screen.gd`. No scene is drawn again but the first window's.
-- Drawing only: no setting is new, nothing is sent, and a run is the same with either size. With exactly 1 player, offline, all of it is the same. A phone's windows are as they were.
+- Code: `finger_menus.gd`, `finger_map.gd`, `game_shell.gd`, `settings_screen.gd`, `pause_menu.gd`, `title_screen.gd`, `name_prompt.gd`, `oficio_screen.gd`, and the new `read_on.gd` for the texts that are read on. No scene is drawn again but the first window's.
+- Drawing only: no setting is new, nothing is sent, and a run is the same with either size. With exactly 1 player, offline, all of it is the same. A phone's windows are as they were, but for the new name of this setting in Comodidad and the title's two columns, which a gamepad in hand now walks straight across.

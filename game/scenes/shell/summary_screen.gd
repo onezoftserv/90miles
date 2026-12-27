@@ -261,6 +261,8 @@ func _ready() -> void:
 	(%Flag as TextureRect).texture = ART.marks[&"next"]
 	home_button.pressed.connect(_on_home)
 	restart_button.pressed.connect(_on_restart)
+	ReadOn.hold(scroll, func() -> bool:
+		return recuerdos == null and window == null and ending == null and (scroll.has_focus() or restart_button.has_focus() or home_button.has_focus()))
 	recuerdos_button.pressed.connect(open_recuerdos)
 	oficio_button.pressed.connect(open_oficio)
 	pinta_button.pressed.connect(open_pinta)
@@ -488,10 +490,8 @@ func _refill_experiencia() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if recuerdos != null or window != null or ending != null:
 		return
-	if event.is_action_pressed(&"ui_down", true):
-		scroll.scroll_vertical += SCROLL_STEP_PX
-	elif event.is_action_pressed(&"ui_up", true):
-		scroll.scroll_vertical -= SCROLL_STEP_PX
+	if ReadOn.takes(event):
+		scroll.scroll_vertical += ReadOn.way_of(event) * SCROLL_STEP_PX
 	elif TouchNames.on and event.is_action_pressed(&"ui_cancel"):
 		# con-los-dedos: a phone's back goes on to the title. siempre-a-la-vista: like any press, not in the dark, and
 		# the first one with prizes still to come shows them.

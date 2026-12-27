@@ -23,7 +23,7 @@ With "Grande" the words read in a run SHALL be drawn with 16 px letters: talk an
 - **THEN** every window reads as before
 
 ### Requirement: First-launch name
-While the player name is "Balsero" and this install has never been asked, the title SHALL open a name window over the menu: "¿Cómo te llamas?", a text field with the focus, "Listo" and, on a computer, "Letra grande". "Listo" or Enter saves the cleaned name, and a blank keeps "Balsero". Esc skips. Either way the install is marked as asked and never asked again; "Ajustes" still changes the name. A join from outside the game goes ahead, and the window waits for a later title.
+While the player name is "Balsero" and this install has never been asked, the title SHALL open a name window over the menu: "¿Cómo te llamas?", a text field with the focus, "Listo" and, on a computer, "Letra grande", which is written in letters of 16 px with either size. "Listo" or Enter saves the cleaned name, and a blank keeps "Balsero". Esc skips. Either way the install is marked as asked and never asked again; "Ajustes" still changes the name. A join from outside the game goes ahead, and the window waits for a later title.
 
 #### Scenario: A first launch, solo
 - **GIVEN** a fresh install, offline, with exactly 1 player
@@ -66,7 +66,9 @@ The libreta page SHALL be drawn as a notebook open on its wire: the writing on t
 ## ADDED Requirements
 
 ### Requirement: Menus in large letters on a computer
-On a computer, while "Tamaño de la letra" is "Grande", every window of the shell SHALL be read in letters of 16 px, with whatever is pressed at least 24 pixels of the picture high, none over another and nothing cut or off the picture, whatever they say, in Spanish and in English, from the title and in a run: the first window, the title and its questions, the oficios, "Tu pinta", "Recuerdos" with all its sides, "Unirse", the invitation, "Toc, toc", the lobby, the summary, the ending's libreta, "Ajustes", "Sonido", "Comodidad", "Contar un fallo", "Controles", the keys, the credits, the lost connection, the run's menu, the libreta and the map. Each SHALL keep all that a computer has in it.
+On a computer, while "Tamaño de la letra" is "Grande", every window of the shell SHALL be read in letters of 16 px, with whatever is pressed at least 24 pixels of the picture high, none over another and nothing cut or off the picture, whatever they say, in Spanish and in English, from the title and in a run: the first window, the title and its questions, the oficios, "Tu pinta", "Recuerdos" with all its sides, "Unirse", the invitation, "Toc, toc", the lobby, the summary, the ending's libreta, "Ajustes", "Sonido", "Comodidad", "Contar un fallo", "Controles", the keys, the credits, the lost connection, the run's menu, the libreta and the map. Each SHALL keep every button and setting that a computer has in it; the lobby's note gives its place to the line of who knocked, the libreta leaves out its two headings, and the map names only the kinds that are on the chart.
+
+The fonts, the places and the order of the focus that other requirements give for a window are those of "Normal". With "Grande" the title has what is played alone in a column at the left and with others in one at the right, the other four buttons in one row at the foot, and what the focused button does standing still between the columns.
 
 With "Normal" every window SHALL be the one its scene draws, also after coming back from "Grande". Nothing is sent and the run is the same. Solo: the same, offline.
 
@@ -76,7 +78,7 @@ With "Normal" every window SHALL be the one its scene draws, also after coming b
 - **THEN** each piece of it has the place, the size and the letters of its scene
 
 ### Requirement: Large menus with keys or a gamepad
-On a computer, while "Tamaño de la letra" is "Grande", every button of a window SHALL be reached with the arrows and with a gamepad. A list or a text with more than it shows SHALL be read to its end with up and down, and only then does the press go on to the next button. The map SHALL show the whole island, and a name beside it SHALL ring its marks when it is pressed. Solo: the same.
+On a computer, while "Tamaño de la letra" is "Grande", every button of a window SHALL be reached with the arrows and with a gamepad. A list or a text with more than it shows SHALL be read to its end with up and down, one step for each push of a stick and going on by itself while it is held, and only then does the press go on to the next button. The map SHALL show the whole island, and a name beside it SHALL ring its marks when it is pressed. Solo: the same.
 
 #### Scenario: A summary longer than its window
 - **GIVEN** "Grande" and a run of 1 player that filled the summary

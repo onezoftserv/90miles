@@ -1,7 +1,8 @@
 class_name Letra
 extends RefCounted
-## comodidad "Letra": the size of the words a player reads in a run: what people say, signs and found
-## texts, the libreta's card, notes, notices, prompts and speech bubbles. Large is the menus' own pixel
+## comodidad "Letra": the size of the words a player reads: in a run, what people say, signs and found
+## texts, the libreta's card, notes, notices, prompts, speech bubbles and the run's own windows; and on a
+## computer every window of the shell (FingerMenus). Large is the menus' own pixel
 ## font at the size it was drawn for, half as tall again as the small one and half as wide again, so a
 ## line may break sooner and the windows grow. The shell writes `size` from the settings; this
 ## screen only, never synced.

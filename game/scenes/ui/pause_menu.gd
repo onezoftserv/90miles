@@ -297,6 +297,9 @@ func open_settings() -> void:
 
 # los-menus-en-grande: the window is made again, where the player was.
 func _settings_in_other_letters() -> void:
+	# The menu may have closed in the same frame.
+	if not visible or not view is SettingsScreen:
+		return
 	open_settings()
 	(view as SettingsScreen).open_comfort()
 

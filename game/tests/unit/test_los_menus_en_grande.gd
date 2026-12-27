@@ -216,6 +216,7 @@ func test_the_lobby_and_the_friends_in_other_houses() -> void:
 		assert_eq(lobby.copy_button.text, LobbyScreen.COPY_TEXT)
 		lobby.show_turned_away(NetFailure.Reason.BUILD_DIFFERS, "1.5.10")
 		await _is_read(lobby, "and one more who knocked, %s" % language)
+		assert_true(lobby.knock.is_visible_in_tree() and lobby.rematch_line.is_visible_in_tree(), "the group's trip stays in sight")
 		lobby.free()
 		var invite := (load("res://scenes/shell/invite_screen.tscn") as PackedScene).instantiate() as InviteScreen
 		shell.screen.add_child(invite)
@@ -326,6 +327,27 @@ func test_the_summary_is_read_to_its_end_with_the_keys() -> void:
 		shell.free()
 
 
+func test_the_landing_read_back_in_the_libreta() -> void:
+	for language: String in ["es", "en"]:
+		var shell := _shell(Letra.Size.LARGE, true, language)
+		var screen := SUMMARY_SCENE.instantiate() as SummaryScreen
+		shell.screen.add_child(screen)
+		screen.perfil = Perfil.new(Perfil.path_beside(settings_path))
+		screen.settings = shell.settings
+		var made := FullSummary.landed()
+		screen.show_summary(made, "Otra vez")
+		var card: LibretaEnding = screen.ending
+		assert_not_null(card)
+		card.set_process(false)
+		card.advance(LibretaEnding.ACCEPT_DELAY_S)
+		var pages: int = made.ending_pages.size() + made.libreta.size() + made.landing.size()
+		while card.shown_count() < pages:
+			card.skip()
+			await wait_seconds(0.3)
+			await _is_read(card, "page %d of the ending, %s" % [card.shown_count(), language])
+		shell.free()
+
+
 # --- keys and a gamepad ------------------------------------------------------------------------------
 
 func test_the_arrows_go_round_the_title() -> void:
@@ -392,6 +414,147 @@ func test_every_button_is_reached_with_the_arrows() -> void:
 	await _all_are_reached(shell.screen, "Recuerdos")
 	shell.show_join()
 	await _all_are_reached(shell.screen, "Unirse")
+	shell.show_credits()
+	await _all_are_reached(shell.screen, "Créditos")
+
+
+func test_every_button_of_what_opens_over_a_window_is_reached() -> void:
+	var shell := _shell()
+	shell.show_settings()
+	var screen := shell.screen as SettingsScreen
+	screen.open_sound()
+	await _all_are_reached(screen.sound_screen, "Sonido")
+	screen._on_sound_closed()
+	screen.open_report()
+	await _all_are_reached(screen.report_screen, "Contar un fallo")
+	shell.show_controls()
+	(shell.screen as ControlsCard).open_keys()
+	await _all_are_reached((shell.screen as ControlsCard).keys_screen, "Cambiar teclas")
+	shell.show_title()
+	var title := shell.screen as TitleScreen
+	title.look_again = Callable()
+	title.offer_run(6, 123)
+	title.ask_solo()
+	await _all_are_reached(title._question, "a question")
+	shell.show_recuerdos()
+	var album := shell.screen as RecuerdosScreen
+	album.show_profile(_long_played())
+	for side: RecuerdosScreen.PageSide in RecuerdosScreen.PageSide.values():
+		album.show_side(side)
+		await _all_are_reached(album, "side %d of Recuerdos" % side)
+
+
+func test_every_button_of_a_group_and_of_an_ended_run_is_reached() -> void:
+	var shell := _shell()
+	var lobby := (load("res://scenes/shell/lobby_screen.tscn") as PackedScene).instantiate() as LobbyScreen
+	lobby.is_host = true
+	lobby.settings = shell.settings
+	shell.screen.add_child(lobby)
+	lobby.show_roster(CREW, 1, {} as Dictionary[int, Array], READING)
+	lobby.set_addresses(["192.168.100.123"], 47777)
+	await _frames(3)
+	lobby.start_button.grab_focus()
+	await _all_are_reached(lobby, "the lobby")
+	lobby.free()
+	var invite := (load("res://scenes/shell/invite_screen.tscn") as PackedScene).instantiate() as InviteScreen
+	shell.screen.add_child(invite)
+	invite.bind(shell.settings, 7777, "192.168.100.123")
+	await _all_are_reached(invite, "the invitation")
+	invite.free()
+	var knock := (load("res://scenes/shell/toc_toc_screen.tscn") as PackedScene).instantiate() as TocTocScreen
+	shell.screen.add_child(knock)
+	knock.bind(shell.settings, HouseNote.of(HouseNote.Kind.INVITES, "203.0.113.5", [], 7777), "203.0.113.5")
+	await _all_are_reached(knock, "toc, toc")
+	knock.free()
+	var ended: SummaryScreen = _ended(shell, 1)
+	await _all_are_reached(ended, "the summary")
+
+
+func test_alone_in_a_run_every_button_is_reached() -> void:
+	var shell := _shell()
+	shell.start_solo()
+	await _frames(4)
+	assert_eq(shell.session.peer_ids().size(), 1)
+	var menu: PauseMenu = shell.hud.pause_menu
+	menu.open()
+	await _all_are_reached(menu.frame, "the run's menu")
+	menu.open_map()
+	await _all_are_reached(menu.view, "the map")
+	menu.close_view()
+	menu.open_libreta()
+	await _all_are_reached(menu.view, "the libreta")
+
+
+# A list cuts what is drawn outside it, the ring of the button in it too.
+func test_the_ring_of_whoever_has_the_focus_is_whole_in_a_list() -> void:
+	var shell := _shell()
+	shell.show_settings()
+	var lists: int = 0
+	for node: Node in shell.screen.find_children("*", "ScrollContainer", true, false):
+		lists += 1
+		for kind: String in ["Button", "LineEdit"]:
+			for inside: Node in node.find_children("*", kind, true, false):
+				var ring: StyleBox = (inside as Control).get_theme_stylebox(&"focus")
+				for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM] as Array[Side]:
+					if ring is StyleBoxTexture:
+						assert_eq((ring as StyleBoxTexture).get_expand_margin(side), 0.0, FingerChecks.named(inside as Control))
+	assert_gt(lists, 0)
+
+
+# The left stick at `down`, as the game hears it.
+func _stick(down: float) -> void:
+	var event := InputEventJoypadMotion.new()
+	event.axis = JOY_AXIS_LEFT_Y
+	event.axis_value = down
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+	await _frames(1)
+
+
+# A stick on its way down tells of itself many times.
+func _one_push() -> void:
+	for down: float in [0.2, 0.55, 0.7, 0.85, 1.0, 0.95]:
+		await _stick(down)
+	await _stick(0.0)
+
+
+func test_one_push_of_a_stick_is_one_step_with_either_size() -> void:
+	for letters: Letra.Size in [Letra.Size.NORMAL, Letra.Size.LARGE] as Array[Letra.Size]:
+		var shell := _shell(letters)
+		shell.show_credits()
+		var credits := shell.screen as CreditsScreen
+		await _frames(3)
+		await _one_push()
+		assert_eq(credits.scroll.scroll_vertical, CreditsScreen.SCROLL_STEP_PX, "the credits, %d" % letters)
+		shell.free()
+	var large := _shell()
+	var screen := RECUERDOS_SCENE.instantiate() as RecuerdosScreen
+	large.screen.add_child(screen)
+	screen.show_profile(_long_played())
+	await _frames(3)
+	screen.buttons()[3].grab_focus()
+	await _press(&"ui_right")
+	var box := get_viewport().gui_get_focus_owner() as ScrollContainer
+	assert_not_null(box)
+	await _one_push()
+	assert_eq(box.scroll_vertical, FingerMenus.READ_ON_ROWS * Letra.ROW_PX[Letra.Size.LARGE], "a text of Recuerdos")
+	assert_true(box.has_focus())
+
+
+func test_a_stick_held_down_goes_on_reading_and_stops_with_it() -> void:
+	var shell := _shell()
+	shell.show_credits()
+	var credits := shell.screen as CreditsScreen
+	await _frames(3)
+	await _stick(1.0)
+	assert_eq(InputLabels.current, InputLabels.Device.GAMEPAD)
+	await wait_seconds(ReadOn.AFTER_S + 0.3)
+	var read: int = credits.scroll.scroll_vertical
+	assert_gt(read, CreditsScreen.SCROLL_STEP_PX, "it goes on by itself")
+	await _stick(0.0)
+	read = credits.scroll.scroll_vertical
+	await wait_seconds(0.2)
+	assert_eq(credits.scroll.scroll_vertical, read, "and stops with the stick")
 
 
 # What the page tells at its right is longer than its room: to the right from a row, and down.
@@ -517,6 +680,18 @@ func test_the_first_window_offers_the_large_letters_and_the_way_back() -> void:
 	assert_eq(GameSettings.load_from(settings_path).text_size, Letra.Size.NORMAL)
 	back.give()
 	assert_eq(shell.settings.player_name, "Yuni")
+
+
+func test_the_first_window_in_english_and_the_line_under_it_is_kept() -> void:
+	var shell := _shell(Letra.Size.NORMAL, false, "en")
+	var title := shell.screen as TitleScreen
+	title.show_error(TitleScreen.CRASHED)
+	assert_ne(title.name_prompt.letters_button.tr(NamePrompt.LARGER), NamePrompt.LARGER, "translated")
+	title.name_prompt.letters_button.pressed.emit()
+	await _frames(3)
+	var large := shell.screen as TitleScreen
+	await _is_read(large.name_prompt, "the first window, en")
+	assert_eq(large.status.text, TitleScreen.CRASHED, "nobody has read it yet")
 
 
 # --- the map ---------------------------------------------------------------------------------------------

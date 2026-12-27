@@ -55,7 +55,7 @@ var ui_scale: int = 0:
 var pixel_filter: PixelFilter.Mode = PixelFilter.Mode.SHARP
 ## "Reducir destellos" (damage-feedback): cues, creatures, lightning and lamps without flashes or blinks.
 var reduce_flashes: bool = false
-## comodidad: how much the camera shakes, the size of the words read in a run, and whether holding the
+## comodidad: how much the camera shakes, the size of the letters, in a run and in the menus, and whether holding the
 ## key breaks free of a grip as tapping it does.
 enum Shake { FULL, SOFT, NONE }
 var screen_shake: Shake = Shake.FULL

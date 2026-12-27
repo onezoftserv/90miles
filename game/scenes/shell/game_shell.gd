@@ -465,9 +465,15 @@ func show_title() -> void:
 # los-menus-en-grande: the size of the letters was picked in the first window: it and the title are made again, with the
 # name as far as it was written.
 func _title_in_other_letters(written: String) -> void:
+	# The line about a crash is given once a launch, and nobody has read it under this window.
+	var told: String = (screen as TitleScreen).status.text
 	apply_comfort()
 	show_title()
-	(screen as TitleScreen).name_prompt.go_on(written)
+	(screen as TitleScreen).show_error(told)
+	# Esc in the same frame closed it.
+	var prompt: NamePrompt = (screen as TitleScreen).name_prompt
+	if prompt != null:
+		prompt.go_on(written)
 
 
 # un-momentico: loads a run, in this same call unless every load is covered.
@@ -609,6 +615,8 @@ func show_settings() -> void:
 	settings_screen.pinta_changed.connect(apply_own_look)
 	# los-menus-en-grande: the size was picked in it: the window is made again, where the player was.
 	settings_screen.letters_changed.connect(func() -> void:
+		if flow != Flow.SETTINGS:
+			return
 		show_settings()
 		(screen as SettingsScreen).open_comfort(), CONNECT_DEFERRED)
 

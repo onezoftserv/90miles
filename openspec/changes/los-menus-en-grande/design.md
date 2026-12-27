@@ -8,7 +8,9 @@
 
 **D3. What a glass needs stays on the phone.** Three kinds of things were in those layouts for a finger: buttons that send instead of copying, the arrows of "Tu pinta" as buttons of their own, the two boxes of Comodidad that only a phone has; and things taken away because a phone has not got them: the screen's settings, the file of a report, the list of keys. Each is behind `TouchNames.on`. The run's menu stays one column on a computer, because a column is walked with one thumb and two columns are not.
 
-**D4. A text is read on with the keys.** On a phone a finger drags what is longer than its box. On a computer that box takes the focus while there is more to read, shows the same ring as a button, and up and down move it two rows at a time; at its end the press goes on to the next button. A box where everything is seen takes no focus, so nobody stops on it for nothing.
+**D4. A text is read on with the keys.** On a phone a finger drags what is longer than its box. On a computer that box takes the focus while there is more to read, shows a button's ring drawn inside its own edge (outside it, the box itself would cut the ring), and up and down move it two rows at a time; at its end the press goes on to the next button. A box where everything is seen takes no focus, so nobody stops on it for nothing.
+
+A stick tells the game about a press again with each small move past its dead zone, so one push went by several steps and whole paragraphs with it. `ReadOn` counts one step a push, and a direction that is held goes on by itself after 0.4 s, which keys always did and a gamepad never did. The credits, the report, the libreta and the summary had the same fault with "Normal", and take the same mend.
 
 **D5. The map stands still.** Dragging a map with a stick is a mode of its own to learn, and whoever plays from the sofa wants to know where the well is. The whole island is always in sight, at the largest whole number of pixels a cell that fits, and the names at its side ring their marks on the chart when they are pressed, as on a phone.
 
@@ -16,7 +18,7 @@
 
 **D7. The first window's button is large before it is pressed.** Whoever needs it must be able to read it. It is under "Listo", so Enter and the keyboard's first press do what they always did, and the name still has the focus. On a phone, where the window is already in large letters, it is not there.
 
-**D8. The title goes straight across.** With two columns, right from "Jugar a solas" took the nearest button by distance, which was "Controles" in the row at the foot. The two columns now name each other as neighbours.
+**D8. The title goes straight across.** With two columns, right from "Jugar a solas" took the nearest button by distance, which was "Controles" in the row at the foot. The two columns now name each other as neighbours. A phone with a gamepad in hand had the same fault, so there it is mended too.
 
 ## Reference games
 - **Don't Starve Together** (community wiki and forums, our notes in `docs/REFERENCE_DST.md`): its HUD slider does not touch the menus, and players on a television complain of the menus' letters too. From that we take that one choice must reach everything.

@@ -58,6 +58,7 @@ func _ready() -> void:
 	scroll.get_v_scroll_bar().value_changed.connect(func(_value: float) -> void: _show_more())
 	_list.resized.connect(_show_more)
 	scroll.resized.connect(_show_more)
+	ReadOn.hold(scroll, is_visible_in_tree)
 	back_button.grab_focus()
 
 
@@ -142,10 +143,8 @@ func list_height() -> float:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		back_requested.emit()
-	elif event.is_action_pressed(&"ui_down", true):
-		scroll.scroll_vertical += SCROLL_STEP_PX
-	elif event.is_action_pressed(&"ui_up", true):
-		scroll.scroll_vertical -= SCROLL_STEP_PX
+	elif ReadOn.takes(event):
+		scroll.scroll_vertical += ReadOn.way_of(event) * SCROLL_STEP_PX
 	else:
 		return
 	if is_inside_tree():
