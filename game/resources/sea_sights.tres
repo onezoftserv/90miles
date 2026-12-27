@@ -47,7 +47,7 @@ script = ExtResource("2_sight")
 id = &"cake"
 texture = ExtResource("t_cake")
 region = Rect2(0, 0, 52, 37)
-line = PackedStringArray("Un cake con mesa y to'. Ni en los quince de mi prima vi uno así.", "A cake, table and all. Not even my cousin's quince had one like that.", "¿Un cake? Ese es de los de foto, de cartón. Si fuera de verdad, ya yo 'taba en el agua.", "A cake? That's the cardboard kind, for the photos. If it were real, I'd be in the water by now.", "Un cake y dos botellas, flotando. A esa fiesta se le perdieron los invitaos.", "A cake and two bottles, floating. That party lost its guests.")
+line = PackedStringArray("Un cake con mesa y to'. Ni en los quince de mi prima vi uno así.", "A cake, table and all. My cousin's quinceañera had nothing like it.", "¿Un cake? Ese es de los de foto, de cartón. Si fuera de verdad, ya yo 'taba en el agua.", "A cake? That's the cardboard kind, for the photos. If it were real, I'd be in the water by now.", "Un cake y dos botellas, flotando. A esa fiesta se le perdieron los invitaos.", "A cake and two bottles, floating. That party lost its guests.")
 
 [sub_resource type="Resource" id="s_cama"]
 script = ExtResource("2_sight")
