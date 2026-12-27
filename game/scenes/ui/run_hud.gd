@@ -625,7 +625,7 @@ func _ready() -> void:
 	floats.to_hud = world_to_hud
 	floats.avoid = prompt_avoid_rects
 	floats.pointing = teammate_pointers.pointers
-	floats.whose = func() -> PlayerBody: return session.body(local_peer) if is_instance_valid(session) else null
+	floats.whose = metered_body
 	_dress()
 
 
@@ -1760,6 +1760,13 @@ func refresh_watching() -> void:
 	if target != null:
 		var locale: String = CoopSession.locale_of(session)
 		watching_label.text = _text.line(&"crab_near", locale) % session.player_name(session.peer_of(target)) if is_instance_valid(spectate.crab) else watching_text(_text, session.player_name(session.peer_of(target)), spectate.watched_dropped(), device, locale, spectate.has_choice())
+
+
+## ni-la-flecha: whose meters are in the window: the teammate that a dead player watches, or else the local player.
+func metered_body() -> PlayerBody:
+	if spectate.active():
+		return spectate.watched()
+	return session.body(local_peer) if is_instance_valid(session) else null
 
 
 ## The spectator's line: "Mirando a: Papo  [A] [D] Cambiar", the keys for `input_device`, and

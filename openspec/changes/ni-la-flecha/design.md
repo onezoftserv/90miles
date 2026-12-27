@@ -14,4 +14,5 @@
 - **D2. The arrow and its picture move as one piece.** They are 10 px apart along the way in, and clearing only the arrow left the picture on the letters.
 - **D3. Only names that are drawn** (`RunHud.name_rects(true)`), as for the friends' arrows, which keep off this one: the raft's arrow finds its place first, and theirs after it.
 - **D4. Not the mark over a roof in view.** That arrow means the roof it stands on.
+- **D5. `RunHud.metered_body`** says whose meters are in the window, and what floats over a body asks it. The rule of `tu-sed-es-tuya` is about that window, not about who holds the keyboard.
 - **Solo.** One player offline has no name over anybody, and the arrow is where it always was.

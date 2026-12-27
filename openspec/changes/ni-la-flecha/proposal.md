@@ -5,6 +5,7 @@ Found on a whole run of two, in English with large letters, looking for words ov
 ## What Changes
 
 - The arrow to the raft, and its picture, step along their edge off a name over a friend's head, to the nearest clear place. With no such place they stay: the way to the raft is never lost for a name.
+- Whoever is dead and watches a friend has that friend's meters in the window. What changes for that friend is written with room or without, as one's own is. `tu-sed-es-tuya` took them for any other friend.
 - The tool that looks for words over words gives the small motions of the HUD (`HudPop`, `HudGhost`) the time of the run. A window that steps out of another's way is there in 0.13 s, and was reported as lying on it for more than a second.
 
 ## Capabilities
@@ -12,6 +13,7 @@ Found on a whole run of two, in English with large letters, looking for words ov
 ### Modified Capabilities
 
 - `ui-shell`: "Raft-site arrow".
+- `survival-meters`: "Change floats over the body".
 
 ## Impact
 
