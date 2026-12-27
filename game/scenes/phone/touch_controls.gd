@@ -369,14 +369,16 @@ func set_mode(to: Mode) -> void:
 	if watching != _watching:
 		_watching = watching
 		_put_sideways()
-	var sky: bool = mode == Mode.WINDOW and _sky_open()
+	var sky: bool = mode == Mode.WINDOW and _open_list() is SkyPanel
+	var rows: bool = mode == Mode.WINDOW and (not is_instance_valid(shell) or _open_list() != null)
 	for made: TouchButton in buttons:
 		match made.id:
 			&"back":
 				# Every menu has its own way out; with no bars this one would stand on it.
 				made.shown = mode == Mode.WINDOW or (mode == Mode.MENU and away and fit.has_bars())
 			&"up", &"down":
-				made.shown = mode == Mode.WINDOW
+				# A paper and a talk have no rows to go along.
+				made.shown = rows
 			&"left", &"right":
 				made.shown = sky or (watching and _somebody_else())
 			&"hand":
@@ -391,7 +393,7 @@ func set_mode(to: Mode) -> void:
 				made.shown = mode == Mode.PLAY
 		if not made.shown and made.down and not made.leaving:
 			_let_go(made)
-	var laid: Array = [mode, watching, sky]
+	var laid: Array = [mode, watching, sky, rows]
 	if laid != _laid:
 		_laid = laid
 		place_written(not TouchNames.away)
@@ -420,12 +422,12 @@ func _ending_shown() -> bool:
 	return summary != null and summary.ending != null
 
 
-# The one window where left and right mean something.
-func _sky_open() -> bool:
+# The window with rows that is open, or null: up and down go along them, and in a sky (SkyPanel) left and right too.
+func _open_list() -> Control:
 	for child: Node in shell.hud.get_children() if is_instance_valid(shell) and is_instance_valid(shell.hud) else []:
-		if child is SkyPanel and (child as SkyPanel).is_open():
-			return true
-	return false
+		if (child is HudHoldPanel and (child as HudHoldPanel).is_open()) or (child is CraftList and (child as CraftList).is_open()):
+			return child as Control
+	return null
 
 
 # The hand and the bag are bright when they would do something; a dead player's three hands always, since only the

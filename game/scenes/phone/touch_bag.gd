@@ -160,12 +160,18 @@ func _process(delta: float) -> void:
 		else:
 			_held_s += delta
 			found.card_on_glass = found.card_on_glass or _held_s >= HOLD_S
-	# It goes out with the picture it stands on.
-	modulate.a = 1.0 - shell.fade.alpha if is_instance_valid(shell) and is_instance_valid(shell.fade) else 1.0
+	modulate.a = _seen()
 	var now: Array = _to_draw(found)
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
+
+
+# It goes out with the picture it stands on, and comes up with a run's first one, not over the dark before it.
+func _seen() -> float:
+	if not is_instance_valid(shell) or not is_instance_valid(shell.fade):
+		return 1.0
+	return 0.0 if shell.fade.opening and shell.fade.is_dark() else 1.0 - shell.fade.alpha
 
 
 # --- drawing ----------------------------------------------------------------------------------------
@@ -177,6 +183,7 @@ func _to_draw(found: InventoryStrip) -> Array:
 	var now: Array = [_index, found.card_shown()]
 	for index: int in found.slot_count():
 		now.append(found.slot_view(index).looks())
+		now.append(HudPop.offset_of(found.slot_view(index).icon))
 	return now
 
 
@@ -208,7 +215,9 @@ func _draw_slot(view: StripSlot, rect: Rect2) -> void:
 		var size_px: Vector2 = view.icon.texture.get_size()
 		# On a whole pixel of the screen, or its columns would not all be as wide.
 		var at: Vector2 = ((wide - size_px) / 2.0 * dot).round() / dot
-		draw_texture_rect(view.icon.texture, Rect2(at - Vector2(0.0, view.hop_px()), size_px), false, view.icon.modulate)
+		# la-pantalla-responde: it shakes when it says no and dips when one is used, as the strip's own would.
+		var moved: Vector2 = HudPop.offset_of(view.icon) - Vector2(0.0, view.hop_px())
+		draw_texture_rect(view.icon.texture, Rect2(at + moved, size_px), false, view.icon.modulate)
 	elif not view.name_label.text.is_empty():
 		_draw_letters(view.name_label.text, wide, view.name_label.modulate)
 	view.draw_marks_on(self, wide)
