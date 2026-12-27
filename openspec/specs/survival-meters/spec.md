@@ -445,7 +445,7 @@ Every loss of health SHALL name one cause id: `thirst` (health lost while thirst
 - **THEN** the cause is `thirst`
 
 ### Requirement: Hits and drains are told apart
-Every peer SHALL sort each body's losses of health from the health it already holds, with nothing sent for it. A loss at least 3 more than the body's recent steady loss would give in the same time is a hit (a shark's 25, a crab's 5). Any other loss is a drain (thirst at 0, drowning, manzanillo). The first health a peer sees for a body, a rise and a dead body never count. Solo sorts them the same way, offline.
+Every peer SHALL sort each body's losses of health from the health it already holds, with nothing sent for it. A loss at least the tuning's blow margin (1.5) more than the body's recent steady loss would give in the same time is a hit (a shark's 25, a crab's 5, a raid crab's 3, an ant's 2). A hit SHALL never count as part of the steady loss, so blows that come one a second are each a hit. While the body sleeps or plays, when a second of the player's holds many of the night's, the margin is the larger one the tuning names. Any other loss is a drain (thirst at 0, drowning, manzanillo). The first health a peer sees for a body, a rise and a dead body never count. Solo sorts them the same way, offline.
 
 #### Scenario: A crab's pinch is a hit, solo
 - **GIVEN** a solo run, offline, with exactly 1 player at 100 health
@@ -482,6 +482,21 @@ Every peer SHALL sort each body's losses of health from the health it already ho
 - **WHEN** this change is in
 - **THEN** it lists the same property paths as before, and no message is added for hits
 
+#### Scenario: Every bite there is, solo
+- **GIVEN** a solo run, offline, with exactly 1 player whose wounds close by themselves
+- **WHEN** each creature that harms at once bites them three times, a second apart
+- **THEN** each of the three counts as a hit, whatever the creature
+
+#### Scenario: A squeeze a second, seen from afar
+- **GIVEN** a client that sees a teammate in a boa's coils through the host's updates
+- **WHEN** the boa takes 10 health a second for four seconds
+- **THEN** the client counts four hits
+
+#### Scenario: No steady drain is a blow
+- **GIVEN** a solo player who starves, thirsts, bleeds, is poisoned, burns, drowns or freezes, one at a time and all of them that go together
+- **WHEN** a minute passes, awake, and a night at the speed of sleep
+- **THEN** no loss counts as a hit
+
 ### Requirement: Jumps and cures are told apart
 Every peer SHALL count a meter that moves at once by at least 3 more than its recent steady change as a jump, and a status that clears as a cure. A coconut's +15 thirst and +5 hunger, a revive's +30 health and sábila clearing bleeding are examples. Health losses at once are hits, not jumps. It is worked out from the state the peer already holds, with nothing sent. The first value seen, a slow regain and a dead body never count. Solo counts them the same way, offline.
 
@@ -506,20 +521,20 @@ Every peer SHALL count a meter that moves at once by at least 3 more than its re
 - **THEN** Papo's peer counts the same jumps on Yuni's body
 
 ### Requirement: Change floats over the body
-On a jump or a cure, every peer SHALL float a line from just above that body's head, clear of its name tag, rising for 1 s, stacked when several come at once. The lines are:
+On a jump or a cure, every peer SHALL float a line from just above that body's head, clear of its name tag, rising a few pixels, stacked when several come at once. A line's place is chosen once, when it is born, those born together as one block, and kept over its body until it fades: it never goes to another place, and one that comes later is written over those on show instead of pushing them. The lines are:
 - a jump: its signed change and meter word in the meter's colour ("+15 Sed");
 - a cure: "Sin " and the status ("Sin sangrado").
 
-A line over a body on the picture SHALL be moved in when an end of it would fall off the side, so it is read whole in both languages; the lines of a body off the picture stay off it.
+A line over a body on the picture SHALL be moved in when an end of it would fall off the side, so it is read whole in both languages; for a body off the picture a line is written where all of it can be read, or not at all.
 
-The lines SHALL start above any speech bubble, any interact prompt and any window of the HUD that stands where they would be drawn, so none is written over; with no room for them above, inside the picture, they SHALL rise from under the body to its feet, and with words there too they stay over the body.
+The lines SHALL start above any speech bubble, any interact prompt and any arrow at the view's edge that points at a friend, with the name beside it, that stands where they would be drawn, so none is written over; where they would leave the picture there, or lie on a window of the HUD (the crossing's bar and its line among them), they SHALL rise from under the body to its feet, below a bubble or a prompt that is there; with no room there either they SHALL rise beside the body, on its right or else on its left, on the side where no other player stands if there is one; and with no room at all they stay over the body. A bubble, a prompt, an arrow or a window that comes over a line later SHALL find it fading: it goes in three steps within 0.15 s, where it is. When that happens in the first quarter of a second of its life, before anybody can have read it, it is born once more, in a place clear of what came.
 
 Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same way with exactly 1 player, offline.
 
 #### Scenario: Solo coconut floats two lines
 - **GIVEN** a solo player at thirst 50 and hunger 50 with a knife and a coconut
 - **WHEN** they drink the coconut
-- **THEN** "+15 Sed" in Sed's blue and "+5 Hambre" in Hambre's colour float above their head and are gone 1 s later
+- **THEN** "+15 Sed" in Sed's blue and "+5 Hambre" in Hambre's colour float above their head and are gone 1.4 s later
 
 #### Scenario: A teammate sees the float
 - **GIVEN** a co-op run with Yuni hosting and Papo on a client
@@ -556,8 +571,28 @@ Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same 
 - **WHEN** "+5 Ánimo" floats for them
 - **THEN** it is written neither on their words nor on the crossing's line
 
+#### Scenario: Solo, something is said after the drink
+- **GIVEN** a solo player over whose head "+15 Sed" and "+5 Hambre" have floated for half a second
+- **WHEN** they say a line there
+- **THEN** both texts are gone 0.15 s later, and until then stay where they were
+
+#### Scenario: Solo, one change after another
+- **GIVEN** a solo player over whose head "+15 Sed" floats
+- **WHEN** "+5 Ánimo" comes half a second later
+- **THEN** it is written over "+15 Sed", which does not move but for its own rise
+
+#### Scenario: Solo, words over and under the body
+- **GIVEN** a solo player with a card right over their head and a line of their own under their feet
+- **WHEN** "+17 Sed" floats for them
+- **THEN** it rises beside them, clear of both, and stays on that side until it fades
+
+#### Scenario: A friend just past the edge
+- **GIVEN** a friend 4 px past the left edge of the picture, with an arrow and their name there
+- **WHEN** "-1 Cuchillo" floats over them
+- **THEN** it is written whole on the picture, on neither the arrow nor the name
+
 ### Requirement: Hurt cue on the body
-On a hit, every peer SHALL draw the hurt body white for 0.05 s, at any frame rate, then whole until 0.2 s after the hit so the blow is seen, then blink it until 0.6 s. A body that falls or lies SHALL never be hidden by the blink. A drain shows nothing on the body. The cue is drawing only: it writes no position, meter, synced value or input, and a run with every art node stripped plays the same. With "Reducir destellos" on, the blink is a steady red tint for the same 0.6 s. Solo shows it the same way with exactly 1 player, offline.
+On a hit, every peer SHALL draw the hurt body white for 0.05 s, at any frame rate, then whole until 0.2 s after the hit so the blow is seen, then blink it until 0.6 s. A body that falls or lies SHALL never be hidden by the blink, and nor SHALL one in the middle of a swing: it is drawn white where it would have been hidden. The white and the red edge of the screen SHALL come for every hit, the small ones too, and so SHALL the flinch of a body on its feet. A drain shows nothing on the body. The cue is drawing only: it writes no position, meter, synced value or input, and a run with every art node stripped plays the same. With "Reducir destellos" on, the blink is a steady red tint for the same 0.6 s, which stands in for the white, and the edge does not flash. Solo shows it the same way with exactly 1 player, offline.
 
 #### Scenario: Solo pinch blinks the body
 - **GIVEN** a solo run, offline, with exactly 1 player
@@ -588,6 +623,16 @@ On a hit, every peer SHALL draw the hurt body white for 0.05 s, at any frame rat
 - **GIVEN** a solo player, offline, at 5 health
 - **WHEN** a hit downs them
 - **THEN** the sprite is white for 0.05 s and is never hidden while it falls and lies
+
+#### Scenario: Solo, four pinches
+- **GIVEN** a solo run, offline, with exactly 1 player who stands talking
+- **WHEN** a raid crab pinches them for 3 four times, a second apart
+- **THEN** each pinch turns the body white, bends it and reddens the edge of the screen
+
+#### Scenario: Struck in the middle of a swing
+- **GIVEN** a solo player who swings a machete just after a dog bit them
+- **WHEN** the swing is drawn
+- **THEN** the body is drawn in every frame in which the blade is
 
 ### Requirement: Bleeding drains health
 While a player bleeds, the host SHALL take 0.1 health per second from them (6 per minute, the pace of resting thirst), every tick, so the loss is a drain and not a hit. Bleeding never takes a player's last point: at 1 health or less it takes nothing, so bleeding alone never downs or kills and names no cause of death. The wound's own damage is taken at once, as before. Solo bleeds the same way, offline. (Adds bleeding to `docs/GAME_DESIGN.md` §4, Health, "Drains from".)
@@ -812,7 +857,7 @@ Morale SHALL also change by the Ánimo auras a player stands in. An aura is a ro
 - **THEN** it includes -0.1 a second; with the soldier 6 tiles away it does not
 
 ### Requirement: La cruz
-When a player dies on walkable land of the island, the host SHALL stand a cross on that cell on every peer, a joiner included: a flavour sign whose text is one epitaph from the epitaph pool, in Spanish and English, that names nobody, gives no cause and holds no number. A player who dies as a rider of a crossing, in the water or off the island's ground leaves no cross. The cross carries the cross aura (see "Ánimo auras"). When a living player reads a cross of this run and puts the note away, one line from the visit pool is written in that player's libreta, once per cross per run, on their own peer. At most 16 crosses stand on an island. A teammate is needed to visit a cross; the solo alternative is "The cross a run before left" (endings-progression).
+When a player dies on walkable land of the island, the host SHALL stand a cross on that cell on every peer, a joiner included: a flavour sign whose text is one epitaph from the epitaph pool, in Spanish and English, that names nobody, gives no cause and holds no number. Of the pool it SHALL be the one the host's game has never written, else the one it wrote longest ago, so no two crosses of a run say the same while the pool has another. A player who dies as a rider of a crossing, in the water or off the island's ground leaves no cross. The cross carries the cross aura (see "Ánimo auras"). When a living player reads a cross of this run and puts the note away, one line from the visit pool is written in that player's libreta, once per cross per run, on their own peer: one they have not read, or the one they read longest ago, so each cross of a run SHALL have another line of the pool, while there is one. At most 16 crosses stand on an island. A teammate is needed to visit a cross; the solo alternative is "The cross a run before left" (endings-progression).
 
 #### Scenario: A cross where a teammate fell
 - **GIVEN** two players on island 2, one of them standing on a sand cell
@@ -833,6 +878,16 @@ When a player dies on walkable land of the island, the host SHALL stand a cross 
 - **GIVEN** a survivor reading a teammate's cross
 - **WHEN** they put the note away, then read it and put it away again
 - **THEN** their libreta gained one line, from the visit pool
+
+#### Scenario: Two friends lost
+- **GIVEN** three players, one of whom dies on island 2 and another on island 3
+- **WHEN** the third reads both crosses
+- **THEN** the two epitaphs differ
+
+#### Scenario: Two crosses on one island
+- **GIVEN** a survivor on an island with two crosses
+- **WHEN** they read one and then the other
+- **THEN** their libreta gains two different lines
 
 ### Requirement: Luto
 When a player dies, the host SHALL apply the ally's-death morale change to every player still alive and each of them SHALL carry that death, marked with the number of the island the party was on (the island left, for a death during a crossing). A player's morale ceiling is 100 less 15 for each death carried, and never less than 55; morale SHALL never rise above the ceiling, and lowering the ceiling takes morale down to it at once. The ceiling reaches every peer. A dead player carries nothing. When a dead teammate comes back (coop-networking "A dead friend comes back once"), each living player puts down one death of the island the party leaves, and the ceiling rises with it. The game never shows how many deaths a player carries. Luto needs a teammate: with exactly 1 player nobody else can die, so a solo player never carries it (see "The rite" for what solo has instead).
@@ -896,7 +951,7 @@ From island 2 on, an on-graph island with a sand cell beside water SHALL have a 
 - **THEN** morale is 50, the wreck no longer sinks morale, la libreta has one more line, and a second hold is not offered
 
 ### Requirement: A background's manía
-Each background SHALL have exactly one mild drawback in its data. A meter manía (`meter_drain_per_min`) takes that many extra points a real minute from the named meter while the player is on an island and standing (not down, captive, taken or dead); the host applies it. It is wear, not an effort: the energy it takes does not end a breather or start its wait again ("Catching your breath"). A meter manía bound to dry land (`drain_away_from_water_tiles` above 0) takes nothing while a water cell (deep, shallows or brackish) lies within that many tiles of the player's cell, their own cell included; the host looks again every 0.5 s, so a tide that comes in or goes out counts. The Pescador's is bound to 3 tiles. A work manía (a BUILD_SPEED or REPAIR_SPEED modifier below 1) makes that player's bench and building work, or their raft mends and every other repair (escape-routes "A repair goes at the mender's pace"), take longer by that factor. A manía that takes Ánimo SHALL take it as slowly as the rest of the Ánimo is lost by whoever carries something that slows it (*Foto de la familia*, 30%). A player with no background has none. The manía applies to a lone offline player as to anyone; it needs no teammate.
+Each background SHALL have exactly one mild drawback in its data. A meter manía (`meter_drain_per_min`) takes that many extra points a real minute from the named meter while the player is on an island and standing (not down, captive, taken or dead); the host applies it. In the family's bed ("A day in the family's bed") a manía takes no thirst and no hunger: the house sees to both. It is wear, not an effort: the energy it takes does not end a breather or start its wait again ("Catching your breath"). A meter manía bound to dry land (`drain_away_from_water_tiles` above 0) takes nothing while a water cell (deep, shallows or brackish) lies within that many tiles of the player's cell, their own cell included; the host looks again every 0.5 s, so a tide that comes in or goes out counts. The Pescador's is bound to 3 tiles. A work manía (a BUILD_SPEED or REPAIR_SPEED modifier below 1) makes that player's bench and building work, or their raft mends and every other repair (escape-routes "A repair goes at the mender's pace"), take longer by that factor. A manía that takes Ánimo SHALL take it as slowly as the rest of the Ánimo is lost by whoever carries something that slows it (*Foto de la familia*, 30%). A player with no background has none. The manía applies to a lone offline player as to anyone; it needs no teammate.
 
 #### Scenario: A solo Mecánico sweats
 - **GIVEN** one offline Mecánico standing on an island
@@ -922,6 +977,11 @@ Each background SHALL have exactly one mild drawback in its data. A meter manía
 - **GIVEN** one offline Pescador with *Foto de la familia*, no water within 3 tiles
 - **WHEN** 60 s pass
 - **THEN** his manía has taken 0.35 Ánimo instead of 0.5
+
+#### Scenario: Solo, a Mecánico in the family's bed
+- **GIVEN** one offline Mecánico with 5 thirst left who lies down in the family's bed on the storm key
+- **WHEN** the bed's whole rest passes
+- **THEN** the manía has taken no thirst from them, and it takes it again once they are up
 
 ### Requirement: La siesta
 A player SHALL be able to lie down for a siesta with the rest button, on the ground of any island, when the clock reads 12:00 to 15:00 (`rest_tuning.tres` `siesta_start_s`, `siesta_end_s`), they stand on land on a shaded cell, their thirst is not empty and they are alive, on their feet and not a captive. The host decides; a refusal changes nothing and tells that player why in one line. While the siesta lasts the body lies still and the host gives back `siesta_energy_per_s` (0.4) energy per second, never past the starving cap, and takes `siesta_thirst_per_s` (0.1) thirst per second on top of the ordinary drain. It ends at once when the player presses anything or their intent moves, runs or interacts; when they lose more than `hit_epsilon` (0.25) health in one host step; when thirst is empty; when the clock leaves the siesta hours; and when they are downed, captured or leave the island. While the raft waits for the dark (survival-meters "Waiting for the dark") the end of the siesta hours does not get the player up: they stay down and wait. A siesta counts as resting for the faster pace (weather-daynight "The night goes faster while the party sleeps"), is refused while a raid is warned or marching or a patrol squad is out, and ends when one comes. It needs no teammate: one offline player takes a siesta alone.
@@ -1373,7 +1433,7 @@ The STUNG status SHALL last `stung_s` after the latest sting, drain thirst `stun
 - **THEN** the same happens
 
 ### Requirement: Floats can be read
-A change float SHALL show whole, outline included, for the first 60% of its 1.4 s, then fade out, and SHALL rise fastest at first and slow down (ease-out).
+A change float SHALL show whole, outline included, for the first 60% of its 1.4 s, then fade out, unless something is written over it meanwhile ("Change floats over the body"), and SHALL rise fastest at first and slow down (ease-out).
 
 #### Scenario: Halfway
 - **WHEN** a float is halfway through its time
@@ -1572,7 +1632,7 @@ A swimmer cut where a waterspout comes down in a crossing SHALL lose the same he
 - **THEN** the swimmer is dead, the cause is `waterspout` and its label is "la tromba"
 
 ### Requirement: Waiting for the dark
-By dawn, day or dusk, while the island's raft is built, or another way off is ready to leave on (ui-shell "The goal follows another way off"), and a patrol boat would see it launch (the rule of the goal row's "Espera la noche pa' zarpar"), a player SHALL be able to lie down with the rest button on a shaded land cell and wait. In the siesta hours the siesta comes first. Lying there gives `siesta_energy_per_s` (0.4) energy per second, as a siesta does, and takes nothing of its own: thirst, hunger, the weather, the patrols and every other clock run through the same seconds. It needs no teammate: one offline player waits alone. Outside the hours of siesta, wait and sleep, the refusal says when: before noon how long until the siesta, after it how long until night; and to a player whose energy a meal would do good it adds what does help meanwhile: standing still and food under 25 energy, which is as far as a stop gives, food alone above it. For whoever cannot act it names no hour; at sea it says that nobody sleeps there (ui-shell "Rest at sea says why not"). At siesta time a player under 25 energy who stands in the sun is told that a siesta wants a roof.
+By dawn, day or dusk, while the island's raft is built, or another way off is ready to leave on (ui-shell "The goal follows another way off"), and a patrol boat would see it launch (the rule of the goal row's "Espera la noche pa' zarpar"), a player SHALL be able to lie down with the rest button on a shaded land cell and wait. In the siesta hours the siesta comes first. Lying there gives `siesta_energy_per_s` (0.4) energy per second, as a siesta does, and takes nothing of its own: thirst, hunger, the weather, the patrols and every other clock run through the same seconds. It needs no teammate: one offline player waits alone. Whoever waits gets up when there is nothing to wait for any more, and is told which: that nobody would see the launch now, or, should what they waited beside be gone at that moment, that nothing is left to leave on; a lone player always reads the first. Outside the hours of siesta, wait and sleep, the refusal says when: before noon how long until the siesta, after it how long until night; and to a player whose energy a meal would do good it adds what does help meanwhile: standing still and food under 25 energy, which is as far as a stop gives, food alone above it. For whoever cannot act it names no hour; at sea it says that nobody sleeps there (ui-shell "Rest at sea says why not"). At siesta time a player under 25 energy who stands in the sun is told that a siesta wants a roof.
 
 #### Scenario: Solo waits out the day
 - **GIVEN** one offline player at 08:00 in shade with the raft built and a boat that would see it launch
@@ -1613,6 +1673,11 @@ By dawn, day or dusk, while the island's raft is built, or another way off is re
 - **GIVEN** one offline player at 15:00 with 10 energy
 - **WHEN** they press rest
 - **THEN** they read "Todavía no: se duerme de noche (en 5h). Mientras, párate a coger aire y come algo."; with 60 energy it ends "Mientras, un bocao da fuerza.", and with 100 it says the hour alone
+
+#### Scenario: What they waited beside is gone
+- **GIVEN** a host and a client, one of them lying down until dark beside the raft
+- **WHEN** the raft leaves the island with the other
+- **THEN** the one who stayed gets up and reads "Ya no queda en qué salir, así que tampoco hay qué esperar. ¡Arriba!", and not that nobody would see them go
 
 ### Requirement: The health still to be lost
 The Salud bar SHALL draw the last part of its fill hollow, dark between one row of the fill's own colour over it and one under it: the whole points of health that the bleeding, the draining statuses and the losses spread over time on that body will still take if nothing changes. Bleeding and draining statuses stop at 1 health, so they never owe that last point; a loss spread over time can owe the whole bar. The host works the number out and syncs it to every peer. A cure takes its share off at once. With exactly 1 player, offline, the bar shows the same and nothing is sent.
@@ -1912,7 +1977,7 @@ While the weather lets no direct sun through (its `direct_sun` is false: the squ
 - **THEN** their Calor rises again
 
 ### Requirement: Floats of two bodies side by side
-When the lines floating over one body would be drawn on those over another, the lines of the later of the two in the session's order SHALL go up together until every line has a row of its own (9 px), for as long as they overlap. Lines that do not touch do not move. With exactly 1 player nothing changes.
+When the lines born over one body would be drawn on those over another, they SHALL be written higher, all together, so that every line has a row of its own (9 px), and stay there. When two bodies come together with lines over both, the lines of the later of the two in the session's order SHALL fade where they would be drawn on the other's. Lines that do not touch do not change. With exactly 1 player nothing changes.
 
 #### Scenario: A wave over two riders
 - **GIVEN** two players 12 px apart
@@ -2140,3 +2205,11 @@ On a crossing, whoever rides the player's own vessel and is no player, a compani
 - **GIVEN** one offline player on a raft with Papo, whose flask is empty and ashore would sink their Ánimo
 - **WHEN** their Ánimo is reckoned
 - **THEN** he is only company, because his needs wait at sea
+
+### Requirement: A grave says whose it is
+The prompt of a companion's open grave SHALL name whose it is, in the language of the peer that reads it ("Cavar la tumba de Marisol", "la tumba del Viejo Tomás"), for any party size. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, at the grave
+- **GIVEN** one offline player at the open grave of Marisol
+- **WHEN** the prompt shows
+- **THEN** it reads "[E] Cavar la tumba de Marisol"

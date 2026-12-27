@@ -6,7 +6,7 @@ Shortcut: `START.md` holds the exact prompt to paste.
 
 ## 1. What you are building
 
-A 1–4 player co-op survival roguelite in Godot 4 (GDScript). Cuban balseros island-hop across the Florida Straits. Each island is a level cleared by finding an escape route; a scrolling-sea crossing links islands; sharks, weather and the guardacostas are the threats; rescued NPCs change the ending. Hard from run 1; dying carries over a percentage of skills, knowledge and NPC trust, and eases the world slightly (capped). Spanish first, Cuban slang, political satire, swearing.
+A 1–4 player co-op survival roguelite in Godot 4 (GDScript). Cuban balseros island-hop across the Florida Straits. Each island is a level cleared by finding an escape route; a scrolling-sea crossing links islands; sharks, weather and the guardacostas are the threats; rescued NPCs change the ending. Hard from run 1; dying carries over half of the skill practice and the recipes and plants learned (NPC trust is not carried yet), and eases the world slightly (capped). Spanish first, Cuban slang, political satire, swearing.
 
 Read in this order: `CLAUDE.md` → `docs/GAME_DESIGN.md` → `openspec/project.md` → `TASKS.md`. Open `docs/CHARACTERS.md`, `docs/BESTIARY.md`, `docs/ISLANDS.md` when a task touches those.
 
@@ -14,17 +14,18 @@ Read in this order: `CLAUDE.md` → `docs/GAME_DESIGN.md` → `openspec/project.
 
 | Path | State |
 | --- | --- |
-| `docs/*.md` | Complete design: game, characters (24 NPCs), bestiary (40), islands (18 layouts, 15 set pieces), items (97), content manifest (~280 resources), assets |
-| `openspec/project.md` + `openspec/specs/*/spec.md` | 13 capability specs with requirements and scenarios |
+| `docs/*.md` | Complete design: game, characters (30 NPCs), bestiary (44), islands (18 layouts, 23 set pieces), items (159), content manifest (~400 resources), assets |
+| `openspec/project.md` + `openspec/specs/*/spec.md` | 26 capability specs with requirements and scenarios |
 | `CLAUDE.md` | Conventions and don'ts |
-| `TASKS.md` | Ordered task list, milestones 0–9 |
+| `TASKS.md`, `tasks/` | Ordered task list: sections 0 to 11 for v1, then v1.5, v2, the iPhone and v3; the newest entries wait in `tasks/` |
 | `tools/fetch_assets.py`, `tools/clone_references.sh` | Asset and reference download scripts |
 | `.gitignore` | Ignores `reference/`, downloaded assets, secrets |
-| `game/`, `backend/` | Empty. Nothing is coded yet. |
+| `game/` | The v1 game: code, data, art, sound and tests |
+| `backend/` | Empty until v3 |
 
-## 3. First session: do these in order
+## 3. The first session (done, kept as a record)
 
-Run from the repo root. Do not skip ahead to code.
+All four steps are done. A new laptop still needs step 1 and the fetch of step 2, from the repo root.
 
 1. **Tooling** (TASKS §0)
    - Confirm Godot 4.7.2 is installed; note its path.
@@ -46,10 +47,10 @@ Run from the repo root. Do not skip ahead to code.
 - **Data, not code.** New creatures, items, NPCs, recipes and chains are `.tres` resources. If adding one needs a script edit, the design is wrong.
 - **Host authority.** Every gameplay state lives on the host. Clients send intents.
 - **Reference games are read-only.** Study the files listed in `reference/README.md`, then write GDScript from scratch. Never paste from them.
-- **Writing.** Spanish first. Handwritten lines in `game/resources/dialogue/`. AI lines come from `backend/` with fallbacks. No invented quotes attributed to real politicians.
+- **Writing.** Spanish first. Handwritten lines in `game/resources/dialogue/`. AI lines from `backend/`, with fallbacks, are v3. No invented quotes attributed to real politicians.
 - **Keep the task list current** through `tasks/<change>.md` files, one per pull request (`tasks/README.md`), not by editing `TASKS.md`.
 
-## 5. Decisions already made (don't reopen)
+## 5. Decisions already made (don't reopen; a dated number is of its day, and where the game has moved on since, the standing spec is right)
 
 - Engine Godot 4, GDScript, 2D top-down pixel art, 16×16 tiles, 640×360
 - Real-time (not turn-based), host-and-join co-op, 1–4 players
@@ -84,8 +85,8 @@ Run from the repo root. Do not skip ahead to code.
 - Multiple endings by who you saved; secret ending if Yunior lives
 - AI dialogue (v3): Claude Haiku 4.5 on Bedrock for important NPCs and recurring texts only; Nova Micro as cheap fallback
 - Voice (v3): Chatterbox clones for handwritten lines; Kokoro runtime TTS is a stretch goal
-- Difficulty: brutal on run 1; Experiencia carry-over (50% skills/trust on death, 100% on win) plus capped world easing (8 levels max)
-- No faith/religion mechanic
+- Difficulty: brutal on run 1; Experiencia carry-over (50% of the skill practice on death, 100% on a landing, never past level 2; trust is not carried yet) plus capped world easing (8 levels max)
+- No faith/religion meter (the medal's revive, the Virgencita's Ánimo and the promise at her niche are in the game)
 - Reference games are GPL (Brogue CE: AGPL-3.0) and are never copied
 
 ## 6. Open questions to settle during the first playtest

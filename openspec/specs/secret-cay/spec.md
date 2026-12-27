@@ -358,3 +358,19 @@ While the carrier of the broken compass rides a crossing under way whose departu
 - **GIVEN** one offline player holding both pieces, riding the crossing out of island 3 that follows the needle
 - **WHEN** their HUD is drawn
 - **THEN** the needle shows, still, pointing straight up
+
+### Requirement: The map keeps its hint
+The card of the map in a player's bag SHALL show the map's text with the hint in its landmark slot, the same words that the note gave when it was picked up ("Map hint"), in the player's language, and never the empty slot. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, reading it again
+- **GIVEN** one offline player who picked up the map and closed its note
+- **WHEN** they look at the map's card in their bag
+- **THEN** it says where the compass hides, with the palm phrase and no "{pista}"
+
+### Requirement: The cay asks for what it holds
+The raft on the secret cay SHALL ask any party for the materials it asks one player for, since the cay lays the same for one and for four (coop-networking "Difficulty scaling"). They lie on the cay, so nobody has to have brought wood to leave it. Solo: nothing changes for one player.
+
+#### Scenario: Two friends on the cay
+- **GIVEN** two players who reach the cay with empty bags
+- **WHEN** they look at the raft's site
+- **THEN** it asks for what it asks one player for, and all of it lies on the cay

@@ -250,7 +250,7 @@ A mid-chain island (the mangrove, reef and rocky key families) SHALL get its pat
 - **THEN** it has the same number of boats
 
 ### Requirement: Previous island after capture
-When a capture sends the party back, the previous island SHALL be regenerated from the run seed and set up again for the living, connected players at that moment (Resource spawns, Escape routes), and the party SHALL restart on its landing beach. On island 1, which has no previous island, the party SHALL restart island 1, regenerated from the run seed the same way, with the same inventory rule (minus fire sources, keepsakes kept). The secret cay (secret-cay) is never the previous island: a party captured on the island it reached after the cay restarts the island it left for the cay. A regenerated island never places a secret piece the run has already spawned (the run's ledger of spawned pieces), so a capture never makes a second map or compass; the later work that places pieces in real runs tests this. The same holds with 1 player. (Changes docs/GAME_DESIGN.md §9 "Guardacostas and stealth" for the cay and the pieces.)
+When a capture sends the party back, the previous island SHALL be regenerated from the run seed and set up again for the living, connected players at that moment (Resource spawns, Escape routes), and the party SHALL restart on its landing beach. On island 1, which has no previous island, the party SHALL restart island 1, regenerated from the run seed the same way, with the same inventory rule (minus fire sources, keepsakes kept). The secret cay (secret-cay) is never the previous island: a party captured on the island it reached after the cay restarts the island it left for the cay. A regenerated island never places a secret piece that somebody in the run has already taken (the run keeps a flag for each as it is taken), so a capture never makes a second map or compass; one that nobody had found lies there again. The same holds with 1 player. (Changes docs/GAME_DESIGN.md §9 "Guardacostas and stealth" for the cay and the pieces.)
 
 #### Scenario: Previous island is fresh
 - GIVEN a 1-player run whose player used all the driftwood on island 2 for a raft and was then captured on island 3 with persuasion failing
@@ -271,6 +271,11 @@ When a capture sends the party back, the previous island SHALL be regenerated fr
 - **GIVEN** a 1-player run that took the map on island 3 and was captured on island 4 with persuasion failing
 - **WHEN** the player restarts island 3, regenerated from the run seed
 - **THEN** island 3 holds no map, and the player still carries the one they took
+
+#### Scenario: Solo, a piece nobody had found
+- **GIVEN** a 1-player run captured on island 4 that never found the map of island 3
+- **WHEN** the player restarts island 3, regenerated from the run seed
+- **THEN** the map lies there still
 
 ### Requirement: Capture on the final crossing
 If every living player is captured during the final crossing, the run SHALL end with the `devuelto` ending (endings-progression) instead of Capture outcome: no persuasion check is rolled and no island is restarted.
@@ -845,7 +850,7 @@ Each patrol kind's response SHALL be data: chase factor and haul; the squad's si
 - **THEN** the shore soldier, Rodríguez and `beat_la_captura` load with no problems, and the patrol boat's squad, scene and commander references resolve
 
 ### Requirement: Call windows
-A loudhailer line, a squad call or a word from a companion ("Word gets round") SHALL show on every peer in a small bordered window of the HUD, in its small font, over its speaker: its words at most 160 px wide and 4 lines tall, the coast guard's own calls at most 3, kept inside the view and clear of the HUD's windows and of any other call on show, pointing at a speaker who is off screen from the nearest edge. It stays for 1 s plus 1 s per 15 characters, at least 3 s. Every shipped call fits in both languages. A companion who speaks aboard a crossing is seen by that crossing's riders alone, and its window goes under the vessel, out to the side the speaker sits on, pushed further out past the prompt; every other call is seen by the players on the island, and what a companion called out as a vessel left also by whoever left on it, with no tail (ui-shell "A goodbye is read whole"). A solo player sees every call made where they are.
+A loudhailer line, a squad call or a word from a companion ("Word gets round") SHALL show on every peer in a small bordered window of the HUD, in its small font, at its speaker: its words at most 160 px wide and 4 lines tall, the coast guard's own calls at most 3, kept inside the view and clear of the HUD's windows and of any other call on show. It SHALL stand over a speaker who is on the picture, or under, left or right of them where it would lie on a player, a guard or a boat, and keep the side it took until it would lie on somebody there. The calls of a speaker off the picture SHALL have one place, at the top in the middle, under the rows of the day and what hangs from them, with the tail toward the speaker. It stays for 1 s plus 1 s per 15 characters, at least 3 s. Every shipped call fits in both languages. A companion who speaks aboard a crossing is seen by that crossing's riders alone, and its window goes under the vessel, out to the side the speaker sits on, pushed further out past the prompt; every other call is seen by the players on the island, and what a companion called out as a vessel left also by whoever left on it, where it was, with no tail (ui-shell "A goodbye is read whole"). A solo player sees every call made where they are.
 
 #### Scenario: The longest call fits
 - **GIVEN** every alert, give-up, landing, spot and leaving line of every patrol, in Spanish and in English
@@ -860,7 +865,7 @@ A loudhailer line, a squad call or a word from a companion ("Word gets round") S
 #### Scenario: A speaker off screen
 - **GIVEN** a solo player whose camera does not show the boat
 - **WHEN** the boat gives up its alert
-- **THEN** the give-up line shows in a window at the view's edge nearest the boat, pointing toward it
+- **THEN** the give-up line shows in a window at the top of the view, in the middle, its tail toward the boat
 
 #### Scenario: Two calls and a note
 - **GIVEN** a solo player reading a note under the clock and two boats calling from past the top of the view
@@ -871,6 +876,11 @@ A loudhailer line, a squad call or a word from a companion ("Word gets round") S
 - **GIVEN** a solo player on a raft, the prompt to tie down under it and a companion seated at its west end
 - **WHEN** the companion speaks
 - **THEN** the window shows under the raft, to the west of the prompt, covering neither the prompt nor the sea ahead
+
+#### Scenario: Solo, the loudhailer beside its boat
+- **GIVEN** a solo player on the beach and the dinghy with three guards on the picture, one of whom calls
+- **WHEN** the call shows
+- **THEN** its window lies on no guard, not on the player and not on the dinghy, and stays on its side until it ends or one of them comes under it
 
 ### Requirement: Capture staging
 While `la_captura` plays, every peer SHALL stage it: black bars slide in at the top and bottom, fast and then settling, in whole pixels, and the run HUD hides all but the scene panel, the quick-chat wheel and the plates of what teammates say with it. It is one movement: while the bars come, the HUD thins away in four even steps over 0.2 s, the strip goes down as a copy, and the scene panel slides up 4 px into its place with the lower bar; at the end the bars, the panel and the HUD go back the same way. To everything that asks, a piece is hidden, or back, from the first frame, and each gets back the alpha it had. While a line is being written its speaker's portrait bobs one pixel, six times a second; it rests at a comma or a full stop and is still once the line is whole. The panel shows the speaker's 32×32 portrait, from the NPC's data, or for a player's plea that player's own figure, in the look they picked and their clothing colours. Each peer's view frames the boat that made the capture, and its landing while its squad is ashore. With no boat in sight the view stays. A capture by a cutter's ram at sea stands before the open sea instead, in the light of the hour, with that cutter (the guardacostas' or the American one) lying in the middle: the island the crossing left is not seen until the scene ends. The host tells every peer, and a joiner, which backdrop it is. A solo player sees the same staging.
@@ -1473,7 +1483,7 @@ A patrol boat SHALL have an `ANCHORED` state (appended to its states), in sight 
 - **THEN** the boat does not spot them
 
 ### Requirement: The crew in the water sees
-While the boat is anchored, its crew (its squad's size) SHALL swim in circles round it as the host laid them (island-generation "The patrol that stops"). Every step, the host SHALL treat as seen every living player on the island who is not a captive, not hidden (not crouched in cover, not under water) and within 3.5 tiles of a swimmer. The first player seen ends the anchor (the crew aboard at once) and is spotted by the boat with cause `crew`, answered as any spot: a swimmer in deep water is chased and hauled, a player ashore brings the squad or the lock. Every player on the island reads the swimmer's shout «¡Capitán, hay un elemento en el agua!». The crew sees nothing more once the anchor is over. Solo: the one player can be seen the same way.
+While the boat is anchored, its crew (its squad's size) SHALL swim in circles round it as the host laid them (island-generation "The patrol that stops"). Every step, the host SHALL treat as seen every living player on the island who is not a captive, not hidden (not crouched in cover, not under water) and within 3.5 tiles of a swimmer. The first player seen ends the anchor (the crew aboard at once) and is spotted by the boat with cause `crew`, answered as any spot: a swimmer in deep water is chased and hauled, a player ashore brings the squad or the lock. Every player on the island reads the swimmer's shout «¡Capitán, hay un elemento en la zona!», which holds for whoever was seen, in the water or on the beach. The crew sees nothing more once the anchor is over. Solo: the one player can be seen the same way.
 
 #### Scenario: Solo, seen at the stern
 - **GIVEN** one offline player swimming at the surface 1 tile from a swimmer of the anchored boat
@@ -1796,3 +1806,11 @@ When the American cutter catches what was left of a party while others of it wer
 
 #### Scenario: Both on the raft
 - **THEN** the scene plays as it did
+
+### Requirement: The jet-ski says what it heard
+When a noise brings the jet-ski patrol, its crew SHALL call out about the noise, unless one was called a moment ago ("The same cause is called once"), in at least three ways ("The loudhailer in other words"), and never that they saw somebody or that somebody is to come out of the water: they have seen nobody yet. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, chopping by the shore
+- **GIVEN** exactly 1 player, offline, making noise ashore by day with the jet-ski in earshot
+- **WHEN** it turns towards them
+- **THEN** the crew asks who is making that racket

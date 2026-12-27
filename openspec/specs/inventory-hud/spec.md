@@ -313,7 +313,7 @@ The list's highlight SHALL move with the up and down arrows, D-pad up and down, 
 - **THEN** its row was dimmed, "Eso ya está en obra." shows, no craft request is sent, no second site appears and the list stays open
 
 ### Requirement: Interact prompt
-While the local player can act and holds no interact press, the HUD SHALL show one prompt over the interactable that the interaction picker would choose for them now (among the enabled ones within 1 tile that they may use, the highest interact priority, then the nearest; player-movement "Interaction"), as the interact key, a verb and a target: "[E] Recoger Coco". It shows nothing with no candidate in reach, while the player is down or out of play, while the crafting list is open or while a screen is shown. This peer computes it; the host still decides. Solo the same.
+While the local player can act and holds no interact press, the HUD SHALL show one prompt over the interactable that the interaction picker would choose for them now (among the enabled ones within 1 tile that they may use, the highest interact priority, then the nearest; player-movement "Interaction"), as the interact key, a verb and a target: "[E] Recoger Coco". It shows nothing with no candidate in reach, while the player is down or out of play, while the crafting list is open or while a screen is shown. While the player walks, another interactable SHALL have been the picker's choice for 0.2 s before the prompt goes to it, as long as the one it names could still be used; a player who stands still, a prompt with nothing to name and one whose interactable is out of reach change at once. A press goes to the picker's choice of that moment, and the prompt names it from the same frame. This peer computes it; the host still decides. Solo the same.
 
 #### Scenario: Nearest one wins
 - **GIVEN** a solo player 0.5 tiles from a coconut and 0.9 tiles from a palm
@@ -334,6 +334,12 @@ While the local player can act and holds no interact press, the HUD SHALL show o
 - **GIVEN** a solo player at the foot of a nest palm whose gull is perched there
 - **WHEN** the HUD is drawn
 - **THEN** one prompt shows, the gull's shoo ("[E] Espantar …"), and not "[E] Trepar la mata de coco"
+
+#### Scenario: Solo, walking past two things
+- **GIVEN** a solo player who walks between a pick-up and a palm, the nearer of the two another at every step
+- **WHEN** neither is the nearest for 0.2 s together
+- **THEN** the prompt keeps naming the one it named
+- **AND** when the player presses interact, it names the one that the press goes to
 
 ### Requirement: Prompt placement
 The prompt SHALL sit centred over its target at whole pixels, its bottom edge just above the target, or above the name tag when the target is a player. Over a raft or the site of one it SHALL stand over the raft's picture, over the awning or the flag it carries too, so the raft and what has been put in it are seen while the words are read. Where the windows at the top leave no room for all of it over the awning it stands over the deck, and where there is none there either, just above the target. It stands still while somebody works on the raft. It is at most 240 px wide, plus a long hold's seconds, a longer line going on under itself, broken at its words, so no word of what a press does or costs is lost, and it stays inside x 4 to 636 and y 22 to 302 without covering the meters, the day phase, the teammate list, the secret-cay needle and note, or the strip and its lines. Solo the same.
@@ -407,7 +413,7 @@ A prompt's verb, and its target where no content name applies, SHALL come from t
 - **THEN** it reads "[E] Recoger el cancionero", and then "[E] Pick up the songbook"
 
 ### Requirement: Hold ring
-For a candidate with a hold time above 0, a 10 px ring left of the prompt's key SHALL fill from the moment this peer's interact press starts on it until the hold time has passed. Until release the prompt and ring stay on that target even when another comes nearer, and empty once it is beyond reach and the slack, as the host's hold does. Instant interactions show no ring. On a client the ring is timed by its own press and may fill first. In solo the ring and the hold run on the same frames.
+For a candidate with a hold time above 0, a 10 px ring left of the prompt's key SHALL fill from the moment this peer's interact press starts on it until the hold time has passed. Until release the prompt and ring stay on that target even when another comes nearer, and empty once it is beyond reach and the slack, as the host's hold does, or once the target can no longer be used by this player (the rope that is too far, the tie that is done, the lashing once a swell is called); what the hold would have done at its end is then not done either, unless a thing they could not use is theirs again by then ("What stopped being theirs is not done"). A hold that is seen through SHALL end with its finish also when the work uses the target up in that same step (a trap that is laid, a fire that is made, a chest that is open, the stern line that goes out); the prompt then goes with it, and on a client's screen with the host's answer, and does not stand over nothing until release. Instant interactions show no ring. On a client the ring is timed by its own press and may fill first. In solo the ring and the hold run on the same frames.
 
 #### Scenario: Climbing a palm
 - **GIVEN** a solo player within 1 tile of a palm with a 2 s climb
@@ -423,6 +429,21 @@ For a candidate with a hold time above 0, a 10 px ring left of the prompt's key 
 - **GIVEN** a solo player holding E on a palm, the ring half full
 - **WHEN** a pick-up lands nearer to them than the palm
 - **THEN** the prompt stays on the palm, the ring keeps filling and the coconut arrives at 2 s
+
+#### Scenario: Solo, the rope that came too near the deck
+- **GIVEN** a solo player who holds interact on a rope in the water, the ring half full
+- **WHEN** the rope is no longer where it can be hauled from
+- **THEN** the ring is gone in that frame
+
+#### Scenario: Solo, a swell is called while they untie
+- **GIVEN** a solo rider tied down who has held interact on the lashing for half a second
+- **WHEN** a swell is called and they keep the key down
+- **THEN** the ring is gone, and a second later they are still tied
+
+#### Scenario: Solo, a trap laid
+- **GIVEN** a solo player who holds interact to set a snare on the sand
+- **WHEN** the hold is up and the snare lies there
+- **THEN** the ring stands full for its moment, as with any hold seen through, and the prompt is gone though the key is still down
 
 ### Requirement: Build site prompt
 A build site's prompt SHALL add lines from the site's state as this peer has it: while inputs are missing, one line per missing input or tag as "<Spanish name> x<count>", the first headed "Falta:", and ending "(traes N)" ("(you have N)") when the local player carries N of it, so they know a press puts it in, that end of the line whole on the next row when the prompt has no room for it; once every input is in, the shared build progress as a bar with a percentage. A staged build first adds the stage line, "Etapa 2/4: Armar el piso"; its "Falta:" lines name what that stage still needs and its bar shows that stage's own progress. While the local player has no energy for a build that costs energy (the work then goes on slowly), a line reads "Sin fuerzas: come o descansa." Deposited items, deposited tags and progress reach every peer, later joiners included, so every peer reads the same state. Solo the same.
@@ -957,7 +978,7 @@ With no teammate in reach, nor one to throw to, the line ends with "· [G] Solta
 - **THEN** it ends with "[G] Al agua"
 
 ### Requirement: Hand-over refusals and floats
-A refused hand-over SHALL show a line from `hud_text.tres` on the refusal line: "%s no puede con más peso." for a receiver at the weight limit and "%s no tiene dónde meterlo." for one with no slot, each naming the receiver; "Eso es tuyo, no se da." for a keepsake; "En plena travesía no se puede." on a crossing; and "Ahora no se puede." for anything else. A hand-over the host makes SHALL float "-1 <item>" over the giver and "+1 <item>" over the receiver on every peer that shows them, with the item's name from its content file, in the change floats' place and manner. A cup the receiver drinks from the hand floats "-1 <item>" over the giver and "¡Pa' dentro!" ("Down it goes!") over the receiver.
+A refused hand-over SHALL show a line from `hud_text.tres` on the refusal line: "%s no puede con más peso." for a receiver at the weight limit and "%s no tiene dónde meterlo." for one with no slot, each naming the receiver; "Eso es tuyo, no se da." for a keepsake; "En plena travesía no se puede." on a crossing; and "Ahora no se puede." for anything else. A hand-over the host makes SHALL float "-1 <item>" over the giver and "+1 <item>" over the receiver on every peer that shows them, with the item's name from its content file, in the change floats' place and manner. A cup the receiver drinks from the hand floats "-1 <item>" over the giver and "¡Pa' dentro!" ("Down it goes!") over the receiver. Of a thing that is thrown, "+1 <item>" SHALL come as the thing lands in the receiver's hands, not as it leaves the thrower's.
 
 A stack that may not be set down SHALL say why in the same place: "Eso es tuyo, no se suelta.", "Lo llevas puesto. Quítatelo primero.", "Aquí se lo traga el mar. Suéltalo en tierra.", and on a crossing the line above for what never leaves the hand there, for a rider tied down and for one in the water. With exactly 1 player only these can appear.
 
@@ -975,6 +996,11 @@ A stack that may not be set down SHALL say why in the same place: "Eso es tuyo, 
 - **GIVEN** a 1-player run
 - **WHEN** the player presses the give button with a coconut selected, on land
 - **THEN** no refusal line and no float shows
+
+#### Scenario: A coconut through the air
+- **GIVEN** a host and a client 4 tiles apart
+- **WHEN** the host's player throws a coconut that the client's catches
+- **THEN** on both screens "+1 Coco" comes over the client's player when the coconut reaches them, and not before
 
 ### Requirement: Who needs it more
 When the use the button would pick goes on the player themself and raises thirst or hunger at once, the player's own value of that meter is over 60, and a living teammate in play within 5 tiles has that meter under 25, the HUD SHALL show "A <name> le hace más falta." in the effect line's place, naming the teammate with the lowest value. The line, the two thresholds and the radius are data (`needs_more` in `hud_text.tres`; `nudge_own_above`, `nudge_teammate_below` and `nudge_radius_tiles` in `party_tuning.tres`). Nothing is refused and the use button still uses the item on the player. A drink is judged by thirst alone and a meal by hunger alone.
@@ -1152,7 +1178,7 @@ A raft's launch prompt SHALL add the line "Entera: las amarras aguantan." ("Whol
 - **THEN** the line shows at 100 and at 90 and not at 89 or 40
 
 ### Requirement: The prompt steps aside while the player works
-While the local player holds a timed interaction on a target that is not a player, or builds at a site whose inputs are all in, the interact prompt SHALL show only its first line (at a staged build, the stage's line, since the bar beside it is that stage's), "Sin fuerzas: come o descansa." for whoever builds with no energy left (in the name's place where the build has no stages), and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds. What the player's own hand does where they stand (a line, a net, a spear, a trap) keeps its prompt over their head, so the water or the sand in front of them is seen. On release it returns over the target with all its lines.
+While the local player holds a timed interaction on a target that is not a player, or builds at a site whose inputs are all in, the interact prompt SHALL show only its first line (at a staged build, the stage's line, since the bar beside it is that stage's), "Sin fuerzas: come o descansa." for whoever builds with no energy left (in the name's place where the build has no stages), and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds, except aboard a vessel and where it would lie on a player ("The prompt never covers a player"). What the player's own hand does where they stand (a line, a net, a spear, a trap) keeps its prompt over their head, so the water or the sand in front of them is seen. On release it returns over the target with all its lines.
 
 #### Scenario: One player climbs a palm
 - **GIVEN** one player offline at a palm, the prompt over the palm
@@ -1239,7 +1265,7 @@ The highlighted row of the crafting list (bench or raft) SHALL stand a couple of
 - **THEN** its row shakes, "Te faltan materiales." shows, and the list stays open
 
 ### Requirement: The prompt never covers a player
-An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, or, for a crossing's rescue point, under the rider; and a small sun-yellow chevron SHALL then mark the target. A prompt shown while the local player works keeps its place under its target.
+An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, or, for a crossing's rescue point read by whoever is in the water, under that body, and a small sun-yellow chevron SHALL then mark the target. Whoever rides a vessel at sea, loose or tied down, reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider. While the stern line is out, a fish on it or none, that place is at the same height with its right edge 16 px west of the line, for every job, so the float, the fight and the fish that comes out of the water are seen. Where it would lie on a player who swims there, as they are drawn, it goes right under them, and back once there is room again: to cover no player goes before keeping one place. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
 
 #### Scenario: Wood at the feet
 - **WHEN** the local player stands by a piece of wood and its prompt shows
@@ -1247,7 +1273,32 @@ An interact prompt SHALL NOT be drawn over the drawn body of any player of the r
 
 #### Scenario: At sea
 - **WHEN** a lone rider on the raft is offered "Amarrarse a la balsa"
-- **THEN** the prompt is under the rider, clear of the body and the sea ahead
+- **THEN** the prompt is under the raft, clear of the body and the sea ahead
+
+#### Scenario: Solo at sea, from one job to the next
+- **GIVEN** a solo rider who walks the deck from the ropes to the sail and to a leak
+- **WHEN** each is offered in turn
+- **THEN** each prompt is in the same place under the raft, and the chevron is over the job it names
+
+#### Scenario: Solo, tied down in a squall
+- **GIVEN** a solo rider tied down, the sail still up and a squall warned
+- **WHEN** they are offered "Soltarse de la balsa", and to take the sail in from where they are
+- **THEN** both prompts are in that same place under the raft, and none over their head on the sea ahead
+
+#### Scenario: Solo, a fish on the stern line
+- **GIVEN** a solo rider who has cast the stern line
+- **WHEN** a fish bites, they bring it in and it is landed
+- **THEN** no prompt lies on the float at any moment, nor where the fish leaves the water, in either size of letter, and the prompts stand in one place beside the line all the while
+
+#### Scenario: A friend astern
+- **GIVEN** a rider aboard who is offered "Amarrarse a la balsa" and a friend who swims off behind the raft
+- **WHEN** the friend passes where the prompt stands
+- **THEN** the prompt is under the friend and never on them, and goes back to its place once, when they are past it
+
+#### Scenario: Solo, work at the feet
+- **GIVEN** a solo player who mends the raft standing under it in the picture
+- **WHEN** they hold interact
+- **THEN** the plate is under their feet, and no part of it on their body
 
 #### Scenario: Solo
 - **WHEN** one player offline reaches anything that shows a prompt
@@ -1421,7 +1472,7 @@ Every gamepad button the game names SHALL read as the gamepad used last prints i
 - **THEN** every button is named so at once, and still is after the game starts again
 
 ### Requirement: B closes the windows of a run
-A gamepad's B SHALL close the crafting list, a sign note or found text, a talk, a choice, a trade and every other window of a run that the pause button closes, and a window that names its closing key SHALL name B on a gamepad (a sign note or a found text names interact, which closes it too). That press SHALL NOT crouch or dive. If the player gave B to interact, B chooses and Start closes. Solo the same.
+A gamepad's B SHALL close the crafting list, a sign note or found text, a talk, a choice, a trade and every other window of a run that the pause button closes, and a window that names its closing key SHALL name B on a gamepad (a sign note or a found text names interact, which closes it too). That press SHALL NOT crouch or dive. If the player gave B to interact, B chooses and Start closes, and a window that names its closing key names Start. Solo the same.
 
 #### Scenario: The crafting list
 - **GIVEN** a solo player on a gamepad with the crafting list open
@@ -1432,6 +1483,11 @@ A gamepad's B SHALL close the crafting list, a sign note or found text, a talk, 
 - **GIVEN** a host and a client, the client talking to an NPC with a gamepad
 - **WHEN** the client presses B
 - **THEN** the talk closes on their screen, and the host sees no crouch
+
+#### Scenario: Solo, B given to interact
+- **GIVEN** a solo player on a gamepad who gave B to interact
+- **WHEN** a choice opens
+- **THEN** its foot names B to choose and Start to close
 
 ### Requirement: Crouch on a trigger
 On a gamepad the left trigger SHALL crouch and dive while held, as B does, so interact and use can be pressed meanwhile.
@@ -2097,3 +2153,21 @@ News that waits behind a refusal with no page on show SHALL be read before the n
 - **GIVEN** a solo player, offline, who was just refused something, with news waiting behind the refusal and a hint still to be said
 - **WHEN** the refusal goes
 - **THEN** the news is read, and then the hint
+
+### Requirement: What stopped being theirs is not done
+When a hold reaches its time, the host SHALL do what it was for only if that player can still use the thing then. If not, the press SHALL end with nothing done and nothing spent, and the next one starts from zero. A thing that stopped being theirs and is theirs again before the time is up is done as if nothing had happened. It holds for every hold, ashore and aboard. Solo: the one offline player's holds follow the same rule.
+
+#### Scenario: Solo, a thief comes while the fire is being made
+- **GIVEN** exactly 1 player, offline, at night on rock, a net in hand and wood and tinder in the bag, holding interact to make a *fogatica*
+- **WHEN** a thieving crab comes within the net's reach, so that the press is now the net's, and they hold on to the end
+- **THEN** no fire is made, and the wood, the tinder and the energy are still theirs
+
+#### Scenario: A friend brings the last piece
+- **GIVEN** two players on the beach, a mend open on the raft that lacks one rope, and one of them holding interact to launch
+- **WHEN** the other puts the rope in before the second is up
+- **THEN** the raft does not sail
+
+#### Scenario: Theirs again in time
+- **GIVEN** exactly 1 player, offline, halfway through a hold on a thing that they cannot use for a moment
+- **WHEN** they can use it again before its time is up
+- **THEN** it is done

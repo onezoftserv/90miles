@@ -9,7 +9,7 @@ Rules for using it:
 - **Specific incidents are writer inspiration only** and are never retold with dates, places or numbers: the 1994 tugboat, the 2003 and 2004 car-boats, the 2014 and 2022 windsurfers, the living-room raft, the 2006 piling, the 2016 lighthouse, the 2016 and 2025 strandings and the 2024 gull video.
 - **No brands, logos or real songs.** Stations are generic ("la emisora oficial", "una emisora de Miami").
 - **The living laugh; nobody laughs at a death** (owner, 2026-12-22, in place of "nothing jokes about the dead or the missing"). As at a Cuban wake, with its coffee, its gossip and the best stories: people laugh at their own troubles, at the gear, at the system, and with the quirks of whoever they miss. No line finds a death itself funny, none jokes about the real incidents below, and the game never shows a death count.
-- Religious objects are flavor only and carry no mechanic.
+- There is no faith meter. Religious objects are flavor but for three small effects: the Medalla de la Caridad gets its wearer up once a run, one breathes easier (Ánimo) beside the Virgencita del cayo, and a promise made to her (20 of maximum Salud) gets a player up alone once.
 - Sources are summarized, never quoted. Where a link has died or a claim stands on one source, it says so.
 
 ---

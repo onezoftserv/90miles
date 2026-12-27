@@ -1,2 +1,0 @@
-## 5. Milestone C
-- [x] `de-la-mano-al-sitio`: from the hands to its place (2026-12-23): what goes into a site, a raft job, the sticks, the pot, the rack, the locker, the stove or a fire leaves the hands and is seen there once it lands, on every screen; a thing set down goes down from the low hand on the side the body faces; whoever works on the raft faces it; half a raft lands with its puff; a raft job's frame, dust and finished thing are in one spot; hands work exactly as long as the job goes on

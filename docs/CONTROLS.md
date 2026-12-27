@@ -16,7 +16,7 @@ No key, mouse button or gamepad button is bound to two of these actions (`test_i
 | `crouch` | Crouch while held; dive in deep water | Ctrl or C | B (button 1) or LT (left trigger) |
 | `interact` | Use what the prompt names; choose in the crafting list | E | A (button 0) |
 | `use_item` | Use the selected item (hold for its time) | F | X (button 2) |
-| `give_item` | Hand one unit of the selected item to the teammate within 1 tile (hold 0.4 s, `coop-hands`); with nobody that near, set the whole stack down (`suelta-algo`); on a crossing, throw it over the side (`bota-algo`) | G | Y (button 3) |
+| `give_item` | Hand one unit of the selected item to the teammate within 1 tile (hold 0.4 s, `coop-hands`); with nobody that near, throw one unit to a teammate up to 6 tiles off in the way you look (`ahi-te-va`); with nobody there either, set the whole stack down (`suelta-algo`); on a crossing, throw it over the side (`bota-algo`) | G | Y (button 3) |
 | `attack` | Swing what you hold at the nearest creature in reach; a bare hand without a weapon (la-pelea) | Space | RT (right trigger) |
 | `item_card` | Show the selected item's card while held; a tap keeps it open until the next press, another action, a step or two away or a danger (`la-primera-pagina`) | V | LS, the left stick pressed (button 7) |
 | `rest` | Lie down to rest or sleep | R | RS, the right stick pressed (button 8) |
@@ -32,9 +32,9 @@ No key, mouse button or gamepad button is bound to two of these actions (`test_i
 | `list_left`, `list_right` | The night sky's window: the star to the left or right | Arrow left, arrow right | D-pad left and right, through `slot_prev` and `slot_next` |
 | `quick_chat` | A quick press points at the spot under the mouse (gamepad: the thing nearest where the walk stick leans) for the whole party; held, the quick-chat wheel (co-op only) | Q | RB (button 10) |
 | `toggle_fullscreen` | Fullscreen on or off | F11 or Alt+Enter | none |
-| `pause` | Close the crafting list or any other window of the run (a gamepad's B does too); else open or close the run menu (Seguir, Libreta, Ajustes, Controles, Abandonar viaje; "Libreta" is the libreta so far and the route, and up and down scroll its lines), which freezes the run in solo only (run-menu) | Esc | Start (button 6) |
+| `pause` | Close the crafting list or any other window of the run (a gamepad's B does too); else open or close the run menu (Seguir, Libreta, Mapa, Invitar for a host, Ajustes, Controles, Guardar y salir alone or hosting, Abandonar viaje, which a guest reads as Salir de la partida; "Libreta" is the libreta so far and the route, and up and down scroll its lines), which freezes the run in solo only (run-menu) | Esc | Start (button 6) |
 
-Slots 1 to 12 have no gamepad default: D-pad left and right cycle through every slot that holds an item, and the 13th (Experiencia) slot has no number key, so the wheel, the D-pad and a click reach it. A left click on a slot selects it.
+Slots 1 to 12 have no gamepad default: D-pad left and right cycle through every slot that holds an item, and the two slots a worn military belt adds (13 and 14) have no number key, so the wheel, the D-pad and a click reach them. A left click on a slot selects it.
 
 "Comodidad", in Ajustes, has two choices for whoever would not hold keys down (`sin-apretar`):
 

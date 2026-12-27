@@ -13,7 +13,7 @@ The rules every picture in the game follows, decided 2026-12-22 in the full art 
 | A person | about 16×28 in a 32×32 frame | The measure for everything else. A boy is 24 tall. |
 | An item icon | 16×16, the item inside the middle 14×14 | The same picture lies on the ground and sits in the bag. |
 | A doorway | at least 14×26 | A person walks through it without bending. |
-| A house | about 64 wide by 72 tall on a 3-tile footprint | Its roof reaches north over the ground behind it; it goes see-through when somebody stands there. |
+| A house | about 80 wide by 80 tall on a 3-tile footprint | Its roof reaches north over the ground behind it; it goes see-through when somebody stands there. |
 | A palm | about 48×80 | Three people tall. |
 | A fishing boat | about 96×64 | Room for a crew of three. The coast guard's cutter is about 160×80. |
 
@@ -24,7 +24,7 @@ Tall things keep a small footprint. The picture grows up and over the ground beh
 - **Light from the top left.** The top and left faces are lit, the right and bottom are in shade, the shadow falls under the thing and a little to the right.
 - **A dark outline of one pixel.** Black round what acts or can be picked up (people, creatures, item icons). The palette's dark tones, #222034, #45283c or #323c39, round structures, plants and windows, so they stay a step behind. None on the ground, the water, foam, shadows or decals, nor on the open cord of a thrown net. Inside a drawing, separate parts with a darker tone of their own colour, not with black.
 - **Three or four tones a material**, stepping in hue as well as in light: shade leans to blue or purple, light leans to yellow. No soft gradients and no dithering.
-- **One master palette, at most 64 colours** (`game/assets/art/palette/`). A new colour has to earn its place and go in every theme it touches. It is full but for one slot.
+- **One master palette, at most 64 colours** (`game/assets/art/palette/`). A new colour has to earn its place and go in every theme it touches. It is full: a new one takes another's place.
 - **What a player must notice reads by lightness, not by hue**: 3:1 against the ground it stands on, by its outline or its body. Small effects that matter are at least 12 px across.
 - **Nothing is told by a colour alone** (sin-fiarse-del-color). A shape, a mark, a word or a number says it too; empty is hollow and full is whole, or 3:1 apart in how light they are. Two pictures with one outline differ in a mark inside, as the orange fruit's ribs do. `tools/art/sights.py shot.png out.png` draws any picture as somebody sees it who has no red, no green or no blue, and its test holds the whole bag to it.
 - **The ground is quiet.** Its marks stay close to its own tone, so people, animals and finds are always the liveliest thing on the screen.

@@ -159,7 +159,7 @@ The game SHALL keep the solo run being played in one file beside the profile, at
 - **THEN** the run is in the profile, once, also if the disk was full before the run began and it was never kept
 
 ### Requirement: Going on undoes nothing
-A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger and Ánimo SHALL be the lower of the arrival's and the last ones, but for what "The lost work is given back" gives. Energy SHALL be, with the same exception, the lower of the last one and the arrival's plus what lying down has given since: a rest is paid in hours, thirst and hunger, and the hours stay spent, and the thirst and hunger too but for that same exception, while what a meal gave goes as the meal comes back. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. Nothing else gained on the island SHALL be kept. A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
+A run gone on with SHALL begin its island again from the shore. Of what the player brought to the island, only what they still have SHALL come back; health, thirst, hunger and Ánimo SHALL be the lower of the arrival's and the last ones, but for what "The lost work is given back" gives. Energy SHALL be, with the same exception, the lower of the last one and the arrival's plus what lying down has given since: a rest is paid in hours, thirst and hunger, and the hours stay spent, and the thirst and hunger too but for that same exception, while what a meal gave goes as the meal comes back. Wounds, deaths of companions, a capture, the day and the hour SHALL stay as they were. A companion that asked to stay and was talked round SHALL stay talked round, for the Ánimo that it cost stays spent; one that nobody insisted with asks again. Nothing else gained on the island SHALL be kept. A heavy find that came beside the raft is something the player brought: while it is not used up it SHALL lie beside the raft site again, and one of the island's own SHALL not stand in for one that was.
 
 #### Scenario: A bad stay
 - **GIVEN** a solo player who landed with 80 health, 2 coconuts and 3 ropes
@@ -195,6 +195,11 @@ A run gone on with SHALL begin its island again from the shore. Of what the play
 - **GIVEN** a solo player who used up the motor they brought
 - **WHEN** they close the game and go on
 - **THEN** no motor comes back
+
+#### Scenario: Solo, a yes paid for
+- **GIVEN** a solo player on the last island who has insisted with Tomás and lost 20 Ánimo for it
+- **WHEN** they close the game and go on
+- **THEN** the Ánimo stays lost, he does not ask to stay again, and the raft's launch prompt names nobody
 
 ### Requirement: What was read stays read
 A run left for later SHALL keep the lines its player has read or said until then, those of the stay on the island it begins again included, so what is said after going on is what they have not read. This changes words only: what was gained on the island is still not kept ("Going on undoes nothing"). A run kept by an older version goes on with the lines it had on arrival. With exactly 1 player, offline, it is the same.

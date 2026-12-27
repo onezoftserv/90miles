@@ -1901,7 +1901,7 @@ The host SHALL mark the run with the name its raft carries, and every client and
 - **THEN** both are on their raft, with no session and no port
 
 ### Requirement: A friend walks at the pace of their own steps
-The figure of a player who joined SHALL be drawn, on the host and on every other client, at the pace their steps were made in their own game: the number of the last intent the host has taken tells its time, and the drawing stays as far behind the newest as that friend's line needs to have four of five in time (from 0.02 s on the host and 0.075 s on a client, at most 0.25 s). On the host their body SHALL take each step when it comes, every rule SHALL read the body's place, and only the figure, what hangs over or under it (name, bubble, marks, floats, swing, a creature on the head), the sound of its steps, the light in its hand, the load it drags and the camera of whoever watches it are drawn off it, together and never over 3 tiles. A friend who is down, led, dropped or whose steps have not come for 0.4 s SHALL be drawn where the host has them, on every peer, and so SHALL one whose line was cut that long until the host has run through the steps of the cut; the figure SHALL NOT turn round nor walk as it goes there, nor as it comes back to where they stopped. The same goes for a soldier on a client's screen, who while he stands SHALL be drawn looking where the host has him looking, and for an animal's legs. One's own player, and so the solo player, SHALL be drawn in its place.
+The figure of a player who joined SHALL be drawn, on the host and on every other client, at the pace their steps were made in their own game: the number of the last intent the host has taken tells its time, and the drawing stays as far behind the newest as that friend's line needs to have four of five in time (from 0.02 s on the host and 0.075 s on a client, at most 0.25 s). On the host their body SHALL take each step when it comes, every rule SHALL read the body's place, and only the figure, what hangs over or under it (name, bubble, marks, floats, swing, a creature on the head), the sound of its steps, the light in its hand, the load it drags and the camera of whoever watches it are drawn off it, together and never over 3 tiles. A friend who is down (one who is dragged lies clear behind whoever drags them: art-pass "What is dragged has weight"), led, dropped or whose steps have not come for 0.4 s SHALL be drawn where the host has them, on every peer, and so SHALL one whose line was cut that long until the host has run through the steps of the cut; the figure SHALL NOT turn round nor walk as it goes there, nor as it comes back to where they stopped. The same goes for a soldier on a client's screen, who while he stands SHALL be drawn looking where the host has him looking, and for an animal's legs. One's own player, and so the solo player, SHALL be drawn in its place.
 
 #### Scenario: Steps that come in clumps
 - **GIVEN** a host and a friend walking east whose steps stop coming for 0.1 s and then come seven at once, over and over
@@ -2193,3 +2193,11 @@ The project SHALL hold a scene that plays a whole run of two friends in two proc
 - **GIVEN** a goal on screen whose count goes from 0/3 to 1/3 while it stays
 - **WHEN** the diary is written
 - **THEN** it holds that goal once
+
+### Requirement: Two crabs beside one friend
+A crab that comes up beside a living player, or is brought there when left behind, SHALL stand on a side of them where no other crab stands, while there is one it can walk on, so that each crab is seen. A solo player has no crab.
+
+#### Scenario: Both watch the same friend
+- **GIVEN** two dead teammates who watch the same friend, who stands still on a beach
+- **WHEN** both press the crab's key
+- **THEN** one crab comes up at the friend's right and the other at their left, on every peer

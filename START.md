@@ -8,7 +8,7 @@ cd 90miles
 claude
 ```
 
-Paste this as the first message:
+The first session is long done and the game is built: go to "Later sessions" below. This was its first message, kept as a record:
 
 ---
 
@@ -31,13 +31,13 @@ Paste this instead:
 
 ---
 
-Read `HANDOFF.md`, `CLAUDE.md` and `TASKS.md`. Check `openspec/changes/` for any change left in progress and `git log -5`. Tell me where we are in one paragraph, then continue with the next unticked task in `TASKS.md` as an OpenSpec change. Same rules as always: run after every change, data in `.tres`, nothing copied from `reference/`, tick `TASKS.md`, finish with the section 7 checklist.
+Read `HANDOFF.md`, `CLAUDE.md` and `TASKS.md`. Check `openspec/changes/` for any change left in progress and `git log -5`. Tell me where we are in one paragraph, then continue with the next unticked task in `TASKS.md` as an OpenSpec change. Same rules as always: run after every change, data in `.tres`, nothing copied from `reference/`, add `tasks/<change>.md` instead of editing `TASKS.md`, finish with the section 7 checklist.
 
 ---
 
 ## Content batches
 
-When the skeleton exists, data entry can run as its own sessions:
+The twelve batches of `TASKS.md` §10 are done (2026-12-22). A new one can run as its own session:
 
 ---
 

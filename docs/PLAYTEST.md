@@ -11,8 +11,8 @@ Each line is one question. "Yes" needs no note. For a "no", write the island and
 3. **The sounds, on island 1.** Footsteps, the tide turning, the patrol boat's engine, the voices. Is anything too loud, too quiet, or tiring by the third time? *(The levels are measured; only an ear can say if they are right.)*
 4. **The patrol's loudspeaker.** Let the boat find you once and read its lines aloud. Do they sound like an official who talks that way for a living?
 5. **Thirst and hunger, the first three days.** Did looking for water give you something to decide, and not just a chore? *(Two careful bots were still playing on day three in nearly every run, so it can be done. Whether it is fun is yours.)*
-6. **The first crossing.** Read the warnings aloud as they come ("¡Aleta! Por la izquierda", "¡Un hueco! Tápalo"). Was there time to do what they said? Does anything sound like a book and not like a person?
-7. **The norte, on island 3.** Get the raft ready and stay. The sea turns rough about two minutes in, the sky goes grey about two minutes later, and the wind comes near the sixth. Did you understand that you had to go? Did the grey sky tell you there was no sun for the still?
+6. **The first crossing.** Read the warnings aloud as they come ("¡Aleta por la izquierda!", "¡Un hueco! Tápalo"). Was there time to do what they said? Does anything sound like a book and not like a person?
+7. **The norte, on island 3.** Get the raft ready and stay. With two of you, and counting from the raft on the beach, the sea turns rough about three minutes in, the sky goes grey about three minutes later, and the wind comes near the ninth. The clock stops while a boat would see you leave by day. Did you understand that you had to go? Did the grey sky tell you there was no sun for the still?
 8. **The last sandbar.** Were six minutes tight but fair?
 9. **The end.** Read the line under each name aloud. Is it funny without mocking somebody who died at sea? The rest of them are in `game/resources/dialogue/death_one_liners.tres`, two minutes of reading.
 10. **"Otra vez".** Did you both want to press it?
