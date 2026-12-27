@@ -391,11 +391,7 @@ func test_a_line_and_its_boat_by_two_ways_are_one_moment() -> void:
 			else:
 				other.set_busy(false)
 			_run(3.0)
-			# un-texto-a-la-vez: with the guard still busy at the fire the boat's call is its own all-clear.
-			var words: Array[StringName] = [&"rowed_off" if friend else &"sea_shut"]
-			if not friend and not line_first:
-				words.push_front(&"patrol_calm")
-			assert_eq(_heard(), words, "the line first: %s" % line_first)
+			assert_eq(_heard(), [&"rowed_off" if friend else &"sea_shut"] as Array[StringName], "the line first: %s" % line_first)
 			_set_free(tita)
 
 

@@ -2108,8 +2108,8 @@ emotion = 3
 script = ExtResource("3_line")
 id = &"alfredo_flask_empty_2"
 speaker_id = &"alfredo"
-text_es = "En Hialeah me quejaba del agua de la pila, mijo. Damn it, tráeme aunque sea de esa."
-text_en = "In Hialeah I used to complain about the tap water, mijo. Damn it, bring me even that."
+text_es = "En Hialeah me quejaba del agua de la pila, mijo. Oh my God, tráeme aunque sea de esa."
+text_en = "In Hialeah I used to complain about the tap water, mijo. Oh my God, bring me even that."
 emotion = 3
 
 [sub_resource type="Resource" id="State_flask_empty"]

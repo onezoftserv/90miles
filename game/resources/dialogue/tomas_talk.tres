@@ -2022,6 +2022,8 @@ id = &"tomas_flask_filled_3"
 speaker_id = &"tomas"
 text_es = "En el sesenta yo tomaba de la manguera del patio, y mira qué bien me conservo, carajo."
 text_en = "In sixty I drank from the yard hose, and look how well I've kept, carajo."
+text_es_soft = "En el sesenta yo tomaba de la manguera del patio, y mira qué bien me conservo, caballero."
+text_en_soft = "In sixty I drank from the yard hose, and look how well I've kept, caballero."
 emotion = 1
 
 [sub_resource type="Resource" id="State_flask_filled"]
@@ -2066,6 +2068,8 @@ id = &"tomas_flask_empty_2"
 speaker_id = &"tomas"
 text_es = "Tengo el pomo más seco que un discurso, mijo. Un buchito de agua, carajo."
 text_en = "My flask's drier than a speech, mijo. A sip of water, carajo."
+text_es_soft = "Tengo el pomo más seco que un discurso, mijo. Un buchito de agua, anda."
+text_en_soft = "My flask's drier than a speech, mijo. A sip of water, come on."
 emotion = 3
 
 [sub_resource type="Resource" id="State_flask_empty"]

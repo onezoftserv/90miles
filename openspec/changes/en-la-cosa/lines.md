@@ -37,7 +37,7 @@ Every text that is new or reworded here: 158. `%s` is filled by the game. The ei
 | `alfredo_flask_full_1` | No, no, it's full. Tómatela tú, mijo: esa consulta va por la casa. | No, no, it's full. You drink it, mijo: this visit's on the house. | offered more than the flask takes new |
 | `alfredo_flask_full_2` | Ya 'tá lleno, mijo. Take it easy, que mis riñones ya cobran horas extra. | It's full, mijo. Take it easy, my kidneys are already on overtime. | offered more than the flask takes new |
 | `alfredo_flask_empty_1` | My God, el pomo 'tá seco. Diagnóstico: sed. Tratamiento: agua, please. | My God, the flask is dry. Diagnosis: thirst. Treatment: water, please. | the flask is dry, in a talk new |
-| `alfredo_flask_empty_2` | En Hialeah me quejaba del agua de la pila, mijo. Damn it, tráeme aunque sea de esa. | In Hialeah I used to complain about the tap water, mijo. Damn it, bring me even that. | the flask is dry, in a talk new |
+| `alfredo_flask_empty_2` | En Hialeah me quejaba del agua de la pila, mijo. Oh my God, tráeme aunque sea de esa. | In Hialeah I used to complain about the tap water, mijo. Oh my God, bring me even that. | the flask is dry, in a talk new |
 
 ## Dayana
 
