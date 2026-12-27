@@ -14,7 +14,7 @@ On the journey's last island, the objective row of whoever is to stand a friend 
 - **THEN** it says to give it to them
 
 ### Requirement: A way shown late
-A landing line that names the way to a place, or tells of a far one, and that waited for a talk, a bubble or a screen to end SHALL go unsaid if the player has come to the place meanwhile. One that did not wait SHALL be said. Solo, offline, the same.
+A landing line that names the way to a place, or tells of a far one, and that waited for a talk, a bubble or a screen to end SHALL go unsaid if the player has come to the place meanwhile or, when its words hold one fixed way, has gone 9 tiles from the landing. One that did not wait SHALL be said. Solo, offline, the same.
 
 #### Scenario: Solo, there before the words
 - **GIVEN** exactly one player, offline, reading a page as the landing line comes due

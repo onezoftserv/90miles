@@ -35,8 +35,8 @@ text_en = "Tomás again. He started the story with the year, and I put in the sw
 script = ExtResource("3_line")
 id = &"tomas_libreta_known_2"
 speaker_id = &"player"
-text_es = "El viejo Tomás dice que esta es la tercera vez. La otra vez también era la tercera. No le toqué el tema."
-text_en = "Old Tomás says this is his third try. Last time it was his third, too. I didn't bring it up."
+text_es = "El viejo Tomás otra vez. Pa' lo viejo que 'tá, siempre llega primero que yo."
+text_en = "Old Tomás again. For a man his age, he always gets here before I do."
 
 [sub_resource type="Resource" id="Line_tomas_libreta_known_3"]
 script = ExtResource("3_line")

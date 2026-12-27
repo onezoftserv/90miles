@@ -247,6 +247,11 @@ func called_at_s(crossing: Crossing) -> float:
 	return -1.0
 
 
+## al-pasar-la-ola: that the weather keeps it in port, in this crossing's way of saying it.
+func in_port_line(crossing: Crossing, locale: String) -> String:
+	return _way(crossing, "in_port", tuning.in_port, locale)
+
+
 ## The line rider `peer` reads now in `locale`, or "" (`peer` 0: whoever stands aboard).
 ## atencion-atencion: the loudhailer's words and how the pass ends are, of their ways, the ones this peer's
 ## player never read or read longest ago, chosen as each first shows.
@@ -257,7 +262,7 @@ func line_for(crossing: Crossing, locale: String, peer: int = 0) -> String:
 	var now: float = crossing.elapsed_s
 	var hold: float = tuning.line_s
 	if at.cutter_side() == CrossingBeat.CUTTER_IN_PORT:
-		return _way(crossing, "in_port", tuning.in_port, locale) if now >= at.time_s - Crossing.EPSILON_S and now < at.time_s + hold * 2.0 else ""
+		return in_port_line(crossing, locale) if now >= at.time_s - Crossing.EPSILON_S and now < at.time_s + hold * 2.0 else ""
 	match phase(crossing):
 		Phase.AWAY:
 			# un-texto-a-la-vez: the warning as they put to sea is the HUD's, with its own clock (CrossingHud._opening_line).

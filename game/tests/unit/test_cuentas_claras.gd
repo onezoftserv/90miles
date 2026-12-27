@@ -21,7 +21,6 @@ const INTRODUCES: Dictionary[StringName, String] = {
 	&"turista_met_1": "un canadiense",
 	&"turista_libreta_known_1": "El canadiense",
 	&"turista_libreta_known_3": "El canadiense",
-	&"yamile_libreta_known_2": "Suset",
 }
 ## What each file is about, where its name is not the one people say.
 const CALLED: Dictionary[String, String] = {

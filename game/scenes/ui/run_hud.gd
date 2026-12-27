@@ -1797,6 +1797,9 @@ func _back_line(named: String) -> String:
 	var key: StringName = &"returned_friend_down" if _is_down() else &"returned_friend"
 	if is_instance_valid(_local_body) and _local_body.meters.dead:
 		key = &"returned_friend_watched"
+	elif _is_down() and Journey.is_last(ConditionCheck.journey_index_of(_local_body)):
+		# There is no water to look for on the last cay.
+		key = &"returned_friend_down_last"
 	var line: String = _text.line(key, CoopSession.locale_of(session)) % named
 	_back_of[line] = named
 	return line

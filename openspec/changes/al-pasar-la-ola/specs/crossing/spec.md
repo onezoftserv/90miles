@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: What waited for the wave
-A call that "A swell about to land keeps the row" puts off SHALL count as made when the swell lands, whatever it asks for. Of several, what is said once SHALL be read first and then the one that hits soonest. What waited SHALL NOT take the row from a danger called before that lands within its time and the 1.5 s after it, and one that hits soonest SHALL keep its own 3 s before a danger called after the swell takes the row. When each danger hits SHALL NOT change. Solo, offline, the same.
+A call that "A swell about to land keeps the row" puts off SHALL count as made when the swell lands, whatever it asks for. Of several, what is said once SHALL be read first and then the one that hits soonest. What waited and asks for something SHALL NOT take the row from a danger called before that lands within its time and the 1.5 s after it; what is said once leaves that danger its last 1.5 s, as "A swell about to land keeps the row" says. One that hits soonest SHALL keep its own 3 s before a danger called after the swell takes the row. When each danger hits SHALL NOT change. Solo, offline, the same.
 
 #### Scenario: Solo, a rock and a squall
 - **GIVEN** one offline rider, loose, with a swell landing at 30 s, a rock 3 s after it and a squall 9.5 s after it, both called while the wave has the row
@@ -45,12 +45,17 @@ When an encounter drifts past untaken and this peer's row never told that it was
 - **THEN** the row says so, as the rider's Ánimo falls
 
 ### Requirement: The Strait's opening knows its sky
-The first page of the final crossing's opening SHALL name a squall only when the crossing's plan has one before its end. Each way, with the course held and without, SHALL have a page for either case, within two rows and in both languages. Where it names the last patrol, it SHALL say that it comes in any weather. When the squall keeps that patrol in port the page that names it SHALL NOT show, and the row says that it stays there. Solo, offline, the same.
+The first page of the final crossing's opening SHALL name a squall only when the crossing's plan has one still to come, before its end, as the page goes up. Each way, with the course held and without, SHALL have a page for either case, within two rows and in both languages. Where it names the last patrol, it SHALL say that it comes in any weather. When the squall keeps that patrol in port, the row SHALL say that it stays there in the time of the page that names it. Solo, offline, the same.
 
 #### Scenario: Solo, with a motor
 - **GIVEN** one offline rider on a raft with a motor, whose crossing ends before its squall would fall
 - **WHEN** the Strait opens
 - **THEN** the row names the current and the sharks and no squall
+
+#### Scenario: Solo, put to sea in a squall
+- **GIVEN** the same rider with a raft, who puts to sea as a squall falls
+- **WHEN** it has hit and the opening can be read
+- **THEN** the row names no squall
 
 #### Scenario: Solo, under sail
 - **GIVEN** the same rider with no motor

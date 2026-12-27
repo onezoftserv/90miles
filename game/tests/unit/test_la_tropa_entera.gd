@@ -210,6 +210,32 @@ func test_that_a_friend_is_back_is_said_for_how_the_reader_is_by_then() -> void:
 		assert_lte(HudNotice.rows_of(text.line(&"returned_friend_watched", locale) % "Papirriqui").size(), HudNotice.ROWS_MAX)
 
 
+class LastCay:
+	extends Node
+
+	func journey_index() -> int:
+		return Journey.island_count()
+
+
+# On the last cay there is no water for anybody to fetch: who comes back can row.
+func test_whoever_is_down_on_the_last_cay_reads_of_arms_to_row() -> void:
+	var hud := (preload("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+	var session := _session(1)
+	add_child_autofree(hud)
+	hud.bind(session, ME, false)
+	hud.set_process(false)
+	session.body(ME).meters.downed = true
+	assert_eq(hud._back_line("Papo"), text.line(&"returned_friend_down", "es") % "Papo", "any other cay: legs, for water")
+	session.add_child(LastCay.new())
+	var last: String = hud._back_line("Papo")
+	assert_eq(last, text.line(&"returned_friend_down_last", "es") % "Papo")
+	assert_false(last.contains("agua"), last)
+	session.body(ME).meters.downed = false
+	assert_eq(hud._back_line("Papo"), text.line(&"returned_friend", "es") % "Papo")
+	for locale: String in ["es", "en"]:
+		assert_lte(HudNotice.rows_of(text.line(&"returned_friend_down_last", locale) % "Papirriqui").size(), HudNotice.ROWS_MAX)
+
+
 # The queue of who came back puts back what it covers; a death comes back by itself, so it is not said three times.
 func test_a_death_that_a_return_covered_is_said_twice_and_no_more() -> void:
 	var hud := (preload("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud

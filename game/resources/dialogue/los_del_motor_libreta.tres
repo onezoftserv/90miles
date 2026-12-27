@@ -29,24 +29,24 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_los_del_motor_libreta_1"
 script = ExtResource("3_line")
 id = &"los_del_motor_libreta_known_1"
 speaker_id = &"player"
-text_es = "Los del motor otra vez, y en la misma discusión. Llegué por la mitad y no me perdí na'."
-text_en = "The motor people again, still on the same argument. I walked in halfway through and hadn't missed a thing."
+text_es = "Los del motor otra vez: tres cubanos, una lavadora y cuatro opiniones."
+text_en = "The motor people again: three Cubans, one washing machine and four opinions."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_los_del_motor_libreta_known_2"]
 script = ExtResource("3_line")
 id = &"los_del_motor_libreta_known_2"
 speaker_id = &"player"
-text_es = "Oí la discusión antes de ver a los del motor. Con esos tres en la costa no hace falta faro."
-text_en = "I heard the argument before I saw the motor people. With those three on the shore, who needs a foghorn?"
+text_es = "Oí a los del motor antes de verlos. Con esos tres en la costa no hace falta faro."
+text_en = "I heard the motor people before I saw them. With those three on the shore, who needs a foghorn?"
 emotion = 5
 
 [sub_resource type="Resource" id="Line_los_del_motor_libreta_known_3"]
 script = ExtResource("3_line")
 id = &"los_del_motor_libreta_known_3"
 speaker_id = &"player"
-text_es = "Los del motor siguen votando quién tiene la culpa. La lavadora es la única callada, y es la que más sabe."
-text_en = "The motor people are still voting on whose fault it is. Only the washing machine keeps quiet, and it knows the most."
+text_es = "Los del motor lo someten to' a votación. Son tres, y no hay una que no empaten."
+text_en = "The motor people put everything to a vote. There are three of them, and every vote's a tie."
 emotion = 5
 
 [sub_resource type="Resource" id="State_known"]

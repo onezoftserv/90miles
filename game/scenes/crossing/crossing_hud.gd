@@ -131,6 +131,8 @@ var _opening_held_s: float = 0.0
 var _opening_page: String = ""
 var _opening_up_s: float = 0.0
 var _opening_read: String = ""
+# al-pasar-la-ola: whether a squall was still to come as the opening's first page went up.
+var _squall_ahead: bool = false
 # con-los-ojos-en-el-mar: the way round each rock or debris the row called (the plan's number -> CrossingSteer.EAST
 # or WEST). la-ultima-lectura: the way from each waterspout too; and the side called to a swimmer, for as long as
 # they are in the lane of what comes.
@@ -457,7 +459,8 @@ func current_line(locale: String = Habla.locale) -> String:
 		if not his_line.is_empty():
 			return his_line
 	# crossing-encounters: how an encounter ended. la-ultima-lectura: before the mat, which can wait for it.
-	var met_line: String = crossing.encounter_line(locale)
+	# la-tropa-entera: whoever is down reads how it ended, and not to come closer (as in `_call_line`).
+	var met_line: String = crossing.encounter_line(locale, _is_down(crossing))
 	if not met_line.is_empty():
 		return met_line
 	# el-sargazo: a mat on the sea ahead, until it has let go. It asks nothing at once, so it is no call.
@@ -877,15 +880,16 @@ func _opening_line(crossing: Crossing, locale: String) -> String:
 		var held: bool = course == CrossingDrift.Mode.HELD
 		# lo-que-dice-la-mar: her light eases the current, so its page is for a crossing that has one.
 		var eased: bool = crossing.lamp_lit and crossing.route.current_tiles_per_s > 0.0 and not held
-		# al-pasar-la-ola: a motor or a tow gets there before any squall, so it is named only when one is to come.
-		var squall_s: float = crossing.plan.squall_hit_s()
-		var squall: bool = squall_s >= 0.0 and squall_s < crossing.plan.length_s
+		# al-pasar-la-ola: a squall is named only when one is still to come. The page says the same for as long as it is up.
+		if _opening_up_s <= 0.0 and _opening_read.is_empty():
+			var squall_s: float = crossing.plan.squall_hit_s()
+			_squall_ahead = squall_s > crossing.elapsed_s and squall_s < crossing.plan.length_s
 		var met: bool = _fisherman(crossing) != null
-		# And with the patrol kept in port by that squall, the page that promises it gives way to the word that it is.
+		# And with the patrol kept in port by that squall, the word that it is has the time of the page that promises it.
 		var page_s: float = strait.line_s / float(maxi(strait.opening_pages(false, met), 1))
 		if not met and clock_s >= page_s and clock_s < strait.line_s and crossing.cutter.phase(crossing) == CrossingCutter.Phase.IN_PORT:
-			return ""
-		var page: String = strait.opening_line(clock_s, locale, eased, met, way, held, squall)
+			return crossing.cutter.in_port_line(crossing, locale)
+		var page: String = strait.opening_line(clock_s, locale, eased, met, way, held, _squall_ahead)
 		if not page.is_empty():
 			return page
 	if crossing.in_stream and clock_s < text.stream_line_s:

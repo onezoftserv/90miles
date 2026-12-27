@@ -68,8 +68,8 @@ text_en = "Ramón told me his usual story, and I put on a face like I'd never he
 script = ExtResource("3_line")
 id = &"ramon_libreta_known_2"
 speaker_id = &"player"
-text_es = "El viejo de las nasas dice que el mar no le contesta, pero que por lo menos no lo pone en espera con musiquita."
-text_en = "The old man with the traps says the sea won't answer him, but at least it doesn't put him on hold with music."
+text_es = "El viejo de las nasas sigue preguntándole al mar. No le contesta, pero por lo menos no lo pone en espera con musiquita."
+text_en = "The old man with the traps keeps asking the sea. It won't answer, but at least it doesn't put him on hold with music."
 
 [sub_resource type="Resource" id="Line_ramon_libreta_known_3"]
 script = ExtResource("3_line")

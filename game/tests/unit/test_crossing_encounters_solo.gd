@@ -219,6 +219,22 @@ func test_solo_dolphins_nobody_read_of_are_not_said_goodbye_to() -> void:
 		shell.free()
 
 
+# la-tropa-entera (crossing "Whoever is down"): nobody who cannot get up is asked to come closer.
+func test_whoever_is_down_reads_how_it_ended_and_no_more() -> void:
+	var shell := _shell()
+	var crossing := _crossing_with(shell, TURTLE)
+	var met: CrossingEncounter = null
+	for encounter: CrossingEncounter in crossing.encounters:
+		if encounter.tuning.piece_id == TURTLE:
+			met = encounter
+	CrossingRig.run(crossing, 40.0 - crossing.tuning.hazard_lead_s + 0.5)
+	assert_ne(crossing.encounter_line("es"), "", "on their feet they read of her")
+	assert_eq(crossing.encounter_line("es", true), "", "down, not to come and let her go")
+	met.state = CrossingEncounter.LOST
+	met.since_s = crossing.elapsed_s
+	assert_ne(crossing.encounter_line("es", true), "", "how it ended is for everybody")
+
+
 func test_solo_the_turtle_is_freed_and_leaves_her_net() -> void:
 	var tuning := _tuning(TURTLE)
 	var shell := _shell()

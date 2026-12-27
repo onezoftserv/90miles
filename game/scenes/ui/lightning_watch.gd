@@ -68,7 +68,8 @@ func _on_fell(point: Vector2, _strike: int) -> void:
 	if _said_here or not is_instance_valid(session):
 		return
 	var player: PlayerBody = session.body(local_peer)
-	if player == null or player.position.distance_to(point) > tuning.near_line_tiles * LightningKeeper.TILE:
+	# la-tropa-entera: the dead have no body to throw down.
+	if player == null or player.meters.dead or player.position.distance_to(point) > tuning.near_line_tiles * LightningKeeper.TILE:
 		return
 	if _keeper is SeaLightning and not (_keeper as SeaLightning).is_aboard(local_peer):
 		return

@@ -28,22 +28,22 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yamile_met_1"), SubResou
 script = ExtResource("3_line")
 id = &"yamile_libreta_known_1"
 speaker_id = &"player"
-text_es = "Yamilé y Suset siguen en el manglar. Dicen que ahora 'tán en temporada alta."
-text_en = "Yamilé and Suset are still in the mangrove. They say it's high season now."
+text_es = "Yamilé y Suset siguen en el manglar. Es la excursión más larga del país."
+text_en = "Yamilé and Suset are still in the mangrove. It's the longest tour in the country."
 
 [sub_resource type="Resource" id="Line_yamile_libreta_known_2"]
 script = ExtResource("3_line")
 id = &"yamile_libreta_known_2"
 speaker_id = &"player"
-text_es = "Suset me explicó el camino: «Doblas en el mangle torcido». Aquí no hay uno derecho."
-text_en = "Suset gave me directions: \"Turn at the crooked mangrove.\" There isn't a straight one in the place."
+text_es = "Aquí no hay un mangle derecho, y Yamilé y Suset se los saben uno por uno."
+text_en = "There isn't a straight mangrove in the place, and Yamilé and Suset know every last one."
 
 [sub_resource type="Resource" id="Line_yamile_libreta_known_3"]
 script = ExtResource("3_line")
 id = &"yamile_libreta_known_3"
 speaker_id = &"player"
-text_es = "Yamilé se acordaba de mí. Dice que con la facha que traigo no hay quien se olvide."
-text_en = "Yamilé remembered me. She says nobody forgets a person who turns up looking like this."
+text_es = "Yamilé se acordaba de mí. Con la facha que traigo, no hay quien se olvide."
+text_en = "Yamilé remembered me. Turning up looking like this, who'd forget?"
 
 [sub_resource type="Resource" id="State_known"]
 script = ExtResource("2_state")

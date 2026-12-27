@@ -23,8 +23,8 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 ## la-ultima-lectura: the first page of each way of the opening (es, en, es, en, ...) on a vessel whose course
 ## somebody aboard holds: the current drags whoever lets it.
 @export var held_opening: PackedStringArray = PackedStringArray()
-## al-pasar-la-ola: those first pages, the plain one's and the held one's, for a crossing with no squall to come (a motor
-## or a tow is ashore before any would fall).
+## al-pasar-la-ola: those first pages, the plain one's and the held one's, for a crossing with no squall still to come (the
+## short ones, some with a motor or a tow, and whoever has it behind them).
 @export var calm_opening: PackedStringArray = PackedStringArray()
 @export var calm_held_opening: PackedStringArray = PackedStringArray()
 

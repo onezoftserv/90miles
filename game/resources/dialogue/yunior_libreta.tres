@@ -35,8 +35,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_libreta_1"), SubR
 script = ExtResource("3_line")
 id = &"yunior_libreta_known_1"
 speaker_id = &"player"
-text_es = "Yunior otra vez. Dice que creció. Lo que creció es la lista de preguntas."
-text_en = "Yunior again. He says he's grown. What's grown is his list of questions."
+text_es = "Yunior otra vez. Sigue con doce años y sin encontrar el punto final."
+text_en = "Yunior again. Still twelve, and he still hasn't found where a sentence ends."
 
 [sub_resource type="Resource" id="Line_yunior_libreta_known_2"]
 script = ExtResource("3_line")

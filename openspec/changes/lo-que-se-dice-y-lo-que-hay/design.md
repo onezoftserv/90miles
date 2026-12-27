@@ -1,7 +1,7 @@
 # Design
 
 ## Decisions
-- **A page about a first talk may name only what every first talk has.** The libreta picks one of a few pages by the run's seed and does not know which lines were said. So a page speaks of who the person is, of where they stand, or of what the greeting always holds. The nine people whose pages broke this were rewritten; the rest of the pages are not held to it by a rule, since no test can tell a claim about a talk from a joke.
+- **A page about a first talk may name only what every first talk has.** The libreta picks one of a few pages by the run's seed and does not know which lines were said. So a page speaks of who the person is, of where they stand, or of what the greeting always holds. It holds after a favour somebody else did too: a second friend meets the tourist when the bar has died, and the motor crew when the motor runs. The nine people whose pages broke this were rewritten; the rest of the pages are not held to it by a rule, since no test can tell a claim about a talk from a joke.
 - **An old friend's page by the same rule as a stranger's.** `cuento-completo` gave a first meeting by the boat its own page. The same name of the state is now asked for among the pages of who is known already.
 - **"No water here", and still the seconds.** The other choice was to say what does help there: a friend on the ground is carried home by the crossing's end. The row has room for one short sentence, and whoever looks for water on the last cay loses the time in which they could be leaving.
 - **In port is asked first.** The forecast asked for the next pass, found no boat that counts, and only then would have asked about the port. The question about the port is now of the boat that goes round, so an anchored one changes nothing.
