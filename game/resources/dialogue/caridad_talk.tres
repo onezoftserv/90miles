@@ -558,8 +558,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_la_carta_kept_1"
 script = ExtResource("3_line")
 id = &"caridad_leccion_tonight_1"
 speaker_id = &"caridad"
-text_es = "Y vuelva cuando oscurezca, que le voy a tomar la lección. Quien no sabe encontrar la Polar no debería montarse en una balsa."
-text_en = "And come back when it gets dark: I am going to test you. Whoever cannot find Polaris has no business on a raft."
+text_es = "Y si esta noche hay estrellas, vuelva, que le voy a tomar la lección. Quien no sabe encontrar la Polar no debería montarse en una balsa."
+text_en = "And if there are stars tonight, come back: I am going to test you. Whoever cannot find Polaris has no business on a raft."
 
 [sub_resource type="Resource" id="State_21_caridad_leccion_tonight"]
 script = ExtResource("2_state")
@@ -613,8 +613,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_wait_1")
 script = ExtResource("3_line")
 id = &"caridad_leccion_cloudy_1"
 speaker_id = &"caridad"
-text_es = "Con este cielo no hay lección. Las nubes tapan la Polar, pero no la mueven: mañana sigue en su sitio."
-text_en = "No lesson under this sky. Clouds hide Polaris, but they do not move it: tomorrow it is still in its place."
+text_es = "Con este cielo no hay lección. Las nubes tapan la Polar, pero no la mueven: donde se despeje, ahí estará."
+text_en = "No lesson under this sky. Clouds hide Polaris, but they do not move it: wherever you are when the sky clears, there it will be."
 
 [sub_resource type="Resource" id="State_25_caridad_leccion_cloudy"]
 script = ExtResource("2_state")
@@ -919,8 +919,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"caridad_greet_otra_vez_2"
 speaker_id = &"caridad"
-text_es = "El faro sigue apagado y su nudo sigue flojo. Siéntese, que una de las dos cosas se arregla hoy."
-text_en = "The lighthouse is still dark and your knot is still loose. Sit down: one of the two gets fixed today."
+text_es = "El faro sigue sin corriente y su nudo sigue flojo. Siéntese, que una de las dos cosas se arregla hoy."
+text_en = "The lighthouse still has no power and your knot is still loose. Sit down: one of the two gets fixed today."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
@@ -942,8 +942,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"caridad_greet_de_siempre_b_2"
 speaker_id = &"caridad"
-text_es = "La silla está donde siempre, y el faro, apagado donde siempre. Siéntese, que le guardé una corrección."
-text_en = "The chair is where it always is, and so is the dark lighthouse. Sit down, I have saved you a correction."
+text_es = "La silla está donde siempre, y la corriente del faro también: en otra parte. Siéntese, que le guardé una corrección."
+text_en = "The chair is where it always is, and so is the lighthouse's power: somewhere else. Sit down, I have saved you a correction."
 emotion = 7
 
 [sub_resource type="Resource" id="State_greet_de_siempre_b"]
@@ -988,8 +988,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"caridad_greet_otra_vez_b_2"
 speaker_id = &"caridad"
-text_es = "El faro no ha prendido, yo no me he mudado y la silla tampoco. Siéntese."
-text_en = "The lighthouse has not been lit, I have not moved out, and neither has the chair. Sit down."
+text_es = "La corriente no ha vuelto, yo no me he mudado y la silla tampoco. Siéntese."
+text_en = "The power has not come back, I have not moved out, and neither has the chair. Sit down."
 
 [sub_resource type="Resource" id="State_greet_otra_vez_b"]
 script = ExtResource("2_state")

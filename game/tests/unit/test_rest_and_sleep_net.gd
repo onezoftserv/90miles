@@ -180,11 +180,18 @@ func test_the_day_goes_by_only_when_both_wait() -> void:
 	assert_eq(hosts.hint_text(), "%s descansa. [R] y el tiempo vuela" % friend)
 	assert_eq(RunHud.state_word(host.body(net.peer_id(client)), false), TeammateBlock.RESTING_WORD, "their row says it too")
 	var shaded: TerrainQuery = host.body(1).terrain
-	host.body(1).terrain = GridTerrain.new()
+	var sunny := GridTerrain.new()
+	sunny.set_shaded(Rect2i(40, 40, 1, 1))
+	host.body(1).terrain = sunny
 	assert_eq(hosts.hint_text(), "%s descansa. [R] bajo techo" % friend, "out in the sun: where to join them")
 	hosts._states[net.peer_id(client)] = S.DOMINO
 	assert_eq(hosts.hint_text(), "1 de 2 descansan. [R] bajo techo", "somebody at the table does not lie down: they are counted")
 	hosts._states[net.peer_id(client)] = S.WAIT
+	# cinco-dias-despues: with no roof on the island, a friend who lies in the shade lies in the pit they dug.
+	var no_roof := GridTerrain.new()
+	no_roof.shade_by_structure(Vector2i(40, 40), true)
+	host.body(1).terrain = no_roof
+	assert_eq(hosts.hint_text(), "%s descansa. [R] en el hueco" % friend)
 	host.body(1).terrain = shaded
 	await wait_physics_frames(5)
 	assert_eq(rates, [] as Array[float], "the host's player is still at work: the day keeps its pace")

@@ -4,6 +4,10 @@ extends RefCounted
 ## dictionary; island-generation will add a TileMapLayer-backed one. This base class is a
 ## featureless beach.
 
+## cinco-dias-despues: what gives an island its shade, for the words that send somebody to it: a roof somewhere
+## (a ship's deck too), only the mangroves' roots, only the beached car's side, only a pit somebody dug, or nothing.
+enum Shade { ROOF, ROOTS, CAR, PIT, NONE }
+
 ## No cell at all.
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 
@@ -28,6 +32,16 @@ func is_shaded(_cell: Vector2i) -> bool:
 
 ## al-agua: whether any cell of the island gives shade (`is_shaded`).
 func has_shade() -> bool:
+	return false
+
+
+## What gives this island its shade; the roof first, wherever there is one.
+func shade_kind() -> Shade:
+	return Shade.ROOF if has_shade() else Shade.NONE
+
+
+## Whether somebody has a pit dug on the island that the sea has not taken.
+func has_pit() -> bool:
 	return false
 
 

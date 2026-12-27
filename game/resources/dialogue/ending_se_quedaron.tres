@@ -78,8 +78,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_loss_line")])
 script = ExtResource("3_dl")
 id = &"ending_se_quedaron_hint"
 speaker_id = &"narrator"
-text_es = "En el cayo de la tormenta (milla 52) hay una silla vacía. Pasado el ciclón, duerme un día entero en esa casa."
-text_en = "On the storm cay, around mile 52, there's an empty chair. After the hurricane, sleep a whole day in that house."
+text_es = "Si hay casa en el cayo de la tormenta (milla 52), tiene una silla vacía. Pasado el ciclón, duerme ahí un día entero."
+text_en = "If there's a house on the storm cay (mile 52), it has an empty chair. After the hurricane, sleep a whole day in there."
 
 [sub_resource type="Resource" id="State_hint"]
 script = ExtResource("2_ds")

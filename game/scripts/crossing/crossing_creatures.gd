@@ -37,7 +37,7 @@ static func attach(on: Crossing, family: DataEnums.ChainFamily, band: DataEnums.
 	node.world = CreatureWorld.for_crossing(on)
 	on.add_child(node)
 	on.ended.connect(node._on_ended)
-	var creatures: Array[CreatureData] = pool if not pool.is_empty() else _catalog_creatures(session)
+	var creatures: Array[CreatureData] = _of_route(on.route, pool if not pool.is_empty() else _catalog_creatures(session))
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash([node.world.run_seed(), on.sea_seed, NODE_NAME])
 	node.place(roll(creatures, family, band, WeatherManager.phase(), WeatherManager.weather_id(), dice, on.tuning.max_rolled_creatures, node.world.record))
@@ -163,6 +163,14 @@ func _clear() -> void:
 	for creature: Creature in creatures():
 		creature.queue_free()
 	placed.clear()
+
+
+# cinco-dias-despues: `creatures` without the sharks on a route that no shark comes near (the dolphins'), as its
+# plan has no shark of its own.
+static func _of_route(route: RouteData, creatures: Array[CreatureData]) -> Array[CreatureData]:
+	if route == null or route.shark_multiplier > 0.0:
+		return creatures
+	return creatures.filter(func(data: CreatureData) -> bool: return not data.creature_tags.has(DataEnums.CreatureTag.SHARK))
 
 
 static func _allowed(data: CreatureData, record: RunRecord) -> bool:

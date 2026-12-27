@@ -77,6 +77,29 @@ func has_shade() -> bool:
 	return false
 
 
+func shade_kind() -> Shade:
+	if shaded.keys().any(func(cell: Vector2i) -> bool: return not open_shade.has(cell)):
+		return Shade.ROOF
+	var roots: bool = false
+	for cell: Vector2i in cells:
+		if under_deck(cells[cell]):
+			return Shade.ROOF
+		roots = roots or cells[cell] == DataEnums.Terrain.MANGROVE
+	if roots:
+		return Shade.ROOTS
+	# A roof dressed on rock (the bus stop) leaves its cells out of `shaded` (IslandLayout). It is asked after the
+	# roots, for the tarp of the mangroves' hideout hangs among them.
+	if indoors.keys().any(is_indoors):
+		return Shade.ROOF
+	if not open_shade.is_empty():
+		return Shade.CAR
+	return Shade.PIT if has_pit() else Shade.NONE
+
+
+func has_pit() -> bool:
+	return structure_shade.keys().any(func(cell: Vector2i) -> bool: return not TerrainQuery.is_water(terrain_at(cell)))
+
+
 ## bajo-cubierta: a ship's rooms have a roof with no cell of `shaded`: the ship draws herself.
 func is_roofed(cell: Vector2i) -> bool:
 	return shaded.has(cell) or under_deck(terrain_at(cell))

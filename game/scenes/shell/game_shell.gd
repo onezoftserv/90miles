@@ -1991,6 +1991,10 @@ func _on_island_loaded(loaded: SandbarIsland) -> void:
 func _offer_a_stop() -> void:
 	if flow != Flow.RUN or not saves_runs() or clock.call() - _sat_down_s < STOP_AFTER_S:
 		return
+	# cinco-dias-despues: a second window whose run is not in the file has nothing "saved up to here".
+	var saving := RunSaveKeeper.of(session)
+	if session.multiplayer.is_server() and (saving == null or saving.waits()):
+		return
 	_sat_down_s = clock.call()
 	var stopping: CoopSession = session
 	await get_tree().create_timer(STOP_WAITS_S).timeout

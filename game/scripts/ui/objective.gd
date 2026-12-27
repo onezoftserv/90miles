@@ -7,7 +7,7 @@ extends RefCounted
 ## patrol boats. Steps, in the order they are decided:
 ##   FALLEN     en-el-suelo: the local player lies on the ground: what gets them up, and the seconds left. With
 ##              a teammate standing "En el suelo: pide agua · 72 s"; with nobody to help and a cup of their
-##              own "En el suelo: tómate algo · 9 s", without one "En el suelo y sin na' que tomar · 9 s"; at
+##              own "En el suelo: tómate algo · 9 s", without one "En el suelo y sin agua limpia · 9 s"; at
 ##              sea, where nobody drinks, "Sin fuerzas: aguanta hasta tierra · 60 s".
 ##   CAPTIVE    uno-se-apura: the guard has this player: "¡Que te venga a soltar Papo!", or where nobody can (hauled
 ##              aboard the boat, no friend free) "Te agarró la guardia: aguanta".

@@ -463,7 +463,7 @@ func test_solo_a_long_goal_ends_before_a_weather_in_two_rows() -> void:
 	_alone()
 	hud.set_process(false)
 	var row: ObjectiveRow = hud.objective_row
-	row.show_line("En el suelo y sin na' que tomar · 72 s")
+	row.show_line("En el suelo y sin agua limpia · 102 s")
 	var usual: Rect2 = row.get_global_rect()
 	assert_gt(usual.end.x, RunHud.WEATHER_AT[Letra.Size.LARGE].x, "as wide as it takes")
 	hud.weather_panel.visible = true
@@ -476,7 +476,7 @@ func test_solo_a_long_goal_ends_before_a_weather_in_two_rows() -> void:
 	row.show_line("En la orilla. Esperando a: Dayana Caridad R y Papo")
 	assert_lt(row.get_global_rect().end.x, hud.weather_panel.get_global_rect().position.x)
 	assert_eq(row.label.get_theme_font_size(&"font_size"), HudStyle.FONT_PX, "one with no room there is read in the small ones")
-	row.show_line("En el suelo y sin na' que tomar · 72 s")
+	row.show_line("En el suelo y sin agua limpia · 102 s")
 	hud.weather_label.text = "Neblina"
 	hud._dress_weather()
 	assert_eq(row.get_global_rect(), usual, "one row of weather is in nobody's way")

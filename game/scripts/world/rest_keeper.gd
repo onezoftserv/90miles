@@ -209,6 +209,10 @@ const MATE_NOTES: Array[Note] = [Note.NONE, Note.MATE_DRY, Note.MATE_FADING, Not
 const TITLE_KEYS: Dictionary[int, StringName] = {State.SLEEP: &"rest_sleep", State.SIESTA: &"rest_siesta", State.WAIT: &"rest_wait"}
 const HINT_KEYS: Dictionary[int, StringName] = {State.SLEEP: &"rest_hint_sleep", State.SIESTA: &"rest_hint_siesta", State.WAIT: &"rest_hint_wait"}
 
+## cinco-dias-despues: the lines that send somebody to a roof, by what gives this island its shade when it has no
+## roof: each has a line under its key and this ending, but for a standing hint where there is no shade at all.
+const SHADE_SUFFIXES: Dictionary[int, String] = {TerrainQuery.Shade.ROOTS: "_roots", TerrainQuery.Shade.CAR: "_car", TerrainQuery.Shade.PIT: "_pit", TerrainQuery.Shade.NONE: "_bare"}
+
 var tuning: RestTuning = RestTuning.standard()
 ## This peer's screen fade (the shell's). Found by itself when not given; none in a bare test.
 var fade: ScreenFade = null
@@ -282,6 +286,9 @@ var _rest_trends: Dictionary[DataEnums.Meter, MeterTrend] = {}
 var _mate_told: Dictionary[StringName, int] = {}
 var _device: InputLabels.Device = InputLabels.current
 var _text: HudText = null
+# cinco-dias-despues: the ground whose shade was last looked for, and what gives it (`_where_shade_is`).
+var _shade_in: TerrainQuery = null
+var _shade_kind: TerrainQuery.Shade = TerrainQuery.Shade.ROOF
 
 
 ## Every peer: keeps the rest of `session`'s players; `roof_cells` are the cells under a roof. Call
@@ -419,6 +426,8 @@ func note_text(note: int) -> String:
 	if key.is_empty():
 		return ""
 	var locale: String = CoopSession.locale_of(_session)
+	if note == Note.NO_SHADE or note == Note.WAIT_SUN:
+		return _texts().line(_where_shade_is(key, _local_body()), locale)
 	var line: String = _texts().line(key, locale)
 	match note:
 		Note.NO_FIRE:
@@ -990,6 +999,21 @@ func _has_roof(body: PlayerBody) -> bool:
 	return _roof.has(body.cell()) or (body.terrain != null and body.terrain.is_roofed(body.cell()))
 
 
+# cinco-dias-despues: the line under `key` that sends `body` to the shade its island has: the roof's own, the one for
+# its mangroves, for the beached car, for the pit somebody dug or for an island with none; "" where `key` has nothing to say there.
+func _where_shade_is(key: StringName, body: PlayerBody) -> StringName:
+	if body == null or body.terrain == null:
+		return key
+	if body.terrain != _shade_in:
+		_shade_in = body.terrain
+		_shade_kind = body.terrain.shade_kind()
+	elif _shade_kind == TerrainQuery.Shade.PIT or _shade_kind == TerrainQuery.Shade.NONE:
+		# Only a pit comes and goes.
+		_shade_kind = TerrainQuery.Shade.PIT if body.terrain.has_pit() else TerrainQuery.Shade.NONE
+	var there := StringName(key + SHADE_SUFFIXES.get(_shade_kind, ""))
+	return there if _texts().lines.has(there) else &""
+
+
 # A lit fire near enough (el-domino: the table plays by its light).
 func _has_fire(body: PlayerBody) -> bool:
 	return not _fires_near(body).is_empty()
@@ -1445,6 +1469,10 @@ func hint_text() -> String:
 		# te-esperan: friends lie down already, and time only runs faster once everyone does.
 		# la-misma-noche: and it is promised only to the last one up.
 		var party_key: StringName = &"rest_party_more" if why == Note.NONE and asleep < needed - 1 else PARTY_KEYS.get(why, &"rest_party")
+		if why == Note.NO_SHADE or why == Note.WAIT_SUN:
+			party_key = _where_shade_is(party_key, body)
+			if party_key.is_empty():
+				party_key = &"rest_party"
 		var line: String = _texts().line(party_key, CoopSession.locale_of(_session))
 		var words: Array = [asleep, needed]
 		var friend: int = _friend_resting()
@@ -1452,7 +1480,7 @@ func hint_text() -> String:
 			# quien-fue: with two there is nobody to count: it is the friend, by name.
 			line = line.replace(_texts().line(&"rest_party", CoopSession.locale_of(_session)), _texts().line(&"rest_party_one", CoopSession.locale_of(_session)))
 			words = [_session.player_name(friend)]
-		if PARTY_KEYS.has(why):
+		if PARTY_KEYS.has(why) and party_key != &"rest_party":
 			words.append(InputLabels.label_for(ACTION, _device, _texts(), CoopSession.locale_of(_session)))
 		return line % words
 	if why == Note.NONE:
@@ -1460,12 +1488,12 @@ func hint_text() -> String:
 		key = &"rest_hint_storm" if kind == State.WAIT and _blowing() else HINT_KEYS[kind]
 	elif why == Note.WAIT_SUN and body.global_position.distance_to(Objective.leave_point(_session)) <= tuning.wait_hint_tiles * PlayerBody.TILE_SIZE:
 		# la-espera: beside what they leave on, out in the sun: where to wait.
-		key = &"rest_hint_wait_shade"
+		key = _where_shade_is(&"rest_hint_wait_shade", body)
 	elif why == Note.NO_FIRE and _tip_due(body):
 		key = &"rest_night_tip" if needed <= 1 else &"rest_night_tip_party"
 	elif why == Note.NO_SHADE and body.meters.energy < body.meters.tuning.breather_energy_cap:
 		# lo-que-cuesta: worn out at siesta time, out in the sun: where to lie down.
-		key = &"rest_hint_roof"
+		key = _where_shade_is(&"rest_hint_roof", body)
 	if key.is_empty():
 		return ""
 	var locale: String = CoopSession.locale_of(_session)

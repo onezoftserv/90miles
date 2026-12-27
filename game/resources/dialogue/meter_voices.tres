@@ -1668,8 +1668,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_cure_noni_1"), SubResource
 script = ExtResource("3_dl")
 id = &"heat_50_no_shade_1"
 speaker_id = &"player"
-text_es = "¡Qué solazo, y aquí ni un techo! Pa' refrescarme, na' más el agua."
-text_en = "What a sun, and not one roof here! Only the water will cool me."
+text_es = "¡Qué solazo, y aquí ni un techo! Me refresco en el agua."
+text_en = "What a sun, and not one roof here! I'll cool off in the water."
 emotion = 4
 
 [sub_resource type="Resource" id="Line_heat_50_no_shade_2"]
@@ -2102,8 +2102,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"meter_heat_50_bleeding_2"
 speaker_id = &"player"
-text_es = "Un chapuzón no, que la herida gotea y allá abajo hay quien huele. Un techo."
-text_en = "No dip for me: the cut's dripping, and somebody down there has a nose. A roof."
+text_es = "Un chapuzón no, que la herida gotea y allá abajo hay quien huele. Una sombra."
+text_en = "No dip for me: the cut's dripping, and somebody down there has a nose. Some shade."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_meter_heat_50_bleeding_3"]
@@ -2124,8 +2124,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_50_bleeding_1")
 script = ExtResource("3_dl")
 id = &"meter_heat_25_bleeding_1"
 speaker_id = &"player"
-text_es = "¡Un techo, ya! Entre la sangre y el sudor, me 'toy yendo por el tragante."
-text_en = "A roof, now! Between the blood and the sweat, I'm going down the drain."
+text_es = "¡Sombra, ya! Entre la sangre y el sudor, me 'toy yendo por el tragante."
+text_en = "Shade, now! Between the blood and the sweat, I'm going down the drain."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_meter_heat_25_bleeding_2"]
@@ -2988,8 +2988,8 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_stung_at_sea_1"), SubResou
 script = ExtResource("3_dl")
 id = &"health_50_at_sea_1"
 speaker_id = &"player"
-text_es = "En la mar na' sana. A cuidar este pellejo, que no traje otro."
-text_en = "Nothing heals out at sea. I'd better look after this hide, I didn't pack a spare."
+text_es = "En la mar el pellejo no se cura solo. A cuidarlo, que es el único de mi talla."
+text_en = "Out at sea my hide won't heal itself. I'd better mind it: it's the only one in my size."
 
 [sub_resource type="Resource" id="Line_health_50_at_sea_2"]
 script = ExtResource("3_dl")
@@ -3193,8 +3193,8 @@ emotion = 3
 script = ExtResource("3_dl")
 id = &"heat_50_nublao_no_shade_3"
 speaker_id = &"player"
-text_es = "Nubes hay pa' repartir, y sombra ninguna. Al agua, que esa sí la dan por la libre."
-text_en = "Clouds enough for everybody, and no shade at all. Into the water: nobody rations that."
+text_es = "Nubes hay pa' repartir, y techo ninguno. Al agua, que esa sí la dan por la libre."
+text_en = "Clouds enough for everybody, and not one roof. Into the water: nobody rations that."
 emotion = 3
 
 [sub_resource type="Resource" id="State_heat_50_nublao_no_shade"]

@@ -265,7 +265,11 @@ func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: Playe
 		return &"" if key.begins_with(HEAT_KEYS) and _overcast() else held_fast
 	if swims or (spoken.count(wet) > 0 and WET_KEYS.has(key) and _wades(player)):
 		return wet
-	var open: bool = session.terrain != null and not session.terrain.has_shade()
+	var shade: TerrainQuery.Shade = session.terrain.shade_kind() if session.terrain != null else TerrainQuery.Shade.ROOF
+	var open: bool = shade == TerrainQuery.Shade.NONE
+	# cinco-dias-despues: the heat's usual lines name a roof, which roots, a pit and the beached car are not; a burn's
+	# name none, and a wound's ask for shade.
+	var roofless: bool = open if key == BURNT_KEY else shade != TerrainQuery.Shade.ROOF
 	var bleeding := StringName(key + BLEEDING_SUFFIX)
 	if spoken.count(bleeding) > 0 and player.meters.has_status(DataEnums.Status.BLEEDING):
 		return _open_key(spoken, bleeding, open)
@@ -274,14 +278,14 @@ func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: Playe
 		return rained
 	var clouded := StringName(key + CLOUDED_SUFFIX)
 	if spoken.count(clouded) > 0 and _overcast():
-		return _open_key(spoken, clouded, open)
+		return _open_key(spoken, clouded, roofless)
 	if key.begins_with(HEAT_KEYS) and spoken.count(PALM_KEY) > 0 and not _palm_said.has(peer_id) and _by_palm(peer_id, player):
 		_palm_said[peer_id] = true
 		key = PALM_KEY
-	return _open_key(spoken, key, open)
+	return _open_key(spoken, key, roofless)
 
 
-# `key`, or on an island with no shade (`open`) the set `spoken` has for there: it names no roof to go to.
+# `key`, or on an island with no shade or no roof (`open`) the set `spoken` has for there: it names no roof to go to.
 func _open_key(spoken: DeathLines, key: StringName, open: bool) -> StringName:
 	var bare := StringName(key + NO_SHADE_SUFFIX)
 	return bare if open and spoken.count(bare) > 0 else key

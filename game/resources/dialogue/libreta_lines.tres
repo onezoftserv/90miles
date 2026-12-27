@@ -815,8 +815,8 @@ text_en = "The mangrove is like paperwork: in through one channel, out through a
 script = ExtResource("3_dl")
 id = &"libreta_isle_mangrove_maze_2"
 speaker_id = &"player"
-text_es = "Entre estas raíces no corre nadie. El guardia tampoco, así que estamos a mano."
-text_en = "Nobody runs among these roots. The guard doesn't either, so we're even."
+text_es = "Entre estas raíces ni yo corro ni el guardia me ve: estamos a mano."
+text_en = "I can't run among these roots, and the guards can't see me in them: we're even."
 
 [sub_resource type="Resource" id="State_isle_mangrove_maze"]
 script = ExtResource("2_ds")
