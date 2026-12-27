@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `se-ve-al-preso`: the captive is seen all the way (2026-12-27): led down the picture they are drawn beside the soldier and not behind him, with the rope from hand to hand; the squad's dinghy rows round the launch and never through it; whoever is freed climbs out of it over a dry side; the crew gets in one after another over a covered landing too; and the scrap, the marks and the calls stand over a soldier as he is drawn, clear of his cap

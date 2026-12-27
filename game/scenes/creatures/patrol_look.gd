@@ -394,6 +394,22 @@ func _draw_hull(creature: Creature, delta: float) -> void:
 	BoatAfloat.put(hull, AFLOAT_PX if row > 0 else BoatAfloat.UNCUT_Y)
 
 
+## se-ve-al-preso: what the hull covers of the picture as it lies, down to its water line, from the boat's place: by the
+## way it faces, not by the turn it is still drawn in, and whichever way its bow is, so it is the same on every screen.
+func lies_in(creature: Creature) -> Rect2:
+	var side: bool = not _has_ends or CreatureAnim.facing_suffix(creature.facing) == CreatureAnim.SIDE
+	if own_hull or hull == null or hull.sprite_frames == null:
+		return Rect2()
+	if side:
+		var there: Vector2 = _art.hull_offset(false)
+		var back: Vector2 = _art.hull_offset(true)
+		return Rect2(there, Vector2(_art.hull_cell.x, _art.hull_water_row)).merge(Rect2(back, Vector2(_art.hull_cell.x, _art.hull_water_row)))
+	var up: bool = CreatureAnim.facing_suffix(creature.facing) == CreatureAnim.UP
+	var place: Vector3i = _art.hull_up_px if up else _art.hull_down_px
+	var size: Vector2 = hull.sprite_frames.get_frame_texture(&"idle_up" if up else &"idle_down", 0).get_size()
+	return Rect2(-Vector2(place.x, place.y), Vector2(size.x, place.z))
+
+
 # The pixel of the end view drawn that lies on the boat's position, and its water row.
 func _end_place(patrol: PatrolData) -> Vector3i:
 	if own_hull:

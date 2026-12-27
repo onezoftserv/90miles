@@ -165,7 +165,9 @@ func test_solo_the_scrap_is_beside_the_writers_head_and_never_on_it() -> void:
 	var keeper := _notes()
 	var boa := _beside(&"boa", Vector2.ZERO)
 	var paper: Vector2 = keeper.table.scrap.get_size()
-	var free_spot: Vector2 = Vector2(0.0, -keeper.table.scrap_lift_px)
+	# se-ve-al-preso: clear above its head, and the boa's is higher than the least the scrap is lifted.
+	var free_spot := Vector2(0.0, -CreatureLook.top_of(boa) - ApuntesKeeper.OVER_HEAD_PX - paper.y)
+	assert_gt(-free_spot.y, keeper.table.scrap_lift_px)
 	for y: int in range(-40, 41, 4):
 		for x: int in range(-40, 41, 4):
 			boa.global_position = me.global_position + Vector2(x, y)

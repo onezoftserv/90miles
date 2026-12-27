@@ -253,7 +253,7 @@ func _goal(base: Vector2) -> Vector2:
 		_view_from = view_px if view_px.is_finite() else base
 		_frame_t = 0.0
 	_framed_px = framed
-	var own: Vector2 = body.global_position + body.drawn_off
+	var own: Vector2 = body.global_position + DragLook.off_of(body)
 	var rider := BoatRider.of(body)
 	if rider != null:
 		own = rider.global_position

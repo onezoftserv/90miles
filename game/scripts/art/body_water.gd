@@ -84,7 +84,7 @@ func _init(look: PlayerLook) -> void:
 func read(body: PlayerBody, delta: float) -> void:
 	var session := CoopSession.of(body)
 	crossing = Crossing.ridden_by(session, session.peer_of(body)) if session != null else null
-	_now.at = body.global_position + body.drawn_off + _look.ride_px
+	_now.at = body.global_position + body.drawn_off + _look.acts.captive.apart_px + _look.ride_px
 	_now.pushing = Vector2.ZERO
 	_now.hauling = false
 	_now.put = false
@@ -305,12 +305,14 @@ func _read_ground(body: PlayerBody) -> void:
 
 
 # te-llevan-preso: nothing of a led captive's state says that they are in the water: the ground they are led over does.
+# se-ve-al-preso: the ground under their figure, a step off their place.
 func _read_led(body: PlayerBody) -> void:
 	_over = Vector2.ZERO
-	_now.is_in = WaterPassage.In.WATER if TerrainQuery.is_water(body.terrain.terrain_at(body.cell())) else WaterPassage.In.DRY
+	var at: Vector2 = body.position + body.drawn_off + _look.acts.captive.apart_px
+	_now.is_in = WaterPassage.In.WATER if TerrainQuery.is_water(body.terrain.terrain_at(Vector2i((at / WadeDepth.TILE_PX).floor()))) else WaterPassage.In.DRY
 	_now.by = WaterPassage.By.GROUND
 	_now.edge = _now.at
-	_now.depth = WadeDepth.depth_of(body, tuning)
+	_now.depth = WadeDepth.sink_at(body.terrain, at, tuning)
 
 
 func _on_beat(gesture: StringName, _frame: int) -> void:

@@ -6,7 +6,8 @@ extends Node2D
 ## (GuardacostasArt.soldier_look, by place), so the ones who then walk off are the ones who came. Drawing only:
 ## there is no soldier here for any rule.
 ## te-llevan-preso: the ones who take the boat out start from where each of them was last drawn, at the side of the hull
-## they came to, and stand as deep as the water there.
+## they came to, and stand as deep as the water there. se-ve-al-preso: with the water over the landing too, where nobody
+## hauls: they get in from there one after another.
 
 ## The three places in the boat, bow toward +x, and those round it as they haul, from the keel's middle.
 const SEATS: Array[Vector2] = [Vector2(10.0, 1.0), Vector2(1.0, 1.0), Vector2(-11.0, 1.0)]
@@ -50,7 +51,7 @@ func _init() -> void:
 ## Makes the `count` soldiers of a squad, sat or hauling as `on_sand` says. `stands` are the places at the hull that
 ## its soldiers came to, and `drawn` where each of them was last drawn, in absolute pixels.
 func muster(count: int, art: GuardacostasArt, on_sand: bool, stands: Dictionary[int, int] = {}, drawn: Dictionary[int, Vector2] = {}) -> void:
-	hauling = on_sand
+	hauling = on_sand or not drawn.is_empty()
 	_drawn = drawn
 	for index: int in mini(count, SEATS.size()):
 		var look: PlayerLookData = art.soldier_looks[index % art.soldier_looks.size()] if art != null and not art.soldier_looks.is_empty() else null
@@ -107,7 +108,8 @@ func step(delta: float, at: Vector2, mirrored: bool, on_sand: bool, oar: int) ->
 			life.afloat = false
 			life.sunk_px = 0
 		life.loaded = life.loaded and not life.afloat
-		life.step(delta, at + spot if hauling else spot)
+		# se-ve-al-preso: who has not got in yet walks beside it.
+		life.step(delta, at + spot if hauling or out >= 1.0 else spot)
 		if out < 0.5:
 			lift -= PULL_PX * float(oar % 2)
 		life.draw_on(figures[index], spot)

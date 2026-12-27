@@ -6,6 +6,8 @@ extends Sprite2D
 ## is the host's and the boat's drawn way is each peer's own, so the body itself cannot be drawn in a boat that goes:
 ## its own look rests as long as this one stands in for it, and no hull opens round it (BoatAfloat.RIDES). The boat's
 ## drawing says each frame where it sits (`sit`). Drawing only.
+## se-ve-al-preso: freed ashore, they get out over the side as they got in (`get_out`), and their own figure goes on
+## from there, beside the hull (CaptiveLook).
 
 const GROUP: StringName = &"boat_riders"
 ## Out of the water: arms up on the way to the rail, on their knees on the deck, then sat.
@@ -17,12 +19,18 @@ const FLAIL_FPS: float = 9.0
 const FRONT_PX: float = 3.0
 ## Farther from the boat than this, their body went somewhere else meanwhile.
 const NEAR_PX: float = 56.0
+## se-ve-al-preso: from one boat to the other they go no faster than this: the dinghy can lie past the launch's end.
+const ACROSS_PX_S: float = 170.0
+## And from the far side of the launch they are on its deck this far on their way, and go along it from there.
+const ON_DECK_FROM: float = 0.45
 
 var body: PlayerBody = null
 var life: PersonLife = null
 ## How far over the ground they are drawn now, and how far they have come, 0 to 1.
 var lift_px: float = 0.0
 var over: float = 0.0
+## se-ve-al-preso: the side of the hull they get out over (ZERO: they do not).
+var out_by: Vector2i = Vector2i.ZERO
 var _look: PlayerLook = null
 var _from: Vector2 = Vector2.ZERO
 var _from_lift: float = 0.0
@@ -30,6 +38,9 @@ var _age_s: float = 0.0
 var _over_s: float = DinghyCrew.OVER_S
 var _from_water: bool = false
 var _changing: bool = false
+var _changed: bool = false
+var _along: bool = false
+var _given_back: bool = false
 var _splashed: bool = false
 
 
@@ -103,11 +114,20 @@ func holds() -> bool:
 func sit(delta: float, seat: Vector2, lift: float, faces: Vector2 = Vector2.ZERO) -> void:
 	if is_instance_valid(_look):
 		_look.visible = false
+	if out_by != Vector2i.ZERO:
+		# Caught again on the way out: in again from there.
+		out_by = Vector2i.ZERO
+		_start_over()
+	if _changed:
+		_changed = false
+		_over_s = maxf(_over_s, _from.distance_to(seat) / ACROSS_PX_S)
+		_along = _from.y < seat.y
 	_age_s += delta
 	over = clampf(_age_s / _over_s, 0.0, 1.0)
 	var arc: float = LIFT_PX if _from_water else DinghyCrew.OVER_PX
-	var at: Vector2 = _from.lerp(seat, over)
-	lift_px = roundf(lerpf(_from_lift, lift, over) + arc * 4.0 * over * (1.0 - over))
+	var up: float = clampf(over / ON_DECK_FROM, 0.0, 1.0) if _along else over
+	var at := Vector2(lerpf(_from.x, seat.x, over), lerpf(_from.y, seat.y, up))
+	lift_px = roundf(lerpf(_from_lift, lift, up) + arc * 4.0 * up * (1.0 - up))
 	life.heed = faces
 	life.asked = &""
 	life.rest_in(&"sit_down")
@@ -132,6 +152,10 @@ func sit(delta: float, seat: Vector2, lift: float, faces: Vector2 = Vector2.ZERO
 		# Lifted past the hull whichever side of it they swam on.
 		ground = seat.y + (FRONT_PX if over < KNEES_FROM else 0.0)
 		lift_px += ground - at.y
+	elif _along:
+		# Before the hull all the way, never behind its wheelhouse.
+		ground = seat.y
+		lift_px += ground - at.y
 	var here: Vector2 = (get_parent() as Node2D).to_local(Vector2(at.x, ground)).round()
 	life.draw_on(self, here)
 	offset = PlayerPose.OFFSET + Vector2(0.0, -lift_px)
@@ -139,29 +163,75 @@ func sit(delta: float, seat: Vector2, lift: float, faces: Vector2 = Vector2.ZERO
 
 ## From this boat to the one drawn by `boat`: over the side again.
 func change_to(boat: Node2D) -> void:
-	_from = global_position - life.rise
-	_from_lift = lift_px
-	_from_water = false
-	_over_s = DinghyCrew.OVER_S
-	_age_s = 0.0
+	_start_over()
+	_changed = true
 	_changing = true
 	reparent(boat)
 	_changing = false
 
 
-## Out of the boat: their own body shows, stepping over the side to where it stands when that is near.
-func leave() -> void:
-	if is_instance_valid(body) and is_instance_valid(_look):
+# Over a side from where they are drawn now.
+func _start_over() -> void:
+	_from = global_position - life.rise
+	_from_lift = lift_px
+	_from_water = false
+	_along = false
+	_over_s = DinghyCrew.OVER_S
+	_age_s = 0.0
+
+
+## se-ve-al-preso: one frame on the way out over the side `by`, to `to` beside the hull (absolute px), on their feet
+## there. True once they are out.
+func get_out(delta: float, by: Vector2i, to: Vector2) -> bool:
+	if out_by == Vector2i.ZERO:
+		_start_over()
+	out_by = by
+	_age_s += delta
+	over = clampf(_age_s / _over_s, 0.0, 1.0)
+	var at: Vector2 = _from.lerp(to, over)
+	lift_px = roundf(lerpf(_from_lift, 0.0, over) + DinghyCrew.OVER_PX * 4.0 * over * (1.0 - over))
+	life.heed = Vector2.ZERO
+	life.asked = &""
+	life.rest_in(&"idle_down")
+	life.step(delta, Vector2.ZERO)
+	# In the hull they are before its far side, and past half way behind it.
+	var ground: float = maxf(at.y, _from.y) if over < 0.5 else at.y
+	lift_px += ground - at.y
+	life.draw_on(self, (get_parent() as Node2D).to_local(Vector2(at.x, ground)).round())
+	offset = PlayerPose.OFFSET + Vector2(0.0, -lift_px)
+	return over >= 1.0
+
+
+## se-ve-al-preso: how far from the place of their body the figure is drawn, and as much higher or lower as its head is
+## than one's who stands: what is written over them goes along.
+func off() -> Vector2:
+	var lower: float = 0.0
+	if is_instance_valid(_look) and (String(life.animation).begins_with("sit") or String(life.animation).begins_with("crouch")):
+		lower = float(_look.composed.head_anchor(&"crouch") - _look.composed.head_anchor(&"walk"))
+	return global_position - Vector2(0.0, lift_px - lower) - body.global_position
+
+
+## Out of the boat: their own body shows, stepping over the side to where it stands when that is near. se-ve-al-preso:
+## one who got out of `hull` stands beside it already, and stays there until their body is out of it too.
+func leave(hull: DinghyLook = null) -> void:
+	var stays: bool = hull != null and out_by != Vector2i.ZERO and is_instance_valid(body) and not body.left_island
+	if is_instance_valid(body) and is_instance_valid(_look) and not stays:
 		var off: Vector2 = global_position - Vector2(0.0, lift_px) - body.global_position
 		if off.length() <= NEAR_PX and not body.left_island:
 			_look.acts.haul(off, DinghyCrew.OVER_S)
 	_give_back()
+	if stays and is_instance_valid(_look):
+		_look.acts.captive.get_out(body, hull, out_by, global_position - life.rise)
+	remove_from_group(GROUP)
 	visible = false
 	queue_free()
 
 
 # The player's own figure shows again. Whoever is taken is out of sight from then on: nobody else draws them.
 func _give_back() -> void:
+	if _given_back:
+		return
+	_given_back = true
 	if is_instance_valid(_look):
 		_look.visible = true
 	if is_instance_valid(body):

@@ -389,6 +389,11 @@ func test_solo_soldiers_stand_in_the_water_they_are_in() -> void:
 			ground.set_cell(Vector2i(x, y), DataEnums.Terrain.SHALLOWS if x < 8 else DataEnums.Terrain.DEEP)
 	session.terrain = ground
 	var shadow := look.get_node(^"Shadow") as CanvasItem
+	# se-ve-al-preso: clear of the boat he came in first, whichever side of it he got out on.
+	soldier.global_position = session.to_global(Vector2(24.0, 72.0))
+	for i: int in 40:
+		look.step(STEP_S)
+	assert_eq(look.position, Vector2.ZERO)
 	var waded: bool = false
 	for x: int in range(24, 170, 2):
 		var at := Vector2(x, 72.0)

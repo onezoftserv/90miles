@@ -31,6 +31,8 @@ const FIGURE_HALF_PX: float = 9.0
 const HEAD_TALL_PX: float = 17.0
 ## How far the pencil stands out of the scrap: past its far end, and over it.
 const PENCIL_OUT_PX: Vector2 = Vector2(6.0, 3.0)
+## se-ve-al-preso: the air between the top of a creature and what is drawn over it.
+const OVER_HEAD_PX: float = 2.0
 
 var libreta_keeper: LibretaKeeper = null
 var session: CoopSession = null
@@ -180,7 +182,9 @@ func _mark(creature: Creature, row: Apunte) -> void:
 	match row.perk:
 		Apunte.Perk.AWARE_MARK:
 			if row.mark_states.has(state_of(creature)):
-				aware_marks.append(creature.global_position)
+				# se-ve-al-preso: over the figure as it is drawn, and higher over one whose head is higher than the mark.
+				var higher: float = maxf(CreatureLook.top_of(creature) + OVER_HEAD_PX + table.mark_px + 1.0 - table.mark_lift_px, 0.0)
+				aware_marks.append(creature.global_position + CreatureLook.offset_of(creature) - Vector2(0.0, higher))
 		Apunte.Perk.LANDING_MARK:
 			if creature.is_patrol() and LandingWarning.rowing_in(creature):
 				landing_marks.append(LandingWarning.landing_px(creature.landing))
@@ -252,14 +256,15 @@ func on_a_figure(at: Vector2) -> bool:
 static func figure_of(body: PlayerBody) -> Rect2:
 	var look := body.get_node_or_null(^"BodyLook") as BodyLook
 	var top: float = look.head_y() if look != null else 0.0
-	return Rect2(body.global_position + body.drawn_off + Vector2(-FIGURE_HALF_PX, top), Vector2(FIGURE_HALF_PX * 2.0, PlayerLook.FEET_PX - top))
+	return Rect2(body.global_position + PlayerLook.off_of(body) + Vector2(-FIGURE_HALF_PX, top), Vector2(FIGURE_HALF_PX * 2.0, PlayerLook.FEET_PX - top))
 
 
-## The top left corner of the scrap over `watched` (global pixels): over its feet, and beside the head of the one
-## who writes when it would lie on it, on the side the creature is on.
+## The top left corner of the scrap over `watched` (global pixels): over its feet (se-ve-al-preso: over its head, however
+## tall it is), and beside the head of the one who writes when it would lie on it, on the side the creature is on.
 func scrap_at(watched: Creature) -> Vector2:
 	var feet: Vector2 = (watched.global_position + CreatureLook.offset_of(watched)).round()
-	var corner: Vector2 = feet - Vector2(roundf(table.scrap.get_width() * 0.5), table.scrap_lift_px)
+	var lift: float = maxf(table.scrap_lift_px, CreatureLook.top_of(watched) + OVER_HEAD_PX + table.scrap.get_height())
+	var corner: Vector2 = feet - Vector2(roundf(table.scrap.get_width() * 0.5), lift)
 	var writer: PlayerBody = _local_body()
 	if writer == null:
 		return corner

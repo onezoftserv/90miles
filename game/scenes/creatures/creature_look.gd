@@ -44,6 +44,8 @@ const STIR_STEPS: Array[StringName] = [&"rustle", &"alert", &"swarm"]
 ## fuera-de-cuadro: a creature farther than this outside the screen (px) is out of the picture: its look
 ## is worked out every AWAY_S instead of every frame.
 const SCREEN_MARGIN_PX: float = 96.0
+## se-ve-al-preso: the looks that put the figure of a person or a boat off its place themselves.
+const OWN_LOOKS: Array[NodePath] = [^"SquadLook", ^"PatrolLook"]
 const AWAY_S: float = 0.125
 
 @export var art: CreatureArt
@@ -196,10 +198,31 @@ func drawn_lift() -> float:
 
 
 ## The offset of a mark that belongs to `creature`'s body from the creature's place: where its look is
-## drawn, on a client between two synced places, in a lunge or a recoil, up in the air.
+## drawn, on a client between two synced places, in a lunge or a recoil, up in the air. se-ve-al-preso: a soldier at the
+## side of the squad's boat, and a launch on its way in, are where their own looks have them (SquadLook, PatrolLook).
 static func offset_of(creature: Node) -> Vector2:
-	var look := creature.get_node_or_null(^"Look") as CreatureLook if creature != null else null
-	return look.motion.offset + Vector2(0.0, -look.motion.height_px) if look != null else Vector2.ZERO
+	if creature == null:
+		return Vector2.ZERO
+	var off: Vector2 = Vector2.ZERO
+	for own: NodePath in OWN_LOOKS:
+		var figure := creature.get_node_or_null(own) as Node2D
+		off += figure.position if figure != null else Vector2.ZERO
+	var look := creature.get_node_or_null(^"Look") as CreatureLook
+	return off + look.motion.offset + Vector2(0.0, -look.motion.height_px) if look != null else off
+
+
+## se-ve-al-preso: how far over its place (`offset_of`) the top of `creature` is drawn: what is written over it stands
+## clear of that. 0 when nothing says how tall it is.
+static func top_of(creature: Creature) -> float:
+	if creature == null or creature.data == null:
+		return 0.0
+	if creature.is_patrol():
+		return -PatrolLook.top_y()
+	if creature.data.behavior == CreatureData.Behavior.SEARCH_CAPTURE:
+		return -SquadLook.soldier_top_y()
+	var look := creature.get_node_or_null(^"Look") as CreatureLook
+	var entry: CreatureArtEntry = look.art.entry(creature.data.id) if look != null and look.art != null else null
+	return entry.head_px - entry.foot_px if entry != null else 0.0
 
 
 ## ultima-vuelta: whether the creature is drawn looking left, for what stands beside its head.

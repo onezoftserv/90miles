@@ -10,6 +10,7 @@ extends Node2D
 ## (`art_view`): it is placed by the look from the boat's synced state and writes nothing back.
 ## te-llevan-preso: whoever the squad caught sits in it (`riders`), before its crew; it keeps its bow where it was as it
 ## is backed out; and it is let down at the side of the launch, whole and dry until it is on the water.
+## se-ve-al-preso: whoever is freed gets out over a dry side of it, and stands beside it until they walk (`stand_out`).
 
 const NODE_NAME: StringName = &"DinghyLook"
 const ROW: StringName = &"row"
@@ -29,6 +30,9 @@ const ROUND: Rect2 = Rect2(-36.0, -36.0, 72.0, 50.0)
 ## What of it nobody walks through, and how far off that they turn its corners.
 const BLOCKS: Rect2 = Rect2(-26.0, -13.0, 52.0, 21.0)
 const CLEAR_PX: float = 1.0
+## se-ve-al-preso: the sides one who is freed gets out over, the nearest first, and how near to somebody else is too near.
+const WAYS_OUT: Array[Vector2i] = [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]
+const ELBOW_PX: float = 14.0
 
 var sprite: AnimatedSprite2D = null
 ## True when it shows mirrored (rowing toward -x).
@@ -128,32 +132,40 @@ static func way_round(from: Vector2, to: Vector2) -> Vector2:
 	if BLOCKS.has_point(from):
 		# Set down in the hull: out of it first, on the side they are drawn on.
 		return Vector2(from.x, BLOCKS.end.y + CLEAR_PX if from.y >= BLOCKS.get_center().y else BLOCKS.position.y - CLEAR_PX)
-	if not _through(from, to):
+	if not _through(from, to, BLOCKS):
 		return to
-	var round_it: Rect2 = BLOCKS.grow(CLEAR_PX)
+	var past: PackedVector2Array = way_past(from, to, BLOCKS.grow(CLEAR_PX), BLOCKS)
+	# At the first corner already: on to the next.
+	return past[0] if from.distance_to(past[0]) > 0.5 or past.size() == 1 else past[1]
+
+
+## se-ve-al-preso: the way from `from` to `to`, both beside what `blocks` it, without the first of them: straight there,
+## or by the corners of `round_it` that make it the shortest.
+static func way_past(from: Vector2, to: Vector2, round_it: Rect2, blocks: Rect2) -> PackedVector2Array:
+	if not _through(from, to, blocks):
+		return [to]
 	var corners: PackedVector2Array = [round_it.position, Vector2(round_it.end.x, round_it.position.y), round_it.end, Vector2(round_it.position.x, round_it.end.y)]
-	var best: Vector2 = to
+	var best: PackedVector2Array = [to]
 	var best_px: float = INF
 	for first: Vector2 in corners:
-		if _through(from, first):
+		if _through(from, first, blocks):
 			continue
 		for last: Vector2 in corners:
 			var way_px: float = from.distance_to(first) + first.distance_to(last) + last.distance_to(to)
-			if way_px < best_px and not _through(first, last) and not _through(last, to):
-				# At the first corner already: on to the next.
-				best = first if from.distance_to(first) > 0.5 else (last if last != first else to)
+			if way_px < best_px and not _through(first, last, blocks) and not _through(last, to, blocks):
+				best = [first, to] if last == first else [first, last, to]
 				best_px = way_px
 	return best
 
 
-# Whether the straight way from `from` to `to` goes through the hull.
-static func _through(from: Vector2, to: Vector2) -> bool:
+# Whether the straight way from `from` to `to` goes through `blocks`.
+static func _through(from: Vector2, to: Vector2, blocks: Rect2) -> bool:
 	var enters: float = 0.0
 	var leaves: float = 1.0
 	for axis: int in 2:
 		var way: float = to[axis] - from[axis]
-		var low: float = BLOCKS.position[axis] - from[axis]
-		var high: float = BLOCKS.end[axis] - from[axis]
+		var low: float = blocks.position[axis] - from[axis]
+		var high: float = blocks.end[axis] - from[axis]
 		if is_zero_approx(way):
 			if low >= 0.0 or high <= 0.0:
 				return false
@@ -185,14 +197,16 @@ func is_deserted() -> bool:
 
 ## te-llevan-preso: whoever `boat` caught and who has come to its dinghy gets in, and sits there for as long as it has
 ## them; `takes` while anybody still can. Whoever is taken is in it by the host's word, wherever this peer draws them by
-## then: a guest draws them a step behind. Freed ashore, they get out.
+## then: a guest draws them a step behind. Freed ashore, they get out (se-ve-al-preso: over a side, the way they got in).
 func step_riders(delta: float, boat: Creature, takes: bool) -> void:
 	for index: int in range(riders.size() - 1, -1, -1):
 		var rider: BoatRider = riders[index]
 		if is_instance_valid(rider) and rider.holds():
 			continue
 		if is_instance_valid(rider):
-			rider.leave()
+			if _climbs_out(rider, delta):
+				continue
+			rider.leave(self if lies_there() else null)
 		riders.remove_at(index)
 	for node: Node in boat.get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as PlayerBody
@@ -205,10 +219,76 @@ func step_riders(delta: float, boat: Creature, takes: bool) -> void:
 		var made := BoatRider.board(body, self)
 		if made != null:
 			riders.append(made)
+			_comers.erase(body)
 	_let_come(boat)
 	for index: int in riders.size():
+		if not riders[index].holds():
+			continue
 		var seat: Vector2 = CAPTIVES[index % CAPTIVES.size()]
 		riders[index].sit(delta, global_position + Vector2(-seat.x if mirrored else seat.x, seat.y), CAPTIVE_LIFT_PX)
+
+
+# se-ve-al-preso: whoever `rider` stands for is free and gets out over a side of the hull, one frame more of it; false once
+# they are out, or when there is nothing to get out of or nobody to do it.
+func _climbs_out(rider: BoatRider, delta: float) -> bool:
+	if not lies_there() or not is_instance_valid(rider.body) or not rider.body.is_inside_tree() or rider.body.left_island:
+		return false
+	var here: Vector2 = rider.body.global_position + rider.body.drawn_off
+	if rider.out_by == Vector2i.ZERO and not HULL.has_point(here - global_position):
+		return false
+	var by: Vector2i = rider.out_by if rider.out_by != Vector2i.ZERO else way_out(rider.body)
+	return not rider.get_out(delta, by, stand_out(here, by))
+
+
+## se-ve-al-preso: whether it is drawn lying on the beach, to be got out of and to stand beside.
+func lies_there() -> bool:
+	var squad := get_parent().get_node_or_null(^"SquadLook") as SquadLook if is_inside_tree() else null
+	return visible and squad != null and squad.lies_ashore()
+
+
+## se-ve-al-preso: the side of the hull `who` gets out over: a dry one, and one where nobody stands, if there are any.
+func way_out(who: PlayerBody) -> Vector2i:
+	var best: Vector2i = WAYS_OUT[0]
+	var best_worth: int = -1
+	for by: Vector2i in WAYS_OUT:
+		var at: Vector2 = stand_out(global_position, by)
+		var worth: int = (2 if GroundLook.is_dry(self, at) else 0) + (0 if _is_taken(at, who) else 1)
+		if worth > best_worth:
+			best = by
+			best_worth = worth
+	return best
+
+
+func _is_taken(at: Vector2, who: PlayerBody) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
+		var other := node as PlayerBody
+		if other != null and other != who and other.multiplayer == who.multiplayer and other.is_visible_in_tree() and (other.global_position + PlayerLook.off_of(other)).distance_to(at) < ELBOW_PX:
+			return true
+	return false
+
+
+## se-ve-al-preso: where one who got out over the side `by` is drawn while their body is at `here` (absolute px): beside
+## the hull for as long as that is in it, and where it is once it is out.
+func stand_out(here: Vector2, by: Vector2i) -> Vector2:
+	var off: Vector2 = here - global_position
+	var round_it: Rect2 = BLOCKS.grow(CLEAR_PX)
+	if not round_it.has_point(off):
+		return here
+	match by:
+		Vector2i.UP:
+			off.y = round_it.position.y
+		Vector2i.LEFT:
+			off.x = round_it.position.x
+		Vector2i.RIGHT:
+			off.x = round_it.end.x
+		_:
+			off.y = round_it.end.y
+	return global_position + off
+
+
+## se-ve-al-preso: whether one at `at` (absolute px) is past its picture, so it no longer opens round them.
+func is_past(at: Vector2) -> bool:
+	return not SeeThrough.rect_of(sprite).grow(SeeThrough.REACH).has_point(at - global_position)
 
 
 # Whoever is led up to the hull goes in over its side, so it does not open round them on the way either.

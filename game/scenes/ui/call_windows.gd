@@ -404,7 +404,9 @@ func tick(delta: float) -> void:
 		var canvas: Transform2D = shown.speaker.get_global_transform_with_canvas()
 		var aboard := sea_look_of(shown.speaker)
 		var from: Vector2 = aboard.call(&"words_from", shown.speaker) if aboard != null else Vector2(0.0, top_of(shown.speaker))
-		shown.anchor = (to_hud.call(canvas * Vector2(0.0, from.y)) as Vector2).round()
+		# se-ve-al-preso: over the figure, where that is drawn off its place.
+		var off: Vector2 = CreatureLook.offset_of(shown.speaker) if aboard == null else Vector2.ZERO
+		shown.anchor = (to_hud.call(canvas * (Vector2(0.0, from.y) + off)) as Vector2).round()
 		if aboard != null:
 			shown.rect = place_under(shown.anchor, size, avoid_rects + taken, from.x < 0.0)
 		else:

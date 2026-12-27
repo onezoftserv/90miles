@@ -53,7 +53,9 @@ func step(delta: float, body: PlayerBody, on_feet: bool) -> void:
 		clear()
 	_age(delta)
 	# camina-parejo: where its figure is drawn, which on the host is not where a friend's body stands.
-	var here: Vector2 = body.global_position + body.drawn_off
+	# se-ve-al-preso: nor a captive's, who walks a step off whoever leads them.
+	var off: Vector2 = body.drawn_off + CaptiveLook.apart_of(body)
+	var here: Vector2 = body.global_position + off
 	var gone: Vector2 = here - _last if _last.is_finite() else Vector2.ZERO
 	_last = here
 	if not on_feet or gone.length() > LEAP_PX:
@@ -63,7 +65,7 @@ func step(delta: float, body: PlayerBody, on_feet: bool) -> void:
 	if _walked_px < STRIDE_PX or gone == Vector2.ZERO:
 		return
 	_walked_px = 0.0
-	var cell: Vector2i = body.cell()
+	var cell := Vector2i(((body.position + off) / IslandLayout.TILE).floor())
 	if _ground == null or not GroundDust.keeps_prints(_ground.terrain_at(cell)):
 		return
 	_press(here, gone.normalized(), WASHED_S if _by_water(cell) else LIFE_S)

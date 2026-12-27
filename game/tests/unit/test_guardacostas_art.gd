@@ -233,6 +233,11 @@ func test_a_solo_players_spot_lands_three_soldiers_in_three_looks_and_a_beached_
 	var walker: Creature = brain.soldiers[0]
 	var walker_look := walker.get_node(^"SquadLook") as SquadLook
 	walker.set_physics_process(false)
+	# se-ve-al-preso: clear of the boat he came in first, whichever side of it he got out on.
+	walker.position += (dinghy.global_position - boat.global_position).normalized() * 5.0 * TILE
+	for i: int in 40:
+		walker_look.step(0.1)
+	assert_eq(walker_look.position, Vector2.ZERO)
 	for i: int in 4:
 		walker.position += Vector2(4.0, 0.0)
 		walker_look.step(0.1)
