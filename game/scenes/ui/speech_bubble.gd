@@ -346,7 +346,8 @@ func covers_a_hunt() -> bool:
 
 
 # las-letras-en-su-sitio: a plate that has settled keeps its side and its rows. Only one that has been cut for a while,
-# by a window or the picture's edge, looks for a place on the other side, and takes it if all of it can be read there.
+# by a window or the picture's edge, looks for a place on the other side, and takes it if all of it can be read there;
+# with none there either, for one in fewer rows.
 func _mind_the_cut(delta: float) -> void:
 	if not _settled() or _is_whole():
 		_cut_s = 0.0
@@ -362,11 +363,36 @@ func _mind_the_cut(delta: float) -> void:
 		_loose = false
 		return
 	var was_under: bool = _under
-	_under = not was_under
+	var aside: float = _aside_px
+	if _is_whole_on(not was_under) or _fits_in_fewer_rows():
+		return
+	_under = was_under
+	_aside_px = aside
 	_stand_clear()
-	if not _is_whole():
-		_under = was_under
-		_stand_clear()
+
+
+func _is_whole_on(under: bool) -> bool:
+	_under = under
+	_stand_clear()
+	return _is_whole()
+
+
+# el-letrero-vacio: with large letters the sea's own line has two rows, and hung over the first row of what the rider
+# said, with no room for as many rows on either side. In wider and fewer rows it is read: once, and it stays so.
+func _fits_in_fewer_rows() -> bool:
+	if _wide:
+		return false
+	var under: bool = not _under
+	var tall: float = label.size.y
+	_lay(maxf(_most_px, WIDE_PX))
+	_wide = label.size.y < tall and (_is_whole_on(under) or _is_whole_on(not under))
+	if _wide:
+		# It is another shape: on its way there it would slide out of itself.
+		_was_at = Vector2.INF
+		_behind = Vector2.ZERO
+	else:
+		_lay(_most_px)
+	return _wide
 
 
 func _settled() -> bool:
@@ -694,7 +720,9 @@ func _older() -> Array[SpeechBubble]:
 func _place() -> void:
 	var player := get_parent() as PlayerBody
 	if player == null:
-		position = OFFSET + Vector2(0.0, pop_px())
+		# el-letrero-vacio: over a dead friend's crab, and over the name it wears: whose words they are.
+		var crab := get_parent() as CangrejoLook
+		position = Vector2(0.0, (crab.drawn_rect().position.y - TAIL_ROWS - FOOT_PX if crab != null else OFFSET.y) + pop_px())
 		return
 	var look := player.get_node_or_null(NodePath(LOOK_NAME)) as BodyLook
 	# se-te-ve-en-el-cuerpo: over the figure of one who is dragged, or the tail pointed at whoever drags them.

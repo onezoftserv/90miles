@@ -23,6 +23,12 @@ const ROUTES_PATH: NodePath = ^"Routes"
 ## end on one.
 const SENTENCE_ENDS: String = ".!?"
 const SENTENCE_PULL: float = 40.0
+## donde-se-respira: and where no sentence ends that near, to end where one takes a breath: on one of these, or on one
+## of the smaller ones. No page begins with a bracket if it can be helped.
+const CLAUSE_ENDS: String = ";:"
+const CLAUSE_PULL: float = 40.0
+const BREATH_ENDS: String = ",…)"
+const BREATH_PULL: float = 30.0
 ## la-ultima-lectura: what a hint is remembered by among the lines this install's player was told (Perfil.heard_lines):
 ## its route, its words (one that is reworded is new, and the same one of four cays is one) and which run read it.
 const READ_ID: String = "ruta_%s_%x_%d"
@@ -97,21 +103,9 @@ static func pages_of(line: String) -> PackedStringArray:
 	var words: PackedStringArray = line.split(" ", false)
 	var left: int = _page_count(line)
 	while left > 1:
-		var share: float = " ".join(words).length() / float(left)
-		var cut: int = 0
-		var best: float = INF
-		for i: int in range(1, words.size()):
-			var head: String = " ".join(words.slice(0, i))
-			if _page_count(head) > 1:
-				break
-			if _page_count(" ".join(words.slice(i))) > left - 1:
-				continue
-			var off: float = absf(head.length() - share)
-			if SENTENCE_ENDS.contains(head.right(1)):
-				off -= SENTENCE_PULL
-			if off < best:
-				best = off
-				cut = i
+		var cut: int = _cut_of(words, left, false)
+		if cut > 0 and not SENTENCE_ENDS.contains(words[cut - 1].right(1)):
+			cut = _cut_of(words, left, true)
 		if cut == 0:
 			break
 		pages.append(" ".join(words.slice(0, cut)))
@@ -120,6 +114,36 @@ static func pages_of(line: String) -> PackedStringArray:
 	if not words.is_empty():
 		pages.append(" ".join(words))
 	return pages
+
+
+# How many of `words` go on the next page of the `left` there are (0: they cannot be parted): an even share, or what
+# ends a sentence, or with `breaths` a part of one, near it.
+static func _cut_of(words: PackedStringArray, left: int, breaths: bool) -> int:
+	var share: float = " ".join(words).length() / float(left)
+	var cut: int = 0
+	var best: float = INF
+	for i: int in range(1, words.size()):
+		var head: String = " ".join(words.slice(0, i))
+		if _page_count(head) > 1:
+			break
+		if _page_count(" ".join(words.slice(i))) > left - 1:
+			continue
+		var off: float = absf(head.length() - share) - _pull(head.right(1), words[i], breaths)
+		if off < best:
+			best = off
+			cut = i
+	return cut
+
+
+# How many glyphs off an even cut a page may be to end on `last`, with `next` first on the one after.
+static func _pull(last: String, next: String, breaths: bool) -> float:
+	if SENTENCE_ENDS.contains(last):
+		return SENTENCE_PULL
+	if breaths and CLAUSE_ENDS.contains(last):
+		return CLAUSE_PULL
+	if breaths and next.begins_with("("):
+		return -BREATH_PULL
+	return BREATH_PULL if breaths and BREATH_ENDS.contains(last) else 0.0
 
 
 static func _page_count(line: String) -> int:

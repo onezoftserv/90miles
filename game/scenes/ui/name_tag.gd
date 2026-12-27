@@ -227,13 +227,19 @@ func _under_a_sign(words: Rect2) -> bool:
 			continue
 		var from: Vector2 = prompt.to_hud.call(words.position)
 		var drawn := Rect2(from, (prompt.to_hud.call(words.end) as Vector2) - from)
-		if prompt.is_visible_in_tree() and prompt.modulate.a > 0.0 and prompt.prompt_rect().grow(-TOUCH_PX).intersects(drawn):
+		if prompt.is_visible_in_tree() and prompt.modulate.a > 0.0 and _covers(prompt.prompt_rect(), drawn):
 			return true
 		# una-vuelta-mas: nor is half a name left out at the side of the clock or of the meters.
 		for plate: Rect2 in prompt.plates.call() + prompt.avoid.call():
-			if plate.grow(-TOUCH_PX).intersects(drawn):
+			if _covers(plate, drawn):
 				return true
 	return false
+
+
+# Whether `plate` lies on `drawn` by more than its rim. One that has just been made, or has no words yet, is all rim.
+static func _covers(plate: Rect2, drawn: Rect2) -> bool:
+	var inside: Rect2 = plate.grow(-TOUCH_PX)
+	return inside.has_area() and inside.intersects(drawn)
 
 
 ## con-nombre-y-apellido: the strip's colour at `health`, by the steps of the meters' rows.

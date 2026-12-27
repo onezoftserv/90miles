@@ -230,3 +230,8 @@ func test_a_friends_name_gives_way_to_the_prompt() -> void:
 	shell.hud.prompt.plates = func() -> Array[Rect2]: return [Rect2(at - Vector2(4.0, 11.0), Vector2(60.0, 13.0))] as Array[Rect2]
 	tag.refresh()
 	assert_true(tag.label.visible and tag.strip.visible, "a sign that only touches it takes nothing")
+	# el-letrero-vacio: one that has just been made has no size yet: it covers nothing, and says nothing in the log.
+	for empty: Vector2 in [Vector2.ZERO, Vector2(60.0, 0.0), Vector2(3.0, 13.0)]:
+		shell.hud.prompt.plates = func() -> Array[Rect2]: return [Rect2(at, empty)] as Array[Rect2]
+		tag.refresh()
+		assert_true(tag.label.visible and tag.strip.visible, "%s" % empty)
