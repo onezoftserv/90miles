@@ -43,16 +43,16 @@ var _mark: Mark = Mark.NONE
 
 ## The trend for `meter` with thresholds from `tuning`: one arrow at about the meter's resting drain,
 ## two at its fast one. Sed: resting, then halfway to the sun's or the swim's drain. Hambre: resting,
-## then halfway to working. Salud: a bleed, then half of dying of thirst. Ánimo: a night alone, then
-## twice that; it rises from what a friend's company gives. Calor: half its rise or fall, and never two arrows.
+## then halfway to working. Salud: a bleed, then half of dying of thirst. Ánimo: a friend down or a night alone,
+## whichever takes less, then twice a night alone; it rises from what a friend's company gives. Calor: a third of
+## its rise, which a fire at noon gives in the shade, or half its fall, and never two arrows.
 static func for_meter(meter: DataEnums.Meter, tuning: SurvivalTuning) -> MeterTrend:
 	var trend := MeterTrend.new()
 	if tuning == null:
 		return trend
 	match meter:
 		DataEnums.Meter.THIRST:
-			trend.slow_per_s = tuning.thirst_per_s * SLACK
-			trend.fast_per_s = tuning.thirst_per_s * (1.0 + minf(tuning.thirst_sun_factor, tuning.thirst_swim_factor)) / 2.0 * SLACK
+			trend.pace_thirst(tuning, false)
 		DataEnums.Meter.HUNGER:
 			trend.slow_per_s = tuning.hunger_per_s * SLACK
 			trend.fast_per_s = tuning.hunger_per_s * (1.0 + tuning.hunger_work_factor) / 2.0 * SLACK
@@ -60,7 +60,8 @@ static func for_meter(meter: DataEnums.Meter, tuning: SurvivalTuning) -> MeterTr
 			trend.slow_per_s = tuning.bleeding_health_per_s * SLACK
 			trend.fast_per_s = tuning.dry_health_per_s / 2.0
 		DataEnums.Meter.MORALE:
-			trend.slow_per_s = tuning.morale_alone_night_per_s * SLACK
+			var friend_down: float = PartyTuning.standard().downed_teammate_morale_per_s
+			trend.slow_per_s = (minf(tuning.morale_alone_night_per_s, friend_down) if friend_down > 0.0 else tuning.morale_alone_night_per_s) * SLACK
 			trend.fast_per_s = tuning.morale_alone_night_per_s * 2.0
 			# por-que-se-mueve: company, a cross and a fire lift Ánimo slowly, and it shows that they do.
 			trend.rise_per_s = tuning.morale_company_per_s * SLACK
@@ -68,10 +69,20 @@ static func for_meter(meter: DataEnums.Meter, tuning: SurvivalTuning) -> MeterTr
 		DataEnums.Meter.HEAT:
 			trend.slow_per_s = tuning.heat_fall_per_s / 2.0
 			trend.fast_per_s = INF
-			trend.rise_per_s = tuning.heat_rise_per_s / 2.0
+			trend.rise_per_s = tuning.heat_rise_per_s / 3.0 * SLACK
 			return trend
 	trend.rise_per_s = trend.slow_per_s
 	return trend
+
+
+## Sed's thresholds, for a party's player or, a-solas, for one with nobody else in the run (`MeterContext.lone`), who
+## is thirstier at every hour. Measured against a party's rest, a background's own wear on top kept the two arrows of
+## the sun on show for ever after, in the shade and asleep.
+func pace_thirst(tuning: SurvivalTuning, lone: bool) -> void:
+	var rests_per_s: float = tuning.thirst_per_s * (tuning.thirst_lone_factor if lone else 1.0)
+	slow_per_s = rests_per_s * SLACK
+	fast_per_s = rests_per_s * (1.0 + minf(tuning.thirst_sun_factor, tuning.thirst_swim_factor)) / 2.0 * SLACK
+	rise_per_s = slow_per_s
 
 
 ## Forgets the body: the next values start a new window (a rebind, a spectate switch, a death).

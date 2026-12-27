@@ -172,6 +172,29 @@ func test_a_client_refused_in_the_afternoon_reads_what_helps() -> void:
 	assert_false(_keeper(host).note_text(RestKeeper.Note.NOT_TIME).contains("Mientras"), "the rested host has no use for it")
 
 
+func test_a_client_reads_the_music_a_friend_plays_and_the_sea_water_they_drank() -> void:
+	var host := net.add_host(_by_a_fire)
+	var client := await net.join(_by_a_fire)
+	assert_not_null(client)
+	if client == null:
+		return
+	net.silence_input()
+	var peer: int = net.peer_id(client)
+	var theirs := _bars(client, peer)
+	var body := host.body(peer)
+	body.meters.morale = 40.0
+	body.meters.energy = 60.0
+	# Only the host knows what they drank: their own screen has how fast Sed falls.
+	body.meters.add_over_time(M.THIRST, -30.0, 120.0)
+	host.body(1).background_id = &"musico"
+	var sabor := Sabor.of(host.body(1))
+	sabor.value = sabor.tuning.max_value
+	assert_true(sabor.play())
+	assert_true(await wait_until(func() -> bool: return theirs.why_key(M.MORALE) == MeterWhy.MUSIC, TIMEOUT_S), "a song gives more than company: %s" % theirs.why_key(M.MORALE))
+	assert_true(await wait_until(func() -> bool: return theirs.why_key(M.ENERGY) == MeterWhy.MUSIC, TIMEOUT_S), "the bolero gives strength too")
+	assert_true(await wait_until(func() -> bool: return theirs.why_key(M.THIRST) == MeterWhy.SALT, 2.0 * TIMEOUT_S), "and the salt takes water: %s" % theirs.why_key(M.THIRST))
+
+
 # --- at sea -------------------------------------------------------------------------------------------
 
 func test_a_client_in_the_water_is_told_in_time_on_its_own_screen() -> void:

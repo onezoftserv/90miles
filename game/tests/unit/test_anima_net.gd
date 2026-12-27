@@ -82,3 +82,21 @@ func test_a_promise_made_on_the_host_reaches_the_players_own_peer_and_a_joiner()
 	host.body(id).meters.harm(500.0, DeathCause.OTHER)
 	assert_true(await wait_until(func() -> bool: return mine.meters.promise == SurvivalMeters.Promise.KEPT, TIMEOUT_S))
 	assert_false(mine.meters.dead)
+
+
+func test_a_client_on_the_next_shore_points_for_the_friend_who_stayed() -> void:
+	var host := net.add_host()
+	var client := await net.join()
+	assert_not_null(client)
+	if client == null:
+		return
+	assert_true(await net.settle())
+	_listen(host, "host")
+	_listen(client, "client")
+	var id: int = net.peer_id(client)
+	var at: Vector2 = host.body(CoopSession.HOST_ID).position + Vector2(16.0, 0.0)
+	for peer: CoopSession in [host, client]:
+		IslandArrival.hold(peer.body(id))
+	client.ask_anima(A.POINT, at)
+	assert_true(await wait_until(func() -> bool: return heard["client"].size() == 1 and heard["host"].size() == 1, TIMEOUT_S), "both draw it")
+	assert_eq(heard["host"][0], [id, A.POINT, at, at])

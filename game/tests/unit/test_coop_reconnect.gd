@@ -146,7 +146,7 @@ func test_solo_has_nobody_to_take_over() -> void:
 	session.start()
 	var mine := session.body(CoopSession.HOST_ID)
 	watch_signals(session)
-	session.request_join("Papo", papo.id, papo.secret)
+	session.request_join("Papo", papo.id, papo.public_key())
 	await wait_process_frames(2)
 	assert_signal_not_emitted(session, "player_rebound", "nothing is taken over")
 	assert_signal_not_emitted(session, "player_disconnected", "nobody is dropped")
@@ -221,7 +221,7 @@ func test_someone_elses_id_cannot_take_the_body() -> void:
 	var papo_body := await _papo_drops(host)
 	if papo_body == null:
 		return
-	var impostor := await net.join(_as(PlayerIdentity.from(papo.id, PlayerIdentity.create().secret), "Chino"))
+	var impostor := await net.join(_as(PlayerIdentity.from(papo.id, PlayerIdentity.create().key), "Chino"))
 	assert_not_null(impostor)
 	if impostor == null:
 		return

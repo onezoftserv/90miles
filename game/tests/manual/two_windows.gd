@@ -187,7 +187,10 @@ func _run(words: PackedStringArray) -> bool:
 					meters.set(meter, 100.0)
 		"launch":
 			var crew: Array[PlayerBody] = []
-			for peer: int in session.peer_ids():
+			# launch [route] [players]: those players, or everybody.
+			for rider: String in words.slice(2):
+				crew.append(_player(rider))
+			for peer: int in session.peer_ids() if crew.is_empty() else []:
 				crew.append(session.body(peer))
 			var routes := session.get_node(^"Routes") as IslandRoutes
 			var route: RouteData = routes._route(StringName(words[1]) if words.size() > 1 else &"raft")

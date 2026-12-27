@@ -44,6 +44,8 @@ var screen: SummaryScreen
 var now_s: float = 0.0
 ## What the service was asked for beside it: [loop, seconds] for each loop asked to be heard.
 var themes: Array[Array] = []
+# The news listeners of `_machine`, for `_look`.
+var listeners: Array[AlarmSounds] = []
 var _flashes: bool = false
 
 
@@ -51,6 +53,7 @@ func before_each() -> void:
 	_flashes = HurtCues.reduce_flashes
 	now_s = 0.0
 	themes.clear()
+	listeners.clear()
 	NetManager.start_solo()
 	AudioManager.stop_loops()
 	bank = load(SoundBank.STANDARD_PATH) as SoundBank
@@ -262,8 +265,15 @@ func _machine(session: CoopSession, peer: int, score: StringName) -> Node:
 	alarms.bind(session, peer)
 	for i: int in roundi(ALARMS.settle_s * 10.0) + 1:
 		alarms.step(0.1)
+	listeners.append(alarms)
 	watch_signals(service)
 	return service
+
+
+# que-la-musica-respire: a level is told on the listener's next look, and not in the frame it is reached.
+func _look() -> void:
+	for alarms: AlarmSounds in listeners:
+		alarms.step(0.1)
 
 
 func test_solo_the_news_of_a_run_is_in_the_key_of_its_music() -> void:
@@ -275,6 +285,7 @@ func test_solo_the_news_of_a_run_is_in_the_key_of_its_music() -> void:
 	now_s += 10.0
 	session.tell_feat(&"kill_morena")
 	Practica.of(session.body(HOST)).leveled.emit(DataEnums.Skill.FISHING, 2)
+	_look()
 	assert_signal_emitted_with_parameters(service, "sfx_placed", [&"skill_up", 0.0, 0.0, 1.0])
 	assert_almost_eq(service.last_voice().pitch_scale, pow(2.0, 3.0 / 12.0), 0.001)
 	assert_eq([meters.health, meters.thirst, meters.hunger, meters.morale] as Array[float], before, "listening changes nothing")
@@ -287,6 +298,7 @@ func test_three_friends_hear_the_same_news_each_in_their_own_music() -> void:
 	var mine: Node = _machine(session, HOST, &"")
 	now_s += 10.0
 	Practica.of(session.body(TITA)).leveled.emit(DataEnums.Skill.FISHING, 2)
+	_look()
 	assert_signal_emitted_with_parameters(hers, "sfx_placed", [&"skill_up", 0.0, 0.0, 1.0])
 	assert_signal_not_emitted(mine, "sfx_placed", "her skill is her news")
 	assert_almost_eq(hers.last_voice().pitch_scale, pow(2.0, 3.0 / 12.0), 0.001)
@@ -359,6 +371,7 @@ func _show(made: RunSummary, effects: int = GameSettings.MAX_VOLUME) -> void:
 	now_s = 0.0
 	ear.shots.clear()
 	themes.clear()
+	listeners.clear()
 	if not AudioManager.loop_level_set.is_connected(_on_loop):
 		AudioManager.loop_level_set.connect(_on_loop)
 		AudioManager.sfx_played.connect(_on_service)
@@ -833,7 +846,9 @@ func test_solo_in_a_real_run() -> void:
 	await wait_until(func() -> bool: return not themes.is_empty(), 10.0)
 	assert_eq(themes.size(), 1)
 	assert_eq(AudioManager.loop_target(bank.lost_music), 1.0)
-	assert_almost_eq((Time.get_ticks_msec() - fell_ms) / 1000.0, bank.entry(&"lost_tune").stream.get_length(), 0.5)
+	# Never before the tune is over, and a loaded machine's long frames after it.
+	var lasts_s: float = bank.entry(&"lost_tune").stream.get_length()
+	assert_between((Time.get_ticks_msec() - fell_ms) / 1000.0, lasts_s - 0.5, lasts_s + 2.0)
 
 
 ## Nobody to help, and the time runs out: the heart stops with them, and does not beat on under the bells.

@@ -212,9 +212,10 @@ func _step_worn(delta: float) -> void:
 
 func _step_act() -> void:
 	# A note may cover the row while the name is up: it comes back, and is not news twice.
+	# que-la-musica-respire: under the screen of a landing nobody reads it yet, and the landing's own tune plays.
 	if not is_instance_valid(miles) or not miles.announcing():
 		_act_shown = false
-	elif not _act_shown and miles.is_visible_in_tree():
+	elif not _act_shown and miles.is_visible_in_tree() and not ScreenFade.hides(self):
 		_act_shown = true
 		out.play(tuning.act_id)
 

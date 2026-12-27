@@ -34,7 +34,7 @@ When the crossing that lands the party ends with Felo's thing come ashore, the h
 ## MODIFIED Requirements
 
 ### Requirement: The host's next number
-When a run is built by the player who hosts it or plays alone, and neither a kept run nor anything else gives its number, the game SHALL draw eight numbers, the first as before and the rest from it, and start the run with the best of the eight. A number that deals something this player is not up to yet SHALL be passed over while they are drawn, and never be one of the eight: a neighbour ("A neighbour's turn") in a profile's first 2 trips; Felo ("Felo's turn") in the first trip the book itself has seen begin, and somebody for the raft ("The raft's turn") in the first 4 of those, so whoever comes from an older version, whose book is new, has those trips without them too. After 400 numbers drawn the eight are filled with whatever comes next. Of the eight, a number whose first two islands would both show the looks the last trip marked there SHALL come after every other; then the more points the better, 3 for each thing due on islands 1 and 2 and 1 for each due further on, counted to 3 at most; and among equals the first drawn. A thing is due when the book never marked it or it has waited more than 10 trips ("The book of what came out"). The first trip of a profile SHALL count no points: it starts with the first of the eight. Choosing SHALL write nothing, SHALL draw once from the global dice, SHALL never give 0, and SHALL not look at the secret cay, the party's size or anybody's results. The numbers in this requirement are data. A guest's book plays no part. With exactly 1 player offline it is the player's own book.
+When a run is built by the player who hosts it or plays alone, and neither a kept run nor anything else gives its number, the game SHALL draw eight numbers, the first as before and the rest from it, and start the run with the best of the eight. A number that deals something this player is not up to yet SHALL be passed over while they are drawn, and never be one of the eight: a neighbour ("A neighbour's turn") in a profile's first 2 trips; Felo ("Felo's turn") in the first trip the book itself has seen begin, and somebody for the raft ("The raft's turn") in the first 4 of those, so whoever comes from an older version, whose book is new, has those trips without them too. After 400 numbers drawn the eight are filled with whatever comes next. Of the eight, a number whose first two islands would both show the looks the last trip marked there SHALL come after every other; then the more points the better, 3 for each thing due on islands 1 and 2 and 1 for each due further on, each thing once and at its nearest place, those further on counted to 2 at most and all together to 3; and among equals the first drawn. A thing is due when the book never marked it or it has waited more than 10 trips ("The book of what came out"). The first trip of a profile SHALL count no points: it starts with the first of the eight. Choosing SHALL write nothing, SHALL draw once from the global dice, SHALL never give 0, and SHALL not look at the secret cay, the party's size or anybody's results. The numbers in this requirement are data. A guest's book plays no part. With exactly 1 player offline it is the player's own book.
 
 #### Scenario: Solo, not the same two islands again
 - **GIVEN** one offline player whose last trip showed the crescent and the standard coast cay
@@ -46,8 +46,13 @@ When a run is built by the player who hosts it or plays alone, and neither a kep
 - **WHEN** a run is started
 - **THEN** it starts with the fifth
 
+#### Scenario: Solo, somebody who never gets far
+- **GIVEN** one offline player with 30 trips who never passed island 3, and eight numbers that all bring many things due further on, of which only the fourth has the wedding, due, on island 2
+- **WHEN** a run is started
+- **THEN** it starts with the fourth
+
 #### Scenario: Solo, no prize for a crowd
-- **GIVEN** the same book with two things due, and eight numbers of which the second brings one of them on island 2 and the sixth brings both
+- **GIVEN** one offline player with 30 trips, whose book marks everything on trip 29 but two things, both marked on trip 12, and eight numbers of which the second brings one of them on island 2 and the sixth brings both
 - **WHEN** a run is started
 - **THEN** it starts with the second
 

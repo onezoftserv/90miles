@@ -11,7 +11,10 @@ extends Node
 ##   warned shark fin not yet shooed. The viewer is this peer's own player; one who is dead or gone
 ##   hears no danger.
 ## - DangerState holds the danger through gaps (the hold times), so the stem never flickers.
-## - The patrol's march follows the nearest patrol boat in steps (`patrol_level`).
+## - The patrol's march follows the nearest patrol boat in steps (`patrol_level`). que-la-musica-respire: with none in
+##   reach it stays at its lowest if one is back within seconds, so a boat that comes and goes at the edge is one march.
+## - que-la-musica-respire: a danger that has been far from the viewer for long is played softer (`danger_level`), and
+##   in full again the moment something of it comes near.
 ## - la-banda: each stem is a whole piece of music now, in its own key and time, so one plays at a time: the
 ##   danger's over the patrol's (`patrol_level_in_danger` is 0). Over every other music of the run it is
 ##   their turn in the sound bank that decides (la-vitrola; the calm of the night is Vitrola's).
@@ -19,7 +22,12 @@ extends Node
 ##   patrol stems).
 ## A stem the sound bank does not have stays silent (AudioManager.set_music_level).
 
+## How a threat stands to this peer's player: none, one somewhere on the island, one within reach.
+enum Threat { NONE, FAR, NEAR }
+
 const TILE_PX: float = 16.0
+## The danger eases in steps of this much of its level.
+const EASE_STEP: float = 0.05
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -31,6 +39,9 @@ var state: DangerState = DangerState.new()
 
 var _bound: bool = false
 var _patrol_step: int = 0
+# que-la-musica-respire: seconds since a boat was last in reach, and of danger with nothing near.
+var _gone_s: float = 0.0
+var _far_s: float = 0.0
 var _near: Dictionary[StringName, bool] = {}
 var _island: Dictionary[StringName, bool] = {}
 
@@ -57,6 +68,7 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 	_index_states()
 	state.reset()
 	_patrol_step = 0
+	_far_s = 0.0
 	_bound = true
 	step(0.0)
 
@@ -65,12 +77,54 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session) or tuning == null:
 		return
-	state.step(threat_now(), delta, tuning)
-	_patrol_step = next_patrol_step(_patrol_step, patrol_raw(), tuning)
+	var threat: Threat = threat_kind()
+	state.step(threat != Threat.NONE, delta, tuning)
+	_far_s = 0.0 if threat == Threat.NEAR or not state.danger else _far_s + delta
+	_step_patrol(delta)
 	if boss_near():
 		_send(0.0, 0.0, tuning.boss_level)
 	else:
-		_send(tuning.danger_level if state.danger else 0.0, patrol_level(), 0.0)
+		_send(danger_level(), patrol_level(), 0.0)
+
+
+func _step_patrol(delta: float) -> void:
+	var next: int = next_patrol_step(_patrol_step, patrol_raw(), tuning)
+	_gone_s = 0.0 if next > 0 else _gone_s + delta
+	_patrol_step = 1 if next == 0 and _patrol_step > 0 and _comes_back() else next
+
+
+# que-la-musica-respire: whether a boat is heard again before the march has gone without one for `patrol_hold_s`. A march
+# that no boat takes up again ends with its boat.
+func _comes_back() -> bool:
+	var body: PlayerBody = _viewer()
+	return body != null and _riding() == null \
+			and march_due(PatrolForecast.boats_of(session), body.global_position, EarClock.world_s(tuning.patrol_hold_s - _gone_s), tuning)
+
+
+## que-la-musica-respire: whether whoever stands at `at_px` begins to hear the march of one of `boats` in less than
+## `within_s` seconds of the world: its lap brings it near, or it is over the horizon for long enough. Vitrola asks too.
+static func march_due(boats: Array[Node], at_px: Vector2, within_s: float, numbers: DangerMusicTuning) -> bool:
+	for node: Node in boats:
+		var boat := node as Creature
+		if boat == null or boat.data == null or boat.data.patrol == null:
+			continue
+		var horizon_s: float = PatrolForecast.seconds_to_horizon(boat, numbers.patrol_first_s(boat.data.patrol.horizon_warning_s))
+		if horizon_s >= 0.0 and horizon_s < within_s:
+			return true
+		if PatrolForecast.seconds_to_reach(boat, at_px, numbers.patrol_first_tiles(), within_s) >= 0.0:
+			return true
+	return false
+
+
+## The level asked of the danger stem now (0 to 1). que-la-musica-respire: with nothing near for `ease_after_s`, down to
+## `ease_level` over `ease_over_s`.
+func danger_level() -> float:
+	if not state.danger:
+		return 0.0
+	if _far_s <= tuning.ease_after_s:
+		return tuning.danger_level
+	var eased: float = minf((_far_s - tuning.ease_after_s) / maxf(tuning.ease_over_s, 0.001), 1.0)
+	return snappedf(lerpf(tuning.danger_level, tuning.danger_level * tuning.ease_level, eased), EASE_STEP)
 
 
 ## el-ambiente: whether a boss's bar shows for this peer's player now.
@@ -94,25 +148,34 @@ func in_danger() -> bool:
 
 ## Whether a real threat is engaged on this peer's player now.
 func threat_now() -> bool:
+	return threat_kind() != Threat.NONE
+
+
+## The nearest kind of threat engaged on this peer's player now.
+func threat_kind() -> Threat:
 	if tuning == null or not is_instance_valid(session):
-		return false
+		return Threat.NONE
 	var body: PlayerBody = _viewer()
 	if body == null:
-		return false
+		return Threat.NONE
 	var crossing: Crossing = _riding()
 	if crossing != null and shark_near(crossing, tuning):
-		return true
+		return Threat.NEAR
+	var found: Threat = Threat.NONE
 	var reach_px: float = (tuning.disengage_tiles if state.danger else tuning.engage_tiles) * TILE_PX
 	for node: Node in session.entities.get_children():
 		var creature := node as Creature
 		if creature == null or creature.is_queued_for_deletion() or creature.data == null:
 			continue
 		var key: StringName = key_of(creature)
+		var away_px: float = creature.global_position.distance_to(body.global_position)
+		if _near.has(key) and away_px <= reach_px:
+			return Threat.NEAR
 		if crossing == null and _island.has(key):
-			return true
-		if _near.has(key) and creature.global_position.distance_to(body.global_position) <= reach_px:
-			return true
-	return false
+			if away_px <= tuning.ease_beyond_tiles * TILE_PX:
+				return Threat.NEAR
+			found = Threat.FAR
+	return found
 
 
 ## The key `creature`'s synced state is listed under ("NIGHT_RAID.MARCH"), read as every peer can.
