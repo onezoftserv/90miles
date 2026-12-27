@@ -3263,9 +3263,129 @@ state = &"heat_25_bleeding_no_shade"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_25_bleeding_no_shade_1"), SubResource("Line_heat_25_bleeding_no_shade_2"), SubResource("Line_heat_25_bleeding_no_shade_3")])
 
+[sub_resource type="Resource" id="Line_heat_50_preso_1"]
+script = ExtResource("3_dl")
+id = &"heat_50_preso_1"
+speaker_id = &"player"
+text_es = "El guardia 'tá al mismo sol que yo, y con botas. No sé quién cogió a quién."
+text_en = "The guard's in the same sun as me, and in boots. Hard to say who caught who."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_heat_50_preso_2"]
+script = ExtResource("3_dl")
+id = &"heat_50_preso_2"
+speaker_id = &"player"
+text_es = "Sudo tanto que la soga ya me baila. Que no se entere nadie."
+text_en = "I'm sweating so much the rope's coming loose. Not a word to anybody."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_heat_50_preso_3"]
+script = ExtResource("3_dl")
+id = &"heat_50_preso_3"
+speaker_id = &"player"
+text_es = "El guardia da una sombrita finita, y ahí 'toy yo."
+text_en = "The guard casts a skinny bit of shade, and I'm standing right in it."
+emotion = 5
+
+[sub_resource type="Resource" id="State_heat_50_preso"]
+script = ExtResource("2_ds")
+state = &"heat_50_preso"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_50_preso_1"), SubResource("Line_heat_50_preso_2"), SubResource("Line_heat_50_preso_3")])
+
+[sub_resource type="Resource" id="Line_heat_25_preso_1"]
+script = ExtResource("3_dl")
+id = &"heat_25_preso_1"
+speaker_id = &"player"
+text_es = "El sol me 'tá interrogando, y yo le confieso to'."
+text_en = "The sun's interrogating me, and I'm confessing everything."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_heat_25_preso_2"]
+script = ExtResource("3_dl")
+id = &"heat_25_preso_2"
+speaker_id = &"player"
+text_es = "Si me desmayo, el informe lo llena el guardia. Y son cinco copias."
+text_en = "If I faint, the guard fills out the report. And it's five copies."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_heat_25_preso_3"]
+script = ExtResource("3_dl")
+id = &"heat_25_preso_3"
+speaker_id = &"player"
+text_es = "O me sueltan o me viran, que de este lao ya 'toy."
+text_en = "Let me go or flip me over: this side's done."
+emotion = 5
+
+[sub_resource type="Resource" id="State_heat_25_preso"]
+script = ExtResource("2_ds")
+state = &"heat_25_preso"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_heat_25_preso_1"), SubResource("Line_heat_25_preso_2"), SubResource("Line_heat_25_preso_3")])
+
+[sub_resource type="Resource" id="Line_sunstroke_preso_1"]
+script = ExtResource("3_dl")
+id = &"sunstroke_preso_1"
+speaker_id = &"player"
+text_es = "Veo el doble de guardias. O me dio el sol, o llegó el relevo."
+text_en = "I'm seeing twice the guards. Either it's the sun, or the next shift showed up."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_sunstroke_preso_2"]
+script = ExtResource("3_dl")
+id = &"sunstroke_preso_2"
+speaker_id = &"player"
+text_es = "La arena se me va pa' un lao. Que me aguante el guardia, que pa' eso me agarró."
+text_en = "The sand keeps sliding to one side. Let the guard hold me up: that's what all the grabbing was for."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_sunstroke_preso_3"]
+script = ExtResource("3_dl")
+id = &"sunstroke_preso_3"
+speaker_id = &"player"
+text_es = "El sol me tumbó sin leerme los cargos."
+text_en = "The sun knocked me flat and never read me the charges."
+emotion = 5
+
+[sub_resource type="Resource" id="State_sunstroke_preso"]
+script = ExtResource("2_ds")
+state = &"sunstroke_preso"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_sunstroke_preso_1"), SubResource("Line_sunstroke_preso_2"), SubResource("Line_sunstroke_preso_3")])
+
+[sub_resource type="Resource" id="Line_burnt_preso_1"]
+script = ExtResource("3_dl")
+id = &"burnt_preso_1"
+speaker_id = &"player"
+text_es = "El sol me pintó de rojo, pa' que no me pierdan de vista. Sábila, cuando me suelten."
+text_en = "The sun painted me red so they won't lose sight of me. Aloe, once they let me go."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_burnt_preso_2"]
+script = ExtResource("3_dl")
+id = &"burnt_preso_2"
+speaker_id = &"player"
+text_es = "El guardia me agarró por un brazo, y era el quemao. Sábila, cuando me suelten."
+text_en = "The guard grabbed me by the arm, and it was the burned one. Aloe, once they let me go."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_burnt_preso_3"]
+script = ExtResource("3_dl")
+id = &"burnt_preso_3"
+speaker_id = &"player"
+text_es = "Me pica to' el pellejo, y yo con las manos amarrás. Sábila, cuando me suelten."
+text_en = "I itch all over, and my hands are tied. Aloe, once they let me go."
+emotion = 5
+
+[sub_resource type="Resource" id="State_burnt_preso"]
+script = ExtResource("2_ds")
+state = &"burnt_preso"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_burnt_preso_1"), SubResource("Line_burnt_preso_2"), SubResource("Line_burnt_preso_3")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de los medidores"
 kind = 7
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade"), SubResource("State_bleeding_in_water"), SubResource("State_heat_50_at_sea"), SubResource("State_heat_25_at_sea"), SubResource("State_burnt_noche"), SubResource("State_heat_50_nublao"), SubResource("State_heat_25_nublao"), SubResource("State_burnt_nublao"), SubResource("State_heat_50_bleeding"), SubResource("State_heat_25_bleeding"), SubResource("State_burnt_sap"), SubResource("State_energy_50_in_water"), SubResource("State_energy_25_in_water"), SubResource("State_health_50_in_water"), SubResource("State_health_25_in_water"), SubResource("State_heat_by_palm"), SubResource("State_heat_by_palm_no_shade"), SubResource("State_thirst_50_lloviendo"), SubResource("State_thirst_25_lloviendo"), SubResource("State_thirst_0_lloviendo"), SubResource("State_thirst_50_at_sea"), SubResource("State_thirst_25_at_sea"), SubResource("State_thirst_0_at_sea"), SubResource("State_burnt_in_water"), SubResource("State_burnt_at_sea"), SubResource("State_sunstroke_at_sea"), SubResource("State_energy_0"), SubResource("State_breath_cap"), SubResource("State_mending"), SubResource("State_mend_hungry"), SubResource("State_mend_thirsty"), SubResource("State_alone_dark"), SubResource("State_energy_50_at_sea"), SubResource("State_energy_25_at_sea"), SubResource("State_swim_first_at_sea"), SubResource("State_stung_at_sea"), SubResource("State_health_50_at_sea"), SubResource("State_health_25_at_sea"), SubResource("State_morale_50_at_sea"), SubResource("State_morale_25_at_sea"), SubResource("State_bleeding_at_sea"), SubResource("State_bleeding_in_water_at_sea"), SubResource("State_poisoned_at_sea"), SubResource("State_heat_50_at_sea_nublao"), SubResource("State_heat_50_nublao_no_shade"), SubResource("State_heat_25_nublao_no_shade"), SubResource("State_burnt_nublao_no_shade"), SubResource("State_heat_50_bleeding_no_shade"), SubResource("State_heat_25_bleeding_no_shade")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint"), SubResource("State_burnt"), SubResource("State_thirst_0"), SubResource("State_hunger_0"), SubResource("State_sunstroke"), SubResource("State_poisoned"), SubResource("State_bleeding"), SubResource("State_stung"), SubResource("State_cure_aloe"), SubResource("State_cure_noni"), SubResource("State_heat_50_no_shade"), SubResource("State_heat_25_no_shade"), SubResource("State_burnt_no_shade"), SubResource("State_sunstroke_no_shade"), SubResource("State_bleeding_in_water"), SubResource("State_heat_50_at_sea"), SubResource("State_heat_25_at_sea"), SubResource("State_burnt_noche"), SubResource("State_heat_50_nublao"), SubResource("State_heat_25_nublao"), SubResource("State_burnt_nublao"), SubResource("State_heat_50_bleeding"), SubResource("State_heat_25_bleeding"), SubResource("State_burnt_sap"), SubResource("State_energy_50_in_water"), SubResource("State_energy_25_in_water"), SubResource("State_health_50_in_water"), SubResource("State_health_25_in_water"), SubResource("State_heat_by_palm"), SubResource("State_heat_by_palm_no_shade"), SubResource("State_thirst_50_lloviendo"), SubResource("State_thirst_25_lloviendo"), SubResource("State_thirst_0_lloviendo"), SubResource("State_thirst_50_at_sea"), SubResource("State_thirst_25_at_sea"), SubResource("State_thirst_0_at_sea"), SubResource("State_burnt_in_water"), SubResource("State_burnt_at_sea"), SubResource("State_sunstroke_at_sea"), SubResource("State_energy_0"), SubResource("State_breath_cap"), SubResource("State_mending"), SubResource("State_mend_hungry"), SubResource("State_mend_thirsty"), SubResource("State_alone_dark"), SubResource("State_energy_50_at_sea"), SubResource("State_energy_25_at_sea"), SubResource("State_swim_first_at_sea"), SubResource("State_stung_at_sea"), SubResource("State_health_50_at_sea"), SubResource("State_health_25_at_sea"), SubResource("State_morale_50_at_sea"), SubResource("State_morale_25_at_sea"), SubResource("State_bleeding_at_sea"), SubResource("State_bleeding_in_water_at_sea"), SubResource("State_poisoned_at_sea"), SubResource("State_heat_50_at_sea_nublao"), SubResource("State_heat_50_nublao_no_shade"), SubResource("State_heat_25_nublao_no_shade"), SubResource("State_burnt_nublao_no_shade"), SubResource("State_heat_50_bleeding_no_shade"), SubResource("State_heat_25_bleeding_no_shade"), SubResource("State_heat_50_preso"), SubResource("State_heat_25_preso"), SubResource("State_sunstroke_preso"), SubResource("State_burnt_preso")])
 id = &"meter_voices"

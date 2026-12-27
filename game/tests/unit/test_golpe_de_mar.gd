@@ -234,6 +234,8 @@ func test_on_boards_each_rider_holds_their_own() -> void:
 	assert_eq(crossing.boards[1].value, before, "the held board took nothing")
 	assert_eq(crossing.rider_state(2), Crossing.Rider.IN_WATER)
 	assert_eq(crossing.boards[2].value, before - tuning.board_hit, "the other board took the swell")
+	# a-bordo-con-nombre: nobody pulls the other in from here, so the word on their own hold stays theirs.
+	assert_eq((crossing.get_node(^"Hud") as CrossingHud).current_line("es"), tuning.held[0])
 	CrossingRig.release(crossing, holder)
 
 

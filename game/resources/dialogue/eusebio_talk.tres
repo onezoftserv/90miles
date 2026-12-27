@@ -522,8 +522,78 @@ script = ExtResource("2_state")
 state = &"call_rain"
 lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_call_rain_b_1")])
 
+[sub_resource type="Resource" id="Line_eusebio_greet_paid_1"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_paid_1"
+speaker_id = &"eusebio"
+text_es = "Buenas. Eusebio, pa' servirle. Su gente ya trajo el detallito de hoy, así que a usted no le veo ni la sombra."
+text_en = "Greetings. Eusebio, at your service. Your people already brought today's little something, so I can't see so much as your shadow."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_eusebio_greet_paid_2"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_paid_2"
+speaker_id = &"eusebio"
+text_es = "Eso me dura hasta que salga el sol, compañero. Mañana, sin detallito, cuando pase la lancha levanto la mano."
+text_en = "It lasts me until sunup, compañero. Tomorrow, with no little something, when the patrol boat passes, I raise my hand."
+
+[sub_resource type="Resource" id="State_greet_paid"]
+script = ExtResource("2_state")
+state = &"greet_paid"
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_greet_paid_1"), SubResource("Line_eusebio_greet_paid_2")])
+
+[sub_resource type="Resource" id="Line_eusebio_greet_informed_1"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_informed_1"
+speaker_id = &"eusebio"
+text_es = "Buenas. Eusebio, pa' servirle a la Revolución. El detallito no llegó, compañero, y yo ya levanté la mano."
+text_en = "Greetings. Eusebio, at the service of the Revolution. The little something never came, compañero, and I've already raised my hand."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_eusebio_greet_informed_2"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_informed_2"
+speaker_id = &"eusebio"
+text_es = "Ahora, con un detallito, algo que valga, se me cansa la vista y la bajo."
+text_en = "Mind you, with a little something worth having, my eyes get tired and the hand comes down."
+
+[sub_resource type="Resource" id="State_greet_informed"]
+script = ExtResource("2_state")
+state = &"greet_informed"
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_greet_informed_1"), SubResource("Line_eusebio_greet_informed_2")])
+
+[sub_resource type="Resource" id="Line_eusebio_greet_paid_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_paid_otra_vez_1"
+speaker_id = &"eusebio"
+text_es = "Su página la tengo al día, compañero. Pero su gente ya trajo el detallito de hoy, y no entiendo ni mi propia letra."
+text_en = "Your page is up to date, compañero. But your people already brought today's little something, and now I can't read my own handwriting."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_paid_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet_paid"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_greet_paid_otra_vez_1"), SubResource("Line_eusebio_greet_paid_2")])
+
+[sub_resource type="Resource" id="Line_eusebio_greet_informed_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"eusebio_greet_informed_otra_vez_1"
+speaker_id = &"eusebio"
+text_es = "Su página la tengo al día, compañero, y en la lancha ya la leyeron: el detallito no llegó."
+text_en = "Your page is up to date, compañero, and the patrol boat has already read it: the little something never came."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_informed_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet_informed"
+conditions = Array[ExtResource("k_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_greet_informed_otra_vez_1"), SubResource("Line_eusebio_greet_informed_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"eusebio"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_paid"), SubResource("State_chat_paid"), SubResource("State_informed"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_prompt"), SubResource("State_tribute_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_notice_b"), SubResource("State_call_notice_c"), SubResource("State_call_tell_b"), SubResource("State_call_tell_c"), SubResource("State_call_inform_b"), SubResource("State_call_inform_c"), SubResource("State_call_morning"), SubResource("State_call_morning_b"), SubResource("State_call_rain"), SubResource("State_call_rain_b")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_paid"), SubResource("State_chat_paid"), SubResource("State_informed"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_prompt"), SubResource("State_tribute_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias"), SubResource("State_call_notice_b"), SubResource("State_call_notice_c"), SubResource("State_call_tell_b"), SubResource("State_call_tell_c"), SubResource("State_call_inform_b"), SubResource("State_call_inform_c"), SubResource("State_call_morning"), SubResource("State_call_morning_b"), SubResource("State_call_rain"), SubResource("State_call_rain_b"), SubResource("State_greet_paid"), SubResource("State_greet_informed"), SubResource("State_greet_paid_otra_vez"), SubResource("State_greet_informed_otra_vez")])
 id = &"eusebio_talk"

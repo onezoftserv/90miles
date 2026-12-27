@@ -25,16 +25,29 @@ speaker_id = &"narrator"
 text_es = "Ya no 'tá %s. Llévate su nombre en la balsa: no ocupa puesto, y no hay lancha que lo vire."
 text_en = "%s is gone. Take the name along on the raft: it needs no seat, and no patrol boat can send it back."
 
+[sub_resource type="Resource" id="Line_se_nos_fue_arriba_1"]
+script = ExtResource("3_dl")
+id = &"se_nos_fue_arriba_1"
+speaker_id = &"narrator"
+text_es = "Se nos fue %s. Hazle un huequito ahí arriba, que viene con cuentos."
+text_en = "We've lost %s. Make some room up there: there are stories coming."
+
 [sub_resource type="Resource" id="State_se_nos_fue"]
 script = ExtResource("2_ds")
 state = &"se_nos_fue"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_se_nos_fue_1"), SubResource("Line_se_nos_fue_2"), SubResource("Line_se_nos_fue_3")])
 
+[sub_resource type="Resource" id="State_se_nos_fue_arriba"]
+script = ExtResource("2_ds")
+state = &"se_nos_fue_arriba"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_se_nos_fue_arriba_1")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Se nos fue"
 name_en = "Gone from the party"
 kind = 1
-states = Array[ExtResource("2_ds")]([SubResource("State_se_nos_fue")])
+states = Array[ExtResource("2_ds")]([SubResource("State_se_nos_fue"), SubResource("State_se_nos_fue_arriba")])
 id = &"se_nos_fue"

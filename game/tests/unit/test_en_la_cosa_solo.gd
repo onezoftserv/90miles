@@ -297,7 +297,28 @@ func test_it_waits_until_the_player_can_read_it() -> void:
 	body.left_island = true
 	assert_eq(_notice(), "", "nor out at sea")
 	body.left_island = false
+	# al-caido-lo-suyo: "eat and drink something" is no word for whoever cannot get up: with friends `downed`, alone in a
+	# last stand.
+	body.meters.downed = true
+	assert_eq(_notice(), "", "nor on the ground")
+	body.meters.downed = false
+	body.meters.last_stand = true
+	assert_eq(_notice(), "", "nor on the ground alone")
+	body.meters.last_stand = false
 	assert_string_contains(_notice(), "Se nos fue El Chino", "now")
+
+
+func test_whoever_died_reads_it_in_words_for_up_there() -> void:
+	var body := _open()
+	_with(PAPO)
+	_with(CHINO)
+	var watch := shell.hud.mate_watch
+	watch.waiting.append(CHINO)
+	body.meters.set_block_signals(true)
+	body.meters.dead = true
+	body.meters.set_block_signals(false)
+	assert_eq(_notice(), "Se nos fue El Chino. Hazle un huequito ahí arriba, que viene con cuentos.")
+	assert_eq(watch.told, [&"se_nos_fue_arriba_1"] as Array[StringName])
 
 
 func test_a_death_on_the_way_is_told_on_the_beach_and_an_old_one_to_nobody() -> void:

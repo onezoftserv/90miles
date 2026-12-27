@@ -27,6 +27,10 @@ signal informed(npc_id: StringName)
 const NODE_NAME: StringName = &"Chivato"
 ## His dialogue states.
 const GREET: StringName = &"greet"
+## la-gente-distingue: to a player he meets on a day the party has already paid for.
+const GREET_PAID: StringName = &"greet_paid"
+## que-cuadre: the first talk with whoever let him raise his hand.
+const GREET_INFORMED: StringName = &"greet_informed"
 const DEMAND: StringName = &"demand"
 const PAID: StringName = &"paid"
 const CHAT_PAID: StringName = &"chat_paid"
@@ -145,7 +149,10 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	watch.notice(data)
 	var state: StringName = DEMAND
 	if first:
-		state = GREET
+		# la-gente-distingue: whoever comes after a friend paid is not asked for it again.
+		state = GREET if watch.owes() else GREET_PAID
+		if watch.state == InformerWatch.State.INFORMED:
+			state = GREET_INFORMED
 	elif watch.owes() and can_pay(id, player):
 		var held := NpcRole.held_item(player)
 		player.inventory.take_from_hand(ToolVerbs.held_slot(player), tribute_units(id, held))

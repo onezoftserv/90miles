@@ -265,6 +265,9 @@ var sky: WorldSky = null
 var world_state: Dictionary = {}
 ## Host, una-sola-cuenta: seconds since the run began (the shell sets it).
 var run_age: Callable
+## que-cuadre: whether the player of a look slot has something to say that this screen has yet to show (the HUD's
+## MeterVoices sets it; with none, whether they are saying something).
+var yet_to_say: Callable
 ## Host: more world state computed when a joiner is told it (the island, who waits, the raft);
 ## returns a Dictionary. IslandTravel sets it.
 var join_extras: Callable
@@ -2785,8 +2788,18 @@ func receive_sky(state: Dictionary) -> void:
 	var clean: Dictionary = checked_world_state(state)
 	sky.apply_state(clean)
 	if clean.has(VoiceTurns.COUNTS_KEY):
-		world_state[VoiceTurns.COUNTS_KEY] = clean[VoiceTurns.COUNTS_KEY]
+		VoiceTurns.level(world_state, clean[VoiceTurns.COUNTS_KEY], _slots_to_hear(), MeterVoices.CONTENT_ID, GameState.content)
 	_tell_run_age(clean)
+
+
+# que-cuadre: the look slots whose players have a line waiting on this screen, for a bubble to end or a window to close.
+func _slots_to_hear() -> Array[int]:
+	var slots: Array[int] = []
+	for peer_id: int in peer_ids():
+		var each := body(peer_id)
+		if each != null and (yet_to_say.call(each) == true if yet_to_say.is_valid() else each.has_node(NodePath(BUBBLE_NAME))):
+			slots.append(each.look_slot)
+	return slots
 
 
 # Host, una-sola-cuenta: how long the run has lasted, in every state a client gets.
@@ -2870,7 +2883,12 @@ func _admit(peer_id: int) -> void:
 		# lo-que-se-perdio: the flags first: the island and the crossing the world state brings are
 		# built by them (the almendrón's gate, Caridad's lamp).
 		_send_run_flags(peer_id)
+		# que-cuadre: a place that still has counts here is a dropped player's, shared: whoever comes back never passes by here.
+		VoiceTurns.forget(world_state, body(peer_id).look_slot, MeterVoices.CONTENT_ID, GameState.content)
+		VoiceTurns.join(world_state, body(peer_id).look_slot, MeterVoices.CONTENT_ID, [MeterVoices.STILL_HINT_KEY], GameState.content)
 		_tell_world(peer_id, _returned.has(peer_id))
+		# que-cuadre: the friends who were here count the newcomer from there too: the sky that says so goes out now.
+		_resync_left_s = 0.0
 
 
 # Host: the run as it is, and whether `peer_id` plays the body it had in it before (aunque-se-caiga).

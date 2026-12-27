@@ -26,6 +26,10 @@ script = ExtResource("4_gvtwb")
 ref_id = &"almendron_hundido"
 negate = true
 
+[sub_resource type="Resource" id="Cond_grupo_aparte"]
+script = ExtResource("4_gvtwb")
+ref_id = &"captura_por_separado"
+
 [sub_resource type="Resource" id="Effect_car"]
 script = ExtResource("7_ove2u")
 kind = 13
@@ -126,6 +130,15 @@ speaker_id = &"rodriguez"
 text_es = "Se hace constar la entrega del personal interceptado: hidratado, alimentado y con frazada."
 text_en = "Let it be recorded that the intercepted were handed over: hydrated, fed and with a blanket."
 
+[sub_resource type="Resource" id="Line_us_out_grupo"]
+script = ExtResource("6_ofart")
+id = &"us_out_grupo"
+speaker_id = &"rodriguez"
+text_es = "El resto del grupo ya 'tá en mi lancha, acabándome el azúcar. Van pa'l mismo cayo."
+text_en = "The rest of the group is already on my boat, finishing off my sugar. You're all going to the same cay."
+emotion = 6
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_grupo_aparte")])
+
 [sub_resource type="Resource" id="Line_us_out_one"]
 script = ExtResource("6_ofart")
 id = &"us_out_one"
@@ -169,13 +182,13 @@ script = ExtResource("2_tfpqk")
 state = &"outcome"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_car"), SubResource("Cond_carro_a_flote")])
 priority = 1
-lines = Array[ExtResource("6_ofart")]([SubResource("Line_us_out_carro"), SubResource("Line_us_out_firma"), SubResource("Line_us_out_acta"), SubResource("Line_us_out_one"), SubResource("Line_us_out_many")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_us_out_carro"), SubResource("Line_us_out_firma"), SubResource("Line_us_out_acta"), SubResource("Line_us_out_grupo"), SubResource("Line_us_out_one"), SubResource("Line_us_out_many")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Effect_car"), SubResource("Effect_previous"), SubResource("Effect_water"), SubResource("Effect_food"), SubResource("Effect_back")])
 
 [sub_resource type="Resource" id="State_outcome"]
 script = ExtResource("2_tfpqk")
 state = &"outcome"
-lines = Array[ExtResource("6_ofart")]([SubResource("Line_us_out_firma"), SubResource("Line_us_out_acta"), SubResource("Line_us_out_one"), SubResource("Line_us_out_many")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_us_out_firma"), SubResource("Line_us_out_acta"), SubResource("Line_us_out_grupo"), SubResource("Line_us_out_one"), SubResource("Line_us_out_many")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Effect_previous"), SubResource("Effect_water"), SubResource("Effect_food"), SubResource("Effect_back")])
 
 [sub_resource type="Resource" id="Way_us_open_one_b"]
@@ -336,13 +349,13 @@ script = ExtResource("2_tfpqk")
 state = &"outcome"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_car"), SubResource("Cond_carro_a_flote")])
 priority = 1
-lines = Array[ExtResource("6_ofart")]([SubResource("Way_us_out_carro_b"), SubResource("Way_us_out_firma_b"), SubResource("Way_us_out_b_acta"), SubResource("Way_us_out_one_b"), SubResource("Way_us_out_many_b")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Way_us_out_carro_b"), SubResource("Way_us_out_firma_b"), SubResource("Way_us_out_b_acta"), SubResource("Line_us_out_grupo"), SubResource("Way_us_out_one_b"), SubResource("Way_us_out_many_b")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Effect_car"), SubResource("Effect_previous"), SubResource("Effect_water"), SubResource("Effect_food"), SubResource("Effect_back")])
 
 [sub_resource type="Resource" id="State_us_out_firma_b"]
 script = ExtResource("2_tfpqk")
 state = &"outcome"
-lines = Array[ExtResource("6_ofart")]([SubResource("Way_us_out_firma_b"), SubResource("Way_us_out_b_acta"), SubResource("Way_us_out_one_b"), SubResource("Way_us_out_many_b")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Way_us_out_firma_b"), SubResource("Way_us_out_b_acta"), SubResource("Line_us_out_grupo"), SubResource("Way_us_out_one_b"), SubResource("Way_us_out_many_b")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Effect_previous"), SubResource("Effect_water"), SubResource("Effect_food"), SubResource("Effect_back")])
 
 [sub_resource type="Resource" id="Way_us_out_firma_c"]
@@ -381,7 +394,7 @@ conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
 [sub_resource type="Resource" id="State_us_out_firma_c"]
 script = ExtResource("2_tfpqk")
 state = &"outcome"
-lines = Array[ExtResource("6_ofart")]([SubResource("Way_us_out_firma_c"), SubResource("Way_us_out_c_acta"), SubResource("Way_us_out_one_c"), SubResource("Way_us_out_many_c")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Way_us_out_firma_c"), SubResource("Way_us_out_c_acta"), SubResource("Line_us_out_grupo"), SubResource("Way_us_out_one_c"), SubResource("Way_us_out_many_c")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Effect_previous"), SubResource("Effect_water"), SubResource("Effect_food"), SubResource("Effect_back")])
 
 [resource]

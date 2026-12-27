@@ -49,6 +49,8 @@ const CALL_ROBBED: StringName = &"call_robbed"
 const CALL_GOT_AWAY: StringName = &"call_got_away"
 const PAY_PROMPT: StringName = &"pay_prompt"
 const LEFT_NOTICE: StringName = &"left_notice"
+## que-cuadre: what the others read, in the HUD's texts.
+const MATE_STRIPPED_NOTICE: StringName = &"mate_stripped"
 const LEFT_DEALT_NOTICE: StringName = &"left_dealt_notice"
 ## el-fardo: the notice of their boat coming ashore (a crew whose talk has none comes ashore silent).
 const ARRIVE_NOTICE: StringName = &"arrive_notice"
@@ -99,6 +101,8 @@ class Book extends RefCounted:
 	## la-ultima-lectura: seconds since they last made their offer, and since the dawn they stay past for its answer.
 	var offered_ago_s: float = INF
 	var past_dawn_s: float = 0.0
+	## que-cuadre: the peers they took something from tonight.
+	var stripped: PackedInt32Array = PackedInt32Array()
 
 
 func node_name() -> StringName:
@@ -345,9 +349,10 @@ func offered(npc_id: String) -> void:
 
 
 ## Every peer, from the host: crew `npc_id` shoved off and will not come back to this island;
-## `dealt` when they took the party's pay.
+## `dealt` when they took the party's pay. que-cuadre: whoever was not among the `stripped` reads who was, in place
+## of the crew's own notice: a friend with an empty bag is the news. Not at sea nor across.
 @rpc("authority", "call_local", "reliable")
-func leave(npc_id: String, dealt: bool) -> void:
+func leave(npc_id: String, dealt: bool, stripped: PackedInt32Array = PackedInt32Array()) -> void:
 	var id := StringName(npc_id)
 	if not _is_from_host() or smugglers_of(id) == null:
 		return
@@ -357,7 +362,18 @@ func leave(npc_id: String, dealt: bool) -> void:
 	keeper.withdraw(id)
 	_ashore.erase(id)
 	_offered.erase(id)
-	last_notice = npc_talk.form_text(LEFT_DEALT_NOTICE if dealt else LEFT_NOTICE, CoopSession.locale_of(session())) if npc_talk != null else ""
+	var locale: String = CoopSession.locale_of(session())
+	last_notice = npc_talk.form_text(LEFT_DEALT_NOTICE if dealt else LEFT_NOTICE, locale) if npc_talk != null else ""
+	if not stripped.is_empty() and not stripped.has(multiplayer.get_unique_id()):
+		var names := PackedStringArray()
+		for peer_id: int in stripped:
+			names.append(session().player_name(peer_id))
+		var line: String = HudText.load_default().line(MATE_STRIPPED_NOTICE, locale)
+		# Whoever died, lies on the ground, was caught or has an empty bag too has nothing to share here.
+		var own: int = multiplayer.get_unique_id()
+		if not Objective.hands(session()).has(own) or session().body(own).inventory.totals().is_empty():
+			line = line.left(line.find(". ") + 1)
+		last_notice = "" if session().off_island(own) else line % RouteStay.said(names, locale)
 	if not last_notice.is_empty() and _hud != null and is_instance_valid(_hud) and _hud.notice != null:
 		_hud.notice.show_line(last_notice, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
 	left.emit(id, dealt)
@@ -393,6 +409,8 @@ func _step_robbery(id: StringName, data: SmugglersData, book: Book, body: NpcBod
 			continue
 		book.marks.erase(peer_id)
 		var units: int = _strip(player)
+		if units > 0:
+			book.stripped.append(peer_id)
 		robbed_units += units
 		robbed.emit(id, units)
 		took = true
@@ -430,12 +448,13 @@ static func _taken(inventory: Inventory, item_id: StringName) -> bool:
 # Host: they go, and the island number is remembered so a reload does not stand them again.
 func _leave(id: StringName, dealt: bool) -> void:
 	_gone[id] = keeper.travel.history.current_index()
+	var stripped: PackedInt32Array = book_of(id).stripped
 	_books.erase(id)
 	# el-fardo: a crew that came for something has met the party and comes no more.
 	var data := smugglers_of(id)
 	if data != null and not data.met_flag.is_empty():
 		session().run_record.set_flag(data.met_flag)
-	leave.rpc(String(id), dealt)
+	leave.rpc(String(id), dealt, stripped)
 
 
 # Host (el-fardo): crew `id`'s boat came ashore; every peer is told when their talk has the words.

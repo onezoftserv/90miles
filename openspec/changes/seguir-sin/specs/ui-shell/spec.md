@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Teammate state word
-In co-op, a teammate's row SHALL end with one state word, the first that applies: "Murió" when dead, "Sin conexión" while disconnected with their body waiting, "Cayó" when downed, "Preso" while the coast guard has them, on the island or rowed away (followed by the seconds left, "Preso 54 s", while they wait to be set ashore again), "Sin señal" while silent (coop-networking "A silent teammate is said"), "Descansa" while they lie down to rest (not at the dominoes table), "En la luna" while they have done nothing at all for 90 s, else none. Nothing at all is no step, nothing done with the hands or the bag, no phrase, no pointing, and no key, button, touch or move of the mouse in any window, the libreta and the menus too; asleep, on the ground, held by the guard, on a crossing, or hidden while a squad or a raid is about, it does not count. "Sin conexión", "Sin señal", "Descansa" and "En la luna" are grey. Every peer, a later joiner included, reads the same word for a teammate. Solo has no teammate rows.
+In co-op, a teammate's row SHALL end with one state word, the first that applies: "Murió" when dead, "Sin conexión" while disconnected with their body waiting, "Cayó" when downed, "Preso" while the coast guard has them, on the island or rowed away (followed by the seconds left, "Preso 54 s", while they wait to be set ashore again), "Sin señal" while silent (coop-networking "A silent teammate is said"), "Descansa" while they lie down to rest (not at the dominoes table), "En la luna" while they have done nothing at all for 90 s, "En la mar" while they are on a crossing the reader is not on, "Ya cruzó" once they are across while the reader has not left the island, else none. Nothing at all is no step, nothing done with the hands or the bag, no phrase, no pointing, and no key, button, touch or move of the mouse in any window, the libreta and the menus too; asleep, on the ground, held by the guard, on a crossing, or hidden while a squad or a raid is about, it does not count. "Sin conexión", "Sin señal", "Descansa", "En la luna", "En la mar" and "Ya cruzó" are grey. Every peer, a later joiner included, reads the same word for a teammate, but for the last two, which say where the teammate is from where the reader is: friends on one crossing read neither of each other. Solo has no teammate rows.
 
 #### Scenario: A dropped teammate on a client
 - **GIVEN** a host and two clients, Dayana and Papo, in a run
@@ -57,6 +57,16 @@ In co-op, a teammate's row SHALL end with one state word, the first that applies
 - **GIVEN** a friend who turns a page of the libreta every 30 s for five minutes
 - **WHEN** the others look at the crew list
 - **THEN** their row has no state word
+
+#### Scenario: The party parts
+- **GIVEN** Yuni and Papo on an island
+- **WHEN** Yuni leaves without him, and then her crossing ends while he is still there
+- **THEN** her row on his HUD reads "En la mar" from the moment she leaves, then "Ya cruzó", and his row on hers reads neither
+
+#### Scenario: Aboard together
+- **GIVEN** three friends, two of whom left on one raft
+- **WHEN** each looks at the crew list
+- **THEN** the one ashore reads "En la mar" beside both, and the two aboard read it beside nobody
 
 ## ADDED Requirements
 

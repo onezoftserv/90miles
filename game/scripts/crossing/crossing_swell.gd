@@ -214,7 +214,9 @@ func outcome_line(crossing: Crossing, peer: int, locale: String) -> String:
 			var state: Crossing.Rider = crossing.rider_state(peer)
 			if landed[index].has(peer):
 				return crossing.words.line(crossing.session(), "golpe_barrio", tuning.swept, locale, _place_of(crossing, beat))
-			if state == Crossing.Rider.ABOARD or state == Crossing.Rider.TIED:
+			# a-bordo-con-nombre: whoever held while it swept a friend off the same deck reads of the friend (CrossingHud).
+			var with_all: bool = landed[index].is_empty() or crossing.is_board_route()
+			if with_all and (state == Crossing.Rider.ABOARD or state == Crossing.Rider.TIED):
 				return crossing.words.line(crossing.session(), "golpe_aguanto", tuning.held, locale, _place_of(crossing, beat))
 	return ""
 

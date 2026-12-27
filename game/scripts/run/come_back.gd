@@ -17,6 +17,13 @@ static func has_landing(session: CoopSession) -> bool:
 	return travel != null and is_instance_valid(travel.island) and not travel.next_id().is_empty()
 
 
+## al-caido-lo-suyo: whether leaving the island the party is on ends the run: nothing is needed on the other shore.
+## Every peer.
+static func ends_here(session: CoopSession) -> bool:
+	var travel := IslandTravel.of(session)
+	return travel != null and is_instance_valid(travel.island) and travel.is_final_crossing()
+
+
 ## Host: every dead player who may come back is alive again, and their peers are returned. One whose
 ## game is disconnected stays dead, and may still come back at a later landing.
 static func bring(session: CoopSession) -> Array[int]:

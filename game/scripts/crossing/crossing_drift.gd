@@ -124,17 +124,24 @@ func warning(route: RouteData) -> bool:
 
 ## The crossing HUD's drift line now, or "": the tell for `text.line_s` after a navigator aboard
 ## starts holding the course, else the warning while the vessel is pushed past the warn share.
-func line_for(crossing: Crossing, text: CrossingText, locale: String) -> String:
+## a-bordo-con-nombre: as rider `viewer` reads it (0: whoever came back aboard).
+func line_for(crossing: Crossing, text: CrossingText, locale: String, viewer: int = 0) -> String:
 	if crossing == null or text == null or cap_of(crossing.route) <= 0.0:
 		return ""
 	var now: float = crossing.elapsed_s
 	if mode == Mode.HELD and held_at_s >= 0.0 and now >= held_at_s - Crossing.EPSILON_S and now < held_at_s + text.line_s:
-		if back_aboard:
+		if back_aboard and _came_back(crossing, viewer):
 			return crossing.words.line(crossing.session(), "rumbo_otra_vez", text.drift_held_again, locale, maxi(times_held - 2, 0))
 		return crossing.words.line(crossing.session(), "rumbo", text.drift_held, locale, maxi(times_held - 1, 0))
 	if warning(crossing.route):
 		return CrossingText.pick(text.drift_warn, locale)
 	return ""
+
+
+# a-bordo-con-nombre: whether the words of whoever climbed back dripping are `viewer`'s: a navigator's, or the only
+# rider's, who may hold the course by the GPS's reading. The others never left the deck.
+func _came_back(crossing: Crossing, viewer: int) -> bool:
+	return viewer == 0 or crossing.peers().size() <= 1 or is_navigator(crossing.body_of(viewer))
 
 
 func _set_mode(next: Mode, crossing: Crossing) -> void:

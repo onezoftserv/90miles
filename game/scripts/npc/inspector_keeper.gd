@@ -28,6 +28,8 @@ signal ran(npc_id: StringName)
 const NODE_NAME: StringName = &"Inspector"
 ## His dialogue states.
 const GREET: StringName = &"greet"
+## la-gente-distingue: to a player he meets on a day the party has already paid for.
+const GREET_BRIBED: StringName = &"greet_bribed"
 const DEMAND: StringName = &"demand"
 const BRIBED: StringName = &"bribed"
 const CHAT_BRIBED: StringName = &"chat_bribed"
@@ -216,7 +218,8 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	var first: bool = npc_talk.mark_met(key)
 	var state: StringName = DEMAND
 	if first:
-		state = GREET
+		# la-gente-distingue: whoever comes after a friend settled is not asked for it again.
+		state = GREET_BRIBED if book.bribed else GREET
 	elif book.bribed:
 		state = CHAT_BRIBED
 	elif can_bribe(id, player):
@@ -257,6 +260,16 @@ func reword(id: StringName, lines: Array[StringName], player: PlayerBody, npc_ta
 			swapped[state] = true
 			said.append_array(watched)
 	return said
+
+
+## la-gente-distingue, every peer: the state of NPC `npc_id`'s own that `state` words anew under an inspector's eye
+## (`reword`), or `state` itself.
+func unwatched(npc_id: StringName, state: StringName) -> StringName:
+	for id: StringName in keeper.talks:
+		var data := inspector_of(id)
+		if data != null and data.watched_npc_id == npc_id:
+			return StringName(String(state).trim_prefix(data.watched_prefix))
+	return state
 
 
 ## Every peer, from the host: inspector `npc_id` is bribed for the day, or has called the patrol.

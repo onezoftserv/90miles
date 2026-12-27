@@ -27,6 +27,10 @@ const SILENT_WORD: String = "Sin señal"
 const RESTING_WORD: String = "Descansa"
 ## uno-se-apura: a teammate who has done nothing at all for a good while, in the same grey.
 const IDLE_WORD: String = "En la luna"
+## quien-fue: a teammate on a crossing this player is not on, and one who is across while this player is still on the
+## island, in the same grey.
+const AT_SEA_WORD: String = "En la mar"
+const ACROSS_WORD: String = "Ya cruzó"
 ## donde-se-metio: the coast guard has them, or rowed them away; in the alert red, with the seconds until they
 ## are set ashore again when that is known ("Preso 54 s").
 const TAKEN_WORD: String = "{Preso|Presa}"
@@ -87,7 +91,7 @@ func show_teammate(shown_name: String, shown_health: float, shown_state: String,
 	if shown_state.is_empty():
 		state_label.theme_type_variation = &""
 		state_label.add_theme_color_override(&"font_color", DROPPED_COLOR)
-	elif shown_state in [DROPPED_WORD, AWAY_WORD, SILENT_WORD, RESTING_WORD, IDLE_WORD]:
+	elif shown_state in [DROPPED_WORD, AWAY_WORD, SILENT_WORD, RESTING_WORD, IDLE_WORD, AT_SEA_WORD, ACROSS_WORD]:
 		state_label.theme_type_variation = &""
 		state_label.add_theme_color_override(&"font_color", DROPPED_COLOR)
 	else:

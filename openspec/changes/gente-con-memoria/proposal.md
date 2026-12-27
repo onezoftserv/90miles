@@ -12,7 +12,7 @@ Forty runs played by the bot were written down as the screen showed them and rea
 - What goes on now comes before what is over in Ramón's news, and after a loss.
 - An old acquaintance (Ramón, Fefa, Tito, Caridad, Mirta, El Loco; Rodríguez too) is greeted as one at the fourth meeting, not the fifth.
 - Caught on the first cay, the player is told they stay on it. On every return the act is read first and Rodríguez's goodbye is the last word.
-- 71 texts in Spanish and English: 47 new, 24 reworded (`lines.md`).
+- 72 texts in Spanish and English: 48 new, 24 reworded (`lines.md`).
 
 ## Capabilities
 

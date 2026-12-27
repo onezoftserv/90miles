@@ -66,6 +66,8 @@ const PATH: String = "res://resources/npc_balseros_%s.tres"
 @export var rob_morale: float = -20.0
 ## The run flag the robbery sets: they remember it on every island after.
 @export var robbed_flag: StringName = &""
+## la-gente-distingue: what the robber's friends read, a line of HudText with the robber's name in it.
+@export var robbed_by_line: StringName = &"camp_robbed_by"
 
 static var _cache: Dictionary[StringName, BalserosData] = {}
 

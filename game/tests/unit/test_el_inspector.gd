@@ -105,6 +105,17 @@ func test_the_fine_is_the_cheapest_way_to_pay() -> void:
 	inventory.free()
 
 
+# la-gente-distingue: Ramón asks in other words while he looks on, and the libreta keeps the errand all the same.
+func test_solo_what_is_asked_under_his_eye_is_in_the_libreta() -> void:
+	var shell: GameShell = await _on_his_reef()
+	var keeper := NpcKeeper.of(shell.session)
+	assert_true(keeper.inspectors.watching(RAMON))
+	assert_true(keeper.errand_lines().is_empty())
+	PeopleRig.talk(shell, RAMON)
+	assert_true(keeper.last_heard.any(func(line: StringName) -> bool: return String(line).contains("watched_ramon_la_nasa")), "%s" % [keeper.last_heard])
+	assert_eq(keeper.errand_lines().size(), 1)
+
+
 func test_solo_lobster_in_his_sight_is_taken_with_a_fine() -> void:
 	var shell: GameShell = await _on_his_reef()
 	var keeper := NpcKeeper.of(shell.session)

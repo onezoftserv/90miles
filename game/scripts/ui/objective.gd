@@ -11,7 +11,9 @@ extends RefCounted
 ##              sea, where nobody drinks, "Sin fuerzas: aguanta hasta tierra · 60 s".
 ##   CAPTIVE    uno-se-apura: the guard has this player: "¡Que te venga a soltar Papo!", or where nobody can (hauled
 ##              aboard the boat, no friend free) "Te agarró la guardia: aguanta".
-##   AT_SEA     the local player left: "Aguanta hasta tierra".
+##   AT_SEA     the local player left: "Aguanta hasta tierra". al-caido-lo-suyo: with a friend on the ground out there,
+##              what they will need: "Al llegar, agua pa' Papo · 60 s" (RAISE).
+##   WATCHED    al-caido-lo-suyo: whoever died watches a friend who is on the ground: "Papo 'tá en el suelo · 9 s".
 ##   AHEAD      they are across and the rest is not: "En la orilla. Esperando a: chela".
 ##   STORM_*    lo-que-hace-el-jefe: the storm key's hurricane is warned or blowing. A built raft not tied:
 ##              "Amarra la balsa ya". Out in the open with the storm near or in: "Busca techo al norte".
@@ -46,11 +48,13 @@ extends RefCounted
 ##   WORK       everything is in: "Dale a la balsa: 40%".
 ##   NONE       no raft site on this level: the row hides.
 
-enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN, RAISE, WAY_FIX, WAY_LEAVE, CAPTIVE, FREE, AHEAD }
+enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT, FALLEN, RAISE, WAY_FIX, WAY_LEAVE, CAPTIVE, FREE, AHEAD, WATCHED }
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
 const ROUTES_NAME: NodePath = ^"Routes"
+## The place in the party of whoever died and looks on: nobody's, so no share of what the raft lacks is theirs.
+const LOOKS_ON: int = -1
 ## What a mend is tied with, the recipe that braids one, and the mechanic's mend, which takes neither.
 const ROPE: StringName = &"rope"
 const BRAID: StringName = &"rope_braid"
@@ -84,6 +88,9 @@ static func fallen(session: CoopSession, peer: int, text: HudText, locale: Strin
 	var body := session.body(peer)
 	if body == null or body.captive or body.meters.dead or not (body.meters.downed or body.meters.last_stand):
 		return null
+	# al-caido-lo-suyo: across already the count stands still until the others land. Whoever the patrol took is not.
+	if body.left_island:
+		return null if body.taken else Goal.new(Step.FALLEN, text.objective_line(&"down_across", locale))
 	var key: StringName = &"fallen_wait"
 	if session.has_left(peer):
 		key = &"fallen_sea"
@@ -117,6 +124,39 @@ static func free_friend(session: CoopSession, peer: int, text: HudText, locale: 
 			goal.friend = friend
 			return goal
 	return null
+
+
+## al-caido-lo-suyo: at sea nobody drinks: whoever is on their feet out there reads that a friend is down, how long
+## they have and what to land with. Null with nobody down off the island, for whoever is dead themself, and where the
+## crossing ends the run.
+static func raise_on_landing(session: CoopSession, peer: int, text: HudText, locale: String) -> Goal:
+	var own := session.body(peer)
+	if own == null or own.meters.dead or own.captive or ComeBack.ends_here(session):
+		return null
+	var worst: PlayerBody = null
+	var named: int = 0
+	for other: int in session.peer_ids():
+		var friend := session.body(other)
+		if other == peer or not session.off_island(other) or friend.captive or friend.taken or friend.meters.dead or not friend.meters.downed or session.is_dropped(other):
+			continue
+		if worst == null or friend.meters.downed_time_left_s < worst.meters.downed_time_left_s:
+			worst = friend
+			named = other
+	if worst == null:
+		return null
+	return Goal.new(Step.RAISE, text.objective_line(&"raise_sea", locale) % [session.player_name(named), ceili(maxf(worst.meters.downed_time_left_s, 0.0))])
+
+
+## al-caido-lo-suyo: what whoever died reads of the friend they watch, or null: that they are on the ground, or that the
+## sea is what is left. With their friend about the raft's errands they read those, as the party's news.
+static func watching(session: CoopSession, text: HudText, locale: String) -> Goal:
+	if not is_instance_valid(session.watched) or session.watched.captive:
+		return null
+	var other: int = session.peer_of(session.watched)
+	var meters: SurvivalMeters = session.watched.meters
+	if (meters.downed or meters.last_stand) and not meters.dead:
+		return Goal.new(Step.WATCHED, text.objective_line(&"watched_down", locale) % [session.player_name(other), ceili(maxf(meters.downed_time_left_s, 0.0))])
+	return Goal.new(Step.AT_SEA, text.objective_line(&"at_sea", locale)) if session.has_left(other) else null
 
 
 ## de-a-dos: the goal of whoever goes to a friend on the ground, or null: with nobody down, or when others go.
@@ -195,8 +235,16 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 	if own != null and own.left_island and not own.meters.dead:
 		var ahead: String = RouteStay.waiting_line(session, peer)
 		return Goal.new() if ahead.is_empty() else Goal.new(Step.AHEAD, ahead)
-	if session.has_left(peer):
-		return Goal.new(Step.AT_SEA, text.objective_line(&"at_sea", locale))
+	# al-caido-lo-suyo: whoever died has no errand of their own, and wherever they fell, the row is about the friend they
+	# watch: nothing with nobody to watch, across already or gone.
+	var looks_on: bool = own != null and own.meters.dead
+	if looks_on:
+		var seen: Goal = watching(session, text, locale) if is_instance_valid(session.watched) else Goal.new()
+		if seen != null:
+			return seen
+	elif session.has_left(peer):
+		var thirsty: Goal = raise_on_landing(session, peer, text, locale)
+		return thirsty if thirsty != null else Goal.new(Step.AT_SEA, text.objective_line(&"at_sea", locale))
 	var site := session.get_node_or_null(RAFT_SITE_NAME) as BuildSite
 	var raft := session.get_node_or_null(RAFT_NAME) as Raft
 	var hurricane: HurricaneKeeper = HurricaneKeeper.of(session)
@@ -225,8 +273,7 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 		return _by_way(way, session, peer, closed, text, locale)
 	if site == null or site.recipe == null:
 		return Goal.new()
-	var body := session.body(peer)
-	var goal: Goal = for_site(site, body.inventory if body != null else null, text, locale, mates_bags(session, peer), seat_of(session, peer))
+	var goal: Goal = for_site(site, own.inventory if own != null and not looks_on else null, text, locale, mates_bags(session, peer), LOOKS_ON if looks_on else seat_of(session, peer))
 	if goal.step == Step.AWAITED:
 		goal.line = _awaited(session, peer, text, locale)
 	return goal
@@ -252,7 +299,7 @@ static func mend_first(session: CoopSession, peer: int, raft: Raft, layout: Isla
 	if IslandRoutes.too_loose(raft.integrity) or not _bare_of_rope(layout):
 		return true
 	var body := session.body(peer)
-	if body != null and (_holds_a_mend(body.inventory) or (body.crafter != null and body.crafter.recipe_for(CAULK) != null and _covers(body.inventory, CAULK))):
+	if body != null and not body.meters.dead and (_holds_a_mend(body.inventory) or (body.crafter != null and body.crafter.recipe_for(CAULK) != null and _covers(body.inventory, CAULK))):
 		return true
 	return mates_bags(session, peer).any(_holds_a_mend)
 
@@ -333,7 +380,7 @@ static func _by_way(way: RouteSighting, session: CoopSession, peer: int, sea_clo
 		var mine: int = 0
 		var have: int = step.x
 		for id: StringName in takes:
-			mine += _own(body.inventory if body != null else null, id)
+			mine += _own(body.inventory if body != null and not body.meters.dead else null, id)
 			have += _in_bags(mates_bags(session, peer), id)
 		have += mine
 		if have >= step.y and mine == 0 and have > step.x:
@@ -464,13 +511,13 @@ static func _for_stage(site: BuildSite, inventory: Inventory, text: HudText, loc
 		if _own(inventory, id) + _in_bags(mates, id) < missing[id]:
 			stage_short = id
 			break
-	if seat == 0 and not stage_short.is_empty():
+	if seat <= 0 and not stage_short.is_empty():
 		var need: int = site.deposited.get(stage_short, 0) + missing[stage_short]
 		return _gather(site, stage_short, need, inventory, mates, text, locale)
 	var brings: bool = missing.keys().any(func(id: StringName) -> bool: return _own(inventory, id) > 0)
 	if stage_short.is_empty() and not missing.is_empty() and (brings or mates.is_empty()):
 		return Goal.new(Step.DELIVER, text.objective_line(&"deliver", locale))
-	if not mates.is_empty() and (seat > 0 or not missing.is_empty()):
+	if seat != LOOKS_ON and not mates.is_empty() and (seat > 0 or not missing.is_empty()):
 		var share: StringName = share_of(site, inventory, mates, seat)
 		if not share.is_empty():
 			return _gather(site, share, site.recipe.inputs[share], inventory, mates, text, locale)

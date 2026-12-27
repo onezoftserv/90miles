@@ -13,17 +13,17 @@ Gains of one meter at once (not a meal) are said together ("Ánimo +10"), and a 
 #### Scenario: A coconut's line, solo
 - **GIVEN** a solo player, offline, holding a knife and a coconut, the coconut selected
 - **WHEN** the strip is drawn
-- **THEN** the row reads "Sed +15 · Hambre +5 · Energía +10"
+- **THEN** the row reads "Sed +15 · Hambre +5 · Energía +10 · Calor -20"
 
 #### Scenario: Waste shows before use
 - **GIVEN** a solo player at thirst 94, hunger 50 and energy 50, holding a knife and a coconut, the coconut selected
 - **WHEN** the strip is drawn
-- **THEN** the row reads "Sed +15 (cabían 6) · Hambre +5 · Energía +10"
+- **THEN** the row reads "Sed +15 (cabían 6) · Hambre +5 · Energía +10 · Calor -20"
 
 #### Scenario: Sábila's line
 - **GIVEN** a solo player at 90 health with sábila selected
 - **WHEN** the strip is drawn
-- **THEN** the row reads "Cura quemadura y sangrado · Salud +5", in the order of sábila's effects (its heal added by `bleeding-and-sabila`)
+- **THEN** the row reads "Cura quemadura, sangrado y picada · Salud +5", in the order of sábila's effects (its heal added by `bleeding-and-sabila`)
 
 #### Scenario: A drain over time
 - **GIVEN** a solo player with manzanillo selected
@@ -33,7 +33,7 @@ Gains of one meter at once (not a meal) are said together ("Ánimo +10"), and a 
 #### Scenario: The line follows the use the button picks
 - **GIVEN** a co-op player with a coconut selected, 0.5 tiles from a downed teammate
 - **WHEN** the strip is drawn
-- **THEN** the row reads "Levanta · Sed +15 · Hambre +5 · Energía +10"
+- **THEN** the row reads "Levanta · Sed +15 · Hambre +5 · Energía +10 · Calor -20"
 
 #### Scenario: Nothing to use
 - **GIVEN** a solo player with driftwood selected

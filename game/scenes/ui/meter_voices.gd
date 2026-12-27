@@ -80,6 +80,9 @@ const IN_WATER_SUFFIX: String = "_in_water"
 ## stands by a palm, waiting for a shade it does not give.
 const PALM_KEY: StringName = &"heat_by_palm"
 const HEAT_KEYS: String = "heat_"
+## al-caido-lo-suyo (ui-shell "Heat in the guard's hands"): said by whoever the guard holds, who can go under no roof nor
+## into the water, and has their hands tied.
+const CAPTIVE_SUFFIX: String = "_preso"
 ## por-que-se-mueve (ui-shell "The rules of the meters are said"): how often this peer's own player is looked at
 ## for a lesson, and how long after any line of theirs one may come.
 const LESSON_LOOK_S: float = 0.5
@@ -130,6 +133,8 @@ func bind(run_session: CoopSession) -> void:
 	session = run_session
 	if lines == null:
 		lines = DeathLines.from_catalog(GameState.content, CONTENT_ID)
+	if is_instance_valid(session):
+		session.yet_to_say = yet_to_say
 
 
 func _process(delta: float) -> void:
@@ -220,6 +225,13 @@ func tick(delta: float) -> void:
 		line_spoken.emit(peer_id, key, line.id)
 
 
+## que-cuadre: whether `player`, in view on this screen, cannot speak here now or has a line that waits: the host may
+## have counted it.
+func yet_to_say(player: PlayerBody) -> bool:
+	var voice: MeterVoice = _voices.get(player)
+	return voice != null and player.is_visible_in_tree() and (voice.waits or _quiet(player) or _in_talk(player))
+
+
 # Whether somebody in the run has look slot `slot`: a newcomer to a full party shares a dropped player's.
 func _slot_taken(slot: int) -> bool:
 	return session.peer_ids().any(func(peer_id: int) -> bool:
@@ -244,6 +256,10 @@ func _where_key(spoken: DeathLines, key: StringName, peer_id: int, player: Playe
 		if spoken.count(overcast) > 0 and _overcast():
 			return overcast
 		return afloat if spoken.count(afloat) > 0 else key
+	var held_fast := StringName(key + CAPTIVE_SUFFIX)
+	if player.captive and spoken.count(held_fast) > 0:
+		# They speak of a sun in sight: under a grey sky the heat goes unsaid.
+		return &"" if key.begins_with(HEAT_KEYS) and _overcast() else held_fast
 	if swims or (spoken.count(wet) > 0 and WET_KEYS.has(key) and _wades(player)):
 		return wet
 	var open: bool = session.terrain != null and not session.terrain.has_shade()
@@ -342,7 +358,7 @@ func _lesson_key(peer_id: int, player: PlayerBody, delta: float) -> StringName:
 	# la-ultima-lectura: a fire is no company while the guard looks for whoever lit it: that one waits until they are gone.
 	if due == MeterLessons.ALONE and not GuardSounds.guards_about(session).is_empty():
 		return &""
-	if due == &"" or _quiet(player) or _in_talk(player) or (_since_line_s < LESSON_GAP_S and due != MeterLessons.SPENT):
+	if due == &"" or _quiet(player) or _in_talk(player) or player.captive or (_since_line_s < LESSON_GAP_S and due != MeterLessons.SPENT):
 		return &""
 	_lessons.said(due)
 	_hints_said[_hint_key(peer_id, due, _lesson_place(due))] = true
@@ -407,8 +423,8 @@ static func burnt_by_a_plant(meters: SurvivalMeters) -> bool:
 ## lo-que-te-cura: the line set naming the thing in `player`'s bag that cures `status`, or "" (also for
 ## a plant the party does not know yet).
 static func cure_key(player: PlayerBody, status: DataEnums.Status) -> StringName:
-	# a-bordo-no: at sea nothing in the bag can be used, so it is no cure there.
-	if player.inventory == null or status == DataEnums.Status.NONE or player._departed():
+	# a-bordo-no: at sea nothing in the bag can be used, so it is no cure there; nor with tied hands (al-caido-lo-suyo).
+	if player.inventory == null or status == DataEnums.Status.NONE or player._departed() or player.captive:
 		return &""
 	for item_id: StringName in CURE_KEYS:
 		if player.inventory.count_id(item_id) < 1:
@@ -464,7 +480,7 @@ func _know_how_key(peer_id: int, player: PlayerBody) -> StringName:
 	var warned: bool = _squall_warned()
 	if not warned:
 		_rain_said.clear()
-	if _quiet(player) or player.inventory == null or _in_talk(player):
+	if _quiet(player) or player.inventory == null or _in_talk(player) or player.captive:
 		return &""
 	var bag: Inventory = player.inventory
 	# A catcher stands on the ground too (el-destilador-a-su-hora): aboard the raft there is nowhere to set it up.

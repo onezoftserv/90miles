@@ -19,6 +19,8 @@ const METERS: Array[DataEnums.Meter] = [
 var tuning: MeterVoiceTuning = null
 ## el-cuerpo-no-se-repite: the player's look slot, for when their body is gone.
 var slot: int = 0
+## que-cuadre: whether a step was due at the last look and could not be said yet.
+var waits: bool = false
 ## How many times each step has fallen due.
 var said_counts: Dictionary[StringName, int] = {}
 
@@ -81,6 +83,7 @@ func reset() -> void:
 	_repeat_left_s.clear()
 	_cooldown_left_s = 0.0
 	_settle_left_s = tuning.settle_s if tuning != null else 0.0
+	waits = false
 
 
 ## One drawn frame: the wellness `values` by meter, whether the player cannot speak now (`quiet`:
@@ -120,8 +123,8 @@ func observe(values: Dictionary[DataEnums.Meter, float], quiet: bool, delta: flo
 				due_meter = meter
 				due_threshold = threshold
 				due_value = value
-	if due_meter == DataEnums.Meter.NONE or quiet or _cooldown_left_s > 0.0 \
-			or (worst_only and due_threshold > _lowest()):
+	waits = due_meter != DataEnums.Meter.NONE and (quiet or _cooldown_left_s > 0.0 or (worst_only and due_threshold > _lowest()))
+	if due_meter == DataEnums.Meter.NONE or waits:
 		return &""
 	# The step said covers every higher step of the same meter.
 	for threshold: int in tuning.thresholds:

@@ -22,5 +22,4 @@ A dialogue picks, among the entries of one state, the highest priority whose con
 
 ## Risks
 
-- Ramón's greeting for somebody he landed with (`State_greet_llegamos`) is written and not listed: its condition (`LANDED_WITH`) belongs to `en-la-cosa`. Whoever joins the two adds it to `states`.
 - `fed_poco` and `huracan` are played by `en-la-cosa` for the other nine; Ramón's lines use the same names.

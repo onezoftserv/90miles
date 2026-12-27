@@ -116,6 +116,9 @@ func test_it_takes_everyones_word_and_ends_on_both_peers() -> void:
 	hosts.step()
 	assert_false(hosts.said.has(peer), "taken back")
 	assert_true(await shells.wait(func() -> bool: return not papos.said.has(peer), SYNC_S), "on his screen too")
+	# quien-fue: Yuni had read that only their own word was missing.
+	assert_true(NoteLabel.shows(host.session, "Papo ya no se queda a vivir aquí. El viaje sigue."), "and Yuni reads that he is not staying")
+	assert_true(NoteLabel.shows(papo.session, "Te paraste de la silla. El viaje sigue."), "and he, what he always did")
 	var me := host.session.body(1)
 	me.global_position = hosts.global_position
 	hosts.use(me)
@@ -133,6 +136,30 @@ func test_it_takes_everyones_word_and_ends_on_both_peers() -> void:
 		assert_eq(shown.entries.size(), 2)
 		assert_false(shown.landed)
 		assert_eq((shell.screen as SummaryScreen).heading.text, SummaryScreen.STAYED_HEADING)
+
+
+# quien-fue: a death takes the word back too, and it is told as a death: the host works that out and says so.
+func test_a_death_in_the_chair_says_nothing_of_the_chair() -> void:
+	var pair := await _pair_after_the_storm()
+	if pair.is_empty():
+		return
+	var host: GameShell = pair[0]
+	var papo: GameShell = pair[1]
+	host.session.run_record.set_flag(SLEPT_FLAG)
+	assert_true(await shells.wait(func() -> bool: return papo.session.run_record.has_flag(SLEPT_FLAG), SYNC_S), "Papo holds the flag")
+	var hosts := _chair(host)
+	var papos := _chair(papo)
+	var me := host.session.body(1)
+	me.global_position = hosts.global_position
+	hosts.use(me)
+	var wants: String = papos.line_for(1, true, 1)[0]
+	assert_string_starts_with(wants, "Yuni se quiere quedar a vivir aquí")
+	assert_true(await shells.wait(func() -> bool: return NoteLabel.shows(papo.session, wants), SYNC_S), "Papo reads what Yuni wants")
+	me.meters._die(&"thirst")
+	hosts.step()
+	assert_false(hosts.said.has(1), "taken back")
+	assert_true(await shells.wait(func() -> bool: return not papos.said.has(1), SYNC_S), "on Papo's screen too")
+	assert_false(NoteLabel.shows(papo.session, papos.line_for(1, false, 1)[0]), "and nobody says that Yuni is not staying after all")
 
 
 # el-que-vuelve: a dead friend does not hold the chair back, so the others may stay while his game is away.

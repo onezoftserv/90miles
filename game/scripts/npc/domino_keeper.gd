@@ -15,6 +15,8 @@ extends NpcRole
 ##   patrol hears by its own rule. The finished hold opens the box.
 ## - Open: the host drops the contents (the table's draw for that seed) as pick-ups at the box,
 ##   once per run, and tells every peer.
+## - la-gente-distingue: whoever opened it reads what the lock did; the others read who opened it and which
+##   lock it was: they may never have seen the box.
 ## Solo is the same: one player reads, dials or forces. Nothing is kept between runs.
 
 ## Every peer: the box of the island it is on was stood.
@@ -32,6 +34,8 @@ const CLUE_LOOK: StringName = &"tabla"
 const NOISE_SOURCE: StringName = &"domino_lock"
 const OPENED_LINE: StringName = &"domino_opened"
 const FORCED_LINE: StringName = &"domino_forced"
+const OPENED_BY_LINE: StringName = &"domino_opened_by"
+const FORCED_BY_LINE: StringName = &"domino_forced_by"
 ## Sanity bounds on a host message.
 const MAX_CLUE_CHARS: int = 400
 
@@ -41,6 +45,8 @@ var table: DominoBoxTable = DominoBoxTable.standard()
 var panel: DominoDialPanel
 ## This peer: the last score it was given, or (-1, -1).
 var last_score: Vector2i = Vector2i(-1, -1)
+## la-gente-distingue, this peer: the notice said when a box was opened.
+var last_notice: String = ""
 ## Host: how many forcing noises were made (a test).
 var noises: int = 0
 # Every peer: island index -> {box: Vector2, clue: Vector2, es: String, en: String, opened: bool,
@@ -220,7 +226,7 @@ func _on_used(by: Node) -> void:
 		return
 	if stood.interactable.used_verb != null:
 		_make_noise(stood, player)
-		_open_box(true)
+		_open_box(true, session().peer_of(player))
 		return
 	var peer: int = session().peer_of(player)
 	if peer == multiplayer.get_unique_id():
@@ -266,7 +272,7 @@ func try_code(guess: PackedInt32Array) -> void:
 	_tried_at[peer] = _now_s
 	var result: Vector2i = DominoCode.score(code, guess)
 	if result.x == code.size():
-		_open_box(false)
+		_open_box(false, peer)
 	if peer == multiplayer.get_unique_id():
 		_on_result(result.x, result.y)
 	elif session().peer_ids().has(peer) and not session().is_dropped(peer):
@@ -327,8 +333,8 @@ func _make_noise(stood: DominoBox, by: PlayerBody) -> void:
 	session().events.make_noise(stood.global_position, table.force_noise_tiles * Pelea.noise_factor(by), NOISE_SOURCE)
 
 
-# Host: the box opens; its contents drop once, and every peer is told.
-func _open_box(forced: bool) -> void:
+# Host: `opener`'s player opened the box; its contents drop once, and every peer is told.
+func _open_box(forced: bool, opener: int = 0) -> void:
 	var index: int = keeper.travel.history.current_index()
 	var stood := box()
 	if stood == null or _emptied.has(index):
@@ -336,12 +342,12 @@ func _open_box(forced: bool) -> void:
 	_emptied[index] = true
 	for entry: Dictionary in table.contents(hash(Vector2i(keeper.travel.run_seed(), index)), GameState.content):
 		session().spawn_pickup(entry["id"], entry["count"], stood.position)
-	set_open.rpc(index, forced)
+	set_open.rpc(index, forced, opener)
 
 
-## Every peer, from the host: the box of island `index` is open.
+## Every peer, from the host: the box of island `index` is open, by `opener`'s player (0: nobody says who).
 @rpc("authority", "call_local", "reliable")
-func set_open(index: int, forced: bool) -> void:
+func set_open(index: int, forced: bool, opener: int = 0) -> void:
 	if not _is_from_host() or not _placements.has(index):
 		return
 	_placements[index]["opened"] = true
@@ -351,6 +357,18 @@ func set_open(index: int, forced: bool) -> void:
 			stood.set_opened(true)
 		if panel != null and is_instance_valid(panel):
 			panel.close()
-		if _hud != null and is_instance_valid(_hud) and _hud.notice != null:
-			_hud.notice.show_line(HudText.load_default().line(FORCED_LINE if forced else OPENED_LINE, CoopSession.locale_of(session())), HudNotice.AUTO_S, HudNotice.Priority.NEWS)
+		if not session().off_island(multiplayer.get_unique_id()):
+			_say_opened(forced, opener)
 	box_opened.emit(index, forced)
+
+
+# la-gente-distingue: what this peer's player, on the island (at sea it is none of theirs), reads of the open box.
+func _say_opened(forced: bool, opener: int) -> void:
+	var text := HudText.load_default()
+	var locale: String = CoopSession.locale_of(session())
+	if opener == 0 or opener == multiplayer.get_unique_id():
+		last_notice = text.line(FORCED_LINE if forced else OPENED_LINE, locale)
+	else:
+		last_notice = text.line(FORCED_BY_LINE if forced else OPENED_BY_LINE, locale) % session().player_name(opener)
+	if _hud != null and is_instance_valid(_hud) and _hud.notice != null:
+		_hud.notice.show_line(last_notice, HudNotice.AUTO_S, HudNotice.Priority.NEWS)

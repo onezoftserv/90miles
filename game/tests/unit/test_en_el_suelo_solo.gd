@@ -204,3 +204,8 @@ func test_every_line_fits_the_row() -> void:
 		for locale: String in ["es", "en"]:
 			var line: String = text.objective_line(key, locale) % 140
 			assert_lt(Letra.width_px(line), ROW_PX, line)
+	for locale: String in ["es", "en"]:
+		assert_lt(Letra.width_px(text.objective_line(&"down_across", locale)), ROW_PX)
+		for key: StringName in [&"raise_sea", &"watched_down"]:
+			var named: String = text.objective_line(key, locale) % ["Lázaro Pérez", 90]
+			assert_lt(Letra.width_px(named), ROW_PX, named)

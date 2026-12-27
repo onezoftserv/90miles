@@ -16,7 +16,7 @@ A line that tells the player what to do SHALL name the action with its verb, and
 ## MODIFIED Requirements
 
 ### Requirement: Objective at launch and at sea
-While the local player has left the island on a crossing, the objective row SHALL read "Aguanta hasta tierra" ("Make it to land"). Otherwise, while the island's built raft stands under the line its launch is warned at (50), it reads "Remienda la balsa: 18/100" ("Mend the raft: 18/100") with the raft's integrity and maximum, by day and by night, unless the raft is too worn to be let go (under 30) and another way off is ready, which is then the goal ("The goal follows another way off"). One at 30 or more, which may leave, is told so only where it can be mended: on an island that keeps a rope only for a raft too worn to leave (`ChainData.loose_raft_kit`, the last bar), and while neither the player nor a mate standing there carries a rope, or the cloth that braids one (or that a mechanic caulks with), the row goes on to the lines after it. Otherwise, while the island's raft is built and the launch would not wait for the dark ("Objective waits for the dark"), it reads the island's launch line (content-data "Launch lines"), or the default "Zarpa pa'l norte" ("Set off north"). With exactly 1 player, offline, the lines are the same.
+While the local player has left the island on a crossing, the objective row SHALL read "Aguanta hasta tierra" ("Make it to land"), and once they are across and wait for the rest, who is still on the way ("En la orilla. Esperando a: chela"). Otherwise, while the island's built raft stands under the line its launch is warned at (50), it reads "Remienda la balsa: 18/100" ("Mend the raft: 18/100") with the raft's integrity and maximum, by day and by night, unless the raft is too worn to be let go (under 30) and another way off is ready, which is then the goal ("The goal follows another way off"). One at 30 or more, which may leave, is told so only where it can be mended: on an island that keeps a rope only for a raft too worn to leave (`ChainData.loose_raft_kit`, the last bar), and while neither the player nor a mate standing there carries a rope, or the cloth that braids one (or that a mechanic caulks with), the row goes on to the lines after it. Otherwise, while the island's raft is built and the launch would not wait for the dark ("Objective waits for the dark"), it reads the island's launch line (content-data "Launch lines"), or the default "Zarpa pa'l norte" ("Set off north"). With exactly 1 player, offline, the lines are the same.
 
 #### Scenario: Built, then at sea
 - **GIVEN** a solo player, offline, on the sandbar at night with the raft built
@@ -37,6 +37,16 @@ While the local player has left the island on a crossing, the objective row SHAL
 - **GIVEN** a solo player, offline, on the last bar at night with an empty bag and a raft at 40 of 100
 - **WHEN** the HUD is drawn, and again with a rope in the bag
 - **THEN** the row reads the launch line, then "Remienda la balsa: 40/100"
+
+#### Scenario: Across before the rest
+- **GIVEN** Yuni across and alive on the next shore, and chela still on the island
+- **WHEN** Yuni's row draws
+- **THEN** it reads "En la orilla. Esperando a: chela", and nothing else on the screen says it again
+
+#### Scenario: Solo, nobody to wait for
+- **GIVEN** one offline player whose crossing ended
+- **WHEN** the row draws before the next island is up
+- **THEN** it names nobody
 
 ### Requirement: Objective waits for the dark
 While the island's raft is built, a patrol boat is out on the island and the day phase is one in which that boat's searchlight is off (dawn, day, dusk), the objective row SHALL read "Espera la noche pa' zarpar" ("Wait for dark to set off"), unless a squall or a weather that blinds sight is falling. It matches island-pressure's launch rule (owner, 2026-11-23): by day the patrol sees every launch; a squall keeps it in port. Solo, offline, the same.
@@ -108,3 +118,26 @@ A player SHALL say, in the meter lines' bubble, how to make water when they hold
 - **GIVEN** the same player on sand, with a squall, a hurricane or a bank of fog announced
 - **WHEN** it is called off
 - **THEN** the still line shows then, and not before; a hurricane's warning with a packed catcher shows no rain line
+
+### Requirement: A language changed during a run reaches the screen at once
+When the language is changed from a run's pause menu, the HUD's lines, the selected item's line, the objective and every row of the pause menu, the skills' levels included, SHALL be in the new language at once, with no need to move, pick anything, open the menu again or close it: at sea the crossing's strip and its line too, the companions, the storm and a boss by name, the libreta's card with the pages that wait behind it, and the quick-chat wheel. Whatever people, boxes, trades, set pieces and the capture's scene say from then on SHALL be in the new language. What was already said (a notice, a bubble, a note), and a notice that already waits its turn on the row, SHALL keep the words it was written in. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, from Spanish to English
+- **GIVEN** exactly one player offline with the pause menu open in Spanish
+- **WHEN** they pick English in the settings
+- **THEN** the menu's levels, the objective and the line of what is in their hand read in English
+
+#### Scenario: Solo, at sea
+- **GIVEN** exactly one player offline on a crossing, with "¡Amárrate, que ahí viene!" on the sea's row and the game paused
+- **WHEN** they pick English in the settings
+- **THEN** the row reads "Tie yourself down, here it comes!" with the menu still open
+
+#### Scenario: Solo, on the first page
+- **GIVEN** exactly one player offline on their first run, with the promise on the libreta's card and "Cómo se juega" waiting behind it
+- **WHEN** they pick English in the settings
+- **THEN** the promise reads in English at once, and the page after it is "How to play"
+
+#### Scenario: Solo, Ramón afterwards
+- **GIVEN** exactly one player offline who changed Spanish for English in the middle of a run
+- **WHEN** they talk to Ramón
+- **THEN** he answers in English, and what he trades is listed in English

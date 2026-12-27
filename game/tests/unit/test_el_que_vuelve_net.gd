@@ -88,13 +88,20 @@ func test_a_dead_friend_lands_with_the_others_once() -> void:
 	var text := HudText.load_default()
 	assert_true(await shells.wait(func() -> bool: return papo.hud.notice.shown_text() == text.line(&"returned_self", "es"), 8.0), "he reads that he is back")
 	assert_true(await shells.wait(func() -> bool: return host.hud.notice.shown_text().begins_with("Volvió Papo"), 2.0), "and so does the host")
-	for key: StringName in [&"friend_returns_next", &"returned_self", &"returned_friend"]:
+	for key: StringName in [&"friend_returns_next", &"friend_returns_no_more", &"returned_self", &"returned_friend", &"returned_friend_down", &"friend_across_down"]:
 		for locale: String in ["es", "en"]:
 			var line_text: String = text.line(key, locale).replace("%s", "Compañero Lázaro")
 			assert_eq(" ".join(HudNotice.rows_of(line_text)), line_text, "said whole")
+	# al-caido-lo-suyo: a page that waited while he lay on the ground does not open as he dies.
+	var card: LibretaCard = LibretaKeeper.of(papo.session).card
+	for page: String in ["Volví.", "Y otra."]:
+		card.show_page("Día 2", page)
 	# The second death is the last.
 	await _papo_dies()
+	assert_eq(card.waiting(), 0)
+	assert_false(card.is_showing(), "no page of the living")
 	assert_string_starts_with(line.returns_text(HudText.load_default(), "es"), HudText.load_default().line(&"returns_no_more", "es"))
+	assert_true(await shells.wait(func() -> bool: return host.hud.notice.shown_text().begins_with("Papo ya no vuelve en este viaje"), RunHud.RETURN_WORD_AFTER_S + 6.0), "al-caido-lo-suyo: and so does his friend")
 	await _onward()
 	assert_true(_on_host().meters.dead)
 	assert_true(_own().meters.dead)

@@ -298,7 +298,8 @@ static func restore(session: CoopSession, snapshot: CrossingSnapshot) -> Crossin
 	if snapshot == null:
 		return null
 	var crossing := session.get_node_or_null(NodePath(node_name_for(snapshot.serial))) as Crossing
-	if crossing == null:
+	var is_new: bool = crossing == null
+	if is_new:
 		var started := GameState.content.get_entry(&"routes", snapshot.route_id) as RouteData
 		if started == null:
 			return null
@@ -308,6 +309,9 @@ static func restore(session: CoopSession, snapshot: CrossingSnapshot) -> Crossin
 		crossing.setup(session, started, snapshot.riders, snapshot.maximum, snapshot.plan, snapshot.serial, snapshot.fittings)
 		crossing._fired_to_s = snapshot.elapsed_s + EPSILON_S
 	crossing.apply_snapshot(snapshot)
+	if is_new:
+		# a-bordo-con-nombre: nor does its HUD tell as news what came before.
+		(crossing.get_node(^"Hud") as CrossingHud).take_up()
 	return crossing
 
 

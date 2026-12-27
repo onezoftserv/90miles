@@ -25,3 +25,19 @@ The summary SHALL name the skill levels that the next run starts with as part of
 - **GIVEN** exactly one player offline who began the run with Medicina 1 and gained Pesca 2 in it
 - **WHEN** the summary shows
 - **THEN** it names Pesca and Medicina as what the next run starts with
+
+## MODIFIED Requirements
+
+### Requirement: Taken home from the last crossing
+On the summary of a run that a cutter ended (`devuelto`), the row of this peer's living player SHALL say how that could have been met with, as a death's row does ("What to do next time"): after "Pa' que no te pase otra vez: ", or, when their run before this one ended the same way, after "Otra vez la misma piedra. A ver si con esto: " for a tip they have not read in an earlier run and "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: " for one they have; the first tip of the state `devuelto` of `death_tips.tres` they have not read, and once all were read the one read longest ago. The row still has no line about arriving. No other row says it.
+
+#### Scenario: Solo, taken home three times
+- **GIVEN** a 1-player offline profile and two tips for being taken home
+- **WHEN** three runs in a row end that way
+- **THEN** the first says to tie down, the second to paddle out of the light at once, and the third to tie down again
+- **AND** the second opens with "Otra vez la misma piedra. A ver si con esto: ", and the third with "Otra vez la misma piedra. Te lo dije una vez y te lo digo otra: "
+
+#### Scenario: Solo, arrived
+- **GIVEN** a 1-player offline run
+- **WHEN** its player lands
+- **THEN** their row has no tip

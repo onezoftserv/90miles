@@ -72,9 +72,86 @@ func test_whoever_looks_on_reads_who_has_the_rest() -> void:
 		session.body(7).inventory.add(id, site.recipe.inputs[id])
 	assert_eq(_goal(ME).line, "Otros traen lo que falta")
 	session.body(ME).meters.dead = true
+	session.watched = session.body(7)
 	assert_eq(_goal(ME).line, "Otros traen lo que falta", "two are on their feet: no name is guessed")
 	session.body(3).meters.dead = true
 	assert_eq(_goal(ME).line, "Lele trae lo que falta", "one friend, by name")
+
+
+# al-caido-lo-suyo: whoever died is no pair of hands: no share of what is still lacking is theirs.
+func test_whoever_died_gets_no_errand() -> void:
+	_party([7])
+	var site := _site()
+	session.body(ME).meters.dead = true
+	session.watched = session.body(7)
+	for id: StringName in site.stage_missing_items():
+		session.body(7).inventory.add(id, site.stage_missing_items()[id])
+	assert_eq(_goal(ME).line, "Lele trae lo que falta")
+	assert_ne(_goal(7).line, _goal(ME).line)
+
+
+func test_whoever_died_reads_how_the_friend_they_watch_does() -> void:
+	_party([7])
+	_site()
+	session.body(ME).meters.dead = true
+	session.watched = session.body(7)
+	assert_eq(_goal(ME).step, Objective.Step.GATHER, "the party's news")
+	_fall(7, 41.0)
+	assert_eq(_goal(ME).line, "Lele 'tá en el suelo · 41 s")
+	session.body(7).meters.downed = false
+	_at_sea([7])
+	assert_eq(_goal(ME).line, "Aguanta hasta tierra", "their friend is at sea")
+	session.watched = null
+	assert_eq(_goal(ME).line, "", "across, where nobody is watched (SpectateView), and nothing to do but wait")
+
+
+# The last one alive falls as somebody alone does: `last_stand`, and never `downed`.
+func test_whoever_died_reads_that_the_last_one_alive_is_down() -> void:
+	_party([7])
+	_site()
+	session.body(ME).meters.dead = true
+	session.watched = session.body(7)
+	session.body(7).meters.last_stand = true
+	session.body(7).meters.downed_time_left_s = 12.0
+	assert_eq(_goal(ME).line, "Lele 'tá en el suelo · 12 s")
+
+
+func test_whoever_died_at_sea_reads_of_the_friend_who_works_ashore() -> void:
+	_party([7])
+	_site()
+	_at_sea([ME])
+	session.body(ME).meters.dead = true
+	assert_eq(_goal(ME).line, "", "a moment with nobody in view yet")
+	session.watched = session.body(7)
+	assert_eq(_goal(ME).step, Objective.Step.GATHER, "the party's news, and not \"hold on till land\"")
+
+
+# al-caido-lo-suyo: at sea nobody drinks, and the landing is where it is needed.
+func test_a_friend_down_at_sea_is_told_to_whoever_stands() -> void:
+	_party([3, 7, 9])
+	_site()
+	_at_sea([ME, 3, 7])
+	assert_eq(_goal(ME).line, "Aguanta hasta tierra")
+	_fall(3, 80.0)
+	_fall(7, 30.0)
+	assert_eq(_goal(ME).line, "Al llegar, agua pa' Lele · 30 s", "whoever has the least time left")
+	assert_eq(_goal(3).line, "Sin fuerzas: aguanta hasta tierra · 80 s")
+	assert_eq(_goal(9).step, Objective.Step.GATHER, "ashore the raft goes on")
+	session.body(7).meters.dead = true
+	assert_eq(_goal(ME).line, "Al llegar, agua pa' Papo · 80 s")
+	session.body(3).left_island = true
+	assert_eq(_goal(3).line, "Llegaste, pero no te puedes parar", "across, with the count standing still")
+	session.body(3).taken = true
+	assert_ne(_goal(3).step, Objective.Step.FALLEN, "the patrol has them: they made it nowhere")
+
+
+# The peers of `riders` left the island by the raft.
+func _at_sea(riders: Array[int]) -> void:
+	var routes := IslandRoutes.new()
+	routes.name = "Routes"
+	session.add_child(routes)
+	for peer: int in riders:
+		routes.departed[peer] = &"raft"
 
 
 func test_a_friend_who_comes_back_keeps_their_place() -> void:

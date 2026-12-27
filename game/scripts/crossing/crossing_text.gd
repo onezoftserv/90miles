@@ -70,6 +70,8 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var dived_swim: PackedStringArray
 ## coop-hands "Vigía": the line when a lookout takes the bow.
 @export var lookout_on: PackedStringArray
+## a-bordo-con-nombre: the same to whoever is not the lookout (a %s for their name).
+@export var lookout_friend: PackedStringArray
 ## piedra-al-frente: a rock or debris on the vessel's course, with the way to paddle, and the word after
 ## a rock has hit.
 @export var rock_go_east: PackedStringArray
@@ -86,6 +88,8 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var drowning_adrift: PackedStringArray
 ## a-bordo-no: they fell in with empty hands (what a hand held has its own line, OverboardTuning.dropped).
 @export var fell_in: PackedStringArray
+## a-bordo-con-nombre: another rider fell in, to whoever is aboard and can pull them out (a %s for their name).
+@export var friend_fell_in: PackedStringArray
 ## a-nado: the same dangers called to a rider in the water, whom they cut: the way to swim out of their lane,
 ## and the cutter's light, which does not find a head in the water.
 @export var rock_swim_east: PackedStringArray

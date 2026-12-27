@@ -317,3 +317,20 @@ func test_a_friends_line_nobody_could_read_does_not_count_as_heard() -> void:
 		bubble._process(SpeechBubble.read_s(bubble.text) * 0.7)
 		assert_eq(RecuerdosKeeper.of(shell.session).heard().has(String(said[0])), not hidden)
 		bubble.free()
+
+
+# que-cuadre: what this screen has yet to show, read from the voices themselves.
+func test_what_waits_for_a_window_has_yet_to_be_said() -> void:
+	_start()
+	_said()
+	assert_false(shell.session.yet_to_say.call(body), "nothing to say")
+	voices.held = true
+	body.meters.thirst = 45.0
+	voices.tick(0.1)
+	assert_true(shell.session.yet_to_say.call(body), "it waits for the window")
+	voices.held = false
+	assert_ne(_said(), &"")
+	assert_true(shell.session.yet_to_say.call(body), "and while it is read")
+	body.get_node(NodePath(CoopSession.BUBBLE_NAME)).free()
+	voices.tick(0.1)
+	assert_false(shell.session.yet_to_say.call(body), "said")

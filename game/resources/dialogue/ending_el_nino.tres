@@ -173,8 +173,8 @@ emotion = 1
 script = ExtResource("3_dl")
 id = &"ending_el_nino_count"
 speaker_id = &"narrator"
-text_es = "Cuando llega a los que faltan se le traba la cuenta. «Esos vienen atrás», dice, y les guarda el puesto en la cola."
-text_en = "When he gets to the ones who are missing, the count sticks. \"They're right behind us,\" he says, and saves their place in line."
+text_es = "Cuando llega a quien falta se le traba la cuenta. «Viene atrás», dice, y le guarda el puesto en la cola."
+text_en = "When he gets to whoever is missing, the count sticks. \"Right behind us,\" he says, and saves the place in line."
 emotion = 2
 
 [sub_resource type="Resource" id="Cond_trato"]
@@ -471,8 +471,8 @@ emotion = 1
 script = ExtResource("3_dl")
 id = &"ending_el_nino_count_2"
 speaker_id = &"narrator"
-text_es = "A los que faltan Yunior los pone en el equipo igual. «Entran en el segundo tiempo», dice."
-text_en = "Yunior puts the ones who are missing on the team anyway. \"They're playing the second half,\" he says."
+text_es = "Yunior pone en el equipo también a quien falta. «Entra en el segundo tiempo», dice."
+text_en = "Yunior puts whoever's missing on the team anyway. \"They're playing the second half,\" he says."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_count_3"]

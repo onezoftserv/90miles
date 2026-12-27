@@ -354,7 +354,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_call_thie
 script = ExtResource("3_line")
 id = &"otros_balseros_robbed_notice_1"
 speaker_id = &"otros_balseros"
-text_es = "Les robaron a los otros balseros. A nadie le cae bien."
+text_es = "Les robaste a los otros balseros. A nadie le cae bien."
 text_en = "You robbed the other balseros. Nobody feels good about it."
 emotion = 2
 

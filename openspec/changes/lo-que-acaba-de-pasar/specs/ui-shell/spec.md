@@ -40,7 +40,7 @@ When a line of the HUD takes more than one row, a short aside in brackets such a
 - **THEN** each "(cabían 0)" is whole on its row and neither row starts with "·"
 
 ### Requirement: Heat where there is no shade
-On an island where no cell gives shade, a player's spoken lines for Calor, a burn and sunstroke SHALL name the water as the way to cool down, and SHALL NOT send them to a roof or to shade, under a norte's grey sky as well. As soon as any cell gives shade the usual lines are said. While the player bleeds their Calor lines name the cut first, and the water only for after it is closed (survival-meters "Heat under a grey sky, and with a wound"). A speaker with their own set of lines keeps it. The same with exactly 1 player, offline.
+On an island where no cell gives shade, a player's spoken lines for Calor, a burn and sunstroke SHALL name the water as the way to cool down, and SHALL NOT send them to a roof or to shade, under a norte's grey sky as well. As soon as any cell gives shade the usual lines are said. While the player bleeds their Calor lines name the cut first, and the water only for after it is closed (survival-meters "Heat under a grey sky, and with a wound"). A burn told by night, a plant's burn and one whose cure is in the bag keep their own words (survival-meters "A burn is said"). A speaker with their own set of lines keeps it. The same with exactly 1 player, offline.
 
 #### Scenario: Solo on the last bar at noon
 - **GIVEN** exactly 1 offline player on the last bar, which has no roof
@@ -56,3 +56,16 @@ On an island where no cell gives shade, a player's spoken lines for Calor, a bur
 - **GIVEN** exactly 1 offline player on the last bar, which has no roof, with an open cut
 - **WHEN** their Calor rises past 50
 - **THEN** their character says to see to the cut first, and sends nobody to a roof or to shade
+
+### Requirement: Heat at sea
+On a crossing a player's spoken lines for Calor, a burn and sunstroke SHALL NOT send them to a roof, to a tree's shade or into the water, nor ask for anything of the bag, which cannot be used on a crossing; what cures ashore is left for the shore. A burn told by night keeps the night's words ("The body knows where the water is"). Ashore the usual lines are said. A speaker with their own set of lines keeps it. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, noon in the middle of a crossing
+- **GIVEN** exactly 1 offline player on a raft with no awning, at noon
+- **WHEN** their Calor rises past 50
+- **THEN** their character says a line of the crossing's own, and none that names a roof, a palm or a coconut
+
+#### Scenario: Solo, burnt at sea
+- **GIVEN** the same player, with aloe in the bag or without
+- **WHEN** the sun burns them by day
+- **THEN** the line asks for nothing out of the bag, and sends them to no shade

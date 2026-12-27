@@ -175,8 +175,8 @@ text_en = "And the boat? If the hurricane catches it loose, tomorrow we'll be lo
 script = ExtResource("3_line")
 id = &"rosita_after_bote"
 speaker_id = &"rosita"
-text_es = "El bote aguantó gracias a ti. Cuando digas, mi marido te lleva hasta la última barra. Más allá no se mete, que allá 'tán los americanos."
-text_en = "The boat held, thanks to you. Whenever you say, my husband will take you as far as the last sandbar. He won't go any farther: the Americans are out there."
+text_es = "El bote aguantó: buen nudo ese. Cuando digas, mi marido te lleva hasta la última barra. Más allá no se mete, que allá 'tán los americanos."
+text_en = "The boat held. Good knot, that one. Whenever you say, my husband will take you as far as the last sandbar. He won't go any farther: the Americans are out there."
 
 [sub_resource type="Resource" id="Line_rosita_after_perdido"]
 script = ExtResource("3_line")

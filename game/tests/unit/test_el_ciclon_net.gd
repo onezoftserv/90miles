@@ -13,6 +13,8 @@ extends GutTest
 
 const T := DataEnums.Terrain
 const SYNC_S: float = 6.0
+## A line that waits its turn on the notice row: 2 s alone, near 8 with the machine full.
+const TOLD_S: float = 30.0
 const LAND_S: float = 30.0
 const FRAME_S: float = 1.0 / 60.0
 const SOLO := preload("res://tests/unit/test_el_ciclon_solo.gd")
@@ -127,7 +129,7 @@ func test_the_tie_and_the_storm_reach_the_clients_raft() -> void:
 	assert_true(_raft_of(papo).tied, "still tied")
 	# lo-que-se-llevo-el-ciclon: and he reads it on his own row.
 	var told := func() -> bool: return papo.hud.notice.shown_text().replace("\n", " ").begins_with("El ciclón le quitó 25")
-	assert_true(await shells.wait(told, SYNC_S), papo.hud.notice.shown_text())
+	assert_true(await shells.wait(told, TOLD_S), papo.hud.notice.shown_text())
 
 
 func test_an_untied_raft_is_smashed_on_both_screens() -> void:
@@ -147,7 +149,7 @@ func test_an_untied_raft_is_smashed_on_both_screens() -> void:
 	assert_true(await shells.wait(gone, SYNC_S), "and on Papo's screen, a build site where it stood")
 	# lo-que-se-llevo-el-ciclon: and he reads it on his own row.
 	var told := func() -> bool: return papo.hud.notice.shown_text().replace("\n", " ").begins_with("El ciclón se llevó la balsa")
-	assert_true(await shells.wait(told, SYNC_S), papo.hud.notice.shown_text())
+	assert_true(await shells.wait(told, TOLD_S), papo.hud.notice.shown_text())
 
 
 func test_the_storm_harms_the_client_on_the_host_and_its_own_steps_feel_the_wind() -> void:

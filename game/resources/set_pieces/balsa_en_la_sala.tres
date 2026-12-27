@@ -34,8 +34,8 @@ id = &"desarmarla"
 label_es = "Desarmarla: 3 cámaras, 2 sogas y 2 maderas"
 label_en = "Take it apart: 3 tubes, 2 ropes and 2 driftwood"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_tubes"), SubResource("Effect_ropes"), SubResource("Effect_wood")])
-outcome_es = "Desarmá. Las cámaras salieron enteras; el piso, a pedazos."
-outcome_en = "Taken apart. The tubes came out whole; the deck, in pieces."
+outcome_es = "La balsa de la sala, desarmá. Las cámaras salieron enteras; el piso, a pedazos."
+outcome_en = "The living-room raft, taken apart. The tubes came out whole; the deck, in pieces."
 outcome_sound_id = &"take_apart"
 
 [sub_resource type="Resource" id="Effect_wall_raft"]
@@ -102,8 +102,8 @@ effects = Array[ExtResource("3_effect")]([SubResource("Effect_window_raft"), Sub
 needs = Array[ExtResource("4_condition")]([SubResource("Condition_hands")])
 refusal_es = "Sin ayuda no se vira de canto: hace falta otra mano cerca, o {un mecánico|una mecánica}."
 refusal_en = "You can't turn it on edge alone: it takes another pair of hands close by, or a mechanic."
-outcome_es = "De canto, despacito, por la ventana... ¡y salió! Ni un rasguño, ni un ruido."
-outcome_en = "On its edge, slowly, out the window... and it's out! Not a scratch, not a sound."
+outcome_es = "La balsa de la sala, de canto, despacito, por la ventana... ¡y salió! Ni un rasguño, ni un ruido."
+outcome_en = "The living-room raft, on its edge, slowly, through the window... and it's out! Not a scratch, not a sound."
 
 [resource]
 script = ExtResource("1_piece")

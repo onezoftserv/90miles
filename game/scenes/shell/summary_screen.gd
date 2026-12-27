@@ -1051,7 +1051,7 @@ static func heading_for(shown: RunSummary, local_peer: int) -> String:
 				return CALLED_OFF_HEADING
 		return CUT_HEADING
 	# el-estrecho: a party caught on the final crossing arrived nowhere.
-	if shown.ending_id == DataEnums.Ending.DEVUELTO:
+	if shown.ending_id == DataEnums.Ending.DEVUELTO and not _is_dead(shown, local_peer):
 		return RETURNED_HEADING
 	# los-que-se-quedan: the living stayed on the key; a dead player's own fate still reads below.
 	if shown.ending_id == DataEnums.Ending.SE_QUEDARON and not _is_dead(shown, local_peer):

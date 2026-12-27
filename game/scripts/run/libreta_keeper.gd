@@ -278,7 +278,9 @@ func note_fresh(key: StringName, ids: Array[StringName], line_of: Callable, from
 # island they are taken to, whose own line, if it has one to write, comes after.
 func _on_let_go() -> void:
 	var scene := CaptureScene.of(session)
-	var americans: bool = scene != null and scene.backdrop == CaptureScene.Backdrop.AMERICAN_CUTTER
+	# que-cuadre: the lieutenant's scene is the whole party's, but whoever Rodríguez had caught ashore was not on her deck.
+	var americans: bool = scene != null and scene.backdrop == CaptureScene.Backdrop.AMERICAN_CUTTER \
+			and CaptureScene.caught_at_sea(session, session.multiplayer.get_unique_id())
 	var pool: Array[DialogueLineData] = lines.pool(Libreta.CAPTURED_US if americans else Libreta.CAPTURED)
 	var ids: Array[StringName] = []
 	for line: DialogueLineData in pool:
@@ -526,12 +528,22 @@ func _on_player_spawned(peer_id: int, _body: PlayerBody) -> void:
 
 # The first page of this peer's run, or the last one written of a run gone on with.
 func _open_book() -> void:
+	var body := _local_body()
+	if not body.meters.died.is_connected(_on_own_death):
+		body.meters.died.connect(_on_own_death)
 	var last: Dictionary = book().last_entry() if _opening else {}
 	_opening = false
 	_show(last if not last.is_empty() else book().promise_entry())
 	if last.is_empty() and not book().after_landing_entry().is_empty():
 		_show(book().after_landing_entry())
 	_show_how_to_play()
+
+
+# al-caido-lo-suyo: a page that waited while they lay on the ground opened as they died ("I'm back. That's good
+# manners"). It stays written in the libreta.
+func _on_own_death() -> void:
+	if card != null and is_instance_valid(card):
+		card.clear()
 
 
 # primera-vez (first-time player review, 2026-12-12): nothing on screen said how to move, hide or
