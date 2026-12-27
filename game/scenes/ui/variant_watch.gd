@@ -26,6 +26,8 @@ const HEADING: String = "{rumbo}"
 const LINE_S: float = 4.0
 ## un-texto-a-la-vez: how long the line waits for its turn before it is old news.
 const STALE_S: float = 90.0
+## una-pagina-tras-otra: whose pages these are on the row (NoticePages).
+const PAGES_BY: StringName = &"landing"
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -121,6 +123,15 @@ func _announce(landed: IslandLayoutData) -> void:
 		session.say_in_turn(player, line, show_s(line))
 	elif is_instance_valid(notice):
 		last_line = line
+		_write(line)
+
+
+# cabos-de-los-textos: the row holds two rows of letters; a longer line, as with the large ones of a phone, turns its
+# pages there.
+func _write(line: String) -> void:
+	if Letra.wrap(line, HudNotice.TEXT_PX).size() > HudNotice.ROWS_MAX:
+		notice.pages.add(line, PAGES_BY)
+	else:
 		notice.show_line(line, show_s(line))
 
 

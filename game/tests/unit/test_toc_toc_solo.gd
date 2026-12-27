@@ -222,7 +222,7 @@ func test_the_way_back_outlives_a_try_too_soon() -> void:
 	var now: Array[float] = [1000.0]
 	_shell.clock = func() -> float: return now[0]
 	var way_in := NetJoinTarget.at_address(HOST_OUTSIDE, 7780)
-	way_in.from_port = 21345
+	way_in.from_port = NetHarness.port_of_a_friend()
 	_shell._way_in = way_in
 	_shell._was_in = way_in.label
 	_shell._way_back_until_s = now[0] + CoopSession.DISCONNECT_DOWNED_S
