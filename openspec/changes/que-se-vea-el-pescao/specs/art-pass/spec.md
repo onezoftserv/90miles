@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: What is put in goes out of the hands
-What a player puts somewhere SHALL be drawn going out of their hands to the place where it will lie, on every peer: materials into a build site or a raft job, food onto a fire's sticks, the pot onto a fire and what goes into the pot, food onto the drying rack, a stack into the raft's locker, wood into a fire or into the raft's stove, bait into a nasa. Each kind SHALL be drawn once however many go in, one after another a tenth of a second apart, in whole pixels and at its own size, and the body of whoever puts it in SHALL bend, turned to the thing it goes into. The place SHALL show the thing only once it has landed, and only what is really in it, and what answers to it waits for it too: a low fire leaps, flames come round the pot on a stove and a nasa shows its bait when the thing is there, not while it is on its way; on a build site or a raft job it lands with a small puff of the ground's dust. From a player who faces away from us it SHALL come out from behind their figure; where what it goes into is drawn over them, as a fire they stand on is, it goes over them too, also when they step onto it or off it meanwhile; and where the place is no higher than their head, so that their back would hide the whole way, it SHALL go up over the head and down into its place. It SHALL never pass behind what it goes into. A heavy find goes in from where it lies. The rules have the thing at once, as before, and nothing waits for the picture: what is taken back before it lands is not drawn there. A peer that was not there when it was put in sees it lying there with no flight. All of it is the same with exactly 1 player, offline.
+What a player puts somewhere SHALL be drawn going out of their hands to the place where it will lie, on every peer: materials into a build site or a raft job, food onto a fire's sticks, the pot onto a fire and what goes into the pot, food onto the drying rack, a stack into the raft's locker, wood into a fire or into the raft's stove, bait into a nasa. Each kind SHALL be drawn once however many go in, one after another a tenth of a second apart, in whole pixels and at its own size, and the body of whoever puts it in SHALL bend, turned to the thing it goes into. Whoever walks on meanwhile SHALL neither turn nor bend, and it leaves their hand on the side they go; one who crouches is bent already and only turns. The place SHALL show the thing only once it has landed, and only what is really in it, and what is seen to answer to it waits for it too, while its sound comes with the press: a low fire leaps, flames come round the pot on a stove and a nasa shows its bait when the thing is there, not while it is on its way; on a build site or a raft job it lands with a small puff of the ground's dust. From a player who faces away from us it SHALL come out from behind their figure; where what it goes into is drawn over them, as a fire they stand on is, it goes over them too, also when they step onto it or off it meanwhile; and where the place is no higher than their head, so that their back would hide the whole way, it SHALL go up over the head and down into its place. It SHALL never pass behind what it goes into. A heavy find goes in from where it lies, at the same moment as the first thing from the bag. The rack SHALL show one catch hanging for as long as anything dries on it, whatever it is. The rules have the thing at once, as before, and nothing waits for the picture: what is taken back before it lands is not drawn there. A peer that was not there when it was put in sees it lying there with no flight. All of it is the same with exactly 1 player, offline.
 
 #### Scenario: Solo, the first materials
 - **GIVEN** a 1-player run, offline, at the marked raft site with two tubes, four boards and three ropes in the bag
@@ -58,7 +58,7 @@ What a player puts somewhere SHALL be drawn going out of their hands to the plac
 - **THEN** it goes up over their head and down into the mouth of the box, and the lid shows it once it is in
 
 ### Requirement: What is won flies to the hands
-What a player wins SHALL be drawn flying to their hands on every peer from where it came: a coconut from the crown of its palm, a catch out of the water, what a thing gives when it is used from that thing (off a fire's sticks from where it hung, out of the pot from its mouth, off the rack from its line, never from the logs or the ground under them), what is made from the bench, and an item handed over from the giver's hands to the taker's, who both reach for it. At sea the same holds for what is grabbed from the deck, what a swimmer touches, a fish landed at the stern, the fish of a mat of sargassum, the bale, the bottle and what an encounter gives: each SHALL come from where it is drawn floating, off the hull it goes by, off the hook or out of the weed, and SHALL NOT lie on the head of the one who takes it. What is thrown to somebody SHALL find them already turned to it: they turn as it leaves the other's hand and reach for it as it comes. Each kind of thing SHALL be drawn once however many come, and the bag SHALL have it at once as before. A use that gives nothing SHALL show no flight, what had no room in the bag does not fly but floats, and what goes into no bag, as a plank lashed onto the vessel, does not fly. Solo alternative: nobody hands anything over; the rest is the same with exactly 1 player, offline.
+What a player wins SHALL be drawn flying to their hands on every peer from where it came: a coconut from the crown of its palm, a catch out of the water, what a thing gives when it is used from that thing (off a fire's sticks from where it hung, out of the pot from its mouth, off the rack from its line, never from the logs or the ground under them), what is made from the bench, and an item handed over from the giver's hand to the taker's, who both reach for it. That one SHALL leave from the very place where it was held out ("Giving is seen") and end in the taker's near hand, the one on the giver's side, on the ground and in the water: low between the two and over neither's face, in every frame either in the hand or on its way, and never in both. Whoever walks or runs on as it comes SHALL get it in one go all the same: it never turns back towards the giver, and never grows whole again. Handed to somebody behind the giver in the picture it SHALL go on the far side of the giver. What is thrown and caught SHALL leave the hand that goes back for the throw and end in that near hand too, and whoever catches it SHALL look for it and take it on one side, the one the thrower stands on. What is thrown to somebody who can't catch it lies at their feet, and still comes from the middle of the thrower. At sea the same holds for what is grabbed from the deck, what a swimmer touches, a fish landed at the stern, the fish of a mat of sargassum, the bale, the bottle and what an encounter gives: each SHALL come from where it is drawn floating, off the hull it goes by, off the hook or out of the weed, and SHALL NOT lie on the head of the one who takes it. What is thrown to somebody SHALL find them already turned to it, unless they are on the move: they turn as it leaves the other's hand and reach for it as it comes. The ball caught for an out comes with no side. Each kind of thing SHALL be drawn once however many come, and the bag SHALL have it at once as before. A use that gives nothing SHALL show no flight, what had no room in the bag does not fly but floats, and what goes into no bag, as a plank lashed onto the vessel, does not fly. Solo alternative: nobody hands anything over; the rest is the same with exactly 1 player, offline.
 
 #### Scenario: Solo, a coconut
 - **GIVEN** a 1-player run, offline, under a palm with coconuts
@@ -68,7 +68,17 @@ What a player wins SHALL be drawn flying to their hands on every peer from where
 #### Scenario: A gift
 - **GIVEN** a host and a client standing together
 - **WHEN** the host's player hands the client's a coconut
-- **THEN** on both peers it flies from hand to hand and the taker reaches for it
+- **THEN** on both peers it leaves the host's hand from where it was held out, ends in the client's hand on that side, and the taker reaches for it
+
+#### Scenario: Handed over on the run
+- **GIVEN** a host and a client who run side by side, the client ahead
+- **WHEN** the host's player hands the client's a fish and both run on
+- **THEN** on both peers it goes after the client and into their hand in one go, in no frame back towards the host
+
+#### Scenario: Two who swap
+- **GIVEN** a host and a client who hold something out to each other
+- **WHEN** one of the two things is handed over before the other
+- **THEN** on both peers it goes under the faces of both, and the other stays in sight in the hand that holds it
 
 #### Scenario: Taken once
 - **GIVEN** a solo player beside a coconut on the ground
@@ -79,6 +89,11 @@ What a player wins SHALL be drawn flying to their hands on every peer from where
 - **GIVEN** a host and a client three tiles apart, the client looking away
 - **WHEN** the host throws them a coconut
 - **THEN** on both peers the client's player turns to the host as it leaves the hand, and takes it from that side
+
+#### Scenario: A toss nearly on a diagonal
+- **GIVEN** the same two, the client a hair more to the side of the host than above
+- **WHEN** the host throws them a coconut
+- **THEN** the client's player looks to that side as it leaves, and still to that side as it lands in the hand there
 
 #### Scenario: Solo, a coconut out of the sea
 - **GIVEN** a solo player, offline, on a raft with a coconut going by past its side
