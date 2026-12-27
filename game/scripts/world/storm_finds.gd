@@ -60,7 +60,7 @@ func _exit_tree() -> void:
 	for id: int in _under:
 		var item := instance_from_id(id) as WorldItem
 		if item != null:
-			item.look.visible = true
+			item.under_sea = false
 	_under.clear()
 
 
@@ -75,7 +75,7 @@ func _process(delta: float) -> void:
 			continue
 		_under[id] += delta
 		if _under[id] >= WAIT_MOST_S or not is_under(_cell_of(item)):
-			item.look.visible = true
+			item.under_sea = false
 			_under.erase(id)
 	if not _going_back or _level <= 0 or not _tide.is_host():
 		return
@@ -145,10 +145,10 @@ func _on_laid(node: Node) -> void:
 		return
 	_under[item.get_instance_id()] = 0.0
 	if item.is_node_ready():
-		item.look.visible = false
+		item.under_sea = true
 		return
 	# Its look is there once it is ready.
-	item.ready.connect(func() -> void: item.look.visible = false, CONNECT_ONE_SHOT)
+	item.ready.connect(func() -> void: item.under_sea = true, CONNECT_ONE_SHOT)
 
 
 static func _cell_of(item: WorldItem) -> Vector2i:

@@ -89,6 +89,12 @@ var bounce_left_s: float = 0.0
 var thrown: bool = false
 var _wait_s: float = -1.0
 var _streak: ThrowStreak = null
+## lo-que-el-ciclon-se-lleva: on this peer the sea is still drawn over it (StormFinds): neither drawn nor offered.
+var under_sea: bool = false:
+	set(value):
+		under_sea = value
+		if is_instance_valid(look):
+			look.visible = not value
 
 var _radius_tiles: float = 0.0
 var _clock_s: float = 0.0
@@ -211,7 +217,7 @@ func fly_offset() -> Vector2:
 ## bicho-que-se-ve-venir: whether this peer draws it by now: what a swing knocked loose comes with the blow, and what
 ## the storm leaves once the sea has run off it (StormFinds).
 func is_seen() -> bool:
-	return look.visible and (fly_left_s <= 0.0 or low_hand.is_finite() or (_wait_s if _wait_s >= 0.0 else _asked_wait_s()) <= 0.0)
+	return not under_sea and (fly_left_s <= 0.0 or low_hand.is_finite() or (_wait_s if _wait_s >= 0.0 else _asked_wait_s()) <= 0.0)
 
 
 # las-manos-en-la-obra D1: how long the swing under way still holds what it will let go of here.
