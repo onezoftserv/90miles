@@ -48,6 +48,9 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export_group("Riders")
 ## Somebody goes into the water, climbs back, is tied down and let loose.
 @export var fall_id: StringName = &"fall_in"
+## cuando-toca-el-agua: a fall is heard as the rider is seen to reach the water, or this long after they went when their
+## drawing shows no fall.
+@export_range(0.0, 2.0, 0.05) var splash_late_s: float = 0.6
 @export var climb_id: StringName = &"climb_aboard"
 @export var tie_id: StringName = &"rope_tie"
 @export var untie_id: StringName = &"rope_slack"
@@ -81,12 +84,16 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export_range(0.0, 1.0, 0.01) var lane_pan: float = 0.7
 
 @export_group("Fins and calls")
-## A fin comes up (the tiger has her own sting), lunges this long before the pass lands, or is shooed off.
+## A fin comes up (the tiger has her own sting), lunges as it is drawn to rush (cuando-toca-el-agua; this long before the
+## pass lands where this peer draws no shark), or is shooed off.
 @export var fin_id: StringName = &"fin_rise"
 @export var boss_fin_id: StringName = &"boss_sting"
 @export var lunge_id: StringName = &"shark_lunge"
 @export var lunge_lead_s: float = 0.2
 @export var shooed_id: StringName = &"shark_off"
+## cuando-toca-el-agua: its jaws shut on somebody in the water, as they are drawn to (CrossingSharks.bit). A bite on the
+## hull is the hull's own hit.
+@export var bite_id: StringName = &"jaws_snap"
 ## The lookout at the bow whistles for whatever they saw before anybody: the castaway's whistle, higher.
 @export var watch_id: StringName = &"silbido"
 @export_range(0.5, 2.0, 0.01) var watch_pitch: float = 1.25
@@ -116,9 +123,11 @@ const STANDARD_PATH: String = "res://resources/sea_sounds.tres"
 @export var line_away_id: StringName = &"line_away"
 
 @export_group("On the deck")
-## What a rider held goes in, this long after their own splash, and sinks for good.
+## What a rider held as they fell in, this long after they went: their own splash comes first (cuando-toca-el-agua: it
+## is a third of a second later than it was). What is thrown over, or had no room in a bag, is heard as it is seen to land
+## (AdriftPoint.FLY_S). And it sinks for good.
 @export var plop_id: StringName = &"drop_plop"
-@export var plop_after_s: float = 0.45
+@export var plop_after_s: float = 0.6
 @export var sink_id: StringName = &"sink_glug"
 ## A bottle with a note is opened, the stove is put out, and a plate is eaten.
 @export var cork_id: StringName = &"cork_pop"
@@ -147,6 +156,8 @@ func problems() -> PackedStringArray:
 		found.append("its times and its least hit must be above 0")
 	if lane_tiles <= 0.0 or creak_fast_s <= 0.0 or creak_slow_s < creak_fast_s or lunge_lead_s < 0.0 or plop_after_s < 0.0:
 		found.append("its lanes, creaks and leads must run forward")
+	if splash_late_s <= 0.0 or plop_after_s < splash_late_s:
+		found.append("a splash that is not seen needs a time above 0, and what was in the hand is heard no sooner")
 	if haul_every_s <= 0.0 or haul_together_s <= 0.0 or haul_together_s > haul_every_s:
 		found.append("two pull a rope no slower than one")
 	if tow_after_s < 0.0 or tow_gap_s.x <= 0.0 or tow_gap_s.y < tow_gap_s.x:
@@ -154,7 +165,7 @@ func problems() -> PackedStringArray:
 	if weak_rearm_share <= weak_share or weak_share <= 0.0 or weak_after_s < 0.0:
 		found.append("a hull nearly gone must arm again above where it is told")
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
-	for id: StringName in [shore_seen_id, weak_id]:
+	for id: StringName in [shore_seen_id, weak_id, fall_id, plop_id, bite_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
 	return found

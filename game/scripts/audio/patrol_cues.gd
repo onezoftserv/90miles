@@ -13,6 +13,8 @@ extends Node
 ##   the level StepNoise gives the movement, and the NoiseRing at their feet ripples out to its reach.
 ##   A player who keeps still and still gives themselves away (floating near a patrol) ripples every
 ##   `still_ripple_s`. Nothing plays for a player who is dead, downed, captive, dragged or gone.
+##   cuando-toca-el-agua: to the rules whoever is in the water swims, but by the shore they are drawn on their feet
+##   (WaterPassage.wading): they are heard to walk in it, as far as ever; and in the air over it nothing is.
 
 const TILE_PX: float = 16.0
 
@@ -136,30 +138,40 @@ func _step_pisadas(delta: float) -> void:
 		_still_s = 0.0
 		return
 	var water: bool = StepNoise.in_water(movement)
+	var drawn: BodyWater = BodyWater.of(_body) if water else null
+	if drawn != null and drawn.passage.aloft():
+		_stride = 0.0
+		return
+	var wades: bool = drawn != null and drawn.passage.wading()
 	if moved_tiles > 0.0001:
 		_still_s = 0.0
-		_stride += moved_tiles / (tuning.stroke_tiles if water else tuning.stride_tiles)
+		_stride += moved_tiles / (tuning.stroke_tiles if water and not wades else tuning.stride_tiles)
 		if _stride >= 1.0:
 			_stride = fmod(_stride, 1.0)
-			_sound(heard_now(), water)
-		return
-	_stride = 0.0
-	var heard: StepNoise.Heard = heard_now()
-	if heard.reach_tiles <= 0.0:
-		_still_s = 0.0
+			_sound(heard_now(), water, wades)
 		return
 	_still_s += delta
+	if _still_s >= tuning.stopped_s:
+		_stride = 0.0
+	var heard: StepNoise.Heard = heard_now()
+	if heard.reach_tiles <= 0.0:
+		# The ripples are counted from when there is somebody to hear them.
+		_still_s = minf(_still_s, tuning.stopped_s)
+		return
 	if _still_s >= tuning.still_ripple_s:
 		_still_s = 0.0
-		_sound(heard, water)
+		_sound(heard, water, wades)
 
 
 # One step or stroke: its cue at the movement's level, and the ripple out to its reach.
-func _sound(heard: StepNoise.Heard, water: bool) -> void:
-	if water:
+func _sound(heard: StepNoise.Heard, water: bool, wades: bool) -> void:
+	if water and not wades:
 		_out().play_sfx_at(tuning.water_cue_id, StepNoise.level_db(heard.loudness, tuning))
 	else:
-		_out().play_sfx_at(_ground_cue(), tuning.ground_level_db(_body.movement_state, _other_foot),
+		var level: float = tuning.ground_level_db(_body.movement_state, _other_foot)
+		if wades:
+			level = tuning.wading_level_db(StepNoise.level_db(heard.loudness, tuning), _other_foot)
+		_out().play_sfx_at(tuning.step_wading_sound_id if wades else _ground_cue(), level,
 			0.0, tuning.other_foot_pitch if _other_foot else 1.0)
 		_other_foot = not _other_foot
 	if is_instance_valid(ring):

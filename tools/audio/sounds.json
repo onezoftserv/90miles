@@ -838,12 +838,13 @@
       "id": "tide_surge",
       "folder": "sfx",
       "length_s": 2.0,
-      "about": "el-repunte, la-marea-viva, las-noventa-millas, el-ciclon: the sea rises over the land: a heavy rush of water building and spilling across the sand, then a long wash.",
+      "about": "el-repunte, la-marea-viva, las-noventa-millas, el-ciclon, cuando-toca-el-agua: the sea rises over the land: a heavy rush of water building and spilling across the sand, with a low tone that climbs an octave inside it so nobody takes it for the common tide, then a long wash.",
       "parts": [
         {"wave": "brown", "seed": 571, "lowpass": 220, "length": 1.95, "volume": 1.0, "env": {"attack": 0.6, "decay": 0.3, "sustain": 0.7, "release": 0.9}},
         {"wave": "noise", "freq": 20000, "seed": 572, "highpass": 400, "lowpass": 5200, "length": 1.95, "volume": 0.6, "env": {"attack": 0.7, "decay": 0.25, "sustain": 0.6, "release": 0.9}},
         {"wave": "sine", "freq": 40, "to": 75, "length": 1.1, "volume": 0.4, "env": {"attack": 0.6, "decay": 0.2, "sustain": 0.6, "release": 0.3}},
-        {"wave": "noise", "freq": 10000, "seed": 573, "highpass": 2000, "start": 0.75, "length": 1.15, "volume": 0.3, "tremolo": {"rate": 2.2, "depth": 0.6}, "env": {"attack": 0.1, "decay": 0.3, "sustain": 0.5, "release": 0.7}}
+        {"wave": "noise", "freq": 10000, "seed": 573, "highpass": 2000, "start": 0.75, "length": 1.15, "volume": 0.3, "tremolo": {"rate": 2.2, "depth": 0.6}, "env": {"attack": 0.1, "decay": 0.3, "sustain": 0.5, "release": 0.7}},
+        {"wave": "triangle", "freq": 196, "to": 392, "start": 0.1, "length": 1.0, "volume": 0.6, "env": {"attack": 0.5, "decay": 0.1, "sustain": 0.8, "release": 0.25}}
       ]
     },
     {
@@ -2824,15 +2825,15 @@
     {
       "id": "flare_throw",
       "folder": "sfx",
-      "length_s": 1.8,
-      "about": "las-manos-suenan: a flare lit and thrown: a cap struck, a fierce fizz that flies off in an arc and lands farther away, still fizzing.",
+      "length_s": 1.5,
+      "about": "las-manos-suenan, cuando-toca-el-agua: a flare lit and thrown: a cap struck, a fierce fizz that flies off falling, a thump at 0.35 s, when the drawn one lands (FlareLook.FLIGHT_S), and it goes on fizzing where it lies.",
       "parts": [
         {"wave": "noise", "freq": 9000, "seed": 3730, "highpass": 400, "lowpass": 3200, "length": 0.06, "volume": 2.0, "env": {"attack": 0.0005, "decay": 0.015, "sustain": 0.4, "release": 0.03}},
-        {"wave": "noise", "freq": 22050, "seed": 3731, "highpass": 900, "lowpass": 4600, "start": 0.07, "length": 0.5, "volume": 1.9, "env": {"attack": 0.012, "decay": 0.12, "sustain": 0.75, "release": 0.2}, "swell": {"min_s": 0.012, "max_s": 0.04, "floor": 0.25, "rise": 0.25, "seed": 3732}},
-        {"wave": "noise", "freq": 16000, "to": 5000, "seed": 3733, "highpass": 1200, "lowpass": 2800, "start": 0.42, "length": 0.76, "volume": 0.8, "env": {"attack": 0.2, "decay": 0.2, "sustain": 0.6, "release": 0.36}, "swell": {"min_s": 0.012, "max_s": 0.04, "floor": 0.25, "rise": 0.25, "seed": 3734}},
-        {"wave": "triangle", "freq": 1000, "to": 640, "vibrato": {"rate": 0.5, "depth": 0.7}, "start": 0.18, "length": 1.0, "volume": 0.5, "env": {"attack": 0.08, "decay": 0.3, "sustain": 0.5, "release": 0.45}},
-        {"wave": "noise", "freq": 3000, "seed": 3735, "highpass": 180, "lowpass": 900, "start": 1.22, "length": 0.09, "volume": 1.0, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.3, "release": 0.05}},
-        {"wave": "noise", "freq": 9000, "seed": 3736, "highpass": 900, "lowpass": 2600, "start": 1.25, "length": 0.54, "volume": 1.0, "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.6, "release": 0.38}, "swell": {"min_s": 0.02, "max_s": 0.07, "floor": 0.08, "rise": 0.2, "seed": 3737}}
+        {"wave": "noise", "freq": 22050, "to": 9000, "seed": 3731, "highpass": 900, "lowpass": 4600, "start": 0.05, "length": 0.3, "volume": 1.9, "env": {"attack": 0.012, "decay": 0.1, "sustain": 0.6, "release": 0.16}, "swell": {"min_s": 0.012, "max_s": 0.04, "floor": 0.25, "rise": 0.25, "seed": 3732}},
+        {"wave": "triangle", "freq": 1000, "to": 640, "start": 0.06, "length": 0.29, "volume": 0.6, "env": {"attack": 0.03, "decay": 0.08, "sustain": 0.6, "release": 0.1}},
+        {"wave": "noise", "freq": 3000, "seed": 3735, "highpass": 180, "lowpass": 900, "start": 0.35, "length": 0.1, "volume": 2.6, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.35, "release": 0.055}},
+        {"wave": "triangle", "freq": 190, "to": 120, "start": 0.35, "length": 0.11, "volume": 1.2, "env": {"attack": 0.002, "decay": 0.035, "sustain": 0.3, "release": 0.06}},
+        {"wave": "noise", "freq": 9000, "seed": 3736, "highpass": 900, "lowpass": 2600, "start": 0.4, "length": 1.08, "volume": 0.8, "env": {"attack": 0.03, "decay": 0.2, "sustain": 0.5, "release": 0.75}, "swell": {"min_s": 0.02, "max_s": 0.07, "floor": 0.08, "rise": 0.2, "seed": 3737}}
       ]
     },
     {

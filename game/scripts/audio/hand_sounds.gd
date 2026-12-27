@@ -19,6 +19,8 @@ extends Node
 ##   seen to land (SwingArc), not at the press.
 ## - quien-toca-se-oye: what a friend puts in a build or in a job on the raft, as every peer's copy of it fills up; and a
 ##   heavy find that goes in one, or that a boatman takes for his motor, falls with its weight, once, whoever brought it.
+## - cuando-toca-el-agua: anybody who goes off a cliff into the sea, as they are seen to reach it (BodyWater.plunged).
+##   Whoever steps off the sand or a rock makes no splash, and on a crossing SeaSounds has it.
 ## Solo and on the host a tap has done its work before this looks: the physics of a frame come first. So a press is
 ## judged by what the prompt offered just before it (Offer), and before the bag is read.
 ## The first sight of anything only seeds, and so does what changes in a player's first moments (`settle_s`): whoever
@@ -90,6 +92,10 @@ var _struck_s: Dictionary[int, float] = {}
 # By peer: when they stopped resting, until it is known whether they got up by themselves.
 var _woke_s: Dictionary[int, float] = {}
 var _hauled: Dictionary[int, Vector3] = {}
+# cuando-toca-el-agua: by peer: when they were last heard to hit the water under a cliff, and when one who went off one
+# (PlayerBody.fell) is heard to if their drawing has not said so by then.
+var _splashed_s: Dictionary[int, float] = {}
+var _splash_due_s: Dictionary[int, float] = {}
 # Since when each player is here.
 var _seen := ChangeWatch.new()
 # The own bag as last seen: each slot's item and uses, how many fish it held, and what is due to leave it by hand.
@@ -190,11 +196,13 @@ func step(delta: float) -> void:
 		here[peer] = true
 		_step_hold(peer, body, delta)
 		_follow_fishing(peer, body)
+		_follow_water(body)
+		_step_splash(peer, body)
 		_seen.observe(peer, 0.0, _now_s)
 		_step_moves(peer, body)
 		_step_rest(peer, body)
 		_step_hauled(peer, body)
-	for marks: Dictionary in [_held, _moves, _rests, _healths, _struck_s, _woke_s, _hauled, _fished_s]:
+	for marks: Dictionary in [_held, _moves, _rests, _healths, _struck_s, _woke_s, _hauled, _fished_s, _splashed_s, _splash_due_s]:
 		for peer: int in marks.keys():
 			if not here.has(peer):
 				marks.erase(peer)
@@ -298,6 +306,45 @@ func _on_line_splashed(at: Vector2, peer: int, fishing: FishingLook) -> void:
 
 
 # --- bodies ---------------------------------------------------------------------------------------
+
+# cuando-toca-el-agua: listens to how this player is drawn to go into the water, and to the word that they fell.
+func _follow_water(body: PlayerBody) -> void:
+	var water: BodyWater = BodyWater.of(body)
+	if water != null and not water.plunged.is_connected(_on_plunged):
+		water.plunged.connect(_on_plunged.bind(body))
+	if not body.fell.is_connected(_on_fell):
+		body.fell.connect(_on_fell.bind(body))
+
+
+func _on_plunged(_at: Vector2, hard: bool, body: PlayerBody) -> void:
+	if hard and is_instance_valid(session) and is_instance_valid(body):
+		_splash(session.peer_of(body), body)
+
+
+# A guest may be told that somebody fell after they were seen to.
+func _on_fell(body: PlayerBody) -> void:
+	var peer: int = session.peer_of(body) if is_instance_valid(session) and is_instance_valid(body) else 0
+	if peer > 0 and _now_s - float(_splashed_s.get(peer, -INF)) > tuning.splash_late_s:
+		_splash_due_s[peer] = _now_s + tuning.splash_late_s
+
+
+# The fall may be their last: whoever goes down is heard to (AlarmSounds), and nothing splashes over that.
+func _step_splash(peer: int, body: PlayerBody) -> void:
+	if not _splash_due_s.has(peer) or _now_s < _splash_due_s[peer]:
+		return
+	if body.downed or body.meters.dead:
+		_splash_due_s.erase(peer)
+	else:
+		_splash(peer, body)
+
+
+func _splash(peer: int, body: PlayerBody) -> void:
+	_splash_due_s.erase(peer)
+	if peer <= 0 or body.left_island or Crossing.ridden_by(session, peer) != null:
+		return
+	_splashed_s[peer] = _now_s
+	out.place(tuning.fall_in_id, body.global_position, _of(peer), 0.0, 1.0, _guard(peer, tuning.fall_in_id))
+
 
 func _step_moves(peer: int, body: PlayerBody) -> void:
 	var now: int = int(body.movement_state)

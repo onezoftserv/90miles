@@ -78,8 +78,5 @@ scare_radius_tiles = 6.0
 prowl_tiles = 14.0
 hurt_sound_id = &"hit_fish"
 death_sound_id = &"big_splash"
-state_sound_ids = Dictionary[StringName, StringName]({
-&"STRIKE": &"shark_lunge",
-&"CIRCLE>RETREAT": &"shark_lunge"
-})
 windup_sound_id = &"fin_rise"
+bite_sound_id = &"jaws_snap"

@@ -51,6 +51,12 @@ var _on_cliff: bool = false
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
+## How the drawing of `body` stands with the water, or null for one with no look (a test's, or one not in the tree yet).
+static func of(body: PlayerBody) -> BodyWater:
+	var look := body.get_node_or_null(^"Look") as PlayerLook if is_instance_valid(body) else null
+	return look.water if look != null else null
+
+
 func _init(look: PlayerLook) -> void:
 	_look = look
 	tuning = WaterTuning.standard()

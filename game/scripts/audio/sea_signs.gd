@@ -4,14 +4,16 @@ extends Node
 ## peer's player rides, from state every peer already holds, and plays what the sea brings, from its side:
 ## - What to dodge, while there is time: a waterspout turning nearer, and the water breaking on a rock the vessel
 ##   runs into if nobody paddles (CrossingCourse), gone the moment it is clear. Both are loops that grow.
-## - A fin coming up, the tiger's own sting, the lunge, and the tail of one that was shooed.
+## - A fin coming up, the tiger's own sting, the lunge, and the tail of one that was shooed. cuando-toca-el-agua: the
+##   lunge as the shark is drawn to rush, and its jaws as they shut on somebody in the water (CrossingSharks).
 ## - The lookout's whistle when they call something early; a mat of sargassum taking hold.
 ## - Who and what comes by (EncounterTuning "Sounds"): another raft, a castaway, a turtle, dolphins.
 ## - recien-llegao: what they say: a line of the crossing's strip in quotes is somebody's own words, and is talked on
 ##   their instrument as people ashore talk (Habladera), once. The rest of the strip is the riders' own remark.
 ## - The stern line thrown, running and creaking as it loads, and a fish that got away.
 ## - What somebody held falling in, and sinking for good; a bottle uncorked; the stove put out, and a plate eaten.
-##   con-el-oido-puesto: and what went over the side for want of room in a bag.
+##   con-el-oido-puesto: and what went over the side for want of room in a bag. cuando-toca-el-agua: a thing that flies
+##   out of somebody's hands is heard where it falls in, as it does.
 ## - The current taking the vessel east past the line's warning.
 ## - The last crossing's lights: Florida nearer and nearer, and the false ones buzzing for whoever believes them.
 ##   con-el-oido-puesto: the moment the true ones come up, and each shore from where it is drawn, so as the vessel is
@@ -64,8 +66,9 @@ var _creak: float = 1.0
 var _dropped: Dictionary[int, float] = {}
 var _sank: Dictionary[int, float] = {}
 var _plops: Dictionary[int, float] = {}
-# The newest thing afloat that was looked at (CrossingOverboard's ids only grow).
+# The newest thing afloat that was looked at (CrossingOverboard's ids only grow), and the ones still in the air.
 var _last_adrift: int = 0
+var _aloft: Dictionary[int, bool] = {}
 var _bottle: int = 0
 var _doused_s: float = -1.0
 var _eaten_s: float = -1.0
@@ -137,6 +140,7 @@ func _forget() -> void:
 	_sank.clear()
 	_plops.clear()
 	_last_adrift = 0
+	_aloft.clear()
 	_shore_up = false
 
 
@@ -188,6 +192,7 @@ func _side_of_lane(crossing: Crossing, lane: float) -> float:
 # --- fins, the lookout and the mats ---------------------------------------------------------------
 
 func _step_sharks(crossing: Crossing, fresh: bool) -> void:
+	_follow_sharks(crossing)
 	for index: int in crossing.fins:
 		var beat: CrossingBeat = crossing.plan.beat_at(index)
 		var gone: bool = crossing.shooed.has(index)
@@ -195,7 +200,7 @@ func _step_sharks(crossing: Crossing, fresh: bool) -> void:
 			_fins[index] = true
 			if not fresh and not gone:
 				out.place(tuning.boss_fin_id if crossing.is_boss_pass(index) else tuning.fin_id, crossing.fins[index])
-		if beat != null and not _struck.has(index) and crossing.elapsed_s >= beat.time_s - tuning.lunge_lead_s:
+		if beat != null and not _struck.has(index) and _rushes(crossing, index, beat):
 			_struck[index] = true
 			if not fresh and not gone:
 				out.place(tuning.lunge_id, crossing.fins[index])
@@ -206,6 +211,28 @@ func _step_sharks(crossing: Crossing, fresh: bool) -> void:
 		# A pass the stern line's blood put off (CrossingTroll.draw_shark) never had a fin.
 		if not fresh and crossing.fins.has(index):
 			out.place(tuning.shooed_id, crossing.fins[index])
+
+
+# cuando-toca-el-agua: whether the shark of pass `index` has gone for them: as it is seen to, or by the clock where this
+# peer draws none. One that was killed, or finds nobody and no hull to bite, never does.
+func _rushes(crossing: Crossing, index: int, beat: CrossingBeat) -> bool:
+	var sharks: CrossingSharks = CrossingSharks.of(crossing)
+	var seen: CrossingSharks.Shown = sharks.shown(index) if sharks != null else null
+	if seen == null or seen.pass_look == null:
+		return crossing.elapsed_s >= beat.time_s - tuning.lunge_lead_s
+	return not seen.felled and (seen.part == SharkPass.Part.RUSHING or seen.part == SharkPass.Part.BITING)
+
+
+func _follow_sharks(crossing: Crossing) -> void:
+	var sharks: CrossingSharks = CrossingSharks.of(crossing)
+	if sharks != null and not sharks.bit.is_connected(_on_bit):
+		sharks.bit.connect(_on_bit.bind(crossing.get_instance_id()))
+
+
+# `at` is in the session's own coordinates. The hull that is bitten says so itself (SeaSounds).
+func _on_bit(at: Vector2, swimmer: bool, crossing_key: int) -> void:
+	if swimmer and crossing_key == _key and is_instance_valid(session):
+		out.place(tuning.bite_id, session.to_global(at))
 
 
 func _step_watch(crossing: Crossing, fresh: bool) -> void:
@@ -398,20 +425,29 @@ func _step_overboard(crossing: Crossing, delta: float, fresh: bool) -> void:
 		if _plops[peer] <= 0.0:
 			_plops.erase(peer)
 			_place_rider(tuning.plop_id, crossing, peer)
-	# bota-algo: a stack thrown over the side. con-el-oido-puesto: and what had no room in the bag (lay_afloat), a moment
-	# after the gift or the fish it was; what they held as they fell in is heard above already.
+	# bota-algo: a stack thrown over the side. con-el-oido-puesto: and what had no room in the bag (lay_afloat): the gift or
+	# the fish it was is heard first. Both fly out of their hands (AdriftPoint); what they held as they fell in is heard
+	# above already.
 	var last: int = _last_adrift
+	var splashed: Dictionary[int, bool] = {}
 	for entry: Dictionary in crossing.overboard.adrift:
-		if int(entry["id"]) <= last:
+		var id: int = entry["id"]
+		var owner_peer: int = entry["owner"]
+		if id > last:
+			_last_adrift = maxi(_last_adrift, id)
+			if not fresh and (entry["thrown"] or not is_equal_approx(float(entry["from_s"]), crossing.overboard.dropped_at.get(owner_peer, -1.0))):
+				_aloft[id] = true
+		if not _aloft.has(id) or crossing.elapsed_s - float(entry["from_s"]) < AdriftPoint.FLY_S:
 			continue
-		_last_adrift = maxi(_last_adrift, int(entry["id"]))
-		var owner_peer: int = int(entry["owner"])
-		if fresh:
-			continue
-		if entry["thrown"]:
-			_place_rider(tuning.plop_id, crossing, owner_peer)
-		elif not is_equal_approx(float(entry["from_s"]), crossing.overboard.dropped_at.get(owner_peer, -1.0)):
-			_plops[owner_peer] = tuning.plop_after_s
+		_aloft.erase(id)
+		# Two that fall together are one plop.
+		if not splashed.has(owner_peer):
+			splashed[owner_peer] = true
+			out.place(tuning.plop_id, crossing.overboard.position_of(crossing, entry), _of(owner_peer))
+	for id: int in _aloft.keys():
+		if crossing.overboard.thing(id).is_empty():
+			# Caught before it was in the water.
+			_aloft.erase(id)
 
 
 func _step_deck(crossing: Crossing, fresh: bool) -> void:
@@ -436,7 +472,12 @@ func _step_deck(crossing: Crossing, fresh: bool) -> void:
 func _place_rider(id: StringName, crossing: Crossing, peer: int) -> void:
 	var body: PlayerBody = crossing.body_of(peer)
 	if is_instance_valid(body):
-		out.place(id, body.global_position, 0.0 if peer == _ear_peer() else tuning.mate_db)
+		out.place(id, body.global_position, _of(peer))
+
+
+# How far below this player's own a sound of `peer`'s is.
+func _of(peer: int) -> float:
+	return 0.0 if peer == _ear_peer() else tuning.mate_db
 
 
 # --- the last crossing's lights -------------------------------------------------------------------

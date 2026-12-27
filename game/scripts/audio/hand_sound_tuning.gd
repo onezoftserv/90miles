@@ -52,6 +52,10 @@ const STANDARD_PATH: String = "res://resources/hand_sounds.tres"
 ## Under the water and out of it again; down to sleep; and al-lado: up from it.
 @export var dive_id: StringName = &"dive_under"
 @export var surface_id: StringName = &"come_up"
+## cuando-toca-el-agua: off a cliff into the sea, as they are seen to reach it, or this long after they went when their
+## drawing shows no fall.
+@export var fall_in_id: StringName = &"fall_in"
+@export_range(0.0, 2.0, 0.05) var splash_late_s: float = 0.6
 @export var lie_down_id: StringName = &"lie_down"
 @export var get_up_id: StringName = &"get_up"
 ## They are heard this long after they stop resting: longer than the host's next state takes to a guest
@@ -140,8 +144,10 @@ func problems() -> PackedStringArray:
 		found.append("its times and steps must be above 0, and a jump longer than a drag's step")
 	if struck_within_s < 0.0 or get_up_after_s < 0.0 or haul_step_px <= 0.0 or drag_jump_px <= haul_step_px:
 		found.append("getting up needs times not below 0, and a drag steps above 0 and shorter than a jump")
+	if splash_late_s <= 0.0:
+		found.append("a splash that is not seen needs a time above 0")
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
-	for id: StringName in [get_up_id, tug_id, haul_id, landed_id]:
+	for id: StringName in [get_up_id, tug_id, haul_id, landed_id, fall_in_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
 	if fed_prompts.is_empty() or fed_within_s <= 0.0:

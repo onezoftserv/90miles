@@ -4,7 +4,8 @@ extends Node
 ## sound as they walked. Each frame it reads where everybody else is and plays:
 ## - A step for each stride of the nearest few who walk near this peer's player: a soldier's boots, a teammate's and a
 ##   companion's own feet on the ground under them, and the small feet of a dead friend who came back as a crab.
-##   con-el-oido-puesto: and a stroke for each few tiles a teammate swims.
+##   con-el-oido-puesto: and a stroke for each few tiles a teammate swims. cuando-toca-el-agua: one drawn on their feet in
+##   the shallows wades, as this peer's own player does (PatrolCues).
 ## - A snore now and then for each player asleep, this one's own as well. quien-toca-se-oye: but not this one's while
 ##   they lie with one eye open, waiting for a friend (con-un-ojo-abierto): the first comes as the eyes close. And nobody
 ##   snores over the bells of a death.
@@ -223,8 +224,14 @@ func _walkers(own: PlayerBody) -> Array[Walker]:
 			friend.at += body.drawn_off
 			found.append(friend)
 		elif peer != local_peer and is_instance_valid(body) and _swims(body):
-			var swimmer: Walker = _walker(body, ground.water_cue_id, tuning.friend_db + tuning.swim_db, tuning.friend_tiles)
-			swimmer.stride = tuning.swim_stride_tiles
+			var water: BodyWater = BodyWater.of(body)
+			if water != null and water.passage.aloft():
+				continue
+			var wades: bool = water != null and water.passage.wading()
+			var db: float = ground.ground_level_db(body.movement_state, false) if wades else tuning.swim_db
+			var swimmer: Walker = _walker(body, ground.step_wading_sound_id if wades else ground.water_cue_id, tuning.friend_db + db, tuning.friend_tiles)
+			if not wades:
+				swimmer.stride = tuning.swim_stride_tiles
 			swimmer.at += body.drawn_off
 			found.append(swimmer)
 	for node: Node in session.entities.get_children():

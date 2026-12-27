@@ -17,7 +17,8 @@ extends Node
 ## - a-su-tiempo: what a swing does is heard when its stroke is seen to land (SwingArc.until_blow), and not on the tick
 ##   the host counted it: the whoosh as the arm crosses, then the hurt and the death. And what an animal's drawing
 ##   tells as it is drawn (CreatureLook, FallenLook): jaws that shut, wings that lift or land, a dive's splash, feet
-##   that brake, a body that comes down.
+##   that brake, a body that comes down. cuando-toca-el-agua: and a shark's rush at a swimmer (HunterSwim). The one that
+##   only stands for a crossing's pass says nothing of that, for the pass does (SeaSigns): it is hurt, and it dies.
 ## - A boss's sting as its bar first shows for this player, and a roar as it turns enraged. con-el-oido-puesto: the sting
 ##   once for each boss, and again only after its bar has been away a good while; the roar only from one that can be
 ##   furious (its bar has a line for it), as the blow that did it is seen to land.
@@ -70,6 +71,10 @@ var _scan_in_s: float = 0.0
 # con-el-oido-puesto: by instance id, when each boss's bar was last up, and the seconds to each sleeper's next snore.
 var _bars: Dictionary[int, float] = {}
 var _snores: Dictionary[int, float] = {}
+# cuando-toca-el-agua: by instance id, when each hunter's jaws were last heard, and the seconds left to see them shut
+# after a strike.
+var _snapped_s: Dictionary[int, float] = {}
+var _unbitten_s: Dictionary[int, float] = {}
 # The loops creatures were heard with, and the level each was last asked for.
 var _loops: Dictionary[StringName, float] = {}
 
@@ -166,11 +171,16 @@ func _step_creatures(delta: float) -> void:
 		# What a hit did to it waits for the blow, its next state's sound too (a scorpion's click, a hutía's squeak).
 		var struck: bool = int(now["hits"]) > int(was["hits"])
 		var blow_s: float = SwingArc.until_blow(session, at) if struck else 0.0
-		if now["state"] != was["state"]:
-			var turn := StringName("%s>%s" % [was["state"], now["state"]])
-			_place_in(blow_s, data.state_sound_ids.get(turn, data.state_sound_ids.get(now["state"], &"")), at)
-		if now["windup"] and not was["windup"]:
-			_place(data.windup_sound_id, at)
+		var turned: bool = now["state"] != was["state"]
+		var warns: bool = now["windup"] and not was["windup"]
+		if (turned or warns) and not CrossingSharks.stands_in(session, creature):
+			if turned:
+				var turn := StringName("%s>%s" % [was["state"], now["state"]])
+				_place_in(blow_s, data.state_sound_ids.get(turn, data.state_sound_ids.get(now["state"], &"")), at)
+				_expect_bite(creature, was["state"], now["state"])
+			if warns:
+				_place(data.windup_sound_id, at)
+		_step_bite(creature, delta)
 		if struck:
 			_place_in(blow_s, data.hurt_sound_id if not data.hurt_sound_id.is_empty() else tuning.default_hurt_id, at)
 		if int(now["voice"]) > int(was["voice"]):
@@ -184,6 +194,8 @@ func _step_creatures(delta: float) -> void:
 			_creatures.erase(key)
 			_bars.erase(key)
 			_snores.erase(key)
+			_snapped_s.erase(key)
+			_unbitten_s.erase(key)
 			_on_vanished(gone["at"], gone["data"])
 	for id: StringName in _loops.keys() + held.keys():
 		var level: Vector2 = held.get(id, Vector2.ZERO)
@@ -219,10 +231,11 @@ func _step_sleeper(creature: Creature, first: bool, delta: float) -> void:
 # Listens to what the drawing of `creature` tells: this frame's bite, wings, splash or skid.
 func _follow_look(creature: Creature) -> void:
 	var look := creature.get_node_or_null(LOOK) as CreatureLook
-	if look == null or look.snapped.is_connected(_on_moved):
+	if look == null or look.snapped.is_connected(_on_snapped):
 		return
+	look.snapped.connect(_on_snapped.bind(creature))
+	look.swim.lunged.connect(_on_lunged.bind(creature))
 	var said: Dictionary[Signal, StringName] = {
-		look.snapped: creature.data.bite_sound_id,
 		look.took_off: tuning.take_off_id,
 		look.landed: tuning.touch_down_id,
 		look.skidded: creature.data.skid_sound_id,
@@ -235,6 +248,42 @@ func _follow_look(creature: Creature) -> void:
 func _on_moved(creature: Creature, id: StringName) -> void:
 	if is_instance_valid(creature) and is_instance_valid(session) and not creature.is_queued_for_deletion():
 		_place(id, creature.global_position)
+
+
+func _on_snapped(creature: Creature) -> void:
+	if not is_instance_valid(creature) or not is_instance_valid(session) or CrossingSharks.stands_in(session, creature):
+		return
+	_snapped_s[creature.get_instance_id()] = _now_s
+	_unbitten_s.erase(creature.get_instance_id())
+	_on_moved(creature, creature.data.bite_sound_id)
+
+
+func _on_lunged(_at: Vector2, creature: Creature) -> void:
+	if is_instance_valid(creature) and is_instance_valid(session) and not CrossingSharks.stands_in(session, creature):
+		_on_moved(creature, tuning.lunge_id)
+
+
+# A hunter that turns to its strike has its jaws on somebody (HunterSwim). They are seen to shut in that very frame, or in
+# the next look at one that is off the picture; with neither they are heard all the same.
+func _expect_bite(creature: Creature, was: StringName, now: StringName) -> void:
+	if not HunterSwim.hunts(creature) or not _strikes(now) or _strikes(was):
+		return
+	if _now_s - float(_snapped_s.get(creature.get_instance_id(), -INF)) >= tuning.bite_late_s:
+		_unbitten_s[creature.get_instance_id()] = tuning.bite_late_s
+
+
+func _step_bite(creature: Creature, delta: float) -> void:
+	var key: int = creature.get_instance_id()
+	if not _unbitten_s.has(key):
+		return
+	_unbitten_s[key] -= delta
+	if _unbitten_s[key] <= 0.0:
+		_unbitten_s.erase(key)
+		_place(creature.data.bite_sound_id, creature.global_position)
+
+
+static func _strikes(state: StringName) -> bool:
+	return HunterSwim.STRIKE_STATES.has(StringName(String(state).to_lower()))
 
 
 # A dive ends in the water, or on the sand with no splash.

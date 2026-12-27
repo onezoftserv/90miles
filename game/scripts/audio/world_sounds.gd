@@ -5,7 +5,8 @@ extends Node
 ## the local player, from the side they are on, nothing beyond CreatureSoundTuning.hear_tiles):
 ## - A swell on the crossing this peer's player rides: its call as CrossingSwell.coming turns to a
 ##   beat, its crash as the beat lands (CrossingSwell.landed gains it), both from the side it comes
-##   from, and a splash when it sweeps this peer's own player off.
+##   from, and a splash when it sweeps this peer's own player off: cuando-toca-el-agua: as they are seen to reach the
+##   water (PlungeWatch).
 ## - el-palo-arde: on that crossing too, its sail set, furled or torn off its yard (CrossingSail.state) and
 ##   crackling while it burns (SeaLightning.mast_burns), and a bolt falling in the sea.
 ## - la-habladera: whoever calls out over their head (CoopSession.call_shown: a person, a companion, a soldier,
@@ -24,6 +25,9 @@ extends Node
 ##   and a splash if this peer's player stands in the cave's chamber as it floods; the king tide
 ##   coming in (a surge from its nearest flooded cell) and going out; each step of the last tide on
 ##   the final bar (the last louder); each rise of the hurricane's surge and its ebb once it is gone.
+##   cuando-toca-el-agua: what comes in is heard as its edge is seen to start over the ground
+##   (TideKeeper.coming_flood, TideCreep), once, the great tide in place of the day's; the turn itself
+##   then says nothing, and speaks only when nobody could foresee it.
 ## - el-generador-suena: a generator whose data names sounds (the resort's): its hum while it runs,
 ##   louder the nearer this peer's player stands and from its side (the loudest running one when two
 ##   share a hum), and its cough each time it starts running or stops (by hand, dry or cut), from
@@ -39,6 +43,7 @@ extends Node
 ## - cada-cayo-suena: the places with a voice of their own (PlaceSpeaker): a set piece while it is open,
 ##   a standing POI, and the dominoes table while a game is on. A loop is heard as a generator's hum is;
 ##   a one-shot comes back after a gap drawn by this peer's own dice, which nothing else reads.
+##   cuando-toca-el-agua: a game that is drawn is heard tile by tile, as each is slapped down (DominoTable.slapped).
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
 ## session, adds no synced property or RPC and never draws from the simulation's dice, so it never
 ## changes the simulation, and it works the same solo and offline.
@@ -69,6 +74,8 @@ var _bound: bool = false
 var _crossing_key: int = 0
 var _calling: int = -1
 var _landed: Dictionary[int, bool] = {}
+# cuando-toca-el-agua: this peer's own player, on the way into the water off a swell.
+var _swept := PlungeWatch.new()
 # el-palo-arde: the sail last read (its crossing's instance id, 0 for none, and its state), the seconds until
 # the fire on the yard is heard again, and the lightning whose bolts are heard (held weakly).
 var _sail_key: int = 0
@@ -103,6 +110,11 @@ var _tide_low: bool = false
 var _tide_king: bool = false
 var _tide_bar: int = 0
 var _tide_surge: int = 0
+# cuando-toca-el-agua: whether water was on its way over dry ground at the last look, and the seconds for which what was
+# told of it still answers for the turn (0: nothing was told).
+var _tide_comes: bool = false
+var _tide_asked_s: float = 0.0
+var _tide_told_s: float = 0.0
 # Each known generator (instance id -> it ran when last read).
 var _generators: Dictionary[int, bool] = {}
 ## The level each generator hum was last asked for (tests read it; 0 once silenced).
@@ -172,14 +184,14 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 func step(delta: float = 0.0) -> void:
 	if not _bound or not is_instance_valid(session) or tuning == null:
 		return
-	_step_swell()
+	_step_swell(EarClock.s(delta))
 	_step_sail(delta)
 	_step_talks(delta)
 	_step_motors()
 	_step_going(EarClock.s(delta))
 	_step_rites()
 	_step_smoke()
-	_step_tide()
+	_step_tide(EarClock.s(delta))
 	_step_hums(EarClock.s(delta))
 	_step_gofast()
 	_step_line()
@@ -191,19 +203,23 @@ func step(delta: float = 0.0) -> void:
 
 # --- the swell ------------------------------------------------------------------------------------
 
-func _step_swell() -> void:
+func _step_swell(delta: float) -> void:
 	var crossing := riding()
 	var key: int = crossing.get_instance_id() if crossing != null else 0
 	if key != _crossing_key:
 		_crossing_key = key
 		_calling = _coming_index(crossing) if crossing != null else -1
 		_landed.clear()
+		_swept.clear()
 		if crossing != null and crossing.swell != null:
 			for index: int in crossing.swell.landed.keys():
 				_landed[index] = true
 		return
 	if crossing == null or crossing.swell == null or crossing.plan == null:
 		return
+	var ear_peer: int = EarSpot.peer(session, local_peer)
+	var body: PlayerBody = session.body(ear_peer)
+	_swept.follow(body)
 	var calling: int = _coming_index(crossing)
 	if calling >= 0 and calling != _calling:
 		_play_side(tuning.swell_call_id, _beat(crossing, calling))
@@ -214,8 +230,12 @@ func _step_swell() -> void:
 		_landed[index] = true
 		_play_side(tuning.swell_crash_id, _beat(crossing, index))
 		var swept: Array = crossing.swell.landed[index]
-		if swept.has(EarSpot.peer(session, local_peer)):
-			_play(tuning.swell_swept_id)
+		if swept.has(ear_peer):
+			_swept.expect(body)
+	if crossing.rider_state(ear_peer) != Crossing.Rider.IN_WATER:
+		_swept.forget(body)
+	for _reached: PlayerBody in _swept.landed(delta, tuning.splash_late_s):
+		_play(tuning.swell_swept_id)
 
 
 ## The live crossing this peer's player rides, or null (on an island).
@@ -594,7 +614,7 @@ func _on_dive_counted(_count: int, _needed: int) -> void:
 
 # --- the tide -------------------------------------------------------------------------------------
 
-func _step_tide() -> void:
+func _step_tide(delta: float) -> void:
 	var keeper: TideKeeper = TideKeeper.of(session)
 	if keeper != null and (keeper.is_queued_for_deletion() or keeper.tuning == null or keeper.live == null):
 		keeper = null
@@ -606,20 +626,38 @@ func _step_tide() -> void:
 			_tide_king = keeper.king
 			_tide_bar = keeper.bar_step
 			_tide_surge = keeper.surge_level
+			# Whoever comes in the middle of it hears the turn.
+			_tide_comes = not keeper.coming_flood(TideCreep.TURN_S).is_empty()
+		_tide_told_s = 0.0
 		return
 	if keeper == null:
 		return
+	_step_coming(keeper, delta)
+	var told: bool = _tide_told_s > 0.0
+	# Under the king tide the day's own is nothing to hear, nor as the great one comes or goes.
+	var great: bool = keeper.king or keeper.king != _tide_king
 	if keeper.low != _tide_low:
 		_tide_low = keeper.low
-		_place_nearest(tuning.tide_ebb_id if keeper.low else tuning.tide_flood_id, tidal_cells(keeper))
-		if not keeper.low and _in_chamber(keeper):
-			_play(tuning.tide_caught_id)
+		if keeper.low and not great:
+			_place_nearest(tuning.tide_ebb_id, tidal_cells(keeper))
+		elif not keeper.low:
+			if not told and not great:
+				_place_nearest(tuning.tide_flood_id, tidal_cells(keeper))
+			_tide_told_s = 0.0
+			if _in_chamber(keeper):
+				_play(tuning.tide_caught_id)
 	if keeper.king != _tide_king:
 		_tide_king = keeper.king
-		_place_nearest(tuning.tide_surge_id if keeper.king else tuning.tide_ebb_id, keeper.flood)
+		if not keeper.king:
+			_place_nearest(tuning.tide_ebb_id, keeper.flood)
+		elif not told:
+			_place_nearest(tuning.tide_surge_id, keeper.flood)
+		_tide_told_s = 0.0
 	if keeper.bar_step > _tide_bar:
 		_tide_bar = keeper.bar_step
-		_play(tuning.tide_surge_id, tuning.tide_last_db if keeper.bar_step >= keeper.bar_steps() else 0.0)
+		if not told:
+			_play_step(keeper, keeper.bar_step)
+		_tide_told_s = 0.0
 	if keeper.surge_level != _tide_surge:
 		var rose: bool = keeper.surge_level > _tide_surge
 		_tide_surge = keeper.surge_level
@@ -627,6 +665,34 @@ func _step_tide() -> void:
 			_play(tuning.tide_surge_id)
 		elif keeper.surge_level <= 0:
 			_play(tuning.tide_ebb_id)
+
+
+# cuando-toca-el-agua: the sea starts over dry ground: said once, by the greatest that comes. The clock that turns the
+# tide and the turn itself may fall in two frames, and what was told answers for both.
+func _step_coming(keeper: TideKeeper, delta: float) -> void:
+	_tide_asked_s += delta
+	if _tide_comes and _tide_asked_s < tuning.tide_ask_s:
+		return
+	_tide_asked_s = 0.0
+	var coming: Dictionary = keeper.coming_flood(TideCreep.TURN_S) if not keeper.king else {}
+	var starts: bool = not coming.is_empty() and not _tide_comes and _tide_told_s <= 0.0
+	_tide_comes = not coming.is_empty()
+	if starts:
+		if keeper.bar_floods:
+			_play_step(keeper, keeper.bar_step + 1)
+		elif coming["king"]:
+			_place_nearest(tuning.tide_surge_id, keeper.flood)
+		else:
+			_place_nearest(tuning.tide_flood_id, tidal_cells(keeper))
+	if starts or (_tide_comes and _tide_told_s > 0.0):
+		_tide_told_s = tuning.tide_told_s
+	else:
+		_tide_told_s = maxf(_tide_told_s - delta, 0.0)
+
+
+# A step of the last tide on the final bar: the sea all round.
+func _play_step(keeper: TideKeeper, step_index: int) -> void:
+	_play(tuning.tide_surge_id, tuning.tide_last_db if step_index >= keeper.bar_steps() else 0.0)
 
 
 ## The cells of `keeper`'s island that the day's tide covers and uncovers: the band, the cave's
@@ -714,7 +780,7 @@ func _step_places(delta: float, from: Variant, loudest: Dictionary[StringName, V
 		_speak(speaker.get_instance_id(), speaker.voice, speaker.global_position, delta, from, loudest)
 	var rest := session.get_node_or_null(DominoNight.REST_NAME) as RestKeeper
 	var voice: PlaceVoice = DominoTuning.standard().voice
-	if rest != null and voice != null:
+	if not _follow_tables() and rest != null and voice != null:
 		for peer: int in rest.table_peers():
 			var body: PlayerBody = session.body(peer)
 			if is_instance_valid(body):
@@ -740,9 +806,33 @@ func _speak(key: int, voice: PlaceVoice, at: Vector2, delta: float, from: Varian
 	_gaps[key] -= delta
 	if _gaps[key] <= 0.0:
 		_gaps[key] = _dice.randf_range(voice.gap_min_s, voice.gap_max_s)
-		var reach: float = voice.reach(at.distance_to(from) / CreatureSounds.TILE_PX) if from != null else 0.0
-		if reach > 0.0:
-			_place(voice.sound_id, at, level_db + linear_to_db(reach))
+		_say(voice, at, from, level_db)
+
+
+# One sound of a place's voice, now.
+func _say(voice: PlaceVoice, at: Vector2, from: Variant, level_db: float) -> void:
+	var reach: float = voice.reach(at.distance_to(from) / CreatureSounds.TILE_PX) if from != null else 0.0
+	if reach > 0.0:
+		_place(voice.sound_id, at, level_db + linear_to_db(reach))
+
+
+# cuando-toca-el-agua: listens to every dominoes table of this session; whether a game on one of them is drawn now.
+func _follow_tables() -> bool:
+	var drawn: bool = false
+	for node: Node in get_tree().get_nodes_in_group(DominoTable.GROUP) if is_inside_tree() else []:
+		var table := node as DominoTable
+		if table == null or table.is_queued_for_deletion() or not session.is_ancestor_of(table):
+			continue
+		drawn = drawn or table.visible
+		if not table.slapped.is_connected(_on_slapped):
+			table.slapped.connect(_on_slapped.bind(table))
+	return drawn
+
+
+func _on_slapped(table: DominoTable) -> void:
+	var voice: PlaceVoice = DominoTuning.standard().voice
+	if voice != null and is_instance_valid(session) and is_instance_valid(table):
+		_say(voice, table.global_position, ear(), voice.level_db)
 
 
 # la-candela-y-el-ciclon: whether a wind blows on the island now (a breeze, a squall, a hurricane, the norte).

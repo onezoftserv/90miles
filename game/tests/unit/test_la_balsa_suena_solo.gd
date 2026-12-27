@@ -218,7 +218,10 @@ func test_the_rider_falls_in_climbs_back_and_ties_themselves_down() -> void:
 	_listen(crossing)
 	ear.shots.clear()
 	crossing.throw_in(1)
-	sounds.step(0.1)
+	# 2026-12-27, change cuando-toca-el-agua: the splash is heard as they reach the water. No figure is stepped here, so it
+	# comes by itself splash_late_s after, and they climb back when they are in it.
+	for i: int in 8:
+		sounds.step(0.1)
 	crossing.bring_aboard(1)
 	sounds.step(0.1)
 	crossing.tie(1)

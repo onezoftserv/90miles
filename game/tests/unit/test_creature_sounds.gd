@@ -59,10 +59,10 @@ func test_every_creature_sound_is_a_bank_one_shot_and_every_state_is_its_brains(
 func test_the_new_creatures_say_what_they_do() -> void:
 	var expect: Dictionary = {
 		&"morena": [&"RISE", &"moray_rise"],
-		# la-guardia-y-los-bichos: alone its strike and its going off fall in one tick, so nobody sees STRIKE.
-		&"reef_shark": [&"CIRCLE>RETREAT", &"shark_lunge"],
-		# lo-esquivaste: at a friend it is seen for as long as their line takes.
-		&"tiburon_toro": [&"STRIKE", &"shark_lunge"],
+		# 2026-12-27, change cuando-toca-el-agua: a shark's rush is heard as it is drawn (HunterSwim.lunged) and no state of
+		# its brain says it any more: not its strike, nor its going off, which alone fall in one tick.
+		&"reef_shark": [&"CIRCLE>RETREAT", &""],
+		&"tiburon_toro": [&"STRIKE", &""],
 		&"el_tigre": [&"DRIVEN_OFF", &"big_splash"],
 		&"aguaviva": [&"REST", &"jelly_sting"],
 		&"picua": [&"DART", &"picua_dart"],
@@ -71,6 +71,7 @@ func test_the_new_creatures_say_what_they_do() -> void:
 		var data := GameState.content.get_entry(&"creatures", id) as CreatureData
 		assert_eq(data.state_sound_ids.get(expect[id][0], &""), expect[id][1], "%s" % id)
 	assert_eq((GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData).windup_sound_id, &"crab_click")
+	assert_eq(tuning.lunge_id, &"shark_lunge")
 
 
 func test_a_near_cue_plays_at_bank_level_and_a_far_one_fades_then_stops() -> void:

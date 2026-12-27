@@ -136,7 +136,11 @@ func test_whatever_is_seen_to_bite_is_heard_to() -> void:
 	for id: StringName in GameState.content.list_ids(&"creatures"):
 		var data := GameState.content.get_entry(&"creatures", id) as CreatureData
 		var entry: CreatureArtEntry = art.entry(id)
-		if entry.bite_px <= 0.0 and entry.one_shots.is_empty():
+		# 2026-12-27, change cuando-toca-el-agua: one that hunts swimmers bites with its whole body (HunterSwim), the
+		# hammerhead too, which has no strike of its own in its sheet.
+		var brain: CreatureBrain = CreatureBrain.for_behavior(data.behavior)
+		var rushes: bool = brain is PatrolCircleStrike or brain is EscortStrike
+		if entry.bite_px <= 0.0 and entry.one_shots.is_empty() and not rushes:
 			assert_eq(data.bite_sound_id, &"", "%s is never seen to bite" % id)
 		elif data.bite_sound_id.is_empty():
 			var says := PackedStringArray(data.state_sound_ids.values())
