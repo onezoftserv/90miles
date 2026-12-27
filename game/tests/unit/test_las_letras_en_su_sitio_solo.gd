@@ -840,7 +840,7 @@ func _angler() -> Crossing:
 	var crossing: Crossing = CrossingRig.make(self, &"raft", 1, 100.0, 90.0)
 	_watch(CoopSession.of(crossing))
 	me.inventory.add(&"fishing_line", 1)
-	me.held_slot = ToolVerbs.NO_SLOT
+	_empty_hands()
 	me.global_position = crossing.troll.point.global_position
 	crossing.troll.bites = [10.0] as Array[float]
 	await wait_physics_frames(2)
@@ -1049,10 +1049,22 @@ func _see_through(on: PlayerBody, world: Callable = Callable()) -> PackedFloat32
 	return rings
 
 
+# As a player does it: on the strip, which puts its slot in the hand again on every drawn frame.
+func _take_slot(index: int) -> void:
+	hud.strip.select(index)
+	me.held_slot = index
+
+
 func _take_in_hand(id: StringName) -> void:
 	for index: int in me.inventory.slots.size():
 		if me.inventory.slots[index].item_id == id:
-			me.held_slot = index
+			_take_slot(index)
+			return
+	fail_test("no %s in the bag" % id)
+
+
+func _empty_hands() -> void:
+	_take_slot(me.inventory.slots.size() - 1)
 
 
 func _finishes() -> int:
@@ -1061,7 +1073,7 @@ func _finishes() -> int:
 
 func test_a_hold_that_uses_its_thing_up_ends_with_its_finish_and_takes_its_words_along() -> void:
 	_start()
-	me.held_slot = ToolVerbs.NO_SLOT
+	_empty_hands()
 	me.inventory.add(&"cloth", 1)
 	me.inventory.add(&"rope", 1)
 	me.inventory.add(&"snare", 1)
@@ -1103,7 +1115,7 @@ func test_the_cast_of_the_stern_line_ends_with_its_finish() -> void:
 	var crossing: Crossing = CrossingRig.make(self, &"raft", 1, 100.0, 90.0)
 	_watch(CoopSession.of(crossing))
 	me.inventory.add(&"fishing_line", 1)
-	me.held_slot = ToolVerbs.NO_SLOT
+	_empty_hands()
 	me.global_position = crossing.troll.point.global_position
 	await wait_physics_frames(2)
 	watch_signals(hud.prompt)
@@ -1118,12 +1130,14 @@ func test_who_saw_a_trap_through_knows_how_to_hold() -> void:
 	_start()
 	me.inventory.add(&"snare", 2)
 	_take_in_hand(&"snare")
+	await wait_process_frames(3)
 	await wait_physics_frames(2)
 	watch_signals(hud.prompt)
 	_see_through(me)
 	me.intent = MoveIntent.new()
 	me.global_position += Vector2(6.0 * TILE, 0.0)
 	_take_in_hand(&"snare")
+	await wait_process_frames(3)
 	await wait_physics_frames(2)
 	hud.prompt.tick(FRAME)
 	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Armar trampa con Lazo"]))
