@@ -11,9 +11,15 @@ extends Control
 signal closed
 ## The other language was picked, already saved: the shell applies it.
 signal language_changed
+## los-menus-en-grande: the other size of letters was picked, already saved: the shell applies it and makes the window
+## again.
+signal letters_changed
 
 const QUESTION: String = "¿Cómo te llamas?"
 const DONE_TEXT: String = "Listo"
+## los-menus-en-grande: whoever plays from the sofa finds the size of the letters before any menu. Always written large.
+const LARGER: String = "Letra grande"
+const SMALLER: String = "Letra normal"
 
 var settings: GameSettings
 
@@ -21,6 +27,7 @@ var settings: GameSettings
 @onready var field: LineEdit = %Field
 @onready var done_button: Button = %Done
 @onready var language_button: Button = %Language
+@onready var letters_button: Button = %Letters
 
 
 func _ready() -> void:
@@ -31,6 +38,9 @@ func _ready() -> void:
 	field.text_submitted.connect(func(_text: String) -> void: give())
 	done_button.pressed.connect(give)
 	language_button.pressed.connect(switch_language)
+	letters_button.pressed.connect(switch_letters)
+	# A phone's menus are in large letters already.
+	letters_button.visible = not TouchNames.on
 	PadKeyboard.serve(field, PadKeyboard.Kind.NAME, QUESTION)
 
 
@@ -39,7 +49,23 @@ func ask(source: GameSettings) -> void:
 	settings = source
 	field.text = ""
 	_offer_language()
+	letters_button.text = SMALLER if settings.text_size == Letra.Size.LARGE else LARGER
 	field.grab_focus()
+
+
+## los-menus-en-grande: the game in the other size of letters from now on.
+func switch_letters() -> void:
+	settings.text_size = Letra.Size.NORMAL if settings.text_size == Letra.Size.LARGE else Letra.Size.LARGE
+	settings.save()
+	letters_changed.emit()
+
+
+## The window made again in the other letters: the name as it was `written`, and the button pressed still under the
+## player's hand.
+func go_on(written: String) -> void:
+	field.text = written
+	field.caret_column = written.length()
+	letters_button.grab_focus()
 
 
 ## la-otra-lengua: the game in its other language from now on.

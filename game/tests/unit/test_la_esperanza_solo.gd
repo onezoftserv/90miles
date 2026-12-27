@@ -164,7 +164,7 @@ func test_ramon_remembers_the_boat_in_his_greeting() -> void:
 	assert_eq(remembers.lines[-2], plain.lines[3], "he still asks about the blue raft (the same line)")
 	assert_eq(remembers.lines[-1], plain.lines[4], "and expects no answer")
 	assert_string_contains(remembers.lines[0].text_es, "La Esperanza")
-	assert_string_contains(remembers.lines[1].text_es, "la mitad de las que ves son mías")
+	assert_string_contains(remembers.lines[1].text_es, "la mitad de las que hay por estos cayos son mías")
 
 
 func test_the_boat_that_goes_past_is_said_by_name() -> void:

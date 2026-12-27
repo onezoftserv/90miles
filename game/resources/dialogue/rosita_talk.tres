@@ -161,8 +161,8 @@ text_en = "Now's the time, the trade wind is good. Go now, mijo, before the sea 
 script = ExtResource("3_line")
 id = &"rosita_greet_bote"
 speaker_id = &"rosita"
-text_es = "Y el bote de mi marido 'tá suelto en la orilla. Ayúdalo a amarrarlo, que solo no puede, y cuando pase esto él te saca de aquí."
-text_en = "And my husband's boat is loose by the shore. Help him tie it down, he can't do it alone, and when this is over he'll take you off the cay."
+text_es = "Y el bote de mi marido 'tá suelto en la orilla. Si todavía da tiempo, ayúdalo a amarrarlo, que solo no puede, y cuando pase esto él te saca de aquí."
+text_en = "And my husband's boat is loose by the shore. If there's still time, help him tie it down: he can't do it alone, and when this is over he'll take you off the cay."
 
 [sub_resource type="Resource" id="Line_rosita_warn_bote"]
 script = ExtResource("3_line")

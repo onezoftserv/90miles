@@ -27,6 +27,9 @@ import check_android as check  # noqa: E402
 
 OPENS = re.compile(r"PHONE OPENS after (\d+) ms")
 MEASURED = re.compile(r"PHONE MEASURE (.*)")
+# A line of the game's own, whatever it says, and how long the first may take.
+WORD = re.compile(r"^\w/godot\b", re.M)
+FIRST_WORD_S = 60.0
 # Where the copy to try has its numbers (PhoneFrame._lay_out).
 NUMBERS = re.compile(r"PHONE NUMBERS \((\d+), (\d+)\)")
 # What somebody looks at when a message comes; one the phone lacks is left out.
@@ -65,16 +68,41 @@ class Measure:
         self.emulator = emulator
         self.numbers = ("0", "0")
 
+    def says(self, *args: str) -> str:
+        """What the phone answers. An old Android that has just started cuts an answer short now and then."""
+        try:
+            return self.phone.shell(*args)
+        except check.CheckError:
+            time.sleep(3.0)
+            return self.phone.shell(*args)
+
     def what_it_is(self) -> None:
         def prop(name: str) -> str:
-            return self.phone.shell("getprop", name).strip()
-        memory = self.phone.shell("cat", "/proc/meminfo")
+            return self.says("getprop", name).strip()
+        memory = self.says("cat", "/proc/meminfo")
         total = re.search(r"MemTotal:\s+(\d+) kB", memory)
-        size = " ".join(self.phone.shell("wm", "size").split())
+        size = " ".join(self.says("wm", "size").split())
         # The oldest phones have no `nproc`.
-        cores = self.phone.shell("cat", "/proc/cpuinfo").count("processor\t")
+        cores = self.says("cat", "/proc/cpuinfo").count("processor\t")
         tell(f"{prop('ro.product.model')}, Android {prop('ro.build.version.release')}, {prop('ro.product.cpu.abilist')}, {cores} cores, "
              f"{int(total.group(1)) // 1024 if total else 0} MB, {available_mb(memory)} MB free, {size}")
+
+    def starts(self) -> float:
+        """Starts the game and gives the moment, and does it again when it says nothing at all: two threads that ask for their first picture at the same
+        moment can stop for ever inside an emulated Android 10's own drawing library (2 of 33 starts on December 27, 2026),
+        before the engine's first word."""
+        for _again in range(3):
+            self.phone.run("logcat", "-c")
+            began = time.monotonic()
+            self.phone.start()
+            while time.monotonic() < began + FIRST_WORD_S:
+                if WORD.search(self.phone.log()):
+                    return began
+                time.sleep(0.5)
+            tell(f"it says nothing in {FIRST_WORD_S:.0f} s, before the engine's first word: started again")
+            self.phone.shell("am", "force-stop", check.PACKAGE)
+            time.sleep(3.0)
+        raise check.CheckError("the game never says a word")
 
     def opens(self, apk: Path) -> None:
         phone = self.phone
@@ -93,9 +121,7 @@ class Measure:
         phone.shell("input", "keyevent", check.KEY_WAKE)
         phone.shell("wm", "dismiss-keyguard")
         for time_ in ("the first time", "the second"):
-            phone.run("logcat", "-c")
-            began = time.monotonic()
-            phone.start()
+            began = self.starts()
             screen = phone.until("TITLE", "MENU", "the title shows", 240)
             after = check.last_said(phone.log, OPENS, 60.0)
             self.numbers = NUMBERS.findall(phone.log())[-1]
@@ -217,8 +243,9 @@ def main(argv: list[str] | None = None) -> int:
             part()
         except (check.CheckError, subprocess.TimeoutExpired) as error:
             tell(f"STOPPED: {error}")
-            for line in phone.run("logcat", "-d", "-v", "time").splitlines()[-40:]:
-                print(line, flush=True)
+            doing = check.what_it_does(phone) if asked.emulator else []
+            for line in [*check.end_of(phone.run("logcat", "-d", "-v", "time")), *doing]:
+                print(f"  {line[:300]}", flush=True)
             phone.shot("stopped")
             wrong = 1
             break

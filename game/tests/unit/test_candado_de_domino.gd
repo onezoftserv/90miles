@@ -285,3 +285,20 @@ func test_solo_forcing_it_is_slow_and_loud() -> void:
 	triggers.use_numbers_of(patrol)
 	var at: Vector2 = box.global_position / PatrolTriggers.TILE
 	assert_true(triggers.noise_heard(at + Vector2(locks.table.force_noise_tiles - 1.0, 0.0), at, locks.table.force_noise_tiles, true))
+
+
+# lo-que-hay-aqui: a run with two boxes reads two papers, whatever its seed.
+func test_solo_no_two_boxes_of_a_run_have_the_same_paper() -> void:
+	var table := DominoBoxTable.standard()
+	assert_gte(table.clues_es.size(), table.islands.size(), "a paper for each box")
+	for run_seed: int in [3, 7, 11]:
+		var seen: Dictionary[int, bool] = {}
+		for index: int in table.islands:
+			var pick: int = DominoKeeper.paper_of(table, run_seed, index)
+			assert_between(pick, 0, table.clues_es.size() - 1)
+			assert_false(seen.has(pick), "seed %d, island %d: a paper of its own" % [run_seed, index])
+			seen[pick] = true
+	var first: Dictionary[int, bool] = {}
+	for run_seed: int in 40:
+		first[DominoKeeper.paper_of(table, run_seed, table.islands[0])] = true
+	assert_eq(first.size(), table.clues_es.size(), "and every paper opens some run")

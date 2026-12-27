@@ -292,6 +292,16 @@ func open_settings() -> void:
 	screen.volume_changed.connect(volume_changed.emit)
 	screen.speech_changed.connect(speech_changed.emit)
 	screen.language_changed.connect(_on_language_changed)
+	screen.letters_changed.connect(_settings_in_other_letters, CONNECT_DEFERRED)
+
+
+# los-menus-en-grande: the window is made again, where the player was.
+func _settings_in_other_letters() -> void:
+	# The menu may have closed in the same frame.
+	if not visible or not view is SettingsScreen:
+		return
+	open_settings()
+	(view as SettingsScreen).open_comfort()
 
 
 # ultima-vuelta: the levels' row is written here, not by the menus' translation.

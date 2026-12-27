@@ -38,7 +38,7 @@ func _gui_input(event: InputEvent) -> void:
 		if not event.is_action_pressed(action):
 			continue
 		# se-ve-el-cambio: a stick reports a press with every move past its dead zone: only the first is one.
-		if not event is InputEventJoypadMotion or Input.is_action_just_pressed_by_event(action, event):
+		if not ReadOn.is_same_push(event, action):
 			stepped.emit(KEYS[action])
 		accept_event()
 		return

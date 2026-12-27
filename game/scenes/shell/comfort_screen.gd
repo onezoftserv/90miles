@@ -1,6 +1,6 @@
 class_name ComfortScreen
 extends Control
-## comodidad "Comodidad": the size of the words read in a run, the camera's shake, the flashes and
+## comodidad "Comodidad": the size of the letters, in a run and in the menus, the camera's shake, the flashes and
 ## what a held key does with one press. Each change is saved and applied at once. It opens over
 ## Ajustes, on paper from the title and dark inside a run.
 

@@ -68,7 +68,7 @@ When somebody aboard holds the vessel's course as the final crossing opens (a na
 #### Scenario: Solo, a navigator on the last stretch
 - **GIVEN** one offline player with a compass and charts aboard a raft on the final crossing
 - **WHEN** it opens
-- **THEN** the row reads "El Estrecho. La corriente hala, y el rumbo 'tá agarrao. Quedan tiburones, y turbonada pa'l lento.", and then the usual page about the last patrol and Florida
+- **THEN** the row reads "El Estrecho. La corriente hala, y el rumbo 'tá agarrao. Quedan tiburones, y casi fijo una turbonada.", and then the usual page about the last patrol and Florida
 
 #### Scenario: Solo, with nobody to hold it
 - **GIVEN** the same player with no compass

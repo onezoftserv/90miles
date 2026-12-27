@@ -277,6 +277,15 @@ func test_solo_alone_in_the_dark_and_by_a_fire() -> void:
 	assert_ne(hud.why_key(M.MORALE), MeterWhy.ALONE, "a fire keeps them company")
 
 
+# lo-que-hay-aqui: "a fire would do me good" is no use while the rain puts every fire out.
+func test_solo_nobody_thinks_of_a_fire_in_the_rain() -> void:
+	_hour(DataEnums.DayPhase.NIGHT, DayClock.NIGHT_START_S)
+	session.climate.rain = true
+	assert_does_not_have(_live(12.0), MeterLessons.ALONE)
+	session.climate.rain = false
+	assert_has(_live(12.0), MeterLessons.ALONE, "it is said once the rain has stopped")
+
+
 func test_solo_the_body_says_what_it_needs_to_mend() -> void:
 	body.meters.health = 60.0
 	body.meters.hunger = 40.0

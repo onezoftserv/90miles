@@ -530,7 +530,7 @@ func test_nothing_leaves_until_it_passes_and_the_raft_says_why() -> void:
 	assert_true(shell.crossings.is_empty(), "no crossing")
 	var words := HudText.load_default()
 	var sea_closed: String = words.refusal(RouteRefusal.SEA_CLOSED, "es")
-	assert_eq(sea_closed, "La mar 'tá muy picá. Hasta que no pase el ciclón no sale na'.")
+	assert_eq(sea_closed, "Hasta que no pase el ciclón no sale na'.", "the sky of the warning is quiet: no rough sea yet")
 	assert_true(Array(InteractPrompt.raft_lines(raft, words, "es")).has(sea_closed), "the raft's prompt says why")
 	_turn(shell, WARNING_S - 30.0 + STORM_S + 1.0)
 	assert_false(HurricaneKeeper.of(shell.session).sea_closed(), "it passed")
@@ -691,3 +691,36 @@ func test_the_objective_follows_the_storm() -> void:
 		for locale: String in ["es", "en"]:
 			var line: String = text.objective_line(&"storm_roof", locale) % text.line(StringName("heading_%s" % way), locale)
 			assert_lte(line.length(), 27, line)
+
+
+# lo-que-hay-aqui: nothing advances under a warned hurricane, so a squall the party lands in would never end.
+func test_solo_landing_in_a_squall_the_hurricanes_calm_comes_at_once() -> void:
+	var shell: GameShell = _solo_shell()
+	shell.island.with_creatures = false
+	sky_of(shell).weather.rolls_enabled = false
+	sky_of(shell).weather.start_weather(&"squall")
+	assert_true(sky_of(shell).climate.rain, "they sail under a squall")
+	shell.travel.travel(shell.travel.next_id())
+	await wait_until(func() -> bool: return on_the_key(shell), LAND_S)
+	assert_true(on_the_key(shell))
+	if not on_the_key(shell):
+		return
+	WeatherManager.stop()
+	shell.session.body(1).player_input.enabled = false
+	var keeper := HurricaneKeeper.of(shell.session)
+	assert_true(keeper.is_warned())
+	assert_almost_eq(keeper.warned_left_s(), WARNING_S, 1.0, "its whole warning")
+	assert_eq(sky_of(shell).weather.current.id, WeatherCycle.DEFAULT_ID, "the squall is over")
+	assert_false(shell.session.climate.rain, "and the rain with it")
+	var lightning := LightningKeeper.of(shell.session)
+	var fallen: Array[int] = [0]
+	if lightning != null:
+		lightning.fell.connect(func(_point: Vector2, _strike: int) -> void: fallen[0] += 1)
+	for i: int in 100:
+		_turn(shell, 1.0)
+		if lightning != null:
+			lightning.step(1.0)
+	assert_eq(fallen[0], 0, "no bolt in the first 100 s of the warning: the storm's own come 30 s before it")
+	assert_true(keeper.is_warned())
+	_turn(shell, WARNING_S)
+	assert_true(keeper.is_blowing(), "and the hurricane comes on its hour")

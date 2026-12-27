@@ -202,6 +202,8 @@ var _died: bool = false
 var _pinta: String = ""
 # siempre-a-la-vista: what is left of the delay since the shell's fade cleared.
 var _dark_left_s: float = 0.0
+# Whether every direction has been let go since a press counts: what was held from before is dropped.
+var _let_go: bool = false
 # siempre-a-la-vista: the oficio and look windows have been opened from here, so their buttons tell nothing new.
 var _seen_oficio: bool = false
 var _seen_pinta: bool = false
@@ -261,6 +263,7 @@ func _ready() -> void:
 	(%Flag as TextureRect).texture = ART.marks[&"next"]
 	home_button.pressed.connect(_on_home)
 	restart_button.pressed.connect(_on_restart)
+	ReadOn.hold(scroll, _reads_on)
 	recuerdos_button.pressed.connect(open_recuerdos)
 	oficio_button.pressed.connect(open_oficio)
 	pinta_button.pressed.connect(open_pinta)
@@ -268,6 +271,18 @@ func _ready() -> void:
 	shown_at_s = clock.call()
 	_hold_buttons(true)
 	home_button.grab_focus()
+
+
+# los-menus-en-grande: whether a direction that is held goes on down the list: from any button of the one row, and not
+# from the doors where they stand one over another (FingerMenus), nor with a push that began before there was
+# anything to see.
+func _reads_on() -> bool:
+	if not _let_go or recuerdos != null or window != null or ending != null:
+		return false
+	var row: Array[Button] = [restart_button, home_button]
+	if recuerdos_button.get_parent() == restart_button.get_parent():
+		row.append_array([recuerdos_button, oficio_button, pinta_button])
+	return scroll.has_focus() or row.any(func(button: Button) -> bool: return button.has_focus())
 
 
 ## Whether the buttons take presses yet (ACCEPT_DELAY_S after the summary showed).
@@ -298,6 +313,7 @@ func _process(delta: float) -> void:
 	# siempre-a-la-vista: under a fade there is nothing to see yet, and the delay is still whole.
 	if _prizes_shown < _prizes.size() or _dark_left_s > 0.0:
 		_dark_left_s = ACCEPT_DELAY_S if _is_unseen() else _dark_left_s - delta
+	_let_go = _takes_directions() and (_let_go or not DIRECTIONS.any(Input.is_action_pressed.bind(false)))
 	step_prizes(EarClock.s(delta))
 	if _scene_tune_in_s > 0.0:
 		_scene_tune_in_s -= EarClock.s(delta)
@@ -313,20 +329,29 @@ func _process(delta: float) -> void:
 	_fit_inset()
 
 
+func _takes_directions() -> bool:
+	return accepts_presses() and _dark_left_s <= 0.0
+
+
 # An accept press or release during the gate is dropped here, before the focused button sees it,
 # so nothing is kept for later. siempre-a-la-vista: past the delay, one made while prizes are still coming brings
 # them all out and starts the delay again. The wheel always reaches the list, and so does a press on it: a finger
 # drags it, and there is nothing in it to press.
 func _input(event: InputEvent) -> void:
-	var waits: bool = not accepts_presses() or _dark_left_s > 0.0
-	if not is_inside_tree() or (not waits and (_prizes_shown >= _prizes.size() or not panel.is_visible_in_tree())):
+	if not is_inside_tree():
+		return
+	var turn: bool = DIRECTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
+	if turn and event.is_echo() and not _let_go:
+		get_viewport().set_input_as_handled()
+		return
+	var waits: bool = not _takes_directions()
+	if not waits and (_prizes_shown >= _prizes.size() or not panel.is_visible_in_tree()):
 		return
 	var click := event as InputEventMouseButton
 	if click != null and click.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		return
 	# de-una-pantalla-a-otra: whoever dies walking still pushes the stick: that moves nothing nobody can see.
-	var turns: bool = waits and DIRECTIONS.any(func(action: StringName) -> bool: return event.is_action(action))
-	if click == null and not turns and not event.is_action(&"ui_accept"):
+	if click == null and not (waits and turn) and not event.is_action(&"ui_accept"):
 		return
 	var drags: bool = click != null and panel.is_visible_in_tree() and scroll.get_global_rect().has_point(click.position)
 	if not drags:
@@ -488,10 +513,8 @@ func _refill_experiencia() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if recuerdos != null or window != null or ending != null:
 		return
-	if event.is_action_pressed(&"ui_down", true):
-		scroll.scroll_vertical += SCROLL_STEP_PX
-	elif event.is_action_pressed(&"ui_up", true):
-		scroll.scroll_vertical -= SCROLL_STEP_PX
+	if ReadOn.takes(event):
+		scroll.scroll_vertical += ReadOn.way_of(event) * SCROLL_STEP_PX
 	elif TouchNames.on and event.is_action_pressed(&"ui_cancel"):
 		# con-los-dedos: a phone's back goes on to the title. siempre-a-la-vista: like any press, not in the dark, and
 		# the first one with prizes still to come shows them.
