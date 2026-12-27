@@ -59,3 +59,28 @@ static func names(route: RouteData, sender: PlayerBody, run_session: CoopSession
 			found.append_array(node.call(&"staying_names", route, anchor, maxi(riders.size(), 1), locale))
 			break
 	return found
+
+
+## What the rider `peer` reads while waiting on the shore after their crossing ended: who is still playing, a
+## disconnected one marked (escape-routes "Split parties"). "" for anyone not waiting there. desde-la-otra-orilla: it
+## is their goal (Objective).
+static func waiting_line(run_session: CoopSession, peer: int) -> String:
+	var own := run_session.body(peer)
+	if own == null or not own.left_island or own.meters.dead:
+		return ""
+	# sin-gasolina: rowed away by the coast guard, not ahead of anybody: the HUD counts for them.
+	if SinGasolina.of(run_session).waits(own):
+		return ""
+	var names: Array[String] = []
+	for peer_id: int in run_session.peer_ids():
+		var other := run_session.body(peer_id)
+		if not other.left_island and not other.meters.dead:
+			var shown: String = run_session.player_name(peer_id)
+			if run_session.is_dropped(peer_id):
+				shown += Habla.t(" ({desconectado|desconectada})", run_session.is_woman(peer_id))
+			names.append(shown)
+	if names.is_empty():
+		return ""
+	# con-la-patrulla-encima: whoever the cutter rammed reached no shore.
+	var held: bool = own.taken or own.captive
+	return Habla.t("Te tiene la patrulla. Esperando a: %s" if held else "En la orilla. Esperando a: %s") % ", ".join(names)

@@ -40,6 +40,9 @@ const PATH: String = "res://resources/anima_tuning.tres"
 ## keys), Spanish first.
 @export var hint_es: String = ""
 @export var hint_en: String = ""
+## desde-la-otra-orilla: the same line for whoever waits alive on the next shore.
+@export var hint_far_es: String = ""
+@export var hint_far_en: String = ""
 
 static var _standard: AnimaTuning
 
@@ -65,5 +68,5 @@ func cooldown_for(act: int) -> float:
 	return cooldown_s[act] if act >= 0 and act < cooldown_s.size() else INF
 
 
-func hint(locale: String = Habla.locale) -> String:
-	return Habla.both(hint_es, hint_en, locale)
+func hint(locale: String = Habla.locale, far: bool = false) -> String:
+	return Habla.both(hint_far_es, hint_far_en, locale) if far else Habla.both(hint_es, hint_en, locale)
