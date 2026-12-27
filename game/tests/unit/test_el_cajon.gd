@@ -317,8 +317,12 @@ func test_solo_cooks_on_the_fogon() -> void:
 	var dish: StringName = stove.pot.dish_id()
 	assert_true(stove.pot.cook(body))
 	assert_true(body.inventory.count_id(dish) > 0, "the dish is the cook's")
-	stove.advance(RaftBaseTuning.standard().stove_burn_s)
+	stove.advance(stove.burn_left_s - 0.05)
+	assert_true(stove.lit)
+	stove.advance(0.1)
 	assert_false(stove.lit, "it burns out")
+	# se-apago-pa-to-el-mundo: not half a second later, at the next check.
+	assert_false(stove._sent[0], "and whoever is there is told in the same moment")
 	assert_false(stove.pot.fire_lit())
 	assert_eq(stove.pot.point_prompt(body), Caldero.PROMPT_TAKE, "the cold pot comes back")
 

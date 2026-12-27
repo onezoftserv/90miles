@@ -104,12 +104,14 @@ func burn_off(seconds: float) -> bool:
 
 
 ## Host: `delta` seconds of burning pass; at the end it goes out (the pot stays on it, cold, and
-## gives back what is in it). A change reaches the clients within the tuning's check.
+## gives back what is in it). A change reaches the clients within the tuning's check, and that it went out at once.
 func advance(delta: float) -> void:
 	if lit:
 		burn_left_s = maxf(burn_left_s - delta, 0.0)
 		if burn_left_s <= 0.0:
 			lit = false
+			# se-apago-pa-to-el-mundo: told now, not at the next check: it is out for everybody in the same moment.
+			_check_in_s = 0.0
 	_check_in_s -= delta
 	if _check_in_s > 0.0:
 		return
