@@ -2,8 +2,8 @@ extends GutTest
 ## el-chama (art-pass "Yunior is drawn as a boy"): Yunior is twelve, and he is drawn on the boy's
 ## figure, the grown MetroCity figure with three torso rows taken out of every walk frame, his own
 ## pose rules moving the grown ones to his rows. His head sits 3 px lower over the same feet when he
-## walks, swims or stands for the talk panel's portrait, 1 px lower crouched, and lying it lies where
-## a grown head lies, his body shorter. His body, his T-shirt and shorts and his head are all drawn
+## walks, swims or stands for the talk panel's portrait, 1 px lower crouched, and lying his feet
+## are where a grown one's are and his head 3 px nearer them. His body, his T-shirt and shorts and his head are all drawn
 ## on that figure, nobody else wears them, and a look that mixes figures says so. Drawing only: a
 ## solo player, offline, meets him drawn that way (the last case).
 

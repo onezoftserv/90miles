@@ -245,7 +245,7 @@ func _draw_statuses() -> void:
 		StatusOverlays.draw(sprite, data.companion.statuses, statuses)
 
 
-# A dead companion lies on its side and offers nothing (la-gente-tambien: its look has it fall first).
+# A dead companion lies and offers nothing (la-gente-tambien: its look has it fall first, and lays it on its back).
 func _draw_alive() -> void:
 	if interactable != null:
 		interactable.enabled = alive

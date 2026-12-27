@@ -297,21 +297,25 @@ func test_a_solo_downed_player_lies_over_the_lying_shadow() -> void:
 	# body-tells (2026-12-10): a body that goes down on its feet falls first (its standing frame
 	# turns for the tuning's fall time), then the lying frame is drawn; the shadow lies at once.
 	assert_true(_look(body).falling(), "on its feet: it falls first")
-	assert_eq(_shadow(body).size, DropShadow.Size.LYING, "the shadow lies from the first frame of the fall")
+	assert_eq(_shadow(body).size, DropShadow.Size.BODY, "the shadow lies from the first frame of the fall")
 	_step(body, ceili(_look(body).need_tell.tuning.fall_s / STEP_S))
 	assert_false(_look(body).falling(), "the fall is over")
 	assert_eq(String(_sprite(body).animation), "downed")
 	var shadow: DropShadow = _shadow(body)
 	assert_true(shadow.visible, "a lying body has a shadow")
-	assert_eq(shadow.size, DropShadow.Size.LYING)
-	assert_eq(shadow.texture.get_size(), Vector2(23.0, 5.0), "the lying 23x5")
+	assert_eq(shadow.size, DropShadow.Size.BODY)
+	assert_eq(shadow.texture.get_size(), Vector2(29.0, 7.0), "the lying 29x7")
 	var image: Image = (_frame(body).atlas as Texture2D).get_image().get_region(Rect2i(_frame(body).region))
 	var used: Rect2i = image.get_used_rect()
 	assert_gt(used.size.x, used.size.y, "the body lies wider than tall")
+	var lowest: float = _sprite(body).to_global(_sprite(body).offset + Vector2(used.end)).y
+	assert_almost_eq(lowest, FEET_Y, 1.0, "and rests on the line its feet had")
+	var rect: Rect2 = shadow.get_global_transform() * shadow.get_rect()
+	assert_gt(rect.end.y, lowest, "its shadow shows along its near side")
 	body.meters.dead = true
 	_step(body, 2)
 	assert_eq(String(_sprite(body).animation), "dead")
-	assert_eq(_shadow(body).size, DropShadow.Size.LYING, "dead lies too")
+	assert_eq(_shadow(body).size, DropShadow.Size.BODY, "dead lies too")
 	body.meters.dead = false
 	body.downed = false
 	_step(body, 2)

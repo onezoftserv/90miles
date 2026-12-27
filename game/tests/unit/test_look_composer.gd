@@ -21,9 +21,10 @@ const SLOT_ROWS: Array[int] = [1, 2, 3, 4]
 ## design.md C1 D1: frame row r spans local y r - 27; the swim drop is 12 px.
 const FRAME_TOP_Y: int = -27
 const SWIM_DROP: int = 12
+const LIE_DROP: int = 3
 ## design.md C1 D20, measured with hair_0.
-## art-sprite-polish D8: downed and dead re-measured on the lying pose (-13 on the turned frame).
-const BALSERO_ANCHORS: Dictionary = {&"walk": -28, &"crouch": -22, &"swim": -16, &"downed": -14, &"dead": -14, &"dive": -4}
+## tendio-en-la-arena: downed and dead on the lying figure; a breath lifts the upper hand a pixel, the dead take none.
+const BALSERO_ANCHORS: Dictionary = {&"walk": -28, &"crouch": -22, &"swim": -16, &"downed": -14, &"dead": -13, &"dive": -4}
 ## The water row: the rows above it are scored on water (the shader's ripple is not counted).
 const WATER_ROW: int = 19
 
@@ -110,7 +111,7 @@ func _measured_anchor(image: Image, family: StringName) -> int:
 		var used: Rect2i = image.get_region(Rect2i(cell * CELL, CELL)).get_used_rect()
 		if used.has_area():
 			top = mini(top, used.position.y)
-	var drop: int = SWIM_DROP if family == &"swim" else 0
+	var drop: int = SWIM_DROP if family == &"swim" else LIE_DROP if family == &"downed" or family == &"dead" else 0
 	return top + FRAME_TOP_Y + drop - 1
 
 

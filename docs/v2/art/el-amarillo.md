@@ -80,7 +80,7 @@ It stands on the sand between the two and in front of them, clear of the board, 
 - **No moustache.** A cap and a moustache on one round face belong to somebody else's game.
 - **Nothing on top of the cap.** Sunglasses pushed up read as a second face, and a towel under it as long hair.
 - **Skin row 1.** Garrido has row 2 and a peaked cap too; and the palm has to be paler than the sleeve's shade to be read as a palm.
-- **The clipboard ends at x 23 in its cell.** One px more and `companions.py` refuses it: the lying pose would push it out.
+- **The clipboard ends at x 23 in its cell.** It may go as far as x 27. One px more and `companions.py` refuses it: the lying pose would push it out.
 - **The lines on the clipboard and the paper all start at the left and have no gap.** With gaps they read as an R and a P.
 - **The paper covers the red rag whole, on purpose.** A post with the rag has no small print and a post with a paper has, and that is told from further off than any line. Do not move the paper to save the rag: beside it there is only the board.
 - **The heading is thick and dark and each line under it thinner and shorter.** That is the small print, with no letter.

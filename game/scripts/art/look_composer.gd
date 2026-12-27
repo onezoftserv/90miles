@@ -138,7 +138,7 @@ static func _add_gestures(composed: ComposedLook, clothed: Image, hair: Image, i
 
 
 # Head anchors: per family, 1 px (the head gap) above the topmost opaque row over its cells, in
-# body-local px after the swim drop; the dive's is BodyArt's.
+# body-local px after the drop of who swims or lies; the dive's is BodyArt's.
 static func _measure(composed: ComposedLook, art: BodyArt) -> void:
 	var frame_top: int = art.feet_y - art.feet_row - 1
 	for family: StringName in FAMILIES:
@@ -147,6 +147,11 @@ static func _measure(composed: ComposedLook, art: BodyArt) -> void:
 			var used: Rect2i = composed.image.get_region(Rect2i(cell * LookPart.CELL, LookPart.CELL)).get_used_rect()
 			if used.has_area():
 				top = mini(top, used.position.y)
-		var drop: int = art.swim_drop_px if family == &"swim" else 0
+		var drop: int = 0
+		match family:
+			&"swim":
+				drop = art.swim_drop_px
+			&"downed", &"dead":
+				drop = int(PlayerPose.LIE_DROP_PX)
 		composed.set_head_anchor(family, top + frame_top + drop - art.head_gap_px)
 	composed.set_head_anchor(&"dive", art.dive_anchor_y)
