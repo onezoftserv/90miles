@@ -98,7 +98,7 @@
       "id": "thirst_low",
       "folder": "sfx",
       "length_s": 0.95,
-      "about": "un-no-tambien-se-oye: dangerously thirsty: a dry tongue clicks twice against the roof of the mouth, a dry breath with nothing in it, and the muted voice that says uh oh for a low health, a fifth down.",
+      "about": "un-no-tambien-se-oye: dangerously thirsty: a dry tongue clicks twice against the roof of the mouth, a dry breath with nothing in it, and the muted voice that says uh oh for a low health, higher than there, on two notes a fifth apart, the second one lower.",
       "parts": [
         {"wave": "sine", "freq": 1500, "to": 900, "start": 0.0, "length": 0.022, "volume": 1.9, "env": {"attack": 0.001, "decay": 0.006, "sustain": 0.6, "release": 0.012}},
         {"wave": "noise", "freq": 9000, "seed": 8861, "highpass": 1100, "lowpass": 3600, "poles": 2, "start": 0.0, "length": 0.014, "volume": 1.71, "env": {"attack": 0.001, "decay": 0.005, "sustain": 0.3, "release": 0.007}},

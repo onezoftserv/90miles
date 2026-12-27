@@ -11,8 +11,8 @@ extends Control
 ## the watching panel's, with the keys as caps.
 ## quien-mira-se-entera: the notices stand over that window.
 
-## un-no-tambien-se-oye: the ánima asks the host for `act` (Anima.Act), told first: a host has its answer at once. For a
-## sound.
+## un-no-tambien-se-oye: the ánima asks the host for `act` (Anima.Act), told first: a host has its answer at once. A crab's
+## claws are the same warning, and answered the same way. For a sound.
 signal asks(act: int)
 
 const NODE_NAME: StringName = &"AnimaControl"
@@ -113,6 +113,8 @@ func ask(act: int) -> bool:
 	if not active() or not Anima.is_act(act):
 		return false
 	if as_crab():
+		if CRAB_ASKS[act] == Cangrejos.Ask.SNAP:
+			asks.emit(Anima.Act.WARN)
 		_crabs().ask(CRAB_ASKS[act])
 		return true
 	var at: Vector2 = spot(_wanted())

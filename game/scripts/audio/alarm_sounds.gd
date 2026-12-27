@@ -209,11 +209,13 @@ func _step_meters() -> void:
 	var hungry: bool = _hunger.observe(meters.hunger)
 	var hurt: bool = _health.observe(meters.health)
 	var drowning: bool = _step_sea()
-	# In the sea their energy is their breath, and has its own word. Nobody yawns over a landing's tune either.
-	var dry: bool = not _in_sea and _now_s - _wet_s >= tuning.splash_s and (meters.energy > tuning.low_at or not ScreenFade.hides(self))
-	var tired: bool = dry and _energy.observe(meters.energy)
+	# In the sea their energy is their breath, and has its own word. Nobody yawns over a landing's tune either. But whoever
+	# joins learns under the dark of the arrival how tired they already were, and that is no news.
+	var arriving: bool = not _settled() or ScreenFade.opens_over(self)
+	var dry: bool = not _in_sea and _now_s - _wet_s >= tuning.splash_s and (meters.energy > tuning.low_at or arriving or not ScreenFade.hides(self))
+	var tired: bool = dry and _energy.observe(meters.energy) and not arriving
 	var dizzy: bool = meters.sunstroke and not _dizzy
-	var winded: bool = drowning or (_body.winded and not _winded)
+	var winded: bool = _body.winded and not _winded
 	_dizzy = meters.sunstroke
 	_winded = _body.winded
 	if not well or not _settled():
@@ -222,6 +224,9 @@ func _step_meters() -> void:
 	for pair: Array in [[hurt, tuning.health_id], [winded, tuning.winded_id], [dizzy, tuning.sunstroke_id], [thirsty, tuning.thirst_id], [hungry, tuning.hunger_id], [tired, tuning.tired_id]]:
 		if pair[0]:
 			_warn(pair[1])
+	# Of all of them this one alone has its seconds counted: it goes before whatever is waiting its turn.
+	if drowning:
+		_waiting.push_front(tuning.winded_id)
 
 
 # un-no-tambien-se-oye: whether its player, in the water of a crossing, is to be told now that their strength runs out: when
@@ -229,11 +234,22 @@ func _step_meters() -> void:
 func _step_sea() -> bool:
 	var crossing: Crossing = Crossing.ridden_by(session, local_peer)
 	var in_sea: bool = crossing != null and crossing.rider_state(local_peer) == Crossing.Rider.IN_WATER
+	var runs_out: bool = in_sea and crossing.strength_left_s(local_peer) <= CrossingText.standard().drown_lead_s
 	if in_sea != _in_sea:
 		_in_sea = in_sea
 		_wet_s = _now_s
 		_gasped = false
-	if not in_sea or _gasped or _now_s - _wet_s < tuning.splash_s or crossing.strength_left_s(local_peer) > CrossingText.standard().drown_lead_s:
+		# What still waits its turn belongs to where they were. A yawn is kept for when they are out.
+		_waiting.erase(tuning.winded_id)
+		if _waiting.has(tuning.tired_id):
+			_waiting.erase(tuning.tired_id)
+			_energy.arm()
+	elif _gasped and not runs_out and _waiting.has(tuning.winded_id):
+		# Down, or afloat without strength, before it was said.
+		_waiting.erase(tuning.winded_id)
+		_gasped = false
+	# Whoever comes back to a run in the water is told once they can hear it: they may still climb out.
+	if not runs_out or _gasped or not _settled() or _now_s - _wet_s < tuning.splash_s:
 		return false
 	_gasped = true
 	return true

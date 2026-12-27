@@ -11,6 +11,7 @@ const PROMPT_SCENE: PackedScene = preload("res://scenes/ui/interact_prompt.tscn"
 const STRIP_SCENE: PackedScene = preload("res://scenes/ui/inventory_strip.tscn")
 const RACK_SCENE: PackedScene = preload("res://scenes/structures/tendedero.tscn")
 const INVITE_SCENE: PackedScene = preload("res://scenes/shell/invite_screen.tscn")
+const FADE_SCENE: PackedScene = preload("res://scenes/shell/screen_fade.tscn")
 const HANDS: HandSoundTuning = preload("res://resources/hand_sounds.tres")
 const ALARMS: AlarmSoundTuning = preload("res://resources/alarm_sounds.tres")
 const MENUS: MenuSoundTuning = preload("res://resources/menu_sounds.tres")
@@ -213,6 +214,21 @@ func test_solo_a_press_on_what_only_waits_is_a_no_once_a_second() -> void:
 		assert_eq(_asked_for(), NO, "%s: a second later it is a no again" % id)
 
 
+func test_solo_the_rows_no_and_the_things_no_are_one_within_a_second() -> void:
+	_beach()
+	_hands_listen()
+	prompt.target = _thing(&"well_dry")
+	_hand(HANDS.no_gap_s + STEP_S)
+	hands.refused()
+	_hand(0.3)
+	_tap()
+	assert_eq(_asked_for(), NO, "the row has just said no: the well keeps its own")
+	_hand(HANDS.no_gap_s)
+	_tap()
+	hands.refused()
+	assert_eq(_asked_for(), NO, "and the other way round")
+
+
 func test_solo_a_press_that_does_something_gets_no_no() -> void:
 	_beach()
 	_hands_listen()
@@ -305,7 +321,7 @@ func _run_alone() -> void:
 func _live(seconds: float) -> void:
 	for i: int in roundi(seconds / STEP_S):
 		now_s += STEP_S
-		for listener: Node in ears:
+		for listener: Node in ears.filter(is_instance_valid):
 			if listener is MenuSounds:
 				(listener as MenuSounds).step()
 			else:
@@ -397,6 +413,27 @@ func test_solo_too_tired_to_dive_is_a_no() -> void:
 	assert_eq(_heard(), NO, "once for the press, however long it is held")
 
 
+func test_solo_the_water_that_takes_no_still_and_no_dive_says_one_no() -> void:
+	await _run_alone()
+	_carry(&"nailon", [&"plastic_jug"])
+	_stand_on(T.DEEP)
+	body.meters.energy = MovementModel.DIVE_ENERGY_COST - 1.0
+	_live(2.0)
+	_heard()
+	body.intent = MoveIntent.new()
+	shell.hud._say_no_dive()
+	# What was beside them on the beach goes first, and then a second with nothing.
+	prompt.tick(STEP_S)
+	prompt.tick(InteractPrompt.OFFER_GONE_S)
+	_press()
+	var said: String = shell.hud.notice.shown_text()
+	assert_string_contains(said, "en el agua no", "the still goes on dry land")
+	body.intent = MoveIntent.create(Vector2.ZERO, false, true)
+	shell.hud._say_no_dive()
+	assert_ne(shell.hud.notice.shown_text(), said, "and they are too tired to go under: the row says that too")
+	assert_eq(_heard(), NO, "two noes to read and one to hear")
+
+
 func test_solo_an_empty_rack_says_no_and_one_with_fish_in_the_hand_does_not() -> void:
 	await _run_alone()
 	for slot: InventorySlot in body.inventory.slots:
@@ -442,6 +479,17 @@ func test_solo_nobody_dead_asks_for_anything() -> void:
 	var listener := shell.hud.get_node(^"HandSounds") as HandSounds
 	assert_eq(shell.hud.said_no.get_connections().size(), 1, "the HUD's no has one listener")
 	assert_true(shell.hud.said_no.is_connected(listener.refused))
+	body.meters._die(DeathCause.OTHER)
+	# What a ghost would press.
+	for press: int in 3:
+		body.intent.interact_held = true
+		_live(STEP_S)
+		body.intent.interact_held = false
+		_live(HANDS.asked_wait_s + STEP_S)
+	assert_true(body.meters.dead)
+	var after: Array[StringName] = _heard()
+	assert_has(after, ALARMS.died_id, "the listeners were still there to hear it")
+	assert_does_not_have(after, HANDS.no_id)
 
 
 # --- a choice there is nothing for ----------------------------------------------------------------
@@ -479,6 +527,15 @@ func test_solo_a_dimmed_choice_says_no_and_not_a_press() -> void:
 
 
 # --- the last strength in the water ---------------------------------------------------------------
+
+# A dark screen over the listeners, moved by hand.
+func _dark() -> ScreenFade:
+	var fade := FADE_SCENE.instantiate() as ScreenFade
+	add_child_autofree(fade)
+	fade.set_process(false)
+	fade.cover(Color.BLACK)
+	return fade
+
 
 func _aboard() -> Crossing:
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 300.0)
@@ -561,6 +618,83 @@ func test_solo_whoever_climbs_out_still_worn_out_yawns_then() -> void:
 	assert_eq(_asked_for(), [&"tired_low"] as Array[StringName], "on dry wood it is tiredness, by its own rules")
 
 
+func test_solo_the_last_strength_goes_before_what_waits_its_turn() -> void:
+	var crossing := _aboard()
+	crossing.throw_in(1)
+	body.meters.energy = 100.0
+	_alarm(2.0)
+	# A shark, and a throat and a belly that were near it already.
+	body.meters.health = 20.0
+	body.meters.thirst = 20.0
+	body.meters.hunger = 20.0
+	alarms.step(STEP_S)
+	assert_eq(_asked_for(), [&"health_low"] as Array[StringName])
+	body.meters.energy = crossing.tuning.pace_drain_per_s * (CrossingText.standard().drown_lead_s - 0.5)
+	_alarm(ALARMS.gap_s + STEP_S)
+	assert_eq(_asked_for(), [&"out_of_breath"] as Array[StringName], "its seconds are counted, and theirs are not")
+	_alarm(ALARMS.gap_s * 3.0)
+	assert_eq(_asked_for(), [&"thirst_low", &"hunger_low"] as Array[StringName], "the rest after it, in their order")
+
+
+func test_solo_a_gasp_that_waits_its_turn_is_not_heard_on_the_deck() -> void:
+	var crossing := _aboard()
+	for out_of_it: String in ["climbs out", "is down", "floats"]:
+		body.meters.health = 100.0
+		body.meters.energy = 100.0
+		if crossing.rider_state(1) == Crossing.Rider.ABOARD:
+			crossing.throw_in(1)
+		_alarm(3.0)
+		_asked_for()
+		body.meters.health = 20.0
+		alarms.step(STEP_S)
+		body.meters.energy = crossing.tuning.pace_drain_per_s * 5.0
+		alarms.step(STEP_S)
+		assert_eq(_asked_for(), [&"health_low"] as Array[StringName], "%s: the blow is told, and the gasp waits" % out_of_it)
+		match out_of_it:
+			"climbs out":
+				crossing.bring_aboard(1)
+				body.meters.energy = 100.0
+			"is down":
+				body.meters.downed = true
+			"floats":
+				_wear_a_vest()
+		_alarm(4.0)
+		assert_does_not_have(_asked_for(), &"out_of_breath", out_of_it)
+		body.meters.downed = false
+
+
+func test_solo_a_yawn_that_waits_its_turn_is_kept_for_when_they_are_out() -> void:
+	var crossing := _aboard()
+	body.meters.health = 20.0
+	body.meters.energy = 20.0
+	alarms.step(STEP_S)
+	assert_eq(_asked_for(), [&"health_low"] as Array[StringName], "the worst first, and the yawn waits")
+	crossing.throw_in(1)
+	_alarm(4.0)
+	assert_eq(_asked_for(), [&"out_of_breath"] as Array[StringName], "in the water that is their breath")
+	crossing.bring_aboard(1)
+	_alarm(4.0)
+	assert_eq(_asked_for(), [&"tired_low"] as Array[StringName], "nobody had told them yet")
+
+
+func test_solo_nobody_yawns_over_a_landings_tune() -> void:
+	var crossing := _aboard()
+	crossing.throw_in(1)
+	body.meters.energy = crossing.tuning.pace_drain_per_s * 3.0
+	_alarm(2.0)
+	assert_eq(_asked_for(), [&"out_of_breath"] as Array[StringName])
+	# They swim ashore: the crossing is over, and the screen goes dark on it.
+	var fade := _dark()
+	crossing.finished = true
+	assert_null(Crossing.ridden_by(session, HOST))
+	_alarm(3.0)
+	assert_eq(_asked_for(), NONE, "under the dark the landing has its tune")
+	fade.advance(fade.tuning.safety_s)
+	assert_false(fade.is_busy())
+	_alarm(2.0)
+	assert_eq(_asked_for(), [&"tired_low"] as Array[StringName], "and then once")
+
+
 func test_solo_whoever_fell_in_tired_already_does_not_yawn_a_second_time() -> void:
 	var crossing := _aboard()
 	body.meters.energy = 20.0
@@ -575,14 +709,18 @@ func test_solo_whoever_fell_in_tired_already_does_not_yawn_a_second_time() -> vo
 	assert_eq(_asked_for(), NONE, "they were told, and it never went over %d since" % roundi(ALARMS.rearm_above))
 
 
-func test_solo_in_a_life_vest_nobody_is_out_of_breath() -> void:
-	var crossing := _aboard()
+func _wear_a_vest() -> void:
 	for id: StringName in GameState.content.list_ids(&"items"):
 		var item := GameState.content.get_entry(&"items", id) as ItemData
 		if item.capabilities.has(DataEnums.Capability.FLOAT_AT_ZERO_ENERGY):
 			body.inventory.add(id, 1)
 			body.inventory.slots[0].worn = true
-			break
+			return
+
+
+func test_solo_in_a_life_vest_nobody_is_out_of_breath() -> void:
+	var crossing := _aboard()
+	_wear_a_vest()
 	crossing.throw_in(1)
 	assert_eq(crossing.strength_left_s(1), INF)
 	body.meters.energy = 30.0
@@ -730,6 +868,32 @@ func test_a_house_that_does_not_answer_is_told_once() -> void:
 	assert_eq(_said(), [&"no_answer"] as Array[StringName], "and that one does not answer either")
 
 
+func test_no_answer_is_heard_with_the_words_that_say_it() -> void:
+	var invite: InviteScreen = _inviting()
+	var knocks: Array[String] = ["203.0.113.5", "203.0.113.9"]
+	for address: String in knocks:
+		invite.clipboard = func() -> String: return HouseNote.of(HouseNote.Kind.KNOCKS, address, [], 21345).word()
+		assert_true(invite.take_knock())
+		_said()
+		invite._calls.poll(60.0)
+	# Two friends called a minute apart: the window tells of the one called last.
+	invite._calls.poll(HostCalls.OFTEN_FOR_S - 120.0)
+	assert_eq(invite._calls.houses[0].state, HostCalls.State.UNANSWERED)
+	assert_string_contains(invite.status.text, "Llamando")
+	assert_eq(_said(), NONE, "of the first one nothing is written any more")
+	invite._calls.poll(60.0)
+	assert_string_contains(invite.status.text, "Nadie contesta")
+	assert_eq(_said(), [&"no_answer"] as Array[StringName])
+	# A house with this one's own address: the window says that, for as long as it is so.
+	invite.field.text = "203.0.113.9"
+	assert_true(invite.take_knock())
+	_said()
+	invite._calls.poll(HostCalls.OFTEN_FOR_S)
+	assert_eq(invite._calls.houses.back().state, HostCalls.State.UNANSWERED)
+	assert_string_contains(invite.status.text, "tu misma dirección")
+	assert_eq(_said(), NONE, "a sound with nothing to read it by would be a riddle")
+
+
 # --- a rest that says nothing ---------------------------------------------------------------------
 
 func test_solo_a_no_with_no_words_makes_no_sound() -> void:
@@ -751,14 +915,16 @@ func test_solo_a_no_with_no_words_makes_no_sound() -> void:
 	assert_eq(rest.last_note, N.NOT_TIME)
 	assert_ne(rest.note_text(N.NOT_TIME), "")
 	assert_eq(_asked_for(), NO, "on their feet they read when, and hear the no")
-	# Caught: the guard has them, and no hour would help.
-	body.meters.downed = true
-	assert_eq(rest.note_text(N.NOT_TIME), "")
-	rest.last_note = N.NO_SHADE
-	rest.show_note(N.NOT_TIME)
-	_hand(0.3)
-	assert_eq(rest.last_note, N.NOT_TIME, "what came of the press is still known")
-	assert_eq(_asked_for(), NONE, "nothing is said, so nothing is heard")
+	# In the guard's hands, or on the ground: no hour would help.
+	for held: String in ["captive", "downed"]:
+		body.captive = held == "captive"
+		body.meters.downed = held == "downed"
+		assert_eq(rest.note_text(N.NOT_TIME), "", held)
+		rest.last_note = N.NO_SHADE
+		rest.request_rest()
+		_hand(0.3)
+		assert_eq(rest.last_note, N.NOT_TIME, "%s: what came of the press is still known" % held)
+		assert_eq(_asked_for(), NONE, "%s: nothing is said, so nothing is heard" % held)
 	assert_signal_emit_count(rest, "noted", 1)
 
 

@@ -3,9 +3,9 @@
 ### Requirement: A press that gets a no is heard
 - When the notice row answers a press of this peer's own player with a refusal (the ground or the water will not have what they would set up, or they are too tired to dive), `no_id` SHALL be heard with it. A press that is told nothing SHALL make no sound.
 - `no_id` SHALL be heard too for a press on what does nothing now: a prompt listed in `idle_prompts`, a structure that shows only what it waits for, and an animal that takes no notice of that player. A bucket that comes up before the hold on it is over SHALL be no such thing.
-- However many presses are refused, and in however many ways one of them is, `no_id` SHALL be heard at most once every `no_gap_s`.
-- What a dead player asks for (to point, to warn, to nudge) and does not get shown within `asked_wait_s` SHALL be heard by that player as `no_id`, `asked_no_db` softer, and by nobody else.
-- A press on a choice of a set piece that asks for what the player has not got, and one that asks a trader with nothing in hand, SHALL be heard as `refuse` and not as a press.
+- However many of these presses are refused, and by whichever of the two (the row or the thing), `no_id` SHALL be heard at most once every `no_gap_s`.
+- What a dead player asks for (to point, to warn, to nudge, and a warning with a crab's claws) and does not get shown within `asked_wait_s` SHALL be heard by that player as `no_id`, `asked_no_db` softer, and by nobody else. What else a crab does SHALL NOT be.
+- A press on a choice of a set piece that asks for what the player has not got, and one that asks a trader with nothing in hand, SHALL be heard as `refuse` and not as a press, once for each press.
 - This and the sounds below SHALL write nothing to the session, add no synced property or RPC, and draw none of the game's random numbers.
 
 #### Scenario: Solo, on the tide's sand
@@ -19,6 +19,11 @@
 - **WHEN** they press
 - **THEN** `refuse` is heard, and with a raw fish in hand it is not
 
+#### Scenario: Solo, two noes at once
+- **GIVEN** one offline player worn out over the deep, with a sheet of nylon in hand and a jug
+- **WHEN** they press, and crouch to dive within the same second
+- **THEN** the row says that a still goes on dry land and then that they are too tired to go under, and `refuse` is heard once
+
 #### Scenario: Solo, no dead to ask
 - **GIVEN** one offline player
 - **WHEN** they play a run and die
@@ -29,9 +34,15 @@
 - **WHEN** they point again at once
 - **THEN** half a second later the guest hears `refuse`, softer than a living player's, and the host hears nothing
 
+#### Scenario: A crab snaps at nothing
+- **GIVEN** a dead player who walks as a crab, with no threat near
+- **WHEN** they put up their claws to warn
+- **THEN** they hear `refuse` half a second later, and with a threat there they do not
+
 ### Requirement: The last strength in the water is heard
-- While its own player is in the water of a crossing, a peer SHALL hear `winded_id` once as the strength they have left falls to `drown_lead_s` seconds, the same number the row on the screen goes by, and once more each time they are in the water again. It SHALL NOT come within `splash_s` of their falling in.
-- In the water, and for `splash_s` after it, `tired_id` SHALL NOT be heard. Whoever is still worn out after that SHALL hear it by its own rules, and not over the dark screen of a landing.
+- While its own player is in the water of a crossing, a peer SHALL hear `winded_id` once as the strength they have left falls to `drown_lead_s` seconds, the same number the row on the screen goes by, and once more each time they are in the water again. It SHALL NOT come within `splash_s` of their falling in. It SHALL go before every warning that waits its turn, and SHALL NOT be heard any more once they are out, down or afloat without strength.
+- In the water of a crossing, and for `splash_s` after it, `tired_id` SHALL NOT be heard. Whoever is still worn out after that SHALL hear it by its own rules, and not over the dark screen of a landing.
+- Whoever joins a run, or comes back to one, in the water with less than `drown_lead_s` left SHALL hear `winded_id` as soon as `settle_s` is over. How tired they were before they came SHALL make no sound.
 - Whoever floats without strength (a life vest), or is down or dead, SHALL hear neither. No friend SHALL hear another's.
 
 #### Scenario: Solo, down to the last drop
@@ -44,6 +55,17 @@
 - **WHEN** they fall in once more and run out of strength
 - **THEN** `out_of_breath` is heard again
 
+#### Scenario: Solo, a shark and then the last strength
+- **GIVEN** one offline player in the water who has just been bitten, with two warnings waiting their turn
+- **WHEN** they get down to eight seconds of strength
+- **THEN** `out_of_breath` is the next warning heard
+- **AND** if they climb out before its turn, it is not heard at all
+
+#### Scenario: Solo, ashore and worn out
+- **GIVEN** one offline player with little strength left in the water
+- **WHEN** the crossing ends and the screen goes dark
+- **THEN** `tired_low` is not heard until the screen is clear, and then once
+
 #### Scenario: Solo, with a vest
 - **GIVEN** one offline player who wears a life vest
 - **WHEN** they swim with no strength left
@@ -53,6 +75,11 @@
 - **GIVEN** a host on the deck and a guest in the water
 - **WHEN** the guest has under eight seconds left
 - **THEN** the guest hears `out_of_breath` once, and the host does not
+
+#### Scenario: Back in the water
+- **GIVEN** a guest whose line dropped while they were in the water
+- **WHEN** they come back to the run with seven seconds of strength left
+- **THEN** they hear `out_of_breath` once, two seconds after
 
 ### Requirement: A friend's drink is a swallow
 - When one player drinks what another holds out to them, each peer near SHALL hear `sip_id` from the one who drinks, once, as the cup reaches their hands, and `mate_db` softer if its own player is neither of the two. It SHALL NOT be heard as a thing handed over, nor with the drinker's own meters' cue.
@@ -67,7 +94,7 @@
 #### Scenario: Three round one cup
 - **GIVEN** three players together, one of them thirsty and with a full bag
 - **WHEN** another holds out a cup to them
-- **THEN** each hears `drink_gulp` once, and the third hears it softer
+- **THEN** each hears `drink_gulp` once, and the third hears it softer, and no second one for a friend who drinks beside them
 
 #### Scenario: From four tiles off
 - **GIVEN** a host with a full bag, and a guest with a cup four tiles away
@@ -75,12 +102,17 @@
 - **THEN** both hear `throw_out` and then `drink_gulp`
 
 ### Requirement: A house that does not answer is told
-As a house that the invite window called has not answered for as long as it rings (`HostCalls.OFTEN_FOR_S`), the window SHALL say so with `no_answer`, once for each call, whether it is in sight or not. The call as it starts and a friend who comes in SHALL make no sound of the window's own.
+As the invite window writes that nobody answers, because the house it called last has not for as long as it rings (`HostCalls.OFTEN_FOR_S`), it SHALL say so with `no_answer`, once for that call, whether it is in sight or not. A house called before that one, and one of which the window says something else (it has this house's own address), SHALL make no sound. The call as it starts and a friend who comes in SHALL make no sound of the window's own.
 
 #### Scenario: Nobody home
 - **GIVEN** a host who pasted a friend's message and went to look at something else
 - **WHEN** three minutes go by with no answer
 - **THEN** `no_answer` is heard once, and not again while the house is still called
+
+#### Scenario: Two friends called
+- **GIVEN** a host who pasted one friend's message and, a minute later, another's
+- **WHEN** neither of them answers
+- **THEN** `no_answer` is heard once, as the window says it of the second
 
 #### Scenario: Solo, nobody to call
 - **GIVEN** one offline player
@@ -105,7 +137,7 @@ As a house that the invite window called has not answered for as long as it ring
 
 ### Requirement: Trouble is heard before it is read
 - This peer SHALL hear its own player's thirst fall to `thirst_low_at` and their hunger, health and energy to `low_at`, once each until that meter has been over `rearm_above` (for thirst `thirst_rearm_above`); the start of a sunstroke; the breath running out in the water ("The last strength in the water is heard" has the crossing's); the start of the statuses listed in `alarm_sounds.tres` and the end of those it can cure; and a theft from their bag.
-- Two of these warnings SHALL be at least `gap_s` apart, the worst first: health, breath, the sun, thirst, hunger, tiredness.
+- Two of these warnings SHALL be at least `gap_s` apart, the worst first: health, breath, the sun, thirst, hunger, tiredness. The last strength in the water of a crossing SHALL go before them all.
 - Every peer SHALL hear a player fall, die and get up: its own at full level, a teammate's from their side and at no loss for distance. While its own player is on their last stand the loop `last_stand` SHALL be held, and stop as they are up or dead.
 - Every peer SHALL hear `night_near` once as dusk begins.
 - What was so when the run was joined or gone on with SHALL make no sound, a death or an arrest of the last sitting among it.
@@ -142,12 +174,54 @@ Every sound the game plays SHALL be listed by id in one sound bank content file,
 - **THEN** they fail and name the id
 
 ### Requirement: Bodies and heavy things are heard
-Every peer near SHALL hear, from its place: a player going under and coming up; a player lying down to rest; a thing handed from one player to another, but for a drink that is drunk out of the hand ("A friend's drink is a swallow"); a heavy find lifted, scraping each stretch it is dragged, and dropped; a branch cut in the mangrove, a flare thrown and a net falling on an animal. What a peer sees for the first time SHALL make no sound.
+Every peer near SHALL hear, from its place: a player going under and coming up; a player lying down to rest; a thing handed from one player to another, but for a drink that is drunk out of the hand ("A friend's drink is a swallow"); a heavy find lifted, scraping each stretch it is dragged, and dropped, but for one that leaves the hands because it went in a build or a boatman took it ("A heavy find goes in with its weight"); a branch cut in the mangrove, a flare thrown and a net falling on an animal. What a peer sees for the first time SHALL make no sound.
 
 #### Scenario: Solo, under a drone
 - **GIVEN** one offline player swimming
 - **WHEN** they dive for half a second and come up
 - **THEN** `dive_under` and then `come_up` are heard, once each
+
+### Requirement: What friends do together is heard
+- When the host lets a player throw something to another, each peer SHALL hear the throw (`throw_id`) from the giver, and then `toss_caught` from whoever caught it when it has flown there, or `toss_missed` from whoever was busy, `missed_after_s` after the throw. Whoever was hit SHALL have nothing to say before that. The pick-up sound SHALL NOT be heard for what was caught, nor a tool breaking for one thrown on its last use. A drink that is drunk as it gets there SHALL NOT be heard as caught ("A friend's drink is a swallow").
+- Each peer SHALL hear a hand game from whoever it concerns: `hand_dare`, `hand_count` as each round begins, `hand_shown` when both hands are, and at the end `hand_lost` from the loser or `hand_draw`. That a player has chosen SHALL NOT be heard.
+- What two others do SHALL be `others_db` softer than what the listener is part of.
+- When somebody joins a run already going, everybody SHALL hear it, however far away: `stowaway` when they turn up aboard, else `tun_tun`.
+- Nothing in the game hears these sounds. They write nothing to the session, and add no synced property or RPC.
+
+#### Scenario: A coconut for somebody asleep
+- **GIVEN** two players 5 tiles apart, one of them asleep
+- **WHEN** the other throws them a coconut
+- **THEN** the throw is heard at once, and `toss_missed` a third of a second later, from the side of the sleeper
+
+#### Scenario: Whose turn it is
+- **GIVEN** two players side by side
+- **WHEN** one dares the other, they draw once and then one wins
+- **THEN** `hand_dare`, `hand_count`, `hand_shown`, `hand_count`, `hand_shown` and `hand_lost` are heard, in that order
+
+#### Scenario: Solo, nobody there
+- **GIVEN** one offline player
+- **WHEN** they try to throw something or to dare anybody
+- **THEN** none of these sounds is heard
+
+### Requirement: A screen answers
+- A screen SHALL be able to say one of eleven things (`MenuSoundTuning.Said`: refused, no answer, kept, dropped, called, left, done, taken, back, aboard, knocked) and the one listener SHALL play its sound from `game/resources/menu_sounds.tres`, once, in place of the press that led to it. A knock is no answer to a press and takes the place of none ("Whoever cannot come in is heard to knock"). With no listener nothing SHALL happen.
+- Refused SHALL be said for an address that is none, nothing to paste, a key the game keeps, an oficio still locked, a keepsake or a rank that cannot be had or given back, a raft's name that cannot be paid for, a choice of a place that asks for what the player has not got, an ask to a trader with nothing in hand, a run that cannot be kept, a router that does not open the port and a host that could not start. A join that fails SHALL be `no_answer`, or `line_dropped` when the host was reached and lost, or refused when what was typed is nobody's name or no address, and when the host has another version or another build of the game; a full party SHALL be `no_answer`, and so SHALL a friend's house that does not answer ("A house that does not answer is told"). A port that opens SHALL be `keepsake_pick`, a key taken `ui_toggle` and one left as it was `ui_back`. Aboard SHALL be said by a guest who goes to the boat from their summary, and is `seat_in`.
+- While a direction is held the highlight SHALL tick no more often than `move_gap_s`, in a list that drops down too. A direction held since before a menu came up, with the player walking, SHALL not tick. Enter in a text field, a letter written with the gamepad and a thing sent to be made SHALL be heard as presses, a look tried on as `ui_toggle`, and the list of things to make as a window that opens and shuts.
+
+#### Scenario: Solo, a key the game keeps
+- **GIVEN** one player in "Cambiar teclas" with a row waiting for its key
+- **WHEN** they press one the game keeps, and then a good one
+- **THEN** `refuse` and then `ui_toggle` are heard, and nothing else
+
+#### Scenario: Nobody at the other end
+- **GIVEN** a player who pressed "Conectar" and looked away
+- **WHEN** the join fails
+- **THEN** `no_answer` is heard once
+
+#### Scenario: Somebody answers and says no
+- **GIVEN** a player whose game is of another version than the host's
+- **WHEN** they press "Conectar"
+- **THEN** `refuse` is heard once, and no `no_answer`
 
 ### Requirement: What another sound tells is not told again
 What a peer's own player gains SHALL NOT be heard with the bag's `pickup`, nor with the meters' `use_done` or `morale_up`, when a sound of the moment itself tells it: something thrown that they caught, a drink from a friend's hand, a pitch they let by, an out, a hit they batted or pitched, a deal, and what the coast guard's station gave them. That SHALL hold for one gain of the bag and for `TOLD_S` after the word of it, so that a guest whom the word and the gain reach at two times hears one sound. What is picked up after that SHALL be heard as ever. It SHALL hold for the player's own gains while the screen still shows the friend they watch.

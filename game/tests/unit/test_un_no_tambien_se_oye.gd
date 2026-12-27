@@ -7,6 +7,7 @@ extends GutTest
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const METERS_SCENE: PackedScene = preload("res://scenes/ui/meters_hud.tscn")
+const FADE_SCENE: PackedScene = preload("res://scenes/shell/screen_fade.tscn")
 const HANDS: HandSoundTuning = preload("res://resources/hand_sounds.tres")
 const ALARMS: AlarmSoundTuning = preload("res://resources/alarm_sounds.tres")
 const A := Anima.Act
@@ -153,6 +154,30 @@ func test_a_drink_from_the_hand_is_one_swallow_when_the_cup_is_there() -> void:
 		assert_eq(_ear(hands).ids(), NONE, "once")
 
 
+# CompanySounds tells what a friend beside them eats and drinks: not this, which HandSounds has told.
+func test_whoever_looks_on_hears_one_swallow_and_not_two() -> void:
+	_beach([TITA, PEPE])
+	var looks_on := _hands_of(PEPE)
+	session.body(HOST).inventory.add(&"rain_cup", 1)
+	_full_and_thirsty(TITA)
+	var company := CompanySounds.new()
+	company.out.audio = _ear(looks_on)
+	add_child_autofree(company)
+	company.set_process(false)
+	company.bind(session, PEPE)
+	var live := func(seconds: float) -> void:
+		for i: int in roundi(seconds / STEP_S):
+			_run(looks_on, STEP_S)
+			company.step(STEP_S)
+	live.call(company.tuning.settle_s + 1.0)
+	_ear(looks_on).ids()
+	assert_eq(session.give_for(HOST, 0, TITA), HandOver.Reason.OK)
+	live.call(company.tuning.meal_within_s + STEP_S)
+	assert_eq(_it_gets_there(), 1)
+	live.call(company.tuning.meal_within_s + 1.0)
+	assert_eq(_ear(looks_on).ids(), [HANDS.sip_id] as Array[StringName])
+
+
 func test_one_thrown_from_further_leaves_a_hand_first() -> void:
 	_beach([TITA, PEPE])
 	session.body(TITA).global_position = HERE + Vector2(4.0 * TILE, 0.0)
@@ -278,6 +303,34 @@ func test_a_warning_with_nothing_to_warn_of_is_a_no() -> void:
 	assert_eq(_ear(dead).ids(), [HANDS.no_id] as Array[StringName], "there is no threat there")
 
 
+# de-cangrejo: the same key and the same warning, with claws.
+func test_a_crab_that_snaps_at_nothing_hears_a_no() -> void:
+	var keys: AnimaControl = _dead_and_watching()
+	var dead := _hands_of(HOST)
+	keys.asks.connect(dead.anima_asked)
+	var crabs := Cangrejos.of(session)
+	crabs.set_physics_process(false)
+	assert_true(crabs.answer(HOST, Cangrejos.Ask.COME, TITA))
+	crabs.step(0.2)
+	assert_true(keys.as_crab())
+	_run(dead, 1.0)
+	_ear(dead).ids()
+	assert_true(keys.ask(A.WARN))
+	_run(dead, 1.0)
+	assert_eq(_ear(dead).shots, [[HANDS.no_id, HANDS.asked_no_db]], "there is no threat there")
+	_ear(dead).ids()
+	var at: Vector2 = session.body(TITA).position + Vector2(32.0, 0.0)
+	session.spawn_creature(GameState.content.get_entry(&"creatures", &"raid_crab") as CreatureData, at).set_physics_process(false)
+	assert_true(keys.ask(A.WARN))
+	_run(dead, 1.0)
+	assert_does_not_have(_ear(dead).ids(), HANDS.no_id, "the claws go up: that is a yes")
+	# To look for something to carry, and to joke, are no asks of an ánima's.
+	for act: int in [A.POINT, A.NUDGE]:
+		keys.ask(act)
+	_run(dead, 1.0)
+	assert_does_not_have(_ear(dead).ids(), HANDS.no_id)
+
+
 func test_a_friends_answer_is_not_ones_own() -> void:
 	_beach([TITA, PEPE])
 	var dead := _hands_of(TITA)
@@ -320,3 +373,58 @@ func test_nobody_hears_a_friend_run_out_of_breath() -> void:
 	live.call(3.0)
 	assert_eq(ears[1].ids(), [&"out_of_breath"] as Array[StringName], "whoever is in the water")
 	assert_eq(ears[0].ids(), NONE, "and not whoever stands on the deck")
+
+
+# --- whoever comes back to a run already going ----------------------------------------------------
+
+# A listener of `peer`'s own body in `run`, bound just now.
+func _alarms_of(run: CoopSession, peer: int) -> AlarmSounds:
+	var alarms := AlarmSounds.new()
+	var ear := Ear.new()
+	add_child_autofree(ear)
+	alarms.out.audio = ear
+	alarms.phase_source = func() -> DataEnums.DayPhase: return DataEnums.DayPhase.DAY
+	add_child_autofree(alarms)
+	alarms.set_process(false)
+	alarms.bind(run, peer)
+	return alarms
+
+
+func _live(alarms: AlarmSounds, seconds: float) -> Array[StringName]:
+	for i: int in roundi(seconds / STEP_S):
+		alarms.step(STEP_S)
+	return (alarms.out.audio as Ear).ids()
+
+
+func test_whoever_comes_back_in_the_water_is_told_as_soon_as_news_counts() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 2, 100.0, 300.0)
+	crossing.throw_in(2)
+	crossing.body_of(2).meters.energy = crossing.tuning.pace_drain_per_s * 7.0
+	var back := _alarms_of(crossing.session(), 2)
+	assert_eq(_live(back, ALARMS.settle_s - STEP_S), NONE, "what was so already is no news yet")
+	assert_eq(_live(back, 1.0), [ALARMS.winded_id] as Array[StringName], "but they may still climb out")
+	assert_eq(_live(back, 5.0), NONE, "once")
+
+
+# A guest's copy of their own body shows a rested player until the host's first word of it.
+func test_how_tired_they_were_before_they_came_is_no_news() -> void:
+	_beach([TITA])
+	var fade := FADE_SCENE.instantiate() as ScreenFade
+	add_child_autofree(fade)
+	fade.set_process(false)
+	for lands_s: float in [1.0, 3.0]:
+		fade.cover(Color.BLACK)
+		fade.opening = true
+		session.body(TITA).meters.energy = 100.0
+		var back := _alarms_of(session, TITA)
+		var under: Array[StringName] = _live(back, lands_s)
+		session.body(TITA).meters.energy = 18.0
+		under.append_array(_live(back, 4.0 - lands_s))
+		assert_true(fade.is_busy())
+		fade.advance(fade.tuning.safety_s)
+		assert_false(fade.is_busy())
+		assert_eq(under + _live(back, 3.0), NONE, "it lands %d s in, under the dark they arrive by" % roundi(lands_s))
+		session.body(TITA).meters.energy = 100.0
+		_live(back, 1.0)
+		session.body(TITA).meters.energy = 18.0
+		assert_eq(_live(back, 1.0), [ALARMS.tired_id] as Array[StringName], "and the next time it is")

@@ -39,7 +39,7 @@ const STANDARD_PATH: String = "res://resources/alarm_sounds.tres"
 @export var rearm_above: float = 35.0
 @export var sunstroke_id: StringName = &"sun_dizzy"
 ## Out of breath, swimming off an island; un-no-tambien-se-oye: and in the water of a crossing with `drown_lead_s` of
-## strength left (CrossingText: the row says so then too), once each time they are in it.
+## strength left (CrossingText: the row says so then too), once each time they are in it, before what waits its turn.
 @export var winded_id: StringName = &"out_of_breath"
 ## un-no-tambien-se-oye: whoever falls in or climbs out is heard to do it first: no word of their strength before this.
 @export var splash_s: float = 0.8
