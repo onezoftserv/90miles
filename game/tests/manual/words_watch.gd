@@ -94,7 +94,7 @@ func _on_drawn() -> void:
 			_call_out(_hud.session)
 
 
-# Bubbles and the dark between two places go by the player's own clock (EarClock), which takes the film's haste for a
+# Bubbles, what rises over a body and the dark between two places go by the player's own clock (EarClock), which takes the film's haste for a
 # party that sleeps: one drawn picture was a thirtieth of a second to them, and they stayed up for many times their time.
 func _keep_time() -> void:
 	var missed_s: float = every_s - 1.0 / MOVIE_FPS
@@ -105,8 +105,14 @@ func _keep_time() -> void:
 		if bubble != null:
 			bubble._age_s += missed_s
 			bubble._left_s -= missed_s
+			if bubble._cut_s > 0.0:
+				bubble._cut_s += missed_s
 	for fade: Node in get_tree().root.find_children("ScreenFade", "ScreenFade", true, false):
 		(fade as ScreenFade).advance(missed_s)
+	# What rises over a body stayed up while the body walked away from it, and was written on whoever it met.
+	if _hud != null and is_instance_valid(_hud):
+		for followed: ChangeFloats._Followed in _hud.floats._bodies.values():
+			_hud.floats._move(followed, missed_s)
 
 
 # The next friend says the next phrase of the wheel.

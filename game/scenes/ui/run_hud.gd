@@ -623,6 +623,7 @@ func _ready() -> void:
 	floats.to_hud = world_to_hud
 	floats.avoid = prompt_avoid_rects
 	floats.pointing = teammate_pointers.pointers
+	floats.whose = func() -> PlayerBody: return session.body(local_peer) if is_instance_valid(session) else null
 	_dress()
 
 
