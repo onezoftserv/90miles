@@ -327,7 +327,7 @@ func _set_trap(body: PlayerBody, slot: int) -> void:
 	var uses: int = held.uses_left
 	if body.inventory.take_from_slot(slot, 1) < 1:
 		return
-	var laid: WorldItem = session.spawn_pickup(item_id, 1, body.position)
+	var laid: WorldItem = session.spawn_pickup(item_id, 1, body.position, 0.0, Vector2.INF, body)
 	if laid == null:
 		return
 	laid.uses_left = uses

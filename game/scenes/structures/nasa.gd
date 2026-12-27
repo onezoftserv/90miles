@@ -241,7 +241,7 @@ func _put_bait(player: PlayerBody) -> void:
 		return
 	var session := CoopSession.of(self)
 	if session != null:
-		_bait = session.spawn_pickup(held.id, 1, position)
+		_bait = session.spawn_pickup(held.id, 1, position, 0.0, Vector2.INF, player)
 	else:
 		_bait = CoopSession.WORLD_ITEM_SCENE.instantiate() as WorldItem
 		_bait.item_id = held.id

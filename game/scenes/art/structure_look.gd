@@ -54,6 +54,8 @@ var stove_flame: FlameOver = null
 var depth: float = 0.0
 ## ultima-vuelta: what lies in a raft's site, made the first time one is drawn.
 var pieces: RaftPieces = null
+## de-la-mano-al-sitio: this peer saw the site before half its work, as the host has it: what comes next, it sees come.
+var _saw_heap: bool = false
 var _art: ArtTuning = ArtTuning.standard()
 # Seconds since the palm was last shaken (`rattle`).
 var _rattled_s: float = INF
@@ -152,8 +154,13 @@ func step(delta: float = INF) -> void:
 			_play(data.rain_catcher, StructureArt.catcher_frame((structure as RainCatcher).cups))
 			_rain_in(structure as RainCatcher, delta)
 		StructureArt.KIND_RAFT_SITE:
-			_play(stages, StructureArt.site_stage(site.deposited, site.tags_deposited, site.progress()), lean)
-			_lay_pieces(site)
+			var lies: Dictionary[StringName, int] = _arrived(site)
+			var stage: StringName = StructureArt.site_stage(lies, site.tags_deposited, site.progress())
+			if stage == StructureArt.SITE_HALF_BUILT and _saw_heap:
+				_rise(site)
+			_saw_heap = site.holds_state() and stage != StructureArt.SITE_HALF_BUILT
+			_play(stages, stage, lean)
+			_lay_pieces(site, lies)
 		StructureArt.KIND_RAFT:
 			# By the share of its maximum, which a fitting raises (island-stop), leaning toward land (C14).
 			_play(data.raft, StructureArt.vessel_frame((structure as Raft).integrity, (structure as Raft).max_integrity), lean)
@@ -170,12 +177,14 @@ func step(delta: float = INF) -> void:
 				(load(SEE_THROUGH_PATH) as GDScript).call(&"over", still)
 		StructureArt.KIND_LOCKER:
 			var locker := structure as RaftLocker
-			_play(data.raft_locker, StructureArt.locker_frame(locker.used(), locker.slot_count()))
+			_play(data.raft_locker, StructureArt.locker_frame(PutFly.landed(locker, &"", locker.used()), locker.slot_count()))
 		StructureArt.KIND_STOVE:
-			_play(data.raft_stove, StructureArt.stove_frame((structure as RaftStove).lit))
+			# de-la-mano-al-sitio: it catches with the wood in it, not while that is still on its way.
+			var burns: bool = (structure as RaftStove).lit and PutFly.landed(structure, &"", 1) > 0
+			_play(data.raft_stove, StructureArt.stove_frame(burns))
 			if stove_flame == null:
 				stove_flame = FlameOver.over(sprite)
-			stove_flame.follow((structure as RaftStove).lit)
+			stove_flame.follow(burns)
 	still.visible = _still_on
 	coconuts.visible = _coconuts_on
 	nest.visible = _nest_on
@@ -196,7 +205,7 @@ func _stand_back(structure: CanvasItem) -> void:
 
 
 # ultima-vuelta: the plan in the sand and what is put in, until the half-built raft stands there.
-func _lay_pieces(site: BuildSite) -> void:
+func _lay_pieces(site: BuildSite, lying: Dictionary[StringName, int]) -> void:
 	var lies: bool = _sprite_on and sprite.animation != StructureArt.SITE_HALF_BUILT
 	if lies and pieces == null:
 		pieces = RaftPieces.new()
@@ -206,7 +215,44 @@ func _lay_pieces(site: BuildSite) -> void:
 		return
 	pieces.visible = lies
 	if lies:
-		pieces.show_what_is_in(site.deposited, site.recipe.inputs, sprite.offset)
+		pieces.show_what_is_in(lying, site.recipe.inputs, sprite.offset)
+
+
+# de-la-mano-al-sitio: what lies in `site`: of all that was put in, what is not still on its way from somebody's hands.
+static func _arrived(site: BuildSite) -> Dictionary[StringName, int]:
+	var lies: Dictionary[StringName, int] = {}
+	for id: StringName in site.deposited:
+		lies[id] = PutFly.landed(site, id, site.deposited[id])
+	return lies
+
+
+## de-la-mano-al-sitio: where `count` more of `id` come to lie in this site's picture on `had` of it (global pixels);
+## Vector2.INF where it has no place for them.
+func piece_spot(id: StringName, had: int, count: int) -> Vector2:
+	var site := get_parent() as BuildSite
+	if pieces == null or site == null or site.recipe == null:
+		return Vector2.INF
+	var spot: Vector2 = pieces.middle_of(id, had, count, site.recipe.inputs.get(id, 0), sprite.offset)
+	return global_position + spot if spot.is_finite() else Vector2.INF
+
+
+# de-la-mano-al-sitio: the heap has just become half a raft before this peer's eyes: it lands as a finished one does.
+func _rise(site: BuildSite) -> void:
+	if site.get_parent() == null:
+		return
+	var puff := BuildPuff.new()
+	puff.position = site.position
+	puff.look = self
+	spread(puff)
+	site.get_parent().add_child(puff)
+
+
+## de-la-mano-al-sitio: `puff` opens under this site's picture and as wide, where that lies to one side of its cell.
+func spread(puff: BuildPuff) -> void:
+	var site := get_parent() as BuildSite
+	var stages: SpriteFrames = data.site_frames_for(site.recipe.id) if site != null and site.recipe != null else null
+	if stages != null:
+		puff.spread_over(stages.get_frame_texture(StructureArt.SITE_HALF_BUILT, 0).get_size(), _lean(site, StructureArt.KIND_RAFT_SITE))
 
 
 # a-la-primera: whether a player of this peer's world stands on `structure`, their feet at its middle or a
@@ -416,8 +462,8 @@ func _flicker() -> float:
 func _place_shadow(kind: StringName, shown: StringName, drawn: bool, lean: Vector2) -> void:
 	var size: int = data.shadow_for(kind, shown)
 	shadow.visible = drawn and size >= 0
-	if not shadow.visible:
-		return
-	if shadow.size != size:
-		shadow.size = size as DropShadow.Size
+	# de-la-mano-al-sitio: also while it has none: what the work shakes goes back to where it was when the shaking began
+	# (WorkFx), and the first shadow may come before it ends.
 	shadow.position = data.shadow_offsets.get(kind, Vector2.ZERO) + lean
+	if shadow.visible and shadow.size != size:
+		shadow.size = size as DropShadow.Size

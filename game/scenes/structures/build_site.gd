@@ -29,6 +29,8 @@ const PUSH_EVERY: float = 1.0 / 120.0
 const STAGE_EPSILON: float = 0.000001
 ## sin-apretar: how long a client may wait to hear what its press put in.
 const ANSWER_S: float = 0.5
+## de-la-mano-al-sitio: what goes into a site that shows only its stakes lands here from its place.
+const STAKES_PX: Vector2 = Vector2(0.0, -3.0)
 
 var recipe: RecipeData
 var climate: ClimateState = null
@@ -66,6 +68,7 @@ var _put_in: Dictionary[StringName, int] = {}
 
 func _enter_tree() -> void:
 	add_to_group(GROUP)
+	add_to_group(BodyTask.LIES_LONG)
 
 
 ## The site that stands at `at`, or null: a player's work there is told by its place alone (BodyTask, WorkShown).
@@ -81,6 +84,11 @@ static func standing_at(tree: SceneTree, at: Vector2) -> BuildSite:
 ## site from its cell alone.
 func drawn_distance(from: Vector2) -> float:
 	return Raft.hull_distance(self, from) if recipe != null and recipe.id == RAFT else INF
+
+
+## de-la-mano-al-sitio: what a player at `from` (global) who works here is turned to: the raft where it lies drawn.
+func aim_from(from: Vector2) -> Vector2:
+	return Raft.aim_at(self, from) if recipe != null and recipe.id == RAFT else global_position
 
 
 func _ready() -> void:
@@ -133,8 +141,33 @@ func deposit(player: PlayerBody) -> int:
 			_note_given(player, id, 1)
 		moved += taken.size()
 	if moved > 0:
+		_show_given(player, _put_in)
 		_push_state()
 	return moved + _hand_in(player)
+
+
+# de-la-mano-al-sitio: `given`, already counted in, goes out of `player`'s hands on every peer, or from where it lay.
+func _show_given(player: PlayerBody, given: Dictionary[StringName, int], from: Vector2 = Vector2.INF) -> void:
+	var before: Dictionary[StringName, int] = {}
+	for id: StringName in given:
+		before[id] = maxi(deposited.get(id, 0) - given[id], 0)
+	PutFly.tell_all(self, player, before, given, from)
+
+
+## de-la-mano-al-sitio: where `count` more of `id` come to lie on `had` of it (global pixels): in their places in the
+## raft's site, else by the stakes.
+func put_spot(id: StringName, had: int, count: int) -> Vector2:
+	var look := get_node_or_null(^"Look") as StructureLook
+	var spot: Vector2 = look.piece_spot(id, had, count) if look != null else Vector2.INF
+	return spot if spot.is_finite() else global_position + STAKES_PX
+
+
+## de-la-mano-al-sitio: it landed at `at` (global pixels), and the ground gives up its dust.
+func put_landed(_id: StringName, at: Vector2) -> void:
+	var session := CoopSession.of(self)
+	if session != null:
+		var here: Vector2 = session.to_local(at)
+		PropPop.thud(session, here, GroundDust.colours(session.terrain.terrain_at(Vector2i((here / float(IslandLayout.TILE)).floor()))))
 
 
 # `count` of `id` from `player` just went in.
@@ -185,11 +218,14 @@ func _hand_in(player: PlayerBody) -> int:
 
 ## lo-pesao: one unit of the heavy find `id` that `player` carried here goes in, when the recipe
 ## still needs it (a heavy find is never in an inventory, so `deposit` cannot take it). True when taken.
-func take_unit(id: StringName, player: PlayerBody) -> bool:
+## de-la-mano-al-sitio: `from` (global pixels) is where it lay, for it was never in their hands.
+func take_unit(id: StringName, player: PlayerBody, from: Vector2 = Vector2.INF) -> bool:
 	if built or recipe == null or deposited.get(id, 0) >= recipe.inputs.get(id, 0):
 		return false
 	deposited[id] = deposited.get(id, 0) + 1
 	_note_given(player, id, 1)
+	if player != null:
+		_show_given(player, {id: 1}, from)
 	_push_state()
 	return true
 
@@ -615,6 +651,10 @@ func _puff(structure: Node) -> void:
 	puff.position = position
 	var look: Node2D = structure.get_node_or_null(^"Look") as Node2D if structure != null else null
 	puff.look = look
+	# de-la-mano-al-sitio: the raft lies to one side of its cell, and its dust with it.
+	var own := get_node_or_null(^"Look") as StructureLook
+	if own != null:
+		own.spread(puff)
 	get_parent().add_child(puff)
 
 

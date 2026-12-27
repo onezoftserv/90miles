@@ -39,6 +39,8 @@ var spoil_left_s: float = -1.0
 
 var interactable: FoodPoint = null
 var _drawn: Array = []
+# de-la-mano-al-sitio: how many pieces are seen on the sticks: those on their way from somebody's hands are not.
+var _seen: int = 0
 ## la-candela-viva: what is on the sticks smokes while it roasts, and jumps with a puff when it is done.
 var _roasting: RoastSmoke = null
 var _hop_px: float = 0.0
@@ -159,6 +161,7 @@ func put_from(player: PlayerBody) -> bool:
 	spoil_left_s = freshness if count == 0 else minf(spoil_left_s, freshness)
 	item_id = held.id
 	count += put
+	PutFly.tell(self, player, held.id, count - put, put)
 	# More on the sticks: the roast starts over for all of it.
 	cook_left_s = maxf(held.cook_time_s, 0.0)
 	cooked = false
@@ -218,28 +221,39 @@ func spill() -> void:
 func _physics_process(delta: float) -> void:
 	if is_inside_tree() and multiplayer.is_server():
 		advance(delta)
-	var now: Array = [item_id, count, cooked]
+	_seen = PutFly.landed(self, item_id, count)
+	var now: Array = [item_id, _seen, cooked]
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
-	_roasting.show_state(count > 0, cooked, fire_lit())
+	_roasting.show_state(_seen > 0, cooked, fire_lit())
 	if _roasting.hop() != _hop_px:
 		_hop_px = _roasting.hop()
 		queue_redraw()
 
 
+## de-la-mano-al-sitio: where `more` pieces come to hang beside `had` of them (global pixels): the middle of theirs.
+func put_spot(_id: StringName, had: int, more: int) -> Vector2:
+	return global_position + Vector2((had + (more - 1) / 2.0) * ART_STEP_PX + _bar_left(had + more), ART_RISE_PX).round()
+
+
+# Where the first of `pieces` hangs, from the middle of the bar.
+static func _bar_left(pieces: int) -> float:
+	return -(pieces - 1) * ART_STEP_PX / 2.0
+
+
 func _draw() -> void:
-	if count <= 0:
+	if _seen <= 0:
 		return
 	var shown: ItemData = _item(yield_id())
 	var icon: Texture2D = shown.sprite if shown != null else null
-	var pieces: int = clampi(count, 1, slots())
+	var pieces: int = clampi(_seen, 1, slots())
 	var spit: Texture2D = StructureArtData.standard().spit
 	if spit != null:
 		draw_texture(spit, PropLook.top_left(spit.get_size(), ART_FOOT_PX))
 	if icon == null:
 		return
-	var left: float = -(pieces - 1) * ART_STEP_PX / 2.0
+	var left: float = _bar_left(pieces)
 	for index: int in pieces:
 		draw_texture(icon, (Vector2(left + index * ART_STEP_PX, ART_RISE_PX - _hop_px) - icon.get_size() / 2.0).floor())
 

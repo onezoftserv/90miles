@@ -287,7 +287,7 @@ func set_down(actor: PlayerBody, item_id: StringName) -> bool:
 	elif data != null and data.durability > 0:
 		slot.uses_left = data.durability
 	inventory.changed.emit()
-	var laid := session.spawn_pickup(item_id, 1, actor.position)
+	var laid := session.spawn_pickup(item_id, 1, actor.position, 0.0, Vector2.INF, actor)
 	if laid != null and uses > 0:
 		laid.uses_left = uses
 	return true

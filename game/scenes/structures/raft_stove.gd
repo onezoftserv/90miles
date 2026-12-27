@@ -76,6 +76,7 @@ func light_by(player: PlayerBody) -> bool:
 	if player.inventory.take_tag(tuning.stove_tinder_tag, 1).is_empty():
 		player.inventory.add(tuning.stove_fuel_item_id, 1)
 		return false
+	PutFly.tell(self, player, tuning.stove_fuel_item_id, 0)
 	lit = true
 	burn_left_s = tuning.stove_burn_s
 	var bus := WorldEvents.of(self)
