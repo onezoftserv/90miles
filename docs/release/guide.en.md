@@ -68,7 +68,7 @@ A fire at night keeps you company and keeps the crabs off. It can also be seen f
 
 They are all under "Settings," and you can also change them in the middle of a run, with Esc.
 
-- **Text too small?** "Comfort," and there "Dialogue and notice text."
+- **Text too small?** "Comfort," and there "Text size."
 - **Hand getting tired?** "Comfort," and there "One press instead of holding the key" and "Toggle crouch and run."
 - **Flashing or shaking bothers you?** "Comfort," and there "Reduce flashes" and "Screen shake."
 - **Hard to hear, or no sound at all?** "Sound," and there "Show sounds as text." Every kind of sound has its own volume, too.

@@ -2,18 +2,26 @@ class_name FingerMenus
 extends RefCounted
 ## a-la-medida-del-dedo: the menus on a phone. Each window comes from the same scene a computer shows and is
 ## laid out again once it is ready: the large letters, everything a finger presses at least TALL high, its
-## way out always in sight at the bottom, and what does not fit in between scrolls. PhoneFrame alone calls
-## this, so off a phone every window is the one its scene draws.
+## way out always in sight at the bottom, and what does not fit in between scrolls. On a phone PhoneFrame calls this.
+## los-menus-en-grande: on a computer GameShell does, only for whoever picked the large letters, with ROW for TALL and
+## without what only a glass needs; with "Normal" every window is the one its scene draws.
 
 ## A finger's row, in the picture's pixels: 6 mm on a 6.5 inch phone, 7 with the gap to the next.
 const TALL: float = 32.0
+## The same row for whoever presses with keys, a gamepad or a mouse: the large letters with their edges.
+const ROW: float = 24.0
 const GAP: int = 4
 ## The list of "Lo visto", as wide as its longest heading with its cells.
 const SEEN_LIST_PX: float = 271.0
+## What is pressed in "Recuerdos", at the left of what is told of it.
+const PRESSED_PX: float = 264.0
 ## The least width of a button that stands alone at a window's foot.
 const FOOT_WIDTH: float = 128.0
 ## siempre-a-la-vista: the most a row of the summary's goal takes, beside the foot's two buttons.
 const GOAL_WIDTH: float = 310.0
+## The run's menu, in its two sizes on a computer.
+const MENU_WIDTH: float = 168.0
+const MENU_WIDTH_LARGE: float = 240.0
 ## A window that needs the room takes all of the picture but this.
 const PAGE: Rect2 = Rect2(8.0, 4.0, 624.0, 352.0)
 ## a-su-paso, in Comodidad.
@@ -32,6 +40,8 @@ const FIGURE_SCALE: float = 6.0
 const FIGURE_SCALE_BESIDE: float = 5.0
 ## What a finger presses or writes in, by the name of its class in the theme, a pale row among them.
 const PRESSED: Array[StringName] = [&"Button", RecuerdosScreen.LOCKED_LOOK, &"OptionButton", &"CheckBox", &"LineEdit"]
+## How far one press of a key reads on in a text with more than it shows.
+const READ_ON_ROWS: int = 2
 ## The bar beside a list with more than it shows.
 const BAR_WIDTH: float = 6.0
 ## los-ajustes-al-dedo: the "-" and the "+" of a volume, as wide as they are tall and a little more, and the
@@ -56,7 +66,7 @@ const GOAL_AT: Rect2 = Rect2(20.0, 105.0, 600.0, 40.0)
 const TITLE_GOAL_WIDTH: float = 520.0
 const TROUBLE_AT: Rect2 = Rect2(60.0, 148.0, 520.0, 50.0)
 
-static var _theme: Theme = null
+static var _themes: Dictionary[float, Theme] = {}
 
 
 ## Whether `node` is a window that is laid out for fingers.
@@ -72,7 +82,7 @@ static func knows(node: Node) -> bool:
 static func lay_out(screen: Node) -> void:
 	# A window over the whole game is a layer, and what is laid out is its frame.
 	var root := (screen if screen is Control else screen.get_node(^"%Frame")) as Control
-	root.theme = theme()
+	root.theme = theme(row_px())
 	# What is moved loses the focus, which a gamepad cannot do without.
 	var held: Control = root.get_viewport().gui_get_focus_owner()
 	if screen is NamePrompt:
@@ -123,15 +133,27 @@ static func lay_out(screen: Node) -> void:
 		held.grab_focus()
 
 
-## The game's theme with what a finger needs over it: the large letters and TALL rows. What is not here
+## los-menus-en-grande: the run's menu is there as long as the run: it goes to the large letters, and back, as they are
+## picked in it.
+static func follow(menu: PauseMenu) -> void:
+	menu.frame.theme = theme(ROW) if Letra.is_large() else null
+	_middle(menu.frame, MENU_WIDTH_LARGE if Letra.is_large() else MENU_WIDTH)
+
+
+## The game's theme with what a finger needs over it: the large letters and rows of `tall`. What is not here
 ## (colours, windows) is still the game's own.
-static func theme() -> Theme:
-	if _theme == null:
-		_theme = _grown(ThemeDB.get_project_theme())
-	return _theme
+static func theme(tall: float = TALL) -> Theme:
+	if not _themes.has(tall):
+		_themes[tall] = _grown(ThemeDB.get_project_theme(), tall)
+	return _themes[tall]
 
 
-static func _grown(from: Theme) -> Theme:
+## The least height of what is pressed here.
+static func row_px() -> float:
+	return TALL if TouchNames.on else ROW
+
+
+static func _grown(from: Theme, tall: float) -> Theme:
 	var made := Theme.new()
 	var row: float = Letra.MENU_FONT.get_height(Letra.LARGE_FONT_PX)
 	made.default_font = Letra.MENU_FONT
@@ -141,16 +163,17 @@ static func _grown(from: Theme) -> Theme:
 		# A default font hides the theme's own: the title's bigger letters keep theirs.
 		if from.has_font_size(&"font_size", type) and from.get_font_size(&"font_size", type) > Letra.LARGE_FONT_PX:
 			made.set_font_size(&"font_size", type, from.get_font_size(&"font_size", type))
+	made.set_stylebox(&"focus", &"ScrollContainer", _ring_inside())
 	for pressed: StringName in PRESSED:
 		# A kind of button with boxes of its own keeps them: what is set here for every button would hide them.
 		for type: StringName in [pressed] + Array(from.get_type_variation_list(pressed)):
 			for state: StringName in from.get_stylebox_list(type):
 				if state != &"focus":
-					made.set_stylebox(state, type, _taller(from.get_stylebox(state, type), row))
+					made.set_stylebox(state, type, _taller(from.get_stylebox(state, type), tall - row))
 	for type: StringName in from.get_icon_type_list():
 		for icon: StringName in from.get_icon_list(type):
 			made.set_icon(icon, type, bigger(from.get_icon(icon, type), PICTURE_SCALE))
-	made.set_constant(&"v_separation", &"PopupMenu", int(TALL - row))
+	made.set_constant(&"v_separation", &"PopupMenu", int(tall - row))
 	made.set_constant(&"check_v_offset", &"CheckBox", TICK_UP)
 	# Nobody drags the bar of a list with a finger; it says that there is more.
 	var bar := from.get_stylebox(&"scroll", &"VScrollBar").duplicate() as StyleBox
@@ -160,9 +183,8 @@ static func _grown(from: Theme) -> Theme:
 	return made
 
 
-static func _taller(box: StyleBox, row: float) -> StyleBox:
+static func _taller(box: StyleBox, spare: float) -> StyleBox:
 	var tall := box.duplicate() as StyleBox
-	var spare: float = TALL - row
 	tall.content_margin_top = ceilf(spare / 2.0)
 	tall.content_margin_bottom = floorf(spare / 2.0)
 	tall.content_margin_left = maxf(box.content_margin_left, 0.0) + GAP
@@ -199,7 +221,7 @@ static func _oficio(screen: OficioScreen) -> void:
 	var list := screen.get_node(^"%List") as Control
 	list.custom_minimum_size.x = 184.0
 	scrolled(list)
-	scrolled(screen.get_node(^"%About") as Control)
+	scrolled(screen.get_node(^"%About") as Control, true)
 	_foot(screen.back_button)
 
 
@@ -209,19 +231,22 @@ static func _pinta(screen: PintaScreen) -> void:
 	var mirror := func() -> void: screen.size_mirror(FIGURE_SCALE_BESIDE if screen.friends_row.visible else FIGURE_SCALE)
 	screen.friends_row.visibility_changed.connect(mirror)
 	mirror.call()
+	_foot(screen.back_button)
+	if not TouchNames.on:
+		return
 	# One press goes on to the next, as a click does; the arrows at the sides go both ways. They are
 	# buttons of their own here, so the row draws none.
 	for row: int in screen.rows().size():
 		(screen.rows()[row] as StepRow).arrow = null
 		_with_arrows(screen.rows()[row], screen.step.bind(row, -1), screen.step.bind(row, 1))
-	_foot(screen.back_button)
 
 
 static func _invite(screen: InviteScreen) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
 	_told([screen.router_line, screen.router_button, screen.windows_line, screen.windows_button, screen.steps, screen.field, screen.help])
-	screen.copy = PhoneNet.send
-	screen.copy_button.text = PhoneNet.SEND_TEXT
+	if TouchNames.on:
+		screen.copy = PhoneNet.send
+		screen.copy_button.text = PhoneNet.SEND_TEXT
 	_move(screen.back_button, screen.copy_button.get_parent())
 	_foot(screen.back_button)
 
@@ -229,8 +254,9 @@ static func _invite(screen: InviteScreen) -> void:
 static func _toc_toc(screen: TocTocScreen) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
 	_told([screen.get_node(^"%Why") as Control, screen.steps, screen.router_line, screen.router_button, screen.field])
-	screen.copy = PhoneNet.send
-	screen.copy_button.text = TocTocScreen.SEND_TEXT
+	if TouchNames.on:
+		screen.copy = PhoneNet.send
+		screen.copy_button.text = TocTocScreen.SEND_TEXT
 	_foot(screen.copy_button)
 	_foot(screen.back_button)
 
@@ -244,7 +270,7 @@ static func _told(parts: Array[Control]) -> void:
 	window.move_child(rows, parts[0].get_index())
 	for part: Control in parts:
 		_move(part, rows)
-	scrolled(rows)
+	scrolled(rows, true)
 
 
 # The three columns of a computer become two: all there is to press at the left, scrolling, and what it is
@@ -254,23 +280,32 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 	var about := screen.effect.get_parent() as Control
 	var left := _rows()
 	about.get_parent().add_child(left)
-	for part: StringName in [&"%List", &"%Boosts", &"%EndingsSide"]:
+	var endings := screen.get_node(^"%EndingsSide") as Control
+	for part: StringName in [&"%List", &"%Boosts"]:
 		_move(screen.get_node(NodePath(part)) as Control, left)
+	# "Lo visto" and "La balsa" have lists of their own, and need the room.
+	var others: Array[Control] = [screen.seen_page, screen.raft_page]
+	if TouchNames.on:
+		_move(endings, left)
+	else:
+		# Nothing in the log under the endings takes the focus: it has a box of its own, which is read on.
+		endings.custom_minimum_size.x = PRESSED_PX
+		scrolled(screen.endings_log, true)
+		others.append(endings)
 	var pressed := scrolled(left)
 	about.get_parent().move_child(pressed, 0)
-	# "Lo visto" and "La balsa" have lists of their own, and need the room.
-	for page: Control in [screen.seen_page, screen.raft_page]:
-		page.visibility_changed.connect(func() -> void: pressed.visible = not (screen.seen_page.visible or screen.raft_page.visible))
+	for page: Control in others:
+		page.visibility_changed.connect(func() -> void: pressed.visible = not others.any(func(other: Control) -> bool: return other.visible))
 	# The longest words about a cay, in large letters under its postcard.
 	screen.seen_page.scroll.custom_minimum_size.x = SEEN_LIST_PX
 	(screen.seen_page.picture.get_parent() as BoxContainer).add_theme_constant_override(&"separation", GAP - 1)
 	screen.seen_page.about.add_theme_constant_override(&"line_spacing", screen.seen_page.about.get_theme_constant(&"line_spacing") - 1)
 	left.get_parent_control().size_flags_horizontal = Control.SIZE_FILL
-	left.custom_minimum_size.x = 264.0
+	left.custom_minimum_size.x = PRESSED_PX
 	# The button that gives a point back is a "-" and no wider.
 	screen.get_node(^"%Boosts").child_entered_tree.connect(func(row: Node) -> void:
 		for button: Node in row.get_children():
-			(button as Control).custom_minimum_size.x = TALL)
+			(button as Control).custom_minimum_size.x = row_px())
 	var line := _line()
 	about.add_child(line)
 	var more := _rows()
@@ -279,7 +314,7 @@ static func _recuerdos(screen: RecuerdosScreen) -> void:
 		_move(label, more)
 	# It scrolls there, so none of the last runs it tells (RecuerdosScreen.LOG_SHOWN) is left out for room.
 	screen.log_rows = 0
-	var box := scrolled(more)
+	var box := scrolled(more, true)
 	# The endings' side has a picture there instead.
 	screen.level.visibility_changed.connect(func() -> void:
 		line.visible = screen.level.visible
@@ -296,7 +331,7 @@ static func _summary(screen: SummaryScreen) -> void:
 	_page(screen.panel)
 	# In large letters the longest notes are wider than the page.
 	screen.note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	screen.inset_cap_px = TALL
+	screen.inset_cap_px = row_px()
 	var list := screen.get_node(^"%Rows") as Control
 	var inset := _rows()
 	screen.scroll.add_child(inset)
@@ -314,6 +349,9 @@ static func _summary(screen: SummaryScreen) -> void:
 	doors.size_flags_horizontal = Control.SIZE_FILL
 	doors.alignment = BoxContainer.ALIGNMENT_END
 	middle.add_child(doors)
+	if not TouchNames.on:
+		# The doors stand one over another here, so up and down go to them.
+		_read_on(screen.scroll)
 	var buttons: Array[Button] = [screen.recuerdos_button, screen.oficio_button, screen.pinta_button]
 	# With none of them the list has that room too.
 	var shows := func() -> void: doors.visible = buttons.any(func(door: Button) -> bool: return door.visible)
@@ -328,7 +366,8 @@ static func _summary(screen: SummaryScreen) -> void:
 	screen.goal_plate.get_parent().move_child(screen.goal_plate, 0)
 	screen.goal_plate.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	screen.goal_px = GOAL_WIDTH
-	# Its two rows are as tall as the button beside them, so the foot is no taller for it.
+	# With no edge over and under them, two rows are as tall as a phone's button; on a computer, or with a third row, the
+	# foot grows and the list gives up the room.
 	var snug := screen.goal_plate.get_theme_stylebox(&"panel").duplicate() as StyleBox
 	snug.content_margin_top = 0.0
 	snug.content_margin_bottom = 0.0
@@ -338,17 +377,20 @@ static func _summary(screen: SummaryScreen) -> void:
 # A phone's folders are closed to its owner: the text goes by whatever they write to people with.
 static func _report(screen: ReportScreen) -> void:
 	_page(screen.get_node(^"Panel") as Control)
-	screen.save_button.hide()
-	screen.copy = PhoneNet.send
-	screen.copy_button.text = PhoneNet.SEND
+	if TouchNames.on:
+		screen.save_button.hide()
+		screen.copy = PhoneNet.send
+		screen.copy_button.text = PhoneNet.SEND
+	_foot(screen.save_button)
 	_foot(screen.copy_button)
 	_foot(screen.back_button)
 
 
 static func _settings(screen: SettingsScreen) -> void:
 	_middle(screen.panel, 560.0)
-	# What stood between the two lines is a computer's screen.
-	screen.get_node(^"Panel/Rows/ScreenRule").queue_free()
+	if TouchNames.on:
+		# What stood between the two lines is a computer's screen.
+		screen.get_node(^"Panel/Rows/ScreenRule").queue_free()
 	screen.name_field.custom_minimum_size.x = 260.0
 	_volume(screen.volume_down, screen.volume_bar, screen.volume_up, screen.volume_value)
 	_foot(screen.back_button)
@@ -365,9 +407,10 @@ static func _comfort(screen: ComfortScreen) -> void:
 	_middle(screen.get_node(^"Panel") as Control, 560.0)
 	for picker: OptionButton in [screen.size_picker, screen.shake_picker]:
 		picker.custom_minimum_size.x = 160.0
-	# Two that only a phone has, each beside one of the short ones: seven rows would not fit.
-	_own_box(screen, screen.reduce_flashes_box, &"LeftHand", LEFT_HAND, &"left_handed")
-	_own_box(screen, screen.vibration_box, &"Battery", BATTERY, &"saves_battery")
+	if TouchNames.on:
+		# Two that only a phone has, each beside one of the short ones: seven rows would not fit.
+		_own_box(screen, screen.reduce_flashes_box, &"LeftHand", LEFT_HAND, &"left_handed")
+		_own_box(screen, screen.vibration_box, &"Battery", BATTERY, &"saves_battery")
 	_foot(screen.back_button)
 
 
@@ -399,6 +442,9 @@ static func _join(screen: JoinScreen) -> void:
 static func _credits(screen: CreditsScreen) -> void:
 	var panel := screen.get_node(^"Panel") as Control
 	_page(panel)
+	_foot(screen.back_button)
+	if not TouchNames.on:
+		return
 	var foot := HBoxContainer.new()
 	foot.alignment = BoxContainer.ALIGNMENT_CENTER
 	foot.add_theme_constant_override(&"separation", GAP * 2)
@@ -416,7 +462,6 @@ static func _credits(screen: CreditsScreen) -> void:
 	_move(screen.back_button, foot)
 	_foot(licences)
 	_foot(yours)
-	_foot(screen.back_button)
 
 
 static func _licences(screen: LicencesPage) -> void:
@@ -445,14 +490,19 @@ static func _title(screen: TitleScreen) -> void:
 	menu.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	menu.sort_children.connect(func() -> void:
 		var step: float = COLUMN.y + GAP
-		var row: int = 0
-		for button: StringName in [&"GoOn", &"Solo", &"Recuerdos"]:
-			var alone := menu.get_node(NodePath(button)) as Button
-			menu.fit_child_in_rect(alone, Rect2(Vector2(0.0, step * row), COLUMN))
-			row += int(alone.visible)
-		for button: StringName in [&"Host", &"Join"]:
-			var right := Vector2(PAGE.size.x - COLUMN.x, step * [&"Host", &"Join"].find(button))
-			menu.fit_child_in_rect(menu.get_node(NodePath(button)) as Button, Rect2(right, COLUMN))
+		var alone: Array[Button] = []
+		for called: String in ["GoOn", "Solo", "Recuerdos"]:
+			var button := menu.get_node(called) as Button
+			menu.fit_child_in_rect(button, Rect2(Vector2(0.0, step * alone.size()), COLUMN))
+			if button.visible:
+				alone.append(button)
+		var others: Array[Button] = [menu.get_node(^"Host"), menu.get_node(^"Join")]
+		for row: int in others.size():
+			menu.fit_child_in_rect(others[row], Rect2(Vector2(PAGE.size.x - COLUMN.x, step * row), COLUMN))
+			others[row].focus_neighbor_left = others[row].get_path_to(alone[mini(row, alone.size() - 1)])
+		# Straight across: by itself the focus takes the nearest, which is the row at the foot.
+		for row: int in alone.size():
+			alone[row].focus_neighbor_right = alone[row].get_path_to(others[mini(row, 1)])
 		menu.fit_child_in_rect(more, Rect2(0.0, PAGE.end.y - COLUMNS_TOP - TALL, PAGE.size.x, TALL)))
 	# What it says stands still: a finger that chooses a button has already pressed it.
 	var said := VBoxContainer.new()
@@ -491,6 +541,9 @@ static func _title(screen: TitleScreen) -> void:
 
 # Two and two under "Seguir", so that they are all in sight; what ends the run is last, with keeping it at its side.
 static func _pause(menu: PauseMenu) -> void:
+	if not TouchNames.on:
+		_middle(menu.frame, MENU_WIDTH_LARGE)
+		return
 	_middle(menu.frame, 440.0)
 	var box := menu.get_node(^"%Box") as BoxContainer
 	box.add_theme_constant_override(&"separation", GAP * 2)
@@ -509,6 +562,9 @@ static func _pause(menu: PauseMenu) -> void:
 
 static func _lobby(screen: LobbyScreen) -> void:
 	_middle(screen.panel, 560.0)
+	if not TouchNames.on:
+		# A host alone, with three friends to call for and the words about Windows, filled more than the picture.
+		(screen.get_node(^"Panel/Box") as BoxContainer).add_theme_constant_override(&"separation", GAP)
 	for button: Button in [screen.copy_button, screen.invite_button, screen.oficio_button, screen.pinta_button, screen.recuerdos_button, screen.start_button, screen.leave_button]:
 		_foot(button)
 	# The other addresses beside the button too, in the height it has anyway: with a journey to go on with and three
@@ -528,7 +584,8 @@ static func _lobby(screen: LobbyScreen) -> void:
 	var journey_waits: Array[bool] = [false]
 	var one: Callable = func() -> void:
 		screen.note.visible = screen.start_button.visible and not screen.knock.visible
-		if screen.knock.visible and screen.rematch_line.visible:
+		# A computer's rows leave room for both.
+		if TouchNames.on and screen.knock.visible and screen.rematch_line.visible:
 			journey_waits[0] = true
 			screen.rematch_line.hide()
 		elif journey_waits[0] and not screen.knock.visible:
@@ -545,6 +602,12 @@ static func _controls(card: ControlsCard) -> void:
 		card.theme = null
 		return
 	_page(card.panel)
+	if not TouchNames.on:
+		# Every key there is, in one look: its rows as near as those of any other text.
+		card.grid.add_theme_constant_override(&"v_separation", 0)
+		(card.get_node(^"Panel/Rows") as BoxContainer).add_theme_constant_override(&"separation", GAP)
+		_foot(card.back_button)
+		return
 	card.get_node(^"Panel/Rows/Rule").queue_free()
 	card.grid.hide()
 	var picture := GlassPicture.new()
@@ -586,11 +649,14 @@ static func _map(screen: MapPage) -> void:
 	map.names.add_theme_constant_override(&"separation", 0)
 	side.add_child(map.names)
 	scrolled(map.names)
-	var steps := HBoxContainer.new()
-	steps.add_theme_constant_override(&"separation", GAP * 2)
-	side.add_child(steps)
-	map.farther = _step(steps, "-", map.step.bind(-1))
-	map.nearer = _step(steps, "+", map.step.bind(1))
+	# Nobody drags it with keys or a gamepad: the whole island, always.
+	map.whole = not TouchNames.on
+	if not map.whole:
+		var steps := HBoxContainer.new()
+		steps.add_theme_constant_override(&"separation", GAP * 2)
+		side.add_child(steps)
+		map.farther = _step(steps, "-", map.step.bind(-1))
+		map.nearer = _step(steps, "+", map.step.bind(1))
 	_move(screen.back_button, side)
 	map.hold(screen, chart)
 
@@ -652,7 +718,7 @@ static func _middle(panel: Control, width: float) -> void:
 	# Words that wrap ask for many rows until they know their width, and the engine does not always tell the window
 	# when they need fewer: it stayed as tall as its first moment.
 	for inside: Node in panel.get_children():
-		if inside is Container:
+		if inside is Container and not (inside as Container).sort_children.is_connected(panel.update_minimum_size):
 			(inside as Container).sort_children.connect(panel.update_minimum_size)
 
 
@@ -725,7 +791,7 @@ static func _foot(button: Button) -> void:
 
 
 ## `inner` in a box that scrolls under the finger, where `inner` was. The scene's names stay.
-static func scrolled(inner: Control) -> ScrollContainer:
+static func scrolled(inner: Control, only_read: bool = false) -> ScrollContainer:
 	var parent: Node = inner.get_parent()
 	var place: int = inner.get_index()
 	var scroll := ScrollContainer.new()
@@ -738,4 +804,39 @@ static func scrolled(inner: Control) -> ScrollContainer:
 	_move(inner, scroll)
 	parent.move_child(scroll, place)
 	inner.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# A list draws nothing outside itself, and a row is as wide as the list. A phone may have a gamepad in hand.
+	var rings := Theme.new()
+	for type: StringName in [&"Button", &"LineEdit"]:
+		rings.set_stylebox(&"focus", type, _ring_inside())
+	scroll.theme = rings
+	if only_read and not TouchNames.on:
+		_read_on(scroll)
 	return scroll
+
+
+# The ring of what has the focus, inside its edge and not just outside it.
+static func _ring_inside() -> StyleBox:
+	var ring := ThemeDB.get_project_theme().get_stylebox(&"focus", &"Button").duplicate() as StyleBoxTexture
+	ring.set_expand_margin_all(0.0)
+	return ring
+
+
+# los-menus-en-grande: nobody drags it with keys or a gamepad. While there is more than it shows it takes the focus, as
+# a button does, and up and down read on in it before they leave it.
+static func _read_on(box: ScrollContainer) -> void:
+	var bar: VScrollBar = box.get_v_scroll_bar()
+	var ask := func() -> void: box.focus_mode = Control.FOCUS_ALL if bar.max_value > bar.page else Control.FOCUS_NONE
+	bar.changed.connect(ask)
+	ask.call()
+	# Only while the box itself has the focus, and not something in it.
+	box.focus_entered.connect(box.set_draw_focus_border.bind(true))
+	box.focus_exited.connect(box.set_draw_focus_border.bind(false))
+	ReadOn.hold(box, box.has_focus)
+	box.gui_input.connect(func(event: InputEvent) -> void:
+		if not ReadOn.takes(event):
+			return
+		var way: int = ReadOn.way_of(event)
+		var was: int = box.scroll_vertical
+		box.scroll_vertical += way * int(READ_ON_ROWS * Letra.ROW_PX[Letra.Size.LARGE])
+		if way == 0 or box.scroll_vertical != was:
+			box.accept_event())

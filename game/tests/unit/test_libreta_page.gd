@@ -186,10 +186,10 @@ func test_a_long_libreta_scrolls_with_up_and_down() -> void:
 	assert_eq(page.headers().size(), 14)
 	assert_gt(page.scroll.get_v_scroll_bar().max_value, page.scroll.size.y, "more than the page holds")
 	assert_eq(page.scroll.scroll_vertical, 0, "it opens on the promise")
-	_press(LibretaPage.SCROLL_DOWN)
-	_press(LibretaPage.SCROLL_DOWN)
+	_press(&"ui_down")
+	_press(&"ui_down")
 	assert_eq(page.scroll.scroll_vertical, 2 * LibretaPage.SCROLL_STEP_PX, "the down key and the D-pad scroll it")
-	_press(LibretaPage.SCROLL_UP)
+	_press(&"ui_up")
 	assert_eq(page.scroll.scroll_vertical, LibretaPage.SCROLL_STEP_PX)
 	assert_eq(get_viewport().gui_get_focus_owner(), page.back_button, "the focus stays on Volver")
 
