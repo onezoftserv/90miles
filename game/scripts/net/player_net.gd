@@ -124,8 +124,9 @@ var motion: NetMotion = NetMotion.new()
 ## lo-esquivaste (HOST): how late this player's answer to what they see comes; 0 for the host's own.
 var line: ReactionLine = ReactionLine.new()
 
-## por-donde-viene-la-ola (PREDICTED): what the place this player is in does with each step made here ahead of the host, as
-## the host does with its own: keep(body, from), the body where the step has taken it. A crossing's, for its hulls.
+## por-donde-viene-la-ola (clients): what the place this player is in does with each step this peer makes or draws ahead
+## of the host's word, as the host does with its own: keep(body, from), the body where the step has taken it. A
+## crossing's, for its hulls.
 var keep: Callable = Callable()
 
 ## vuelve-a-entrar (PREDICTED): seconds since the host's last word on this player.
@@ -303,7 +304,11 @@ func apply_host_state() -> void:
 ## Client: moves a drawn body to where the host states put it at local time `now_s`.
 func update_drawn_position(now_s: float) -> void:
 	var body := _body()
+	var from: Vector2 = body.global_position
 	body.position = motion.drawn(own_clock if _by_steps else host_clock, now_s, body.position)
+	# por-donde-viene-la-ola: past the host's last word it is drawn going on as it went, and a hull may lie that way.
+	if role == Role.REMOTE and keep.is_valid():
+		keep.call(body, from)
 
 
 func _physics_process(delta: float) -> void:

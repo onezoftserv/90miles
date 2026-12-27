@@ -13,6 +13,14 @@ const STEP_S: float = 1.0 / 60.0
 const HOST: int = 1
 const K := CrossingBeat.Kind
 
+# Draws a friend wherever it is told, as one whose next word is late goes on.
+class GoesOn extends NetMotion:
+	var at: Vector2 = Vector2.ZERO
+
+	func drawn(_clock: HostClock, _now_s: float, _fallback: Vector2) -> Vector2:
+		return at
+
+
 var net: NetHarness
 var islands: Array[SandbarIsland] = []
 var rng := RandomNumberGenerator.new()
@@ -377,6 +385,37 @@ func test_a_third_player_sees_a_friend_at_the_hull_stay_in_the_water() -> void:
 			assert_eq(seen["climbs"], 0, how)
 			assert_eq(seen["on_deck"], 0, how)
 			assert_eq(seen["no_hand"], 0, how)
+
+
+# Past the last word of the host a friend is drawn going on as they went, while a word is late.
+func test_a_friend_whose_word_is_late_is_not_drawn_into_the_hull() -> void:
+	var pair := await _at_sea()
+	if pair.is_empty():
+		return
+	var friend: PlayerBody = pair[1].body_of(HOST)
+	await _thrown_in(pair, HOST)
+	assert_eq(friend.net.role, PlayerNet.Role.REMOTE)
+	var deck: Rect2 = pair[1].deck_rect()
+	var goes_on := GoesOn.new()
+	friend.net.motion = goes_on
+	var ahead: Vector2 = friend.position - friend.global_position
+	for y: float in [lerpf(deck.position.y, deck.end.y, 0.3), deck.get_center().y, lerpf(deck.position.y, deck.end.y, 0.7)]:
+		friend.global_position = Vector2(deck.end.x + 2.0, y)
+		for into: float in [1.0, 3.0, 6.0]:
+			goes_on.at = Vector2(deck.end.x - into, y) + ahead
+			friend.net.update_drawn_position(0.0)
+			assert_false(deck.has_point(friend.global_position), "%d px on, they are at its side" % into)
+			assert_almost_eq(friend.global_position.x, deck.end.x, 2.0, "the side they swim at")
+	# Whoever is thrown is still over the planks when their state says water: they go over the side.
+	friend.global_position = deck.get_center()
+	goes_on.at = deck.get_center() + Vector2(6.0, 0.0) + ahead
+	friend.net.update_drawn_position(0.0)
+	assert_eq(friend.global_position, deck.get_center() + Vector2(6.0, 0.0), "drawn on their way")
+	# And who walks aboard is drawn where the host has them, though that is a pixel off the edge.
+	pair[1]._states[HOST] = Crossing.Rider.ABOARD
+	goes_on.at = Vector2(deck.end.x + 1.0, deck.get_center().y) + ahead
+	friend.net.update_drawn_position(0.0)
+	assert_eq(friend.global_position + ahead, goes_on.at)
 
 
 func test_a_swell_throws_two_to_its_far_side_one_beside_the_other() -> void:

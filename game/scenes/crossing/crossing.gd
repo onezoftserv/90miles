@@ -1525,17 +1525,19 @@ func _physics_process(delta: float) -> void:
 	advance(delta)
 
 
-# Clients: every step this peer makes ahead of the host for its own player (PlayerNet.keep) ends where the host's do.
-# la-borda: on the planks, until the host says they fell. por-donde-viene-la-ola: and off the hull, for whoever swims. A
-# swimmer's that starts on the planks is let be: they are on their way over the side.
-func _keep_own_step(body: PlayerBody, from: Vector2) -> void:
+# Clients: every step this peer makes ahead of the host for its own player, and every one it draws of a friend
+# (PlayerNet.keep), ends where the host's do. la-borda: on the planks, until the host says they fell.
+# por-donde-viene-la-ola: and off the hull, for whoever swims. A swimmer's that starts on the planks is let be: they
+# are on their way over the side.
+func _keep_step(body: PlayerBody, from: Vector2) -> void:
 	if finished:
 		return
-	var own: int = peer_of(body)
-	var state: Rider = rider_state(own)
-	if state == Rider.ABOARD or state == Rider.TIED or has_come_aboard(own):
-		if vessel_of(own).intact():
-			DeckEdge.keep_on(deck_rect_of(own), body)
+	var peer: int = peer_of(body)
+	var state: Rider = rider_state(peer)
+	if state == Rider.ABOARD or state == Rider.TIED or has_come_aboard(peer):
+		# A friend comes and goes over the side in the host's words: only one's own steps run ahead of them.
+		if body.net.role == PlayerNet.Role.PREDICTED and vessel_of(peer).intact():
+			DeckEdge.keep_on(deck_rect_of(peer), body)
 	elif state == Rider.IN_WATER and _off_hulls(from) == from:
 		body.global_position = _off_hulls(body.global_position)
 
@@ -1907,7 +1909,7 @@ func _bind_body(body: PlayerBody) -> void:
 	body.swim_energy_factor = 0.0
 	body.hold_inside(Rect2i(sea_rect()))
 	body.room = body.room.intersection(swim_rect())
-	body.net.keep = _keep_own_step
+	body.net.keep = _keep_step
 
 
 func _make_point(kind: RescuePoint.Kind, swimmer: int, hold_s: float) -> RescuePoint:
