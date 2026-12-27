@@ -252,7 +252,7 @@ Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in
 - **THEN** the summary reads "Puntos: +3 (tienes 12 y no caben más). Te alcanza pa' ponerle a la balsa" and one of its names, and the Recuerdos page "Puntos: 12. No caben más: gástalos en la balsa."
 
 ### Requirement: NPC memory
-Everybody a player can talk to on the way SHALL remember them (`remembers_across_runs`), except the drowned man, the smugglers and Teniente Delgado: they SHALL greet a player who met them in an earlier run with other lines than a stranger's, everyone but Rodríguez in at least two ways that take turns as "Nobody starts over" says. Ramón, Caridad, Fefa, Mirta, Tito, El Loco and Rodríguez SHALL have a further set from the fourth such run on. The profile SHALL count the runs in which its player met each of them, once a run, however the run ended: finished, given up, or kept and then replaced by a new one; for Rodríguez, being questioned by him is meeting him. The nine companions with a greeting for it (condition `LANDED_WITH`) SHALL greet a player whose earlier run landed in Florida with them aboard by speaking of that landing; once heard, in that run or any before, that greeting SHALL give way to the others. The counts SHALL reach the host with the player's keepsakes, checked there, and each player SHALL be greeted by their own past; Rodríguez opens so when anyone he holds is known to him. A greeting that answers this run or its place (a trip shared, the photo in hand, the hurricane, a colleague, the stolen dinghy, a second capture, the mangrove, the dark lighthouse, the freighter) SHALL come first. A known face's greeting SHALL still say what a player needs to know there, in every one of its ways, and none SHALL say where they met before, what was traded or how an earlier run ended, but for the greeting of a landing together. It changes words only: no price, favour or trust. In v3 the AI context of an important NPC SHALL include `returning: true` for such a player.
+Everybody a player can talk to on the way SHALL remember them (`remembers_across_runs`), except the drowned man, the smugglers and Teniente Delgado: they SHALL greet a player who met them in an earlier run with other lines than a stranger's, everyone but Rodríguez in at least two ways that take turns as "Nobody starts over" says. Ramón, Caridad, Fefa, Mirta, Tito, El Loco and Rodríguez SHALL have a further set from the fourth such run on. The profile SHALL count the runs in which its player met each of them, once a run, however the run ended: finished, given up, or kept and then replaced by a new one; for Rodríguez, being questioned by him is meeting him. The nine companions with a greeting for it (condition `LANDED_WITH`) SHALL greet a player whose earlier run landed in Florida with them aboard by speaking of that landing; once heard, in that run or any before, that greeting SHALL give way to the others. The counts SHALL reach the host with the player's keepsakes, checked there, and each player SHALL be greeted by their own past; Rodríguez opens so when anyone he holds is known to him. A greeting that answers this run or its place (a trip shared, the photo in hand, the hurricane, the stolen dinghy, a second capture, the mangrove, the dark lighthouse, the freighter) SHALL come first. A known face's greeting SHALL still say what a player needs to know there, in every one of its ways, and none SHALL say where they met before, what was traded or how an earlier run ended, but for the greeting of a landing together. It changes words only: no price, favour or trust. In v3 the AI context of an important NPC SHALL include `returning: true` for such a player.
 
 #### Scenario: Returning player
 - **GIVEN** a 1-player offline profile whose last run talked to Ramón twice
@@ -835,7 +835,7 @@ When the cutter rams the whole party on the final crossing, the capture router S
 - **THEN** no `devuelto` comes, and both peers land
 
 ### Requirement: Companions in the ending
-At the run's end every peer SHALL know each companion met as arrived, died, left behind, or still with a party that never landed. A companion who reached land counts as a survivor beside the living players. *Todos* SHALL play when there are two or more survivors, at least one companion was met, none was lost and no player died or left. *Solo* still comes first for one survivor. The summary SHALL count arrived companions as saved and every other met companion as lost, but for one who asked to stay and did ("A companion who stayed"). A slot line in an ending scene SHALL become the lines of each companion whose ending role fills that slot in that ending for its fate, and nothing when none does: Papo arrived is last off the boat in *Todos*, and Papo lost puts his flask on the empty chair in *Los que llegamos*. A role that names conditions SHALL fill only while they hold against the run's flags. An NPC that never joined the party SHALL fill a role only when the role is for any end state and names conditions that hold (Caridad's lamp); NPCs fill a slot in id order.
+At the run's end every peer SHALL know each companion met as arrived, died, left behind, or still with a party that never landed. A companion who reached land counts as a survivor beside the living players. *Todos* SHALL play when there are two or more survivors, at least one companion was met, none was lost and no player died or left. *Solo* still comes first for one survivor. The summary SHALL count arrived companions as saved and every other met companion as lost, but for one who asked to stay and did ("A companion who stayed"). A slot line in an ending scene SHALL become the lines of each companion whose ending role fills that slot in that ending for its fate, and nothing when none does: Papo arrived is last off the boat in *Todos*, and Papo lost puts his flask on the empty chair in *Los que llegamos*. A role that names conditions SHALL fill only while they hold against the run's flags. An NPC that never joined the party SHALL fill a role only when the role is for any end state and names conditions that hold (Caridad's lamp). In a slot whoever never joined SHALL speak before the companions, each group in id order, so that nobody who only waved comes after El Chino's last word.
 
 #### Scenario: A lone balsero brings Papo ashore
 - **GIVEN** one offline player who lands with Papo
@@ -861,6 +861,11 @@ At the run's end every peer SHALL know each companion met as arrived, died, left
 - **GIVEN** one offline player who lands with Papo and an NPC role for any end state with no conditions
 - **WHEN** the ending is picked
 - **THEN** the NPC who never joined adds nothing, and Papo's own line still shows
+
+#### Scenario: Solo, the last word
+- **GIVEN** one offline player who helped the other balseros and lands with El Chino
+- **WHEN** *Todos* plays
+- **THEN** the balseros' line comes among the credits before El Chino's, and his "Fin de la transmisión." is the last
 
 ### Requirement: Dayana in the ending
 *Todos* SHALL carry a `phone` slot after the head count. Dayana arrived SHALL fill it: on the pier she borrows a phone and calls everyone's family. Dayana lost SHALL fill the empty chair of *Los que llegamos* with her rag and aloe. With no companion filling it, the slot SHALL add no page.
@@ -2290,3 +2295,45 @@ The notice of a gained level SHALL NOT give as its prize something the player co
 - **GIVEN** exactly one player, offline, a Pescador
 - **WHEN** they reach that level
 - **THEN** the notice says that the Gulf Stream no longer pushes them off course
+
+### Requirement: Who is who
+"Lo visto" SHALL list everybody whom "NPC memory" remembers a player by and who may wait on some cay of the journey, in the order a run may bring them, and after them whoever waits on none, only once met.
+- **Met in some earlier run:** the name, who they are (`NpcData.description_es/en`), and in how many runs they and this player have met. If they have landed in any of this player's runs, it SHALL say in how many, as something of theirs: the count is the party's, so it goes up for a player who died before the shore and for one who never talked to them.
+- **Not met:** never the name. It SHALL say on which cay there may be somebody who is missing from the list and around which mile: the first of that person's cays that the player has seen, or, with none seen, the mile of the first of all. After that comes the clue that person's file gives (`unmet_hint_es/en`): what to look or listen for.
+
+The cays SHALL be worked out from the same spawn rules that stand people on an island, a variant that leaves somebody out included, so somebody new is on the list with no script change. Who they are SHALL hold for whoever met them once, on any of their cays and in any run, and SHALL NOT tell what they keep for whoever earns it. Everybody who waits on a cay SHALL have a clue in both languages, true at any hour and on each of their cays. Nobody is met on the page: it reads the profile and changes nothing. The profile counts a run once it is over, so of what is missing the page SHALL say that it is missing from the list, never that the player does not know it or has not seen it: in a run put away for another day they may have. The same with exactly 1 player, offline; in co-op each player reads their own.
+
+#### Scenario: Solo, somebody met
+- **GIVEN** exactly one player offline who met El Loco in two runs
+- **WHEN** they read his row
+- **THEN** it says who he is, and "Se han visto en 2 travesías."
+
+#### Scenario: Solo, somebody who landed too
+- **GIVEN** exactly one player offline who met Papo once and landed with him
+- **WHEN** they read his row
+- **THEN** it ends "Se han visto en una travesía. Ya llegó a la Florida una vez."
+
+#### Scenario: Solo, somebody not met on a cay the player knows
+- **GIVEN** exactly one player offline who has been on the rocky cay and on no reef, and never met Yusnavy
+- **WHEN** they read his row, "¿?"
+- **THEN** it says "En el cayo de piedra, por la milla 20, puede haber alguien que falta en esta lista. Si oyes cantar un strike y no hay estadio, agacha la cabeza: lo que viene es una piedra."
+
+#### Scenario: Solo, somebody on a cay not seen
+- **GIVEN** the same player, who never saw the storm cay
+- **WHEN** they read Rosita's row
+- **THEN** it says "En un cayo que falta en esta lista, por la milla 52, puede haber alguien que falta también.", and her clue
+
+#### Scenario: The captain
+- **GIVEN** a player who was never questioned by Captain Rodríguez
+- **WHEN** the page opens
+- **THEN** no row and no total speaks of him; once he has questioned them, he is the last row
+
+#### Scenario: Solo, a run put away
+- **GIVEN** exactly one player offline who met Ramón on the coast cay in their first run and left the run for another day
+- **WHEN** they read his row from the title
+- **THEN** it is still "¿?", and what it says holds: somebody is missing from this list, on a cay that is missing too
+
+#### Scenario: Nobody is looked for where they never stand
+- **GIVEN** a player who has seen the rocky cay and not the coast cay, and never met Yunior
+- **WHEN** they read his row
+- **THEN** it does not name the rocky cay, where he has no ground to stand on

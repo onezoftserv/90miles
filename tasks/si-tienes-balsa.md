@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `si-tienes-balsa`: before the hurricane Rosita asks whether there is a raft before she says where to tie it, and Papo and Ramón say to tie whatever one has; Ramón's word on a broken raft holds with the next one built; and the libreta's first page on him says nothing he did not tell whoever came with his son's photo; and a rock that the lamp or a lookout called early is called as early to a swimmer (2026-12-27)

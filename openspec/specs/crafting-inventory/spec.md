@@ -537,7 +537,7 @@ A sábila use sent for a teammate within reach SHALL treat that teammate on the 
 - **THEN** they have 95 health and the leaf is gone
 
 ### Requirement: Ground craft
-A recipe marked `ground_craft` whose output is a structure SHALL be made with no workbench: the player holds interact where they stand for the recipe's time (or the carried fast tool's time) with every input and tool in their own inventory, and the host puts the finished structure on the centre of the cell under them. The cell must be ground the recipe allows (never water) with no build site, raft or other structure within 1.5 tiles of its centre. The hold is offered only to the player themself, only while it can succeed, and only when no other interactable is in reach. Letting go or walking out of reach of where the press began makes nothing and spends nothing. When it completes the host takes the inputs, spends one use of the fast tool or, without one, the recipe's `ground_energy` from the player, and spawns the structure on every peer; a client never makes it itself. A ground recipe is never placed as a build site and never listed at a workbench. The fogatica (`small_fire.tres`) is the first: 2 driftwood and 1 tinder on beach, dune, rock, scrub, shingle, hammock or cliff (a cliff cell is ground a player walks on, and a fire is no obstacle, so it closes no way; there it is the cliff fire of escape-routes); 12 s and 10 energy by friction, 1 s with a lighter, 10 s with flint and steel; a fire that burns 150 s and is removed when it goes out, leaving no embers. One offline player makes it alone.
+A recipe marked `ground_craft` whose output is a structure SHALL be made with no workbench: the player holds interact where they stand for the recipe's time (or the carried fast tool's time) with every input and tool in their own inventory, and the host puts the finished structure on the centre of the cell under them. The cell must be ground the recipe allows (never water) with no build site, raft or other structure within 1.5 tiles of its centre. The hold is offered only to the player themself, only while it can succeed, and only when no other interactable is in reach. Letting go or walking out of reach of where the press began makes nothing and spends nothing. When it completes the host takes the inputs, spends one use of the fast tool or, without one, the recipe's `ground_energy` from the player, and spawns the structure on every peer; a client never makes it itself. A ground recipe is never placed as a build site and never listed at a workbench. The fogatica (`small_fire.tres`) is the first: 2 driftwood and 1 tinder on beach, dune, rock, scrub, shingle, hammock, cliff or the buoy's steel deck (a cliff cell is ground a player walks on, and a fire is no obstacle, so it closes no way; there it is the cliff fire of escape-routes); 12 s and 10 energy by friction, 1 s with a lighter, 10 s with flint and steel; a fire that burns 150 s and is removed when it goes out, leaving no embers. One offline player makes it alone.
 
 #### Scenario: Solo makes a fogatica on a reef
 - **GIVEN** one offline player on a generated reef who picked up 2 driftwood and 1 dry grass there and stands on the beach, with morale 50
@@ -578,6 +578,11 @@ A recipe marked `ground_craft` whose output is a structure SHALL be made with no
 - **GIVEN** one offline player on a generated rocky key's cliff top with 2 driftwood and 1 dry grass
 - **WHEN** they hold interact for the recipe's time
 - **THEN** a lit fogatica stands on that cliff cell
+
+#### Scenario: Solo on the buoy
+- **GIVEN** one offline player on the steel deck, clear of the raft's site, with 2 driftwood and 1 dry grass
+- **WHEN** they hold interact for the recipe's time
+- **THEN** a lit fogatica stands on their cell and the materials are gone
 
 ### Requirement: Feeding a fire
 A lit fire in its last `fire_low_s` (60) seconds SHALL burn low, and the host SHALL tell every peer so. A player carrying the feed item (`fire_feed_item_id`, driftwood) who holds interact on a low fire for `fire_feed_hold_s` (1 s) feeds it: the host takes one unit from that player and adds `fire_feed_s` (90 s) to the fire. A fire that is not low, or a player with no feed item, gets the put-out interaction as before. Feeding gives no morale and raises no smoke event. One player feeds a fire alone.
@@ -668,7 +673,7 @@ Each recipe that makes rope SHALL take at least three times the longest rope har
 - **THEN** each recipe takes 12 s or more and two units
 
 ### Requirement: Thrown flare
-The flare SHALL be a one-use item whose use throws it: the host takes it from the thrower and puts a burning flare where it lands, which is the farthest point that is not water on the line from the thrower `radius_tiles` along the way their body last moved (down before it ever moved); with no such point it lands at the thrower's feet when they stand on dry ground, and when they do not the throw is refused, the flare stays with them and they read "Pa' ese lao cae al agua y se apaga. Acércate a tierra.". It burns `duration_s` (times `wet_burn_mult` as fast under a weather that puts fires out) and then goes. No more than `max_burning` burn at once; one more is refused, stays with the thrower and says so. The client sends only the use; every peer shows the flare where the host put it. One offline player throws it alone.
+The flare SHALL be a one-use item whose use throws it: the host takes it from the thrower and puts a burning flare where it lands, which is the farthest point that is not water on the line from the thrower `radius_tiles` along the way they last walked or swam by themselves (down before they ever did); with no such point it lands at the thrower's feet when they stand on dry ground, and when they do not the throw is refused, the flare stays with them and they read "Pa' ese lao cae al agua y se apaga. Acércate a tierra.". It burns `duration_s` (times `wet_burn_mult` as fast under a weather that puts fires out) and then goes. No more than `max_burning` burn at once; one more is refused, stays with the thrower and says so. The client sends only the use; every peer shows the flare where the host put it. One offline player throws it alone.
 
 #### Scenario: Solo throws a flare along the beach
 - **GIVEN** one offline player facing east on a beach with 14 dry tiles ahead, carrying one flare
@@ -972,7 +977,7 @@ A pot (`caldero`, the remainder of an eaten can) SHALL be set on any lit fire wh
 - **THEN** a row says "Te falta con qué abrir la lata." and the can stays in hand; with pliers in the bag the row is gone, the can goes in, the pliers wear by one use and the empty can comes with the dish
 
 ### Requirement: Dishes come from cook tags
-What a mix becomes SHALL be read from a data table, never from a recipe per dish. Each ingredient row gives an item its cook tags; a FOOD item with no row counts as plain food; an item of the identify game, a dish of the pot and anything that is not food and has no row never go in. The dish rows are tried in order and the first whose `all_of`, `any_of` and `none_of` tags match the mix is the dish; a matching row gives one unit per ingredient of substance. Any other mix, and any mix a *podrío* unit went into, SHALL give one unit of the bad dish, which still restores hunger but less than half of a good serving. Shipped rows: a seasoning with catch, meat or plain food gives sancocho sazonao (Ánimo); salt with catch, meat or plain food gives sancocho salao (keeps at least twice as long); fruit with no catch, meat, plain food or salt gives compota (cools); catch, meat or plain food with no fruit gives sancocho. No dish carries a chance of poison.
+What a mix becomes SHALL be read from a data table, never from a recipe per dish. Each ingredient row gives an item its cook tags; a FOOD item with no row counts as plain food; an item of the identify game, a dish of the pot and anything that is not food and has no row never go in. The dish rows are tried in order and the first whose `all_of`, `any_of` and `none_of` tags match the mix is the dish; a matching row gives one unit per ingredient of substance. Any other mix, and any mix a *podrío* unit went into, SHALL give one unit of the bad dish, which still restores hunger but less than half of a good serving. Shipped rows: a seasoning with catch, meat or plain food gives sancocho sazonao (Ánimo); salt with catch, meat or plain food gives sancocho salao (keeps at least twice as long); fruit (mango, coconut, grapefruit) with no catch, meat, plain food or salt gives compota (cools); catch, meat or plain food with no fruit gives sancocho. No dish carries a chance of poison.
 
 #### Scenario: Salt keeps, seasoning cheers, fruit cools
 - **WHEN** the table is asked for fish + salt, fish + sea grapes, and mango + coconut
@@ -985,6 +990,11 @@ What a mix becomes SHALL be read from a data table, never from a recipe per dish
 #### Scenario: The pot does not play the identify game
 - **GIVEN** a player with an unnamed plant in hand at a pot on a lit fire
 - **THEN** the pot does not offer to take it
+
+#### Scenario: Solo, two grapefruits
+- **GIVEN** one offline player at a pot on a lit fire with two grapefruits
+- **WHEN** they cook them
+- **THEN** they get compota, and a grapefruit with a fish gives the bad dish
 
 ### Requirement: Recipes only the run gives
 A recipe with `taught_only` SHALL be known to no player at the start of a run, whatever their background: the crafting list does not show it and the host starts no craft of it. A player makes it only once the run taught it to them or lent it to them. It is never set on a recipe a run needs to be won. The first is `raft_amarre`, a mend worked at the raft (1 rope, 10 s, +45 integrity), so it can be made on a reef, which has no workbench.
@@ -1691,7 +1701,7 @@ When a player takes an item from the ground, every peer SHALL draw the item's ic
 - **THEN** the same flight is drawn
 
 ### Requirement: A finished build puffs and lands
-Where a build finishes, a ring of dust SHALL open and fade within about half a second, and the new structure's look SHALL land squashed and spring back to its own size, without scaling the structure. A client SHALL draw it only when it saw the build under way.
+Where a build finishes, a ring of dust SHALL open and fade within about half a second, and the new structure's look SHALL land squashed and spring back to its own size in its place, without scaling the structure. Under the raft, which is drawn to one side of its cell, the ring SHALL open under the middle of its picture and as wide as it. A raft job's SHALL open where its frame stood, which is where the thing it made stands. A client SHALL draw it only when it saw the build under way.
 
 #### Scenario: Solo rain catcher
 - **WHEN** one player offline finishes a rain catcher
@@ -1700,6 +1710,10 @@ Where a build finishes, a ring of dust SHALL open and fade within about half a s
 #### Scenario: A late joiner
 - **WHEN** a client joins after a fire was built
 - **THEN** it sees the fire with no puff
+
+#### Scenario: Solo, the raft is done
+- **WHEN** one player offline finishes the raft
+- **THEN** the ring opens round the middle of the raft as it is drawn, and the raft lands without moving to either side
 
 ### Requirement: Taking a structure apart puffs and throws
 Taking a structure apart SHALL draw a puff of dust where it stood on every peer, and what does not fit in the bag SHALL land 10 px out of it, drawn flying there.
@@ -2441,7 +2455,7 @@ A trap, a drying line, a rain catcher and a solar still with nothing to give SHA
 - **THEN** it reads "Te robaron la carnada. Al cangrejo lo aguanta una candela; a la gaviota, la noche."
 
 ### Requirement: Setting a stack down
-A player on an island and on their feet SHALL be able to set down the whole stack of one slot: it leaves their inventory and lies beside their feet, on the same kind of ground, clear of what already lies there, where any player takes it like anything else and crabs, gulls and raids find it. It lies as it was carried: its count, the uses left, its freshness, and what is tied up in a sealed bundle, which goes back in a bag whole or not at all. Food set down goes on spoiling at the pace it had in the bag. Taking back what was set down has none of the item's pick-up effects. The host checks and lays it; the request names a slot only. On a crossing, a rider aboard a deck that still floats (not tied down, not in the water) SHALL throw the stack over the side the same way, and it floats beside the deck (crossing "What the sea takes"); what never leaves a falling rider's hand (an item whose data sets `kept_overboard`: the knife, a sealed bundle) stays in the bag. Nothing is set down in deep water, by a player who is down, dead or captive, or who waits on the next shore, and never a keepsake or something worn. With exactly one player, offline, all of this is the same.
+A player on an island and on their feet SHALL be able to set down the whole stack of one slot: it leaves their inventory and lies beside their feet, on the side they face where there is room, on the same kind of ground, clear of what already lies there, where any player takes it like anything else and crabs, gulls and raids find it. On every peer their body SHALL bend and the thing go down to the ground from their low hands on the side they face, never across the head or the face: beside them, before them, or behind their figure when they face away from us. Where it lies is the host's, by the way they last walked; a figure that its work has turned another way since SHALL turn to the side it lies on, so that hand, body and place agree on every peer. What a full bag lets fall goes down the same way. It lies as it was carried: its count, the uses left, its freshness, and what is tied up in a sealed bundle, which goes back in a bag whole or not at all. Food set down goes on spoiling at the pace it had in the bag. Taking back what was set down has none of the item's pick-up effects. The host checks and lays it; the request names a slot only. On a crossing, a rider aboard a deck that still floats (not tied down, not in the water) SHALL throw the stack over the side the same way, and it floats beside the deck (crossing "What the sea takes"); what never leaves a falling rider's hand (an item whose data sets `kept_overboard`: the knife, a sealed bundle) stays in the bag. Nothing is set down in deep water, by a player who is down, dead or captive, or who waits on the next shore, and never a keepsake or something worn. With exactly one player, offline, all of this is the same.
 
 #### Scenario: Solo makes room
 - **GIVEN** one offline player whose bag is at its weight limit with driftwood
@@ -2467,6 +2481,21 @@ A player on an island and on their feet SHALL be able to set down the whole stac
 - **GIVEN** one offline rider aboard the raft
 - **WHEN** they try to set the knife down, or anything while they are in the water
 - **THEN** it stays in the bag and the line reads "En plena travesía no se puede."
+
+#### Scenario: Solo, facing away
+- **GIVEN** one offline player facing up, with nothing lying near
+- **WHEN** they set a rope down
+- **THEN** they bend, the rope lies beyond their feet and to one side, where it shows, and on its way down it is behind their figure
+
+#### Scenario: Solo, after some work
+- **GIVEN** one offline player who walked right to a tree and turned left to work at it
+- **WHEN** they set a board down without another step
+- **THEN** they turn right as they bend, and the board goes down from their right hand to lie on their right
+
+#### Scenario: A full bag
+- **GIVEN** a solo player facing right with no room in the bag
+- **WHEN** something they made does not fit
+- **THEN** they bend and it goes down from their right hand
 
 ### Requirement: Hot food heals a little
 Food that comes off a fire SHALL give health to whoever eats it, at once, besides its hunger: 5 for a small bite (cooked crab, cooked turtle eggs, the grapefruit steak), 10 for a roast (cooked fish, hutía, iguana) and 15 for a pot dish (sancocho, salted or seasoned too). Food eaten raw, dried, canned or off the tree gives none, and neither do the pot's compota, which is left to cool, and its bad dish; noni and sábila keep their own. Turned food gives its share as it does of every gain ("Spoilage"). A hurt player may eat hot food on a full stomach for the health alone. The numbers are in each item's file. One offline player eats alone.
@@ -2597,3 +2626,48 @@ A build SHALL be a player's work only while it can go on: while it lacks somethi
 - **GIVEN** one offline player who has just finished a stage of the raft and holds the key still, with no wood for the next
 - **WHEN** they go on holding it
 - **THEN** nothing is built, their hunger falls as with the key up, and their hands are not drawn at work
+
+### Requirement: Whoever goes down lets go of the work
+A player who goes down (alone, into a last stand), is taken captive or dies SHALL let go of any build, mend or fitting they were working, as of a craft at the bench. What was done of it SHALL stay done and what was put in SHALL stay in, on every peer. It SHALL NOT go on again by itself when they are up: one press by them or by anybody else goes on with it.
+
+#### Scenario: Solo, a last stand beside the raft
+- **GIVEN** one offline player three seconds into the 10 s mend of a raft
+- **WHEN** they fall into a last stand beside it and lie there for 10 s
+- **THEN** the mend stands at three seconds, and the raft is as worn as it was
+- **AND** on their feet again with a drink, one press finishes it in the seven that are left
+
+#### Scenario: A friend takes it up
+- **GIVEN** a player who goes down with a fitting half done
+- **WHEN** a friend beside the raft presses interact on it
+- **THEN** it goes on from the half
+
+### Requirement: What carries a player turns nobody round
+The side a player faces, for what they set down and for a flare they throw, SHALL be the way they last walked or swam by themselves (down before they ever did). What carries them SHALL NOT change it: the push of the weather on whoever stands in it, the current under one with no strength left to swim, a friend who drags them. Nor does it count as a step for the apuntes: whoever stands still in the wind can watch an animal from there.
+
+#### Scenario: Solo in the hurricane
+- **GIVEN** one offline player out in the hurricane, whose wind blows to the left, who walked right and stands still
+- **WHEN** they set a stack down
+- **THEN** it lies on their right, where they look
+
+#### Scenario: Solo, adrift
+- **GIVEN** one offline player who swam left to a beach 4 tiles off with a flare, and whose energy ran out in deep water, where the current goes right
+- **WHEN** they throw the flare
+- **THEN** it lands on the beach they look at
+
+#### Scenario: Dragged
+- **GIVEN** a player who walked right, went down and was dragged to the left by a friend
+- **WHEN** they are up again and set a stack down
+- **THEN** it lies on their right
+
+### Requirement: What a bench placed lands on every peer
+A client that saw a build placed at a bench under way SHALL see what it became land squashed in the ring of dust and spring back, as the host does ("A finished build puffs and lands"), when the structure reaches it while the dust lasts. One who joins later SHALL see it stand.
+
+#### Scenario: A guest by the rain catcher
+- **GIVEN** a host and a client who watches the host's player build a rain catcher
+- **WHEN** it is done
+- **THEN** on both screens a ring of dust opens and the catcher lands in it
+
+#### Scenario: Solo
+- **GIVEN** one offline player who finishes a rain catcher
+- **WHEN** it is done
+- **THEN** it lands in its dust at once

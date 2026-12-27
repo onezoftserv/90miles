@@ -356,7 +356,7 @@ While the screen fade fully covers the screen, the `CanvasModulate` of the run S
 - **THEN** the tint blends from the previous phase's colour as before
 
 ### Requirement: Night darkness
-In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL be darkened by `darkness` (0.8) everywhere except within `night_sight_tiles` (2.5) of that peer's own living player and within the pool of each lit fire (its company radius) and each lit light (lamp, torch, raft lamp, flare), with the dark coming on over `edge_tiles` in `edge_steps` hard steps. The dark comes down slowly, by the clock alone: a `dusk_share` of it over the last `dusk_s` seconds of the phase before, all of it by `close_s` seconds into the night, and it opens again over the first `open_s` seconds after it, never faster than `fade_s` for the whole of it. What a fade has covered SHALL come up as dark as its hour at once, as a run's first picture does, with no dark seen closing or opening behind it. While it closes the player's own circle closes too, from `dusk_sight_tiles` to `night_sight_tiles`. It is drawing only: the host never asks what a player could see, HUD layers are not darkened, and nothing a player may do changes. A lone player's screen follows the same rule.
+In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL be darkened by `darkness` (0.8) everywhere except within `night_sight_tiles` (2.5) of that peer's own living player and within the pool of each lit fire (its company radius) and each lit light (lamp, torch, raft lamp, flare), with the dark coming on over `edge_tiles` in `edge_steps` hard steps. The dark comes down slowly, by the clock alone: a `dusk_share` of it over the last `dusk_s` seconds of the phase before, all of it by `close_s` seconds into the night, and it opens again over the first `open_s` seconds after it, never faster than `fade_s` for the whole of it. What a fade has covered SHALL come up as dark as its hour at once, as a run's first picture does, with no dark seen closing or opening behind it. While it closes the player's own circle closes too, from `dusk_sight_tiles` to `night_sight_tiles`. The player's own circle SHALL stay when they die (a lamp in the hand goes out with them): whole, until the screen of a run that is over has closed on them, and, where the others play on, going down in steps over `last_light_s` (1 second) before the view goes to somebody else. It is drawing only: the host never asks what a player could see, HUD layers are not darkened, and nothing a player may do changes. A lone player's screen follows the same rule.
 
 #### Scenario: A lamp shows more than bare eyes
 - **GIVEN** one offline player at night
@@ -382,6 +382,16 @@ In the dark phases of `light_tuning.tres` (the night) each peer's screen SHALL b
 - **GIVEN** one offline player who lands on an island at 23:00, from a sea whose night is lighter
 - **WHEN** the travel's fade clears
 - **THEN** the island is as dark as its night from the first picture, and nothing is seen closing in
+
+#### Scenario: Solo, a death at night
+- **GIVEN** one offline player with nothing lit in the hand, downed at night, whose time runs out
+- **WHEN** they die and the dark closes on them
+- **THEN** the circle round them is as clear as the frame before, until the screen is shut
+
+#### Scenario: A death among others
+- **GIVEN** two players at night
+- **WHEN** one of them dies and the other goes on
+- **THEN** on the screen of who died the circle goes down in steps over a second
 
 ### Requirement: The night goes faster while the party sleeps
 While every living player on the island is asleep (dead players, players who left by a route and taken captives are not counted; a downed, captive or disconnected player is counted and is not asleep; a player at the dominoes table counts as asleep, survival-meters "A night at the dominoes table"), the host SHALL run its simulation `sleep_rate` (20) times faster, or `table_rate` (6) while anyone is at the dominoes table, whose eyes are open, and at the ordinary pace at every other time. The whole night (300 s) goes by in 15 s of the player's time. While anyone alive is out on a crossing the pace SHALL be the ordinary one, whoever sleeps: they steer with their own hands. A player asleep in a bed is asleep at any hour (survival-meters "A day in the family's bed"), so a party that all sleeps, some in a bed and the rest the night's sleep, or all in a bed in daylight, goes faster too. A player in a siesta or waiting for the dark (survival-meters "Waiting for the dark") counts as asleep too, so a party that all rests by day lets the day go by at the same pace. The faster pace is one switch on the host's time, so the clock, the weather cycle and its warnings, the raid's delay, warning and length, the patrols' laps, the fires' burn and the meters all advance through the same seconds they would have taken awake, in steps of the world no longer than `longest_step_s` (0.1 s): the host takes more steps a second instead of longer ones, and the usual number again when the pace returns. No time of day is set, no phase is skipped and no schedule is moved. The pace returns to ordinary the moment any counted player is not asleep, and when the island is left. Clients are not sped up: they follow the host's state, and the host sends the sky when the pace returns to ordinary. What waits on a person or a line on the host keeps real seconds meanwhile (coop-networking "Rest on every peer"). A party of one is everyone: a lone sleeping player's night goes faster, and so does a lone player's day in a bed (720 s of the clock in 36 s).
@@ -590,7 +600,7 @@ The host SHALL decide every strike and tell every client when it is marked and w
 - **THEN** the client's player keeps their health on both peers
 
 ### Requirement: A strike that falls close is said once
-The first bolt that falls within 6 tiles of a player on an island SHALL make that player say, once on that island, a line that teaches the counter ("¡Ñó, cayó cerquita! Pa'l piso, pa'l piso." / "Ñó, that one landed close! Get down, get down."), over their head on their own peer only, or on the notice row when they cannot speak.
+The first bolt that falls within 6 tiles of a player on an island SHALL make that player say, once on that island, a line that teaches the counter ("¡Ñó, cayó cerquita! Pa'l piso, pa'l piso." / "Ñó, that one landed close! Get down, get down."), over their head on their own peer only, or on the notice row when they live but cannot speak; the dead are told nothing (ui-shell "The clocks of the shore on show").
 
 #### Scenario: Once on the island
 - **GIVEN** one offline player out in the hurricane
@@ -672,7 +682,7 @@ On an island at ramp stage 1 or later (island 3, the first reef, and every islan
 - **THEN** the norte level is 0, the weather window reads "Brisa" and a raft launched now is rolled at the island's own stage
 
 ### Requirement: The norte's grey sky
-From the cloud level in the data (`norte_tuning.tres` `cloud_from_level`, 2) the sky SHALL close over: while the norte level on the sky is at it or above, a solar still and a drying rack count no sun (`crafting-inventory` "The solar still", "Drying rack"; they keep what they counted), and the sky's CanvasModulate colour is multiplied by the data's `cloud_tint` (drawing only). Below the cloud level, and on a new island, the sun is as before. Clients read the level from the sky's state, so they draw the same sky. Nothing else reads the grey sky: no meter, creature, crossing or other structure; but the patrol boat that would stop to swim does not anchor under it (island-generation "The patrol that stops"), and Caridad asks for no star (npcs-dialogue "Caridad asks at night"). With exactly 1 player, offline, the same holds.
+From the cloud level in the data (`norte_tuning.tres` `cloud_from_level`, 2) the sky SHALL close over: while the norte level on the sky is at it or above, a solar still and a drying rack count no sun (`crafting-inventory` "The solar still", "Drying rack"; they keep what they counted), and the sky's CanvasModulate colour is multiplied by the data's `cloud_tint` (drawing only). Below the cloud level, and on a new island, the sun is as before. Clients read the level from the sky's state, so they draw the same sky. The solar charger, too, SHALL be refused under it, with its line on having no sun (`crafting-inventory`). Nothing else reads the grey sky: no meter, creature, crossing or other structure; but the patrol boat that would stop to swim does not anchor under it (island-generation "The patrol that stops"), and Caridad asks for no star (npcs-dialogue "Caridad asks at night"). With exactly 1 player, offline, the same holds.
 
 #### Scenario: Solo's still under the grey sky
 - **GIVEN** one offline player's still on a reef in clear day
@@ -683,6 +693,11 @@ From the cloud level in the data (`norte_tuning.tres` `cloud_from_level`, 2) the
 - **GIVEN** a drying rack with raw fish hung at norte level 2 in clear day
 - **WHEN** twice the fish's drying time passes
 - **THEN** the fish is not dry
+
+#### Scenario: Solo's charger under the grey sky
+- **GIVEN** one offline player with the solar charger in hand on a reef, by day, in a calm weather
+- **WHEN** the norte is at level 2 and they try to charge
+- **THEN** it is refused for having no sun, and at level 1 it charges
 
 ### Requirement: Telling the norte
 When the norte level on the sky a peer holds rises, that peer's own player, if standing, SHALL say the new level's handwritten line (one per level, Spanish with English beside, in Cuban voice: level 1 says clouds are coming, level 2 that the sky has closed and no water comes from the sun; a level that comes by night may have a line of its own, and level 2's has: it speaks of the moon and of tomorrow's still, and never of a sun that is not up) in a bubble only that peer sees, in the session's language; a peer whose player cannot speak (downed, in a last stand, dead) reads the level's short hint on the notice row instead. A far rumble plays once per rise, at once. The words wait while somebody is talking to that player or another bubble is over them, or while their screen is covered (ui-shell "The sky's words wait for open eyes"), and those of the first two levels, which tell of its clouds, wait for the rain to stop as well ("No clouds on their way under a downpour"); what still waits when the player leaves the island goes unsaid; a higher level that comes meanwhile is said in their place. A fall (a new island) says nothing. While a level holds and the weather is clear with no squall forecast, the HUD's weather window reads the level's hint ("Mar picado", "Norte nublado", "Norte duro" / "Choppy sea", "Overcast norte", "Hard norte"); a countdown (ui-shell "A countdown is never covered"), a squall's name, the squall forecast's hint and the last tide's word come first. Nothing is said while a screen covers the run. Telling is drawing and sound only. With exactly 1 player, offline, the one player says the line; nothing here needs a teammate.
@@ -757,7 +772,7 @@ On about one run in five, decided by the run seed, the reef islands SHALL carry 
 - **THEN** they say it again, for this cay
 
 ### Requirement: The king tide
-On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from 15:00 to 03:00 (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, except what floats (a tied bundle, a cooler), which stays where it lies. Each player ashore SHALL hear it coming once before each king tide, after any screen that is over the run, in words that are true at that hour: the first time on an island the full moon was last night, and from the second on the tide comes again (`marea_viva_again`), with no word of last night. Any other island and any other run SHALL be unchanged.
+On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from 15:00 to 03:00 (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, except what floats (a tied bundle, a cooler), which stays where it lies. Each player ashore SHALL hear it coming once before each king tide, after any screen that is over the run, in words that are true at that hour: the first time on an island the full moon was last night, and from the second on the tide comes again (`marea_viva_again`), with no word of last night; whoever is dead or down reads only that it comes (ui-shell "The clocks of the shore on show"). Any other island and any other run SHALL be unchanged.
 
 #### Scenario: A lone player keeps their things by the palms
 - **GIVEN** one offline player on a king-tide run on the sandbar, with a rope left on open sand and another by a palm
@@ -1097,3 +1112,16 @@ When the host warns the hurricane at the party's landing, whatever weather was r
 - **GIVEN** one offline player who reaches the storm key under a squall
 - **WHEN** they land
 - **THEN** the rain stops, no bolt falls until the storm's own, 30 s before it, and the hurricane comes in 150 s after the landing
+
+### Requirement: Who speaks of the weather
+As a weather starts, the words over a player's head about what it is good for SHALL be said only by whoever can use them: a captive SHALL say what the weather is and nothing of leaving or hiding (of a fog, whose words are about hiding, nothing), and a player who died SHALL say nothing. The weather's window shows its name to all. Each peer says it for its own player. Solo, offline, the same.
+
+#### Scenario: Solo, in the guards' hands
+- **GIVEN** exactly one player, offline and captive, on an island with a patrol boat
+- **WHEN** a squall starts
+- **THEN** their words name the rain, and not that the boat is in port
+
+#### Scenario: Watching from beyond
+- **GIVEN** a player who died and watches a friend
+- **WHEN** a squall starts
+- **THEN** no bubble of theirs shows, and the window reads its name

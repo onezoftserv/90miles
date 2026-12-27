@@ -2692,12 +2692,17 @@ A paddle's prompt SHALL say which way it takes the vessel in the words the calls
 - **THEN** it reads "[E] Remar a la izquierda"
 
 ### Requirement: A companion who knows rafts
-With a living companion aboard whose block says so (Papo), the host SHALL plug the shared deck's oldest open leak once it has been open for that companion's time (one at a time: the next takes as long again), and "Lashing wear on arrival" SHALL be multiplied by that companion's landing factor, on top of the Experiencia level's. The best companion aboard counts, never two together. Boards carry no companion and gain nothing. With exactly 1 player the same holds.
+With a living companion aboard whose block says so (Papo), the host SHALL plug the shared deck's oldest open leak once it has been open for that companion's time (one at a time: the next takes as long again, also when somebody else plugged the last), and "Lashing wear on arrival" SHALL be multiplied by that companion's landing factor, on top of the Experiencia level's. The best companion aboard counts, never two together. A raft that comes in tow has them too, from the boat that brings it (escape-routes "A boat tows the raft"). Boards carry no companion and gain nothing. With exactly 1 player the same holds.
 
 #### Scenario: Solo lands with Papo
 - **GIVEN** a 1-player run whose raft crossing from the sandbar ends with the raft at 80 of 100, with Papo aboard
 - **WHEN** the player arrives
 - **THEN** the beached raft is at 62, where without him it would be at 50
+
+#### Scenario: Solo, Papo in the launch and the raft behind
+- **GIVEN** a 1-player run that leaves in a mended launch with Papo aboard and a finished raft in tow
+- **WHEN** they land
+- **THEN** the raft has worn as it does with Papo aboard it
 
 ### Requirement: How an encounter ended waits its turn
 While the crossing's line row says something else, the words for how an encounter ended (taken, or left behind) SHALL keep, up to 45 s (la-ultima-lectura: news of somebody is as true half a minute later), and then be shown for the encounter's own line time, from its beginning if it was cut short; words that had been up for 2.5 s (data) count as read and do not come back. A danger called, how a swell went, the ropes' part of a hit, the opening pages, the cutter's words, a squall still far, the lights that get no closer and the fisherman's lines go first; a sargassum mat and the rest of the news wait for these words. Shown once, they are done. A rider who joins later SHALL not read them. With exactly 1 player, offline, the same holds.
@@ -2897,7 +2902,7 @@ The way out named for a waterspout, to a rider aboard, and for a rock, debris or
 When somebody aboard holds the vessel's course as the final crossing opens (a navigator, or the party's position known), the first page of its opening SHALL say that the course holds and that sharks, and a squall where one is to come, are what is left, and SHALL NOT say that the current drags them east. Each way of the opening has such a first page, in its own voice and in both languages, the fisherman's opening too; its second page is the same as ever. The page of Caridad's lamp is not shown then. A client waits for the host's word on the course before it opens. With exactly 1 player, offline, the same: the lone player is their own navigator.
 
 #### Scenario: Solo, a navigator on the last stretch
-- **GIVEN** one offline player with a compass and charts aboard a raft on the final crossing, with a squall in its plan
+- **GIVEN** one offline player with a compass and charts aboard a raft on the final crossing, with a squall still to come
 - **WHEN** it opens
 - **THEN** the row reads "El Estrecho. La corriente hala, y el rumbo 'tá agarrao. Quedan tiburones, y casi siempre turbonada.", and then the usual page about the last patrol and Florida
 
@@ -2975,7 +2980,7 @@ A crossing's opening SHALL NOT be shown to a rider in the water, with their vess
 - **THEN** the row says how to get back aboard, and then the opening again for its whole time
 
 ### Requirement: No bottle before the buoy
-The host SHALL remove the bottle of "Bottle with a note" from the plan of a crossing whose next island has no sand to land on, as the final approach's buoy, because its note speaks of a pole planted there. Every other beat SHALL stay where the dice put it. Solo, offline, the same.
+The host SHALL remove the bottle of "Bottle with a note" from the plan of a crossing whose next island has no sand to land on, as the final approach's buoy, and of one that lands on the secret cay, because its note speaks of a pole planted there. Every other beat SHALL stay where the dice put it. Solo, offline, the same.
 
 #### Scenario: Solo, the buoy ahead
 - **GIVEN** exactly one player, offline, whose next island is the buoy, on a seed whose dice put a bottle in the plan
@@ -2986,6 +2991,11 @@ The host SHALL remove the bottle of "Bottle with a note" from the plan of a cros
 - **GIVEN** the same with the bar as the next island
 - **WHEN** the crossing starts
 - **THEN** its plan holds the bottle
+
+#### Scenario: Solo, the secret cay ahead
+- **GIVEN** exactly one player, offline, with the map and the compass aboard, on a seed whose dice put a bottle in the plan
+- **WHEN** the crossing starts
+- **THEN** its plan holds no bottle, and with either piece left behind it holds it
 
 ### Requirement: The castaway rides to land
 A castaway pulled aboard SHALL stay with the riders until the crossing ends, and get off where they land. He takes no place of the vessel's capacity and asks for nothing. An encounter SHALL name in its data who rides on, if anybody: the turtle, the dolphins and the other raft name nobody. The same with exactly 1 player, offline.
@@ -3091,9 +3101,89 @@ The first bolt of a crossing that falls in the water near a rider aboard SHALL b
 - **THEN** the first is spoken of with no order in it, and at the second they say to get down
 
 ### Requirement: The Strait's opening makes no bargain
-The opening of a final crossing that has a squall in its plan SHALL name it as what nearly always comes, in every way and in both languages, and no opening SHALL say that whoever hurries is spared it.
+The opening of a final crossing that has a squall still to come ("The Strait's opening knows its sky") SHALL name it as what nearly always comes, in every way and in both languages, and no opening SHALL say that whoever hurries is spared it.
 
 #### Scenario: Solo, on the Strait
-- **GIVEN** one offline rider on the final crossing, with a squall in its plan
+- **GIVEN** one offline rider on the final crossing, with a squall still to come
 - **WHEN** it opens
 - **THEN** the row names the current, the sharks and a squall, within two rows
+
+### Requirement: What waited for the wave
+A call that "A swell about to land keeps the row" puts off SHALL count as made when the swell lands, whatever it asks for. Of several, what is said once SHALL be read first and then the one that hits soonest. What waited and asks for something SHALL NOT take the row from a danger called before that lands within its time and the 1.5 s after it; what is said once leaves that danger its last 1.5 s, as "A swell about to land keeps the row" says. One that hits soonest SHALL keep its own 3 s before a danger called after the swell takes the row. When each danger hits SHALL NOT change. Solo, offline, the same.
+
+#### Scenario: Solo, a rock and a squall
+- **GIVEN** one offline rider, loose, with a swell landing at 30 s, a rock 3 s after it and a squall 9.5 s after it, both called while the wave has the row
+- **WHEN** the swell has landed and they held on
+- **THEN** the row says which way to paddle until the rock is passed, and then to tie down
+
+#### Scenario: Solo, a squall called just after
+- **GIVEN** that rider with the rock 3 s after the swell and a squall called a moment after it landed
+- **WHEN** the swell has landed and they held on
+- **THEN** the row says which way to paddle until the rock is passed
+
+#### Scenario: Solo, no wave about
+- **GIVEN** the same rider with that rock and that squall and no swell
+- **WHEN** each is called
+- **THEN** each has the row from its own call on
+
+### Requirement: A hole is told aboard
+While the viewer swims, the row SHALL NOT tell of a hole that opens in their vessel. As they are back aboard it SHALL tell of it as of a new one, for its whole time, if there are more holes than they had been told of. One whose line had not had its time as they fell in SHALL count as untold. Solo, offline, the same.
+
+#### Scenario: Solo, thrown in as it opens
+- **GIVEN** one offline player in the water beside their raft
+- **WHEN** a hole opens in it, and then they climb aboard
+- **THEN** the row says to climb while they swim, and tells of the hole once they are aboard
+
+#### Scenario: Solo, swept off by the wave it waited for
+- **GIVEN** one offline player, loose, with a hole that opened a second before a swell lands
+- **WHEN** the swell sweeps them off and they climb back
+- **THEN** the row tells of the hole
+
+### Requirement: Who was never seen is not missed
+When an encounter drifts past untaken and this peer's row never told that it was there, the row SHALL say nothing of its going, unless it needed help or its going lowers the rider's Ánimo (the exception to "Encounters at sea" and "How an encounter ended waits its turn"). Solo, offline, the same.
+
+#### Scenario: Solo, dolphins behind the squall
+- **GIVEN** one offline rider whose row belongs to a squall and a rock all the while a pod swims by
+- **WHEN** the pod is gone
+- **THEN** no line says goodbye to it
+
+#### Scenario: Solo, a castaway behind the squall
+- **GIVEN** the same rider with a castaway in the place of the pod
+- **WHEN** the castaway has fallen behind
+- **THEN** the row says so, as the rider's Ánimo falls
+
+### Requirement: The Strait's opening knows its sky
+The first page of the final crossing's opening SHALL name a squall only when the crossing's plan has one still to come, before its end, as the page goes up. Each way, with the course held and without, SHALL have a page for either case, within two rows and in both languages. Where it names the last patrol, it SHALL say that it comes in any weather. When the squall keeps that patrol in port, the row SHALL say that it stays there in the time of the page that names it. Solo, offline, the same.
+
+#### Scenario: Solo, with a motor
+- **GIVEN** one offline rider on a raft with a motor, whose crossing ends before its squall would fall
+- **WHEN** the Strait opens
+- **THEN** the row names the current and the sharks and no squall
+
+#### Scenario: Solo, put to sea in a squall
+- **GIVEN** the same rider with a raft, who puts to sea as a squall falls
+- **WHEN** it has hit and the opening can be read
+- **THEN** the row names no squall
+
+#### Scenario: Solo, under sail
+- **GIVEN** the same rider with no motor
+- **WHEN** the Strait opens
+- **THEN** the row names the squall too, and its second page the last patrol, rain or shine
+
+#### Scenario: Solo, the patrol in port
+- **GIVEN** the same rider with a squall that leaves no room for the last patrol
+- **WHEN** the Strait opens
+- **THEN** no page names the patrol, and the row says that it does not come out in this weather
+
+### Requirement: Whoever did not read the letter
+A player of the run who did not open the bottle's letter themselves SHALL read in their libreta, on the wreck's island, a line that says that a friend read a letter, what waits there and which way, and not the line of whoever read it. At the sight of another rag inland on that island both SHALL say that it is another one, and only whoever read the letter SHALL speak of the bottle. A run taken up again keeps it for the host's player (or the lone one); a friend who comes back to it counts as not having read it. Nothing is sent. With exactly 1 player, offline, whoever finds the bottle has read it.
+
+#### Scenario: A friend's bottle
+- **GIVEN** two players, one of whom took the bottle and read its letter
+- **WHEN** both land on the wreck's island
+- **THEN** each libreta names the way to the wreck, and only the reader's speaks of the letter as their own
+
+#### Scenario: Solo, their own bottle
+- **GIVEN** exactly one player, offline, who read the letter
+- **WHEN** they land on the wreck's island
+- **THEN** their libreta has the line it always had

@@ -567,7 +567,7 @@ From island `first_raid_index` (2) of a run on, each island SHALL have one crab 
 - **THEN** the warning starts after the same delay in both
 
 ### Requirement: The raid is announced
-Every player SHALL be warned before a raid crab can bite. While a wave stands at its nest, each peer's HUD notice row reads the tuning's warning line, in the way that peer's player has read least of at least four ("¡Ahí vienen los cangrejos!" the first), every one of which names the crabs; it is the same for the whole warning and returns after any refusal shown over it, and the tuning's sound plays once as the warning starts; when the wave leaves, the raid line shows for 4 s and the sound plays once more. The text carries all the information; the sound alone carries none. The warning is read from the raid crabs' synced state, so it needs no message of its own and a late joiner sees it. During the warning no raid crab moves or bites. With exactly 1 player, offline, the lone player's own HUD shows it.
+Every player SHALL be warned before a raid crab can bite. While a wave stands at its nest, each peer's HUD notice row reads the tuning's warning line, in the way that peer's player has read least of at least four ("¡Ahí vienen los cangrejos!" the first), every one of which names the crabs; it is the same for the whole warning and returns after any refusal shown over it, and the tuning's sound plays once as the warning starts; when the wave leaves, the raid line, which says where to run, shows for 4 s to every living player, and the sound plays once more for all. The text carries all the information; the sound alone carries none. The warning is read from the raid crabs' synced state, so it needs no message of its own and a late joiner sees it. During the warning no raid crab moves or bites. With exactly 1 player, offline, the lone player's own HUD shows it.
 
 #### Scenario: Solo warning precedes the wave by its lead
 - **GIVEN** a 1-player island at ramp stage 1 whose warning has just started
@@ -588,6 +588,16 @@ Every player SHALL be warned before a raid crab can bite. While a wave stands at
 - **GIVEN** a host and one client on an island at ramp stage 1, standing together at night
 - **WHEN** the host's warning starts, and later its wave leaves
 - **THEN** the client has the nest and 6 gathered raid crabs, its notice row reads the warning line and the cue has played once; then its crabs are no longer gathered, the row reads the raid line and the cue has played twice
+
+#### Scenario: A friend who died looks on
+- **GIVEN** a player who died and watches a friend on an island whose wave stands at the nest
+- **WHEN** the wave leaves
+- **THEN** their row has read that the crabs come, says nothing of where to run, and the sound plays
+
+#### Scenario: Looking away and back
+- **GIVEN** that same player, while the wave still stands at its nest
+- **WHEN** they look at a friend at sea and then at the first one again
+- **THEN** the row has the same words as before, and the sound does not play again for them
 
 ### Requirement: Raid crab
 A raid crab (`raid_crab.tres`, behavior `NIGHT_RAID`) SHALL walk 3 tiles a second on dry land only. Released, it goes for its quarry while that player is alive, out of shelter and either carries food or is within 8 tiles; otherwise for another unsheltered player within 8 tiles, else for the nearest food on the ground outside any fire's light; otherwise it holds. Next to its target for 1 s it bites for 3 health, and takes one food item the player carries, which it carries to the nest. It takes one item from food on the ground the same way. After 2 bites, with food, or when called home it returns to the nest and leaves the island there. It has no spawn rule: a raid brings it out, and so do a crab nest that swarms ("A swarm calls creatures or draws the patrol") and a trail that ends in an ambush (island-generation "Tracks in the sand"). The rule holds for exactly 1 player.
@@ -1621,7 +1631,7 @@ A killed creature's drops SHALL land a short way round its body, apart from each
 - **THEN** nothing is offered there, and from the frame the meat is seen it is
 
 ### Requirement: The boss bar sits under the HUD's rows
-The bar a bodied boss shows near it SHALL be drawn right below the clock, journey and objective rows, so it never covers them; while a card of the libreta, a note or a paper being read is up under those rows, it SHALL stand under that one. Its line SHALL fit one line of the small font. Speech bubbles, the interact prompt and the other marks over the world SHALL keep clear of it, and of the hurricane's bar, as they do of the HUD's windows.
+The bar a bodied boss shows near it SHALL be drawn right below the clock, journey and objective rows, so it never covers them; while a card of the libreta, a note or a paper being read is up under those rows, it SHALL stand under that one. It gives way to a card, and to every other piece that comes there, in whole-pixel steps over about a quarter of a second, and goes back up the same way once the card is gone. Its line SHALL fit one line of the small font. Speech bubbles, the interact prompt and the other marks over the world SHALL keep clear of it, and of the hurricane's bar, as they do of the HUD's windows.
 
 #### Scenario: Solo, near el tigre
 - **GIVEN** a 1-player run on island 5 within 18 tiles of el tigre, offline
@@ -1637,6 +1647,11 @@ The bar a bodied boss shows near it SHALL be drawn right below the clock, journe
 - **GIVEN** a 1-player run in the hurricane, offline, and a found page open in the player's hands
 - **WHEN** the storm's bar is drawn
 - **THEN** its window is under the page, none of whose words it covers, and goes back up when the page is put away
+
+#### Scenario: Solo, a card comes and goes
+- **GIVEN** a 1-player run, offline, a boss's bar on show under the rows
+- **WHEN** a card of the libreta comes, and later leaves
+- **THEN** the bar goes down to its place under the card in steps within 0.3 s, and starts back up when nothing of the card is drawn any more
 
 ### Requirement: Behaviour never reads an object id
 A creature's behaviour SHALL depend only on the run's seed, its data and the game state, never on an engine object id, which shifts with anything created before it. An object id MAY be used only as an identity key (in a set or a map), or to tell which creature was made first, an order the seed fixes (the feral dogs' places round their quarry and who leads them). The man o' war's wander pace SHALL come from its spawn name (the session's creature serial). So a seed plays the same run whatever else the process made first. With exactly 1 player the same holds.
@@ -2353,7 +2368,7 @@ The line under a bodied boss's bar SHALL be that boss's own, taken from its data
 #### Scenario: Solo in the water with el tigre
 - **GIVEN** a 1-player run on the shipwreck reef, offline, with the player swimming
 - **WHEN** el tigre circles them, and then raises its fin to strike
-- **THEN** the bar reads "Le da vueltas al que nada: ¡pa' la orilla!", then "¡Viene! ¡Dale en las agallas!"
+- **THEN** the bar reads "Le da vueltas al que nada: ¡pa' la orilla!", then "¡Viene! ¡Dale en el hocico!"
 
 #### Scenario: The boat is free
 - **GIVEN** El Viejo gone hunting at dusk, with the player near him
@@ -2553,3 +2568,16 @@ Whatever is drawn over a creature to warn (the mark of an attack that comes, a c
 - **GIVEN** exactly 1 player, offline, and a creature that bleeds
 - **WHEN** a drop falls from it
 - **THEN** the drop is 2 pixels wide
+
+### Requirement: A pack is called once
+A land crab SHALL call its kind as its chase of a player begins, and not at each pinch, and at most the number its data gives; one that was called SHALL call nobody while it is after them. One that nobody called, and that comes to pinch as a place is free, begins a chase of its own and calls too. One that has given its pinches SHALL answer no call, and takes no place among those who do; struck by a player, it still calls its kind ("Struck"), though it wants no more of anybody itself. Solo: the same with one offline player.
+
+#### Scenario: Solo, one pinch and the next
+- **GIVEN** exactly 1 player, offline, beside a land crab with four more within its call
+- **WHEN** it pinches them three times
+- **THEN** its first pinch brings at most two, and its second and third bring nobody
+
+#### Scenario: One that had enough
+- **GIVEN** exactly 1 player, offline, and three crabs near the one that pinches, the two nearest with all their pinches given
+- **WHEN** it calls
+- **THEN** the third comes

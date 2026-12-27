@@ -359,7 +359,7 @@ A built raft that has not launched SHALL take each fitting once, after its input
 - **THEN** `raft_mend`, `raft_clavazon`, `raft_defensas` and `raft_toldo` load with Spanish and English names, and the content check reports no errors
 
 ### Requirement: Raft jobs are shared
-A mend or a fitting SHALL be one job on the raft at a time, started by any player at the raft's work point. Any player deposits its inputs from their own inventory, progress is shared and shown to every peer, and work advances only while at least one player works it and every input is in. A client's start, deposit and work are intents the host applies. With exactly 1 player, that player does all of it.
+A mend or a fitting SHALL be one job on the raft at a time, started by any player at the raft's work point. Its frame SHALL stand where the finished thing will: the locker's and the stove's in their own places beside the raft, a deck fitting's on the deck at its foot, and any other's (a mend, the sail, the outboard) at the work point; it is worked from anywhere along the raft, from the work point and from the frame. Any player deposits its inputs from their own inventory, progress is shared and shown to every peer, and work advances only while at least one player works it and every input is in. A client's start, deposit and work are intents the host applies. With exactly 1 player, that player does all of it.
 
 #### Scenario: Two players pool a mend
 - **GIVEN** a 2-player run whose raft is beached at 50 of 100, the host's player carrying 1 driftwood and the client's 1 rope
@@ -375,6 +375,11 @@ A mend or a fitting SHALL be one job on the raft at a time, started by any playe
 - **GIVEN** a raft whose mend has every input in and half its work done
 - **WHEN** no player works it for 30 s
 - **THEN** its progress is still half
+
+#### Scenario: Solo, the locker is where it was built
+- **GIVEN** a 1-player run whose player lays the locker's job
+- **WHEN** they finish it
+- **THEN** the locker stands where the frame stood, and the dust opens there
 
 ### Requirement: A launch ends an unfinished job
 When a raft launches with an unfinished job, the host SHALL end the job and give each deposited item back to the player who deposited it, or drop it on the raft's cell when that player's inventory is full. Work done on it is lost. A job never makes a launch be refused, but whoever can take it further has it on the button before the launch ("Raft work comes before the launch"). With exactly 1 player, the deposits go back to that player.
@@ -1104,7 +1109,7 @@ When a carrier that the island's row names (Ramón for the sandbar's boat) takes
 #### Scenario: Solo, remembered on the first reef
 - **GIVEN** exactly one offline player who rode Ramón's boat off the sandbar
 - **WHEN** they reach the first reef and talk to Ramón for the first time
-- **THEN** he says "¡Mira quién llegó! ¿Viste que La Esperanza sí flota?…", then that half the traps are his, then asks about the blue raft and expects no answer, then offers his favour
+- **THEN** he says "¡Mira quién llegó! La Esperanza flotó, pa' que conste…", then that half the traps are his, then asks about the blue raft and expects no answer, then offers his favour
 
 #### Scenario: A boat that went past
 - **GIVEN** exactly one offline player whose hail the boat went past
@@ -1717,3 +1722,24 @@ A route's hint SHALL say what the way off asks for, and speak of the hour it sho
 - **GIVEN** exactly one offline player who has not met Rosita
 - **WHEN** they find the family's boat
 - **THEN** the notice names nobody and tells them to ask about the boat before the hurricane
+
+### Requirement: A page ends where one takes a breath
+Where a hint on the notice row takes several pages and no sentence ends near an even cut ("A found route's hint"), a page SHALL end on a semicolon or a colon near it, or on a comma. A stop counts, the end of a sentence too, only when what follows it still fits the pages that are left. Only with none of those near SHALL it end at another word, and no page SHALL begin with a bracket while there is another place. The words and the number of pages do not change, and each page stays as long as it takes to read. The same in both languages, with both sizes of letters, and with exactly 1 player, offline.
+
+#### Scenario: Solo, the crocodile's skiff with large letters
+- **GIVEN** exactly 1 player, offline, with large letters, on the mangrove key
+- **WHEN** the hint of the skiff is told
+- **THEN** its first page ends on "an old crocodile guards it:", and the next begins with what it does at dusk
+
+#### Scenario: Solo, a sentence that ends near
+- **GIVEN** exactly 1 player, offline
+- **WHEN** a hint has the end of a sentence near its middle, what follows it fits the next page, and a colon lies nearer still
+- **THEN** the page ends with the sentence
+
+### Requirement: The lamp's frame stands where the lamp burns
+The frame of the lamp's job on a beached raft SHALL stand on the raft where the lamp will hang and burn at night, and its dust SHALL open there. A mend, the tie, the sail and the outboard, of which nothing is drawn on the beach, keep the frame at the work point. Every one of them is worked from anywhere along the raft and from the work point.
+
+#### Scenario: Solo fits the lamp
+- **GIVEN** one offline player at a beached raft with the lamp's materials
+- **WHEN** they fit it, and the night comes
+- **THEN** its flame burns on the planks where its frame stood

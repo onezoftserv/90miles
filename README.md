@@ -17,7 +17,7 @@ Spanish is the original language. The writing is full of Cuban slang, political 
 | `docs/ASSETS.md` | Free assets to download and where they go |
 | `docs/v2/` | The plans for v2: nothing in them is built yet |
 | `openspec/` | OpenSpec project context and capability specs |
-| `TASKS.md` | Ordered task list, from tooling to first playable |
+| `TASKS.md` | Ordered task list, from tooling to v3 |
 | `tasks/` | Entries waiting to be folded into `TASKS.md`, one file per pull request |
 | `START.md` | The prompt to paste when starting a coding session |
 | `CLAUDE.md` | Conventions Claude Code follows in this repo |
@@ -122,7 +122,7 @@ This clones Shattered Pixel Dungeon, Brogue CE and Dungeon Crawl Stone Soup into
 
 ### 7. Download free assets
 
-Follow `docs/ASSETS.md`. The script `python -I tools/fetch_assets.py` downloads the Kenney packs, the two OFL pixel fonts and the OpenGameArt art packs; for each itch.io pack it prints the page and the folder to download into (run it again afterwards to unpack), and `--list` shows every pack. Freesound assets need a manual download.
+Follow `docs/ASSETS.md`. The script `python -I tools/fetch_assets.py` downloads the Kenney packs, the OFL fallback font (Press Start 2P) and the OpenGameArt art packs; for each itch.io pack it prints the page and the folder to download into (run it again afterwards to unpack), and `--list` shows every pack. Freesound assets need a manual download.
 
 ### 8. AWS backend (v3)
 
@@ -142,7 +142,7 @@ The game reads the API URL from `game/config/backend.cfg`. Never put AWS keys in
 90-millas/
   game/                 Godot 4 project
     project.godot
-    scenes/             one folder per area: main, player, islands, enemies, ui
+    scenes/             one folder per area: shell, world, levels, crossing, player, npc, creatures, items, ui
     scripts/
       autoload/         GameState, NetManager, WeatherManager, DialogueService, AudioManager
       content/          ContentCatalog (finds .tres by folder), ContentValidator
@@ -151,7 +151,7 @@ The game reads the API URL from `game/config/backend.cfg`. Never put AWS keys in
     assets/             sprites, audio, fonts (see docs/ASSETS.md)
     addons/gut/         GUT 9.7.1 test framework (vendored)
     tests/              smoke.gd and unit/test_*.gd
-    config/             backend.cfg, build settings
+    export_presets.cfg  build settings (config/backend.cfg comes with v3)
   backend/              AWS SAM app: dialogue Lambda calling Bedrock (v3; empty today)
   docs/                 design docs (this folder)
   openspec/             OpenSpec context and specs
@@ -165,9 +165,9 @@ The game reads the API URL from `game/config/backend.cfg`. Never put AWS keys in
 ## Running
 
 - From Godot: open `game/project.godot`, press F5.
-- A copy for a friend who has no Godot: on GitHub, Actions > Build > "Run workflow". When it ends, the zip is under "Artifacts" on that run's page. On your own machine, with the export templates installed: `python -I tools/build/build.py --godot <your Godot>` writes it in `build/`, and `python -I tools/build/check.py build/<the zip>` plays it. The version comes from the commit; everyone in a party needs the same zip.
+- A copy for a friend who has no Godot: on GitHub, Actions > Build > "Run workflow". When it ends, the zip is under "Artifacts" on that run's page. On your own machine, with the export templates installed: `python -I tools/build/build.py --godot <your Godot>` writes it in `build/`, and `python -I tools/build/check.py build/<the zip>` plays it. The version comes from the commit; everyone in a party needs the same version, or a newer build made to meet it (`--meets`).
 - From Claude Code with the Godot MCP: "run the project and show me the errors".
-- Co-op test: run two instances; one hosts (`--host`), one joins (`--join 127.0.0.1`).
+- Co-op test: run two instances; one hosts from its menu, the other starts with `-- --connect=127.0.0.1` or joins from its menu. The flags `--host` and `--join=127.0.0.1` are the dev scene's: `godot --path game res://scenes/dev/coop_playground.tscn -- --host`.
 
 ## License
 

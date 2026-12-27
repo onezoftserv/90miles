@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `falta-en-la-lista`: pull request 745 read against the game: "Lo visto" says that somebody is missing from the list and not that you do not know them, for a run put away has not been counted yet; the landings are told as theirs, for the count is the party's; Yunior is looked for only on cays with ground for him; Ramón's card holds for whoever met him by his boat (2026-12-27)

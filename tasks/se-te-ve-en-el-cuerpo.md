@@ -1,3 +1,0 @@
-## 5. Milestone C
-- [x] `se-te-ve-en-el-cuerpo`: what happens to a body is seen on it (2026-12-27): every pinch, bite and squeeze shows and no drain does, no machete swings without its arm, the light of who dies stays until the dark has closed, whoever lies over water lies in it and the tide comes over them, the lying figure is whole and keeps its side, whoever is dragged lies behind the one who pulls, a catcher turns to the throw and a thrower to the catcher, giving is seen on every screen, the wind is not a walk, and no bush grows over a floor
-- [ ] A companion who dies in the water is still drawn lying on top of it: `CompanionLook` has no `LyingWater`

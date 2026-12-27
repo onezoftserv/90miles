@@ -710,7 +710,7 @@ An island's consumables and water SHALL thin with its ramp stage: 30% fewer for 
 - **THEN** there are 3 on island 4 and 4 on island 5
 
 ### Requirement: The raft's cost per head
-The level's raft site SHALL ask, for each living, connected player still on the island past the first, 2 more driftwood and 1 more rope, added to the last build stage that lists them (the rail): 6/2/3 driftwood, inner tubes and rope for 1 player, then 8/2/4, 10/2/5 and 12/2/6. The host sets the party when the site is placed and whenever the count changes, and tells every client; deposits already made stay, and a smaller party simply asks less. A player who left by a route, at sea or waiting on the next shore, or who is held off the island, no longer counts. Every island of the journey with a raft site holds the extra units ("Per-head island contents"), so the materials for a party's raft are on the island that held a solo raft's. Off the journey (the secret cay), whose contents are the same for any party, the site asks for one player's raft. Mends and fittings cost the same for any party. With exactly 1 player the raft is the recipe as written.
+The level's raft site SHALL ask, for each living, connected player still on the island past the first, 2 more driftwood and 1 more rope, added to the last build stage that lists them (the rail): 6/2/3 driftwood, inner tubes and rope for 1 player, then 8/2/4, 10/2/5 and 12/2/6. The host sets the party when the site is placed and whenever the count changes, and tells every client; deposits already made stay, and a smaller party simply asks less. A player who left by a route, at sea or waiting on the next shore, or who is held off the island, no longer counts. Every island of the journey with a raft site holds the extra units ("Per-head island contents"), so the materials for a party's raft are on the island that held a solo raft's. On an island off the journey (the secret cay), whose contents are never scaled, the raft SHALL ask any party for what it asks one player for (secret-cay "The cay asks for what it holds"). Mends and fittings cost the same for any party. With exactly 1 player the raft is the recipe as written.
 
 #### Scenario: Solo raft
 - **GIVEN** a 1-player run, offline
@@ -731,6 +731,11 @@ The level's raft site SHALL ask, for each living, connected player still on the 
 - **GIVEN** a 4-player run whose raft left with three of them
 - **WHEN** the fourth reads the fresh site
 - **THEN** it asks for 6 driftwood, 2 inner tubes and 3 rope, on every peer
+
+#### Scenario: Two on the secret cay
+- **GIVEN** a 2-player run on the secret cay
+- **WHEN** the raft site is placed, and when one of them leaves the run
+- **THEN** it asks for 6 driftwood, 2 inner tubes and 3 rope both times, on every peer
 
 ### Requirement: Reef cay tour
 Collecting everything on a `reef_traps` island SHALL take a lone arrival longer on islands 4 and 5 than on island 3, and longest on island 6: from the first landing cell to the nearest pick-up or palm not yet visited, again and again, then to the raft site, at 4 tiles/s, plus every pick-up's harvest hold and one climb per coconut. With the holds the tour SHALL be 95–175 s on island 3, 120–200 s on island 4, 130–210 s on island 5 and 185–265 s on island 6, with a median of 130 to 170 s on island 3 and of 220 to 280 s on island 6 (measured medians: 133, 151, 162 and 225 s). Its walking alone SHALL be at least 40 s on island 3 and 100 s on island 6. With exactly 1 player, offline, the tour is the same: it reads only the layout.
@@ -1061,7 +1066,7 @@ After an island is furnished the host SHALL lay, as ordinary pick-ups, up to the
 - **THEN** 1 or 2 salt crusts lie on it, each taken with a 3 s hold for 2 salt
 
 ### Requirement: The bottle's wreck
-When the party is owed a wreck (crossing "Bottle with a note"), the host SHALL lay it on the next island that loads and has room: on a free sand cell reachable on foot, at least the buried caches' minimum walk from the first landing cell and clear of everything that stands on the island and of its buried caches, picked from the run's seed and the island's index. The wreck is the tuning's heavy find and pick-ups laid beside that cell after the island is furnished (never while it is built), so every peer and every late joiner gets them through their own keepers. The host tells every peer in the run the wreck's island (journey index and layout) and cell, and a joiner once its island has loaded; a peer applies only an index of 1 or more and a cell inside the map. On the wreck's island every peer draws a pole with a rag at the cell, and each peer's libreta writes once, a few seconds after landing, which way the pole lies from the landing (north, south, east or west). An island that loads again gets its wreck again on the same cell; another layout under the same index, such as the secret cay reached from it, gets none. An island with no such cell gets none and the wreck stays owed. Solo: one offline player finds the pole, the heavy find and the pick-ups, and nothing is sent.
+When the party is owed a wreck (crossing "Bottle with a note"), the host SHALL lay it on the next island that loads and has room: on a free sand cell reachable on foot, at least the buried caches' minimum walk from the first landing cell and clear of everything that stands on the island and of its buried caches, picked from the run's seed and the island's index. The wreck is the tuning's heavy find and pick-ups laid beside that cell after the island is furnished (never while it is built), so every peer and every late joiner gets them through their own keepers. The host tells every peer in the run the wreck's island (journey index and layout) and cell, and a joiner once its island has loaded; a peer applies only an index of 1 or more and a cell inside the map. On the wreck's island every peer draws a pole with a rag at the cell, and each peer's libreta writes once, a few seconds after landing, which way the pole lies from the landing (north, south, east or west). An island that loads again gets its wreck again on the same cell; another layout under the same index, such as the secret cay reached from it, gets none. An island with no such cell gets none and the wreck stays owed; so does the secret cay, whatever cells it has (secret-cay: nobody died there). Solo: one offline player finds the pole, the heavy find and the pick-ups, and nothing is sent.
 
 #### Scenario: Solo lands on the wreck's island
 - **GIVEN** a solo run offline that fished a bottle out
@@ -1077,6 +1082,11 @@ When the party is owed a wreck (crossing "Bottle with a note"), the host SHALL l
 - **GIVEN** a solo run offline on the wreck's island
 - **WHEN** the party leaves it for the secret cay
 - **THEN** the cay has no pole, no heavy find and no pick-ups of the wreck
+
+#### Scenario: Solo, owed as they reach the cay
+- **GIVEN** a solo run offline that is still owed the wreck, since the island before had no room for it, and that heads for the secret cay
+- **WHEN** the party reaches the cay, and then the island after it
+- **THEN** nothing of the wreck is on the cay, and the island after it has it
 
 ### Requirement: Coconuts in the wind
 From the moment a squall is warned until it ends, the host SHALL now and then shake one coconut loose from a palm that still holds one, has dry walkable ground beside it and stands within the tuning's distance of a living player, at most the tuning's number per squall on an island and never two at once from one palm. Every peer SHALL see a shadow on the landing cell for the tuning's warning time before it lands. For the last `fall_s` of it every peer SHALL see the coconut fall, faster and faster, from the crown it hung in, which draws one fewer from then on, to that cell. When it lands the host takes one coconut from the palm and lays one coconut pick-up there through the session's pick-up spawner; nothing is ever laid when the island is furnished, and a client lays and takes nothing. A palm stripped while the coconut fell lands nothing. In still air, with bare palms or with nobody near, nothing falls. Every number is in `coco_drops.tres`. It works the same with exactly 1 player, offline, where nothing is sent.
@@ -1623,6 +1633,11 @@ Island `storm_family` SHALL be a generated island (a long key: 64×104 cells, it
 - **GIVEN** run seeds 1 to 200 at island 5
 - **WHEN** each storm key is generated
 - **THEN** none falls back to the fallback island (measured by hand and recorded in the change's design)
+
+#### Scenario: Solo, across the dune
+- **GIVEN** exactly 1 player, offline, on the storm key
+- **WHEN** they look for the wreck field and the key's own six pieces of driftwood
+- **THEN** all of them lie on the beach that the hurricane blows onto, and none on the side of the landing
 
 ### Requirement: Chain variants
 A chain MAY list variants. When a run generates a chain's island, its variant SHALL be drawn from the run seed, the island's index and the chain id, weighing the chain's own weight (the standard) against each variant's weight; a weight of 0 is never drawn. Run seed 0 always gives the standard. The draw has its own dice: the island's ground, places, pick-ups and landings are the same whichever variant comes. A variant marked once a run stands as the standard on an island whose earlier stop offered the chain and drew it. With exactly 1 player, offline, the same draw holds.
@@ -2956,7 +2971,7 @@ On an on-graph island from the second (`min_island` 2) that is not the run's las
 - **THEN** its rows, POIs, creatures and every other pick-up are the same
 
 ### Requirement: The funeral
-The funeral's set piece (`the_funeral`) SHALL stand once for every companion who dies, with no dice, on the island where the party has the body. For a companion lost at sea, the host SHALL lay its body on the first island the party lands on after the loss that has a shore cell for it: a beach cell with water on one of its four sides, not flooded by the tide, no roof, no palm, tide pool, workbench, chest, sign, scenery or standing POI on it, not a landing cell, from 6 to 14 tiles from the first landing cell, one of them by dice of its own (the run seed, the island's number and the companion's id); with none in that band, the shore cell nearest past it, and with none past it, the one farthest from the first landing cell. An island with no shore cell (the buoy) lays nothing and the body waits for the next. For a companion who dies ashore, its body lies where it fell and its grave SHALL be the nearest cell within 6 tiles of it whose ground takes a shovel (beach, dune, scrub, hammock or casuarina), not flooded by the tide, unroofed and uncluttered; with none, nothing stands. Either way the host SHALL set the run flag `set_piece:the_funeral:<companion id>` when the body's place is settled (or found to be none), and a companion with that flag never gets another. Solo: the one offline player meets the body the same way.
+The funeral's set piece (`the_funeral`) SHALL stand once for every companion who dies, with no dice, on the island where the party has the body. For a companion lost at sea, the host SHALL lay its body on the first island the party lands on after the loss that has a shore cell for it: a beach cell with water on one of its four sides, not flooded by the tide, no roof, no palm, tide pool, workbench, chest, sign, scenery or standing POI on it, not a landing cell, from 6 to 14 tiles from the first landing cell, one of them by dice of its own (the run seed, the island's number and the companion's id); with none in that band, the shore cell nearest past it, and with none past it, the one farthest from the first landing cell. An island with no shore cell (the buoy) lays nothing and the body waits for the next; and so it waits on the secret cay, whatever shore it has, where nobody died. For a companion who dies ashore, its body lies where it fell and its grave SHALL be the nearest cell within 6 tiles of it whose ground takes a shovel (beach, dune, scrub, hammock or casuarina), not flooded by the tide, unroofed and uncluttered; with none, nothing stands. Either way the host SHALL set the run flag `set_piece:the_funeral:<companion id>` when the body's place is settled (or found to be none), and a companion with that flag never gets another. Solo: the one offline player meets the body the same way.
 
 #### Scenario: Solo, the sea gives the body back
 - **GIVEN** one offline player who crossed with Marisol on a raft that broke with no tube left over, the funeral pinned to stand
@@ -2982,6 +2997,11 @@ The funeral's set piece (`the_funeral`) SHALL stand once for every companion who
 - **GIVEN** the GUT hook holding the set pieces off and nothing pinned
 - **WHEN** a companion dies
 - **THEN** no grave stands
+
+#### Scenario: Solo, the sea brings nobody to the cay
+- **GIVEN** one offline player whose companion was lost on the crossing to the secret cay
+- **WHEN** the cay loads, and then the island after it
+- **THEN** no body lies on the cay, and it lies on the island after it
 
 ### Requirement: The patrol that stops
 The set piece `patrol_stops` SHALL stand on an island whose own chain family is one whose patrol lands squads (sandbar, coast, mangrove, reef or rocky key), from island 2, never off the graph, on its own dice with chance 0.25, never at run seed 0. Where it stands, the host SHALL anchor the island's first boat with a squad the first time that boat is on its lap (not alerting, not in port, its dinghy not stolen), no squad is ashore on the island, a living player is on the island, the sun gets through the weather (`direct_sun`: not in fog, not in a squall, not in the hurricane; nor under a norte's closed sky, from its cloud level on) and the day clock is in the DAY phase before 14:00, unless the run already holds the flag `set_piece:patrol_stops:anclada`, which the host reads at that moment and then sets. Every player on the island SHALL read «¡La lancha de la guardia echó el ancla! La tripulación se tiró al agua y el capitán se acostó en la proa a coger sol.», which gives nobody's name: they may never have met him. The boat stays anchored where it stood until dusk (18:00) unless something wakes it (guardacostas-stealth "A boat at anchor"). Once a stay and once a run. Solo: the one offline player meets it the same way.
