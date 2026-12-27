@@ -35,6 +35,23 @@ const SHARED: Dictionary[String, String] = {
 	"hora es el show": "Yamilé tells what Gary keeps asking",
 }
 
+## un-chiste-un-dueno: jokes of docs/JOKES.md that have words of their own, and the files that tell them.
+## Anywhere else in the game's texts the same words are a second telling. The pattern reads small letters.
+const TOLD_IN: Dictionary[String, Array] = {
+	"(por|for) inventar(io|y)": ["patrol_boat"],
+	"(esa|esta) cara\\b[^.?!]*conozco|conozco (esa|esta) cara|know th(at|is) face": ["beat_la_captura"],
+	"segundo ?tomo|second volume|volume ?two": ["beat_la_captura"],
+	"cliente frecuente|frequent (guest|customer)|(carné|tarjeta) de (pasajero|cliente)": ["beat_la_captura"],
+	"sartén|frying pan": ["otros_balseros_talk"],
+	"este la(d)?o ya|this side('s| is) (well )?done": ["turista_talk"],
+	"(en|de) reunión|in a meeting": ["recomendado_lemas"],
+	"diagnóstico:|diagnosis:": ["dayana_talk"],
+	"extra ?inning": ["yusnavy_talk"],
+	"suspende la reunión|meeting('s| is) (off|adjourned|suspended)": ["fefa_talk"],
+	"no pide carné|(doesn't|does not) ask for (your |an? )?id\\b": ["death_one_liners", "libreta_lines"],
+	"se me fue la corriente|the current's been cut": ["meter_voices"],
+}
+
 
 func test_two_people_never_end_on_the_same_words() -> void:
 	var ends: Dictionary[String, Dictionary] = {}
@@ -62,6 +79,47 @@ func test_two_people_never_end_on_the_same_words() -> void:
 	assert_eq(twice.size(), 0, "two people end on the same words:\n" + "\n".join(twice))
 	for end: String in SHARED:
 		assert_true(ends.has(end) and ends[end].size() > 1, "\"%s\" is shared no longer: take it off the list" % end)
+
+
+## Whoever tells it, in a talk, on a sign, on an item or in a notice.
+func test_solo_an_owned_joke_is_told_by_its_owner_alone() -> void:
+	var texts: Dictionary[String, String] = {}
+	_read_texts("res://resources", texts)
+	assert_gt(texts.size(), 300, "the game's texts were read")
+	for joke: String in TOLD_IN:
+		var words := RegEx.create_from_string(joke)
+		var tellers := PackedStringArray()
+		for file: String in texts:
+			if words.search(texts[file]) != null:
+				tellers.append(file)
+		tellers.sort()
+		assert_eq(tellers, PackedStringArray(TOLD_IN[joke]), "\"%s\": docs/JOKES.md says whose joke it is" % joke)
+
+
+## What is said by a lone player's own thoughts in the squall, and by Ramón and Gary to whoever comes back.
+func test_solo_the_ones_who_told_it_second_have_a_line_of_their_own() -> void:
+	var wanted: Dictionary[StringName, String] = {
+		&"ramon_greet_otra_vez_1": "langosta", &"turista_greet_otra_vez_c_1": "reseña", &"tania_greet_otra_vez_2": "techo",
+		&"heat_50_nublao_no_shade_1": "al agua", &"heat_50_no_shade_4": "al agua", &"yunior_mar_turbonada_1": "tarea",
+	}
+	var found: int = 0
+	for file: String in ["ramon_talk", "turista_talk", "tania_talk", "meter_voices", "yunior_talk"]:
+		for state: DialogueStateData in (load(DIALOGUE.path_join(file + ".tres")) as DialogueData).states:
+			for line: DialogueLineData in state.lines:
+				if wanted.has(line.id):
+					found += 1
+					assert_true(line.text_es.to_lower().contains(wanted[line.id]), "%s: %s" % [line.id, line.text_es])
+	assert_eq(found, wanted.size(), "each is still said")
+
+
+## The lines with a text in them of every .tres under [param dir], in small letters, by the file's name.
+func _read_texts(dir: String, into: Dictionary[String, String]) -> void:
+	for sub: String in DirAccess.get_directories_at(dir):
+		_read_texts(dir.path_join(sub), into)
+	for file: String in DirAccess.get_files_at(dir):
+		if file.ends_with(".tres"):
+			var told: String = into.get(file.get_basename(), "")
+			into[file.get_basename()] = told + FileAccess.get_file_as_string(dir.path_join(file)).to_lower()
 
 
 ## The last words of [param text] in small letters, without a hashtag said out loud; empty when the line

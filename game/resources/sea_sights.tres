@@ -40,7 +40,7 @@ script = ExtResource("2_sight")
 id = &"lista_de_la_cola"
 texture = ExtResource("t_lista_de_la_cola")
 region = Rect2(0, 0, 20, 27)
-line = PackedStringArray("La lista de la cola, flotando. ¿Quién es el último?", "The list for the line, floating. Who's last?", "La lista de una cola, en el agua. Con mi suerte, me toca el 214 y se acaba en el 213.", "The list for some line, in the water. With my luck, I'm number 214 and they run out at 213.", "Se les fue al mar la lista de la cola. Ahora sí que nadie sabe pa' qué era.", "The list for the line went out to sea. Now nobody knows what they were lining up for.")
+line = PackedStringArray("La lista de la cola, flotando. ¿Quién es el último?", "The list for the line, floating. Who's last?", "La lista de una cola, en el agua. Con mi suerte, me toca el 214 y se acaba en el 213.", "The list for some line, in the water. With my luck, I'm number 214 and they run out at 213.", "La lista de la cola, con la tinta corrida. Ahora to' el mundo es el primero.", "The list for the line, too smeared to read. Now everybody's first.")
 
 [sub_resource type="Resource" id="s_cake"]
 script = ExtResource("2_sight")
