@@ -29,6 +29,9 @@ extends Resource
 ## la-ultima-mirada: in these, which are its last, it goes for the deep: lower in the water and fainter, a step at a
 ## time, until it is not seen.
 @export var deep_states: PackedStringArray = []
+## So long into them it starts, and so many pixels lower at each step: enough to have all of it under by the last.
+@export var deep_after_s: float = 0.0
+@export var deep_px: float = 2.0
 ## A creature that is a tree (the manchineel, las-matas-de-verdad): see-through round whoever stands
 ## behind it, as the growth's trees are (SeeThrough).
 @export var see_through: bool = false

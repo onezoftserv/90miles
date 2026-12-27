@@ -339,7 +339,7 @@ func _step_track(crossing: Crossing, delta: float) -> void:
 	_track[0] = here
 
 
-# Everybody on the planks is drawn with them; whoever swims goes up and down with the big swell alone.
+# Everybody on the planks is drawn with them; whoever swims goes up and down with the big swell alone, as it gets to them.
 func _carry_riders(crossing: Crossing) -> void:
 	var now: Array[PlayerLook] = []
 	for peer: int in crossing.peers():
@@ -352,7 +352,7 @@ func _carry_riders(crossing: Crossing) -> void:
 		look.beside_px = Vector2.ZERO
 		if state == Crossing.Rider.IN_WATER and crossing.sea_rect().has_point(body.global_position):
 			look.beside_px = beside(crossing, peer, body.global_position)
-			look.ride_px = Vector2(0.0, _swell(crossing, crossing.deck_center().x).x) + look.beside_px
+			look.ride_px = Vector2(0.0, _swell(crossing, body.global_position.x).x) + look.beside_px
 		elif state != Crossing.Rider.IN_WATER and crossing.deck_rect_of(peer).grow(ABOARD_SLACK_PX).has_point(body.global_position):
 			look.ride_px = moved_at(body.global_position) if crossing.vessel_of(peer).intact() else Vector2.ZERO
 		now.append(look)

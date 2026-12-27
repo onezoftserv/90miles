@@ -403,6 +403,10 @@ func test_the_chevron_goes_with_the_figure_of_who_is_dragged() -> void:
 	var tips: Array[Vector2] = hud.body_tells.cue_points()
 	assert_eq(tips.size(), 1)
 	assert_almost_eq(tips[0] - bare[0], (hud.world_to_hud(Vector2(-18.0, 6.0)) - hud.world_to_hud(Vector2.ZERO)) * other.get_global_transform_with_canvas().get_scale(), Vector2(1.0, 1.0), "over the figure on the sand")
+	# la-ultima-mirada: and with one who hangs on a hull's side, drawn off their place.
+	_look_of(other).acts.drag.behind = Vector2.ZERO
+	_look_of(other).beside_px = Vector2(14.0, 0.0)
+	assert_almost_eq(hud.body_tells.cue_points()[0].x - bare[0].x, hud.world_to_hud(Vector2(14.0, 0.0)).x - hud.world_to_hud(Vector2.ZERO).x, 1.0)
 
 
 func test_the_cue_runs_out() -> void:

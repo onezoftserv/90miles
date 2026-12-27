@@ -291,8 +291,11 @@ static func sea_glints(crossing: Crossing, light_tuning: LightTuning) -> Array[V
 		var beat := item as CrossingBeat
 		if beat == null or not crossing.beat_shown(beat) or not crossing.beat_on_sea(beat):
 			continue
-		# la-ultima-mirada: where it is drawn: one that has struck goes on beside its own way.
-		var at: Vector2 = to_world * (crossing.beat_center(beat) + (hits.shift_of(crossing, beat) if hits != null else Vector2.ZERO))
+		# la-ultima-mirada: where it is drawn, as long as it is: one that has struck goes on beside its own way.
+		var off: Vector2 = hits.drawn_off(crossing, beat) if hits != null else Vector2.ZERO
+		if off == Vector2.INF:
+			continue
+		var at: Vector2 = to_world * (crossing.beat_center(beat) + off)
 		found.append(Vector3(at.x, at.y, (crossing.beat_width_tiles(beat) * 0.5 + light_tuning.glint_tiles) * TILE))
 	for child: Node in crossing.get_children():
 		if child is CrossingCutterLook:

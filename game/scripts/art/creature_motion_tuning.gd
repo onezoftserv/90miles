@@ -77,10 +77,9 @@ const STANDARD_PATH: String = "res://resources/creature_motion_tuning.tres"
 @export var sink_step_s: float = 0.05
 @export var spent_rate: float = 0.5
 @export var spent_alpha: float = 0.6
-## la-ultima-mirada: a fish that leaves goes down in this many steps, each this long and this many pixels.
+## la-ultima-mirada: what leaves for the deep goes down in this many steps, each this long.
 @export var deep_steps: int = 6
 @export var deep_step_s: float = 0.2
-@export var deep_px: float = 2.0
 
 @export_group("Birds")
 @export var crouch_s: float = 0.08

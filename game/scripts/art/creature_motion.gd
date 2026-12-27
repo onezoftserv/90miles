@@ -231,9 +231,9 @@ func _go_deep(entry: CreatureArtEntry, state: StringName) -> void:
 	deep = 0.0
 	if not entry.deep_states.has(String(state)):
 		return
-	var step: float = minf(floorf(beats.state_s() / _tuning.deep_step_s), float(_tuning.deep_steps))
+	var step: float = clampf(floorf((beats.state_s() - entry.deep_after_s) / _tuning.deep_step_s), 0.0, float(_tuning.deep_steps))
 	deep = step / _tuning.deep_steps
-	low_px += step * _tuning.deep_px
+	low_px += step * entry.deep_px
 
 
 # The way from the drawn body to the nearest player in play, or Vector2.INF.

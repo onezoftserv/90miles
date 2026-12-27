@@ -86,7 +86,42 @@ func test_the_needlefish_goes_down_as_the_day_comes() -> void:
 	WeatherManager.sky.start_at(DayClock.DAY_START_S + 10.0)
 	fish.advance(STEP_S)
 	assert_eq(fish.state_name(), &"GONE")
+	assert_false(ApuntesTable.standard().row_for(&"agujon").away_states.is_empty(), "and nobody takes notes of it")
+	var keeper := ApuntesKeeper.new()
+	add_child_autofree(keeper)
+	keeper.set_process(false)
+	keeper.session = riders.crossing.session()
+	keeper.table = ApuntesTable.standard()
+	keeper.apuntes = Apuntes.new(keeper.table)
+	var body := riders.crossing.body_of(1)
+	body.global_position = fish.global_position + Vector2(24.0, 0.0)
+	assert_false(keeper.is_watched(fish, keeper.table.row_for(&"agujon"), body), "a fish on its way down")
 	_goes_down(_seen_leaving(fish, riders), "the needlefish")
+
+
+func test_the_flukes_of_the_whale_go_under_before_it_is_gone() -> void:
+	var riders := _with(&"cachalote")
+	var whale: Creature = riders.creatures()[0]
+	var look := whale.get_node(^"Look") as CreatureLook
+	look.set_process(false)
+	for _step: int in 900:
+		look.step(STEP_S)
+		riders.crossing.advance(STEP_S)
+		whale.advance(STEP_S)
+		if whale.state_name() == &"DIVE":
+			break
+	assert_eq(whale.state_name(), &"DIVE")
+	var entry: CreatureArtEntry = look.art.entry(&"cachalote")
+	var frames: SpriteFrames = whale.data.sprite_frames
+	var last: int = frames.get_frame_count(&"dive") - 1
+	var up_until: float = last / frames.get_animation_speed(&"dive")
+	assert_gte(entry.deep_after_s, up_until, "the flukes come up whole")
+	var tuning: CreatureMotionTuning = CreatureMotionTuning.standard()
+	assert_lt(entry.deep_after_s + tuning.deep_steps * tuning.deep_step_s, SurfaceDive.DIVE_S - 0.2, "and are under before the host takes it")
+	var picture: Image = frames.get_frame_texture(&"dive", last).get_image()
+	var top: int = picture.get_used_rect().position.y
+	assert_gte(tuning.deep_steps * entry.deep_px, entry.water_line_px - top, "the last step has all of them under the line")
+	_goes_down(_seen_leaving(whale, riders), "the whale")
 
 
 # When each board of a row of `riders` is first lifted by a swell that lands at 20 s, from the west to the east.
@@ -104,6 +139,33 @@ func _lifted(riders: int) -> PackedFloat32Array:
 				when[index] = crossing.elapsed_s
 		crossing.advance(STEP_S)
 	return when
+
+
+func test_whoever_swims_by_the_last_board_rises_with_it() -> void:
+	var crossing := CrossingRig.make(self, &"test_board", 4, 100.0, 60.0, [CrossingBeat.create(20.0, CrossingBeat.Kind.SWELL, 0, WEST)])
+	var ride := CrossingRide.of(crossing)
+	ride.set_process(false)
+	var last: Rect2 = CrossingRide.hull_rect(crossing, 3)
+	var body := crossing.body_of(4)
+	body.auto_advance = false
+	body.set_physics_process(false)
+	crossing.throw_in(4)
+	body.global_position = Vector2(last.end.x + 24.0, last.get_center().y)
+	var look := body.get_node(^"Look") as PlayerLook
+	look.set_process(false)
+	var board_at: float = -1.0
+	var risen_at: float = -1.0
+	while crossing.elapsed_s < 27.0:
+		ride.step(STEP_S)
+		if board_at < 0.0 and ride.water_px(3) != 0:
+			board_at = crossing.elapsed_s
+		if risen_at < 0.0 and roundi(look.ride_px.y - look.beside_px.y) != 0:
+			risen_at = crossing.elapsed_s
+		crossing.advance(STEP_S)
+		body.global_position = Vector2(last.end.x + 24.0, last.get_center().y)
+	var apart: float = last.end.x + 24.0 - last.get_center().x
+	assert_gt(board_at, 20.0)
+	assert_almost_eq(risen_at - board_at, apart / CrossingSwellLook.speed_px(crossing, crossing.plan.events[0] as CrossingBeat), STEP_S * 2.5, "as the crest gets to them")
 
 
 func test_a_row_of_boards_rises_as_the_crest_gets_to_each() -> void:
@@ -242,6 +304,78 @@ func test_a_rock_that_has_struck_takes_its_light_along() -> void:
 		assert_true(glints.any(func(glint: Vector3) -> bool: return Vector2(glint.x, glint.y).is_equal_approx(at)), "at %.1f s" % crossing.elapsed_s)
 	assert_gt(seen, 10)
 	assert_gt(most, 16.0, "it was pushed aside")
+
+
+# The lights over the sea of `crossing` at this moment.
+func _lit(crossing: Crossing) -> Array[Vector3]:
+	return NightDarkness.sea_glints(crossing, LightTuning.standard())
+
+
+func test_driftwood_that_came_apart_leaves_no_light_behind() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(6.0, CrossingBeat.Kind.DEBRIS, 0, 0)]
+	var crossing := _rider(beats)
+	var hits := CrossingHits.of(crossing)
+	hits.set_process(false)
+	var wood := crossing.plan.events[0] as CrossingBeat
+	var before: int = 0
+	var after: int = 0
+	while crossing.elapsed_s < 9.0:
+		_frame(crossing, STEP_S)
+		hits.step(STEP_S)
+		if not crossing.beat_shown(wood) or not crossing.beat_on_sea(wood):
+			continue
+		var gone: bool = crossing.elapsed_s >= wood.time_s + BlowPath.APART_S
+		before += int(not gone)
+		after += int(gone)
+		assert_eq(_lit(crossing).size(), 0 if gone else 1, "at %.1f s" % crossing.elapsed_s)
+	assert_true(hits.has_struck(crossing, wood))
+	assert_gt(before, 10)
+	assert_gt(after, 3, "it is still on the sea in the rules")
+
+
+func test_the_light_of_flotsam_is_round_the_piece_and_slides_with_the_sea() -> void:
+	var beats: Array[RefCounted] = [CrossingBeat.create(6.0, CrossingBeat.Kind.FLOTSAM, 0, 0)]
+	var crossing := _rider(beats)
+	var hits := CrossingHits.of(crossing)
+	hits.set_process(false)
+	var ride := CrossingRide.of(crossing)
+	var hazards := crossing.find_children("*", "CrossingHazards", true, false)[0] as CrossingHazards
+	var piece := crossing.plan.events[0] as CrossingBeat
+	var most: float = 0.0
+	while crossing.elapsed_s < 8.0:
+		_frame(crossing, STEP_S)
+		hits.step(STEP_S)
+		if not crossing.beat_shown(piece) or not crossing.beat_on_sea(piece):
+			continue
+		for slid: float in [0.0, 1.5]:
+			ride.slip_tiles = slid
+			var look := hazards.piece_look(piece)
+			var middle: float = float((look["at"] as Vector2).x) + (look["texture"] as Texture2D).get_width() / 2.0 + hazards.global_position.x + CrossingRide.slip_px(crossing)
+			var lights: Array[Vector3] = _lit(crossing)
+			assert_eq(lights.size(), 1)
+			assert_almost_eq(lights[0].x, middle, 1.0, "at %.1f s, the sea %.1f tiles off" % [crossing.elapsed_s, slid])
+			most = maxf(most, absf(middle - crossing.beat_center(piece).x - CrossingRide.slip_px(crossing)))
+		ride.slip_tiles = 0.0
+	assert_gt(most, 8.0, "beside the hull it is drawn off its place")
+
+
+func test_the_dots_over_a_swimmer_are_over_the_figure() -> void:
+	var crossing := _rider()
+	var hud := (load("res://scenes/ui/run_hud.tscn") as PackedScene).instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(crossing.session(), CoopSession.HOST_ID, true)
+	var body := crossing.body_of(1)
+	_frame(crossing, STEP_S)
+	crossing.throw_in(1)
+	CrossingRig.put_beside_deck(crossing, body, 1.0)
+	for _step: int in 90:
+		_frame(crossing, 1.0 / 60.0)
+	var look := body.get_node(^"Look") as PlayerLook
+	var off: Vector2 = PlayerLook.off_of(body)
+	assert_gt(absf(off.x), 6.0)
+	var there: Vector2 = hud.aparecidos.tell_point(body)
+	look.beside_px -= off
+	assert_almost_eq(there.x - hud.aparecidos.tell_point(body).x, hud.world_to_hud(off).x - hud.world_to_hud(Vector2.ZERO).x, 1.0)
 
 
 # Where a rider stands about the deck.
