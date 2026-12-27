@@ -44,4 +44,4 @@ Read in the code at `5f42786b` (screens: `v2-specs/facts/d4-screens.md` in the p
 - **"No suma" may put people off.** The line says what for: "se va por gusto". The alternative is a shop of good numbers.
 - **A number is worth less after an update.** The message's series says so; words read aloud carry no series, and then nobody knows. Accepted: at worst they play another trip.
 - **The lobby made again takes a second**, and a client on a slow line sees the lobby empty for a moment, as after "Otra vez".
-- **A long word** in the run menu: four words measure up to 189 px in a frame of 160 inside. The frame grows to fit, or the words go on two lines on a phone.
+- **A long word** in the run menu: «Clave: » and the widest four words measure 257 px, and the menu is 168 wide. The frame grows with the line, up to 273 (`docs/v2/art/la-clave.md`); on a phone it is 440 wide and they fit.

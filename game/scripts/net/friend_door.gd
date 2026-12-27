@@ -5,9 +5,10 @@ extends RefCounted
 ## tells which address and port really reach the host; the game joins there from the same port.
 
 ## Ports nobody has a fixed use for. Another one each time, so two friends in one house do not ask their
-## router for the same.
+## router for the same. They end before 32768, where Linux and Android begin to hand out ports (Windows, at
+## 49152): in the middle of a cut the friend's port belongs to nobody, and they come back by it.
 const FIRST_PORT: int = 20000
-const PORTS: int = 20000
+const PORTS: int = 12000
 const TRIES: int = 12
 ## How long the friend waits for the host to paste the message.
 const WAIT_S: float = 600.0
@@ -32,9 +33,12 @@ var _since_s: float = 0.0
 static func open(host_house: HouseNote) -> FriendDoor:
 	var door := FriendDoor.new()
 	door.house = host_house
+	# Dice of its own: with the shared ones set to a number, as the tests do, every game would want the same port.
+	var dice := RandomNumberGenerator.new()
+	dice.randomize()
 	for _i: int in TRIES:
 		var socket := PacketPeerUDP.new()
-		var wanted: int = FIRST_PORT + randi() % PORTS
+		var wanted: int = FIRST_PORT + dice.randi() % PORTS
 		if socket.bind(wanted) == OK:
 			door._socket = socket
 			door.port = wanted
