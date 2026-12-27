@@ -6,6 +6,9 @@ extends Interactable
 ## `point_hold(by) -> float` and `prompt_target(by, locale) -> String`.
 
 const NODE_NAME: StringName = &"Interactable"
+## que-se-vea-el-pescao: the owners whose food is drawn over a fire and must stay in sight, the sticks and the pot: each
+## says where that is round it (`picture_rect`) and whether something is there now (`holds`).
+const COOKING_GROUP: StringName = &"cooking"
 
 
 func _init() -> void:

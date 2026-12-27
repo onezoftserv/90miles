@@ -74,6 +74,7 @@ static func sync_for() -> MultiplayerSynchronizer:
 
 
 func _ready() -> void:
+	add_to_group(FoodPoint.COOKING_GROUP)
 	table = CalderoTable.standard()
 	interactable = FoodPoint.new()
 	interactable.priority = POINT_PRIORITY
@@ -313,6 +314,15 @@ func _fire_low() -> bool:
 ## de-la-mano-al-sitio: what goes into the pot goes in at its mouth; the pot itself stands on the fire.
 func put_spot(id: StringName, _had: int, _count: int) -> Vector2:
 	return global_position + (MIDDLE_PX if id == table.pot_item_id else MOUTH_PX)
+
+
+## que-se-vea-el-pescao: where the pot is drawn, round the fire's own point; and whether one is there.
+func picture_rect() -> Rect2:
+	return PropLook.rect_of(ART, &"empty", ART_FOOT_PX)
+
+
+func holds() -> bool:
+	return mounted
 
 
 func _draw() -> void:

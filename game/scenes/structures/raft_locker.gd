@@ -16,6 +16,8 @@ const PROMPT_ID: StringName = &"cajon_open"
 const HOST_ID: int = 1
 ## A locker holds at most this many stacks, whatever a fitting or a message says.
 const MAX_SLOTS: int = 12
+## Its mouth under the lid, from its foot.
+const MOUTH_PX: Vector2 = Vector2(0.0, -14.0)
 
 var tuning: RaftBaseTuning = RaftBaseTuning.standard()
 ## The stacks: the host's, and on a client the host's last word.
@@ -223,6 +225,11 @@ func advance(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if is_inside_tree() and multiplayer.is_server():
 		advance(delta)
+
+
+## que-se-vea-el-pescao: what is stowed goes in at the box's mouth, whoever stands before it (PutFly).
+func put_spot(_id: StringName, _had: int, _count: int) -> Vector2:
+	return global_position + MOUTH_PX
 
 
 # A sealed bundle left whole: its slot is empty now.

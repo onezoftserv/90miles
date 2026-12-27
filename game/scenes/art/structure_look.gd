@@ -20,8 +20,9 @@ const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 const SURVIVAL_TUNING: SurvivalTuning = preload("res://resources/survival_tuning.tres")
 
 ## la-balsa-de-verdad: under every actor and its shadow, over the ground and its decals: a raft's deck is
-## walked on, so nobody is drawn behind it.
-const UNDERFOOT_Z: int = -2
+## walked on, so nobody is drawn behind it. que-se-vea-el-pescao: and under what is built on it (RaftFittingsLook.ISLAND_Z),
+## for the raft sorts its parts by the row each stands on.
+const UNDERFOOT_Z: int = -3
 ## a-la-primera: a fire somebody stands on is drawn before their body, so one laid at a player's own feet is
 ## seen the moment it catches. Their feet are on it within FEET_ACROSS_PX either side and FEET_BELOW_PX below.
 const OVER_FEET_Z: int = 1
@@ -150,6 +151,7 @@ func step(delta: float = INF) -> void:
 			_burn(structure as Fire, delta)
 			_light_fire((structure as Fire).lit, delta)
 			z_index = OVER_FEET_Z if _stood_on(structure as Node2D) else 0
+			_raise_what_cooks(structure as Fire)
 		StructureArt.KIND_RAIN_CATCHER:
 			_play(data.rain_catcher, StructureArt.catcher_frame((structure as RainCatcher).cups))
 			_rain_in(structure as RainCatcher, delta)
@@ -179,6 +181,9 @@ func step(delta: float = INF) -> void:
 		StructureArt.KIND_LOCKER:
 			var locker := structure as RaftLocker
 			_play(data.raft_locker, StructureArt.locker_frame(PutFly.landed(locker, &"", locker.used()), locker.slot_count()))
+			# que-se-vea-el-pescao: nobody is stopped by the box and it is stowed in from every side: it opens round whoever is behind it.
+			if sprite.material == null:
+				(load(SEE_THROUGH_PATH) as GDScript).call(&"over_board", sprite, 0.0)
 		StructureArt.KIND_STOVE:
 			var burns: bool = (structure as RaftStove).seen_lit()
 			_play(data.raft_stove, StructureArt.stove_frame(burns))
@@ -266,6 +271,14 @@ func _moor(raft: Raft) -> void:
 		add_child(moorings)
 	var session := CoopSession.of(raft)
 	moorings.follow(raft.tied, session.terrain if session != null else TerrainQuery.new(), raft.position, sprite.offset + sprite.sprite_frames.get_frame_texture(sprite.animation, 0).get_size() / 2.0)
+
+
+# que-se-vea-el-pescao: what roasts over the fire and the pot on it are on the side of whoever stands on it that the
+# flame is on, or the fish was behind the head of who had just put it there.
+func _raise_what_cooks(fire: Fire) -> void:
+	for over: Node2D in [fire.pot, fire.roast]:
+		if over != null:
+			over.z_index = z_index
 
 
 # a-la-primera: whether a player of this peer's world stands on `structure`, their feet at its middle or a

@@ -92,7 +92,7 @@ func use(by: Node) -> void:
 	interacted.emit(by)
 	used_verb = null
 	if is_inside_tree():
-		TakeWatch.show(by, carried, spot_for((by as Node2D).global_position) if by is Node2D and by.is_inside_tree() else global_position)
+		TakeWatch.show(by, carried, spot_for((by as Node2D).global_position) if by is Node2D and by.is_inside_tree() else global_position, get_parent())
 	if verb != null and is_inside_tree() and multiplayer.is_server():
 		ToolVerbs.wear(verb, by)
 

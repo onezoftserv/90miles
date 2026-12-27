@@ -714,7 +714,7 @@ func test_solo_from_below_a_fire_what_goes_on_it_is_never_behind_it() -> void:
 			session.free()
 
 
-# A locker, a stove and a job are parts of the raft, and are drawn in its row, wherever they stand on it.
+# A locker, a stove and a job stand beside the raft, each drawn in its own row (que-se-vea-el-pescao).
 func test_solo_from_below_what_goes_into_a_part_of_the_raft_is_not_behind_it() -> void:
 	_ashore(70.0)
 	var raft := _raft()
@@ -729,7 +729,7 @@ func test_solo_from_below_what_goes_into_a_part_of_the_raft_is_not_behind_it() -
 		while fly.progress() < 1.0:
 			fly.step(STEP_S)
 			assert_eq(fly.z_index, 0)
-			assert_gt(fly.global_position.y, raft.global_position.y, "before %s" % into.name)
+			assert_gt(fly.global_position.y, into.global_position.y, "before %s" % into.name)
 			assert_lt(fly.global_position.y, body.global_position.y, "and behind the giver")
 		fly.free()
 

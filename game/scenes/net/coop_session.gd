@@ -3454,7 +3454,9 @@ func _let_go_of(item: WorldItem, peer_id: Variant) -> void:
 	if giver == null or (not multiplayer.is_server() and world_state.is_empty()):
 		return
 	item.low_hand = PutFly.low_hand(giver, item.position)
-	PutFly.bend(giver, Vector2(PutFly.down_way(giver, item.position)) * PlayerLook.FACE_PX)
+	item.giver = giver
+	item.giver_way = PutFly.down_way(giver, item.position)
+	PutFly.bend(giver, Vector2(item.giver_way) * PlayerLook.FACE_PX)
 
 
 # Runs on every peer; the payload is checked because a client receives it: a kind of the fixed

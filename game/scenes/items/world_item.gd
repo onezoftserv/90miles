@@ -34,6 +34,14 @@ const THROW_S: float = 0.12
 const LOW_HOP_PX: float = 2.0
 ## de-la-mano-al-sitio: from a bent body's low hand to the ground it is not far.
 const LAY_S: float = 0.25
+## que-se-vea-el-pescao: whoever walks on takes that hand with them, no farther than anybody runs in that time.
+const HAND_GOES_PX: float = 40.0
+## que-se-vea-el-pescao: where a standing figure's face ends, from its feet; the top of an icon that lies there; how far to
+## a side one is clear of the other; and under every body, over the ground.
+const CHIN_PX: float = -13.0
+const ICON_TOP_PX: float = -11.0
+const CLEAR_PX: float = 15.0
+const BEHIND_Z: int = -1
 const THROW_MAX_PX: float = 160.0
 ## el-bote (Don't Starve Together's loot that bounces once where it lands): a thrown item hops
 ## this high again, this long, as it lands, in whole pixels. Drawing only.
@@ -78,6 +86,9 @@ var fly_from: Vector2 = Vector2.INF
 ## de-la-mano-al-sitio: the low hand it goes down from instead, on the side that whoever let go of it faces on this
 ## peer (session coordinates; INF: nobody did). `fly_from` stays what the host said, for whoever listens.
 var low_hand: Vector2 = Vector2.INF
+## que-se-vea-el-pescao: whose hand that is, on this peer, and on which side of them, until it is behind them (null: nobody's).
+var giver: PlayerBody = null
+var giver_way: Vector2i = Vector2i.DOWN
 ## la-gente-tambien: how high over that spot the hands are that it leaves (0: it comes from the ground). Drawing only.
 var hand_px: float = 0.0
 ## loot-fling: seconds of flight left (0: on the ground).
@@ -95,6 +106,9 @@ var under_sea: bool = false:
 		under_sea = value
 		if is_instance_valid(look):
 			look.visible = not value
+# que-se-vea-el-pescao: where the hand was as it let go; and whether it goes by behind whoever that was.
+var _hand_was: Vector2 = Vector2.ZERO
+var _is_behind: bool = false
 
 var _radius_tiles: float = 0.0
 var _clock_s: float = 0.0
@@ -115,6 +129,7 @@ func _ready() -> void:
 	_apply_hold()
 	set_physics_process(false)
 	thrown = not set_down and fly_from.is_finite() and is_thrown_kind(item)
+	_hand_was = low_hand
 	if low_hand.is_finite() or (fly_from.is_finite() and fly_from.distance_to(position) <= (THROW_MAX_PX if thrown else FLY_MAX_PX) and fly_from != position):
 		fly_left_s = flight_s()
 		if thrown:
@@ -184,6 +199,8 @@ func age(delta: float) -> void:
 ## Advances this item's clock by `delta` and works out what it draws now.
 func step(delta: float) -> void:
 	_clock_s += delta
+	if giver != null or _is_behind:
+		_go_with_giver()
 	_fly(delta)
 	if not concealed:
 		return
@@ -209,8 +226,11 @@ func fly_offset() -> Vector2:
 			return Vector2.ZERO
 		return Vector2(0.0, -roundf(sin(PI * (1.0 - bounce_left_s / BOUNCE_S)) * BOUNCE_PX))
 	var t: float = 1.0 - fly_left_s / flight_s()
-	var out_of: Vector2 = low_hand if low_hand.is_finite() else fly_from
-	var low: bool = thrown or set_down or low_hand.is_finite()
+	if low_hand.is_finite():
+		# que-se-vea-el-pescao: down first and then across, so that who walks over it has it by their feet by then.
+		return ((low_hand - position) * Vector2(1.0 - t, (1.0 - t) * (1.0 - t)) - Vector2(0.0, hand_px * (1.0 - t))).round()
+	var out_of: Vector2 = fly_from
+	var low: bool = thrown or set_down
 	return ((out_of - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * (LOW_HOP_PX if low else FLY_HOP_PX) - hand_px * (1.0 - t))).round()
 
 
@@ -225,6 +245,25 @@ func is_seen() -> bool:
 func in_sea() -> bool:
 	var sunk: Variant = look.get(&"sunk") if is_instance_valid(look) else null
 	return under_sea or (sunk is int and sunk > 0)
+
+
+# que-se-vea-el-pescao: the hand it leaves goes on with whoever walks on. Of one who wades little more than the head is out,
+# and what floats before them would go over their face: they go by before it, until they are past it or stand still.
+func _go_with_giver() -> void:
+	if not is_instance_valid(giver) or not giver.is_inside_tree():
+		giver = null
+		_is_behind = false
+		look.z_index = 0
+		return
+	low_hand = _hand_was + (PutFly.low_hand_of(giver, giver_way) - _hand_was).limit_length(HAND_GOES_PX)
+	var figure := giver.get_node_or_null(^"Look") as PlayerLook
+	var feet: Vector2 = giver.position + giver.drawn_off
+	var is_before: bool = position.y >= giver.position.y and absf(position.x - feet.x) < CLEAR_PX
+	var over_face: bool = is_before and figure != null and position.y + ICON_TOP_PX < feet.y + CHIN_PX + figure.hands_drop()
+	_is_behind = over_face and figure.facing.moving()
+	look.z_index = BEHIND_Z if _is_behind else 0
+	if fly_left_s <= 0.0 and bounce_left_s <= 0.0 and not _is_behind:
+		giver = null
 
 
 # las-manos-en-la-obra D1: how long the swing under way still holds what it will let go of here.
