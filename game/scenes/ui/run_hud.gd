@@ -30,6 +30,9 @@ extends CanvasLayer
 ## (`raft_chip`: the built raft ashore, the viewer's vessel at sea). Each teammate block also shows
 ## thirst. All of it reads what this peer already holds.
 
+## un-no-tambien-se-oye: the notice row has just answered a press of the local player's with a no. For a sound.
+signal said_no
+
 const WHEEL_SCENE: PackedScene = preload("res://scenes/ui/quick_chat_wheel.tscn")
 const PAUSE_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
 const NAME_TAG_SCENE: PackedScene = preload("res://scenes/ui/name_tag.tscn")
@@ -909,6 +912,7 @@ func _say_no_dive() -> void:
 	var crouches: bool = body != null and body.intent != null and body.intent.crouch
 	if crouches and not _crouched and not screen_shown and body.dive_refused():
 		notice.show_line(_text.line(&"dive_tired" if body.winded else &"no_dive", CoopSession.locale_of(session)))
+		said_no.emit()
 	_crouched = crouches
 
 
@@ -938,6 +942,7 @@ func _say_ground() -> void:
 		named = body.crafter.ground_wish().get_display_name(locale)
 	var line: String = prompt.text.refusal(why, locale)
 	notice.show_line(line % named if line.contains("%s") else line, HudNotice.AUTO_S, HudNotice.Priority.REFUSAL)
+	said_no.emit()
 
 
 # sin-soga-pero-zarpa: with a fish on the stern line it says when to let go too, or the line parts.
