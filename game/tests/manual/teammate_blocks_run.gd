@@ -75,6 +75,11 @@ func _block(hud: Object, who: String) -> Object:
 	return null
 
 
+# Hurt to 40, and maybe a little mended since: whoever has eaten and drunk mends by themselves.
+static func _is_hurt(health: float) -> bool:
+	return health >= 40.0 and health < 50.0
+
+
 func _check_block(block: Object, who: String, look_slot: int, hud: Object) -> void:
 	if not _check("a block for %s" % who, block != null):
 		return
@@ -84,7 +89,7 @@ func _check_block(block: Object, who: String, look_slot: int, hud: Object) -> vo
 	var expected: Color = block.call("chip_color", look_slot)
 	_check("%s's chip is look slot %d's colour" % [who, look_slot], chip.color.is_equal_approx(expected), chip.color.to_html(false))
 	_check("%s's bar is full" % who, is_equal_approx((block.get("bar") as ProgressBar).value, 100.0))
-	_check("%s has no state word" % who, (block.get("state_label") as Label).text.is_empty())
+	_check("%s has no state word" % who, String(block.get("state")).is_empty(), String(block.get("state")))
 	var panel: Rect2 = (hud.get("teammates_panel") as Control).get_global_rect()
 	_check("the list inside x 502-636", LIST.encloses(panel), str(panel))
 	_check("the name inside the list", panel.encloses(name_label.get_global_rect()), str(name_label.get_global_rect()))
@@ -115,7 +120,7 @@ func _host() -> void:
 	# 2. Papo is hurt.
 	(papo.get("meters") as Object).set("health", 40.0)
 	await process_frame
-	_check("the client's bar shows 40", is_equal_approx(((_block(hud, LONG_NAME) as Object).get("bar") as ProgressBar).value, 40.0))
+	_check("the client's bar shows 40", _is_hurt(((_block(hud, LONG_NAME) as Object).get("bar") as ProgressBar).value))
 	print("BLOCKS step 2: the client's health is 40")
 	if not shot.is_empty() and DisplayServer.get_name() != "headless":
 		await _seconds(1.0)
@@ -150,13 +155,13 @@ func _client() -> void:
 	_check("no block for the local player", _block(hud, LONG_NAME) == null)
 	# 2. The host hurts us.
 	var meters: Object = own.get("meters")
-	if not await _wait_for("our health at 40", func() -> bool: return is_equal_approx(float(meters.get("health")), 40.0), 30.0):
+	if not await _wait_for("our health at 40", func() -> bool: return _is_hurt(float(meters.get("health"))), 30.0):
 		return
 	var meters_hud: Object = hud.get("meters")
 	var first: Object = (meters_hud.call("bars") as Array)[0]
 	_check("Salud is the first row", first.get("meter") == HEALTH)
 	await process_frame
-	_check("our Salud row shows 40", is_equal_approx((first.get("bar") as ProgressBar).value, 40.0))
+	_check("our Salud row shows 40", _is_hurt((first.get("bar") as ProgressBar).value))
 	await _seconds(3.0)
 	print("BLOCKS step 3: the client leaves")
 

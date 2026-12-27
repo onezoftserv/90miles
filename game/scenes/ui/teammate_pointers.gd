@@ -32,6 +32,9 @@ var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 var held: bool = false
 ## The rects no pointer covers: the HUD's windows (RunHud.panel_rects) and the raft-site arrow.
 var avoid: Callable = func() -> Array[Rect2]: return []
+## ningun-nombre-tapao: the names over the friends' heads that are drawn (RunHud.name_rects). No name of an arrow is
+## written on them, and an arrow steps off them where it has a place to.
+var over_heads: Callable = func() -> Array[Rect2]: return []
 ## sin-fiarse-del-color: whether the raft's arrow shows with no picture: then a lone friend's says whose it is, or only
 ## their colours would tell one from the other.
 var unsaid: Callable = func() -> bool: return false
@@ -90,6 +93,8 @@ func tick(delta: float = 0.0) -> void:
 	if not held and tuning != null and is_instance_valid(session) and not session.has_left(local_peer):
 		var blocked: Array[Rect2] = []
 		blocked.assign(avoid.call())
+		var read: Array[Rect2] = []
+		read.assign(over_heads.call())
 		var party: Array[int] = targets()
 		var named: PackedStringArray = PackedStringArray(party.map(func(peer_id: int) -> String: return session.player_name(peer_id)))
 		var downed_names: PackedStringArray = ShortNames.starts_of(named, tuning.name_glyphs)
@@ -103,7 +108,10 @@ func tick(delta: float = 0.0) -> void:
 			# sin-fiarse-del-color: with nothing blinking only the size says it, so it lasts as long as they are down.
 			var large: bool = player.meters.downed and (_emphasis.has(peer_id) or HurtCues.reduce_flashes)
 			var size: Vector2 = SiteArrow.ARROW_SIZE * (roundf(_emphasis_scale) if large else 1.0)
-			var rect: Rect2 = clear_place(SiteArrow.place(point, SiteArrow.frame, size), blocked, tuning.slide_step_px, tuning.slide_tries)
+			var usual: Rect2 = SiteArrow.place(point, SiteArrow.frame, size)
+			var rect: Rect2 = clear_place(usual, blocked + read, tuning.slide_step_px, tuning.slide_tries)
+			if not rect.has_area():
+				rect = clear_place(usual, blocked, tuning.slide_step_px, tuning.slide_tries)
 			if not rect.has_area():
 				continue
 			var mark := Mark.new()
@@ -119,13 +127,13 @@ func tick(delta: float = 0.0) -> void:
 				mark.player_name = downed_names[party.find(peer_id)]
 				mark.ink = tuning.downed_name_color
 				var beside: Rect2 = name_place(rect, mark.direction(), name_width(mark.player_name), tuning.name_gap_px)
-				if not _touches(beside, blocked):
+				if not _touches(beside, blocked + read):
 					mark.name_rect = beside
 					blocked.append(beside)
 			marks.append(mark)
 		# After every arrow has its place, so a name never pushes one away.
 		if party.size() >= 2 or unsaid.call():
-			_name_the_standing(marks, blocked, party, named)
+			_name_the_standing(marks, blocked + read, party, named)
 	var any_downed: bool = false
 	for mark: Mark in marks:
 		any_downed = any_downed or mark.downed

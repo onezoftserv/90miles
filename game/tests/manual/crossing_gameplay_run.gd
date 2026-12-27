@@ -213,13 +213,11 @@ func _host() -> void:
 	var other: int = found[0]
 	await _seconds(3.0)
 	var site: Node2D = session.get_node(^"RaftSite")
-	var builder := _body(_me())
 	for peer: int in [_me(), other]:
 		_body(peer).global_position = site.global_position
-	builder.get("inventory").call("add", &"driftwood", 6)
-	builder.get("inventory").call("add", &"inner_tube", 2)
-	builder.get("inventory").call("add", &"rope", 3)
-	site.call("deposit", builder)
+	var recipe: Resource = site.get("recipe")
+	for id: StringName in recipe.get("inputs"):
+		(site.get("deposited") as Dictionary)[id] = (recipe.get("inputs") as Dictionary)[id]
 	site.call("work", 1.0)
 	_hooked("the raft built, both beside it")
 	_clear_patrol()

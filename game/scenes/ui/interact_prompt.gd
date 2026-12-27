@@ -163,8 +163,8 @@ var avoid: Callable = func() -> Array[Rect2]: return []
 ## ultima-vuelta: what a line said over somebody's head keeps clear of: those rects, and what is open over the
 ## run (RunHud.words_avoid_rects). Without a HUD, the same rects.
 var words_avoid: Callable = func() -> Array[Rect2]: return avoid.call()
-## con-ojos-frescos: the other signs of this HUD over the world (PartyMarks' plates), which a name under them gives
-## way to, like to this prompt; RunHud sets it.
+## con-ojos-frescos: the other signs of this HUD over the world (PartyMarks' plates, and the calls' windows), which a
+## name under them gives way to, like to this prompt; RunHud sets it.
 var plates: Callable = func() -> Array[Rect2]: return []
 ## The hidden marks, which a prompt over a player sits above; RunHud sets it.
 var marks: BodyMarks = null

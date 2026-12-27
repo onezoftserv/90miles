@@ -374,7 +374,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		party_marks.to_hud = world_to_hud
 		party_marks.avoid = shout_avoid_rects
 		party_marks.spare = shout_spare_rects
-		prompt.plates = party_marks.plate_rects
+		prompt.plates = func() -> Array[Rect2]: return party_marks.plate_rects() + call_rects()
 		party_marks.bind(session, local_peer_id)
 		party_marks.said_elsewhere.connect(func(line: String) -> void: notice.show_line(line, PartyMarks.SHOUT_S, HudNotice.Priority.ALERT))
 		wheel.can_point = party_marks.can_point
@@ -616,6 +616,7 @@ func _ready() -> void:
 	site_arrow.covered = screen_covered
 	teammate_pointers.to_hud = world_to_hud
 	teammate_pointers.avoid = mate_avoid_rects
+	teammate_pointers.over_heads = name_rects.bind(true)
 	teammate_pointers.unsaid = func() -> bool: return site_arrow.shown() and not site_arrow.picture_rect().has_area()
 	floats.name = &"Floats"
 	add_child(floats)
@@ -623,6 +624,7 @@ func _ready() -> void:
 	floats.to_hud = world_to_hud
 	floats.avoid = prompt_avoid_rects
 	floats.pointing = teammate_pointers.pointers
+	floats.whose = func() -> PlayerBody: return session.body(local_peer) if is_instance_valid(session) else null
 	_dress()
 
 
@@ -1033,12 +1035,13 @@ func shout_spare_rects() -> Array[Rect2]:
 	return rects
 
 
-## Where the names over the friends' heads, and over their crabs, are read now, in HUD pixels.
-func name_rects() -> Array[Rect2]:
+## Where the names over the friends' heads, and over their crabs, are read now, in HUD pixels. A name that gave way to
+## a sign keeps its place in the list, or the sign would come back over it; `drawn_only` leaves it out.
+func name_rects(drawn_only: bool = false) -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for node: Node in get_tree().get_nodes_in_group(NameTag.GROUP):
 		var tag := node as NameTag
-		if tag == null or not tag.is_visible_in_tree() or CoopSession.of(tag) != session:
+		if tag == null or not tag.is_visible_in_tree() or CoopSession.of(tag) != session or (drawn_only and not tag.label.visible):
 			continue
 		var words: Rect2 = tag.name_rect(tag.raised_px())
 		var on_screen: Rect2 = tag.get_global_transform_with_canvas() * Rect2(words.position - tag.global_position, words.size)
@@ -1149,7 +1152,12 @@ func call_body_rects() -> Array[Rect2]:
 ## ni-lo-del-otro: everything being said, in HUD pixels, which the marks at the view's edge keep clear of:
 ## every speech bubble and (lo-que-manda-el-guardia) every call of the guard.
 func said_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = bubble_rects()
+	return bubble_rects() + call_rects()
+
+
+## ningun-nombre-tapao: the windows of what is being called out, in HUD pixels.
+func call_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
 	if call_windows != null and not call_windows.screen_shown:
 		for index: int in call_windows.count():
 			rects.append(call_windows.rect_of(index))

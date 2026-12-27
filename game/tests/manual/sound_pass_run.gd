@@ -12,7 +12,7 @@ extends SceneTree
 ## 7. A squall is warned, and sent.                8. The squall breaks, and is sent.
 ## Each side then checks what it heard. Own events: exactly one pickup and one hurt_hit each, so the
 ## client never heard Yuni's (the negative check) and the host never heard Papo's. World events,
-## heard on both: the sea, the motor, one loudhailer, thunder at the warning and at the break, and the
+## heard on both: the sea, the motor, one call of the boat on alert, thunder at the warning and at the break, and the
 ## wind raised to its squall level. Each check prints "SOUND PASS|FAIL <mode>: <what> | <detail>", and
 ## a failed check makes the run quit non-zero. Compiled before the autoloads exist, so it names no
 ## project class.
@@ -159,7 +159,7 @@ func _check_heard() -> void:
 	_check("exactly one pickup: its own", heard.count(&"pickup") == 1, str(heard.count(&"pickup")))
 	_check("exactly one hurt_hit: its own", heard.count(&"hurt_hit") == 1, str(heard.count(&"hurt_hit")))
 	_check("the patrol motor swelled", float(loudest.get(&"patrol_motor", 0.0)) > 0.0, str(loudest.get(&"patrol_motor", 0.0)))
-	_check("one loudhailer call", heard.count(&"loudhailer") == 1, str(heard.count(&"loudhailer")))
+	_check("one call of the boat on alert", heard.count(&"patrol_alert") == 1, str(heard.count(&"patrol_alert")))
 	_check("thunder at the warning and the break", heard.count(&"thunder") >= 2, str(heard.count(&"thunder")))
 	_check("the wind rose to its squall level", float(loudest.get(&"wind", 0.0)) >= float(bank.get("wind_squall")), str(loudest.get(&"wind", 0.0)))
 	print("SOUND %s heard, in order: %s" % [mode, heard])

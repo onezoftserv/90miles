@@ -147,7 +147,7 @@ func _client() -> void:
 	Input.action_release(&"move_right")
 	menu.call("ask_abandon")
 	var box: Node = menu.get("view")
-	_check("the question reads ¿Abandonar el viaje?", (box.get("question") as Label).text == "¿Abandonar el viaje?")
+	_check("the question reads ¿Salir de la partida?", (box.get("question") as Label).text == "¿Salir de la partida?")
 	_check("Cancelar has the focus", (box.get("cancel_button") as Button).has_focus())
 	(box.get("confirm_button") as Button).pressed.emit()
 	if not await _wait_for("the title", func() -> bool: return shell.get("flow") == FLOW_TITLE, 10.0):

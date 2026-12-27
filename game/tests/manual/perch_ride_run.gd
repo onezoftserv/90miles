@@ -175,6 +175,11 @@ func _client() -> void:
 		return
 	_gull_look = _gull().get_node(^"Look") as CreatureLook
 	_rider = session.body(CoopSession.HOST_ID)
+	# A creature out of the picture is drawn a few times a second only (CreatureLook.AWAY_S).
+	var eye := Camera2D.new()
+	_rider.add_child(eye)
+	eye.make_current()
+	await _wait(func() -> bool: return _gull_look.in_picture(), 2.0)
 	_watching = true
 	await get_tree().create_timer(WATCH_S).timeout
 	_watching = false

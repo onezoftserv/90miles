@@ -42,6 +42,8 @@ var avoid: Callable = func() -> Array[Rect2]: return []
 ## las-letras-en-su-sitio: the arrows at the view's edge that point at the friends, with their names
 ## (TeammatePointers.pointers): what floats over a friend just past the edge rose in those same letters.
 var pointing: Callable = func() -> Array[TeammatePointers.Mark]: return [] as Array[TeammatePointers.Mark]
+## tu-sed-es-tuya: the player whose HUD this is, or null: what changed for them is written even with no room for it.
+var whose: Callable = func() -> PlayerBody: return null
 ## Nothing shows while a screen is over the run.
 var screen_shown: bool = false:
 	set(value):
@@ -292,7 +294,8 @@ func _feet(followed: _Followed) -> Vector2:
 # the first on top. Right over the head, or over the bubbles, the prompt and the older floats that are there; where it
 # would leave the picture or lie on a window of the HUD, under the feet by the same rule; with no room there either,
 # beside the body; and with none at all it stays over it, or is not written where the body is off the picture. It
-# never moves the older ones, and rising by the same curve it never comes up to them.
+# never moves the older ones, and rising by the same curve it never comes up to them. tu-sed-es-tuya: a friend's with no
+# room is not written: they stand under a window of the HUD, and their "+9 Sed" over one's own meters read as one's own.
 func _settle(followed: _Followed) -> void:
 	var born: Array[_Float] = followed.floats.filter(func(item: _Float) -> bool: return not item.settled)
 	if born.is_empty() or not is_instance_valid(followed.player):
@@ -327,7 +330,7 @@ func _settle(followed: _Followed) -> void:
 				block.bottom = over
 	# All of it off the picture it is in nobody's way, and it gives way like any other if its body comes in with it.
 	var off: bool = crowded and not VIEW.has_point(feet)
-	if off and VIEW.intersects(block.path()):
+	if (off and VIEW.intersects(block.path())) or (crowded and not off and _is_a_friends(followed.player)):
 		for item: _Float in born:
 			followed.floats.erase(item)
 			followed.labels.erase(item.label)
@@ -340,6 +343,12 @@ func _settle(followed: _Followed) -> void:
 		item.side = side
 		item.up_px = roundf(feet.y) - block.bottom + (born.size() - 1 - i) * _stack_px()
 		_draw_at(item, feet)
+
+
+# Whether `player` is somebody else than whose HUD this is.
+func _is_a_friends(player: PlayerBody) -> bool:
+	var own: PlayerBody = whose.call()
+	return own != null and own != player
 
 
 # las-letras-en-su-sitio: the side of a body that stands at `feet` (1: its right, -1: its left) where `block` can rise
