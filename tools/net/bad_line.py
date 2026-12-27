@@ -315,6 +315,11 @@ def read(out):
             if quiet:
                 found[name + "said to be without signal"] = "yes" if True in quiet else "no"
 
+    for begin, end in spans(host, "moon")[:1]:
+        for at, d in host.of("moon"):
+            when = "never answers" if d["answer_s"] < 0 else "a key %g s after the call" % d["answer_s"]
+            found["called back, %s%s" % (when, d["line"] and ", line: " + d["line"])] = "%s, %.1f s" % (d["end"], d["after_s"])
+
     for begin, end in spans(host, "sea")[:1]:
         def lag(what, value=None):
             there = next(((t, d) for t, d in host.of(what) if t >= begin and (value is None or d["v"] == value)), None)
