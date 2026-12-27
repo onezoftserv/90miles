@@ -52,6 +52,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: vitrina_cays.png and vitrina_ways.png (cells of 22x16, the second row not seen yet), vitrina_endings.png (cells of 22x16), vitrina_boosts.png (16x16 each) and vitrina_case.png (48x46), drawn by tools/art/vitrina.py in the master palette
 
+Work: 90 Millas people of the Recuerdos page (quien-es-quien)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: vitrina_people.png (cells of 32x32: everybody a run may meet, standing), put together by tests/manual/paint_people.tscn from the looks the game draws them in, each colour the nearest of the master palette. The packs some people build on are credited in assets/CREDITS.md and in the game
+
 Work: 90 Millas pointer and opening picture (desde-que-abre)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

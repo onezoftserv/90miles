@@ -5,8 +5,8 @@ extends Node
 ##   [--locale=en] [--large]
 ## Saves title.png and recuerdos.png (the staged profile: level 3, five runs, five keepsakes open
 ## and one chosen, carried skills, points and the log), closed.png and boost.png (a closed keepsake and a boost
-## under the focus), finales.png and finales_unread.png, seen.png, seen_unseen.png, seen_way.png and seen_way_unseen.png (the other
-## sides), balsa_closed.png, balsa.png and balsa_flag.png (the raft's, before and after every boost is bought), and
+## under the focus), finales.png and finales_unread.png, seen.png, seen_unseen.png, seen_way.png, seen_way_unseen.png,
+## seen_person.png and seen_person_unmet.png (the other sides), balsa_closed.png, balsa.png and balsa_flag.png (the raft's, before and after every boost is bought), and
 ## empty.png (a new player's page).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -42,6 +42,9 @@ func _ready() -> void:
 		perfil.add_count(Perfil.ISLE_COUNT % key)
 	for key: String in ["raft", "turtle", "dolphins"]:
 		perfil.add_count(Perfil.ROUTE_COUNT % key)
+	for key: String in ["el_loco", "tomas", "ramon", "caridad"]:
+		perfil.add_count(Conocidos.COUNT_KEY % key, 3)
+	perfil.add_count(Perfil.NPC_LANDED_COUNT % "tomas")
 	perfil.save()
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = SETTINGS_PATH
@@ -66,7 +69,11 @@ func _ready() -> void:
 	for i: int in page.seen_page.sights.size():
 		if page.seen_page.sights[i].keys.has("route_turtle"):
 			await _look_at(page.seen_page.buttons()[i], "seen_way.png")
-	await _look_at(page.seen_page.buttons()[-2], "seen_way_unseen.png")
+	await _look_at(page.seen_page.buttons()[LoVisto.isles().size() + LoVisto.ways().size() - 2], "seen_way_unseen.png")
+	for i: int in page.seen_page.sights.size():
+		var person: StringName = page.seen_page.sights[i].npc
+		if person == &"tomas" or person == &"mirta":
+			await _look_at(page.seen_page.buttons()[i], "seen_person.png" if person == &"tomas" else "seen_person_unmet.png")
 	page.show_side(RecuerdosScreen.PageSide.RAFT)
 	await _look_at(page.raft_page.buttons()[0], "balsa_closed.png")
 	for boost: StringName in Puntos.tuning().boosts:

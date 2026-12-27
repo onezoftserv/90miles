@@ -248,8 +248,10 @@ dialogue_state = &"ending_deck_quiet"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Doce años, de Santa Cruz del Norte. La balsa del tío se partió la primera noche y él llegó nadando a un cayo. Lleva once días escondido, comiendo uvas caleta, con un teléfono muerto que pone al sol pa' que cargue."
-description_en = "Twelve, from Santa Cruz del Norte. His uncle's raft split on the first night and he swam to a cay. Eleven days hiding there on sea grapes, with a dead phone he sets in the sun to charge."
+description_es = "Doce años, de Santa Cruz del Norte. La balsa del tío se partió la primera noche y él llegó nadando a un cayo. Lo encontraron a los once días, lleno de uvas caleta y de cuentos, con un teléfono muerto que pone al sol pa' que cargue."
+description_en = "Twelve, from Santa Cruz del Norte. His uncle's raft split on the first night and he swam to a cay. Found on day eleven, full of sea grapes and things to say, with a dead phone he sets in the sun to charge."
+unmet_hint_es = "Lleva algo de comer, y paciencia: ahí hay quien habla hasta con la boca llena."
+unmet_hint_en = "Bring something to eat, and patience: somebody there talks even with their mouth full."
 category = 0
 age = 12
 dialogue_mode = 1

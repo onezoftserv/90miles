@@ -112,8 +112,10 @@ dialogue_state = &"ending_deck"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Sesenta y siete años, médico. Se fue en el noventa y cuatro, vivió veinticinco años en Hialeah y volvió en el diecinueve a enterrar a su mamá; cerraron las fronteras y no pudo salir. Lo encontraron en las piedras de un cayo, discutiendo solo sobre Martí."
-description_en = "Sixty-seven, a doctor. He left in '94, lived twenty-five years in Hialeah and came back in 2019 to bury his mother; the borders closed and he couldn't get out. Found on the rocks of a cay, arguing with nobody about Martí."
+description_es = "Sesenta y siete años, médico. Se fue en el 94, vivió veinticinco años en Hialeah y volvió en el 2019 a enterrar a su mamá; cerraron las fronteras y no pudo salir. Lo encontraron en un cayo, discutiendo solo sobre Martí, y perdiendo."
+description_en = "Sixty-seven, a doctor. He left in '94, lived twenty-five years in Hialeah and came back in 2019 to bury his mother; the borders closed and he couldn't get out. Found on a cay, arguing with nobody about Martí, and losing."
+unmet_hint_es = "Te dice de gratis lo que tienes, y después te cuenta lo que tenía en Hialeah."
+unmet_hint_en = "They'll tell you what you've got, no charge, and then everything they had in Hialeah."
 category = 1
 age = 67
 dialogue_mode = 1

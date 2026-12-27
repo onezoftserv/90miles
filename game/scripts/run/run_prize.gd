@@ -177,6 +177,9 @@ static func people(ids: Array[StringName], of: Vector2i) -> RunPrize:
 		return null
 	var made := _make(Kind.PEOPLE, &"people", ", ".join(names), how_many(of, [PEOPLE_KEPT, PEOPLE_MANY, PEOPLE_MOST, PEOPLE_ALL]), null)
 	made.completes = of.x >= of.y
+	# quien-es-quien: the face of the first of them, as the page has it.
+	made.first_sight = Sight.new()
+	made.first_sight.npc = ids[0]
 	return made
 
 

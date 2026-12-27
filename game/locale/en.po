@@ -166,6 +166,9 @@ msgstr "To the boat"
 msgid "Al teléfono"
 msgstr "On the phone"
 
+msgid "Alguien que no conoces puede estar en un cayo que todavía no has visto, por la milla %d."
+msgstr "There may be someone you don't know on a cay you haven't seen yet, around mile %d."
+
 msgid "Alguien quiso entrar con la versión %s y la tuya es la %s. Quien tenga el número más bajo tiene que bajar el juego nuevo."
 msgstr "Somebody tried to come in with version %s and yours is %s. Whoever has the lower number needs the new download."
 
@@ -244,8 +247,8 @@ msgstr "Cancel"
 msgid "Cayos: %d de %d"
 msgstr "Cays: %d of %d"
 
-msgid "Cayos: %d de %d · Maneras de salir, más abajo: %d de %d · Gente conocida: %d de %d"
-msgstr "Cays: %d of %d · Ways off, down the list: %d of %d · People met: %d of %d"
+msgid "Cayos: %d de %d · Más abajo, maneras de salir: %d de %d y gente: %d de %d"
+msgstr "Cays: %d of %d · Down the list, ways off: %d of %d, and people: %d of %d"
 
 msgid "Cayó"
 msgstr "Down"
@@ -484,6 +487,9 @@ msgstr "There's sometimes another way off %s, and you haven't tried it."
 msgid "En %s hay veces que aparece otra manera de salir."
 msgstr "There's sometimes another way off %s."
 
+msgid "En %s, por la milla %d, puede haber alguien que no conoces."
+msgstr "There may be someone you don't know on %s, around mile %d."
+
 msgid "En alta mar no hay dónde parar. En tierra sí."
 msgstr "You can't stop on the open sea. On land you can."
 
@@ -630,6 +636,9 @@ msgstr "Overall"
 
 msgid "Gente nueva: %s."
 msgstr "New faces: %s."
+
+msgid "Gente: %d de %d"
+msgstr "People: %d of %d"
 
 msgid "Golpear"
 msgstr "Strike"
@@ -1222,6 +1231,12 @@ msgstr "Swapped with: %s"
 msgid "Se cayó la conexión"
 msgstr "The connection dropped"
 
+msgid "Se han visto en %d travesías."
+msgstr "You've met on %d runs."
+
+msgid "Se han visto en una travesía."
+msgstr "You've met on one run."
+
 msgid "Se perdió la conexión con quien hospeda."
 msgstr "The connection to the host was lost."
 
@@ -1542,6 +1557,12 @@ msgstr "Windows is blocking everybody from this game. Go to \"Allow an app throu
 
 msgid "Y aquí se está de lo más bien."
 msgstr "And it's real nice here."
+
+msgid "Y contigo ha llegado %d veces."
+msgstr "And you've landed together %d times."
+
+msgid "Y contigo llegó una vez."
+msgstr "And you landed together once."
 
 msgid "Y si a quien hospeda se le cerró el juego, puede reabrir el viaje: empiezas en la orilla, y lo que hiciste en esta isla no vuelve."
 msgstr "And if the host's game closed, they can reopen the run: you start on the shore, and what you did on this island doesn't come back."

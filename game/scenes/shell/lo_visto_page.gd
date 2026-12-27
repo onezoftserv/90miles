@@ -5,14 +5,16 @@ extends HBoxContainer
 ## right what the focused one is, or where to look for it (LoVisto). A list longer than the page scrolls
 ## with the focus. la-vitrina: each row has its little picture, a dark shape while it is still to see, and each
 ## heading a cell for every one of its list. las-postales: over the words stands what the focused one looks like.
+## quien-es-quien: last, everybody a run may meet: who they are once met, and before that where and how to find them.
 ## The same with exactly one player offline; in co-op each peer reads its own profile.
 
 const ISLES_HEADING: String = "Cayos: %d de %d"
 const WAYS_HEADING: String = "Maneras de salir: %d de %d"
+const PEOPLE_HEADING: String = "Gente: %d de %d"
 const UNSEEN_NAME: String = "¿?"
 const UNSEEN_AT: String = "¿? · milla %d"
 ## lo-que-te-falta: the three totals, in view wherever the list is.
-const NOTE: String = "Cayos: %d de %d · Maneras de salir, más abajo: %d de %d · Gente conocida: %d de %d"
+const NOTE: String = "Cayos: %d de %d · Más abajo, maneras de salir: %d de %d y gente: %d de %d"
 const NOTE_ALL: String = "Ya lo viste todo. Ahora te toca contarlo."
 
 ## What the rows show, top to bottom, cays first.
@@ -21,6 +23,7 @@ var sights: Array[Sight] = []
 var _perfil: Perfil = null
 var _isles: Array[Sight] = []
 var _ways: Array[Sight] = []
+var _people: Array[Sight] = []
 # Loaded with the page and not before: eighteen pictures that only it shows.
 var _postales: Postales = null
 
@@ -42,9 +45,11 @@ func show_profile(perfil: Perfil) -> void:
 		child.queue_free()
 	_isles = LoVisto.isles()
 	_ways = LoVisto.ways()
+	_people = LoVisto.people(perfil)
 	sights.clear()
 	_add_group(ISLES_HEADING, _isles)
 	_add_group(WAYS_HEADING, _ways)
+	_add_group(PEOPLE_HEADING, _people)
 	scroll.scroll_vertical = 0
 
 
@@ -70,7 +75,8 @@ func _add_group(heading: String, group: Array[Sight]) -> void:
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
 		MenuLook.follow_ring(scroll, button)
-		RowPicture.show_on(button, RecuerdosScreen.ART.of_sight(sight, LoVisto.seen(sight, _perfil)))
+		var seen: bool = LoVisto.seen(sight, _perfil)
+		RowPicture.show_on(button, RecuerdosScreen.ART.of_sight(sight, seen), not seen and not sight.npc.is_empty())
 
 
 func _row_text(sight: Sight) -> String:
@@ -92,7 +98,8 @@ func buttons() -> Array[Button]:
 ## Shows what `sight` is, or where to look for it.
 func describe(sight: Sight) -> void:
 	var seen: bool = LoVisto.seen(sight, _perfil)
-	picture.show_sight(sight, seen, RecuerdosScreen.ART.of_sight(sight, seen), _postales)
+	var scene: Texture2D = RecuerdosScreen.ART.of_sight(sight, seen) if sight.npc.is_empty() else RecuerdosScreen.ART.of_person(sight.npc)
+	picture.show_sight(sight, seen, scene, _postales)
 	title.text = sight.name if seen else Habla.t(UNSEEN_NAME)
 	about.text = sight.about if seen else ""
 	about.visible = seen
@@ -126,7 +133,7 @@ func _bring_into_view(row: Button) -> void:
 func note() -> String:
 	var so_far: Array[int] = []
 	var missing: bool = false
-	for group: Array[Sight] in [_isles, _ways, LoVisto.people(_perfil)] as Array[Array]:
+	for group: Array[Sight] in [_isles, _ways, _people] as Array[Array]:
 		var share: Vector2i = LoVisto.count(group, _perfil)
 		so_far.append_array([share.x, share.y])
 		missing = missing or share.x < share.y

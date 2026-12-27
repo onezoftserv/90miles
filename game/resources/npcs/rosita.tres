@@ -10,8 +10,10 @@ poi_id = &"casa_de_la_familia"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "La abuela de una familia cubana que se quedó en este cayo en el quince, cuando la balsa no dio pa' más. Pesca, remienda redes y sabe cuándo viene el ciclón antes que el cielo."
-description_en = "The grandmother of a Cuban family that stayed on this cay in 2015, when the raft couldn't go on. She fishes, mends nets and knows the hurricane is coming before the sky does."
+description_es = "La abuela de una familia cubana que se quedó a vivir en el cayo de la tormenta. Pesca, remienda redes y se entera del ciclón antes que el parte del tiempo."
+description_en = "The grandmother of a Cuban family that stayed to live on the storm cay. She fishes, mends nets and knows a hurricane's coming before the weather report does."
+unmet_hint_es = "Busca una flor en un moño blanco: ningún ciclón la ha convencido de irse."
+unmet_hint_en = "Look for a flower in white hair: no hurricane has talked it into leaving yet."
 category = 2
 age = 74
 dialogue_mode = 1

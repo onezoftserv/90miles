@@ -315,8 +315,10 @@ dialogue_state = &"ending_alone"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Un pescador de sesenta y un años que cuida sus nasas en el arrecife, a veces amarra La Esperanza II en la caleta del cayo de la costa y espera en el último cayo antes de allá. Habla despacio, y a to' el que pasa le pregunta por una balsa azul."
-description_en = "A fisherman of sixty-one who minds his traps on the reef, sometimes moors La Esperanza II in the coast cay's cove and waits on the last cay before the other side. He talks slowly, and asks everyone who passes about a blue raft."
+description_es = "Un pescador de sesenta y un años que cuida sus nasas donde haya langosta, a veces amarra La Esperanza II en la caleta del cayo de la costa y espera en el último cayo. Habla despacio, y a to' el que pasa le pregunta por una balsa azul."
+description_en = "A fisherman of sixty-one who minds his traps wherever there's lobster, sometimes moors La Esperanza II in the coast cay's cove and waits on the last cay. He talks slowly, and asks everyone who passes about a blue raft."
+unmet_hint_es = "Tiene manos de soga, la espalda en huelga y una pregunta en la punta de la lengua."
+unmet_hint_en = "Look for hands like old rope, a back on strike, and one question that's always on his mind."
 category = 0
 age = 61
 dialogue_mode = 1
