@@ -16,7 +16,7 @@ script = ExtResource("3_line")
 id = &"yunior_libreta_2"
 speaker_id = &"player"
 text_es = "Encontré a Yunior solo, guardándole el puesto a un tío que llega tarde a to'. Me preguntó si lo vi: flaquito, gorra azul."
-text_en = "Found Yunior alone, saving a spot for an uncle who's late to everything. He asked if I'd seen him: skinny guy, blue cap."
+text_en = "Found Yunior alone, saving a spot for an uncle who's late to everything. He asked if I'd seen him: a skinny guy in a blue cap."
 
 [sub_resource type="Resource" id="Line_yunior_libreta_3"]
 script = ExtResource("3_line")

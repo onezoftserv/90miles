@@ -44,6 +44,7 @@ const LAUGHS: Dictionary[StringName, String] = {
 	&"libreta_mourning_5": "they would have laughed just to annoy",
 	&"libreta_mourning_6": "the bag does not snore or complain: what a bore",
 	&"los_del_motor_ending_robbed_1": "the two who never stop arguing went quiet, and that scared the family",
+	&"los_del_motor_libreta_known_3": "three men vote on whose fault it is, and only the washing machine knows",
 	&"meter_morale_25_3": "the old lady's scolding",
 	&"meter_morale_25_8": "crying costs water, and water is dear: a fire is cheaper",
 	&"morale_25_at_sea_3": "nobody can tell, it is one more drop of salt water: singing is better",
