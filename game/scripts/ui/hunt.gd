@@ -2,12 +2,16 @@ class_name Hunt
 extends RefCounted
 ## las-letras-en-su-sitio (art-pass "Thoughts wait while something hunts", "What hunts is seen through a bubble"): what
 ## hunts now, as every peer can tell it from the synced states: the list the danger music goes by
-## (DangerMusicTuning, a behaviour and a state each), so a new animal needs no line here. It reads and answers;
-## nothing of the simulation asks it.
+## (DangerMusicTuning, a behaviour and a state each), and the two that it has no tune for (ALSO_NEAR). It reads and
+## answers; nothing of the simulation asks it.
 
 const TILE_PX: float = 16.0
 ## How much of a creature's or a guard's frame its body fills: the frames have room at the sides and over the head.
 const FILLS: Vector2 = Vector2(0.5, 0.75)
+
+## What is about to bite whoever stands there, and gets no music for it: El Viejo as he rises off his nest, an iguana at
+## bay.
+const ALSO_NEAR: Array[StringName] = [&"NEST_GUARD.RISE", &"PASSIVE_FLEE.BAY"]
 
 static var _near: Dictionary[StringName, bool] = {}
 static var _island: Dictionary[StringName, bool] = {}
@@ -26,8 +30,8 @@ static func is_on(creature: Creature) -> bool:
 	return _near.has(key) or _island.has(key)
 
 
-## Whether something hunts `player` now: an animal in reach, guards who search or a boat on alert on their island, a
-## shark that was called at sea.
+## Whether something hunts `player` now: an animal in reach, guards who search, a boat on alert or the crabs of a raid
+## that is out, wherever these are on their island, a shark that was called at sea.
 static func after(player: PlayerBody) -> bool:
 	var session: CoopSession = CoopSession.of(player) if is_instance_valid(player) else null
 	if session == null or session.entities == null or player.meters == null or player.meters.dead:
@@ -105,7 +109,7 @@ static func _read_list() -> void:
 	if not _near.is_empty():
 		return
 	var numbers: DangerMusicTuning = tuning()
-	for key: StringName in numbers.near_states:
+	for key: StringName in numbers.near_states + ALSO_NEAR:
 		_near[key] = true
 	for key: StringName in numbers.island_states:
 		_island[key] = true

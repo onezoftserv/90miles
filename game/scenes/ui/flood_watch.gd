@@ -107,7 +107,7 @@ func _announce(now: int) -> void:
 	if player != null and ConditionCheck.can_speak(player):
 		var afloat: bool = now >= tuning.flood_at.size() and session.off_island(local_peer) and not keeper.off_line(locale).is_empty()
 		last_line = OtrosOjos.say(session, keeper.off_key() if afloat else keeper.flood_key(now), keeper.off_line(locale) if afloat else keeper.flood_line(now, locale), locale)
-		session.say_in_turn(player, last_line, tuning.flood_line_s)
+		session.say_in_turn(player, last_line, tuning.flood_line_s, true)
 	elif is_instance_valid(notice):
 		notice.show_line(keeper.flood_hint(now, locale), tuning.flood_line_s)
 

@@ -30,7 +30,7 @@ While the local player can act and holds no interact press, the HUD SHALL show o
 - **AND** when the player presses interact, it names the one that the press goes to
 
 ### Requirement: Hold ring
-For a candidate with a hold time above 0, a 10 px ring left of the prompt's key SHALL fill from the moment this peer's interact press starts on it until the hold time has passed. Until release the prompt and ring stay on that target even when another comes nearer, and empty once it is beyond reach and the slack, as the host's hold does, or once the target can no longer be used by this player (the rope that is too far, the tie that is done). A hold that is seen through SHALL end with its finish also when the work uses the target up in that same step (a trap that is laid, a fire that is made, a chest that is open, the stern line that goes out); the prompt then goes with it, and on a client's screen with the host's answer, and does not stand over nothing until release. Instant interactions show no ring. On a client the ring is timed by its own press and may fill first. In solo the ring and the hold run on the same frames.
+For a candidate with a hold time above 0, a 10 px ring left of the prompt's key SHALL fill from the moment this peer's interact press starts on it until the hold time has passed. Until release the prompt and ring stay on that target even when another comes nearer, and empty once it is beyond reach and the slack, as the host's hold does, or once the target can no longer be used by this player (the rope that is too far, the tie that is done, the lashing once a swell is called); what the hold would have done at its end is then not done either. A hold that is seen through SHALL end with its finish also when the work uses the target up in that same step (a trap that is laid, a fire that is made, a chest that is open, the stern line that goes out); the prompt then goes with it, and on a client's screen with the host's answer, and does not stand over nothing until release. Instant interactions show no ring. On a client the ring is timed by its own press and may fill first. In solo the ring and the hold run on the same frames.
 
 #### Scenario: Climbing a palm
 - **GIVEN** a solo player within 1 tile of a palm with a 2 s climb
@@ -52,13 +52,18 @@ For a candidate with a hold time above 0, a 10 px ring left of the prompt's key 
 - **WHEN** the rope is no longer where it can be hauled from
 - **THEN** the ring is gone in that frame
 
+#### Scenario: Solo, a swell is called while they untie
+- **GIVEN** a solo rider tied down who has held interact on the lashing for half a second
+- **WHEN** a swell is called and they keep the key down
+- **THEN** the ring is gone, and a second later they are still tied
+
 #### Scenario: Solo, a trap laid
 - **GIVEN** a solo player who holds interact to set a snare on the sand
 - **WHEN** the hold is up and the snare lies there
 - **THEN** the ring stands full for its moment, as with any hold seen through, and the prompt is gone though the key is still down
 
 ### Requirement: The prompt never covers a player
-An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, and a small sun-yellow chevron SHALL then mark the target. Whoever rides a vessel at sea reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider. While the stern line is out, a fish on it or none, that place is at the same height with its right edge 16 px west of the line, for every job, so the float, the fight and the fish that comes out of the water are seen. Where it would lie on a player who swims there, as they are drawn, it goes right under them, and back once there is room again: to cover no player goes before keeping one place. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
+An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, or, for a crossing's rescue point read by whoever is in the water, under that body, and a small sun-yellow chevron SHALL then mark the target. Whoever rides a vessel at sea, loose or tied down, reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider. While the stern line is out, a fish on it or none, that place is at the same height with its right edge 16 px west of the line, for every job, so the float, the fight and the fish that comes out of the water are seen. Where it would lie on a player who swims there, as they are drawn, it goes right under them, and back once there is room again: to cover no player goes before keeping one place. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
 
 #### Scenario: Wood at the feet
 - **WHEN** the local player stands by a piece of wood and its prompt shows
@@ -72,6 +77,11 @@ An interact prompt SHALL NOT be drawn over the drawn body of any player of the r
 - **GIVEN** a solo rider who walks the deck from the ropes to the sail and to a leak
 - **WHEN** each is offered in turn
 - **THEN** each prompt is in the same place under the raft, and the chevron is over the job it names
+
+#### Scenario: Solo, tied down in a squall
+- **GIVEN** a solo rider tied down, the sail still up and a squall warned
+- **WHEN** they are offered "Soltarse de la balsa", and to take the sail in from where they are
+- **THEN** both prompts are in that same place under the raft, and none over their head on the sea ahead
 
 #### Scenario: Solo, a fish on the stern line
 - **GIVEN** a solo rider who has cast the stern line
@@ -116,3 +126,27 @@ A stack that may not be set down SHALL say why in the same place: "Eso es tuyo, 
 - **GIVEN** a host and a client 4 tiles apart
 - **WHEN** the host's player throws a coconut that the client's catches
 - **THEN** on both screens "+1 Coco" comes over the client's player when the coconut reaches them, and not before
+
+### Requirement: The prompt steps aside while the player works
+While the local player holds a timed interaction on a target that is not a player, or builds at a site whose inputs are all in, the interact prompt SHALL show only its first line (at a staged build, the stage's line, since the bar beside it is that stage's), "Sin fuerzas: come o descansa." for whoever builds with no energy left (in the name's place where the build has no stages), and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds, except aboard a vessel and where it would lie on a player ("The prompt never covers a player"). What the player's own hand does where they stand (a line, a net, a spear, a trap) keeps its prompt over their head, so the water or the sand in front of them is seen. On release it returns over the target with all its lines.
+
+#### Scenario: One player climbs a palm
+- **GIVEN** one player offline at a palm, the prompt over the palm
+- **WHEN** they hold interact
+- **THEN** the prompt is one line and lies under the palm's position
+- **AND** when they let go it is over the palm again
+
+#### Scenario: Over a player
+- **GIVEN** a downed teammate being revived
+- **WHEN** the reviver holds interact
+- **THEN** the prompt stays above the teammate's head
+
+#### Scenario: Solo, at the raft's second stage
+- **GIVEN** one offline player with all of the second stage's materials in
+- **WHEN** they hold interact
+- **THEN** the prompt reads the stage ("Etapa 2/4: …") and that stage's percentage
+
+#### Scenario: Solo, working worn out
+- **GIVEN** the same player with no energy left
+- **WHEN** they hold interact
+- **THEN** "Sin fuerzas: come o descansa." stands between the two for as long as they work so

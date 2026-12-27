@@ -451,7 +451,8 @@ func _stack_px() -> float:
 
 ## el-ingles-al-dia: where a float `width` wide starts, centred on `center` and moved in when an end of it
 ## would fall off the view, so a player at the edge of the picture reads the whole
-## "No more hallucinations". The floats of a body off the picture stay off it.
+## "No more hallucinations". Over a body off the picture nothing is moved in: `_settle` writes such a
+## line whole beside the body, or not at all.
 static func left_of(center: float, width: float) -> float:
 	var left: float = roundf(center - width / 2.0)
 	if center < 0.0 or center > VIEW_WIDTH_PX:

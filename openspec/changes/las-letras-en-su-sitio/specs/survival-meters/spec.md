@@ -14,7 +14,7 @@ Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same 
 #### Scenario: Solo coconut floats two lines
 - **GIVEN** a solo player at thirst 50 and hunger 50 with a knife and a coconut
 - **WHEN** they drink the coconut
-- **THEN** "+15 Sed" in Sed's blue and "+5 Hambre" in Hambre's colour float above their head and are gone 1 s later
+- **THEN** "+15 Sed" in Sed's blue and "+5 Hambre" in Hambre's colour float above their head and are gone 1.4 s later
 
 #### Scenario: A teammate sees the float
 - **GIVEN** a co-op run with Yuni hosting and Papo on a client
@@ -83,3 +83,10 @@ When the lines born over one body would be drawn on those over another, they SHA
 - **GIVEN** a run with exactly 1 player, offline
 - **WHEN** a line floats over them
 - **THEN** it rises from right over their head
+
+### Requirement: Floats can be read
+A change float SHALL show whole, outline included, for the first 60% of its 1.4 s, then fade out, unless something is written over it meanwhile ("Change floats over the body"), and SHALL rise fastest at first and slow down (ease-out).
+
+#### Scenario: Halfway
+- **WHEN** a float is halfway through its time
+- **THEN** it is fully opaque and has made three quarters of its rise

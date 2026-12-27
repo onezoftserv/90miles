@@ -53,12 +53,12 @@ Under every rider, as an ordinary leak: nobody aboard is ever hidden by it, and 
 
 | | Upper edge of the plate | Its middle | Why there |
 | --- | --- | --- | --- |
-| At sea | **32 px below the deck's middle** | the hole's point for its own prompt (-26); the rider, as today, for any other | The plug on its cord ends at +29. Today's place, under the rider, is +18: over the hole |
+| At sea | **32 px below the deck's middle** | the hole's point for its own prompt (-26); any other has its place under the drawn hull, as every prompt aboard since `las-letras-en-su-sitio` | The plug on its cord ends at +29. Today's place, under the rider, is +18: over the hole |
 | On the beach, the rag's job | **48 px below the middle of the raft's picture**, 21 under the raft's own place; with somebody standing there, 4 px under their feet | -31 | The locker and the stove of a beach stand as low as +43 |
 
-At sea it is the same while one holds: the plate does not move, so the ring fills where the words were. It is also for the other prompts that `InteractPrompt` puts under a rider on this raft ("Amarrarse a la balsa", "Remar a la izquierda"): each of them covered the pool and the plug. A run without the medida keeps today's places.
+At sea it is the same while one holds: the plate does not move, so the ring fills where the words were. The other prompts ("Amarrarse a la balsa", "Remar a la izquierda") stand under the hull on every raft, clear of the pool and the plug.
 
-With the cutter's beam of [ya-tienes-expediente](ya-tienes-expediente.md) on the raft there are eyes over the riders, and both rules hold. The hole's own prompt stays 32 px under the deck's middle, under the beam too, for it covers no eye; every other prompt goes over the highest eye.
+With the cutter's beam of [ya-tienes-expediente](ya-tienes-expediente.md) on the raft there are eyes over the riders. The hole's own prompt stays 32 px under the deck's middle and every other one under the hull, under the beam too, for there they cover no eye.
 
 ### How it gets into the game
 

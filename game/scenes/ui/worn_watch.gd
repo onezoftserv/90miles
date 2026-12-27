@@ -6,7 +6,8 @@ extends Node
 ## they say that too. In a bubble only this peer sees, or on the notice row when the player cannot
 ## speak. It reads the sky and the inventory this peer already holds and writes nothing to the run,
 ## so it is the same on the host, a client and a solo player, and never changes the simulation.
-## un-texto-a-la-vez: the warning waits for a talk or another bubble to end, while there is still time.
+## un-texto-a-la-vez: the warning waits for a talk or another bubble to end, while there is still time, and for whatever
+## hunts them to let go (las-letras-en-su-sitio).
 
 ## las-manos-suenan: a falling weather took this from what the player wore (HandSounds). Sound only.
 signal blown_off(item_id: StringName)
@@ -61,7 +62,7 @@ func step() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	# Warned: a weather on its way would take something worn.
 	var pending: WeatherData = sky.weather.pending if sky.weather.pending_in_s > 0.0 else null
-	if pending != null and pending != _warned_for and not (OwnVoice.busy(session, local_peer) and sky.weather.pending_in_s > HURRY_S):
+	if pending != null and pending != _warned_for and not (OwnVoice.must_wait(session, local_peer) and sky.weather.pending_in_s > HURRY_S):
 		var risky: Array[ItemData] = Equipo.at_risk(player.inventory, pending.id)
 		if not risky.is_empty():
 			_warned_for = pending
@@ -98,6 +99,6 @@ func _say(player: PlayerBody, line: String) -> void:
 	if screen_shown or line.is_empty():
 		return
 	if ConditionCheck.can_speak(player):
-		session.say_in_turn(player, line, LINE_S)
+		session.say_in_turn(player, line, LINE_S, true)
 	elif is_instance_valid(notice):
 		notice.show_line(line, LINE_S, HudNotice.Priority.ALERT)

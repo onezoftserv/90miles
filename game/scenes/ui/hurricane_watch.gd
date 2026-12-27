@@ -96,7 +96,7 @@ func step() -> void:
 		_keeper_id = id
 		_moment = &""
 	var now: StringName = moment()
-	if now == PASSED and _moment != PASSED and OwnVoice.busy(session, local_peer):
+	if now == PASSED and _moment != PASSED and OwnVoice.must_wait(session, local_peer):
 		return
 	if now != _moment and not now.is_empty():
 		_announce(keeper, now)

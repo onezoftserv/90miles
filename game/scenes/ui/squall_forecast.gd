@@ -72,10 +72,10 @@ func step() -> void:
 	_untold = _untold and now
 	if screen_shown or covered.call():
 		return
-	if _untold and not OwnVoice.busy(session, local_peer):
+	if _untold and not OwnVoice.must_wait(session, local_peer):
 		_untold = false
 		_announce()
-	if not _said_sunshower and _in_a_sunshower():
+	if not _said_sunshower and _in_a_sunshower() and not Hunt.after(session.body(local_peer)):
 		_say_sunshower()
 
 

@@ -13,6 +13,8 @@ extends Node
 ## a-su-hora: and for a sleeper to open their eyes.
 
 const LINE_S: float = 5.0
+## WeatherData's line for a weather that finds the patrol's people on the island.
+const GUARDS: StringName = &"guard_ashore_line"
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -58,19 +60,20 @@ func step() -> void:
 		_until_they_leave = false
 	elif not _until_they_leave or squad_ashore():
 		return
-	if OwnVoice.busy(session, local_peer):
+	var weather := WeatherManager.sky.weather.current if WeatherManager.sky != null else null
+	var field: StringName = field_for(weather) if weather != null else &""
+	# las-letras-en-su-sitio: what they say of the guards who are here does not wait for them to go.
+	if OwnVoice.busy(session, local_peer) if field == GUARDS else OwnVoice.must_wait(session, local_peer):
 		return
 	_was = now
-	var weather := WeatherManager.sky.weather.current if WeatherManager.sky != null else null
 	if weather == null:
 		return
-	var field: StringName = field_for(weather)
-	_until_they_leave = field == &"guard_ashore_line"
+	_until_they_leave = field == GUARDS
 	var line: PackedStringArray = weather.get(field)
 	var player: PlayerBody = session.body(local_peer)
 	if player != null and not line.is_empty():
 		var locale: String = CoopSession.locale_of(session)
-		_say(player, StringName("clima_%s_%s" % [weather.id, field]), Habla.of_pair(line, locale))
+		_say(player, StringName("clima_%s_%s" % [weather.id, field]), Habla.of_pair(line, locale), field == GUARDS)
 
 
 ## What starting `weather` is worth saying here and now, Spanish then English (empty: nothing).
@@ -94,7 +97,7 @@ func field_for(weather: WeatherData) -> StringName:
 		return &"sail_line"
 	if weather.patrols_in_port and not LaunchSight.boats_of(session).is_empty():
 		if squad_ashore() and not weather.guard_ashore_line.is_empty():
-			return &"guard_ashore_line"
+			return GUARDS
 		if can_leave and not weather.launch_line.is_empty():
 			return &"launch_line"
 		if not weather.guard_away_line.is_empty():
@@ -131,12 +134,12 @@ func _current_id() -> StringName:
 	return WeatherManager.sky.weather.current.id
 
 
-func _say(player: PlayerBody, key: StringName, line: String) -> void:
+func _say(player: PlayerBody, key: StringName, line: String, warns: bool = false) -> void:
 	last_line = line
 	if screen_shown or line.is_empty():
 		return
 	if ConditionCheck.can_speak(player):
 		last_line = OtrosOjos.say(session, key, line, CoopSession.locale_of(session))
-		session.say_in_turn(player, last_line, LINE_S)
+		session.say_in_turn(player, last_line, LINE_S, warns)
 	elif is_instance_valid(notice):
 		notice.show_line(line, LINE_S, HudNotice.Priority.ALERT)

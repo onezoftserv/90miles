@@ -55,7 +55,7 @@ Two pull requests (design D25): sections 1 to 6 with the frame, the man who know
 ## 7. His moments
 
 - [ ] 7.1 `PuercoPass.moments(plan, tuning)`, pure, after every other pass of `Crossing.launch`: the stretches of six quiet seconds as the spec says them, by the number of riders. How they were counted is in the project files (`v2-specs/facts/m3-passengers-at-sea.md`, "The seconds of a crossing"); one place says what the plan calls and for how long, whatever the row still shows, and the companions' `danger_called` stays as it is.
-- [ ] 7.2 `PuercoPoint`, open only while he is nervous, priority 1, `usable_by` within 14 px, after an open leak (`CrossingStove.leak_in_reach` is the pattern) and against the stove the nearer (both priority 1); the point closed and the clock stopped while the plan calls a danger (the one place of 7.1), and the clock while a leak is open or somebody is in the water; the squeal; what each gives and takes. `InteractPrompt.vessel_key` knows `PuercoPoint`, or the prompt lies over the pig and a face.
+- [ ] 7.2 `PuercoPoint`, open only while he is nervous, priority 1, `usable_by` within 14 px, after an open leak (`CrossingStove.leak_in_reach` is the pattern) and against the stove the nearer (both priority 1); the point closed and the clock stopped while the plan calls a danger (the one place of 7.1), and the clock while a leak is open or somebody is in the water; the squeal; what each gives and takes. The prompt goes under the hull, as every prompt aboard, off the pig and off every face.
 - [ ] 7.3 The row's line, once a run, in the last place of `crossing_hud.gd`; the prompt in `hud_text.tres`.
 - [ ] 7.4 Import, smoke and GUT pass.
 

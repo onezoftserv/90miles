@@ -1383,7 +1383,7 @@ func _covered_body(rect: Rect2) -> PlayerBody:
 # las-letras-en-su-sitio: the vessel the player rides, as it is drawn, in HUD pixels: its place in the water, not the
 # waves it goes over, so what stands under it does not nod. Empty ashore and in the water.
 func _hull_rect() -> Rect2:
-	var crossing := body.aboard_of() as Crossing
+	var crossing: Crossing = _ridden()
 	if crossing == null or crossing.route == null:
 		return Rect2()
 	var hull: Rect2 = CrossingRide.drawn_rect(crossing, maxi(CrossingRide.hull_at(crossing, body.position), 0))
@@ -1392,11 +1392,25 @@ func _hull_rect() -> Rect2:
 	return Rect2(from, (to_hud.call(canvas * hull.end) as Vector2) - from)
 
 
+# las-letras-en-su-sitio: the crossing whose vessel this player rides now, loose or tied down to it (PlayerBody.aboard_of
+# is of the loose ones: it says who can throw a thing over the side), or null.
+func _ridden() -> Crossing:
+	var session := CoopSession.of(body)
+	if session == null:
+		return null
+	var peer: int = session.peer_of(body)
+	for child: Node in session.get_children():
+		var crossing := child as Crossing
+		if crossing != null and not crossing.finished and crossing.peers().has(peer) and crossing.rider_state(peer) in [Crossing.Rider.ABOARD, Crossing.Rider.TIED] and crossing.vessel_of(peer).intact():
+			return crossing
+	return null
+
+
 # las-letras-en-su-sitio: the place of every prompt aboard: in the middle under the drawn `hull`, or, while the stern
 # line is out, beside it, for the fight and the fish are seen there by everybody.
 func _under_hull(hull: Rect2, box: Vector2) -> Rect2:
 	var at := Vector2(hull.get_center().x, hull.end.y + DECK_GAP_PX)
-	var crossing := body.aboard_of() as Crossing
+	var crossing: Crossing = _ridden()
 	var troll: CrossingTroll = crossing.troll
 	if troll.is_out():
 		var line: Vector2 = to_hud.call(troll.point.get_global_transform_with_canvas().origin)

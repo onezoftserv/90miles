@@ -90,6 +90,28 @@ func test_a_small_loss_of_animo_from_the_top_opens_no_row() -> void:
 	assert_false(row.visible, "for its time, and the last seconds after it came to rest")
 
 
+func test_two_friends_one_down_opens_the_row_from_the_top() -> void:
+	_start()
+	session.climate = ClimateState.new()
+	session.climate.phase = DataEnums.DayPhase.DAY
+	session._add_player(2)
+	var friend: PlayerBody = session.body(2)
+	friend.player_input.enabled = false
+	friend.set_physics_process(false)
+	friend.meters.solo = false
+	friend.meters.add(M.HEALTH, -friend.meters.health)
+	assert_true(friend.meters.downed)
+	friend.global_position = me.global_position + Vector2(7.0 * TILE, 0.0)
+	me.set_physics_process(false)
+	hud.meters.set_process(false)
+	for _step: int in 60:
+		me._tick_meters(0.1)
+		hud.meters.step(0.1)
+	assert_gt(me.meters.morale, MetersHud.MORALE_FULL)
+	assert_eq(hud.meters.why_key(M.MORALE), MeterWhy.FALLEN)
+	assert_true(hud.meters.bar_for(M.MORALE).visible, "that is no small loss")
+
+
 # --- going to sleep ----------------------------------------------------------------------------------
 
 func test_the_sleepers_lines_come_and_go_with_the_dark() -> void:
@@ -484,8 +506,11 @@ func test_the_storm_is_told_though_a_dog_hunts() -> void:
 	assert_eq(_said(), "", "with the dog there, not yet")
 	dog.state_id = PackHunt.State.DEN
 	HeldThoughts.of(me).step(FRAME)
+	watch.step()
 	assert_eq(_said(), LINE)
 	_read(SpeechBubble.read_s(LINE) + 0.3)
+	watch.step()
+	assert_eq(watch.told.back(), HurricaneWatch.PASSED)
 	assert_eq(_said(), watch.last_line)
 
 
@@ -501,6 +526,152 @@ func test_the_storm_that_waited_its_turn_is_told_though_the_hunt_begins_meanwhil
 	_read(SpeechBubble.read_s(LINE) + 0.3)
 	assert_eq(_said(), watch.last_line, "it goes before what can wait")
 	assert_eq(HeldThoughts.of(me).lines.size(), 1)
+
+
+# The run has the sky that the tests turn.
+func _under_the_sky() -> void:
+	_start()
+	WeatherManager.sky.weather.rolls_enabled = false
+	session.sky = WeatherManager.sky
+	session.climate = WeatherManager.sky.climate
+
+
+# Whoever tells news over them, off the run's own clock.
+func _teller(watch: Node) -> Node:
+	add_child_autofree(watch)
+	watch.set_process(false)
+	watch.call(&"bind", session, CoopSession.HOST_ID, null)
+	return watch
+
+
+func test_what_the_sky_does_is_told_as_it_is_when_the_hunt_is_over() -> void:
+	_under_the_sky()
+	var dog: Creature = _dog(Vector2(3.0, 0.0), PackHunt.State.STALK)
+	var squall := _teller(SquallForecast.new()) as SquallForecast
+	WeatherManager.sky.weather.forecast = true
+	assert_true(squall.is_forecast())
+	squall.step()
+	assert_null(HeldThoughts.of(me), "nothing is handed over that may be old by then")
+	WeatherManager.sky.weather.forecast = false
+	squall.step()
+	dog.state_id = PackHunt.State.DEN
+	squall.step()
+	assert_eq(_said() + squall.last_line, "", "the squall is here: nobody says that it will come")
+	dog.state_id = PackHunt.State.STALK
+	var norte := _teller(NorteWatch.new()) as NorteWatch
+	WeatherManager.sky.set_norte(1)
+	norte.step()
+	WeatherManager.sky.set_norte(2)
+	norte.step()
+	assert_null(HeldThoughts.of(me))
+	dog.state_id = PackHunt.State.DEN
+	norte.step()
+	assert_eq(_said(), norte.last_line, "told once it has let go")
+	assert_eq(norte.last_line, norte.tuning.line(2, "es"), "as it blows now")
+
+
+func test_which_way_a_far_thing_lies_is_worked_out_when_it_is_said() -> void:
+	_start()
+	var dog: Creature = _dog(Vector2(3.0, 0.0), PackHunt.State.STALK)
+	var sign := SmokeSigns.new()
+	sign.set_process(false)
+	add_child_autofree(sign)
+	sign.session = session
+	sign.local_peer = CoopSession.HOST_ID
+	assert_false(sign._say_once(&"", "Hay humo pa'l {rumbo}.", 0.0, 4.0, "norte"))
+	assert_null(HeldThoughts.of(me))
+	dog.state_id = PackHunt.State.DEN
+	assert_true(sign._say_once(&"", "Hay humo pa'l {rumbo}.", 0.0, 4.0, "sur"))
+	assert_eq(_said(), "Hay humo pa'l sur.", "they ran past it")
+
+
+func test_the_guards_in_the_rain_are_told_while_they_are_here() -> void:
+	_under_the_sky()
+	var keeper := TideKeeper.new()
+	keeper.name = TideKeeper.NAME
+	keeper.set_process(false)
+	keeper.set_physics_process(false)
+	session.add_child(keeper)
+	var boat := Creature.make(GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData)
+	boat.set_physics_process(false)
+	session.entities.add_child(boat)
+	boat.squad_state = PatrolRoute.Squad.ASHORE
+	boat.state_id = PatrolRoute.State.ALERT_SEARCH
+	assert_true(Hunt.after(me))
+	var watch := _teller(WeatherWatch.new()) as WeatherWatch
+	WeatherManager.sky.weather.start_weather(&"squall")
+	watch.step()
+	assert_eq(watch.field_for(WeatherManager.sky.weather.current), &"guard_ashore_line")
+	assert_ne(watch.last_line, "")
+	assert_eq(_said(), watch.last_line)
+
+
+func test_what_the_sea_and_the_wind_take_is_told_though_a_dog_hunts() -> void:
+	_under_the_sky()
+	_dog(Vector2(3.0, 0.0), PackHunt.State.STALK)
+	# The king tide, on the sandbar.
+	session.run_record.set_flag(MareaViva.FLAG)
+	var built := IslandLayout.build(load("res://resources/islands/sandbar.tres") as IslandLayoutData)
+	session.terrain = built.terrain
+	me.terrain = built.terrain
+	var keeper := TideKeeper.new()
+	keeper.name = TideKeeper.NAME
+	session.add_child(keeper)
+	keeper.setup(session, built, 7)
+	WeatherManager.sky.start_at(MareaViva.standard().from_s - 20.0)
+	keeper.step()
+	assert_true(Hunt.after(me))
+	assert_true(keeper.king_coming())
+	var marea := _teller(MareaWatch.new()) as MareaWatch
+	marea.step()
+	assert_ne(marea.last_line, "")
+	assert_eq(_said(), marea.last_line, "in a while the sea takes what lies on the sand")
+	_bubble().free()
+	# The hat, before a squall: it waits as long as there is time.
+	me.inventory.add(&"straw_hat", 1)
+	for slot: InventorySlot in me.inventory.slots:
+		slot.worn = slot.item_id == &"straw_hat"
+	var worn := _teller(WornWatch.new()) as WornWatch
+	var squall := GameState.content.get_entry(&"weather", &"squall") as WeatherData
+	WeatherManager.sky.weather.pending = squall
+	WeatherManager.sky.weather.pending_in_s = 50.0
+	worn.step()
+	assert_eq(_said(), "")
+	assert_null(HeldThoughts.of(me))
+	WeatherManager.sky.weather.pending_in_s = WornWatch.HURRY_S - 1.0
+	worn.step()
+	assert_ne(worn.last_line, "")
+	assert_eq(_said(), worn.last_line, "with the dog there: in a moment it is gone")
+	_bubble().free()
+	WeatherManager.sky.weather.pending_in_s = 0.5
+	var warned: String = worn.last_line
+	me.inventory.remove_id(&"straw_hat", 1)
+	worn.step()
+	assert_ne(worn.last_line, warned)
+	assert_eq(_said(), worn.last_line, "it is gone")
+
+
+func test_what_was_held_back_ashore_is_not_said_at_sea() -> void:
+	_start()
+	_dog(Vector2(3.0, 0.0), PackHunt.State.STALK)
+	session.say_in_turn(me, LINE)
+	var held: HeldThoughts = HeldThoughts.of(me)
+	assert_not_null(held)
+	CoopSession.fall_silent(me)
+	assert_null(HeldThoughts.of(me), "gone in that very frame, which on a guest still runs once more")
+	assert_eq(held.lines.size(), 0)
+
+
+func test_el_viejo_off_his_nest_and_an_iguana_at_bay_count_as_hunting() -> void:
+	_start()
+	for id: StringName in [&"el_viejo", &"iguana"] as Array[StringName]:
+		var beast: Creature = session.spawn_creature(GameState.content.get_entry(&"creatures", id) as CreatureData, session.to_local(me.global_position + Vector2(1.5 * TILE, 0.0)))
+		beast.set_physics_process(false)
+		assert_false(Hunt.after(me), "%s at rest" % id)
+		beast.state_id = int(NestGuard.State.RISE) if id == &"el_viejo" else int(PassiveFlee.State.BAY)
+		assert_true(Hunt.after(me), "%s is about to bite" % id)
+		assert_true(Hunt.is_on(beast))
+		beast.free()
 
 
 func test_what_hunts_is_seen_through_what_is_said() -> void:
@@ -613,6 +784,55 @@ func test_aboard_every_job_has_its_prompt_in_one_place_under_the_vessel() -> voi
 		middles[Vector2(floorf(rect.get_center().x / 2.0), rect.position.y)] = true
 	assert_gte(said.size(), 3, "%s" % [said.keys()])
 	assert_eq(middles.size(), 1, "one place for all of them: %s" % [middles.keys()])
+
+
+func test_who_is_tied_down_reads_the_prompt_in_that_same_place() -> void:
+	var crossing: Crossing = CrossingRig.make(self, &"raft", 1, 100.0, 90.0, [CrossingRig.beat(10.0, CrossingBeat.Kind.SQUALL_WARN), CrossingRig.beat(20.0, CrossingBeat.Kind.SQUALL)] as Array[RefCounted], [&"raft_vela"] as Array[StringName])
+	_watch(CoopSession.of(crossing))
+	var rider: PlayerBody = crossing.body_of(1)
+	rider.global_position = crossing.deck_center()
+	await wait_physics_frames(2)
+	hud.prompt.tick(FRAME)
+	assert_eq(hud.prompt.target, crossing._lash)
+	var loose: Vector2 = Vector2(hud.prompt.prompt_rect().get_center().x, hud.prompt.prompt_rect().position.y).floor()
+	crossing.tie(1)
+	await wait_physics_frames(2)
+	hud.prompt.tick(FRAME)
+	assert_eq(hud.prompt.target, crossing._lash)
+	assert_eq(Vector2(hud.prompt.prompt_rect().get_center().x, hud.prompt.prompt_rect().position.y).floor(), loose, "%s" % [hud.prompt.lines()])
+	# The sail has to come down, and a lone rider does it from where they are tied, off the lashings and the mast.
+	CrossingRig.run(crossing, 11.0)
+	assert_true(crossing.sail.must_furl(crossing))
+	rider.global_position = Vector2(crossing.deck_rect().end.x - 2.0, crossing.deck_rect().position.y + 4.0)
+	crossing.sail.mast._physics_process(FRAME)
+	crossing.sail.seat._physics_process(FRAME)
+	assert_true(crossing.sail.seat.usable_by(rider))
+	await wait_physics_frames(2)
+	hud.prompt.tick(FRAME)
+	assert_eq(hud.prompt.target, crossing.sail.seat, "%s" % [hud.prompt.lines()])
+	assert_gte(hud.prompt.prompt_rect().position.y, hud.prompt._hull_rect().end.y, "not over the head, on the sea ahead")
+
+
+func test_nobody_is_untied_by_a_hold_under_a_swell_that_is_called_meanwhile() -> void:
+	var tuning: SwellTuning = SwellTuning.standard()
+	var crossing: Crossing = CrossingRig.make(self, &"raft", 1, 100.0, 90.0, [CrossingBeat.create(20.0, CrossingBeat.Kind.SWELL, 0, CrossingBeat.Side.WEST)] as Array[RefCounted])
+	_watch(CoopSession.of(crossing))
+	crossing.tie(1)
+	me.auto_advance = false
+	me.intent = MoveIntent.new()
+	me.advance(FRAME)
+	CrossingRig.run(crossing, 20.0 - tuning.lead_s - 0.5)
+	assert_null(crossing.swell.coming(crossing), "not called yet")
+	assert_true(crossing._lash.usable_by(me))
+	me.global_position = crossing._lash.global_position
+	me.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+	for step: int in 20:
+		me.advance(CrossingRig.STEP_S)
+		crossing.advance(CrossingRig.STEP_S)
+		if step == 4:
+			assert_gt(me.interaction_hold.progress_s, 0.0, "they were untying themselves")
+	assert_not_null(crossing.swell.coming(crossing))
+	assert_eq(crossing.rider_state(1), Crossing.Rider.TIED, "the ring went, and so did the untying")
 
 
 # A solo rider at the stern line, with a fish that bites at 10 s.

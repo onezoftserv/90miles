@@ -290,9 +290,10 @@ func row_shown(meter: DataEnums.Meter) -> bool:
 
 
 # las-letras-en-su-sitio: whether something besides its value holds the Ánimo row on show: visions, a mourning, what
-# a rest did to it, or a night alone in the dark, which takes from it until morning and is told beside it.
+# a rest did to it, or what takes from it until somebody does something and is told beside it: a night alone in the
+# dark, a friend who is down.
 func _morale_marked() -> bool:
-	return _bill.change_of(DataEnums.Meter.MORALE) != 0 or why_key(DataEnums.Meter.MORALE) == MeterWhy.ALONE or (is_instance_valid(_meters) and (_meters.hallucinating or Luto.carries(_meters)))
+	return _bill.change_of(DataEnums.Meter.MORALE) != 0 or why_key(DataEnums.Meter.MORALE) in [MeterWhy.ALONE, MeterWhy.FALLEN] or (is_instance_valid(_meters) and (_meters.hallucinating or Luto.carries(_meters)))
 
 
 ## The rows on show, top to bottom.

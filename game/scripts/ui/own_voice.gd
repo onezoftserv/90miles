@@ -15,6 +15,16 @@ static func busy(session: CoopSession, peer_id: int) -> bool:
 	return in_talk(session) or has_bubble(session, peer_id)
 
 
+## las-letras-en-su-sitio (art-pass "Thoughts wait while something hunts"): whether a thought of `peer_id`'s player must
+## wait: they are busy, or something hunts them. Whoever has the news keeps it until then, as what was so when the hunt
+## began may be so no more, or lie another way.
+static func must_wait(session: CoopSession, peer_id: int) -> bool:
+	if busy(session, peer_id):
+		return true
+	var player: PlayerBody = session.body(peer_id) if is_instance_valid(session) else null
+	return player != null and ConditionCheck.can_speak(player) and Hunt.after(player)
+
+
 ## Whether somebody is talking to this screen's player on `session`'s talk panel.
 static func in_talk(session: CoopSession) -> bool:
 	return _open_panel(session) != null

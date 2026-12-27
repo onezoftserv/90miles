@@ -2776,9 +2776,10 @@ func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_
 
 
 ## acaba-de-decirlo: puts `text` over `speaker` once what they are saying has been read: at once when they say
-## nothing. For what can wait (the sky, the tide, smoke far off). A danger, an answer and a chat phrase go
+## nothing. For what can wait (the sky, an island seen first, smoke far off). A danger, an answer and a chat phrase go
 ## through show_bubble, which waits for nobody; what one of those cuts short here is said after it.
 ## las-letras-en-su-sitio: and it waits while something hunts whoever would say it, unless it `warns` of a danger too.
+## Whoever has news that may be old by then asks first (OwnVoice.must_wait).
 func say_in_turn(speaker: Node2D, text: String, show_s: float = SpeechBubble.SHOW_S, warns: bool = false) -> void:
 	if not warns and Hunt.after(speaker as PlayerBody):
 		var waiting := SpeechBubble.Waiting.new()
@@ -2837,6 +2838,9 @@ static func fall_silent(speaker: Node2D) -> void:
 		up.queue_free()
 	var held: HeldThoughts = HeldThoughts.of(speaker)
 	if held != null:
+		# At once: a guest's departure comes in the frame's own beginning, and it would still speak in that frame.
+		held.lines.clear()
+		speaker.remove_child(held)
 		held.queue_free()
 
 
