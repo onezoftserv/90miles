@@ -359,7 +359,7 @@ The prompt SHALL sit centred over its target at whole pixels, its bottom edge ju
 - **THEN** its verb, what it names and its seconds stand on the row the first two take without them
 
 ### Requirement: Prompt verbs and targets
-A prompt's verb, and its target where no content name applies, SHALL come from the HUD text file under the prompt id the interactable sets; the target is the content name where one exists: the item lying there, the site's recipe, the item a structure yields, the creature, the player to drag or pull. An interactable that hides what it holds names only itself; one with no prompt id shows the key alone. Solo the same.
+A prompt's verb, and its target where no content name applies, SHALL come from the HUD text file under the prompt id the interactable sets; the target is the content name where one exists: the item lying there, the site's recipe, the item a structure yields, the creature, the player to drag or pull. The name of an item lying there that begins with an article SHALL read with that article in small letters, as in the middle of a sentence ("Recoger una botella con papeles", "Pick up the songbook"); every other name keeps its capital. An interactable that hides what it holds names only itself; one with no prompt id shows the key alone. Solo the same.
 
 #### Scenario: The sandbar's prompts
 - **GIVEN** a solo player on the sandbar
@@ -375,6 +375,11 @@ A prompt's verb, and its target where no content name applies, SHALL come from t
 - **GIVEN** an interactable whose scene marks it as hiding what it holds, with an item inside
 - **WHEN** a solo player stands within reach
 - **THEN** the prompt shows its own verb and label and never the item's name
+
+#### Scenario: Solo, a paper on the sand
+- **GIVEN** a solo player, offline, beside a songbook lying on the sand
+- **WHEN** its prompt is drawn in Spanish, and then in English
+- **THEN** it reads "[E] Recoger el cancionero", and then "[E] Pick up the songbook"
 
 ### Requirement: Hold ring
 For a candidate with a hold time above 0, a 10 px ring left of the prompt's key SHALL fill from the moment this peer's interact press starts on it until the hold time has passed. Until release the prompt and ring stay on that target even when another comes nearer, and empty once it is beyond reach and the slack, as the host's hold does. Instant interactions show no ring. On a client the ring is timed by its own press and may fill first. In solo the ring and the hold run on the same frames.
@@ -927,7 +932,7 @@ With no teammate in reach the line ends with "· [G] Soltar" instead, when it fi
 - **THEN** it ends with "[G] Al agua"
 
 ### Requirement: Hand-over refusals and floats
-A refused hand-over SHALL show a line from `hud_text.tres` on the refusal line: "%s no puede con más peso." for a receiver at the weight limit and "%s no tiene dónde meterlo." for one with no slot, each naming the receiver; "Eso es tuyo, no se da." for a keepsake; "En plena travesía no se puede." on a crossing; and "Ahora no se puede." for anything else. A hand-over the host makes SHALL float "-1 <item>" over the giver and "+1 <item>" over the receiver on every peer that shows them, with the item's name from its content file, in the change floats' place and manner.
+A refused hand-over SHALL show a line from `hud_text.tres` on the refusal line: "%s no puede con más peso." for a receiver at the weight limit and "%s no tiene dónde meterlo." for one with no slot, each naming the receiver; "Eso es tuyo, no se da." for a keepsake; "En plena travesía no se puede." on a crossing; and "Ahora no se puede." for anything else. A hand-over the host makes SHALL float "-1 <item>" over the giver and "+1 <item>" over the receiver on every peer that shows them, with the item's name from its content file, in the change floats' place and manner. A cup the receiver drinks from the hand floats "-1 <item>" over the giver and "¡Pa' dentro!" ("Down it goes!") over the receiver.
 
 A stack that may not be set down SHALL say why in the same place: "Eso es tuyo, no se suelta.", "Lo llevas puesto. Quítatelo primero.", "Aquí se lo traga el mar. Suéltalo en tierra.", and on a crossing the line above for what never leaves the hand there, for a rider tied down and for one in the water. With exactly 1 player only these can appear.
 
@@ -1044,7 +1049,7 @@ While the card button (`item_card`) is held and the selected slot holds an item,
 - **THEN** the card is on show from the tap until they walk away
 
 ### Requirement: The card says only what the run does
-The card SHALL show a row only for item data the simulation acts on. What gear changes is shown in one row: led by "Puesto:" for an item with an equip slot (dim until it is worn) or "Encima:" for an item that works carried, it lists each holder-scoped modifier the tuning has a word for ("calor -30%", "nadar +30%", "calor +20% en tierra"), a SET told against the stat's usual value where the card knows it ("sed al nadar -33%"), and "la turbonada se lo lleva" for an item a weather knocks off. A stat that only happens in one place does not repeat the place. An item that roasts SHALL have a row with the seconds it takes and what it becomes ("Candela 20 s: Pescado asado"), and one that dries a row with what the sun makes of it. Food that has turned SHALL be told as what it is now: its state in the title ("Pescado crudo (pasao)"), its uses with what eating it gives and does in that state, and in place of the fresh food's clock "Pasao: le quedan 5 min" or "Podrío: no te lo comas"; rotten food's card names no roasting, no drying and no recipe that takes no rotten food. Fields the simulation does not read SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
+The card SHALL show a row only for item data the simulation acts on. What gear changes is shown in one row: led by "Puesto:" for an item with an equip slot (dim until it is worn) or "Encima:" for an item that works carried, it lists each holder-scoped modifier the tuning has a word for ("calor -30%", "nadar +30%", "calor +20% en tierra"), a SET told against the stat's usual value where the card knows it ("sed al nadar -33%"), and "la turbonada se lo lleva" for an item a weather knocks off. A stat that only happens in one place does not repeat the place. An item that roasts SHALL have a row with the seconds it takes and what it becomes ("Candela 20 s: Pescado asado"), and one that dries a row with what the sun makes of it. Food that is fresh says how long it stays so, and what comes after ("Fresco: 54 s más, después alimenta la mitad"). Food that has turned SHALL be told as what it is now: its state in the title ("Pescado crudo (pasao)"), its uses with what eating it gives and does in that state, and in place of the fresh food's clock "Pasao: le quedan 5 min" or "Podrío: no te lo comas"; rotten food's card names no roasting, no drying and no recipe that takes no rotten food. Fields the simulation does not read SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
 
 #### Scenario: An item that never spoils
 - **GIVEN** an item whose spoilage field is 0 or missing
@@ -1052,9 +1057,9 @@ The card SHALL show a row only for item data the simulation acts on. What gear c
 - **THEN** there is no spoilage row
 
 #### Scenario: A stack with freshness left
-- **GIVEN** an item that keeps 240 s in a slot with 90 s left
+- **GIVEN** an item that keeps 240 s in a slot with 150 s left
 - **WHEN** its card shows
-- **THEN** an orange row says 90 s are left of 4 min
+- **THEN** an orange row says "Fresco: 54 s más, después alimenta la mitad"
 
 #### Scenario: The hat in the bag and on the head
 - **GIVEN** a yarey hat in a slot, not worn
@@ -1122,7 +1127,7 @@ A raft's launch prompt SHALL add the line "Entera: las amarras aguantan." ("Whol
 - **THEN** the line shows at 100 and at 90 and not at 89 or 40
 
 ### Requirement: The prompt steps aside while the player works
-While the local player holds a timed interaction on a target that is not a player, or builds at a site whose inputs are all in, the interact prompt SHALL show only its first line (at a staged build, the stage's line, since the bar beside it is that stage's) and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds. What the player's own hand does where they stand (a line, a net, a spear, a trap) keeps its prompt over their head, so the water or the sand in front of them is seen. On release it returns over the target with all its lines.
+While the local player holds a timed interaction on a target that is not a player, or builds at a site whose inputs are all in, the interact prompt SHALL show only its first line (at a staged build, the stage's line, since the bar beside it is that stage's), "Sin fuerzas: come o descansa." for whoever builds with no energy left (in the name's place where the build has no stages), and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds. What the player's own hand does where they stand (a line, a net, a spear, a trap) keeps its prompt over their head, so the water or the sand in front of them is seen. On release it returns over the target with all its lines.
 
 #### Scenario: One player climbs a palm
 - **GIVEN** one player offline at a palm, the prompt over the palm
@@ -1139,6 +1144,11 @@ While the local player holds a timed interaction on a target that is not a playe
 - **GIVEN** one offline player with all of the second stage's materials in
 - **WHEN** they hold interact
 - **THEN** the prompt reads the stage ("Etapa 2/4: …") and that stage's percentage
+
+#### Scenario: Solo, working worn out
+- **GIVEN** the same player with no energy left
+- **WHEN** they hold interact
+- **THEN** "Sin fuerzas: come o descansa." stands between the two for as long as they work so
 
 ### Requirement: The launch names who stays
 A launch prompt SHALL add one line naming each companion who joined the party and whom the launch would leave on the island. This covers a built raft's launch prompt and the prompt of a carrier ready to take riders. A companion stays when it stands beyond the route's boarding radius of the launch point, or when the vessel would have no room for it after the players who would ride and the companions before it (the boarding rule). The line comes from the HUD text file and fits one line of the prompt:
@@ -1240,12 +1250,12 @@ The meters panel SHALL show a row "Envenenao" while its player is poisoned and a
 - **THEN** "Envenenao" shows, then goes
 
 ### Requirement: The card says a status's risk
-A use whose effect poisons, burns, cuts or brings visions SHALL say it on its card's use line: the status's word ("veneno"), or "A veces veneno" when it is a chance. The card and the effect line SHALL say each status once, however many of the use's effects can bring it, and only while one of them can reach the player it would land on: the red tide's poison while the red tide is on, a raw fish's on anyone but a Pescador. What picking an item up does reads once on its warning row ("Ojo al cogerlo: quemadura").
+A use whose effect poisons, burns, cuts or brings visions SHALL say it on its card's use line: the status's word ("veneno"), or "A veces veneno" when it is a chance, with what it takes and for how long after it ("A harm says how bad"). The card and the effect line SHALL say each status once, however many of the use's effects can bring it, and only while one of them can reach the player it would land on: the red tide's poison while the red tide is on, a raw fish's on anyone but a Pescador. What picking an item up does reads once on its warning row ("Ojo al cogerlo: quemadura").
 
 #### Scenario: Raw fish
 - **GIVEN** a raw fish's card
 - **WHEN** it shows
-- **THEN** its use line says "A veces veneno"
+- **THEN** its use line says "veneno" with its odds, "Salud -20" and "30 s"
 
 #### Scenario: Solo, a cooked fish on a clean shore
 - **GIVEN** a solo player with a cooked fish on an island without the red tide
@@ -1305,7 +1315,7 @@ Every line the notice row shows SHALL have a rank: a refusal (the answer to the 
 - **THEN** the warning stays on the row the whole time
 
 ### Requirement: Launch warning from a carried item
-While the selected item's use starts a route, its line SHALL name who that launch would leave ashore: each teammate on the island within the route's boarding radius who could not ride, then each companion the launch would leave, in the a-bordo stay line ("Papo se queda"). It never refuses the use. Solo, only companions can be named.
+While the selected item's use starts a route, its line SHALL name who that launch would leave ashore: each friend on the island who would not ride (escape-routes "A launch that leaves a friend ashore"), however far they stand, then each companion the launch would leave, in the a-bordo stay line ("Papo se queda"). It never refuses the use. Solo, only companions can be named.
 
 #### Scenario: A teammate without a board
 - **GIVEN** a host holding a rigged board and a client beside them with none
@@ -1313,13 +1323,18 @@ While the selected item's use starts a route, its line SHALL name who that launc
 - **THEN** it names the client as staying
 
 ### Requirement: A cure shows while it is needed
-A strip slot SHALL wear a green frame that breathes once a second, and a small steady cross in its corner, while its item has a use that cures a status the player has now (an effect that cures that status), and SHALL drop both the moment the status ends. With "Reducir destellos" on, the frame SHALL hold steady instead. It is drawing only: it reads the statuses every peer already has, so a solo player, the host and every client see it alike.
+A strip slot SHALL wear a green frame that breathes once a second, and a small steady cross in its corner, while its item has a use that cures a status the player has now (an effect that cures that status), and SHALL drop both the moment the status ends. With "Reducir destellos" on, the frame SHALL hold steady instead. At sea, where no use is allowed, no slot SHALL wear them, and the player's balsero does not name the thing in the bag as the cure. It is drawing only: it reads the statuses every peer already has, so a solo player, the host and every client see it alike.
 
 #### Scenario: A lone player bleeding with a sábila
 - **GIVEN** one offline player carrying a sábila and a coconut, not bleeding
 - **WHEN** they start to bleed
 - **THEN** the sábila's slot wears the breathing frame and the cross, and the coconut's does not
 - **AND** when the bleeding ends the frame and the cross are gone
+
+#### Scenario: Solo, bleeding at sea
+- **GIVEN** a lone rider on a crossing who bleeds and carries a sábila
+- **WHEN** the strip is drawn
+- **THEN** no slot wears the frame; it does once they are ashore
 
 #### Scenario: Reduced flashes
 - **GIVEN** "Reducir destellos" is on
@@ -1340,12 +1355,17 @@ The item's description SHALL take the rows the card's other rows leave, up to th
 - **THEN** the numbers show and the description does not
 
 ### Requirement: The launch's strength warning
-The launch prompt of a built raft or of a carrier ready to ride SHALL add the line "Débil: si caes, nadas poco." ("Weak: fall in, you won't last.") while the player reading it has less than 30 energy: a fall into the sea costs 10, and under 20 a swimmer is the sharks' first choice. Each peer reads its own player. The line never refuses the launch. With exactly 1 player, offline, the rule is the same.
+The launch prompt of a built raft or of a carrier ready to ride SHALL add the line "Débil: si caes, nadas poco." ("Weak: fall in, you won't last.") while the player reading it has less than 30 energy: a fall into the sea costs 10, and under 20 a swimmer is the sharks' first choice. Each peer reads its own player. While the player reading it has less Sed or Hambre than a body needs to mend (50) and carries something that really gives it (not what has rotted, nor sea water or rum, nor what they lack the tool to open, nor a plant the party has not named), the prompt SHALL also add "Come y toma antes de zarpar." ("Eat and drink before you sail."), since nothing in the bag can be used at sea. Neither line refuses the launch. With exactly 1 player, offline, the rule is the same.
 
 #### Scenario: Solo, straight from the build
 - **GIVEN** one offline player with 12 energy beside their built raft
 - **WHEN** the prompt is drawn
 - **THEN** its lines include "Débil: si caes, nadas poco."; with 30 energy it does not
+
+#### Scenario: Solo, thirsty with a coconut in the bag
+- **GIVEN** one offline player with 40 thirst and a coconut beside their built raft
+- **WHEN** the prompt is drawn
+- **THEN** its lines include "Come y toma antes de zarpar."; with 80 thirst and 80 hunger, or with an empty bag, or with nothing but a rotten fish or a bottle of rum, it does not
 
 ### Requirement: A gamepad's buttons by its maker's names
 Every gamepad button the game names SHALL read as the gamepad used last prints it: Xbox names, PlayStation shapes and names, or Nintendo names, told by the gamepad itself; any other gamepad reads as Xbox. "Cambiar teclas" SHALL let the player pick one of the three instead, kept across launches. The place of each action on the gamepad does not change. Solo the same.
@@ -1608,25 +1628,25 @@ Ashore, the item line of a weapon SHALL name the key that hits ("[Espacio] Pegar
 - **THEN** the line reads "Machete · [Espacio] Pegar · [G] Soltar"
 
 ### Requirement: The crafting list says how long the work takes
-The highlighted recipe's lines SHALL end, for work of 4 s or more, with how long it takes this player as they are now ("Toma 20 s", "Takes 20 s"): their tools, skill, wet hands and strength counted, as the work itself counts them. A fire or a rain catcher, built where the player stands, says it too; what is built in stages does not. Solo the same.
+The highlighted recipe's lines SHALL end, for work of 4 s or more, with how long it takes this player as they are now ("Toma 20 s", "Takes 20 s"), and in the same line what it takes from them, from 5 points up ("Toma 20 s · Energía -10"): their tools, skill, wet hands and strength counted, as the work itself counts them; wet hands that make it longer are named ("Toma 45 s, manos mojás"). To whoever has no energy left it says so under it. A fire or a rain catcher, built where the player stands, says it too; what is built in stages does not. Solo the same.
 
 #### Scenario: Solo, rested and worn out
 - **GIVEN** a solo player at the bench with "Torcer soga" highlighted
 - **WHEN** they are rested, and then with no energy left
-- **THEN** it says "Toma 20 s" and then "Toma 80 s"
+- **THEN** it says "Toma 20 s · Energía -10" and then "Toma 80 s", with "Sin fuerzas: come o descansa." under it
 
 #### Scenario: Solo, the first fire
 - **GIVEN** a solo player at the bench whose list has just opened on "Fogata"
 - **WHEN** they have no lighter, and then with one in the bag
-- **THEN** it says "Toma 30 s" and then nothing about time
+- **THEN** it says how long and what energy, and then nothing about either
 
 ### Requirement: A long hold says its seconds
-A prompt whose hold takes this player 4 s or more SHALL say them before the hold begins, rounded up, at the end of what it names ("[E] Armar Fogatica (12 s)"; in brackets already, "candado (suena, 8 s)"). They are the seconds the ring counts, tool and skill included, whoever sets them: the thing, a structure (a pot on the fire) or what is in the hand (a line, a net). They never cost the prompt one row more. A shorter hold says nothing. Solo the same.
+A prompt whose hold takes this player 4 s or more SHALL say them before the hold begins, rounded up, at the end of what it names ("[E] Armar Fogatica (12 s)"; in brackets already, "candado (suena, 8 s)"). They are the seconds the ring counts, tool and skill included, whoever sets them: the thing, a structure (a pot on the fire) or what is in the hand (a line, a net). They stand in one pair of brackets with why wet hands make them longer and with the energy the hold takes ("A hold says its price"). They never cost the prompt one row more. A shorter hold says no seconds. Solo the same.
 
 #### Scenario: Solo, the fogatica
 - **GIVEN** a solo player with driftwood and dry grass on clear sand
 - **WHEN** the prompt offers the fogatica, and again with a lighter in the bag
-- **THEN** it reads "[E] Armar Fogatica (12 s)" and then "[E] Armar Fogatica"
+- **THEN** it reads "[E] Armar Fogatica (12 s, Energía -10)" and then "[E] Armar Fogatica"
 
 #### Scenario: Solo, the line in hand
 - **GIVEN** a solo player with the fishing line in hand, standing by deep water
@@ -1809,12 +1829,17 @@ When the use button is refused because of a condition of the item in hand, the n
 - **THEN** none of them answers "Ahora no se puede."
 
 ### Requirement: A use that leaves the island says so and is held
-An item whose use starts a way off the island SHALL name it on the bag line by where it takes the player ("Irse a nado" for the binoculars, "Zarpar" for the sail board), and the use SHALL be a hold of 1.5 s, as the other ways off are. A tap changes nothing and reads that the key is held. Exactly 1 player, offline, the same.
+An item whose use starts a way off the island SHALL name it on the bag line by where it takes the player ("Irse a nado" for the binoculars, "Zarpar" for the sail board), and the use SHALL be a hold of 1.5 s. A tap changes nothing and reads that the key is held. With "Un toque en vez de mantener la tecla" on, as on a phone's first launch, the tap begins the 1.5 s by itself, the ring on the slot shows them, and a second tap before they are over stops it. Exactly 1 player, offline, the same.
 
 #### Scenario: Solo, a tap to look through the binoculars
-- **GIVEN** one offline player, rested, on a clear day, with the binoculars in hand
+- **GIVEN** one offline player, rested, on a clear day, with the binoculars in hand and "Un toque en vez de mantener la tecla" off
 - **WHEN** they tap the use button
 - **THEN** they are still on the island, and the notice says to hold it
+
+#### Scenario: Solo, one press instead of holding
+- **GIVEN** exactly one offline player with that option on and the binoculars in hand
+- **WHEN** they tap the use button, and tap it again within 1.5 s
+- **THEN** they are still on the island; with no second tap they swim for the next cay
 
 #### Scenario: Solo, held
 - **WHEN** they hold it for 1.5 s
@@ -1855,3 +1880,131 @@ While this player's goal row says to set off, and the raft's work does not come 
 - **GIVEN** a player a soldier leads past the raft
 - **WHEN** their HUD is drawn
 - **THEN** it shows no prompt
+
+### Requirement: One name for a way off
+The item card SHALL name a use that starts a way off the island with the same words as the bag line ("Irse a nado", "Zarpar"). Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, the binoculars' card
+- **GIVEN** exactly one offline player with the binoculars selected
+- **WHEN** they open the card
+- **THEN** its use begins with "Irse a nado", as the line over the bag does
+
+### Requirement: A whole raft with a name
+The work point of a beached raft at its maximum SHALL read "Ponerle algo a" and the raft's name when it has one ("Ponerle algo a La Ya Casi"; "Fit something to La Ya Casi"), and "Arreglar" and the name while there is something to mend. Exactly 1 player, offline, the same.
+
+#### Scenario: Solo, a whole raft with a name
+- **GIVEN** one offline player whose raft is called La Ya Casi
+- **WHEN** they stand at its work point with the raft at 100, and with it at 40
+- **THEN** the prompt reads "[E] Ponerle algo a La Ya Casi", and "[E] Arreglar La Ya Casi"
+
+### Requirement: News is read between two pages
+A page waiting for the notice row SHALL NOT go over news that is on show (a level gained, a recipe learned, what the landing cost the raft): it comes when the news has had its time. An alert SHALL still go over both at once, and a page that answers the player's own press SHALL still show at once. Each player's own screen, the same with exactly 1 player, offline.
+
+#### Scenario: Solo, a level gained at sea
+- **GIVEN** one offline player landing with a level gained at sea on an island that has a way off to tell of and a fork ahead
+- **WHEN** the picture comes
+- **THEN** they read the level for all its time, and then the pages, one after the other
+
+#### Scenario: Solo, news in the middle of a page
+- **GIVEN** one offline player reading the first of two pages
+- **WHEN** they gain a level
+- **THEN** the page ends, the level is said for all its time, and the second page comes after it
+
+#### Scenario: Solo, crabs over news
+- **GIVEN** one offline player reading that they gained a level, with a page waiting
+- **WHEN** the crabs come
+- **THEN** the row says so at once, and then the rest
+
+### Requirement: The prompt walks to its place
+When the interact prompt goes to another place over the same thing (from over the head to under the work as a hold starts, and back as it ends), its drawing SHALL walk there in about a tenth of a second instead of jumping. A prompt that appears, or that names another thing, SHALL rise 2 px into its place. A camera or a target that moves, and a prompt that gains or loses a line, are no jump. The prompt's rect SHALL be the final one from the first frame, so clicks, the pieces that keep clear of it and the press itself wait for nothing. A speech bubble that has to give way to the prompt SHALL walk to its new place too, and the change floats over a player SHALL start above a prompt that stands in their way. Drawing only. Solo the same.
+
+#### Scenario: Solo, a hold starts
+- **GIVEN** a solo player, offline, beside a palm with the prompt over it
+- **WHEN** they hold interact
+- **THEN** the prompt's drawing goes down past the player to its place under the work within 0.1 s, and the hold counts from the press
+
+#### Scenario: Solo, walking past two things
+- **WHEN** a solo player, offline, walks from one pick-up to the next
+- **THEN** the prompt rises 2 px into its place over the second one
+
+#### Scenario: Solo, what the climb cost
+- **GIVEN** a solo player, offline, with the prompt over their head
+- **WHEN** "-5 Energía" floats over them
+- **THEN** it rises from above the prompt and no part of it is behind the prompt
+
+### Requirement: A hold ends with a finish
+When a timed hold is seen through, its full ring SHALL show in cream and 1 px bigger for 0.1 s where it was, even when the prompt goes with the work. With "Reducir destellos" on it keeps its sun yellow. A ring let go before its end SHALL drain in 0.1 s. The hold's own count SHALL not change: it is empty the moment the press is let go. Drawing only. Solo the same.
+
+#### Scenario: Solo, the climb is done
+- **GIVEN** a solo player, offline, holding interact on a palm
+- **WHEN** the 2 s are up
+- **THEN** the ring stands whole in cream for 0.1 s and the coconut is theirs on the same frame as before
+
+#### Scenario: Solo, let go halfway
+- **WHEN** a solo player, offline, lets go with the ring half full
+- **THEN** the ring drains within 0.1 s and no coconut was taken
+
+### Requirement: A refused item shakes and a spent one dips
+When a use, a hand-over or a setting down of the selected item is refused, its icon in the strip SHALL shake sideways in whole pixels for about a seventh of a second, besides the line that says why. When a slot shows less of the same item than before (a smaller count, or a tool with fewer uses), its icon SHALL dip 2 px and come back within 0.1 s; when the last of it goes, its icon dips out of the slot and thins away. A gain keeps its hop, and the first showing after the strip is bound is no change. Drawing only. Solo the same.
+
+#### Scenario: Solo, a stick is no food
+- **GIVEN** a solo player, offline, with driftwood selected
+- **WHEN** they press use
+- **THEN** the driftwood's icon shakes and the notice row says why
+
+#### Scenario: Solo, eating
+- **GIVEN** a solo player, offline, with two coconuts in a slot
+- **WHEN** they eat one, and then the other
+- **THEN** the icon dips the first time, and the second time it dips out and the slot is empty
+
+### Requirement: The launch says where the mending is
+While this player's goal row says to mend the raft, the prompt of a built raft's launch SHALL add the line "Pa' remendar, párate más al <rumbo>." ("To mend it, stand farther <heading>."), before what it says of the raft's state, where the heading is the way from the player's cell to the cell the raft is worked from, one of the eight the game names. The launch stays the player's to press. The line is not there while the goal is another, on a raft that refuses another trip (her work answers from anywhere), nor on the prompt of her work. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, a loose raft
+- **GIVEN** one offline player with the raft at 40 of 100 and something in reach to mend her with
+- **WHEN** they stand on any cell where her launch has the button, and take one step the way the line says
+- **THEN** the button is the mending's, without that line
+
+#### Scenario: Solo, nothing to mend
+- **GIVEN** the same player with the raft at 100, and then at 10
+- **WHEN** they stand in her middle
+- **THEN** the line is not there
+
+### Requirement: A hold says its price
+A prompt whose hold takes energy SHALL say how much before it is pressed, the way every effect is written: "Cavar (5 s, Energía -5)". It counts what the hold takes in this place and with what is in the hand: a dig bare-handed, a palm climbed, a nest kicked, a fire by friction (none with a lighter), and each stage of a raft ("Esta etapa: Energía -30, Sed -8", thirst included). A price under 5 is left out, but for a raft's stage, whose row says what is left of it from 1 point up. The craft list says the time and the price of what is picked in one line ("Toma 20 s · Energía -10"). Wet hands that slow a job say so in the same brackets ("18 s, manos mojás, Energía -10"). A player with less energy than the job asks reads what it will really take from them, and the seconds with the part they will work worn out. A player with no energy pays none of it and works slower: the prompt says that instead ("Sin fuerzas: come o descansa."), and keeps saying it while they work, under the stage's name or the key that lets go of the job; the thirst that the slower work takes is said all the same. Each peer reads it for its own player. With exactly 1 player, offline, the same.
+
+#### Scenario: Solo, digging by hand
+- **GIVEN** one offline player with 50 energy and nothing in the hand beside a mound
+- **WHEN** the prompt is drawn
+- **THEN** it says "Energía -5" beside the seconds, and the dig takes 5
+
+#### Scenario: Solo, a raft stage
+- **GIVEN** one offline player beside a raft site whose first stage has its materials
+- **WHEN** the prompt is drawn
+- **THEN** a row says "Esta etapa: Energía -30, Sed -8", and working it to its end takes that
+
+#### Scenario: Solo, worn out
+- **GIVEN** the same player with 0 energy
+- **WHEN** the prompt is drawn
+- **THEN** it reads "Sin fuerzas: come o descansa." and "Esta etapa: Sed -27", with no energy in it
+
+#### Scenario: Solo, strength for half of it
+- **GIVEN** one offline player with 5 energy at a job of 20 s that takes 10
+- **WHEN** the prompt is drawn
+- **THEN** it says 5, and more seconds than 20
+
+### Requirement: A harm says how bad
+Where an effect line or a card says that something may poison or harm, it SHALL say by how much and for how long: "A veces veneno (Salud -20 en 30 s)". The card, which has the room, says the odds too: "A veces veneno (30 %: Salud -20 en 30 s)". A cut says what the wound takes until it dries ("sangrado (Salud -12 en 120 s)"). On a row with no room for all of it the harm goes first and what one gains is left out first. The lagoon's water says what a drink of it does before it is pressed, as an item does. Solo the same.
+
+#### Scenario: Solo, a raw crab
+- **GIVEN** one offline player, not a Pescador, with a raw crab selected
+- **WHEN** they read its row
+- **THEN** it says "A veces veneno (Salud -20 en 30 s)", and its card "A veces veneno (30 %: Salud -20 en 30 s)"
+
+### Requirement: A refused dive says why
+A dive pressed with too little energy to pay for it SHALL say so on the notice row, once a press: how much it takes. Nothing is spent. Solo the same.
+
+#### Scenario: Solo, too tired to dive
+- **GIVEN** one offline player swimming with 8 energy
+- **WHEN** they press dive
+- **THEN** they stay up and read that a dive takes more strength than they have

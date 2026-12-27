@@ -195,6 +195,34 @@ func test_a_window_that_opens_under_a_tapping_finger_waits_a_moment() -> void:
 	assert_false(panel.is_open(), "this one is an answer")
 
 
+# la-jaba-dice-que-no: an arrow on the glass goes along rows, and a paper or a talk has none.
+func test_the_arrows_are_on_the_glass_while_there_is_something_to_choose() -> void:
+	await _run()
+	for which: String in ["said", "note", "choice", "trade", "piece", "locker", "dials", "sky", "list"]:
+		var window: Control = windows.open(which)
+		await _frames(3)
+		assert_eq(frame.controls.mode, TouchControls.Mode.WINDOW, which)
+		var chooses: bool = not (window is NpcTalkPanel or window is SignNote)
+		for id: StringName in [&"up", &"down"]:
+			assert_eq(frame.controls.button(id).shown, chooses, "%s, %s" % [which, id])
+		for id: StringName in [&"hand", &"back"]:
+			assert_true(frame.controls.button(id).shown, "%s, %s" % [which, id])
+		windows.shut(window)
+		await _frames(3)
+
+
+func test_a_talk_stands_clear_of_a_notice_of_two_rows() -> void:
+	await _run()
+	for size: Letra.Size in [Letra.Size.LARGE, Letra.Size.NORMAL]:
+		Letra.size = size
+		var talk := windows.open("said") as NpcTalkPanel
+		await _frames(2)
+		assert_lt(talk.panel_rect().end.y, HudNotice.two_rows_y())
+		assert_gt(talk.panel_rect().position.y, 100.0, "and of the windows at the top")
+		windows.shut(talk)
+		await _frames(2)
+
+
 func test_a_tap_on_a_talk_goes_on_and_on_a_note_closes_it() -> void:
 	await _run()
 	var talk := await _open("said") as NpcTalkPanel

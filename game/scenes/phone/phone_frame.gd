@@ -315,7 +315,7 @@ func _keep_pace(delta: float) -> void:
 func _process(delta: float) -> void:
 	_keep_pace(delta)
 	edges.keep(fit, TouchNames.glass() and is_played())
-	nap.pass_time(delta, controls.mode == TouchControls.Mode.PLAY or NetManager.is_online())
+	nap.pass_time(delta, controls.mode == TouchControls.Mode.PLAY or NetManager.is_online() or shell.is_joining())
 	if quiet.pass_time(delta) and _speed != null:
 		print("PHONE SOUND %d" % quiet.heard)
 	WrittenSounds.unasked = quiet.writes(shell.settings)
@@ -341,6 +341,9 @@ func _process(delta: float) -> void:
 
 # hospeda-el-telefono: the lobby says the address the phone has now, not the one it had when it opened.
 func _watch_network() -> void:
+	var join := shell.screen as JoinScreen
+	if join != null and join.knock_screen != null:
+		join.knock_screen.look_again()
 	var info: NetHostInfo = NetManager.host_info()
 	if info == null or info.port <= 0:
 		return
