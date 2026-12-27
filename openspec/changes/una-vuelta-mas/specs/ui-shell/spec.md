@@ -1,20 +1,20 @@
 ## ADDED Requirements
 
 ### Requirement: A friend's words are read whole or not drawn
-What a teammate says SHALL be drawn only while the whole of it can be read: inside the view and clear of the HUD's windows, over them, under them or to a side. Until then nothing of it is drawn and nothing else makes room for it. A teammate's name with a window of the HUD over part of it SHALL go whole, with its strip. The local player's own words, and what the people of the island say, are always drawn. A resting player's mark SHALL wait while they say something. Drawing only: nothing is sent.
+What a teammate says SHALL be drawn only while the whole of it can be read: inside the view and clear of the HUD's windows, over them, under them or to a side. Until then nothing of it is drawn and nothing else makes room for it. A teammate's name with a window of the HUD over part of it SHALL go whole, with its strip. The local player's own words, and what the people of the island say, are always drawn. A resting player's mark SHALL go while they say something. Drawing only: nothing is sent.
 
 #### Scenario: Papo behind the meters
 - **GIVEN** a host and a client on one island, the client standing where the host's meters' window covers them
 - **WHEN** the client's character says a line about the sun
 - **THEN** the host sees no piece of it, and sees it whole if the client walks out before it ends
 
-#### Scenario: Solo, talking in their sleep
-- **GIVEN** exactly 1 player, offline, taking a siesta
+#### Scenario: Solo, at the dominoes table
+- **GIVEN** exactly 1 player, offline, at the table with a companion, eyes open
 - **WHEN** their character says a line
-- **THEN** the line is drawn over them, and the "z z" comes back when it ends
+- **THEN** the tile over their head goes while the line is up and comes back when it ends
 
 ### Requirement: A player's own words come first
-Where the lines teammates were already saying leave the local player's own line no place to be read whole, it SHALL take the place it would have without them, and theirs SHALL move clear of it or wait, in the same picture. In any other case, and always for what the people of the island say, the older line stays and the newer one moves. With exactly 1 player, offline, nobody else's words are there to move.
+Where the lines teammates were already saying leave the local player's own line no place to be read whole, it SHALL take the place it would have without them, and theirs SHALL move clear of it or go until there is room, in the same picture. In any other case, and always for what the people of the island say, the older line stays and the newer one moves. With exactly 1 player, offline, nobody else's words are there to move.
 
 #### Scenario: Four on a raft
 - **GIVEN** a host and three teammates on one raft, two of whom are saying something
@@ -40,7 +40,7 @@ The raft's window SHALL stand under the meters' window as tall as that window is
 ## MODIFIED Requirements
 
 ### Requirement: Words from out of view
-A quick-chat phrase said by a teammate ashore who is out of view, or whose bubble has no place to be read whole, SHALL show at the edge of the view for 4 s, with an arrow toward them. While their bubble can be read it is enough. Solo has no teammate and shows none.
+A quick-chat phrase said by a teammate ashore who is out of view, or whose bubble has no place to be read whole, SHALL show at the edge of the view for up to 4 s, with an arrow toward them. While their bubble can be read it is enough. Solo has no teammate and shows none.
 
 #### Scenario: Help from far away
 - **GIVEN** Papo is out of Yuni's view to the east

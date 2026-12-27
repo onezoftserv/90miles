@@ -129,10 +129,13 @@ var public_address: String = ""
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.
 var name_asked: bool = false
-## This install's player id and secret (coop-reconnect). Made fresh until the file has one.
+## This install's player id and key (PlayerIdentity). Made fresh until the file has them.
 var identity: PlayerIdentity = PlayerIdentity.create()
 ## Whether `identity` came from the file or has been saved (false: made now, not kept yet).
 var identity_stored: bool = false
+# Who they are for as long as the game is open when the disk will not keep a key, and whether they went to a door so.
+var _for_now: PlayerIdentity = PlayerIdentity.create()
+var _went_for_now: bool = false
 # guardado-entero: the file as it was read, for what this build does not know in it.
 var _read_file: ConfigFile = null
 # dos-ventanas: this copy's own options as last read or saved, and which save that was.
@@ -167,13 +170,7 @@ static func _load(file_path: String) -> GameSettings:
 	var background_value: Variant = config.get_value("player", "background", String(DEFAULT_BACKGROUND))
 	if background_value is String and is_background_id(background_value):
 		settings.background_id = StringName(background_value)
-	var id_value: Variant = config.get_value("player", "id", "")
-	var secret_value: Variant = config.get_value("player", "secret", "")
-	if id_value is String and secret_value is String:
-		var stored := PlayerIdentity.from(id_value, secret_value)
-		if stored.is_valid():
-			settings.identity = stored
-			settings.identity_stored = true
+	settings.identity_stored = settings._take_identity(config)
 	var fullscreen_value: Variant = config.get_value("display", "fullscreen", false)
 	if fullscreen_value is bool:
 		settings.fullscreen = fullscreen_value
@@ -275,6 +272,11 @@ static func _is_ours(config: ConfigFile) -> bool:
 ## other's value (dos-ventanas).
 func save() -> Error:
 	SafeConfig.hold(path)
+	# Two copies opened at once on a file that had none each made one: the first to save has it.
+	if not identity_stored:
+		var first := SafeConfig.current(path, _is_ours)
+		if first != null:
+			_take_identity(first)
 	var mine := _to_config()
 	var out: ConfigFile = mine
 	if _base != null and (_apart or SafeConfig.stamp(path, _is_ours) != _stamp):
@@ -282,6 +284,9 @@ func save() -> Error:
 		var theirs := SafeConfig.current(path, _is_ours)
 		if theirs != null:
 			out = SafeConfig.merged(mine, _base, theirs)
+			# Who they are goes whole: a key made here is in nobody's file yet.
+			out.set_value("player", "id", identity.id)
+			out.set_value("player", "key", identity.key)
 	var saved := SafeConfig.save(out, path, _is_ours, "%d-%d" % [OS.get_process_id(), get_instance_id()])
 	if saved == OK:
 		identity_stored = true
@@ -291,11 +296,36 @@ func save() -> Error:
 	return saved
 
 
+## la-firma: who this player says they are at a friend's door. A host keeps what they brought under the key they
+## came with, and one the disk would not keep is gone the next time: that evening they come as somebody new, and
+## what is theirs waits. They stay that somebody until the game closes, also when the disk is well again: the body
+## they left on the sand answers to no other.
+func identity_at_a_door() -> PlayerIdentity:
+	if not identity_stored and not _went_for_now:
+		_went_for_now = save() != OK
+	return _for_now if _went_for_now else identity
+
+
+# Who `config` says this install's player is. False when it does not say it whole. A file from before la-firma has
+# the id and no key, and the player is the same one, with a key from now on. One whose key is spoiled is somebody
+# new: whoever knew that id by its key would not know it by another.
+func _take_identity(config: ConfigFile) -> bool:
+	var id: Variant = config.get_value("player", "id", "")
+	var key: Variant = config.get_value("player", "key", "")
+	var has_key: bool = key is String and PlayerIdentity.is_key(key)
+	if not id is String or not PlayerIdentity.is_hex(id, PlayerIdentity.ID_LENGTH) or config.has_section_key("player", "key") and not has_key:
+		return false
+	identity.id = id
+	if has_key:
+		identity.key = key
+	return has_key
+
+
 func _to_config() -> ConfigFile:
 	var config := ConfigFile.new()
 	config.set_value("player", "name", player_name)
 	config.set_value("player", "id", identity.id)
-	config.set_value("player", "secret", identity.secret)
+	config.set_value("player", "key", identity.key)
 	config.set_value("player", "name_asked", name_asked)
 	config.set_value("player", "background", String(background_id))
 	config.set_value("display", "fullscreen", fullscreen)

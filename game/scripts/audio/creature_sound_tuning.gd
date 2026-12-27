@@ -77,6 +77,13 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var carrier_fed_id: StringName = &"munch"
 ## las-manos-suenan: a step done on a boat or a car being repaired.
 @export var repair_step_id: StringName = &"care_done"
+## con-el-corazon-en-la-boca: one tied down against the hurricane (RouteData.storm_tie), and how long after the storm came
+## in one that was not is heard to go (`washed_off_id`): longer than the bank keeps that sound from coming twice, for the
+## camp goes with it, and shorter than the card that tells of the boat waits for it (MenuSoundTuning.card_wait_s). What is
+## told of a carrier so soon after it was first seen was so before.
+@export var carrier_tied_id: StringName = &"rope_tight"
+@export_range(0.0, 2.0, 0.05) var carrier_lost_after_s: float = 0.15
+@export var care_settle_s: float = 2.0
 
 @export_group("Noises")
 ## la-botija: a noise source on the host's bus -> the one-shot every peer near it hears (the session
@@ -167,7 +174,7 @@ static func standard() -> CreatureSoundTuning:
 	return load(STANDARD_PATH) as CreatureSoundTuning
 
 
-## con-el-oido-puesto: what is wrong with it, one line each.
+## What is wrong with it, one line each.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
 	if call_cover_wait_s < 0.0:
@@ -175,7 +182,7 @@ func problems() -> PackedStringArray:
 	if boss_again_s <= 0.0 or asleep_after_s < 0.0 or asleep_every_s <= 0.0:
 		found.append("a boss's sting and a sleeper's snores need times above 0")
 	var bank := load(SoundBank.STANDARD_PATH) as SoundBank
-	for id: StringName in [boss_sting_id, boss_rage_id]:
+	for id: StringName in [boss_sting_id, boss_rage_id, carrier_freed_id, carrier_fed_id, repair_step_id, carrier_tied_id, washed_off_id]:
 		if bank.entry(id) == null:
 			found.append("%s is not in the sound bank" % id)
 	return found

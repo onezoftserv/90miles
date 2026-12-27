@@ -166,7 +166,7 @@ func _reached(landing: Dictionary) -> Dictionary:
 func _row(body: PlayerBody) -> Dictionary:
 	var id: String = _id(body)
 	return {
-		"name": travel.session.player_name(travel.session.peer_of(body)), "hash": travel.session.player_hash_of(id),
+		"name": travel.session.player_name(travel.session.peer_of(body)), "proof": travel.session.player_proof_of(id),
 		"key": PartySave.key_of(id), "pinta": travel.session.pinta_of(travel.session.peer_of(body)), "look": body.look_slot, "dead": body.meters.dead, "cause": body.meters.death_cause,
 		"captive": false, "state": RunSnapshot.take_own(travel, body), "bag": RunSnapshot.stacks_out(body.inventory.slots),
 	}
@@ -218,6 +218,8 @@ func _on_player_spawned(peer_id: int, body: PlayerBody) -> void:
 		return
 	var row: Dictionary = _left_here[id]["row"] if _left_here.has(id) else _arrival["players"][id]
 	_left_here.erase(id)
+	# la-firma: whose part it is, from now on, in a run kept before anybody could prove it.
+	_arrival["players"][id]["proof"] = travel.session.player_proof_of(id)
 	travel.session.note_returned(peer_id)
 	RunSnapshot.put_own(travel, row["state"], body)
 	# otro-nombrete: and what they had been up to, which every summary reads.
@@ -276,6 +278,7 @@ func _on_player_leaving(peer_id: int, body: PlayerBody) -> void:
 		# What they carried is laid down where they lay.
 		_arrival["players"][id]["bag"] = []
 		_away[id] = true
+		travel.session.remember_player(id, _arrival["players"][id]["proof"])
 	elif body.captive or body.taken or body.meters.downed or body.meters.last_stand:
 		_arrival["players"].erase(id)
 	else:
@@ -285,5 +288,5 @@ func _on_player_leaving(peer_id: int, body: PlayerBody) -> void:
 		_left_here[id] = {"row": row, "cost": _player_cost(body)}
 		_away[id] = true
 		# Their id is theirs while they are away.
-		travel.session.remember_player(id, row["hash"])
+		travel.session.remember_player(id, row["proof"])
 	_now()

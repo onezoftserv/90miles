@@ -103,7 +103,7 @@ func test_a_creature_with_only_its_counter_text_keeps_it() -> void:
 	var said: PackedStringArray = made.speak_anew(1, [], made.entries[0]["cause_label"], GameState.content, "es")
 	assert_eq(made.entries[0]["tip"], "la de la semilla")
 	assert_true(made.entries[0]["again"])
-	assert_eq(said, PackedStringArray(["death_thirst_1"]), "its joke, and no tip that somebody wrote")
+	assert_eq(said, PackedStringArray(["death_thirst_1", "hint_raya"]), "its joke, and the text of its own card")
 
 
 func test_the_way_off_has_another_line_each_time() -> void:

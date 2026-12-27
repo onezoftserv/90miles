@@ -66,7 +66,8 @@ func test_advice_read_before_is_owned_up_to() -> void:
 
 func test_a_creature_with_one_thing_to_say_says_it_twice_and_knows_it() -> void:
 	assert_eq(DeathLines.tips_of(&"raya", GameState.content).size(), 0)
-	assert_eq(_again(&"raya", PackedStringArray()).tip.text, LEAD_TOLD + "Lo que dice la ficha.")
+	assert_eq(_again(&"raya", PackedStringArray(["hint_raya"])).tip.text, LEAD_TOLD + "Lo que dice la ficha.")
+	assert_string_starts_with(_again(&"raya", PackedStringArray()).tip.text, LEAD_NEW, "the summary of the run before never showed")
 
 
 func test_what_happened_to_a_friend_is_said_as_before() -> void:
@@ -280,6 +281,34 @@ func test_every_way_off_is_named_some_day_where_it_is() -> void:
 	assert_eq(named.size(), hints.size(), "never named: %s" % [hints.keys().filter(func(hint: String) -> bool: return not named.has(hint))])
 
 
+# With few left the goals come round every run, and what they name must not stand still.
+func test_two_runs_in_a_row_never_name_the_same_way_off() -> void:
+	for left: int in [2, 3, 5]:
+		var perfil := _landed()
+		perfil.keepsakes = PackedStringArray(Recuerdos.all().map(func(keepsake: KeepsakeData) -> String: return String(keepsake.id)))
+		perfil.endings = PackedStringArray(Finales.ids().map(func(id: StringName) -> String: return String(id)))
+		var unused: int = 0
+		for way: Sight in LoVisto.ways():
+			if not way.always_from.is_empty() and not way.hint.is_empty() and unused < left:
+				unused += 1
+			elif not LoVisto.seen(way, perfil):
+				perfil.add_count(way.keys[0])
+		var before: String = ""
+		var named: Dictionary[String, bool] = {}
+		for run: int in 20:
+			perfil.runs = 10 + run
+			perfil.run_key = perfil.runs
+			Recuerdos.turn_goal(perfil)
+			var said: String = Recuerdos.closest(perfil).full
+			var hint: String = said.substr(said.find(". ") + 2)
+			assert_ne(hint, before, "%d left, run %d" % [left, perfil.runs])
+			Recuerdos.turn_goal(perfil)
+			assert_eq(Recuerdos.closest(perfil).full, said, "the same run closed twice")
+			before = hint
+			named[hint] = true
+		assert_eq(named.size(), left)
+
+
 # The libreta reads it all through the next run: leaving a cay some other way must not change what it asks for.
 func test_another_way_off_used_leaves_the_one_that_was_named() -> void:
 	var perfil := _landed()
@@ -287,6 +316,8 @@ func test_another_way_off_used_leaves_the_one_that_was_named() -> void:
 	perfil.endings = PackedStringArray(Finales.ids().map(func(id: StringName) -> String: return String(id)))
 	for run: int in 20:
 		perfil.runs = 10 + run
+		perfil.run_key = perfil.runs
+		Recuerdos.turn_goal(perfil)
 		var named: String = Recuerdos.closest(perfil).full
 		var read: PackedStringArray = Recuerdos.goal_lines(perfil)
 		for way: Sight in LoVisto.ways():

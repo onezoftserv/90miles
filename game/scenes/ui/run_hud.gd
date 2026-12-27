@@ -715,10 +715,10 @@ func set_staged(value: bool) -> void:
 	_curtain.close(_staged_alpha)
 
 
-## The pieces La captura's staging keeps on show: the scene panel, the stage itself, the run menu and the
-## quick-chat wheel.
+## The pieces La captura's staging keeps on show: the scene panel, the stage itself, the run menu, the
+## quick-chat wheel and (lo-que-no-cupo) what the friends say with it.
 func staged_kept(piece: Node) -> bool:
-	return piece == scene_panel or piece == capture_stage or piece == pause_menu or piece == wheel
+	return piece == scene_panel or piece == capture_stage or piece == pause_menu or piece == wheel or piece == party_marks
 
 
 ## True while `node` is hidden by the staging: it or a piece of this HUD it lies under is transparent.
@@ -756,14 +756,15 @@ func world_to_hud(point: Vector2) -> Vector2:
 func panel_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for box: PanelContainer in panel_boxes():
-		if HUD_PANELS.has(box.theme_type_variation) and box.is_visible_in_tree():
+		# lo-que-no-cupo: a window that La captura has put away is in nobody's way.
+		if HUD_PANELS.has(box.theme_type_variation) and box.is_visible_in_tree() and not (staged and is_staged_hidden(box)):
 			# con-ojos-frescos: what is drawn of a box under its own rect, and a clear pixel, or the border of a
 			# bubble that stands right under it is hidden.
 			var under: float = box.get_theme_stylebox(&"panel").get_expand_margin(SIDE_BOTTOM)
 			rects.append(box.get_global_rect().grow_side(SIDE_BOTTOM, under + CLEAR_PX if under > 0.0 else 0.0))
 	for node: Node in get_tree().get_nodes_in_group(AVOID_GROUP):
 		var piece := node as Control
-		if piece != null and is_ancestor_of(piece) and piece.is_visible_in_tree():
+		if piece != null and is_ancestor_of(piece) and piece.is_visible_in_tree() and not (staged and is_staged_hidden(piece)):
 			rects.append(piece.get_global_rect())
 	for node: Node in get_tree().get_nodes_in_group(OUTSIDE_PANEL_GROUP):
 		var box := node as Control
@@ -773,6 +774,8 @@ func panel_rects() -> Array[Rect2]:
 	for bar: Node in get_tree().get_nodes_in_group(BossBar.GROUP):
 		if session == null or (CoopSession.of(bar) != session and not is_ancestor_of(bar)):
 			continue
+		if staged and is_ancestor_of(bar) and is_staged_hidden(bar as CanvasItem):
+			continue
 		var drawn: Rect2 = bar.call(&"drawn_rect")
 		if drawn.has_area():
 			rects.append(drawn)
@@ -781,6 +784,11 @@ func panel_rects() -> Array[Rect2]:
 		var rest := node as RestOverlay
 		if rest != null and session != null and rest.session == session and rest.table_shown():
 			rects.append(rest.table_rect())
+	# lo-que-no-cupo: and what La captura puts on the picture: its black bars and the window of who speaks.
+	if capture_stage != null:
+		rects.append_array(capture_stage.bar_rects().filter(func(bar: Rect2) -> bool: return bar.has_area()))
+	if scene_panel != null and scene_panel.is_visible_in_tree():
+		rects.append(scene_panel.card_rect().merge(scene_panel.frame_rect()))
 	return rects
 
 
@@ -797,8 +805,12 @@ func prompt_avoid_rects() -> Array[Rect2]:
 ## ultima-vuelta: what a line said in the world keeps clear of: what the prompt does, and what is open over the run (a
 ## list with its note, a trade, a sign's paper), which used to cut it in the middle of its words.
 func words_avoid_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = prompt_avoid_rects()
-	rects.append_array(_opened_windows())
+	return prompt_avoid_rects() + _read_windows()
+
+
+# The windows open over the run, the crafting list's note and the sign being read.
+func _read_windows() -> Array[Rect2]:
+	var rects: Array[Rect2] = _opened_windows()
 	if craft_list.is_open() and craft_list.note.is_visible_in_tree():
 		rects.append(craft_list.note.get_global_rect())
 	if sign_note.is_open():
@@ -850,7 +862,9 @@ func mate_avoid_rects() -> Array[Rect2]:
 
 ## mira-pa-lla: and a shout at the edge keeps clear of the teammates' arrows. con-ojos-frescos: and of the prompt.
 func shout_avoid_rects() -> Array[Rect2]:
-	var rects: Array[Rect2] = mate_avoid_rects()
+	var rects: Array[Rect2] = mate_avoid_rects() + _read_windows()
+	if staged:
+		return rects
 	if prompt.is_visible_in_tree():
 		rects.append(prompt.prompt_rect())
 	for mark: TeammatePointers.Mark in teammate_pointers.pointers():
@@ -860,12 +874,20 @@ func shout_avoid_rects() -> Array[Rect2]:
 	return rects
 
 
-## con-ojos-frescos: and of the names over the friends' heads and this player's own figure, while there is a side
-## without them.
+## con-ojos-frescos: and of the names over the friends' heads and this player's own figure (lo-que-no-cupo: and the
+## friends'), while there is a side without them.
 func shout_spare_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
-	if is_instance_valid(_local_body) and _local_body.is_visible_in_tree():
-		rects.append(prompt.body_rect(_local_body))
+	for peer: int in session.peer_ids():
+		var figure: Node2D = Cangrejos.figure_of(session, peer)
+		if figure == null or not figure.is_visible_in_tree():
+			continue
+		if figure is CangrejoLook:
+			var drawn: Rect2 = figure.get_global_transform_with_canvas() * (figure as CangrejoLook).drawn_rect()
+			var corner: Vector2 = world_to_hud(drawn.position)
+			rects.append(Rect2(corner, world_to_hud(drawn.end) - corner))
+		else:
+			rects.append(prompt.body_rect(figure as PlayerBody))
 	for node: Node in get_tree().get_nodes_in_group(NameTag.GROUP):
 		var tag := node as NameTag
 		if tag == null or not tag.is_visible_in_tree() or CoopSession.of(tag) != session:
@@ -1081,7 +1103,8 @@ func refresh() -> void:
 		craft_work.tick()
 	teammate_pointers.tick(get_process_delta_time())
 	if party_marks != null:
-		party_marks.held = site_arrow.held
+		party_marks.held = site_arrow.held or staged
+		party_marks.screen_shown = screen_shown
 		party_marks.tick(get_process_delta_time())
 	# lo-justo: the open quick-chat dial stands where the prompt is drawn. Hidden, not put away: a hold
 	# under way goes on.
@@ -1423,6 +1446,8 @@ func refresh_weather() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	# al-agua: the bar's tide is no news to a player who has left it.
 	var tide: String = flood_watch.hint(locale) if flood_watch != null and not session.off_island(local_peer) else ""
+	if not _fits_by_the_crew(tide):
+		tide = flood_watch.hint(locale, true)
 	var shown: String = hurricane_watch.hint(locale) if hurricane_watch != null else ""
 	if shown.is_empty() and flood_watch != null and flood_watch.is_counting():
 		shown = tide
@@ -1446,6 +1471,17 @@ func refresh_weather() -> void:
 		# As wide as its words, from its left edge.
 		weather_panel.reset_size()
 	weather_panel.visible = not shown.is_empty()
+
+
+# lo-que-no-cupo: whether the weather's window with `words` in it ends before the friends' window. "Sube la marea 2:30"
+# did not, and the last of its numbers went under it.
+func _fits_by_the_crew(words: String) -> bool:
+	if not teammates_panel.visible:
+		return true
+	var font: Font = weather_label.get_theme_font(&"font")
+	var wide: float = font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, weather_label.get_theme_font_size(&"font_size")).x
+	wide += weather_panel.get_theme_stylebox(&"panel").get_minimum_size().x
+	return weather_panel.position.x + wide + CLEAR_PX <= teammates_panel.position.x
 
 
 ## The name of weather `weather_id` in `locale`, or "" when it is clear or unknown.

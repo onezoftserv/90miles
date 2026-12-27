@@ -244,6 +244,20 @@ func test_the_mark_gives_way_to_what_the_sleeper_says() -> void:
 	assert_true(mark.visible)
 
 
+func test_the_tile_gives_way_to_what_the_player_says_at_the_table() -> void:
+	body.rest_state = RestKeeper.State.DOMINO
+	keeper._mark(body, true)
+	var mark := body.get_node(NodePath(RestKeeper.MARK_NAME)) as Label
+	assert_true((mark.get_node(NodePath(RestKeeper.TILE_NAME)) as Sprite2D).visible)
+	var bubble: SpeechBubble = session.show_bubble(body, "¡Me pegué!")
+	keeper._clear_mark(body)
+	assert_false(mark.visible, "the tile goes with the mark it hangs from")
+	body.remove_child(bubble)
+	bubble.free()
+	keeper._clear_mark(body)
+	assert_true(mark.visible)
+
+
 func test_eyes_closed_and_open_on_this_peer() -> void:
 	body.meters.energy = 40.0
 	keeper.rest_for(1)
