@@ -10,11 +10,10 @@ Read on 2026-12-27 in a whole run drawn picture by picture on the day's main, an
 
 ## What Changes
 
-- The neighbour's thirst line says something that holds at any hour: "¡Toma agua, que pareces una galleta de soda!"
+- The neighbour's thirst line and the ending of *Solo* ("Pisas arena", in its three ways) were mended the same day by the cold read (`la-ultima-lectura`, `letra-fresca`, `lo-que-acaba-de-pasar`), and its words are the ones kept. What this change adds is the rule for the next line that anybody writes, and a test that reads every one. The endings that several land in keep "Pisamos".
 - Whoever stands in a pit or a back room that the surge will take is told to get inside, as in the open. A roof on the shore still counts: the water comes in and the roof stays.
-- *Solo* says "Pisas arena", in its three ways. The endings that several land in keep "Pisamos".
 - A day of heat that begins under a norte's clouds says so: "¡Qué bochorno! Nublao y to', hoy se suda hasta sin moverse."
-- The stranger's fire is "¡Candela pa'l sur!", in its four ways, and the smoke is left to the sign.
+- The stranger's fire is "¡Candela pa'l sur!", in its four ways, and the smoke is left to the sign. Where the guards are already on their way to it, the one line that says both goes on with "Es ajena, y la guardia ya va pa'llá", so that the word is not said twice.
 - The window that calls back a player who left the keyboard ended in "in 27 s." with the "s." alone on a row of its own (seen in two real windows). The seconds now stand in the middle: "Touch anything, or in 27 s you'll be carried over."
 
 No number of the game moves.
@@ -32,5 +31,5 @@ No number of the game moves.
 
 ## Impact
 
-- `game/scenes/ui/hurricane_watch.gd`; `game/resources/dialogue/meter_voices.tres`, `ending_solo.tres`; `game/resources/hud_text.tres`; `game/scripts/data/weather_data.gd` (`clouded_line`), `game/resources/weather/caloron.tres`, `game/scenes/ui/weather_watch.gd`; `docs/GAME_DESIGN.md`.
-- Tests: `test_donde_se_lee_solo.gd` (one player, offline); `test_los_finales.gd`, `test_los_finales_solo.gd` and `test_el_trato_solo.gd`, which quote the ending.
+- `game/scenes/ui/hurricane_watch.gd`; `game/resources/hud_text.tres`; `game/scripts/data/weather_data.gd` (`clouded_line`), `game/resources/weather/caloron.tres`, `game/scenes/ui/weather_watch.gd`.
+- Tests: `test_donde_se_lee_solo.gd` (one player, offline).
