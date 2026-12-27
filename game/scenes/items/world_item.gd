@@ -32,6 +32,8 @@ const FLY_MAX_PX: float = 128.0
 ## once the arm has swung; what is set down drops from the hands with hardly a hop.
 const THROW_S: float = 0.12
 const LOW_HOP_PX: float = 2.0
+## de-la-mano-al-sitio: from a bent body's low hand to the ground it is not far.
+const LAY_S: float = 0.25
 const THROW_MAX_PX: float = 160.0
 ## el-bote (Don't Starve Together's loot that bounces once where it lands): a thrown item hops
 ## this high again, this long, as it lands, in whole pixels. Drawing only.
@@ -73,6 +75,9 @@ var revealed: bool = false
 
 ## loot-fling: where its flight starts (session coordinates); INF: it was not thrown.
 var fly_from: Vector2 = Vector2.INF
+## de-la-mano-al-sitio: the low hand it goes down from instead, on the side that whoever let go of it faces on this
+## peer (session coordinates; INF: nobody did). `fly_from` stays what the host said, for whoever listens.
+var low_hand: Vector2 = Vector2.INF
 ## la-gente-tambien: how high over that spot the hands are that it leaves (0: it comes from the ground). Drawing only.
 var hand_px: float = 0.0
 ## loot-fling: seconds of flight left (0: on the ground).
@@ -104,7 +109,7 @@ func _ready() -> void:
 	_apply_hold()
 	set_physics_process(false)
 	thrown = not set_down and fly_from.is_finite() and is_thrown_kind(item)
-	if fly_from.is_finite() and fly_from.distance_to(position) <= (THROW_MAX_PX if thrown else FLY_MAX_PX) and fly_from != position:
+	if low_hand.is_finite() or (fly_from.is_finite() and fly_from.distance_to(position) <= (THROW_MAX_PX if thrown else FLY_MAX_PX) and fly_from != position):
 		fly_left_s = flight_s()
 		if thrown:
 			_streak = ThrowStreak.trail(look, fly_from - position)
@@ -188,7 +193,7 @@ static func is_thrown_kind(item: ItemData) -> bool:
 
 ## Seconds its flight takes.
 func flight_s() -> float:
-	return THROW_S if thrown else FLY_S
+	return THROW_S if thrown else LAY_S if low_hand.is_finite() else FLY_S
 
 
 ## loot-fling: where the look is drawn now, from where it lies: on the arc while flying, else zero.
@@ -198,12 +203,14 @@ func fly_offset() -> Vector2:
 			return Vector2.ZERO
 		return Vector2(0.0, -roundf(sin(PI * (1.0 - bounce_left_s / BOUNCE_S)) * BOUNCE_PX))
 	var t: float = 1.0 - fly_left_s / flight_s()
-	return ((fly_from - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * (LOW_HOP_PX if thrown or set_down else FLY_HOP_PX) - hand_px * (1.0 - t))).round()
+	var out_of: Vector2 = low_hand if low_hand.is_finite() else fly_from
+	var low: bool = thrown or set_down or low_hand.is_finite()
+	return ((out_of - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * (LOW_HOP_PX if low else FLY_HOP_PX) - hand_px * (1.0 - t))).round()
 
 
 ## bicho-que-se-ve-venir: whether this peer draws it by now: what a swing knocked loose comes with the blow.
 func is_seen() -> bool:
-	return fly_left_s <= 0.0 or (_wait_s if _wait_s >= 0.0 else _asked_wait_s()) <= 0.0
+	return fly_left_s <= 0.0 or low_hand.is_finite() or (_wait_s if _wait_s >= 0.0 else _asked_wait_s()) <= 0.0
 
 
 # las-manos-en-la-obra D1: how long the swing under way still holds what it will let go of here.
@@ -226,7 +233,7 @@ func _held_back(delta: float) -> bool:
 
 func _fly(delta: float) -> void:
 	if fly_left_s > 0.0:
-		if _held_back(delta):
+		if not low_hand.is_finite() and _held_back(delta):
 			return
 		fly_left_s = maxf(0.0, fly_left_s - delta)
 		if fly_left_s <= 0.0:

@@ -469,7 +469,7 @@ func hand_in(site: BuildSite, player: PlayerBody) -> int:
 		if not site.recipe.inputs.has(row.item_id):
 			continue
 		for find: HeavyLoad in handy(site.interactable, row.item_id, player):
-			if not site.take_unit(find.item_id, player):
+			if not site.take_unit(find.item_id, player, find.icon.global_position):
 				break
 			consume(find)
 			moved += 1
@@ -511,7 +511,7 @@ func _deliver(find: HeavyLoad) -> void:
 		if site.interactable.distance_from(find.global_position) > PlayerBody.HOLD_REACH_PX:
 			continue
 		var carrier: PlayerBody = _session.body(find.carriers[0]) if _session != null else null
-		if site.take_unit(find.item_id, carrier):
+		if site.take_unit(find.item_id, carrier, find.icon.global_position):
 			consume(find)
 			if carrier != null:
 				# primero-el-remiendo: it went out of their hands by itself: they read where it went.

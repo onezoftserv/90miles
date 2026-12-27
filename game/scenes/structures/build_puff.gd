@@ -15,6 +15,12 @@ const LAND_KICK: float = 0.3
 ## The new structure's look, which lands; null for a puff alone (a client before the spawner
 ## brings the structure).
 var look: Node2D = null
+## de-la-mano-al-sitio: a thing drawn wide of its own spot (the raft): how wide its ring opens, how deep for that, of how
+## many puffs, and the point of the look, from its origin, that stays where it is while it lands.
+var radius_px: Vector2 = RADIUS_PX
+var depth_share: float = 0.5
+var puffs: int = PUFFS
+var pivot: Vector2 = Vector2.ZERO
 var bounce: BodyBounce = BodyBounce.new()
 var _age_s: float = 0.0
 
@@ -25,8 +31,29 @@ func _init() -> void:
 
 func _ready() -> void:
 	if is_instance_valid(look):
-		bounce.kick(LAND_KICK)
-		look.scale = bounce.scale(0.0)
+		land(look)
+
+
+## `thing`'s look lands in it.
+func land(thing: Node2D) -> void:
+	look = thing
+	bounce.kick(LAND_KICK)
+	_squash(bounce.scale(0.0))
+
+
+## de-la-mano-al-sitio: it opens under the picture of `size` that stands bottom-centre `off` from its thing's spot.
+func spread_over(size: Vector2, off: Vector2) -> void:
+	pivot = off
+	position += off
+	radius_px = Vector2(size.x * 0.4, size.x * 0.65)
+	depth_share = 0.25
+	puffs = PUFFS * 2
+
+
+func _squash(share: Vector2) -> void:
+	look.scale = share
+	if pivot != Vector2.ZERO:
+		look.position = (pivot * (Vector2.ONE - share)).round()
 
 
 func _process(delta: float) -> void:
@@ -38,7 +65,7 @@ func step(delta: float) -> void:
 	_age_s += delta
 	bounce.step(delta, false)
 	if is_instance_valid(look):
-		look.scale = bounce.scale(0.0) if _age_s < LIFE_S else Vector2.ONE
+		_squash(bounce.scale(0.0) if _age_s < LIFE_S else Vector2.ONE)
 	if _age_s >= LIFE_S:
 		queue_free()
 		return
@@ -52,9 +79,9 @@ func progress() -> float:
 
 func _draw() -> void:
 	var t: float = progress()
-	var radius: float = lerpf(RADIUS_PX.x, RADIUS_PX.y, 1.0 - (1.0 - t) * (1.0 - t))
+	var radius: float = lerpf(radius_px.x, radius_px.y, 1.0 - (1.0 - t) * (1.0 - t))
 	var color := COLOR
 	color.a *= 1.0 - t
-	for i: int in PUFFS:
-		var angle: float = TAU * (float(i) + 0.5) / float(PUFFS)
-		draw_circle((Vector2(cos(angle), sin(angle) * 0.5) * radius).round(), roundf(2.5 * (1.0 - t)) + 1.0, color)
+	for i: int in puffs:
+		var angle: float = TAU * (float(i) + 0.5) / float(puffs)
+		draw_circle((Vector2(cos(angle), sin(angle) * depth_share) * radius).round(), roundf(2.5 * (1.0 - t)) + 1.0, color)

@@ -240,10 +240,12 @@ func test_solo_the_raft_s_site_shows_each_thing_that_was_put_in() -> void:
 	for row: Array in [[&"driftwood", 1, _lying(0, 1, 0)], [&"rope", 1, _lying(0, 1, 1)], [&"inner_tube", 2, _lying(2, 1, 1)], [&"driftwood", 5, _lying(2, 6, 1)]]:
 		body.inventory.add(row[0], row[1])
 		site.deposit(body)
+		_let_it_land()
 		look.step()
 		assert_eq(look.pieces.lying, row[2], "after %d of %s" % [row[1], row[0]])
 	body.inventory.add(&"rope", 2)
 	site.deposit(body)
+	_let_it_land()
 	look.step()
 	assert_eq(look.pieces.lying, _lying(2, 6, 3), "the whole raft")
 	assert_true((autofree(WorkFx.new()) as WorkFx)._sprites_of(site).has(look.pieces), "they shake with the work")
@@ -282,6 +284,7 @@ func test_a_party_s_site_shows_that_something_is_missing_until_all_is_in() -> vo
 		for one: int in row[1]:
 			body.inventory.add(row[0], 1)
 			site.deposit(body)
+			_let_it_land()
 			look.step()
 			assert_eq(look.pieces.lying[row[0]], one + 1, "%s number %d is drawn" % [row[0], one + 1])
 	assert_true(site.inputs_complete())
@@ -340,3 +343,10 @@ func test_a_picture_fitted_to_a_size_the_window_no_longer_has_is_fitted_again() 
 
 func test_solo_nothing_open_adds_nothing() -> void:
 	assert_eq(hud.words_avoid_rects(), hud.panel_rects())
+
+
+# de-la-mano-al-sitio: what is put in is seen in the site once it has come from the hands.
+func _let_it_land() -> void:
+	for fly: Node in get_tree().get_nodes_in_group(PutFly.GROUP):
+		for i: int in 60:
+			(fly as PutFly).step(0.05)

@@ -15,6 +15,8 @@ const PROMPT_TAKE: StringName = &"rack_take"
 const ART: SpriteFrames = preload("res://assets/art/structures/tendedero_frames.tres")
 const ART_FOOT_PX: float = 0.0
 const ART_SLOT_PX: float = 8.0
+## The middle of the first piece, from its picture's top left.
+const HANGS_PX: Vector2 = Vector2(10.0, 13.0)
 
 var tuning: FoodTuning = null
 var climate: ClimateState = null
@@ -29,6 +31,8 @@ var spoil_left_s: float = 0.0
 
 var interactable: FoodPoint = null
 var _drawn: Array = []
+# de-la-mano-al-sitio: how many pieces are seen on the line: those on their way from somebody's hands are not.
+var _seen: int = 0
 # la-candela-viva: the seconds the line has swung, and its step as last drawn.
 var _swung_s: float = 0.0
 var _swing: Vector2i = Vector2i.ZERO
@@ -111,7 +115,8 @@ func advance(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		advance(delta)
-	var now: Array = [item_id, count, dried]
+	_seen = PutFly.landed(self, item_id, count)
+	var now: Array = [item_id, _seen, dried]
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
@@ -131,8 +136,17 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	PropLook.draw(self, ART, &"rack", ART_FOOT_PX)
 	var slots: int = maxi(tuning.rack_slots if tuning != null else 4, 1)
-	for index: int in hung_drawn(count, slots):
+	for index: int in hung_drawn(_seen, slots):
 		LineSwing.draw(self, PropLook.frame_of(ART, &"dried" if dried else &"raw"), ART_FOOT_PX, index, ART_SLOT_PX, _swing)
+
+
+## de-la-mano-al-sitio: where `more` pieces come to hang after `had` of them (global pixels): the middle of theirs.
+func put_spot(_id: StringName, had: int, more: int) -> Vector2:
+	var picture: Texture2D = PropLook.frame_of(ART, &"raw")
+	var size: Vector2 = picture.get_size() if picture != null else Vector2.ZERO
+	var drawn: int = hung_drawn(had + more, maxi(tuning.rack_slots, 1))
+	var middle: float = (mini(had, drawn - 1) + drawn - 1) / 2.0
+	return global_position + (PropLook.top_left(size, ART_FOOT_PX, Vector2(middle * ART_SLOT_PX, 0.0)) + HANGS_PX).round()
 
 
 ## art-objetos: how many hung pieces are drawn: one per item, up to the rack's slots and the four the
@@ -187,6 +201,7 @@ func _on_interacted(by: Node) -> void:
 		spoil_left_s = freshness if count == 0 else minf(spoil_left_s, freshness)
 		item_id = held.id
 		count += hung
+		PutFly.tell(self, player, held.id, count - hung, hung)
 		# More on the line: the sun starts over for all of it.
 		dry_left_s = held.dry_time_s
 		return

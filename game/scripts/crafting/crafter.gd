@@ -119,6 +119,12 @@ func is_at_site() -> bool:
 	return _site != null and is_instance_valid(_site)
 
 
+## de-la-mano-al-sitio: whether that site's work goes on now: there is some to do with what is in it, and hands with the
+## strength for it. A raft job goes on so after the button is up; one that waits for materials does not.
+func works_site() -> bool:
+	return is_at_site() and _site.work_room() > BuildSite.STAGE_EPSILON and (not _site.needs_strength(body) or _site.recipe.exhausted_work_factor > 0.0)
+
+
 ## las-manos-en-la-obra: the recipe being made at a bench now (null: none, or a build's site), the seconds of
 ## it done and the seconds it takes, for the row every peer draws it from.
 func recipe_at_bench() -> RecipeData:

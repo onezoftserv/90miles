@@ -10,6 +10,7 @@ extends RefCounted
 const COLUMNS: int = 6
 const ROWS: int = 3
 const DROP_ROWS: int = 2
+const AIM_IN_PX: float = 8.0
 ## Where a raft is built, and land with bushes or trees on it, no bed for one while the other side is open.
 const SANDS: Array[DataEnums.Terrain] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SHINGLE]
 const BUSHES: Array[DataEnums.Terrain] = [
@@ -88,6 +89,15 @@ static func deck(terrain: TerrainQuery, cell: Vector2i) -> Rect2:
 		return Rect2()
 	var whole: Rect2i = Rect2i(bed[0], Vector2i.ONE).merge(Rect2i(bed[bed.size() - 1], Vector2i.ONE))
 	return Rect2(whole.position * IslandLayout.TILE, whole.size * IslandLayout.TILE)
+
+
+## de-la-mano-al-sitio: the point of the middle row of the raft drawn for a site at `cell` that is nearest `at`
+## (`terrain`'s own pixels), AIM_IN_PX in from its ends: what somebody who works on it looks at.
+static func nearest_to(terrain: TerrainQuery, cell: Vector2i, at: Vector2) -> Vector2:
+	var whole: Rect2 = deck(terrain, cell)
+	if not whole.has_area():
+		return at
+	return Vector2(clampf(at.x, whole.position.x + AIM_IN_PX, whole.end.x - AIM_IN_PX), whole.get_center().y)
 
 
 ## The ground as the island was built, whatever the tide has made of `terrain` since.

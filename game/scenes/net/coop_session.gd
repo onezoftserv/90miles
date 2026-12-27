@@ -2010,11 +2010,15 @@ func _lay_stack(stack: InventorySlot, player: PlayerBody, beside: PlayerBody) ->
 	for node: Node in pickups.get_children():
 		if node is WorldItem and not node.is_queued_for_deletion():
 			lying.append((node as WorldItem).position)
-	var at: Vector2 = Bulkheads.clear_of(terrain, SetDown.spot_for(beside, lying))
+	# de-la-mano-al-sitio: on the side they face first, as the host knows it.
+	var light := LightKeeper.of(self) if beside == player else null
+	var way: Vector2i = Facing.way_of(light.facing_of(player)) if light != null else Vector2i.DOWN
+	var at: Vector2 = Bulkheads.clear_of(terrain, SetDown.spot_for(beside, lying, way))
 	_pickup_serial += 1
 	var item := pickup_spawner.spawn({
 		"name": "Pickup%d" % _pickup_serial, "item_id": stack.item_id, "count": stack.count, "position": at,
 		"from": player.position + PlayerBody.HANDS_PX, "set_down": true, "heft": player.inventory.heft_of(stack.bundle),
+		"by": peer_of(player) if beside == player else 0,
 	}) as WorldItem
 	item.hold_stack(stack, player.inventory)
 	return item
@@ -2283,8 +2287,9 @@ func _acting_body(peer: int, allow_last_stand: bool = false, at_sea_too: bool = 
 ## tuning-pass-1: `hold_s` above 0 is the pick-up's harvest hold (CraftingTuning.harvest_hold).
 ## loot-fling: a finite `from` has every peer draw it flying from there to `at`. el-casco-por-dentro:
 ## what would come to rest in a bulkhead lies beside it instead (Bulkheads.clear_of); al-pie-de-la-flecha:
-## and what would on the arrow post's cell, beside the post.
-func spawn_pickup(item_id: StringName, count: int, at: Vector2, hold_s: float = 0.0, from: Vector2 = Vector2.INF) -> WorldItem:
+## and what would on the arrow post's cell, beside the post. de-la-mano-al-sitio: `by`'s hands let go of it, and it goes down
+## from them on every peer, with a `from` or without.
+func spawn_pickup(item_id: StringName, count: int, at: Vector2, hold_s: float = 0.0, from: Vector2 = Vector2.INF, by: PlayerBody = null) -> WorldItem:
 	if not multiplayer.is_server():
 		return null
 	_pickup_serial += 1
@@ -2295,6 +2300,8 @@ func spawn_pickup(item_id: StringName, count: int, at: Vector2, hold_s: float = 
 		data["hold_s"] = hold_s
 	if from.is_finite():
 		data["from"] = from
+	if by != null:
+		data["by"] = peer_of(by)
 	return pickup_spawner.spawn(data) as WorldItem
 
 
@@ -2573,6 +2580,47 @@ func _fly_to(item_id: StringName, at: Vector2, player: PlayerBody, life_s: float
 	# fruta-roja: an unknown plant flies as its run's look.
 	fly.texture = PlantLooks.shown_icon(item, self) if item != null else null
 	add_child(fly)
+
+
+## Host (de-la-mano-al-sitio): `giver` has just put things into `into`, a node of this session: of each kind how many
+## lay there (`had`) and how many went in (`put`). Every peer draws them going out of the giver's hands, or from
+## `from` (global pixels) what was never in them. Told before the state that has them, so a client never sees
+## them there first.
+func show_put(into: Node2D, giver: PlayerBody, had: Dictionary[StringName, int], put: Dictionary[StringName, int], from: Vector2 = Vector2.INF) -> void:
+	var peer: int = peer_of(giver)
+	if not multiplayer.is_server() or peer <= 0 or not is_ancestor_of(into):
+		return
+	var ids := PackedStringArray()
+	var before := PackedInt32Array()
+	var counts := PackedInt32Array()
+	for id: StringName in put:
+		if put[id] > 0:
+			ids.append(id)
+			before.append(had.get(id, 0))
+			counts.append(put[id])
+	if not ids.is_empty():
+		draw_put.rpc(get_path_to(into), ids, before, counts, peer, from)
+
+
+@rpc("authority", "call_local", "reliable")
+func draw_put(path: NodePath, ids: PackedStringArray, had: PackedInt32Array, counts: PackedInt32Array, peer_id: int, from: Vector2) -> void:
+	var giver := body(peer_id)
+	var into := get_node_or_null(path) as Node2D
+	if giver == null or into == null or had.size() != ids.size() or counts.size() != ids.size():
+		return
+	for index: int in ids.size():
+		var id := StringName(ids[index])
+		var item := GameState.content.get_entry(&"items", id) as ItemData if GameState.content != null else null
+		var fly := PutFly.new()
+		fly.giver = giver
+		fly.into = into
+		fly.item_id = id
+		fly.had = had[index]
+		fly.place = into.call(&"put_spot", id, had[index], counts[index]) if into.has_method(&"put_spot") else into.global_position + PutFly.MIDDLE_PX
+		fly.from = from if from.is_finite() else Vector2.INF
+		fly.wait_s = index * PutFly.NEXT_S
+		fly.texture = PlantLooks.shown_icon(item, self) if item != null else null
+		add_child(fly)
 
 
 ## Host (la-pelea): a creature of `id` died at `at` (global pixels); every peer draws the puff, and
@@ -3391,8 +3439,20 @@ func _spawn_pickup(data: Variant) -> Node:
 	var heft: Variant = info.get("heft", 0.0)
 	if heft is float and is_finite(heft):
 		item.heft = maxf(heft, 0.0)
+	_let_go_of(item, info.get("by"))
 	item.attach_sync()
 	return item
+
+
+# de-la-mano-al-sitio: `item` leaves the hands of the player of `peer_id`: it goes down on the side their figure faces on
+# this peer, or the figure turns to the side it lies on, and they bend. A joiner is sent all that ever lay here: nobody
+# lets go of that now.
+func _let_go_of(item: WorldItem, peer_id: Variant) -> void:
+	var giver: PlayerBody = body(peer_id) if peer_id is int else null
+	if giver == null or (not multiplayer.is_server() and world_state.is_empty()):
+		return
+	item.low_hand = PutFly.low_hand(giver, item.position)
+	PutFly.bend(giver, Vector2(PutFly.down_way(giver, item.position)) * PlayerLook.FACE_PX)
 
 
 # Runs on every peer; the payload is checked because a client receives it: a kind of the fixed

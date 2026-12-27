@@ -111,6 +111,7 @@ func step(delta: float) -> void:
 		doing = BodyGesture.TALK
 	elif work != Vector2.ZERO:
 		doing = BodyGesture.WORK
+		work = _help.looks_at(drawn + apart) - drawn - apart
 	need = _need()
 	_care.step(delta, _body)
 	if _care.told:

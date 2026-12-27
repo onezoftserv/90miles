@@ -124,6 +124,9 @@ func test_solo_a_fire_catches_sinks_leaps_and_leaves_embers() -> void:
 	assert_eq(look.flames.light(), FireLife.LOW_LIGHT)
 	me.inventory.add(fire.tuning.fire_feed_item_id, 1)
 	assert_true(fire.feed(me))
+	# de-la-mano-al-sitio: once the wood has flown into it.
+	for fly: Node in get_tree().get_nodes_in_group(PutFly.GROUP):
+		(fly as PutFly).step(PutFly.LONG_S)
 	_burn(fire, 0.2)
 	assert_eq(look.flames.life.stage, S.FED)
 	assert_eq(look.flames.picture(), &"flame_high", "it leaps at the wood")

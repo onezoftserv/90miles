@@ -43,10 +43,13 @@ var interactable: FoodPoint = null
 var _bait: WorldItem = null
 var _phase: int = -1
 var _drawn: Array = []
+# de-la-mano-al-sitio: the look drawn now (`seen`).
+var _seen: StringName = &""
 
 
 func _ready() -> void:
 	tuning = Spoilage.tuning()
+	_seen = look()
 	interactable = FoodPoint.new()
 	# Over the bait lying in it: the trap is pressed first.
 	interactable.priority = 1
@@ -146,13 +149,19 @@ func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		advance(delta)
 	var now: Array = [state, bait_id, catch_count]
-	if now != _drawn:
+	if now != _drawn and not (state == State.BAITED and _bait_falls()):
 		_drawn = now
+		_seen = look()
 		queue_redraw()
 
 
 func _draw() -> void:
-	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+	PropLook.draw(self, ART, seen(), ART_FOOT_PX)
+
+
+## de-la-mano-al-sitio: the look it is drawn with: `look`, but as it was before while its bait still falls from a hand.
+func seen() -> StringName:
+	return _seen
 
 
 ## art-objetos: what it shows now: empty, the bait in it, one catch or more, or robbed (torn open).
@@ -173,6 +182,16 @@ func _bait_in_hand(by: Node) -> ItemData:
 		return null
 	var held: ItemData = ToolVerbs.held_item(by)
 	return held if held != null and held.tags.has(DataEnums.ItemTag.FOOD) else null
+
+
+# de-la-mano-al-sitio: whether the pick-up that is the bait is still on its way down here, on this peer.
+func _bait_falls() -> bool:
+	var session := CoopSession.of(self)
+	for node: Node in session.pickups.get_children() if session != null else []:
+		var lying := node as WorldItem
+		if lying != null and lying.fly_left_s > 0.0 and lying.item_id == bait_id and lying.position.distance_to(position) < 1.0:
+			return true
+	return false
 
 
 func _bait_lies() -> bool:
@@ -241,7 +260,7 @@ func _put_bait(player: PlayerBody) -> void:
 		return
 	var session := CoopSession.of(self)
 	if session != null:
-		_bait = session.spawn_pickup(held.id, 1, position)
+		_bait = session.spawn_pickup(held.id, 1, position, 0.0, Vector2.INF, player)
 	else:
 		_bait = CoopSession.WORLD_ITEM_SCENE.instantiate() as WorldItem
 		_bait.item_id = held.id

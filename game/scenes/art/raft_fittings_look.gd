@@ -116,6 +116,20 @@ func _island_center(source: Node) -> Vector2:
 	return StructureArt.frame_offset(size) + size / 2.0 + data.look_offset(StructureArt.KIND_RAFT, side) + Vector2(0.0, drop)
 
 
+## de-la-mano-al-sitio: where the pieces of the fitting `id` stand on a beached raft, from its origin: the foot of each
+## picture; none for a fitting that is not drawn there.
+func feet_of(id: StringName) -> Array[Vector2]:
+	var feet: Array[Vector2] = []
+	var piece: Variant = PIECES.get(id)
+	var texture: Texture2D = PropLook.frame_of(ART, (piece as Array)[0]) if piece is Array else null
+	if texture == null:
+		return feet
+	var middle: Vector2 = _island_center(get_parent())
+	for spot: Vector2 in (piece as Array)[1]:
+		feet.append((middle + spot + Vector2(0.0, texture.get_height() / 2.0)).round())
+	return feet
+
+
 ## The fitting frames on show, for tests.
 func sprite_count() -> int:
 	var count: int = 0

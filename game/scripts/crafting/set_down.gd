@@ -31,6 +31,25 @@ const SPOTS: PackedVector2Array = [Vector2(0.0, 2.0), Vector2(10.0, 2.0), Vector
 const APART_PX: float = 7.0
 
 
+## de-la-mano-al-sitio: SPOTS in the order they are tried by a player who faces `way`: those on that side first, for the
+## thing goes down from the hand there. Beyond one who faces away it is drawn behind them, so there beside their back first,
+## where it shows.
+static func spots(way: Vector2i) -> PackedVector2Array:
+	var first := PackedVector2Array()
+	var hidden := PackedVector2Array()
+	var rest := PackedVector2Array()
+	for spot: Vector2 in SPOTS:
+		if way == Vector2i.DOWN or spot.dot(Vector2(way)) <= 0.0:
+			rest.append(spot)
+		elif way == Vector2i.UP and spot.x == 0.0:
+			hidden.append(spot)
+		else:
+			first.append(spot)
+	first.append_array(hidden)
+	first.append_array(rest)
+	return first
+
+
 ## Why `player` may not set down what slot `slot` holds now, or OK. `departed`: they ride a crossing, or wait on
 ## the next shore.
 static func check(player: PlayerBody, slot: int, departed: bool) -> Reason:
@@ -55,10 +74,10 @@ static func refusal_line(reason: Reason, words: HudText, locale: String = Habla.
 
 
 ## The spot beside `player` for one more thing, in their parent's coordinates: the first of SPOTS on the
-## same kind of ground with none of `lying` near it, else their own feet.
-static func spot_for(player: PlayerBody, lying: Array[Vector2]) -> Vector2:
+## same kind of ground with none of `lying` near it, those on the side they face (`way`) first, else their own feet.
+static func spot_for(player: PlayerBody, lying: Array[Vector2], way: Vector2i = Vector2i.DOWN) -> Vector2:
 	var own: DataEnums.Terrain = player.terrain.terrain_at(player.cell())
-	for offset: Vector2 in SPOTS:
+	for offset: Vector2 in spots(way):
 		var at: Vector2 = player.position + offset
 		if player.terrain.terrain_at(SitePlacer.cell_at(at)) != own:
 			continue

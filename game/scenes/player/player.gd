@@ -526,7 +526,7 @@ func _on_inventory_overflowed(item_id: StringName, count: int, uses: int, spoil_
 				return
 		return
 	if session != null:
-		var laid: WorldItem = session.spawn_pickup(item_id, count, position, 0.0, position + HANDS_PX)
+		var laid: WorldItem = session.spawn_pickup(item_id, count, position, 0.0, position + HANDS_PX, self)
 		if laid != null:
 			laid.uses_left = uses
 			laid.spoil_left_s = spoil_left_s

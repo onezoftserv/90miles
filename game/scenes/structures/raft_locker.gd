@@ -92,6 +92,8 @@ func put_from(player: PlayerBody, index: int) -> int:
 	if player == null or not accepts(player.inventory, index):
 		return 0
 	var slot: InventorySlot = player.inventory.slots[index]
+	var id: StringName = slot.item_id
+	var before: int = used()
 	var moved: int = 0
 	if not slot.bundle.is_empty():
 		if contents.add_bundle(slot.item_id, slot.bundle):
@@ -103,6 +105,7 @@ func put_from(player: PlayerBody, index: int) -> int:
 		if moved > 0:
 			player.inventory.take_from_slot(index, moved)
 	if moved > 0:
+		PutFly.tell(self, player, id, before, moved)
 		push_now()
 	return moved
 

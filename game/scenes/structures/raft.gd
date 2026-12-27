@@ -63,6 +63,9 @@ var _pending_stove: Array = []
 var stove: RaftStove = null
 # el-cajon: the fittings the locker and the stove were last fitted for.
 var _base_for: Array[StringName] = []
+# Drawing only: the fittings on it, and de-la-mano-al-sitio, the dust of the job just done, which what it made lands in.
+var _fittings_look: RaftFittingsLook = null
+var _job_dust: BuildPuff = null
 
 @onready var interactable: Interactable = $Interactable
 @onready var work_point: Interactable = $WorkPoint
@@ -103,6 +106,19 @@ static func hull_distance(lying: Node2D, from: Vector2) -> float:
 	var session := CoopSession.of(lying)
 	var cell := Vector2i((lying.position / float(IslandLayout.TILE)).floor())
 	return RaftBed.distance_to(session.terrain if session != null else TerrainQuery.new(), cell, from - lying.global_position + lying.position)
+
+
+## de-la-mano-al-sitio: what a player at `from` (global) who works on `lying`, a raft or the site of one, is turned to:
+## the nearest point of its picture's middle row, for its cell is only the corner it lies from.
+static func aim_at(lying: Node2D, from: Vector2) -> Vector2:
+	var session := CoopSession.of(lying)
+	var cell := Vector2i((lying.position / float(IslandLayout.TILE)).floor())
+	var off: Vector2 = lying.global_position - lying.position
+	return RaftBed.nearest_to(session.terrain if session != null else TerrainQuery.new(), cell, from - off) + off
+
+
+func aim_from(from: Vector2) -> Vector2:
+	return aim_at(self, from)
 
 
 ## primero-el-remiendo: whether this raft is too loose for another trip, so its launch is refused
@@ -157,10 +173,12 @@ func prompt_target_at(point: Interactable, locale: String) -> String:
 func _ready() -> void:
 	interactable.hold_time_s = LAUNCH_HOLD_S
 	interactable.interacted.connect(_on_interacted)
+	add_to_group(BodyTask.LIES_LONG)
 	work_point.hold_time_s = 0.0
 	work_point.position = work_offset()
 	# Drawing only: the fittings on the raft (island-stop).
-	add_child(RaftFittingsLook.create())
+	_fittings_look = RaftFittingsLook.create()
+	add_child(_fittings_look)
 	_fit_base()
 	ask_for_state()
 
@@ -311,10 +329,16 @@ func job_worked(recipe: RecipeData) -> void:
 	if recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE and not _ties_open():
 		return
 	job_done.emit(recipe, RaftWork.gain(recipe, self))
-	if get_parent() != null:
-		var puff := BuildPuff.new()
-		puff.position = position
-		get_parent().add_child(puff)
+	if get_parent() == null:
+		return
+	# de-la-mano-al-sitio: where its frame stands, and at each other place where it shows.
+	var spots: Array[Vector2] = _fittings_look.feet_of(recipe.id)
+	if spots.is_empty():
+		spots.append(job_offset(recipe))
+	for spot: Vector2 in spots:
+		_job_dust = BuildPuff.new()
+		_job_dust.position = position + spot
+		get_parent().add_child(_job_dust)
 
 
 ## Host: this beached raft is the one a crossing left with `left_fittings` on it (crossing "Fittings
@@ -432,6 +456,23 @@ func base_offset(side: int) -> Vector2:
 	return work + across * float(signi(side))
 
 
+## de-la-mano-al-sitio: where the frame of `recipe`'s job stands from the raft's origin: where the thing will stand when it
+## is done. A fitting drawn at two places has it at the one nearer the work point; what is not seen on the beach (a
+## mend, the sail, the outboard) at the work point itself.
+func job_offset(recipe: RecipeData) -> Vector2:
+	var made: Array[StringName] = [recipe.id]
+	if VesselFittings.set_value(made, ModifierData.Stat.VESSEL_LOCKER_SLOTS) > 0.0:
+		return base_offset(1)
+	if VesselFittings.has_flag(made, ModifierData.Stat.VESSEL_STOVE):
+		return base_offset(-1)
+	var work: Vector2 = work_offset()
+	var nearest: Vector2 = Vector2.INF
+	for foot: Vector2 in _fittings_look.feet_of(recipe.id):
+		if not nearest.is_finite() or foot.distance_to(work) < nearest.distance_to(work):
+			nearest = foot
+	return nearest if nearest.is_finite() else work
+
+
 ## Clients: the host's integrity, maximum, fittings and open job. Anything not from the host, or
 ## not shaped like a raft's state, is dropped.
 @rpc("authority", "call_remote", "reliable")
@@ -535,7 +576,7 @@ func _open_job(id: StringName) -> void:
 	made.climate = climate
 	made.synced = true
 	made.raft = self
-	made.position = work_point.position
+	made.position = job_offset(recipe)
 	add_child(made)
 	job = made
 	work_point.enabled = false
@@ -552,6 +593,7 @@ func _fit_base() -> void:
 		locker = RaftLocker.new()
 		locker.position = base_offset(1)
 		add_child(locker)
+		_land(locker)
 	elif slots <= 0 and locker != null:
 		_drop(locker)
 		locker = null
@@ -565,12 +607,20 @@ func _fit_base() -> void:
 		stove = RaftStove.new()
 		stove.position = base_offset(-1)
 		add_child(stove)
+		_land(stove)
 	elif not has_stove and stove != null:
 		_drop(stove)
 		stove = null
 	if stove != null and not _pending_stove.is_empty():
 		stove.receive_state(bool(_pending_stove[0]), bool(_pending_stove[1]), str(_pending_stove[2]), bool(_pending_stove[3]), _pending_stove.size() > 4 and bool(_pending_stove[4]))
 		_pending_stove = []
+
+
+# de-la-mano-al-sitio: `made` lands in the dust of the job that has just made it; one that came with the raft is there.
+func _land(made: Node2D) -> void:
+	var look := made.get_node_or_null(^"Look") as Node2D
+	if look != null and is_instance_valid(_job_dust) and _job_dust.position.is_equal_approx(position + made.position):
+		_job_dust.land(look)
 
 
 func _drop(node: Node) -> void:

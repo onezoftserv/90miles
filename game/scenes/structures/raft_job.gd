@@ -20,6 +20,12 @@ func _note_given(player: PlayerBody, id: StringName, count: int) -> void:
 	_given.append({"body": player, "id": id, "count": count})
 
 
+## de-la-mano-al-sitio: a mend is worked on the raft itself; a fitting on its frame.
+func aim_from(from: Vector2) -> Vector2:
+	var on_hull: bool = is_instance_valid(raft) and recipe.output_kind != RecipeData.OutputKind.VESSEL_UPGRADE
+	return raft.aim_from(from) if on_hull else global_position
+
+
 ## Host: what each player put in, {body, id, count} per deposit.
 func given() -> Array[Dictionary]:
 	return _given

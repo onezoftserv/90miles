@@ -293,6 +293,13 @@ func _assert_wide_shadow(look: StructureLook, shown: bool, what: String) -> void
 		assert_eq(int(look.shadow.size), int(DropShadow.Size.get("WIDE", -2)), "%s: the WIDE shadow" % what)
 
 
+# de-la-mano-al-sitio: half a raft and a whole one land squashed about the middle of their picture, and rest after that.
+func _let_it_land() -> void:
+	for child: Node in arena.get_children():
+		if child is BuildPuff:
+			(child as BuildPuff).step(BuildPuff.LIFE_S)
+
+
 ## art-terrain-polish D3 (C14), one player offline: the site's stages and the raft lean toward land.
 ## Off an island (this arena has no session) the ground is TerrainQuery's featureless beach, as
 ## Raft.work_offset reads it, so they lean west. Marked and with materials the site casts no shadow;
@@ -317,6 +324,7 @@ func test_a_solo_build_shows_every_site_stage_then_the_raft_in_its_place() -> vo
 	site.work(0.5)
 	assert_eq(_drawn(site).frame(), StructureArt.SITE_HALF_BUILT)
 	_assert_wide_shadow(_look(site), true, "a half-built site")
+	_let_it_land()
 	_assert_rests_toward_land(_look(site), StructureArt.KIND_RAFT_SITE, -1, "the half-built site")
 	site.work(0.5)
 	var raft: Raft = null
@@ -328,6 +336,7 @@ func test_a_solo_build_shows_every_site_stage_then_the_raft_in_its_place() -> vo
 		return
 	assert_eq(raft.position, at, "in the site's place")
 	assert_eq(_drawn(raft).frame(), StructureArt.RAFT_WHOLE)
+	_let_it_land()
 	_assert_rests_toward_land(_look(raft), StructureArt.KIND_RAFT, -1, "the raft")
 	_assert_wide_shadow(_look(raft), true, "the raft")
 

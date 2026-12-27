@@ -22,7 +22,7 @@ func usable_by(by: Node) -> bool:
 
 
 func distance_from(from: Vector2) -> float:
-	var own_px: float = from.distance_to(global_position)
+	var own_px: float = _own_px(from)
 	var raft := _raft()
 	if raft == null or self == raft.interactable:
 		return own_px
@@ -31,8 +31,16 @@ func distance_from(from: Vector2) -> float:
 
 ## In the launch's place its spot counts too, so what the launch won the work wins.
 func spot_distance(from: Vector2, by: Node) -> float:
-	var own_px: float = from.distance_to(global_position)
+	var own_px: float = _own_px(from)
 	var raft := _raft()
 	if raft == null or self == raft.interactable or not raft.launch_waits(by):
 		return own_px
 	return minf(own_px, from.distance_to(raft.global_position))
+
+
+# de-la-mano-al-sitio: a job's frame stands where the finished thing will, but the work point is its spot as well: whoever
+# stands there works on, and the locker beside it does not take their press.
+func _own_px(from: Vector2) -> float:
+	var own_px: float = from.distance_to(global_position)
+	var laid := get_parent() as RaftJob
+	return minf(own_px, from.distance_to(laid.raft.work_point.global_position)) if laid != null and is_instance_valid(laid.raft) else own_px

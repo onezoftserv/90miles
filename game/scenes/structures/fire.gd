@@ -135,6 +135,7 @@ func can_feed(by: Node) -> bool:
 func feed(player: PlayerBody) -> bool:
 	if not can_feed(player) or not player.inventory.remove_id(tuning.fire_feed_item_id, 1):
 		return false
+	PutFly.tell(self, player, tuning.fire_feed_item_id, 0)
 	burn_left_s += tuning.fire_feed_s
 	low = burn_left_s <= tuning.fire_low_s
 	return true

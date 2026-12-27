@@ -98,7 +98,8 @@ func follow(fire: Fire, delta: float) -> void:
 	_hear_of_travel(fire)
 	var before: bool = life.burning()
 	var stage: int = life.stage
-	life.step(delta, fire.lit, fire.low)
+	# de-la-mano-al-sitio: it leaps when the wood is in it, not while that is still on its way.
+	life.step(delta, fire.lit, fire.low or PutFly.landed(fire, &"", 1) == 0)
 	if life.stage != stage and not is_inf(delta):
 		stage_reached.emit(life.stage)
 	if not is_inf(delta):

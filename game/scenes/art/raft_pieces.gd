@@ -44,6 +44,23 @@ static func heaped(count: int, asked: int, places: int) -> PackedInt32Array:
 	return heaps
 
 
+## de-la-mano-al-sitio: where `count` more of `id` come to lie on `had` of the `asked`, from the look: the middle of the
+## places they fill; Vector2.INF for a thing with none.
+func middle_of(id: StringName, had: int, count: int, asked: int, at: Vector2) -> Vector2:
+	if not ORDER.has(id) or count <= 0:
+		return Vector2.INF
+	var places: PackedVector2Array = _data.site_places[id]
+	var before: PackedInt32Array = heaped(had, asked, places.size())
+	var after: PackedInt32Array = heaped(had + count, asked, places.size())
+	var sum := Vector2.ZERO
+	var filled: int = 0
+	for index: int in places.size():
+		for level: int in range(before[index], after[index]):
+			sum += places[index] + ON_TOP * level
+			filled += 1
+	return (at + sum / filled).round() if filled > 0 else Vector2.INF
+
+
 func _draw() -> void:
 	draw_texture(_data.site_plan, _corner)
 	for id: StringName in ORDER:

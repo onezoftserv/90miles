@@ -29,6 +29,9 @@ const SEPARATOR: String = ","
 ## art-objetos: its look on the fire: `empty`, then `broth_1` to `broth_3` as more goes in.
 const ART: SpriteFrames = preload("res://assets/art/structures/caldero_frames.tres")
 const ART_FOOT_PX: float = -6.0
+## Its middle and its mouth, from the fire's own point.
+const MIDDLE_PX: Vector2 = Vector2(0.0, -13.0)
+const MOUTH_PX: Vector2 = Vector2(0.0, -18.0)
 
 var table: CalderoTable = null
 ## The pot stands on this fire.
@@ -45,6 +48,9 @@ var _fresh: Array[float] = []
 
 var interactable: FoodPoint = null
 var _drawn: Array = []
+# de-la-mano-al-sitio: whether it is seen on the fire, and how many things in it.
+var _seen_on: bool = false
+var _seen_in: int = 0
 ## la-candela-viva: the flames round it, its bubbles and its steam.
 var _boil: PotBoil = null
 
@@ -157,6 +163,7 @@ func mount(player: PlayerBody) -> bool:
 	if point_prompt(player) != PROMPT_SET or player.inventory.take_from_slot(ToolVerbs.held_slot(player), 1) < 1:
 		return false
 	mounted = true
+	PutFly.tell(self, player, table.pot_item_id, 0)
 	return true
 
 
@@ -177,6 +184,7 @@ func add_from(player: PlayerBody) -> bool:
 	if Spoilage.state(item, slot) == Spoilage.State.PODRIDO:
 		spoiled = true
 	_fresh.append(slot.spoil_left_s if item.spoil_s > 0.0 else -1.0)
+	PutFly.tell(self, player, item.id, ids().size())
 	stew = SEPARATOR.join(PackedStringArray(ids() + ([item.id] as Array[StringName])))
 	return ItemUser.hand_over_one(player, index, not table.keeps_remainder(item))
 
@@ -278,11 +286,20 @@ func lay(id: StringName, count: int) -> void:
 func _physics_process(_delta: float) -> void:
 	if multiplayer.is_server():
 		hot = is_hot()
-	var now: Array = [mounted, stew]
+	# de-la-mano-al-sitio: what is on its way from somebody's hands is not seen on the fire, or in it, yet.
+	_seen_on = mounted and PutFly.landed(self, table.pot_item_id, 1) > 0
+	_seen_in = PutFly.landed(self, &"", ids().size())
+	var now: Array = [_seen_on, _seen_in]
 	if now != _drawn:
 		_drawn = now
 		queue_redraw()
-	_boil.show_state(mounted and fire_lit(), 0 if stew.is_empty() else 1, _fire_low())
+	_boil.show_state(_seen_on and _fire_seen_lit(), mini(_seen_in, 1), _fire_low())
+
+
+# de-la-mano-al-sitio: whether what is under it is seen to burn: a stove just lit waits for its wood.
+func _fire_seen_lit() -> bool:
+	var fire := get_parent()
+	return fire.call(&"seen_lit") if fire != null and fire.has_method(&"seen_lit") else fire_lit()
 
 
 # Whether the camp fire under it is seen burning low: near its end, or in a rain that will put it out (FireLook,
@@ -293,10 +310,15 @@ func _fire_low() -> bool:
 	return flames != null and flames.call(&"picture") == &"flame_low"
 
 
+## de-la-mano-al-sitio: what goes into the pot goes in at its mouth; the pot itself stands on the fire.
+func put_spot(id: StringName, _had: int, _count: int) -> Vector2:
+	return global_position + (MIDDLE_PX if id == table.pot_item_id else MOUTH_PX)
+
+
 func _draw() -> void:
-	if not mounted:
+	if not _seen_on:
 		return
-	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+	PropLook.draw(self, ART, look_for(_seen_in), ART_FOOT_PX)
 
 
 ## art-objetos: the pot's look for what is in it.
