@@ -3,12 +3,14 @@ written to a scratch folder: cut the 18 walk frames, apply the pose rules, blend
 remap, then rim."""
 import json
 import pathlib
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
 import compose
+import palette
 import png
 import poses
 
@@ -158,6 +160,17 @@ class ComposeCommandTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertTrue((root / "out" / "hair_fixture.png").exists())
             self.assertIn("hair_fixture", result.stdout)
+
+    def test_the_tracked_sheets_lie_by_the_rules_without_the_packs(self):
+        # se-te-ve-en-el-cuerpo: laying them again changes nothing, so what is tracked is what the rules give.
+        parts = compose.load_parts()
+        with tempfile.TemporaryDirectory() as folder:
+            out = pathlib.Path(folder)
+            for part in parts:
+                shutil.copy(compose.DEFAULT_OUT / f"{part['id']}.png", out)
+            built = compose.lie_parts_again(parts, compose.DEFAULT_FIXES, out, palette.outline_set(palette.TUNING), log=lambda _line: None)
+        for part in parts:
+            self.assertEqual(built[part["id"]], png.read_png(compose.DEFAULT_OUT / f"{part['id']}.png"), part["id"])
 
     def test_the_shipped_part_list_loads(self):
         parts = compose.load_parts(HERE / "look_parts.json")

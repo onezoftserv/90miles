@@ -19,8 +19,12 @@ first)}.
 Outline family (art-prop-polish D1): a character is an actor, outlined in black as composed; an
 overlay's edge over the body keeps its own colour, since it is inside the composed figure.
 
+se-te-ve-en-el-cuerpo: with --lying the packs are not asked: the lying cells alone are laid again by the
+rules, from the standing cell of the sheet that is there. The rules move pixels and change none, so
+what comes out is what the packs would give.
+
 Usage: python -I tools/art/compose.py [part ids] [--packs <dir>] [--parts look_parts.json]
-       [--fixes tools/art/fixes] [--out game/assets/art/characters/parts]
+       [--fixes tools/art/fixes] [--out game/assets/art/characters/parts] [--lying]
 """
 import argparse
 import json
@@ -146,6 +150,52 @@ def build_part(part, packs, fixes, palette_colours, outline_colours, exclude=(),
     return sheet
 
 
+def lie_again(sheet, part, fix, outline_colours, over=None):
+    """`sheet`, a finished part, with its lying cells made again: rules, fix, rim. A pixel on the edge of the
+    standing figure and inside the lying one lost its colour to the rim; the turned body of a body sheet is where
+    it was, so it is kept as it is."""
+    part_id = part["id"]
+    walk = poses.walk_cells(sheet)
+    out = sheet.copy()
+    made_cells = [made for made in poses.made_cells() if made.row == poses.DOWNED_ROW]
+    for made in made_cells:
+        source = walk[poses.FACINGS[made.source_row]][made.source_column]
+        out.paste(poses.apply_rules(made.rules, source, part_id, (made.column, made.row)), made.column * poses.CELL, made.row * poses.CELL)
+    if fix is not None:
+        out = apply_fix(out, fix)
+    rimmed = rim.rim(out, outline_colours, cell=poses.CELL, over=over, outline=png.parse_colour(part["outline"]))
+    out = sheet.copy()
+    for made in made_cells:
+        laid = poses.cell(rimmed, made.column, made.row)
+        if over is None:
+            before = poses.cell(sheet, made.column, made.row)
+            for x in range(poses.CHEST_COLUMNS.stop - 1):
+                for y in range(poses.CELL):
+                    if laid.alpha(x, y) and before.alpha(x, y):
+                        laid.set(x, y, before.get(x, y))
+        out.paste(laid, made.column * poses.CELL, made.row * poses.CELL)
+    problems = poses.invariant_problems(out, part_id, outline_colours, over=over, exempt=fix_pixels(fix) if fix is not None else frozenset())
+    if problems:
+        raise PartError("\n".join(problems))
+    return out
+
+
+def lie_parts_again(parts, fixes, out, outline_colours, log=print):
+    """`lie_again` for each part under `out`, a body before what is worn over it."""
+    out = pathlib.Path(out)
+    built = {}
+    for part in parts:
+        fix_path = pathlib.Path(fixes) / f"{part['id']}.png"
+        over = None
+        if part.get("over"):
+            over = built.get(part["over"]) or png.read_png(out / f"{part['over']}.png")
+        built[part["id"]] = lie_again(png.read_png(out / f"{part['id']}.png"), part, png.read_png(fix_path) if fix_path.is_file() else None, outline_colours, over)
+    for part_id, sheet in built.items():
+        png.write_png(out / f"{part_id}.png", sheet)
+        log(f"compose: {part_id} lies again")
+    return built
+
+
 def build_parts(parts, packs, fixes, out, palette_colours, outline_colours, exclude=(), log=print):
     """Builds each part in order, then writes them all under `out`, so a refused part leaves none
     behind; an overlay's body is built before it or read from `out`."""
@@ -177,6 +227,7 @@ def main(argv=None):
     parser.add_argument("--parts", default=str(DEFAULT_PARTS))
     parser.add_argument("--fixes", default=str(DEFAULT_FIXES))
     parser.add_argument("--out", default=str(DEFAULT_OUT))
+    parser.add_argument("--lying", action="store_true", help="only lay the lying cells of the sheets under --out again")
     parser.add_argument("--palette", default=str(palette.MASTER_PALETTE))
     parser.add_argument("--tuning", default=str(palette.TUNING))
     args = parser.parse_args(argv)
@@ -189,6 +240,9 @@ def main(argv=None):
             parts = [p for p in parts if p.get("id") in args.ids]
         if not parts:
             print("compose: no parts to build")
+            return 0
+        if args.lying:
+            lie_parts_again(parts, args.fixes, args.out, palette.outline_set(args.tuning))
             return 0
         build_parts(parts, args.packs, args.fixes, args.out, palette.load_palette(args.palette), palette.outline_set(args.tuning), palette.key_ramp())
     except (PartError, poses.PoseError, png.PngError) as error:

@@ -180,14 +180,34 @@ class LyingPoseTest(unittest.TestCase):
         for y in poses.LIE_DELETED_ROWS:
             self.assertTrue(all(poses.LIE.mapping(x, y) is None for x in range(poses.CELL)), f"row {y}")
         body_end = poses.CELL - 1 - (max(poses.LIE_DELETED_ROWS) + 1)
-        figure_left = 7  # the widest head row's first pixel on a MetroCity walk frame
-        self.assertEqual(figure_left + poses.HEAD_SHIFT[0], body_end + 1, "the head starts on the column after the body")
+        # se-te-ve-en-el-cuerpo: measured on the heads there are; the 7 that stood here was the hair's.
+        for name in ("body_man", "body_woman"):
+            standing = poses.cell(png.read_png(palette.ART / "characters" / "parts" / f"{name}.png"), 0, 0)
+            head_left = min(x for y in range(poses.NECK_ROW) for x in range(poses.CELL) if standing.alpha(x, y))
+            self.assertEqual(head_left, poses.HEAD_LEFT, name)
+        self.assertEqual(poses.HEAD_LEFT + poses.HEAD_SHIFT[0], body_end + 1, "the head starts on the column after the body")
+
+    def test_no_worn_figure_has_a_gap_between_its_head_and_its_shoulders(self):
+        parts = palette.ART / "characters" / "parts"
+        for name in poses.BODY_FIGURES:
+            sheet = png.read_png(parts / f"{name}.png")
+            for column in (*poses.DOWNED_COLUMNS, poses.DEAD_COLUMN):
+                cell = poses.cell(sheet, column, poses.DOWNED_ROW)
+                drawn = {x for y in range(poses.CELL) for x in range(poses.CELL) if cell.alpha(x, y)}
+                self.assertEqual(drawn, set(range(min(drawn), max(drawn) + 1)), f"{name}, column {column}")
 
     def test_downed_breath_and_dead_are_made_by_the_lying_rule(self):
         rules = {(m.column, m.row): m.rules for m in poses.MADE_CELLS}
         self.assertEqual(rules[(poses.DOWNED_COLUMNS[0], poses.DOWNED_ROW)], (poses.LIE,))
-        self.assertEqual(rules[(poses.DOWNED_COLUMNS[1], poses.DOWNED_ROW)], (poses.LIE, poses.CHEST_LIFT))
+        self.assertEqual(rules[(poses.DOWNED_COLUMNS[1], poses.DOWNED_ROW)], (poses.LIE_BREATH,))
         self.assertEqual(rules[(poses.DEAD_COLUMN, poses.DOWNED_ROW)], (poses.LIE,))
+
+    def test_a_breath_lifts_the_chest_and_no_hat(self):
+        # se-te-ve-en-el-cuerpo: a brim that lies over the shirt (column 11) stays when the shirt goes up.
+        self.assertEqual(poses.LIE_BREATH.mapping(8, 12), poses.LIE.mapping(8, 12))
+        self.assertEqual(poses.LIE.mapping(8, 12), (11, 25))
+        self.assertEqual(poses.LIE_BREATH.mapping(12, 20), (11, 19))
+        self.assertEqual(poses.LIE_BREATH.mapping(12, 30), poses.LIE.mapping(12, 30), "nor the feet")
 
     def test_the_tracked_lying_figures_are_wider_than_tall_on_the_same_feet_line(self):
         for name in ("body_man", "body_woman"):
@@ -296,8 +316,8 @@ class BoyFigureTest(unittest.TestCase):
 
     def test_lying_his_head_block_moves_unturned_and_his_shorter_body_turns_to_meet_it(self):
         self.assertEqual(poses.BOY_NECK_ROW, 21)
-        self.assertEqual(poses.LIE_BOY.mapping(12, 20), (17, 30), "his neck row lies on the feet line, as a grown one's")
-        self.assertEqual(poses.LIE.mapping(12, 17), (17, 30))
+        self.assertEqual(poses.LIE_BOY.mapping(12, 20), (15, 30), "his neck row lies on the feet line, as a grown one's")
+        self.assertEqual(poses.LIE.mapping(12, 17), (15, 30))
         self.assertIsNone(poses.LIE_BOY.mapping(12, 21), "his shoulder row is left out")
         self.assertEqual(poses.LIE_BOY.mapping(12, 22), (11, 20), "his shoulders meet the head where a grown body's do")
         self.assertEqual(poses.LIE.mapping(12, 20), (11, 20))
@@ -355,7 +375,7 @@ class PanzaFigureTest(unittest.TestCase):
         self.assertIn(poses.CROUCH_PANZA, rules)
         self.assertNotIn(poses.CROUCH, rules)
         self.assertIn(poses.LIE, rules)
-        self.assertIn(poses.CHEST_LIFT, rules)
+        self.assertIn(poses.LIE_BREATH, rules)
         self.assertEqual(poses.BODY_FIGURES["body_woman_panza"], poses.PANZA)
 
     def test_an_around_bump_goes_round_an_arm_and_over_the_grown_outline(self):
