@@ -43,7 +43,8 @@ func show_line(line: String, urgent: bool = false) -> void:
 	label.text = line
 	if line.is_empty():
 		return
-	var width: float = minf(get_combined_minimum_size().x, BAND.size.x)
+	# As wide as its words: a row that names three friends goes past the band, to both sides alike.
+	var width: float = get_combined_minimum_size().x
 	size = Vector2(width, BAND.size.y)
 	position = Vector2(BAND.position.x + floorf((BAND.size.x - width) / 2.0), BAND.position.y)
 
