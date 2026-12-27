@@ -469,6 +469,7 @@ func _drop_loop(id: StringName) -> void:
 	_loop_level.erase(id)
 	_lain_s.erase(id)
 	_free_player(player)
+	_put_away(id)
 
 
 # The loop `id` goes out by itself, no slower than it would for whoever plays it: whoever asks for it from now on gets one
@@ -497,10 +498,22 @@ func _hush(voice: AudioStreamPlayer) -> void:
 
 
 func _free_player(player: AudioStreamPlayer) -> void:
+	var id: StringName = _leaving.get(player, &"")
 	_leaving.erase(player)
 	player.stop()
 	remove_child(player)
 	player.free()
+	if not id.is_empty():
+		_put_away(id)
+
+
+# la-musica-cuando-toca: on a phone a score that nobody plays any more leaves the memory.
+func _put_away(id: StringName) -> void:
+	var sound: SoundData = bank.entry(id)
+	if not PhoneMusic.comes_and_goes(sound) or _loops.has(id) or _leaving.values().has(id):
+		return
+	_loop_streams.erase(id)
+	sound.forget()
 
 
 func _warn_once(id: StringName, why: String) -> void:
