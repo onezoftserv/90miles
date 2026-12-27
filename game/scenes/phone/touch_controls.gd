@@ -24,9 +24,9 @@ const STICK_DEAD: float = 7.0
 const RUN_AT: float = 46.0
 ## el-dedo-apunta: how far out the thumb looks at the farthest spot a friend can be helped at.
 const AIM_AT: float = 92.0
-## And how much of the stick that is: a step short of the end of their reach, since the friend walks on while the ask
-## travels to the host.
-const AIM_MOST: float = 0.96
+## And how much of the stick that is. el-amigo-camina: seven and a half of their nine tiles, since the host measures from
+## where the friend has walked to by the time it hears the ask, and this phone draws them where they were.
+const AIM_MOST: float = 0.87
 ## A thumb this near the glass's edge is as far as it goes.
 const THUMB_EDGE: float = 6.0
 const KNOB_RADIUS: float = 15.0
