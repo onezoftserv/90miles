@@ -343,7 +343,7 @@ func test_in_la_captura_words_keep_off_the_bars_and_a_cry_is_read() -> void:
 	_caught()
 	hud.party_marks.tick()
 	assert_null(hud.party_marks.shout_of(DAYANA, false), "what was said in the chase is not about the scene")
-	assert_false(session.body(PAPO).is_visible_in_tree(), "everybody is held out of play there")
+	assert_true(session.body(PAPO).left_island, "everybody is held out of play there")
 	await wait_process_frames(2)
 	assert_true(hud.scene_panel.is_visible_in_tree())
 	var plates: Array[Rect2] = []
@@ -387,7 +387,7 @@ func test_solo_there_is_no_wheel_and_no_plate() -> void:
 	assert_null(hud.wheel)
 	assert_null(hud.party_marks)
 	_caught()
-	assert_false(session.body(CoopSession.HOST_ID).is_visible_in_tree(), "whoever is caught is not drawn")
+	assert_true(session.body(CoopSession.HOST_ID).left_island, "whoever is caught is out of play")
 	# The guard is, and what he shouts where the clock was is read clear of the black bar.
 	var guard := Node2D.new()
 	session.entities.add_child(guard)

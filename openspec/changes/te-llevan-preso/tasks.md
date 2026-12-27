@@ -10,6 +10,6 @@
 - [x] 8. The launch sails in and out with its light, and lowers its dinghy at its side (`PatrolLook`, `DinghyLook`)
 - [x] 9. Soldiers, crew and whoever they lead stand in the water they are in (`SquadLook`, `DinghyCrew`, `Wading`, `BodyWater`)
 - [x] 10. A party set down again opens on its beach, behind a short fade
-- [x] 11. `test_te_llevan_preso_solo.gd` and `_net.gd`; the test of the capture scene that asked for a hidden body asks for one out of play
+- [x] 11. `test_te_llevan_preso_solo.gd` and `_net.gd`; the tests that asked for a hidden body while the scene plays (`test_capture_scene`, `test_lo_que_no_cupo`) ask for one out of play
 - [x] 12. Watched in the running game, alone, as host and as guest, each piece beside a film of how it was before
 - [x] 13. What two readers found: no thought, bubble, name or arrow stays with the body on the beach (`MeterVoices`, `SpeechBubble`, `NameTag`, `TeammatePointers`); the dinghy lets go of whoever it was waiting for when it goes (`DinghyLook`); the view is on the boat that made the capture, for the dead too (`CaptureStage`); the last one in is in the boat on their own screen (`CaptureScene`, `SquadLook`, `DinghyLook`); the launch that saw a raft sails in with its dinghy (`PatrolLook`, `SquadLook`)
