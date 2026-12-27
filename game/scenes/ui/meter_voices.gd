@@ -191,6 +191,8 @@ func tick(delta: float) -> void:
 				# and nobody who said it is killing them says after that they are thirsty.
 				voice.rest()
 				voice.cover(DataEnums.Meter.THIRST if key == DRY_KEY else DataEnums.Meter.HUNGER, MeterVoice.read(meters))
+		# primero-lo-que-pasa: a wound, the sea and what is killing them warn: no storm and no nap takes that off their head.
+		var warns: bool = key != &""
 		if key == &"":
 			key = _know_how_key(peer_id, player)
 		if key == &"":
@@ -217,6 +219,7 @@ func tick(delta: float) -> void:
 			continue
 		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session), false, player.is_woman()), null, tuning.show_s)
 		wrap_bubble(bubble, tuning.wrap_px)
+		bubble.warns = warns
 		if peer_id == multiplayer.get_unique_id():
 			_since_line_s = 0.0
 		# el-cuerpo-no-se-repite: a teammate's too: it is read here, and the host's memory chooses for them.
@@ -678,6 +681,8 @@ func _in_talk(player: PlayerBody) -> bool:
 
 # Whether `player` cannot speak now: down, hidden (at sea, staged), asleep, already speaking, beside a friend who
 # is speaking, or held. `cuts_in`: what they say now does not wait for a line that waited its own turn.
+# primero-lo-que-pasa: nor does anybody on this screen while the storm is seen to come in and its own line is still to be
+# said: a joke about thirst lay over the raft it took.
 func _quiet(player: PlayerBody, cuts_in: bool = false) -> bool:
 	var meters: SurvivalMeters = player.meters
 	var asleep: bool = player.rest_state != 0 and player.rest_state != PlayerBody.REST_TABLE
@@ -685,7 +690,7 @@ func _quiet(player: PlayerBody, cuts_in: bool = false) -> bool:
 	# la-ultima-mirada: nor does anybody speak while they fall into the sea.
 	var falls: bool = _overboard_s.get(session.peer_of(player), INF) < tuning.overboard_s
 	return held or asleep or falls or meters.downed or meters.last_stand or player.led_away or not player.is_visible_in_tree() \
-		or _speaking(player, cuts_in) or _waits_a_turn(player)
+		or _speaking(player, cuts_in) or _waits_a_turn(player) or HurricaneWatch.owes(session)
 
 
 # acaba-de-decirlo: whether `player` has a line over their head. A wound (`cuts_in`) goes over one that waited

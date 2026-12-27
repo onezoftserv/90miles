@@ -245,7 +245,7 @@ func _process(delta: float) -> void:
 	# sin-apretar: one press opens the wheel and the next picks what it points at.
 	# con-los-dedos: a finger that slides to a phrase picks it by leaving the glass.
 	var one: bool = twice()
-	var held: bool = _press.read(one, Input.is_action_pressed(ACTION), not off) and not off
+	var held: bool = _press.read(one, PlayerInput.held(ACTION), not off) and not off
 	if off:
 		# The menu or a call came over the wheel: nothing was picked.
 		selected = -1

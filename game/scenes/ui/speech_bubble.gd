@@ -129,6 +129,12 @@ var _was_at: Vector2 = Vector2.INF
 var _behind: Vector2 = Vector2.ZERO
 var _walk_px_per_s: float = WALK_PX_PER_S
 var _waits: bool = false
+# primero-lo-que-pasa: something else has the word: it goes, read or not (`give_way`).
+var _over: bool = false
+# primero-lo-que-pasa: this peer's eyes are closed, closing or opening (RestKeeper.shuts_eyes), and for how long this
+# line has waited for the light.
+var _dark: bool = false
+var _dark_s: float = 0.0
 # lo-que-no-cupo: how long it has really been drawn here.
 var _drawn_s: float = 0.0
 # las-letras-en-su-sitio: how long part of it has not been readable where it stands; the steps it is see-through now,
@@ -160,14 +166,15 @@ func _ready() -> void:
 	label.text = text
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	fit(WRAP_PX)
+	_dark = RestKeeper.eyes_shut(CoopSession.of(self))
 	refresh()
-	_waits = ScreenFade.opens_over(self)
+	_waits = ScreenFade.opens_over(self) or (_dark and _is_own())
 	_come_up()
 
 
 # It is seen and heard at once, or both wait (`_waits`).
 func _come_up() -> void:
-	visible = not _waits and not tucked
+	visible = not _waits and not _dark and not tucked
 	if not _waits and voice != null:
 		voice_player.stream = voice
 		voice_player.play()
@@ -202,13 +209,20 @@ func _height_for(width: float) -> float:
 
 
 func _process(delta: float) -> void:
+	# el-sueno-cunde: a dead host reads it while the living sleep and their world races.
+	var real_s: float = EarClock.s(delta)
+	_dark = RestKeeper.eyes_shut(CoopSession.of(self))
+	if _dark and _is_own():
+		_wait_for_the_light(real_s)
+		return
 	# de-una-pantalla-a-otra: a line said while the run's first picture is still coming in waits for it.
 	if _waits:
 		_waits = ScreenFade.opens_over(self)
+		if not _waits:
+			# primero-lo-que-pasa: what stands there now (the prompt) may have come while it waited.
+			refresh()
 		_come_up()
 		return
-	# el-sueno-cunde: a dead host reads it while the living sleep and their world races.
-	var real_s: float = EarClock.s(delta)
 	_age_s += real_s
 	var under: bool = _under
 	refresh()
@@ -238,6 +252,30 @@ func _process(delta: float) -> void:
 		queue_free()
 
 
+# primero-lo-que-pasa: over closed eyes, and in the dark that comes and goes with them, the sleeper and the lines over it
+# are what is read: they were drawn through the words. What this player was saying as they lay down is over, unless it
+# warns and nobody has understood it yet; that, and what they would say meanwhile, waits for the light, no longer than any
+# line waits its turn. (A friend's words only go unseen: their time runs.)
+func _wait_for_the_light(real_s: float) -> void:
+	visible = false
+	# With the light it is where it belongs by then, and walks there from nowhere.
+	_was_at = Vector2.INF
+	_behind = Vector2.ZERO
+	_dark_s += real_s
+	for waiting: Waiting in after:
+		waiting.left_s -= real_s
+	after = after.filter(func(waiting: Waiting) -> bool: return waiting.left_s > 0.0)
+	var waits: bool = _waits or (warns and not is_understood())
+	if waits and _dark_s < WAIT_MAX_S:
+		return
+	var session := CoopSession.of(self)
+	if session != null and not after.is_empty():
+		in_turn = false
+		session.say_next(get_parent() as Node2D)
+	if not is_queued_for_deletion():
+		queue_free()
+
+
 # The drawing goes to the plate's new place instead of jumping there. Steps as small as the head's own
 # bob are closed in the frame they come. How far a friend is drawn from their body is no move of the plate's.
 func _walk(delta: float) -> void:
@@ -264,9 +302,23 @@ func up_s() -> float:
 	return seen_s + _age_s
 
 
-## acaba-de-decirlo: whether it has been up long enough to be read.
+## acaba-de-decirlo: whether it has been up long enough to be read (primero-lo-que-pasa: or has given way).
 func is_read() -> bool:
-	return _age_s >= read_s(text)
+	return _over or _age_s >= read_s(text)
+
+
+## primero-lo-que-pasa: what is happening goes before this line: it fades now, and whatever has the word may be said at
+## once. Returns what is still to be said for it: itself, if it waited its turn and nobody has understood it, and what
+## waited behind it.
+func give_way() -> Array[Waiting]:
+	if in_turn and not is_understood():
+		say_after(text, show_s, true, up_s(), warns)
+	var still_to_say: Array[Waiting] = after
+	after = []
+	in_turn = false
+	_over = true
+	_left_s = minf(_left_s, FADE_S)
+	return still_to_say
 
 
 ## acaba-de-decirlo: whether it has been up long enough, all its times together, to be understood.
@@ -407,7 +459,7 @@ func refresh() -> void:
 	# te-llevan-preso: whoever the guard is taking is not where their body waits.
 	var speaker := get_parent() as PlayerBody
 	tucked = (speaker != null and speaker.led_away) or (_is_a_friends() and not _is_whole())
-	visible = not tucked
+	visible = not tucked and not _dark and not _waits
 
 
 func _find_place() -> void:

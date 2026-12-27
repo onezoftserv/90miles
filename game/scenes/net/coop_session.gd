@@ -2391,7 +2391,7 @@ func _swing_at_once(player: PlayerBody, now: float) -> void:
 # Whether `player` is in a state to swing.
 func _can_swing(player: PlayerBody) -> bool:
 	return player != null and not player.meters.dead and not player.meters.downed and not player.meters.last_stand \
-		and not player.captive and not player.left_island and player.movement_state != MovementStep.Move.DIVE
+		and not player.captive and not player.left_island and player.rest_state == 0 and player.movement_state != MovementStep.Move.DIVE
 
 
 func _own_creatures() -> Array[Node]:
@@ -2846,9 +2846,10 @@ func show_bubble(speaker: Node2D, text: String, voice: AudioStream = null, show_
 ## nothing. For what can wait (the sky, an island seen first, smoke far off). A danger, an answer and a chat phrase go
 ## through show_bubble, which waits for nobody; what one of those cuts short here is said after it.
 ## las-letras-en-su-sitio: and it waits while something hunts whoever would say it, unless it `warns` of a danger too.
+## primero-lo-que-pasa: and while the storm that has just come in is still to be told (HurricaneWatch.owes).
 ## Whoever has news that may be old by then asks first (OwnVoice.must_wait).
 func say_in_turn(speaker: Node2D, text: String, show_s: float = SpeechBubble.SHOW_S, warns: bool = false) -> void:
-	if not warns and Hunt.after(speaker as PlayerBody):
+	if not warns and (Hunt.after(speaker as PlayerBody) or HurricaneWatch.owes(self)):
 		var waiting := SpeechBubble.Waiting.new()
 		waiting.text = text
 		waiting.show_s = show_s
@@ -2885,13 +2886,15 @@ func say_next(speaker: Node2D) -> void:
 	bubble.seen_s = next.seen_s
 
 
-## las-letras-en-su-sitio: what `speaker` held back while something hunted them, the first of `lines` now.
+## las-letras-en-su-sitio: what `speaker` held back while something hunted them (primero-lo-que-pasa: or while the storm
+## came in), the first of `lines` now.
 func say_waiting(speaker: Node2D, lines: Array[SpeechBubble.Waiting]) -> void:
 	var up := speaker.get_node_or_null(NodePath(BUBBLE_NAME)) as SpeechBubble
 	if up == null or up.is_queued_for_deletion():
 		var first: SpeechBubble.Waiting = lines.pop_front()
 		up = show_bubble(speaker, first.text, null, first.show_s)
 		up.in_turn = true
+		up.warns = first.warns
 		up.seen_s = first.seen_s
 	up.after.append_array(lines)
 

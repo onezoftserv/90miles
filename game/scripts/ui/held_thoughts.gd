@@ -3,7 +3,8 @@ extends Node
 ## las-letras-en-su-sitio (art-pass "Thoughts wait while something hunts"): what a player would think aloud in their turn
 ## (CoopSession.say_in_turn) while something hunts them: it waits here, not seen, not heard and with no talking
 ## gesture, until the hunt is over and nobody is talking to them (OwnVoice), as long as a line waits for the one before
-## it (SpeechBubble.WAIT_MAX_S). A child of whoever thinks it.
+## it (SpeechBubble.WAIT_MAX_S). A child of whoever thinks it. primero-lo-que-pasa: so does what they had to say as the
+## storm came in, until the storm's own line is said; of that, what warns waits for no hunt.
 
 const NODE_NAME: StringName = &"HeldThoughts"
 
@@ -33,10 +34,15 @@ func step(delta: float) -> void:
 	var session := CoopSession.of(self)
 	if lines.is_empty() or speaker == null or session == null or not ConditionCheck.can_speak(speaker):
 		_go()
-	elif not Hunt.after(speaker) and not OwnVoice.in_talk(session):
+	elif not OwnVoice.in_talk(session) and not HurricaneWatch.owes(session):
 		var told: Array[SpeechBubble.Waiting] = lines
-		_go()
-		session.say_waiting(speaker, told)
+		if Hunt.after(speaker):
+			told = lines.filter(func(line: SpeechBubble.Waiting) -> bool: return line.warns)
+			lines = lines.filter(func(line: SpeechBubble.Waiting) -> bool: return not line.warns)
+		else:
+			_go()
+		if not told.is_empty():
+			session.say_waiting(speaker, told)
 
 
 # Out of the tree at once: another line may come in this same frame.

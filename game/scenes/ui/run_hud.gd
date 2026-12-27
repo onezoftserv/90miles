@@ -632,6 +632,7 @@ func _ready() -> void:
 	floats.pointing = edge_rects
 	floats.called = called_rects
 	floats.whose = metered_body
+	floats.marked = marks.marker_rects
 	_dress()
 
 
@@ -1364,9 +1365,11 @@ func refresh() -> void:
 	# under way goes on.
 	if not staged:
 		# con-un-ojo-abierto: nor over somebody lying down, whose every key gets them up. las-letras-en-su-sitio: alone
-		# too, where there is no dial: it stood in the picture that darkens as they fall asleep.
+		# too, where there is no dial: it stood in the picture that darkens as they fall asleep. primero-lo-que-pasa: nor
+		# while the light comes back, with the sleeper still drawn through its letters; its button works from the start.
 		var dials: bool = wheel != null and wheel.visible
-		prompt.modulate.a = 0.0 if dials or (_local_body != null and _local_body.rest_state != 0) else 1.0
+		var lies: bool = _local_body != null and (_local_body.rest_state != 0 or (is_instance_valid(session) and RestKeeper.eyes_shut(session)))
+		prompt.modulate.a = 0.0 if dials or lies else 1.0
 	# lo-prometido: a note waits under the libreta too (with friends the run goes on behind it).
 	note_label.cover(sign_note.is_open() or (pause_menu != null and pause_menu.visible and pause_menu.view != null))
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.

@@ -244,7 +244,8 @@ func _ready() -> void:
 # Slot keys and the D-pad. The wheel arrives through RunHud._input instead (`step`), and a mouse
 # button here is never a slot input.
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton or not accepts_input():
+	# primero-lo-que-pasa: the key that gets a sleeper up picks no slot.
+	if event is InputEventMouseButton or PlayerInput.woke_by(event) or not accepts_input():
 		return
 	for i: int in mini(_slot_actions.size(), _views.size()):
 		if event.is_action_pressed(_slot_actions[i]):
@@ -256,10 +257,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-## Whether a slot input may change the selection now: a body to show, no screen, no pause, and
+## Whether a slot input may change the selection now: a body to show, on its feet, no screen, no pause, and
 ## no text field being typed in.
 func accepts_input() -> bool:
-	if not _has_body() or not visible or screen_shown:
+	if not _has_body() or not visible or screen_shown or body.rest_state != 0:
 		return false
 	if get_viewport() != null and get_viewport().gui_get_focus_owner() is LineEdit:
 		return false
@@ -419,7 +420,7 @@ func _process(delta: float) -> void:
 		_cancel_use()
 		_cancel_give()
 		# A press made now is taken: it does nothing once the strip shows again.
-		_use_latched = _use_press.follow(Input.is_action_pressed(USE_ACTION))
+		_use_latched = _use_press.follow(PlayerInput.held(USE_ACTION))
 		_card_press.let_go()
 		_give_latched = _give_press.follow(_give_pressed())
 		_hide_card()
@@ -605,7 +606,7 @@ func _has_body() -> bool:
 
 # sin-apretar: the use button's hold, which one press keeps while a use fills.
 func _use_down() -> bool:
-	return _use_press.read(PlayerInput.one_press, Input.is_action_pressed(USE_ACTION), _use_plan != null)
+	return _use_press.read(PlayerInput.one_press, PlayerInput.held(USE_ACTION), _use_plan != null)
 
 
 # sin-apretar: the card button's hold; one press keeps the card open until the next, while there is
@@ -614,7 +615,7 @@ func _use_down() -> bool:
 func _card_down(holds_item: bool, delta: float) -> bool:
 	if card_on_glass:
 		return true
-	var down: bool = InputMap.has_action(CARD_ACTION) and Input.is_action_pressed(CARD_ACTION)
+	var down: bool = InputMap.has_action(CARD_ACTION) and PlayerInput.held(CARD_ACTION)
 	var goes_on: bool = holds_item and accepts_input()
 	if not PlayerInput.one_press:
 		goes_on = goes_on and _card_s < CARD_TAP_S and not _puts_card_away()
@@ -726,7 +727,7 @@ func _cancel_use() -> void:
 
 
 func _give_pressed() -> bool:
-	return InputMap.has_action(GIVE_ACTION) and Input.is_action_pressed(GIVE_ACTION)
+	return InputMap.has_action(GIVE_ACTION) and PlayerInput.held(GIVE_ACTION)
 
 
 ## The teammate the give button would hand the selected item to now, or null (solo always).
