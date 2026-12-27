@@ -298,9 +298,10 @@ func _show_items(box: HBoxContainer, pictures: Array[Texture2D]) -> void:
 
 
 # cada-oficio-su-lugar: gives the words the room of the longest oficio, so going down the list never
-# moves the window. On a phone the window is as big as the picture and the words scroll (FingerMenus).
+# moves the window. On a phone, and in large letters, the window is as big as the picture and the words scroll
+# (FingerMenus).
 func _keep_height() -> void:
-	if TouchNames.on:
+	if TouchNames.on or Letra.is_large():
 		return
 	var about: VBoxContainer = %About
 	var room: float = PANEL_WIDTH - _panel_padding() - _list.get_combined_minimum_size().x - LIST_GAP
