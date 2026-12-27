@@ -8,6 +8,8 @@ extends HBoxContainer
 ## la-pantalla-responde: a status that begins hops its icon twice, and its word is cream for that long.
 
 const FILL_SIZE: Vector2 = Vector2(30.0, 5.0)
+## que-se-vea-de-lejos: the same beside large letters, as tall as the meters' bars.
+const LARGE_FILL_SIZE: Vector2 = Vector2(30.0, 7.0)
 const NEW_S: float = 0.4
 
 ## Which status the row shows (MetersHud.status_row looks it up): &"sunstroke" or &"bleeding".
@@ -22,6 +24,8 @@ const NEW_S: float = 0.4
 @onready var bar_box: Control = $Cell/Box
 @onready var _fill: ColorRect = $Cell/Box/Fill
 
+## The size of the letters the row is laid out for.
+var letters: Letra.Size = Letra.Size.NORMAL
 var _ratio: float = 0.0
 var _her: bool = false
 
@@ -30,8 +34,28 @@ func _ready() -> void:
 	icon.texture = icon_texture
 	say_of()
 	_fill.color = fill_color
+	dress(Letra.size)
 	set_active(false)
 	show_fill(0.0)
+
+
+## Lays the row out in letters of the size `next`.
+func dress(next: Letra.Size) -> void:
+	letters = next
+	var row: float = Letra.ROW_PX[letters]
+	Letra.dress(word, true, letters)
+	icon.custom_minimum_size = Vector2(MeterBar.ICON_PX[letters], row)
+	word.custom_minimum_size.y = row
+	var frame: Vector2 = fill_size() + Vector2(2.0, 2.0)
+	(bar_box.get_parent() as Control).custom_minimum_size = Vector2(frame.x, row)
+	bar_box.position = Vector2(0.0, MeterBar.BOX_TOP_PX[letters])
+	bar_box.size = frame
+	show_fill(_ratio)
+
+
+## The fill area now, by the size of the row's letters.
+func fill_size() -> Vector2:
+	return LARGE_FILL_SIZE if letters == Letra.Size.LARGE else FILL_SIZE
 
 
 ## mijo-y-mija: the word for whoever the meters are of, a woman (`her`) or a man.
@@ -65,7 +89,7 @@ func settle() -> void:
 ## Fills the time bar to `ratio` (0 to 1), in whole pixels.
 func show_fill(ratio: float) -> void:
 	_ratio = clampf(ratio, 0.0, 1.0)
-	_fill.size = Vector2(ceilf(_ratio * FILL_SIZE.x - 0.0001), FILL_SIZE.y)
+	_fill.size = Vector2(ceilf(_ratio * fill_size().x - 0.0001), fill_size().y)
 
 
 ## How full the time bar is, 0 to 1.

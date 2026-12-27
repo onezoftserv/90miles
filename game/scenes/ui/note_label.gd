@@ -106,7 +106,7 @@ func show_text(text: String) -> void:
 	label.update_minimum_size()
 	update_minimum_size()
 	size = Vector2(wide, get_combined_minimum_size().y)
-	position = Vector2(POSITION.x + floorf((WIDTH - wide) / 2.0), POSITION.y)
+	position = Vector2(POSITION.x + floorf((WIDTH - wide) / 2.0), POSITION.y + ObjectiveRow.drop_px())
 	shown.emit(text)
 
 

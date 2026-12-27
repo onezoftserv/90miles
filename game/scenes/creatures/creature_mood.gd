@@ -131,16 +131,14 @@ func _draw() -> void:
 		_draw_bark()
 	elif hungry and not sleeping:
 		for index: int in 3:
-			var at := top + Vector2((index - 1) * 4.0, 0.0)
-			draw_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), OUTLINE)
-			draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), HUNGRY)
+			var at := top + Vector2((index - 1) * CreatureTell.DOT_GAP_PX, 0.0) - CreatureTell.DOT_SIZE * 0.5
+			draw_rect(Rect2(at, CreatureTell.DOT_SIZE), OUTLINE)
+			draw_rect(Rect2(at + Vector2.ONE, CreatureTell.DOT_SIZE - Vector2(2.0, 2.0)), HUNGRY)
 
 
-# An exclamation mark: a bar and a dot, outlined.
+# An exclamation mark: a bar and a dot, outlined (que-se-vea-de-lejos: the windup's own).
 func _mark(at: Vector2, colour: Color) -> void:
-	draw_rect(Rect2(at + Vector2(-1.5, -7.5), Vector2(3.0, 9.0)), OUTLINE)
-	draw_rect(Rect2(at + Vector2(-0.5, -6.5), Vector2(1.0, 4.0)), colour)
-	draw_rect(Rect2(at + Vector2(-0.5, -0.5), Vector2(1.0, 1.0)), colour)
+	CreatureTell.draw_exclamation(self, at + Vector2(0.0, 2.0), OUTLINE, colour)
 
 
 # Short marks shaking on both sides: something moves in there.
@@ -148,8 +146,11 @@ func _draw_rustle() -> void:
 	var shake: float = 1.0 if fmod(_clock_s, 0.3) < 0.15 else -1.0
 	for side: float in [-1.0, 1.0]:
 		var at := Vector2(side * 9.0, -6.0 + shake * side)
-		draw_line(at, at + Vector2(side * 3.0, -2.0), RUSTLE, 1.0)
-		draw_line(at + Vector2(0.0, 3.0), at + Vector2(side * 3.0, 3.0), RUSTLE, 1.0)
+		# que-se-vea-de-lejos: in the outline of every other mark; cream alone was lost on the sand.
+		for ink: Color in [OUTLINE, RUSTLE]:
+			var wide: float = 3.0 if ink == OUTLINE else 1.0
+			draw_line(at, at + Vector2(side * 4.0, -2.0), ink, wide)
+			draw_line(at + Vector2(0.0, 4.0), at + Vector2(side * 4.0, 4.0), ink, wide)
 
 
 # Three Z rising and growing.
@@ -177,13 +178,14 @@ func _draw_bark() -> void:
 	plate.position.y -= roundf(grown * BARK_RISE_PX)
 	draw_rect(plate.grow_individual(-1.0, 0.0, -1.0, 0.0), OUTLINE)
 	draw_rect(plate.grow_individual(0.0, -1.0, 0.0, -1.0), OUTLINE)
-	draw_string(HudStyle.FONT, plate.position + Vector2(3.0, plate.size.y - 2.0), Habla.t(BARK_TEXT), HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.FONT_PX, ALERT)
+	draw_string(Letra.font(), Vector2(plate.position.x + 3.0, Letra.base_y(plate)), Habla.t(BARK_TEXT), HORIZONTAL_ALIGNMENT_LEFT, -1.0, Letra.font_px(), ALERT)
 
 
 ## lo-chiquito: the plate `word` is barked on, over the creature's head and about its middle.
 static func bark_plate(word: String) -> Rect2:
-	var wide: float = HudStyle.text_px(word) + 5.0
-	return Rect2(-roundf(wide * 0.5), HEAD_Y - 6.0 - BARK_PLATE_PX, wide, BARK_PLATE_PX)
+	var wide: float = Letra.width_px(word) + 5.0
+	var tall: float = BARK_PLATE_PX + Letra.row_px() - Letra.ROW_PX[Letra.Size.NORMAL]
+	return Rect2(-roundf(wide * 0.5), HEAD_Y - 6.0 - tall, wide, tall)
 
 
 func _draw_shape() -> void:

@@ -89,7 +89,7 @@ func panel_rect() -> Rect2:
 
 
 ## toca-la-fila: where dial `index` is in the HUD, and the dial at `at`, or -1. On a phone a half is twice as
-## large, so that a finger turns it.
+## large, so that a finger turns it, and with large letters, so that its pips are counted from the couch.
 func dial_rect(index: int) -> Rect2:
 	return Rect2(_faces[index].position, DominoFace.SIZE * _faces[index].scale)
 
@@ -102,7 +102,7 @@ func dial_at(at: Vector2) -> int:
 
 
 static func _face_scale() -> float:
-	return FINGER_SCALE if TouchNames.on else 1.0
+	return FINGER_SCALE if TouchNames.on or Letra.is_large() else 1.0
 
 
 # The room that larger halves take past the rows they have.

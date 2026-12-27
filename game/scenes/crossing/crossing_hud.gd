@@ -848,7 +848,8 @@ func _refresh() -> void:
 	_lay_out()
 	var locale: String = _locale()
 	_label.text = integrity_text(locale)
-	var words_px: float = LABEL_INSET_PX + HudStyle.text_px(_label.text) + TRACK_GAP_PX
+	Letra.dress(_label)
+	var words_px: float = LABEL_INSET_PX + Letra.width_px(_label.text) + TRACK_GAP_PX
 	_track_left_px = minf(words_px + TRACK_END_PX - FOOT_PX, STRIP_RECT.size.x - TRACK_END_PX - TRACK_MIN_PX)
 	if covered:
 		_track_left_px = TRACK_END_PX
@@ -904,7 +905,7 @@ func _answer(crossing: Crossing, danger: Call, said: String, before: String) -> 
 		if _line.text != before or not _danger.visible:
 			_words_px = 0.0
 			for row: String in _line.text.split("\n"):
-				_words_px = maxf(_words_px, HudStyle.text_px(row))
+				_words_px = maxf(_words_px, Letra.width_px(row))
 		_danger.tell(line_rect(), danger.way, danger.due_s - crossing.elapsed_s, _words_px)
 	else:
 		_danger.hush()

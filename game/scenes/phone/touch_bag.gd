@@ -239,6 +239,7 @@ func _draw_count(view: StripSlot, from: Vector2, size_px: Vector2, dot: float) -
 	var digits: HudDigits = view.count_digits
 	var corner: Vector2 = from + size_px - Vector2(2.0, 2.0) * dot
 	draw_set_transform(corner - (digits.anchor + Vector2(0.0, HudDigits.GLYPH.y)) * dot, 0.0, Vector2(dot, dot))
-	var rects: Array[Rect2] = digits.glyph_rects()
+	# The bag under a thumb is drawn larger by itself, whatever the letters.
+	var rects: Array[Rect2] = digits.glyph_rects(1.0)
 	for index: int in rects.size():
 		draw_texture_rect_region(digits.atlas(), Rect2(rects[index].position - Vector2.ONE, HudDigits.CELL), digits.source(index), digits.modulate)

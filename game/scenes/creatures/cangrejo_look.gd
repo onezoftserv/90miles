@@ -91,13 +91,14 @@ func _ready() -> void:
 	cut.shader = CUT_SHADER
 	sprite.material = cut
 	sprite.play(&"idle")
-	_name.add_theme_font_size_override(&"font_size", 8)
+	_name.add_theme_font_size_override(&"font_size", HudStyle.FONT_PX)
+	Letra.dress(_name)
 	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_name.add_theme_color_override(&"font_color", TeammateBlock.ink_of(look_slot))
 	_name.add_theme_color_override(&"font_outline_color", HudStyle.OUTLINE)
 	_name.add_theme_constant_override(&"outline_size", 2)
 	_name.size = _name.get_minimum_size()
-	_name.position = Vector2(-roundf(_name.size.x / 2.0), NAME_TOP_PX)
+	_name.position = Vector2(-roundf(_name.size.x / 2.0), _name_y(NAME_TOP_PX))
 	_in_water = GroundLook.is_water(self, global_position)
 	_draw_at(0.0)
 	_stir()
@@ -224,7 +225,12 @@ func _draw_at(aside: float) -> void:
 	if _load.visible:
 		var rise: float = roundf(BACK_PX * clampf(_lift_s / LIFT_S, 0.0, 1.0))
 		_load.position = Vector2(aside, down - up - rise - _load_foot_px)
-	_name.position.y = LOADED_NAME_TOP_PX if _load.texture != null else NAME_TOP_PX
+	_name.position.y = _name_y(LOADED_NAME_TOP_PX if _load.texture != null else NAME_TOP_PX)
+
+
+# Where its name's top goes for its foot to stay where small letters with their top at `top` have it.
+func _name_y(top: float) -> float:
+	return top + HudStyle.FONT.get_height(HudStyle.FONT_PX) - _name.size.y
 
 
 ## How many px of it are under the sand or the water now.

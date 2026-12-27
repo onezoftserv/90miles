@@ -25,6 +25,10 @@ const NAME_RECT: Rect2 = Rect2(1.0, 9.0, 24.0, 8.0)
 const ICON_RECT: Rect2 = Rect2(5.0, 4.0, 16.0, 16.0)
 ## The count's glyphs end at x 23 (their right edge at 24) on rows 20 to 24, below the icon.
 const COUNT_END: Vector2 = Vector2(24.0, 20.0)
+## que-se-vea-de-lejos: with large letters the count is twice as large, its outline on the well's own edge, and the
+## picture stands this much up and to the left, out from under it.
+const LARGE_COUNT_END: Vector2 = Vector2(24.0, 19.0)
+const LARGE_LIFT: Vector2 = Vector2(3.0, 3.0)
 ## The key's first glyph at (2,2), left of the icon's column 5.
 const KEY_AT: Vector2 = Vector2(2.0, 2.0)
 ## The text holders the tests and the strip read; hidden, the digits draw instead.
@@ -126,6 +130,7 @@ func _init() -> void:
 	for digits: HudDigits in [count_digits, key_digits]:
 		digits.size = SIZE
 	count_digits.right_aligned = true
+	count_digits.grows = true
 	count_digits.anchor = COUNT_END
 	key_digits.anchor = KEY_AT
 	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -168,6 +173,8 @@ func show_item(item: ItemData, held: InventorySlot, key: String, locale: String 
 	if worn_now != worn:
 		worn = worn_now
 		queue_redraw()
+	count_digits.anchor = LARGE_COUNT_END if Letra.is_large() else COUNT_END
+	_place_icon()
 	count_digits.show_text(count_label.text, HudDigits.Tone.ORANGE if _last_use else HudDigits.Tone.CREAM)
 	_show_key()
 	# el-pop: a slot that gains (a new item, or more of the one it holds) hops its icon; the first
@@ -259,9 +266,14 @@ func cure_alpha_at(t: float) -> float:
 	return lerpf(CURE_ALPHA_LOW, CURE_ALPHA_HIGH, wave)
 
 
+## Where the picture stands with the letters of now.
+static func icon_at() -> Vector2:
+	return ICON_RECT.position - (LARGE_LIFT if Letra.is_large() else Vector2.ZERO)
+
+
 func _place_icon() -> void:
 	var lift := Vector2(0.0, float(hop_px()))
-	icon.position = ICON_RECT.position - lift
+	icon.position = icon_at() - lift
 	name_label.position = NAME_RECT.position - lift
 
 

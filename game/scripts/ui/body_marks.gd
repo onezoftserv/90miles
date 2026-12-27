@@ -10,7 +10,7 @@ extends Control
 ## guardacostas-stealth "Patrol cues", as art-guardacostas D7 draws it: an open eye over every player whose
 ## shown spot fraction (`PlayerBody.spot_shown`, the host's net_spot) is above 0 and who is not hidden
 ## (the closed eye wins), placed the same way: the kit's 11×7 `eye_open_plate` (a cream almond with a dark
-## iris on a dark plate) and under it a bar sharing the plate's bottom row, 11×9 in all. The bar's 9 inner
+## iris on a dark plate) and under it a bar sharing the plate's bottom row, 11×11 in all. The bar's 9 inner
 ## cells fill from the left with the fraction (`bar_cells`), cream below half, orange from half and the
 ## alert red from three quarters (`bar_color`), on the empty track's blue.
 ## faena-ajena "A teammate's hold ring": the prompt's 10×10 hold ring (HudRing) over every teammate whose
@@ -34,8 +34,10 @@ const EYE_PIXELS: Array[Vector2i] = [
 	Vector2i(1, 1), Vector2i(2, 1), Vector2i(3, 1),
 	Vector2i(1, 2), Vector2i(3, 2),
 ]
-## The open eye with its bar: the 11×7 plate and a 3 px bar sharing its bottom row.
-const EYE_SIZE: Vector2 = Vector2(11.0, 9.0)
+## The open eye with its bar: the 11×7 plate and the bar in its frame, sharing its bottom row (que-se-vea-de-lejos: the
+## bar is 3 px tall, not 1).
+const EYE_SIZE: Vector2 = Vector2(11.0, 11.0)
+const BAR_PX: float = 3.0
 ## The plate's height; the bar's frame starts on its last row.
 const PLATE_HEIGHT: int = 7
 ## The bar's inner cells, filled from the left.
@@ -362,9 +364,9 @@ func _draw_open_eye(rect: Rect2, fraction: float) -> void:
 	if plate != null:
 		draw_texture(plate, rect.position)
 	var top: Vector2 = rect.position + Vector2(0.0, PLATE_HEIGHT - 1)
-	draw_rect(Rect2(top, Vector2(EYE_SIZE.x, 2.0)), OUTLINE_COLOR)
-	draw_rect(Rect2(top + Vector2(1.0, 2.0), Vector2(EYE_SIZE.x - 2.0, 1.0)), OUTLINE_COLOR)
+	draw_rect(Rect2(top, Vector2(EYE_SIZE.x, BAR_PX + 1.0)), OUTLINE_COLOR)
+	draw_rect(Rect2(top + Vector2(1.0, BAR_PX + 1.0), Vector2(EYE_SIZE.x - 2.0, 1.0)), OUTLINE_COLOR)
 	var filled: int = bar_cells(fraction)
 	var color: Color = bar_color(fraction)
 	for cell: int in BAR_CELLS:
-		draw_rect(Rect2(top + Vector2(1.0 + cell, 1.0), Vector2.ONE), color if cell < filled else BAR_TRACK)
+		draw_rect(Rect2(top + Vector2(1.0 + cell, 1.0), Vector2(1.0, BAR_PX)), color if cell < filled else BAR_TRACK)

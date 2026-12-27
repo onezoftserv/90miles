@@ -20,7 +20,9 @@ const TRAIL_PX: float = 56.0
 const NEAR_PX: float = 10.0
 ## The float stops this far behind the hull that is drawn.
 const ASTERN_PX: float = 5.0
-const BAR_SIZE: Vector2 = Vector2(16.0, 2.0)
+## The two bars over the point (que-se-vea-de-lejos: 4 px tall, not 2), the lower one's outline on the upper one's.
+const BAR_SIZE: Vector2 = Vector2(16.0, 4.0)
+const BARS_FOOT_PX: float = -20.0
 ## Under the riders, over the deck.
 const LINE_Z: int = -18
 ## suelta-al-caer: how long past the cast's own hold its press waits for the host's answer.
@@ -123,9 +125,9 @@ func _draw() -> void:
 		draw_line(end + Vector2(5.0, -2.0), end + Vector2(3.0, -4.0), SPLASH, 1.0)
 	if troll.state != CrossingTroll.State.FIGHT:
 		return
-	var at := Vector2(-BAR_SIZE.x * 0.5, -26.0)
+	var at := Vector2(-BAR_SIZE.x * 0.5, BARS_FOOT_PX - BAR_SIZE.y * 2.0 - 2.0)
 	_bar(at, troll.progress, BAR_IN)
-	_bar(at + Vector2(0.0, 4.0), troll.tension, LINE_TAUT)
+	_bar(at + Vector2(0.0, BAR_SIZE.y + 1.0), troll.tension, LINE_TAUT)
 
 
 func _bar(at: Vector2, share: float, fill: Color) -> void:

@@ -154,16 +154,17 @@ func lay_out(to: PhoneFit) -> void:
 		_put(&"chat", Vector2(r - 18.0, 26.0), 17.0)
 	else:
 		# With no bars they stand over the picture: clear of the bag's row at its foot, of a window's rows at
-		# its left, and along the right edge, under the windows of the top band.
+		# its left, and along the right edge, under the windows of the top band and three friends' in large
+		# letters (que-se-vea-de-lejos).
 		var top: float = fit.over_picture()
 		_put(&"use", Vector2(r - 70.0, b - 57.0), 20.0)
 		_put(&"crouch", Vector2(r - 66.0, b - 100.0), 19.0)
 		_put(&"up", Vector2(r - 20.0, b - 130.0), 20.0)
 		_put(&"down", Vector2(r - 20.0, b - 86.0), 20.0)
-		_put(&"menu", Vector2(r - 16.0, top + 84.0), 16.0)
-		_put(&"map", Vector2(r - 16.0, top + 120.0), 16.0)
-		_put(&"rest", Vector2(r - 54.0, top + 84.0), 16.0)
-		_put(&"chat", Vector2(r - 54.0, top + 120.0), 16.0)
+		_put(&"menu", Vector2(r - 16.0, top + 115.0), 16.0)
+		_put(&"map", Vector2(r - 16.0, top + 147.0), 16.0)
+		_put(&"rest", Vector2(r - 54.0, top + 115.0), 16.0)
+		_put(&"chat", Vector2(r - 54.0, top + 147.0), 16.0)
 	_put_sideways()
 	queue_redraw()
 

@@ -22,8 +22,8 @@ const HIGHLIGHT: Color = HudStyle.SUN
 ## pixel; than the fifth, one grey pixel; else one dim pixel.
 const MAG_STEPS: PackedFloat32Array = [1.0, 1.9, 2.6, 3.5, 4.4]
 ## The highlight's corners: how far from the star, and each arm's length (px).
-const CORNER_PX: int = 3
-const ARM_PX: int = 2
+const CORNER_PX: int = 4
+const ARM_PX: int = 3
 ## The guide's dots: this many pixels drawn, then as many skipped.
 const DOT_PX: int = 2
 

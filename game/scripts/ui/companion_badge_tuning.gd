@@ -44,6 +44,11 @@ const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt",
 @export var words: Dictionary[StringName, PackedStringArray] = {}
 
 
+## A badge's height for the letters asked for now: two lines and its pads.
+func badge_px() -> float:
+	return badge_height_px + 2.0 * (Letra.list_row_px() - Letra.LIST_ROW_PX[Letra.Size.NORMAL])
+
+
 func word(key: StringName, locale: String = Habla.locale) -> String:
 	return HudText.pick(words.get(key, PackedStringArray()), locale)
 

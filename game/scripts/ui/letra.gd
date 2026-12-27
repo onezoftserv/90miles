@@ -15,6 +15,9 @@ const ROW_PX: Array[float] = [10.0, 16.0]
 const LIST_ROW_PX: Array[float] = [10.0, 15.0]
 const LARGE_FONT_PX: int = 16
 const LARGE_TAIL_PX: float = 3.0
+## How far under the middle of a capital the line it is drawn on is, in each font.
+const SMALL_MIDDLE_PX: float = 3.5
+const LARGE_MIDDLE_PX: float = 9.0
 const MENU_FONT: FontVariation = preload("res://assets/fonts/menu_font.tres")
 
 static var size: Size = Size.NORMAL
@@ -57,12 +60,19 @@ static func font_px() -> int:
 	return LARGE_FONT_PX if is_large() else HudStyle.FONT_PX
 
 
+## que-se-vea-de-lejos: where words drawn by hand (`draw_string`) stand so their capitals are in the middle of `plate`.
+## The large font's letters hang over their line, the small one's sit on it.
+static func base_y(plate: Rect2) -> float:
+	return floorf(plate.get_center().y + (LARGE_MIDDLE_PX if is_large() else SMALL_MIDDLE_PX))
+
+
 ## Gives `label` the size's font, its rows as far apart as a card's, or as a list's with `in_list`; at Normal it
-## goes back to its theme's.
-static func dress(label: Label, in_list: bool = false) -> void:
-	if is_large() == label.has_theme_font_override(&"font"):
+## goes back to its theme's. `letters` for a piece that is not in the size of now.
+static func dress(label: Label, in_list: bool = false, letters: Size = size) -> void:
+	var large: bool = letters == Size.LARGE
+	if large == label.has_theme_font_override(&"font"):
 		return
-	if is_large():
+	if large:
 		label.add_theme_font_override(&"font", large_font())
 		label.add_theme_font_size_override(&"font_size", LARGE_FONT_PX)
 		# Rows ROW_PX apart, whatever the font leaves over and under its letters.

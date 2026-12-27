@@ -182,6 +182,8 @@ func _process(delta: float) -> void:
 	panel.visible = on
 	if not on:
 		return
+	Letra.dress(_hint)
+	Letra.dress(_returns)
 	_hint.text = hint_text(hud.device, HudText.load_default(), CoopSession.locale_of(hud.session))
 	_returns.text = go_on_text(CoopSession.locale_of(hud.session)) if from_afar() else returns_text(HudText.load_default(), CoopSession.locale_of(hud.session))
 	_returns.visible = not _returns.text.is_empty()

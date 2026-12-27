@@ -13,6 +13,11 @@ signal goal_changed(line: String)
 
 ## The row's whole band: x 206 to 434 under the top window, y 32 to 42.
 const BAND: Rect2 = Rect2(206.0, 32.0, 228.0, 10.0)
+## que-se-vea-de-lejos: with large letters it stands against the window over it, and may be wider than it.
+const LARGE_BAND: Rect2 = Rect2(170.0, 30.0, 300.0, 15.0)
+## The most its words take in large letters, between the meters and the friends. A longer line, one that names three
+## friends, is read in the small ones.
+const LARGE_WORDS_PX: float = 350.0
 const GOAL_S: float = 1.5
 
 # la-pantalla-responde: the last goal on show and its language, and what the row has still to say of it.
@@ -43,10 +48,31 @@ func show_line(line: String, urgent: bool = false) -> void:
 	label.text = line
 	if line.is_empty():
 		return
+	_place()
+
+
+## The row's whole band, by the size of the letters.
+static func band() -> Rect2:
+	return LARGE_BAND if Letra.is_large() else BAND
+
+
+## How much lower whatever stands under the row stands with the letters of now.
+static func drop_px() -> float:
+	return band().end.y - BAND.end.y
+
+
+## Lays the row out for the letters asked for now.
+func dress() -> void:
+	_place()
+
+
+func _place() -> void:
+	var room: Rect2 = band()
+	Letra.dress(label, true, Letra.Size.NORMAL if Letra.width_px(label.text) > LARGE_WORDS_PX else Letra.size)
 	# As wide as its words: a row that names three friends goes past the band, to both sides alike.
 	var width: float = get_combined_minimum_size().x
-	size = Vector2(width, BAND.size.y)
-	position = Vector2(BAND.position.x + floorf((BAND.size.x - width) / 2.0), BAND.position.y)
+	size = Vector2(width, room.size.y)
+	position = Vector2(room.position.x + floorf((room.size.x - width) / 2.0), room.position.y)
 
 
 func _answer(line: String) -> void:
