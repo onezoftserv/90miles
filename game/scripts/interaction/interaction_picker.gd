@@ -14,6 +14,7 @@ extends RefCounted
 ## bench no longer takes the press of whoever stands at the bench. The host and every client pick alike.
 ## la-que-falta: a building site that waits for something the player has not got gives the press to the piece of
 ## it lying within reach.
+## lo-que-el-ciclon-se-lleva: and the bench gives it to a site ordered at it that the player can put something in or build.
 ## con-quien-hablas: someone to talk to goes before a fixed thing (a palm, a bench, a post, a sign) that is
 ## not clearly nearer: by PERSON_LEAD_PX at least, so the thing still answers from its other side. An animal, a
 ## find (a heavy one too, or set down beside somebody it could not be lifted again), a teammate and a way off
@@ -55,6 +56,8 @@ static func pick(origin: Vector2, candidates: Array[Interactable], exclude_paren
 			best_distance = distance
 	if best != null and best.get_parent() is BuildSite:
 		best = (best.get_parent() as BuildSite).first_wanted(best, answering, origin, exclude_parent as PlayerBody)
+	elif best != null and best.get_parent() is Workbench:
+		best = (best.get_parent() as Workbench).site_first(best, answering, origin, exclude_parent as PlayerBody)
 	if person != null and person.priority == best.priority and _gives_way(best) and person_distance <= best_distance + PERSON_LEAD_PX:
 		return person
 	return best

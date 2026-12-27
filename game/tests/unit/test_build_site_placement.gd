@@ -13,6 +13,9 @@ const TILE: float = 16.0
 ## The hut's bench and the hut cell south of it.
 const BENCH_CELL: Vector2i = Vector2i(51, 15)
 const SOUTH_OF_BENCH: Vector2i = Vector2i(51, 16)
+## lo-que-el-ciclon-se-lleva: that one is behind the sign's board, so nothing is laid there while another is free; this one
+## beside it, as near the bench, is in plain sight.
+const IN_SIGHT: Vector2i = Vector2i(50, 16)
 
 var island: SandbarIsland
 var session: CoopSession
@@ -91,13 +94,14 @@ func _lit_fires() -> Array[Node]:
 
 func test_a_fire_chosen_at_the_bench_lies_empty_on_the_cell_under_the_player() -> void:
 	_run()
+	_stand(IN_SIGHT)
 	assert_true(session.craft_for(1, &"fire", _bench_path()))
 	var sites := _sites(&"fire")
 	assert_eq(sites.size(), 1)
 	if sites.is_empty():
 		return
 	var site := sites[0]
-	assert_eq(site.position, IslandLayout.cell_center(SOUTH_OF_BENCH), "on the land cell under the player")
+	assert_eq(site.position, IslandLayout.cell_center(IN_SIGHT), "on the land cell under the player")
 	assert_true(site.deposited.is_empty() and site.tags_deposited.is_empty(), "empty, ready for deposits")
 	assert_eq(site.progress(), 0.0)
 	assert_same(site.get_parent(), session.entities, "spawned through the session's entities")
@@ -183,6 +187,7 @@ func test_a_recipe_the_player_does_not_know_places_nothing() -> void:
 
 func test_a_placed_fire_built_alone_stands_once_and_cheers_once() -> void:
 	_run()
+	_stand(IN_SIGHT)
 	assert_true(session.craft_for(1, &"fire", _bench_path()))
 	var site := _sites(&"fire")[0]
 	var site_path := session.get_path_to(site)
@@ -200,7 +205,7 @@ func test_a_placed_fire_built_alone_stands_once_and_cheers_once() -> void:
 		return
 	var fire := fires[0] as Fire
 	assert_true(fire.lit)
-	assert_eq(fire.position, IslandLayout.cell_center(SOUTH_OF_BENCH), "where the site was")
+	assert_eq(fire.position, IslandLayout.cell_center(IN_SIGHT), "where the site was")
 	assert_eq(_lit_fires().size(), 1, "the only lit fire")
 	assert_almost_eq(body.meters.morale, 55.0, 0.01, "morale rose by 5, once")
 	assert_eq(fire.get_meta(&"recipe_id", &""), &"fire", "a finished structure of the fire recipe")

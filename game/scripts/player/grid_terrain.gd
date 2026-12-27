@@ -35,6 +35,9 @@ var built: GridTerrain = null
 ## la-balsa-de-verdad: the cells of the built ground where something stands for good (a palm, a place, a sign, the
 ## bench, the chest), for what lies on it (RaftBed, the only one that reads it).
 var standing: Dictionary[Vector2i, bool] = {}
+## lo-que-el-ciclon-se-lleva: the cells of the built ground that something tall is drawn on or before (CoveredGround),
+## for where a build site goes (SitePlacer, the only one that reads it).
+var covered: Dictionary[Vector2i, bool] = {}
 
 func set_cell(cell: Vector2i, terrain: DataEnums.Terrain) -> void:
 	cells[cell] = terrain

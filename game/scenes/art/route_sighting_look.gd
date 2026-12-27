@@ -9,6 +9,8 @@ extends AnimatedSprite2D
 ## la-tierra-viva: a boat that keeps off the beach comes in from farther out and leaves the same way
 ## (SightingArrival), and the pod comes up one dolphin at a time (SightingPod); whoever lands in the middle
 ## of its hour finds it in its place. A carrier with one picture that lies afloat dips by a pixel.
+## lo-que-el-ciclon-se-lleva: a boat that the hurricane takes before this peer's eyes drifts out to sea; one whose work is
+## done in their sight (the tarp tied over it) gets the puff of any finished work with its new picture.
 
 const NODE_NAME: StringName = &"Look"
 ## Pier.GROUP: named here so that this script, read early, does not read the island's.
@@ -20,6 +22,10 @@ const SEE_THROUGH_PATH: String = "res://scenes/art/see_through.gd"
 const SEEN_AFTER_S: float = 1.0
 ## Seconds a carrier of one picture is up, and down, by a pixel.
 const BOB_S: float = 0.8
+## Where the puffs of a finished work open on a boat, from its middle: it is some three of them long.
+const PUFFS_AT: Array[float] = [-22.0, 0.0, 22.0]
+## StormTaken.GROUP, by its text: that script names the session.
+const TAKEN: StringName = &"storm_takes"
 
 var data: SightingArt = SightingArt.standard()
 ## el-espejo-brilla: how far out the carrier is drawn from its sighting (SightingArt.shift_for), read from
@@ -59,6 +65,8 @@ func step(delta: float = 0.0) -> void:
 	if sighting == null or sighting.route == null or data == null:
 		visible = false
 		return
+	if sighting.gone and _torn_away(delta, sighting):
+		return
 	var here: bool = sighting.shown()
 	var swims: bool = sighting.route.vessel == DataEnums.Vessel.DOLPHIN_POD
 	var slides: bool = data.keeps_off.has(sighting.route.id) and not swims
@@ -82,6 +90,8 @@ func step(delta: float = 0.0) -> void:
 	if sprite_frames != frames:
 		sprite_frames = frames
 	if animation != wanted or not is_playing():
+		if wanted == SightingArt.WRECK_MENDED and (animation == SightingArt.WRECK_SUNK or animation == SightingArt.WRECK_BAILED) and is_playing() and _age_s > SEEN_AFTER_S:
+			_puff()
 		play(wanted)
 	if slides:
 		_slide(delta, here, sighting)
@@ -97,6 +107,41 @@ func step(delta: float = 0.0) -> void:
 	elif not has_node(^"SeeThrough"):
 		# los-trastos-del-monte: a car is as tall as who stands behind it.
 		(load(SEE_THROUGH_PATH) as GDScript).call(&"over", self)
+
+
+# A boat that nobody tied, on its way out as the storm tears it off; false when there is none to see: it was gone
+# before this peer came, or out of sight.
+func _torn_away(delta: float, sighting: RouteSighting) -> bool:
+	if not visible or not sighting.route.storm_tie or sighting.freed:
+		return false
+	if not arrival.torn:
+		if _age_s <= SEEN_AFTER_S:
+			return false
+		var session := CoopSession.of(sighting)
+		arrival.tear_off(_open_way(sighting, session) if session != null else Vector2.LEFT)
+		add_to_group(TAKEN)
+	arrival.advance(EarClock.s(delta))
+	self_modulate.a = arrival.alpha()
+	shift = _rest + arrival.offset()
+	position = shift
+	visible = not arrival.over()
+	if not visible:
+		remove_from_group(TAKEN)
+	return true
+
+
+## Where it is drawn on the screen while the storm takes it, the first of its way with it.
+func busy_rect() -> Rect2:
+	var size: Vector2 = sprite_frames.get_frame_texture(animation, frame).get_size()
+	return get_global_transform_with_canvas() * Rect2(offset - size / 2.0, size).grow(8.0)
+
+
+# The puff of a finished work, over the whole of it.
+func _puff() -> void:
+	for along: float in PUFFS_AT:
+		var puff := BuildPuff.new()
+		puff.position = offset + Vector2(along, 0.0)
+		add_child(puff)
 
 
 func _come_into_view(sighting: RouteSighting, swims: bool, slides: bool, frames: SpriteFrames, wanted: StringName) -> void:

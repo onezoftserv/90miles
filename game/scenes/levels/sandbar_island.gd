@@ -89,6 +89,8 @@ var _party_clock: Timer = null
 var _first_laying: bool = true
 ## lo-que-iba-en-la-balsa, host: on a pick-up of what a smashed raft left, while nobody has had it.
 const LEFTOVER_META: StringName = &"smash_leftover"
+## lo-que-el-ciclon-se-lleva: the mark of a placed pick-up that the storm under way has laid again already.
+const BY_STORM: StringName = &"by_storm"
 
 ## el-ciclon, host: rafts the hurricane smashed on this island.
 var smashed_count: int = 0
@@ -245,6 +247,8 @@ func furnish(session: CoopSession) -> void:
 		bench.position = IslandLayout.cell_center(built.workbench)
 		_give_depth(bench, built.workbench)
 		session.add_child(bench)
+		# lo-que-el-ciclon-se-lleva: what its sites keep out from behind.
+		built.terrain.covered = CoveredGround.of(built)
 	_place_water_and_signs()
 	# el-faro (island-generation "POI fittings"): the wells and lookouts of the standing POIs;
 	# el-hoyo-azul: a hole's dives.
@@ -277,6 +281,7 @@ func furnish(session: CoopSession) -> void:
 	if hurricane != null:
 		tide.set_surge(hurricane)
 		hurricane.came_in.connect(_on_hurricane_came_in)
+		StormFinds.furnish(session, tide, get_node_or_null(^"Terrain") as TerrainView, _lay_storm_finds)
 	# los-rayos (weather-daynight "Lightning comes with the storm key's storms"): a chain family that a
 	# lightning weather lists (the storm key) gets its keeper, which strikes on the host.
 	LightningKeeper.furnish(session, layout, built.size, journey_index, _chain_data())
@@ -513,8 +518,9 @@ func lay_raftless_kit() -> int:
 ## site asks), and what its cajón carried (`cargo`) lies on the land round the site, one pick-up per
 ## stack with the uses and freshness it had; a sealed bundle comes out opened, its stacks loose and
 ## its cloth (a cooler's: the empty cooler) beside them, as opening it gives. Returns the pick-ups
-## laid. Nothing on a client or without a site.
-func salvage_raft(kit: Dictionary[StringName, int], cargo: Array[InventorySlot]) -> Array[WorldItem]:
+## laid. Nothing on a client or without a site. lo-que-el-ciclon-se-lleva: they fly out of what is breaking at
+## `out_of`, when it is given.
+func salvage_raft(kit: Dictionary[StringName, int], cargo: Array[InventorySlot], out_of: Vector2 = Vector2.INF) -> Array[WorldItem]:
 	var laid: Array[WorldItem] = []
 	if built.raft_site.x < 0 or _session == null or not _session.multiplayer.is_server():
 		return laid
@@ -538,7 +544,7 @@ func salvage_raft(kit: Dictionary[StringName, int], cargo: Array[InventorySlot])
 	var cells: Array[Vector2i] = salvage_cells(stacks.size())
 	for i: int in stacks.size():
 		var stack: InventorySlot = stacks[i]
-		var item := _session.spawn_pickup(stack.item_id, stack.count, IslandLayout.cell_center(cells[i % cells.size()]))
+		var item := _session.spawn_pickup(stack.item_id, stack.count, IslandLayout.cell_center(cells[i % cells.size()]), 0.0, out_of)
 		if item == null:
 			continue
 		item.uses_left = stack.uses_left if stack.uses_left > 0 else -1
@@ -1039,20 +1045,49 @@ func _on_party_check() -> void:
 # half drunk is full again), the count syncing to every peer. el-ciclon: after the hurricane each
 # HURRICANE pick-up comes back at its loot row's `respawn_multiplier` times its laid count (the
 # wreck field's x3): laid anew when taken, topped up when still lying.
-func _refill(session: CoopSession, trigger: int) -> void:
+# lo-que-el-ciclon-se-lleva: one that the hurricane has laid already (`_lay_storm_finds`) is not laid twice; what it
+# still lays at its end may be `blown_in`.
+func _refill(session: CoopSession, trigger: int, blown_in: bool = false) -> void:
 	for entry: Dictionary in _placed:
 		var spec: Dictionary = entry["spec"]
-		if trigger >= 0 and spec["respawn"] != trigger:
+		if (trigger >= 0 and spec["respawn"] != trigger) or entry.get(BY_STORM, false):
 			continue
-		var count: int = spec["count"]
-		if trigger == DataEnums.RespawnTrigger.HURRICANE:
-			count = maxi(ceili(float(count) * respawn_multiplier(spec)), count)
+		var count: int = _storm_count(spec, trigger)
 		var node: Variant = entry["node"]
 		var lying: bool = is_instance_valid(node) and not (node as Node).is_queued_for_deletion()
 		if not lying:
-			entry["node"] = session.spawn_pickup(spec["item_id"], count, IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))
+			entry["node"] = session.spawn_pickup(spec["item_id"], count, IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec), _blown_in_from(spec["cell"]) if blown_in else Vector2.INF)
 		elif (trigger == DataEnums.RespawnTrigger.SQUALL or trigger == DataEnums.RespawnTrigger.HURRICANE) and node is WorldItem and (node as WorldItem).count < count:
 			(node as WorldItem).count = count
+
+
+# Host, lo-que-el-ciclon-se-lleva: what the hurricane leaves comes back now where `due` says so of its cell, as the
+# storm's end would lay it (StormFinds asks, as the sea goes back).
+func _lay_storm_finds(due: Callable) -> void:
+	var storm: WeatherData = HurricaneKeeper.of(_session).weather
+	for entry: Dictionary in _placed:
+		var spec: Dictionary = entry["spec"]
+		if entry.get(BY_STORM, false) or (spec["respawn"] != DataEnums.RespawnTrigger.SQUALL and spec["respawn"] != storm.respawn_trigger):
+			continue
+		var node: Variant = entry["node"]
+		if (is_instance_valid(node) and not (node as Node).is_queued_for_deletion()) or not due.call(spec["cell"]):
+			continue
+		entry["node"] = _session.spawn_pickup(spec["item_id"], _storm_count(spec, spec["respawn"]), IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))
+		entry[BY_STORM] = true
+
+
+# How many of `spec` the storm whose trigger is `trigger` leaves.
+static func _storm_count(spec: Dictionary, trigger: int) -> int:
+	var count: int = spec["count"]
+	return maxi(ceili(float(count) * respawn_multiplier(spec)), count) if trigger == DataEnums.RespawnTrigger.HURRICANE else count
+
+
+# Where the last gust throws the find of `cell` in from: a place in somebody's view that no water uncovers.
+func _blown_in_from(cell: Vector2i) -> Vector2:
+	var finds := _session.get_node_or_null(NodePath(StormFinds.NAME)) as StormFinds
+	if finds == null or not finds.is_inland(cell):
+		return Vector2.INF
+	return IslandLayout.cell_center(cell) + StormFinds.BLOWN_IN_PX
 
 
 ## el-ciclon: the respawn multiplier of a laid pick-up `spec`: the `respawn_multiplier` of its POI's
@@ -1088,9 +1123,13 @@ func _on_weather_changed(weather_id: StringName) -> void:
 	if ended == null or not ended.is_storm:
 		return
 	if is_instance_valid(_session) and _session.multiplayer.is_server():
-		_refill(_session, DataEnums.RespawnTrigger.SQUALL)
+		var keeper: HurricaneKeeper = HurricaneKeeper.of(_session)
+		var big: bool = keeper != null and keeper.weather == ended
+		_refill(_session, DataEnums.RespawnTrigger.SQUALL, big)
 		if ended.respawn_trigger != DataEnums.RespawnTrigger.NEVER and ended.respawn_trigger != DataEnums.RespawnTrigger.SQUALL:
-			_refill(_session, ended.respawn_trigger)
+			_refill(_session, ended.respawn_trigger, big)
+		for entry: Dictionary in _placed:
+			entry.erase(BY_STORM)
 
 
 # el-ciclon (weather-daynight "Hurricane boss" D8): the storm came in on this peer. On the host every
@@ -1100,17 +1139,23 @@ func _on_weather_changed(weather_id: StringName) -> void:
 # place), and on the host its locker's stacks and the tuning's leftovers lie on the land round the site.
 # el-bote-amarrado: on the host, a carrier tied against the storm (the family's boat) that was not
 # tied is lost, on every peer through the island's routes.
+# lo-que-el-ciclon-se-lleva: each peer sees what goes go (StormTaken), and the site that comes in a raft's place
+# after it. A client's catchers stand until the host's word comes, a moment later: they are hidden till then.
 func _on_hurricane_came_in() -> void:
 	if not is_instance_valid(_session):
 		return
 	var host: bool = _session.multiplayer.is_server()
 	var tuning := HurricaneTuning.standard()
-	if host:
-		for group: StringName in [SolarStill.GROUP, RainCatcher.GROUP]:
-			for node: Node in get_tree().get_nodes_in_group(group):
-				if node is Node2D and not node.is_queued_for_deletion() and CoopSession.of(node) == _session:
+	for group: StringName in [SolarStill.GROUP, RainCatcher.GROUP]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			if node is Node2D and not node.is_queued_for_deletion() and CoopSession.of(node) == _session:
+				StormTaken.take(_session, node as Node2D)
+				if host:
 					_session.show_kill((node as Node2D).global_position)
 					node.queue_free()
+				else:
+					(node as Node2D).hide()
+	if host:
 		var routes := _session.get_node_or_null(NodePath(ROUTES_NAME)) as IslandRoutes
 		if routes != null:
 			routes.storm_came_in()
@@ -1121,6 +1166,7 @@ func _on_hurricane_came_in() -> void:
 		if host:
 			raft.storm_damage(tuning.tied_damage, tuning.tied_floor)
 		return
+	var taken: StormTaken = StormTaken.take(_session, raft)
 	var cargo: Array[InventorySlot] = []
 	if host:
 		raft.end_job()
@@ -1129,6 +1175,8 @@ func _on_hurricane_came_in() -> void:
 	_session.remove_child(raft)
 	raft.queue_free()
 	_place_raft_site()
+	if taken != null:
+		taken.veil(_session.get_node_or_null(NodePath("%s/%s" % [RAFT_SITE_NAME, StructureLook.NODE_NAME])) as CanvasItem)
 	if not host:
 		return
 	for id: StringName in tuning.smash_leftovers:
@@ -1136,7 +1184,7 @@ func _on_hurricane_came_in() -> void:
 		left.item_id = id
 		left.count = tuning.smash_leftovers[id]
 		cargo.append(left)
-	var laid: Array[WorldItem] = salvage_raft({} as Dictionary[StringName, int], cargo)
+	var laid: Array[WorldItem] = salvage_raft({} as Dictionary[StringName, int], cargo, IslandLayout.cell_center(built.raft_site))
 	# The leftovers are the last stacks laid.
 	_mark_leftovers(laid.slice(maxi(laid.size() - tuning.smash_leftovers.size(), 0)))
 	smashed_count += 1

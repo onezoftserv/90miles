@@ -372,6 +372,9 @@ func test_the_hurricane_goes_in_the_album_when_it_blows_and_in_the_libreta_from_
 	assert_false(album.perfil.has_seen(&"el_ciclon"), "a warning is not the hurricane")
 	_turn(shell, WARNING_S + 1.0)
 	assert_true(HurricaneKeeper.of(shell.session).is_blowing())
+	# lo-que-el-ciclon-se-lleva: once they have said what to do about it.
+	shell.hud.hurricane_watch.step()
+	AlbumRig.free_bubble(album)
 	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
 	assert_true(album.perfil.has_seen(&"el_ciclon"), "it is seen once it blows")
 	assert_eq(album.said, [boss.sight_line_es] as Array[String], "and its line is said, once")

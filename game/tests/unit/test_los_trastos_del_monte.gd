@@ -338,7 +338,7 @@ func test_solo_the_comites_porch_stands_behind_its_keeper_and_opens() -> void:
 		assert_true(_open_for(session, clear, post, Vector2(0, 14)).is_empty())
 
 
-func test_solo_a_well_an_arch_and_a_tall_sign_open_and_a_pit_does_not() -> void:
+func test_solo_a_well_an_arch_and_a_sign_open_and_a_pit_does_not() -> void:
 	var session := _session()
 	for id: StringName in [&"lighthouse_well", &"cantera"]:
 		var well := Well.new()
@@ -350,7 +350,13 @@ func test_solo_a_well_an_arch_and_a_tall_sign_open_and_a_pit_does_not() -> void:
 	for prop: Sprite2D in wedding.props:
 		assert_eq(prop.has_node(NodePath(SeeThrough.NODE)), prop.get_rect().size.y >= SeeThrough.TALL_PX, "%s" % prop.get_rect())
 	assert_true(wedding.props.any(func(prop: Sprite2D) -> bool: return prop.has_node(NodePath(SeeThrough.NODE))), "the arch")
-	assert_eq(float(StructureLook.TALL_SIGN_PX), SeeThrough.TALL_PX, "a sign is tall when any picture is")
+	# lo-que-el-ciclon-se-lleva: a sign opens whatever its height.
+	for look: StringName in [&"", &"tabla", &"boya"]:
+		var board := IslandSign.new()
+		board.look = look
+		session.add_child(board)
+		(board.get_node(^"Look") as StructureLook).step()
+		assert_true((board.get_node(^"Look") as StructureLook).still.has_node(NodePath(SeeThrough.NODE)), "the sign '%s'" % look)
 
 
 ## A chest behind a big picture is seen whole through a hole of its own size.

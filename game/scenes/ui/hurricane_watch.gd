@@ -12,6 +12,8 @@ extends Node
 ## un-texto-a-la-vez: that it passed is no danger: it waits for a talk or another bubble to end.
 ## a-su-hora: the warning says what is left to do. With the raft tied already it sends them to a roof alone, also when it
 ## still waits its turn behind another bubble as the raft gets tied.
+## lo-que-el-ciclon-se-lleva: the line that says the storm is in waits while the storm is seen taking something
+## (StormTaken), a second and a half at most, and the joke about the storm waits for it (`owes`, AlbumKeeper).
 
 const WARNED: StringName = &"warned"
 const STARTED: StringName = &"started"
@@ -22,6 +24,7 @@ const COVERED: StringName = &"covered"
 const TIED: StringName = &"warned_tied"
 ## cada-loco-con-su-tema: and with no raft on the beach: it came apart on landing, or something else brought them.
 const NO_RAFT: StringName = &"warned_no_raft"
+const GROUP: StringName = &"hurricane_watches"
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -42,6 +45,7 @@ var _keeper_id: int = 0
 
 func _init() -> void:
 	name = "HurricaneWatch"
+	add_to_group(GROUP)
 
 
 func _process(_delta: float) -> void:
@@ -78,6 +82,15 @@ func moment() -> StringName:
 	return &""
 
 
+## Whether the line that the storm is in is still to be said on `of_session`'s screen.
+static func owes(of_session: CoopSession) -> bool:
+	for node: Node in of_session.get_tree().get_nodes_in_group(GROUP):
+		var watch := node as HurricaneWatch
+		if watch != null and watch.session == of_session:
+			return watch.moment() == STARTED and watch._moment != STARTED
+	return false
+
+
 ## The weather window's text in `locale` while the hurricane is warned ("Ciclón 2:00"), else "".
 func hint(locale: String = Habla.locale) -> String:
 	var keeper: HurricaneKeeper = _keeper()
@@ -99,6 +112,8 @@ func step() -> void:
 		_moment = &""
 	var now: StringName = moment()
 	if now == PASSED and _moment != PASSED and OwnVoice.must_wait(session, local_peer):
+		return
+	if now == STARTED and now != _moment and _sees_a_loss(keeper):
 		return
 	if now != _moment and not now.is_empty():
 		_announce(keeper, now)
@@ -168,6 +183,13 @@ func _raft_tied() -> bool:
 func _under_cover(player: PlayerBody) -> bool:
 	var cell: Vector2i = player.cell()
 	return player.terrain != null and player.terrain.is_sheltered(cell) and not Objective.cover_goes(session, cell)
+
+
+# Whether the storm is taking something before this peer's player's eyes. Their bubble goes where the HUD leaves it room,
+# over them or down over the raft at their feet, so all of the picture is asked about.
+func _sees_a_loss(keeper: HurricaneKeeper) -> bool:
+	var player: PlayerBody = session.body(local_peer)
+	return player != null and player.is_inside_tree() and StormTaken.waits(player, keeper, player.get_viewport_rect())
 
 
 func _keeper() -> HurricaneKeeper:

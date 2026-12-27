@@ -29,6 +29,22 @@ func in_reach(from: Vector2) -> bool:
 	return interactable.width_distance(from) <= PlayerBody.HOLD_REACH_PX
 
 
+## lo-que-el-ciclon-se-lleva: what `player`'s press at `from` (global) goes to instead of `own`, this bench's interactable:
+## the nearest of `things` that is a site ordered at a bench and that they can put something in, or build. A site is no
+## longer always laid under whoever orders it, and the press after the order opened the list again. Every peer picks alike.
+func site_first(own: Interactable, things: Array[Interactable], from: Vector2, player: PlayerBody) -> Interactable:
+	if player == null:
+		return own
+	var first: Interactable = null
+	for thing: Interactable in things:
+		var site := thing.get_parent() as BuildSite
+		if site == null or not SitePlacer.places(site.recipe) or site.waits_for_more(player) or thing.spot_distance(from, player) > InteractionPicker.REACH_PX:
+			continue
+		if first == null or thing.spot_distance(from, player) < first.spot_distance(from, player):
+			first = thing
+	return first if first != null else own
+
+
 ## The same for a bench that stands at `bench_at`, from where its place is all that is known.
 static func reaches(bench_at: Vector2, from: Vector2) -> bool:
 	var off: Vector2 = from - bench_at
