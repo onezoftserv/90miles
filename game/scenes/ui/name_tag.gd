@@ -162,20 +162,40 @@ func _raise_px() -> float:
 		if tag.is_hurt():
 			taken.append(tag.strip_rect().grow_individual(-BETWEEN_NAMES_PX, 0.0, -BETWEEN_NAMES_PX, 0.0))
 	for tag: NameTag in tags:
-		var up: float = 0.0
-		var moved: bool = true
-		while moved:
-			moved = false
-			for other: Rect2 in taken:
-				# Only ever higher: rounded, a name can touch the one it has just been set on, for good.
-				var over_it: float = tag.name_rect().position.y - other.position.y + Letra.row_px()
-				if over_it > up and other.grow_individual(BETWEEN_NAMES_PX, 0.0, BETWEEN_NAMES_PX, 0.0).intersects(tag.name_rect(up)):
-					up = over_it
-					moved = true
+		var up: float = up_from(taken, tag.name_rect())
 		if tag == self:
 			return up
 		taken.append(tag.name_rect(up))
 	return 0.0
+
+
+## How far a name at `words` goes up, a row at a time, to lie on none of `taken`.
+static func up_from(taken: Array[Rect2], words: Rect2) -> float:
+	var up: float = 0.0
+	var moved: bool = true
+	while moved:
+		moved = false
+		for other: Rect2 in taken:
+			# Only ever higher: rounded, a name can touch the one it has just been set on, for good.
+			var over_it: float = words.position.y - other.position.y + words.size.y
+			if over_it > up and other.grow_individual(BETWEEN_NAMES_PX, 0.0, BETWEEN_NAMES_PX, 0.0).intersects(Rect2(words.position - Vector2(0.0, up), words.size)):
+				up = over_it
+				moved = true
+	return up
+
+
+## cada-nombre-se-lee: where the names over the heads are that `by` is seen with, in world pixels, and their strips.
+static func all_drawn(by: CanvasItem) -> Array[Rect2]:
+	var drawn: Array[Rect2] = []
+	for node: Node in by.get_tree().get_nodes_in_group(GROUP):
+		var tag := node as NameTag
+		if tag == null or not tag.is_visible_in_tree() or tag.get_viewport() != by.get_viewport():
+			continue
+		if tag.label.visible:
+			drawn.append(tag.name_rect(tag.raised_px()))
+		if tag.strip.visible:
+			drawn.append(tag.strip_rect().grow_individual(-BETWEEN_NAMES_PX, 0.0, -BETWEEN_NAMES_PX, 0.0))
+	return drawn
 
 
 static func _stands_before(a: NameTag, b: NameTag) -> bool:
@@ -203,25 +223,32 @@ func _give_way() -> void:
 		# como-lo-traes: nor is half a row of letters read along the top or the bottom of the picture. The picture is of
 		# whole pixels, and one over the edge already cuts the capitals.
 		name_free = roundf(words.position.y) >= 0.0 and roundf(words.end.y) <= get_viewport_rect().end.y
-		for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
-			var bubble := node as SpeechBubble
-			# Their own words stand over their name already.
-			if bubble == null or bubble.get_parent() == get_parent() or not bubble.is_visible_in_tree() or bubble.get_viewport() != get_viewport():
-				continue
-			name_free = name_free and not bubble.screen_rect().intersects(words)
-			strip_free = strip_free and not bubble.screen_rect().intersects(bar)
-		if name_free and _under_a_sign(words):
+		name_free = name_free and not under_words(words, get_parent())
+		strip_free = not under_words(bar, get_parent())
+		if name_free and under_a_sign(words, self):
 			name_free = false
 			strip_free = false
 	label.visible = name_free
 	strip.visible = strip_free and is_hurt()
 
 
-# Whether the prompt or a plate of the HUD this player is seen under covers `words`, a rect on the screen of the
-# world. A sign that only touches them takes nothing.
-func _under_a_sign(words: Rect2) -> bool:
-	var mine: CoopSession = CoopSession.of(self)
-	for node: Node in get_tree().get_nodes_in_group(InteractPrompt.GROUP):
+## Whether what somebody other than `whose` says covers `words`, a rect on the screen of the world. Their own words
+## stand over their name already.
+static func under_words(words: Rect2, whose: Node) -> bool:
+	for node: Node in whose.get_tree().get_nodes_in_group(SpeechBubble.GROUP):
+		var bubble := node as SpeechBubble
+		if bubble == null or bubble.get_parent() == whose or not bubble.is_visible_in_tree() or bubble.get_viewport() != whose.get_viewport():
+			continue
+		if bubble.screen_rect().intersects(words):
+			return true
+	return false
+
+
+## Whether the prompt or a plate of the HUD that `by` is seen under covers `words`, a rect on the screen of the
+## world. A sign that only touches them takes nothing.
+static func under_a_sign(words: Rect2, by: Node) -> bool:
+	var mine: CoopSession = CoopSession.of(by)
+	for node: Node in by.get_tree().get_nodes_in_group(InteractPrompt.GROUP):
 		var prompt := node as InteractPrompt
 		if prompt == null or mine == null or prompt.session != mine:
 			continue

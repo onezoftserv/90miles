@@ -1,0 +1,10 @@
+## 1. A crab's name
+
+- [x] 1.1 `NameTag`: how far up a name goes, and whether words or a sign cover it, can be asked with a rectangle
+- [x] 1.2 `CangrejoLook`: its name over the names and strips there, over a nearer crab's, and gone under somebody else's words or a sign
+- [x] 1.3 `test_de_cangrejo.gd`: beside a hurt friend, two crabs together, under what a friend says
+
+## 2. The green cross
+
+- [x] 2.1 `TendMark`: one place, worked out in every frame
+- [x] 2.2 `test_lo_que_dan_solo.gd`, one player, offline: it stays at the shoulder between two pictures, and goes with the figure

@@ -209,6 +209,79 @@ func test_what_it_says_stands_over_its_name() -> void:
 		assert_gt(bubble.plate_rect().end.y, name_on_screen.position.y - 6.0, "right over it")
 
 
+# Where the name of `look` is on the screen.
+func _name_of(look: CangrejoLook) -> Rect2:
+	return look._name.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, look._name.size)
+
+
+## cada-nombre-se-lee: a friend with a scratch is named over their head, and the crab walks beside them all day.
+func test_its_name_goes_over_the_name_of_whoever_it_stands_beside() -> void:
+	_tita_is_a_crab()
+	var look: CangrejoLook = crabs.looks[TITA]
+	var friend: PlayerBody = session.body(HOST)
+	var tag := (load("res://scenes/ui/name_tag.tscn") as PackedScene).instantiate() as NameTag
+	tag.meters = friend.meters
+	tag.player_name = "Yusnavy"
+	friend.add_child(tag)
+	friend.meters.health = 60.0
+	for off: Vector2 in [Vector2(6.0, 4.0), Vector2(-9.0, 0.0), Vector2(0.0, -7.0)]:
+		look.position = friend.position + off
+		look.target = look.position
+		tag.refresh()
+		look._process(0.0)
+		assert_true(tag.is_visible_in_tree() and tag.label.visible)
+		assert_true(look._name.is_visible_in_tree(), "both are read")
+		var hers := Rect2(look._name.global_position, look._name.size)
+		assert_false(hers.intersects(tag.name_rect(tag.raised_px())), "%s: %s on %s" % [off, hers, tag.name_rect(tag.raised_px())])
+		assert_false(hers.intersects(tag.strip_rect()), "nor on the strip")
+	friend.meters.health = 100.0
+	look.position = friend.position + Vector2(6.0, 4.0)
+	look.target = look.position
+	tag.refresh()
+	look._process(0.0)
+	assert_eq(look._name.position.y, look._name_y(CangrejoLook.NAME_TOP_PX), "nobody is named there: its own place")
+
+
+func test_two_crabs_side_by_side_have_two_names() -> void:
+	_party([TITA, 12])
+	for peer: int in [TITA, 12] as Array[int]:
+		session.body(peer).meters._die(DeathCause.OTHER)
+		assert_true(crabs.answer(peer, K.COME, HOST))
+	crabs.step(0.2)
+	var near: CangrejoLook = crabs.looks[TITA]
+	var far: CangrejoLook = crabs.looks[12]
+	near.position = HOME
+	near.target = near.position
+	far.position = HOME + Vector2(5.0, -3.0)
+	far.target = far.position
+	for _frame: int in 3:
+		far._process(0.0)
+		near._process(0.0)
+	assert_eq(near._name.position.y, near._name_y(CangrejoLook.NAME_TOP_PX), "the nearer one keeps its place")
+	assert_false(Rect2(near._name.global_position, near._name.size).intersects(Rect2(far._name.global_position, far._name.size)))
+
+
+func test_its_name_goes_while_somebody_elses_words_are_over_it() -> void:
+	_tita_is_a_crab()
+	var look: CangrejoLook = crabs.looks[TITA]
+	var friend: PlayerBody = session.body(HOST)
+	look.position = friend.position + Vector2(0.0, -8.0)
+	look.target = look.position
+	session.show_bubble(friend, "Este cayo se enrosca como un caracol. Pa' llegar hay que darle la vuelta.")
+	var bubble := friend.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	assert_not_null(bubble)
+	if bubble == null:
+		return
+	for _step: int in 12:
+		bubble._process(1.0 / 60.0)
+	look._process(0.0)
+	assert_true(bubble.screen_rect().intersects(_name_of(look)), "the staging is right")
+	assert_false(look._name.visible, "half a name says nothing")
+	bubble.free()
+	look._process(0.0)
+	assert_true(look._name.visible)
+
+
 func test_it_warns_as_an_anima_does() -> void:
 	_tita_is_a_crab()
 	assert_false(crabs.answer(TITA, K.SNAP), "of nothing")

@@ -7,6 +7,7 @@ extends Node2D
 ## it, lifts a claw now and then while it stands, hops as it loads and unloads, dances to its own joke and
 ## wades with its legs under the water.
 
+const GROUP: StringName = &"cangrejo_looks"
 const GLIDE: float = 12.0
 ## Farther than this it does not glide: it was brought beside somebody.
 const JUMP_PX: float = 48.0
@@ -93,6 +94,7 @@ func _ready() -> void:
 	cut.shader = CUT_SHADER
 	sprite.material = cut
 	sprite.play(&"idle")
+	add_to_group(GROUP)
 	_name.add_theme_font_size_override(&"font_size", HudStyle.FONT_PX)
 	_name.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_name.add_theme_color_override(&"font_color", TeammateBlock.ink_of(look_slot))
@@ -222,6 +224,7 @@ func step(delta: float) -> void:
 	if _letters != Letra.size:
 		_dress_name()
 	_draw_at(1.0 if _dance_s > 0.0 and not walks and not sprite.flip_h else (-1.0 if _dance_s > 0.0 and not walks else 0.0))
+	_give_way()
 
 
 # Where the sprite, its load, its name and its shadow go, `aside` px off its place, and how much of it is hidden.
@@ -241,6 +244,25 @@ func _draw_at(aside: float) -> void:
 # Where its name's top goes for its foot to stay where small letters with their top at `top` have it.
 func _name_y(top: float) -> float:
 	return top + HudStyle.FONT.get_height(HudStyle.FONT_PX) - _name.size.y
+
+
+# cada-nombre-se-lee: it walks among the living all day, and its name gives way as theirs do (NameTag): over whoever is
+# named there and over the crabs nearer the viewer, and gone while somebody else's words or a sign lie on it.
+func _give_way() -> void:
+	if going or not is_visible_in_tree():
+		return
+	var taken: Array[Rect2] = NameTag.all_drawn(self)
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var other := node as CangrejoLook
+		if other != null and other != self and not other.going and other.is_visible_in_tree() and other.get_viewport() == get_viewport() and other._stands_before(self):
+			taken.append(Rect2(other._name.global_position, other._name.size))
+	_name.position.y -= NameTag.up_from(taken, Rect2(_name.global_position, _name.size))
+	var words: Rect2 = get_global_transform_with_canvas() * Rect2(_name.position, _name.size)
+	_name.visible = not NameTag.under_words(words, self) and not NameTag.under_a_sign(words, self)
+
+
+func _stands_before(other: CangrejoLook) -> bool:
+	return position.y > other.position.y or (position.y == other.position.y and position.x < other.position.x)
 
 
 ## How many px of it are under the sand or the water now.

@@ -91,6 +91,14 @@ func test_solo_care_is_hands_and_a_cross() -> void:
 		cross.step(1.0 / TendMark.HZ)
 		assert_eq(cross.position, cross.position.round())
 		assert_lt(cross.position.y, from)
+		# cada-nombre-se-lee: in the frames between two of its pictures too, and wherever the figure is drawn.
+		var there: Vector2 = cross.position
+		cross.step(0.1 / TendMark.HZ)
+		assert_eq(cross.position, there, "it stays at the shoulder")
+		body.drawn_off = Vector2(5.0, -3.0)
+		cross.step(0.1 / TendMark.HZ)
+		assert_eq(cross.position, there + Vector2(5.0, -3.0))
+		body.drawn_off = Vector2.ZERO
 		cross.step(TendMark.PICTURES / TendMark.HZ)
 		assert_true(cross.is_queued_for_deletion())
 	worked[0] = 0

@@ -38,15 +38,14 @@ func _process(delta: float) -> void:
 
 
 func step(delta: float) -> void:
-	var body := get_parent() as PlayerBody
-	if body != null:
-		position = body.drawn_off.round()
 	var before: int = picture()
 	_age_s += delta
 	if picture() >= PICTURES:
 		queue_free()
-	elif picture() != before:
-		_show()
+		return
+	_place()
+	if picture() != before:
+		queue_redraw()
 
 
 ## Which picture shows now.
@@ -55,8 +54,15 @@ func picture() -> int:
 
 
 func _show() -> void:
-	position = FROM - Vector2(0.0, float(picture()))
+	_place()
 	queue_redraw()
+
+
+# cada-nombre-se-lee: beside the figure wherever it is drawn, in every frame: between two of its pictures it was at the
+# feet, and so it blinked from the one to the other.
+func _place() -> void:
+	var body := get_parent() as PlayerBody
+	position = FROM - Vector2(0.0, float(picture())) + (DragLook.off_of(body).round() if body != null else Vector2.ZERO)
 
 
 func _draw() -> void:
