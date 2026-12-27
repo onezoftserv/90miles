@@ -114,14 +114,26 @@ func raised_px() -> float:
 ## como-lo-traes: how far to the side the name stands so that no edge of the picture cuts it: a hurt friend at the
 ## edge had half a name for as long as they stood there. Whoever goes out of the picture takes their name along.
 func aside_px() -> float:
-	if not is_inside_tree():
+	return aside_of(self, Letra.width_px(label.text))
+
+
+## The same for a name `wide` px, about the middle of `by`.
+static func aside_of(by: CanvasItem, wide: float) -> float:
+	if not by.is_inside_tree():
 		return 0.0
-	var here: Transform2D = get_global_transform_with_canvas()
+	var here: Transform2D = by.get_global_transform_with_canvas()
 	var scale_x: float = maxf(here.get_scale().x, 0.01)
-	var half: float = Letra.width_px(label.text) / 2.0
+	var half: float = wide / 2.0
 	var to_left: float = here.origin.x / scale_x - EDGE_PX
-	var to_right: float = get_viewport_rect().size.x / scale_x - EDGE_PX - here.origin.x / scale_x
+	var to_right: float = by.get_viewport_rect().size.x / scale_x - EDGE_PX - here.origin.x / scale_x
 	return roundf(clampf(half - to_left, 0.0, half) - clampf(half - to_right, 0.0, half))
+
+
+## como-lo-traes: whether all of a row at `words`, a rect on the screen of the world, is in the picture that `by` is in,
+## from top to bottom: half a row of letters is not read. The picture is of whole pixels, and one over the edge already
+## cuts the capitals.
+static func whole_row(words: Rect2, by: CanvasItem) -> bool:
+	return roundf(words.position.y) >= 0.0 and roundf(words.end.y) <= by.get_viewport_rect().end.y
 
 
 ## con-nombre-y-apellido: where the words of the name are, in world pixels, with the name raised `up` pixels.
@@ -220,10 +232,7 @@ func _give_way() -> void:
 		var here: Transform2D = get_global_transform_with_canvas()
 		var words: Rect2 = here * Rect2(name_rect(raised_px()).position - global_position, name_rect().size)
 		var bar: Rect2 = here * strip.get_rect()
-		# como-lo-traes: nor is half a row of letters read along the top or the bottom of the picture. The picture is of
-		# whole pixels, and one over the edge already cuts the capitals.
-		name_free = roundf(words.position.y) >= 0.0 and roundf(words.end.y) <= get_viewport_rect().end.y
-		name_free = name_free and not under_words(words, get_parent())
+		name_free = whole_row(words, self) and not under_words(words, get_parent())
 		strip_free = not under_words(bar, get_parent())
 		if name_free and under_a_sign(words, self):
 			name_free = false
@@ -244,8 +253,8 @@ static func under_words(words: Rect2, whose: Node) -> bool:
 	return false
 
 
-## Whether the prompt or a plate of the HUD that `by` is seen under covers `words`, a rect on the screen of the
-## world. A sign that only touches them takes nothing.
+## Whether the prompt, a plate of the HUD or a window open over the run (the crafting list, a sign's paper) that `by` is
+## seen under covers `words`, a rect on the screen of the world. A sign that only touches them takes nothing.
 static func under_a_sign(words: Rect2, by: Node) -> bool:
 	var mine: CoopSession = CoopSession.of(by)
 	for node: Node in by.get_tree().get_nodes_in_group(InteractPrompt.GROUP):
@@ -257,7 +266,7 @@ static func under_a_sign(words: Rect2, by: Node) -> bool:
 		if prompt.is_visible_in_tree() and prompt.modulate.a > 0.0 and _covers(prompt.prompt_rect(), drawn):
 			return true
 		# una-vuelta-mas: nor is half a name left out at the side of the clock or of the meters.
-		for plate: Rect2 in prompt.plates.call() + prompt.avoid.call():
+		for plate: Rect2 in prompt.plates.call() + prompt.words_avoid.call():
 			if _covers(plate, drawn):
 				return true
 	return false

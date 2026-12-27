@@ -247,22 +247,37 @@ func _name_y(top: float) -> float:
 
 
 # cada-nombre-se-lee: it walks among the living all day, and its name gives way as theirs do (NameTag): over whoever is
-# named there and over the crabs nearer the viewer, and gone while somebody else's words or a sign lie on it.
+# named there and over the crabs nearer the viewer, aside from an edge of the picture, and gone while somebody else's
+# words or a sign lie on it or its row is cut.
 func _give_way() -> void:
 	if going or not is_visible_in_tree():
 		return
+	_name.position.x = roundf(NameTag.aside_of(self, _name.size.x) - _name.size.x / 2.0)
 	var taken: Array[Rect2] = NameTag.all_drawn(self)
 	for node: Node in get_tree().get_nodes_in_group(GROUP):
 		var other := node as CangrejoLook
 		if other != null and other != self and not other.going and other.is_visible_in_tree() and other.get_viewport() == get_viewport() and other._stands_before(self):
 			taken.append(Rect2(other._name.global_position, other._name.size))
 	_name.position.y -= NameTag.up_from(taken, Rect2(_name.global_position, _name.size))
-	var words: Rect2 = get_global_transform_with_canvas() * Rect2(_name.position, _name.size)
-	_name.visible = not NameTag.under_words(words, self) and not NameTag.under_a_sign(words, self)
+	var words: Rect2 = name_on_screen()
+	_name.visible = NameTag.whole_row(words, self) and not NameTag.under_words(words, self) and not NameTag.under_a_sign(words, self)
 
 
+# Two that were called to the same friend stand on one point: of those the one drawn over the other.
 func _stands_before(other: CangrejoLook) -> bool:
+	if position == other.position:
+		return get_index() > other.get_index()
 	return position.y > other.position.y or (position.y == other.position.y and position.x < other.position.x)
+
+
+## Where its name is, on the screen of the world.
+func name_on_screen() -> Rect2:
+	return get_global_transform_with_canvas() * Rect2(_name.position, _name.size)
+
+
+## Whether its name is read now.
+func is_named() -> bool:
+	return _name.is_visible_in_tree()
 
 
 ## How many px of it are under the sand or the water now.

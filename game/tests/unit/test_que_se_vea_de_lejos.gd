@@ -554,7 +554,7 @@ func test_solo_a_sign_is_read_under_the_days_strip() -> void:
 
 func test_a_crabs_name_follows_the_size_of_the_letters() -> void:
 	Letra.size = Letra.Size.NORMAL
-	var crab := CangrejoLook.make(CangrejoTuning.standard(), "Papo", Vector2.ZERO)
+	var crab := CangrejoLook.make(CangrejoTuning.standard(), "Papo", Vector2(200.0, 200.0))
 	add_child_autofree(crab)
 	crab.set_process(false)
 	crab.step(0.1)

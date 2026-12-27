@@ -1033,7 +1033,7 @@ func shout_spare_rects() -> Array[Rect2]:
 	return rects
 
 
-## Where the names over the friends' heads are read now, in HUD pixels.
+## Where the names over the friends' heads, and over their crabs, are read now, in HUD pixels.
 func name_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for node: Node in get_tree().get_nodes_in_group(NameTag.GROUP):
@@ -1044,6 +1044,12 @@ func name_rects() -> Array[Rect2]:
 		var on_screen: Rect2 = tag.get_global_transform_with_canvas() * Rect2(words.position - tag.global_position, words.size)
 		var from: Vector2 = world_to_hud(on_screen.position)
 		rects.append(Rect2(from, world_to_hud(on_screen.end) - from))
+	for node: Node in get_tree().get_nodes_in_group(CangrejoLook.GROUP):
+		var crab := node as CangrejoLook
+		if crab != null and crab.is_named() and CoopSession.of(crab) == session:
+			var on_screen: Rect2 = crab.name_on_screen()
+			var from: Vector2 = world_to_hud(on_screen.position)
+			rects.append(Rect2(from, world_to_hud(on_screen.end) - from))
 	return rects
 
 

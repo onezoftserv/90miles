@@ -15,7 +15,8 @@
 1. **The crab gives way to the living, never the other way round.** A name over a hurt friend is there because somebody must find them. So the tags stay as they are, and the crab asks where they stand.
 2. **One rule, asked from two places.** What `NameTag` did inside itself (how far up a name goes, whether words or a sign cover it) is now asked with a rectangle, and the crab asks it with its own. A second copy of the rule would drift.
 3. **Up and not down or to a side.** What a crab carries is under its name, and what it says goes over the name wherever that stands (`el-letrero-vacio`).
-4. **The cross has one place, worked out in one function**, every frame: its start, its rise and where the figure is drawn, a dragged one's too.
+4. **Two crabs on one point.** The host brings a crab to the friend its player watches, always to the same side, so two dead players who watch one friend stand on one point. Neither is nearer the viewer: the one drawn over the other keeps its place, as the eye has it.
+5. **The cross has one place, worked out in one function**, every frame: its start, its rise and where the figure is drawn, a dragged one's too.
 
 Reference games:
 - Shattered Pixel Dungeon: `CharHealthIndicator` (`ui/CharHealthIndicator.java`) sets its place over the sprite in every `update`, from the sprite's own. Borrowed: one place, every frame. It lets two bars lie on each other, which with letters cannot be read: rejected.

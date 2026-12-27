@@ -196,6 +196,7 @@ func test_the_living_laugh_once_in_a_while() -> void:
 func test_what_it_says_stands_over_its_name() -> void:
 	_tita_is_a_crab()
 	assert_true(crabs.answer(TITA, K.JOKE))
+	await wait_process_frames(2)
 	var look: CangrejoLook = crabs.looks[TITA]
 	var bubble := look.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
 	for carried: StringName in [&"", &"coco"]:
@@ -224,6 +225,7 @@ func test_its_name_goes_over_the_name_of_whoever_it_stands_beside() -> void:
 	tag.player_name = "Yusnavy"
 	friend.add_child(tag)
 	friend.meters.health = 60.0
+	await wait_process_frames(2)
 	for off: Vector2 in [Vector2(6.0, 4.0), Vector2(-9.0, 0.0), Vector2(0.0, -7.0)]:
 		look.position = friend.position + off
 		look.target = look.position
@@ -259,6 +261,83 @@ func test_two_crabs_side_by_side_have_two_names() -> void:
 		near._process(0.0)
 	assert_eq(near._name.position.y, near._name_y(CangrejoLook.NAME_TOP_PX), "the nearer one keeps its place")
 	assert_false(Rect2(near._name.global_position, near._name.size).intersects(Rect2(far._name.global_position, far._name.size)))
+
+
+# Two dead friends watch the same living one, who stands still: the host puts both crabs on one point.
+func test_two_crabs_called_to_the_same_friend_have_two_names() -> void:
+	_party([TITA, 12])
+	for peer: int in [TITA, 12] as Array[int]:
+		session.body(peer).meters._die(DeathCause.OTHER)
+		assert_true(crabs.answer(peer, K.COME, HOST))
+	crabs.step(0.2)
+	var one: CangrejoLook = crabs.looks[TITA]
+	var two: CangrejoLook = crabs.looks[12]
+	for _frame: int in 3:
+		one._process(0.0)
+		two._process(0.0)
+	assert_eq(one.position, two.position, "the staging is right")
+	assert_false(Rect2(one._name.global_position, one._name.size).intersects(Rect2(two._name.global_position, two._name.size)))
+	assert_eq(two._name.position.y, two._name_y(CangrejoLook.NAME_TOP_PX), "the one drawn over the other keeps its place")
+
+
+# At a side of the picture the whole name stands inside, and a row that the top or the foot would cut is not drawn.
+func test_no_edge_of_the_picture_cuts_its_name() -> void:
+	_tita_is_a_crab()
+	await wait_process_frames(2)
+	var look: CangrejoLook = crabs.looks[TITA]
+	var view: Rect2 = look.get_viewport_rect()
+	var to_world: Transform2D = look.get_canvas_transform().affine_inverse()
+	for at: Vector2 in [Vector2(6.0, 180.0), Vector2(view.end.x - 6.0, 180.0)]:
+		look.position = (to_world * at).round()
+		look.target = look.position
+		look._process(0.0)
+		assert_true(look._name.visible)
+		assert_true(view.encloses(_name_of(look)), "%s in %s" % [_name_of(look), view])
+	look.position = (to_world * Vector2(view.end.x / 2.0, 26.0)).round()
+	look.target = look.position
+	look._process(0.0)
+	assert_lt(_name_of(look).position.y, 0.0, "the staging is right")
+	assert_false(look._name.visible, "half a row of letters says nothing")
+	look.position = (to_world * view.get_center()).round()
+	look.target = look.position
+	look._process(0.0)
+	assert_true(look._name.visible)
+	assert_almost_eq(_name_of(look).get_center().x, look.get_global_transform_with_canvas().origin.x, 1.0, "over the crab again")
+
+
+# The crafting list, or a sign's paper, open over the run: it cut the name of a crab, or of a hurt friend, in two.
+func test_a_window_open_over_the_run_takes_the_whole_name() -> void:
+	_party([TITA, 12])
+	var hud := HUD_SCENE.instantiate() as RunHud
+	add_child_autofree(hud)
+	hud.bind(session, HOST, false)
+	hud.refresh()
+	session.body(TITA).meters._die(DeathCause.OTHER)
+	assert_true(crabs.answer(TITA, K.COME, HOST))
+	crabs.step(0.2)
+	var look: CangrejoLook = crabs.looks[TITA]
+	var friend: PlayerBody = session.body(12)
+	friend.meters.health = 60.0
+	var tag := friend.get_node(^"NameTag") as NameTag
+	await wait_process_frames(2)
+	# The list ends 32 px to the left of the middle of the screen, where the host is; the names stand over that edge.
+	var home: Vector2 = session.body(HOST).position
+	look.position = home + Vector2(-32.0, 30.0)
+	look.target = look.position
+	friend.position = home + Vector2(-32.0, 80.0)
+	look._process(0.0)
+	tag.refresh()
+	assert_true(look._name.visible and tag.label.visible, "nothing over them")
+	var bench := (load("res://scenes/structures/workbench.tscn") as PackedScene).instantiate() as Workbench
+	bench.position = home
+	session.add_child(bench)
+	hud.craft_list.open(bench)
+	assert_true(hud.craft_list.is_open(), "the staging is right")
+	look._process(0.0)
+	tag.refresh()
+	assert_true(CraftList.window().intersects(_name_of(look)) and not CraftList.window().encloses(_name_of(look)), "half of it")
+	assert_false(look._name.visible, "not the half beside it")
+	assert_false(tag.label.visible, "nor the hurt friend's")
 
 
 func test_its_name_goes_while_somebody_elses_words_are_over_it() -> void:
