@@ -21,6 +21,9 @@ extends Resource
 @export var turn_tiles: float = 7.0
 ## The line's width in pixels before it wraps.
 @export var wrap_px: float = 112.0
+## la-ultima-mirada: who goes over the side of a vessel says nothing of their own for this long: the fall, the splash and
+## what it cost are seen first.
+@export var overboard_s: float = 1.5
 ## agua-dulce (ui-shell "Spoken water know-how"): thirst (its wellness) under this is thirsty enough
 ## for the still's and the pot's lines.
 @export var hint_thirst: float = 50.0

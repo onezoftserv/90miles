@@ -102,6 +102,20 @@ func shift_of(crossing: Crossing, beat: CrossingBeat) -> Vector2:
 	return Vector2(_aside(crossing, beat, since), 0.0 if since > 0.0 else -_held(crossing, beat, since)).round()
 
 
+## la-ultima-mirada: how far from its own place what beat `beat` brings is drawn now, whatever it is, with the sea's slide
+## after a shove. INF when nothing of it is left to see: driftwood that came apart.
+func drawn_off(crossing: Crossing, beat: CrossingBeat) -> Vector2:
+	var since: float = crossing.elapsed_s - beat.time_s
+	if beat.kind == CrossingBeat.Kind.DEBRIS and has_struck(crossing, beat) and since >= BlowPath.APART_S:
+		return Vector2.INF
+	var off := Vector2(CrossingRide.slip_px(crossing), 0.0)
+	if beat.kind == CrossingBeat.Kind.FLOTSAM:
+		off.x += aside_of(crossing, crossing.beat_center(beat).x, crossing.beat_width_tiles(beat) * Crossing.TILE_PX / 2.0, since)
+	elif not beat.is_waterspout() and not beat.is_sargassum():
+		off += shift_of(crossing, beat)
+	return off
+
+
 ## Whether beat `beat` struck a hull on this player's screen, and since when its picture has come apart.
 func has_struck(crossing: Crossing, beat: CrossingBeat) -> bool:
 	return _strikes.has(crossing.plan.index_of(beat))

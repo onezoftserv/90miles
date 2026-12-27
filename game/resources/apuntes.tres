@@ -313,6 +313,7 @@ creature_id = &"agujon"
 text_es = "El agujón brinca a la candela, nada más que de noche. Con el fogón apagado no hay brinco."
 text_en = "The needlefish leaps at fire, and only at night. With the stove out it never leaps."
 aware_states = Array[StringName]([&"LEAP"])
+away_states = Array[StringName]([&"GONE"])
 
 [sub_resource type="Resource" id="Apunte_cornuda"]
 script = ExtResource("2_row")

@@ -263,7 +263,7 @@ func _draw_arrow() -> void:
 
 ## Where the dots over `player`'s head stand, in HUD pixels.
 func tell_point(player: PlayerBody) -> Vector2:
-	return _hud_point(player, player.global_position + Vector2(0.0, NameTag.label_top_over(player) - HEAD_GAP_PX))
+	return _hud_point(player, player.global_position + PlayerLook.off_of(player) + Vector2(0.0, NameTag.label_top_over(player) - HEAD_GAP_PX))
 
 
 ## no-ha-pasado: whether somebody's words are where the dots at `head` would be drawn.

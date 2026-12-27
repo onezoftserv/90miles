@@ -108,6 +108,8 @@ var _was_moving: bool = false
 ## la-balsa-se-mece: how far the planks under this body are drawn from their place (CrossingRide sets it, every
 ## frame of a crossing), so the figure stands on them. The body itself never moves.
 var ride_px: Vector2 = Vector2.ZERO
+## la-ultima-mirada: the part of it that is not the sea's: how far off the hull's picture a swimmer beside it is drawn.
+var beside_px: Vector2 = Vector2.ZERO
 ## del-agua-a-la-balsa: this figure's dealings with the water: the way in and out, wading, what it leaves on it.
 var water: BodyWater = null
 var _last_thirst: float = -1.0
@@ -447,6 +449,16 @@ func _draw_tube(body: PlayerBody) -> void:
 	tube_front.visible = shown
 	if shown:
 		swim_ring.visible = false
+
+
+## la-ultima-mirada: how far from the place of `body` its figure is drawn, by all that takes it off it: whoever drags it,
+## the hull it hangs on, its way over the side and back. What is written over it goes there; the rock of the sea stays out.
+static func off_of(body: PlayerBody) -> Vector2:
+	var off: Vector2 = DragLook.off_of(body)
+	var look := body.get_node_or_null(^"Look") as PlayerLook
+	if look == null or look.water == null:
+		return off
+	return off + look.beside_px + (look.water.lag() if look.water.passage.figure != WaterPassage.Figure.TOTTER else Vector2.ZERO)
 
 
 ## Whether `body` floats on an inner tube: its own, or one of a broken raft's on its crossing.

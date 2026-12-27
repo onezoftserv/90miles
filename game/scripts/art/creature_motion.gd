@@ -27,6 +27,8 @@ var walked: Vector2 = Vector2.ZERO
 var heading: Vector2 = Vector2.ZERO
 ## True on the one frame its body has gone back under into hiding.
 var went_under: bool = false
+## la-ultima-mirada: how much of a fish that leaves for the deep has gone, 0 to 1 (`CreatureArtEntry.deep_states`).
+var deep: float = 0.0
 var pace: CreaturePace = null
 var beats: CreatureBeats = null
 var flight: BirdFlight = null
@@ -65,6 +67,7 @@ func read(creature: Creature, entry: CreatureArtEntry, state: StringName, riding
 	heading = beats.aim() if beats.bite_t() >= 0.0 or (entry.bite_px > 0.0 and entry.tell == CreatureArtEntry.Tell.BODY) else Vector2.ZERO
 	_fly(entry, state, riding, delta)
 	_sink(creature, entry, state)
+	_go_deep(entry, state)
 	if flight != null and flight.splashed:
 		_wet_dive = BeastFx.over_water(creature)
 	if flight != null and flight.splashed and _wet_dive:
@@ -221,6 +224,16 @@ func _sink(creature: Creature, entry: CreatureArtEntry, state: StringName) -> vo
 	went_under = _spent and not was and beats.state_s() < INF
 	if not _spent:
 		low_px += clampf(down, 0.0, entry.sink_px)
+
+
+# A fish that leaves for good goes down as it swims off. Whoever comes to see it only then finds it gone.
+func _go_deep(entry: CreatureArtEntry, state: StringName) -> void:
+	deep = 0.0
+	if not entry.deep_states.has(String(state)):
+		return
+	var step: float = clampf(floorf((beats.state_s() - entry.deep_after_s) / _tuning.deep_step_s), 0.0, float(_tuning.deep_steps))
+	deep = step / _tuning.deep_steps
+	low_px += step * entry.deep_px
 
 
 # The way from the drawn body to the nearest player in play, or Vector2.INF.

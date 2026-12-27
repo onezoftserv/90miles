@@ -992,7 +992,8 @@ func _float_there(crossing: Crossing) -> void:
 # What is drawn of a swimmer in the HUD: from the top of their head to the feet line, where their figure is.
 func _seen_rect(of: PlayerBody) -> Rect2:
 	var look := of.get_node(^"Look") as PlayerLook
-	var at: Vector2 = look.get_global_transform_with_canvas().origin - of.get_global_transform_with_canvas().origin
+	# la-ultima-mirada: `body_rect` has counted where a figure beside the hull is drawn, not how it rocks.
+	var at: Vector2 = look.get_global_transform_with_canvas().origin - of.get_global_transform_with_canvas().origin - PlayerLook.off_of(of)
 	return Rect2(hud.prompt.body_rect(of).position + at, hud.prompt.body_rect(of).size)
 
 
