@@ -78,11 +78,16 @@ func lit() -> int:
 	return posmod(floori(_walked + 0.01), CHEVRONS)
 
 
+## How wide the flag is.
+static func flag_px() -> float:
+	return STRIDE_PX * float(CHEVRONS - 1) + CHEVRON_SIZE.x + 2.0 * INSET_PX
+
+
 ## The flag's box in the window's own coordinates; empty with no side to row.
 func flag() -> Rect2:
 	if way == 0:
 		return Rect2()
-	var wide: float = STRIDE_PX * float(CHEVRONS - 1) + CHEVRON_SIZE.x + 2.0 * INSET_PX
+	var wide: float = flag_px()
 	var inside: bool = (size.x - _words_px) * 0.5 >= wide + WORDS_GAP_PX
 	var inner: float = size.x - wide if inside else size.x
 	return Rect2(inner if way > 0 else size.x - inner - wide, 0.0, wide, size.y)
