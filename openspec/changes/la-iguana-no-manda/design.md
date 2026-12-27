@@ -4,7 +4,7 @@
 
 ## Goals / Non-Goals
 
-**Goals:** a cornered iguana cannot hold a run up; the bot still backs off from the open jaws.
+**Goals:** no animal that keeps its place can hold a run up; the bot still backs off from the open jaws.
 
 **Non-Goals:** no hunting of iguanas by the bot, no change to the iguana, no change to how the bot treats crabs, boas, urchins or rays.
 
@@ -12,11 +12,12 @@
 
 1. **The radius is the bite's.** `attack_range_tiles` of the creature's own data and a margin of 0.2 tiles. A second prey with a longer bite needs no new number here.
 2. **Beside a raft that can go, it goes.** With no squall about and no boat that sees it, the launch is not given up for an animal at bay. The hold is one second, so one bite fits in it, 8 of health, and it does not cut the hold short. While the raft cannot go (a boat in sight, a squall coming) it steps back as before, for that wait is long.
-3. **No limit on how long the bot may step away.** A general "tired of dodging" rule would hide the next fault like this one. What was wrong was the radius.
+3. **Round a boa, not through it.** The cells within the 2.2 tiles at which the bot steps away from it cost six times as much on both walking grids once it has risen, as a ray's cost four in the water. Not off the grids, as a scorpion's stone is: in a mangrove the boa's place may be the only way.
+4. **Ten seconds of stepping back, and what it guards is left.** Counted only while the bot steps back from an animal that keeps to its place, so about half a minute goes by. Crabs do not count: they move on. The raft and its site are never left, for without them there is no run.
 
 Reference games:
 - Shattered Pixel Dungeon: `Mob.Fleeing` calls `nowhereToRun` (`actors/mobs/Mob.java`) and the animal turns to fight where it stands. The iguana already has that; what the bot had to learn is the other half, that it does not follow.
-- Brogue CE: "attack the player if cornered" (`src/brogue/Monsters.c`) hits only whoever is beside it. Borrowed: the danger of a cornered animal is one step wide.
+- Brogue CE: "attack the player if cornered" (`src/brogue/Monsters.c`) hits only whoever is beside it. Borrowed: the danger of a cornered animal is one step wide. Its travel map gives a cell to keep off a higher cost and goes round it (`populateCreatureCostMap`, `src/brogue/Movement.c`): the same idea for the boa.
 - DCSS: `i_feel_safe` (`crawl-ref/source/nearby-danger.cc`) stops automatic travel while a threat is near. Rejected: a threat that never leaves would stop it for good, which is the fault mended here.
 - Don't Starve Together (wiki pages "Koalefant" and "Boats"): an animal that defends itself is left alone by walking round it, and nobody stays ashore for one. Borrowed as the way a person plays it.
 
