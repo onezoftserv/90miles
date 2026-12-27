@@ -74,6 +74,8 @@ const SWIM_MARGIN: float = 1.3
 const EVADE_TILES: float = 2.2
 ## los-erizos: how close an urchin field turns the agent away (it pricks within 0.55 tiles).
 const URCHIN_EVADE_TILES: float = 1.2
+## la-iguana-no-manda: how far past the reach of its bite prey at bay is stepped away from (it comes after nobody).
+const BAY_MARGIN_TILES: float = 0.2
 ## los-gemelos: what a hazard in the water multiplies the swimming grid's cost by, on its cell and the
 ## ring round it.
 const SWIM_ROUND_FACTOR: float = 4.0
@@ -1793,8 +1795,14 @@ func _evade(agent: Agent) -> bool:
 		if not is_instance_valid(creature) or creature.is_queued_for_deletion():
 			continue
 		var reach_tiles: float = EVADE_TILES
-		if creature.brain is PassiveFlee and (creature.brain as PassiveFlee).state != PassiveFlee.State.BAY:
-			continue
+		if creature.brain is PassiveFlee:
+			if (creature.brain as PassiveFlee).state != PassiveFlee.State.BAY:
+				continue
+			# la-iguana-no-manda: it stays at bay while anyone is in its sight, so only its bite is stepped away from,
+			# and not even that by whoever can put to sea now: a bot stepped back and forth beside its raft for two days.
+			if agent.task == &"launch" and not _squall_about() and LaunchSight.seen_in(session, body.global_position) == null:
+				continue
+			reach_tiles = creature.data.attack_range_tiles + BAY_MARGIN_TILES
 		if creature.brain is StaticHazard:
 			if CreatureWorld.wears_negator(creature.data, body):
 				continue
