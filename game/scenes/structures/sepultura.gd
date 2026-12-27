@@ -20,14 +20,15 @@ const PROMPT_ID: StringName = &"dig_grave"
 const TOOL_KIND: StringName = &"grave"
 const TARGET_LINE: StringName = &"entierro_target"
 const CONTENT_TYPE: StringName = &"npcs"
-## art-pass "The grave's look": the open pit beside the body, the buried cache's mound once closed and
-## the gull's flight frames circling over it.
+## art-pass "The grave's look": the open pit beside the body (`pit_beside`), the buried cache's mound once closed
+## and the gull's flight frames circling over it.
 const PIT_ART: SpriteFrames = preload("res://assets/art/decals/hueco_frames.tres")
 const PIT_LOOK: StringName = &"open"
 const PIT_FOOT_PX: float = 8.0
-const PIT_OFFSET: Vector2 = Vector2(14.0, 0.0)
-## Beside a body ashore, which lies on the grave's own place: past its head or its feet, whichever way it fell.
-const PIT_BY_BODY: Vector2 = Vector2(30.0, 0.0)
+## The pit past the head or the feet of a body, this far from its middle to either side.
+const PIT_BY_BODY_PX: float = 30.0
+## The room a companion's body takes, lying to either side, round its place.
+const BODY_BOX: Rect2 = Rect2(-15.0, -14.0, 30.0, 21.0)
 const MOUND_ART: SpriteFrames = preload("res://assets/art/decals/buried_cache_frames.tres")
 const MOUND_LOOK: StringName = &"buried"
 const MOUND_FOOT_PX: float = 4.0
@@ -40,10 +41,9 @@ const GULL_TURN_S: float = 4.0
 const GULL_FRAME_S: float = 0.15
 ## Above the players and what stands near the grave (relative to the grave's own -1).
 const GULL_Z: int = 3
-## The figure: the companion's own lying frame, eyes shut, greyed, as a dead companion is drawn, with its head away
-## from the pit.
+## The figure: the companion's own lying frame, eyes shut, greyed, as a dead companion is drawn, on the grave's own
+## place with its head away from the pit.
 const FIGURE_LOOK: StringName = &"dead"
-const FIGURE_PLACE: Transform2D = Transform2D(Vector2(-1.0, 0.0), Vector2(0.0, 1.0), Vector2(-11.0, 0.0))
 const FIGURE_TINT: Color = Color(0.75, 0.75, 0.75)
 
 ## The companion buried here.
@@ -185,13 +185,60 @@ func _draw() -> void:
 	if depth > 0:
 		var share: float = clampf(float(depth) / float(maxi(tuning.depth, 1)), 0.0, 1.0)
 		var scale_by: float = 0.5 + 0.5 * share
-		draw_set_transform(PIT_OFFSET if figure else PIT_BY_BODY, 0.0, Vector2(scale_by, scale_by))
+		draw_set_transform(pit_at(), 0.0, Vector2(scale_by, scale_by))
 		PropLook.draw(self, PIT_ART, PIT_LOOK, PIT_FOOT_PX)
 		draw_set_transform(Vector2.ZERO)
 	if figure and _figure_texture != null:
-		draw_set_transform_matrix(FIGURE_PLACE)
+		draw_set_transform_matrix(figure_place())
 		draw_texture(_figure_texture, PlayerPose.sprite_offset(PlayerPose.Pose.DEAD), FIGURE_TINT)
 		draw_set_transform(Vector2.ZERO)
+
+
+## cada-uno-en-su-sitio: where the pit is dug, from the grave's place: worked out from the body and the island each time
+## it is drawn, for whoever joins has this grave before the island it is on.
+func pit_at() -> Vector2:
+	var funeral := Entierro.of(CoopSession.of(self))
+	var lies: CompanionBody = _body_ashore()
+	var at: Vector2 = to_local(lies.global_position) if lies != null else Vector2.ZERO
+	return pit_beside(at, funeral.shovel_ground(position) if funeral != null else Callable())
+
+
+# The body that lies ashore for this grave, or null: the grave draws it itself, or this peer has not got it yet.
+func _body_ashore() -> CompanionBody:
+	if figure or not is_inside_tree():
+		return null
+	for node: Node in get_tree().get_nodes_in_group(CompanionState.GROUP):
+		var body := node as CompanionBody
+		if body != null and body.npc_id == npc_id and body.multiplayer == multiplayer and not body.is_queued_for_deletion():
+			return body
+	return null
+
+
+## Where the pit goes for a body that lies at `body` (from the grave's place): on the grave's own place when the body is
+## not over it, else past one end of the body, on the side with the better ground: `takes` says how good it is at a point
+## from the grave's place, sand before rock and rock before water (not valid: all of it is the same); to its right when
+## both are as good.
+static func pit_beside(body: Vector2, takes: Callable) -> Vector2:
+	var pit: Rect2 = PropLook.rect_of(PIT_ART, PIT_LOOK, PIT_FOOT_PX)
+	if not pit.intersects(Rect2(BODY_BOX.position + body, BODY_BOX.size)):
+		return Vector2.ZERO
+	var best: Vector2 = Vector2.ZERO
+	var most: int = -1
+	for side: float in [1.0, -1.0]:
+		var at := Vector2(roundf(body.x) + side * PIT_BY_BODY_PX, 0.0)
+		var good: int = 0
+		for x: int in roundi(pit.size.x):
+			if takes.is_valid():
+				good += int(takes.call(Vector2(pit.position.x + at.x + x + 0.5, 0.0)))
+		if good > most:
+			best = at
+			most = good
+	return best
+
+
+## How a washed-up body's figure is put on the grave's place: its head to the side where the pit is not.
+func figure_place() -> Transform2D:
+	return Transform2D(Vector2(-1.0 if pit_at().x > 0.0 else 1.0, 0.0), Vector2.DOWN, Vector2.ZERO)
 
 
 ## Whether the gulls are drawn circling over it now.

@@ -55,6 +55,12 @@ var _riding: Array[PlayerLook] = []
 var _at_sea: Dictionary[int, bool] = {}
 # Rider -> how much of LIES_PX they have drifted out, 0 to 1.
 var _lies: Dictionary[int, float] = {}
+# Rider in the water -> how far off their place they were drawn last, and what is left of a jump they did not make: a
+# vessel that breaks, or floats again, lets go of them little by little.
+var _drawn_off: Dictionary[int, Vector2] = {}
+var _left: Dictionary[int, Vector2] = {}
+# Which vessels float, a bit each.
+var _floats: int = 0
 
 
 func _init() -> void:
@@ -178,25 +184,55 @@ static func hull_rect(crossing: Crossing, index: int) -> Rect2:
 ## the picture's, holding on to it, and little by little at their own place as they swim off. One who lies there
 ## is farther out. Nothing to the north, where they go under it.
 static func beside(crossing: Crossing, peer: int, point: Vector2) -> Vector2:
+	var ride := of(crossing)
+	return (_beside(crossing, peer, point, ride._lies.get(peer, 0.0) if ride != null else 0.0) + (ride._left.get(peer, Vector2.ZERO) if ride != null else Vector2.ZERO)).round()
+
+
+static func _beside(crossing: Crossing, peer: int, point: Vector2, lies: float) -> Vector2:
 	var vessel: VesselIntegrity = crossing.vessel_of(peer)
-	if vessel == null or not vessel.intact():
-		return Vector2.ZERO
 	var deck: Rect2 = crossing.deck_rect_of(peer)
+	var swims: Vector2 = _beside_own(crossing, deck, point, 0.0 if crossing.is_board_route() else LIES_PX * lies) if vessel != null and vessel.intact() else Vector2.ZERO
+	if crossing.is_board_route() and lies > 0.0:
+		swims.x = lerpf(swims.x, _between_boards(crossing, deck, point), lies)
+	return swims
+
+
+# How far off its place a swimmer is drawn beside the vessel on `deck`, `farther` out from its sides than one who holds on.
+static func _beside_own(crossing: Crossing, deck: Rect2, point: Vector2, farther: float) -> Vector2:
 	var hull: Rect2 = CrossingArt.drawn_hull(crossing, deck)
 	var off := Vector2(maxf(absf(point.x - deck.get_center().x) - deck.size.x / 2.0, 0.0), maxf(maxf(deck.position.y - point.y, point.y - deck.end.y), 0.0))
 	var near := Vector2(clampf(1.0 - off.x / BESIDE_PX, 0.0, 1.0), clampf(1.0 - off.y / BESIDE_PX, 0.0, 1.0))
 	# On the deck's own span it grows from the middle to the side, and from the bow to the stern.
 	var along := Vector2(clampf((point.x - deck.get_center().x) / (deck.size.x / 2.0), -1.0, 1.0), clampf((point.y - deck.position.y) / deck.size.y, 0.0, 1.0))
-	var past := Vector2((hull.size.x - deck.size.x) / 2.0 + HOLD_PX + _lies_out(crossing, peer, hull), hull.end.y - deck.end.y)
-	return (past * along * near.x * near.y).round()
+	var past := Vector2((hull.size.x - deck.size.x) / 2.0 + HOLD_PX + farther, hull.end.y - deck.end.y)
+	return past * along * near.x * near.y
 
 
-# How much farther out than a swimmer `peer`, who lies in the water, is by now: between two boards in the middle.
-static func _lies_out(crossing: Crossing, peer: int, hull: Rect2) -> float:
-	var ride := of(crossing)
-	var share: float = ride._lies.get(peer, 0.0) if ride != null else 0.0
-	var room: float = (Crossing.BOARD_STEP_TILES * Crossing.TILE_PX - hull.size.x) / 2.0 - HOLD_PX if crossing.is_board_route() else LIES_PX
-	return minf(LIES_PX, room) * share
+# cada-uno-en-su-sitio: how far sideways whoever lies in the water at `point` of a row of boards is drawn: in the middle
+# between two that float side by side, whoever rides those, and as far off one with nothing afloat next to it. Over a
+# board it goes from one side to the other as its rider would. `deck` is any board of the row.
+static func _between_boards(crossing: Crossing, deck: Rect2, point: Vector2) -> float:
+	var apart: float = Crossing.BOARD_STEP_TILES * Crossing.TILE_PX
+	var half: float = deck.size.x / 2.0
+	var west: float = -INF
+	var east: float = INF
+	for peer: int in crossing.peers():
+		if crossing.vessel_of(peer).intact():
+			var middle: float = crossing.deck_rect_of(peer).get_center().x
+			if middle <= point.x:
+				west = maxf(west, middle)
+			else:
+				east = minf(east, middle)
+	var off: float = _off_board(point.x - west, half, apart) - _off_board(east - point.x, half, apart)
+	if east - west <= apart + 1.0:
+		var gap: float = clampf(point.x, west + half, east - half)
+		off = ((west + east) / 2.0 - gap) * minf(minf(point.x - west, east - point.x) / half, 1.0)
+	return off * clampf(1.0 - maxf(maxf(deck.position.y - point.y, point.y - deck.end.y), 0.0) / BESIDE_PX, 0.0, 1.0)
+
+
+# The same off one board, `gap` px from its middle.
+static func _off_board(gap: float, half: float, apart: float) -> float:
+	return (apart / 2.0 - half) * clampf(gap / half, 0.0, 1.0) * clampf(1.0 - (gap - half) / BESIDE_PX, 0.0, 1.0)
 
 
 ## A blow lands on hull `index`: it recoils by `table` (RideTuning's), pushed `way` (-1 west, 1 east, 0 only down).
@@ -358,6 +394,11 @@ func _step_track(crossing: Crossing, delta: float) -> void:
 # Everybody on the planks is drawn with them; whoever swims goes up and down with the big swell alone, as it gets to them.
 func _carry_riders(crossing: Crossing, delta: float) -> void:
 	var now: Array[PlayerLook] = []
+	var floats: int = 0
+	for index: int in crossing.peers().size():
+		floats |= int(crossing.vessel_of(crossing.peers()[index]).intact()) << index
+	var changed: bool = floats != _floats
+	_floats = floats
 	for peer: int in crossing.peers():
 		var body := crossing.body_of(peer)
 		var look := body.get_node_or_null(^"Look") as PlayerLook if body != null else null
@@ -369,11 +410,16 @@ func _carry_riders(crossing: Crossing, delta: float) -> void:
 		var at_sea: bool = _is_at_sea(crossing, peer, body)
 		var lies: bool = at_sea and look.water != null and look.water.lying.floats()
 		_lies[peer] = move_toward(_lies.get(peer, 0.0), 1.0 if lies else 0.0, delta / LIES_S) if at_sea else 0.0
-		if (state == Crossing.Rider.IN_WATER or (state == Crossing.Rider.DEAD and at_sea)) and crossing.sea_rect().has_point(body.global_position):
+		var swims: bool = (state == Crossing.Rider.IN_WATER or (state == Crossing.Rider.DEAD and at_sea)) and crossing.sea_rect().has_point(body.global_position)
+		if swims:
+			_let_go(crossing, peer, body.global_position, changed, delta)
 			look.beside_px = beside(crossing, peer, body.global_position)
 			look.ride_px = Vector2(0.0, _swell(crossing, body.global_position.x).x) + look.beside_px
 		elif state != Crossing.Rider.IN_WATER and crossing.deck_rect_of(peer).grow(ABOARD_SLACK_PX).has_point(body.global_position):
 			look.ride_px = moved_at(body.global_position) if crossing.vessel_of(peer).intact() else Vector2.ZERO
+		if not swims:
+			_drawn_off.erase(peer)
+			_left.erase(peer)
 		now.append(look)
 	for look: PlayerLook in _riding:
 		if is_instance_valid(look) and not now.has(look):
@@ -382,12 +428,32 @@ func _carry_riders(crossing: Crossing, delta: float) -> void:
 	_riding = now
 
 
-# Whether `peer` is in the sea and not on their vessel. The dead stay where they died; one first seen dead is in it unless
-# they lie on their deck.
+# What is left of the last vessel that let go of `peer`, in the water at `point`: when which ones float has `changed`, all
+# there was between where they were drawn and where they are to be, and less and less after it.
+func _let_go(crossing: Crossing, peer: int, point: Vector2, changed: bool, delta: float) -> void:
+	var to: Vector2 = _beside(crossing, peer, point, _lies[peer])
+	if changed and _drawn_off.has(peer):
+		_left[peer] = _drawn_off[peer] - to
+	else:
+		_left[peer] = (_left.get(peer, Vector2.ZERO) as Vector2).move_toward(Vector2.ZERO, LIES_PX / LIES_S * delta)
+	_drawn_off[peer] = to + _left[peer]
+
+
+## Every peer: rider `old_peer` came back as `new_peer`, and is drawn where they were.
+func rebind(old_peer: int, new_peer: int) -> void:
+	for kept: Dictionary in [_at_sea, _lies, _drawn_off, _left]:
+		PeerBook.move(kept, old_peer, new_peer)
+
+
+# Whether `peer` is in the sea and not on their vessel. The dead stay where they died; whose vessel broke under them has
+# no deck to lie on; and one first seen dead, or that a raft comes up under, is in the sea unless they lie on the deck.
 func _is_at_sea(crossing: Crossing, peer: int, body: PlayerBody) -> bool:
 	var state: Crossing.Rider = crossing.rider_state(peer)
 	if state != Crossing.Rider.DEAD:
 		_at_sea[peer] = state == Crossing.Rider.IN_WATER and not crossing.has_come_aboard(peer)
+	elif not crossing.vessel_of(peer).intact():
+		_at_sea.erase(peer)
+		return true
 	elif not _at_sea.has(peer):
 		_at_sea[peer] = not crossing.deck_rect_of(peer).has_point(body.global_position)
 	return _at_sea[peer]

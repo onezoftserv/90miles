@@ -2063,6 +2063,9 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	stove.rebind(old_peer, new_peer)
 	bottle.rebind(old_peer, new_peer)
 	fardo.rebind(old_peer, new_peer)
+	var ride := CrossingRide.of(self)
+	if ride != null:
+		ride.rebind(old_peer, new_peer)
 	for encounter: CrossingEncounter in encounters:
 		encounter.rebind(old_peer, new_peer)
 	if _bow_s.has(old_peer):
