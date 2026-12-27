@@ -4,8 +4,8 @@ extends RefCounted
 ## statuses over its standing figure. Each status whose data names an `overlay` gets one Sprite2D
 ## under the figure's sprite, named `Status_<id>`, with the sprite's filter, `centered` and offset,
 ## shown while the status is active and hidden (kept) when it ends. Being the sprite's children they
-## turn and grey with it (a dead companion lies on its side); `flip_h` does not carry to children, so
-## it is copied on every draw. Drawing only: nothing here is read by a rule.
+## turn and grey with it; once it lies they are put away. `flip_h` does not carry to children, so it
+## is copied on every draw. Drawing only: nothing here is read by a rule.
 
 const NAME: String = "Status_%s"
 ## la-gente-tambien: the overlay's own note of whether its status is active.

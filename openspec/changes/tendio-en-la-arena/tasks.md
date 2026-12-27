@@ -8,3 +8,4 @@
 - [x] 6. The companion in the grave from their own dead frame (`Sepultura`)
 - [x] 7. `test_tendio_en_la_arena_solo.gd`, with exactly 1 player; the tests of the old rule say the new one
 - [x] 8. v2's sheets of people, and its boards with somebody lying, painted again
+- [x] 9. What a second reading found: nothing of a skirt over deep water, off the hull beside a vessel and still there once dead, a companion who dies in water, the pit beside a body ashore; each with a test for exactly 1 player

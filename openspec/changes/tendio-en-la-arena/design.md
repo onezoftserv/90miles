@@ -3,6 +3,8 @@
 ## How it was looked at
 The figure of before and three new ones were drawn on the game's sand, by themselves and beside people who stand, and shown to five automated readers, a picture at a time, with no word of what they were; a sixth compared them. The chosen one was then filmed in the running game: falling to each side, by day and at night, in deep water and in the shallows, dragged over sand and through the sea, given water, and in a companion's grave. `docs/art-pass/tendio-en-la-arena/antes-y-despues.png` has sand and water, before over after.
 
+Then five more read the change against its spec, the code and the running game, two of them to prove the others wrong. What they found and could not refute, most of it older than this change, is D10 to D13.
+
 ## References
 `reference/` is not in this copy of the project, so the three roguelikes were not read again. Ideas only, in our own words.
 
@@ -21,8 +23,11 @@ The figure of before and three new ones were drawn on the game's sand, by themse
 - **D7, the boy lies by the same rule at his own rows**, for his head is three rows lower. The woman seven months pregnant needs nothing of her own.
 - **D8, the water.** The head may go 3 px under, to the near cheek; the line is 4 px higher over the chest and takes the legs whole. Both eyes stay a pixel clear of it at the lowest of the bob.
 - **D9, one figure for every death.** The grave drew the standing frame turned, eyes open. It draws the dead one now, with its head at the other end, as it was.
-
-- **D10, v2 goes along.** Its hundred sheets of heads and clothes come from the same rules and are built again, and its two sleepers, on the hotel's chair and on Felo's mattress, lie the new way under the same towels and blanket. Only the boards with somebody lying are painted again.
+- **D10, the legs go under whole.** From 10 px of water over them on, the shader takes everything behind the chest. A skirt's hem stands higher than the legs, and with a line there two of its pixels blinked out of the water at every bob.
+- **D11, off the hull.** A swimmer's hands are on the hull; a figure that lies is as long as a person is tall, so drawn at the same place it had its head and its foam 10 px over the planks. It drifts 14 px farther out in a third of a second (`CrossingRide.LIES_PX`), and on a row of boards only to the middle of the water between two. Over the stern it stays where it was: there it lies in front of the hull, as anything nearer does. One who died there was drawn on the deck, since the ride moves with it whoever is not swimming; the dead keep the side they died on. Rejected: laying them parallel to the hull, a second lying picture for every part.
+- **D12, a companion's death at sea is a player's.** `LyingWater.still` lays a figure that has no `PlayerLook`, with the players' own shader and foam. Before, they lay dry on the sea with their shadow. On land and in water they are put lower by the picture's offset, never by their place: things are drawn by how far south they stand, and the body would cover the legs of whoever digs beside it.
+- **D13, the pit past the body.** Over a body ashore the grave stands on the body's own place, so the pit goes 30 px to its right, clear of a head or of feet. Over one washed up the grave draws the body itself, off to the left, and the pit stays where it was. Rejected: the pit below the body, which covers whoever stands there digging.
+- **D14, v2 goes along.** Its hundred sheets of heads and clothes come from the same rules and are built again, and its two sleepers, on the hotel's chair and on Felo's mattress, lie the new way under the same towels and blanket. Only the boards with somebody lying are painted again.
 
 ## Alone
 All of it is seen with exactly 1 player, offline: their own last stand, their death, their companions and the grave.

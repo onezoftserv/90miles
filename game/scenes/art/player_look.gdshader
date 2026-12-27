@@ -17,10 +17,12 @@ uniform bool water_line_on = false;
 uniform float water_line_y = 4.0;
 // se-te-ve-en-el-cuerpo (LyingWater): the side a lying head is on (1 right, -1 left, 0 nobody lies in water), and how
 // many px higher than at the head the line crosses the chest and the legs. The head's cell column 14 and the
-// chest's 7 are where the lying rule of tools/art/poses.py puts them.
+// chest's 7 are where the lying rule of tools/art/poses.py puts a grown figure's.
 uniform vec3 lying_water = vec3(0.0);
 const float LYING_HEAD_X = -2.0;
 const float LYING_CHEST_X = -9.0;
+// From this much water over the legs on there is nothing left of them, nor of a skirt's hem that stands higher.
+const float LYING_LEGS_GONE = 10.0;
 varying float look_local_x;
 // damage-feedback D4, the hurt blink, after the water-line cut: white for the frame of a hit, hidden
 // on half of each blink, or a steady tint (alpha 0: none) with "Reducir destellos".
@@ -40,7 +42,7 @@ void fragment() {
 		float higher = 0.0;
 		float along = look_local_x * lying_water.x;
 		if (lying_water.x != 0.0 && along < LYING_HEAD_X) {
-			higher = along < LYING_CHEST_X ? lying_water.z : lying_water.y;
+			higher = along < LYING_CHEST_X ? (lying_water.z < LYING_LEGS_GONE ? lying_water.z : 32.0) : lying_water.y;
 		}
 		texel.a = art_local_y < water_line_y - higher ? texel.a : 0.0;
 	}

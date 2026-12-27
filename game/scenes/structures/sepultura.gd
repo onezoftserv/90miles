@@ -5,7 +5,7 @@ extends Interactable
 ## entity spawner (CoopSession.spawn_grave), so every peer has it at the same path, a joiner gets it with
 ## its work, its gulls and whether it is closed with its first sync, and the host frees it with the
 ## island's other entities when the party travels. Over a washed-up body it draws the companion's own
-## figure lying on its side; over a body ashore that body is the figure. Holding interact digs a
+## dead figure, on its back; over a body ashore that body is the figure. Holding interact digs a
 ## spadeful: it only reports the hold (with the tool in hand, if any); the keeper (Entierro) decides on
 ## the host. Closed, it stays as a mound under the cross the keeper raises. Drawing is client-side and
 ## never changes the simulation.
@@ -26,6 +26,8 @@ const PIT_ART: SpriteFrames = preload("res://assets/art/decals/hueco_frames.tres
 const PIT_LOOK: StringName = &"open"
 const PIT_FOOT_PX: float = 8.0
 const PIT_OFFSET: Vector2 = Vector2(14.0, 0.0)
+## Beside a body ashore, which lies on the grave's own place: past its head or its feet, whichever way it fell.
+const PIT_BY_BODY: Vector2 = Vector2(30.0, 0.0)
 const MOUND_ART: SpriteFrames = preload("res://assets/art/decals/buried_cache_frames.tres")
 const MOUND_LOOK: StringName = &"buried"
 const MOUND_FOOT_PX: float = 4.0
@@ -41,7 +43,7 @@ const GULL_Z: int = 3
 ## The figure: the companion's own lying frame, eyes shut, greyed, as a dead companion is drawn, with its head away
 ## from the pit.
 const FIGURE_LOOK: StringName = &"dead"
-const FIGURE_AT: Vector2 = Vector2(-11.0, 0.0)
+const FIGURE_PLACE: Transform2D = Transform2D(Vector2(-1.0, 0.0), Vector2(0.0, 1.0), Vector2(-11.0, 0.0))
 const FIGURE_TINT: Color = Color(0.75, 0.75, 0.75)
 
 ## The companion buried here.
@@ -183,11 +185,11 @@ func _draw() -> void:
 	if depth > 0:
 		var share: float = clampf(float(depth) / float(maxi(tuning.depth, 1)), 0.0, 1.0)
 		var scale_by: float = 0.5 + 0.5 * share
-		draw_set_transform(PIT_OFFSET, 0.0, Vector2(scale_by, scale_by))
+		draw_set_transform(PIT_OFFSET if figure else PIT_BY_BODY, 0.0, Vector2(scale_by, scale_by))
 		PropLook.draw(self, PIT_ART, PIT_LOOK, PIT_FOOT_PX)
 		draw_set_transform(Vector2.ZERO)
 	if figure and _figure_texture != null:
-		draw_set_transform(FIGURE_AT, 0.0, Vector2(-1.0, 1.0))
+		draw_set_transform_matrix(FIGURE_PLACE)
 		draw_texture(_figure_texture, PlayerPose.sprite_offset(PlayerPose.Pose.DEAD), FIGURE_TINT)
 		draw_set_transform(Vector2.ZERO)
 
