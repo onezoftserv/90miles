@@ -5,10 +5,17 @@ extends "res://tests/manual/run_bot_movie.gd"
 ##   godot --headless --path game --fixed-fps 30 res://tests/manual/sound_log.tscn -- --seed=2 \
 ##       --policy=attentive --party=1 --every=0.2 --log=/tmp/run.jsonl
 ## (0.2 is the bot's own step ashore: with less, what counts its own seconds, such as a tune, lasts too long.)
+## con-otra-melodia: what it counts are the game's seconds, on both sides. The bot runs the world `--every` times 30 as fast
+## as the engine's clock, and a listener takes a world that runs fast for a party asleep and counts its own seconds for it
+## (EarClock). Here nobody sleeps: the engine says that the world runs at its own pace for as long as the nodes of a frame
+## take their step, so that a gap, a rest, a fade and a tune last what they last in a game somebody plays. Logs written
+## before 2026-12-27 have all of those `--every` times 30 too long, so what a listener times came that much too seldom.
 ## Line kinds: `sfx` (id, db, pan, pitch), `loop` (id, level), `pan`
 ## (id, pan), and `at` when where the player is changes (island, chain, variant, place, phase, weather, riding).
 
 const STATE_EVERY_S: float = 0.5
+# A process_priority after every other node of the frame, and with a minus before them all.
+const FIRST_OR_LAST: int = 1 << 30
 
 var log_path: String = "user://sound_log.jsonl"
 var _file: FileAccess = null
@@ -16,6 +23,21 @@ var _bot: RunBot = null
 var _placed: Dictionary = {}
 var _state: Dictionary = {}
 var _next_state_s: float = 0.0
+# How many times as fast as the engine's clock the bot runs the world.
+var _bot_rate: float = 1.0
+
+
+## con-otra-melodia: a mark in the frame, before every other node's step or after it.
+class Mark extends Node:
+	var reached: Callable = Callable()
+
+	func _init(priority: int, told: Callable) -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+		process_priority = priority
+		reached = told
+
+	func _process(_delta: float) -> void:
+		reached.call()
 
 
 func _ready() -> void:
@@ -39,6 +61,10 @@ func _main() -> void:
 	# otra-conga: the bot's tree stands still between its steps, and whose turn it is among the tunes hangs on what the
 	# service still holds.
 	AudioManager.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(Mark.new(-FIRST_OR_LAST, func() -> void:
+		_bot_rate = Engine.time_scale
+		Engine.time_scale = 1.0))
+	add_child(Mark.new(FIRST_OR_LAST, func() -> void: Engine.time_scale = _bot_rate))
 	AudioManager.sfx_played.connect(_on_sfx)
 	AudioManager.sfx_placed.connect(_on_placed)
 	AudioManager.loop_level_set.connect(func(id: StringName, level: float) -> void: _write({"kind": "loop", "id": id, "level": level}))

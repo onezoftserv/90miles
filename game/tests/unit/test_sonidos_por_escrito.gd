@@ -20,6 +20,8 @@ const UNWRITTEN: Array[StringName] = [
 	# otra-conga: scores too. That they are looked for, a player who cannot hear the hunt reads in the boat's and the squad's
 	# calls, and sees in the light and the open eye.
 	&"music_danger_mozambique", &"music_hunt", &"music_patrol_retreta", &"tune_sandbar_tres",
+	# con-otra-melodia: scores too, of the sea, of a calm night and of the lobby: they tell nothing.
+	&"sea_day_punto", &"sea_night_nengon", &"music_night_trova", &"music_lobby_domino",
 	# The player's own body: the meters, the hit marks and the ripple at their feet.
 	&"hurt_hit", &"hurt_big", &"hurt_drain", &"thirst_low", &"morale_up", &"morale_down", &"footstep", &"swim_stroke",
 	&"step_rock", &"step_brush", &"step_mud", &"step_wet", &"step_wood", &"step_steel", &"jelly_sting",

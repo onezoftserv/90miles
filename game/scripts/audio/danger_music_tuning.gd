@@ -57,6 +57,9 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 @export var calm_after_s: float = 10.0
 ## Seconds of calm at least before a new danger may start.
 @export var min_calm_s: float = 3.0
+## con-otra-melodia: on a crossing, the seconds with no threat before the danger ends, however short it was. A fin goes for
+## good when it goes, and a chase on an island comes back.
+@export var sea_calm_after_s: float = 3.0
 
 @export_group("A danger that is far")
 ## que-la-musica-respire: a threat of the island's kind (`island_states`) farther than this from the viewer is far. After
@@ -76,6 +79,9 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 @export_range(0.0, 1.0, 0.01) var patrol_horizon_level: float = 0.5
 ## The layer's level while the squad's dinghy is out (rowing in, ashore, rowing out).
 @export_range(0.0, 1.0, 0.01) var patrol_squad_level: float = 1.0
+## con-otra-melodia: the layer's level while the cutter of a crossing looks for them, chases them and rams them. It grows
+## up to it from 0 over the cutter's call.
+@export_range(0.0, 1.0, 0.01) var patrol_cutter_level: float = 1.0
 ## The layer moves in this many equal steps, and changes step only when the raw level has moved
 ## more than `patrol_step_slack` of a step past the edge (so a boat at an edge does not flutter).
 @export var patrol_steps: int = 4
@@ -131,7 +137,7 @@ func problems() -> PackedStringArray:
 			found.append("%s is not <Behavior>.<STATE>" % key)
 	if engage_tiles <= 0.0 or disengage_tiles < engage_tiles:
 		found.append("disengage_tiles must be at least engage_tiles, both above 0")
-	if enter_after_s < 0.0 or min_danger_s <= 0.0 or calm_after_s <= 0.0 or min_calm_s < 0.0:
+	if enter_after_s < 0.0 or min_danger_s <= 0.0 or calm_after_s <= 0.0 or min_calm_s < 0.0 or sea_calm_after_s <= 0.0:
 		found.append("the hold times must be positive")
 	if patrol_far_tiles <= patrol_near_tiles:
 		found.append("patrol_far_tiles must be beyond patrol_near_tiles")

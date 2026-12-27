@@ -1,0 +1,197 @@
+{
+ "id": "music_night_trova",
+ "about": "The third night tune: a trova in A, in two, for two guitars at a fire and somebody with a muted trumpet on the next cay. He begins as their echo, but an echo with opinions: he says two notes more than he was told, and then he tells it all over again in the minor, twice as slow, with the drama. Later both begin at the same time, both stop, both begin again. After you. No, after you. So they play it together. Good night. Good night. And one more good night. By the way, says the trumpet.",
+ "bpm": 78,
+ "meter": 2,
+ "clave": "3-2",
+ "swing": 0.08,
+ "seed": 25,
+ "room": "patio",
+ "wet": 1.15,
+ "loud_db": -21.0,
+ "form": ["intro", "A", "B", "manners", "duo", "adios"],
+ "band": {
+  "prima": {
+   "voice": "guitar",
+   "db": 0,
+   "pan": -0.34
+  },
+  "second": {
+   "voice": "guitar",
+   "db": -9.5,
+   "pan": 0.3
+  },
+  "thumb": {
+   "voice": "guitar",
+   "db": -7,
+   "pan": 0.26
+  },
+  "far": {
+   "voice": "trumpet_mute",
+   "db": -6.5,
+   "pan": 0.62
+  },
+  "marimbula": {
+   "db": 5.5
+  },
+  "deep": {
+   "voice": "marimbula",
+   "db": 16.5
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -12
+  },
+  "box": {
+   "voice": "conga_heel",
+   "play": "conga_cha",
+   "db": 0,
+   "pan": 0.26
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "A | E7/G# | F#m | E7",
+   "lines": {
+    "thumb": "A2q.*0.74 B2e*0.6 | G#2q.*0.59 A2e*0.58 | F#2q.*0.54 G#2e*0.47 | E2q*0.63 G#2e*0.47 B2e*0.65",
+    "second": "rs E3s*0.58 A3s*0.85 C#4s*0.91 rs A3s*0.76 C#4s*0.82 A3s*0.76 | re E3s*0.58 B3s*0.55 D4e*1 B3e*0.49 | rs F#3s*0.49 A3s*0.85 C#4s*0.91 rs A3s*0.76 C#4s*0.82 A3s*0.76 | re G#3s*0.54 B3s*0.55 D4e*1 B3e*0.49"
+   }
+  },
+  "A": {
+   "chords": [
+    "A | A | F#7 | Bm",
+    "E7 | E7 | A | E7",
+    "A | A7 | D | D#dim7",
+    "A/E | F#7 | B7 E7 | A"],
+   "levels": {"far": 4},
+   "lines": {
+    "prima": [
+     "C#5e*0.71 E4s*0.69 A4e*0.82 B4s*0.76 F#5e*1 | C#5+E5q.*0.54 re | E5e*1 F#4s*0.55 A#4e*0.74 C#5s*0.54 G5e*1 | D5+F#5q.*0.62 re",
+     "F#5e*0.94 E5s*0.82 D5e*0.72 B4s*0.76 G#4e*0.62 | B4e.*0.82 C#5s*0.5 D5e*0.77 G#4e*0.58 | A4e*0.87 C#5s*0.63 B4e*0.82 A4s*0.7 E4e*0.79 | rh",
+     "C#5e*0.71 E4s*0.69 A4e*0.82 B4s*0.76 F#5e*1 | C#5+G5q.*0.57 re | A4+F#5e*0.71 D5s*0.67 C#5e*0.54 D5s*0.67 A4e*0.87 | F#4e*0.55 A4e*0.82 C5e*0.69 D#5e*0.87",
+     "C#5+E5e*0.57 C#5s*0.58 B4e*0.76 C#5s*0.58 A4e*0.87 | A#4e*0.74 C#5e*0.63 E5q*1 | D#5e*0.87 F#5s*0.77 D#5s*0.65 D5e*0.77 B4s*0.76 G#4s*0.53 | C#4+A4q.*0.52 re"],
+    "second": [
+     "re E3+A3s*0.57 C#4e*0.99 E3+A3s*0.52 C#4e*0.91 | re E3+A3+C#4e*0.5 re A3+C#4e*0.66 | re E3+A#3s*0.57 C#4e*0.99 E3+A#3s*0.52 C#4e*0.91 | re F#3+B3+D4e*0.42 re B3+D4e*0.49",
+     "re G#3+B3s*0.53 D4e*1 G#3+B3s*0.48 D4e*1 | re G#3+B3+D4e*0.47 re B3+D4e*0.49 | re E3+A3s*0.57 C#4e*0.99 E3+A3s*0.52 C#4e*0.91 | re G#3+B3+D4e*0.47 re B3+D4e*0.49",
+     "re E3s*0.58 A3s*0.85 C#4e*0.91 A3e*0.76 | re G3+A3+C#4e*0.39 re A3+C#4e*0.66 | re F#3s*0.49 A3s*0.85 D4e*1 A3e*0.76 | re F#3s*0.49 A3s*0.85 C4e*0.83 A3e*0.76",
+     "re A3+C#4s*0.73 E4e*1 A3+C#4s*0.66 E4e*1 | re E3+A#3+C#4e*0.5 re A#3+C#4e*0.66 | re F#3+A3+D#4e*0.42 re G#3+B3+D4e*0.42 | rs E3s*0.58 A3s*0.85 C#4s*0.82 rq"],
+    "thumb": [
+     "A2q.*0.74 E2e*0.49 | A2q*0.74 C#3e*0.72 A2e*0.58 | F#2q.*0.54 C#3e*0.72 | B2q*0.76 A2e*0.58 F#2e*0.43",
+     "E2q.*0.63 B2e*0.6 | E2q*0.63 G#2e*0.47 B2e*0.65 | A2q.*0.74 E2e*0.49 | E3e*0.72 D3e*0.8 B2e*0.65 G#2e*0.51",
+     "A2q.*0.74 E2e*0.49 | A2q*0.74 G2q*0.4 | F#2q.*0.54 A2e*0.58 | D#3q*0.93 C3e*0.65 A2e*0.58",
+     "E3q.*0.78 C#3e*0.72 | F#2q*0.54 A#2e*0.7 C#3e*0.72 | B2q*0.76 E2q*0.63 | A2e*0.74 E2e*0.49 A2e*0.58 re"],
+    "far": [
+     "rh | re B4s*0.5 F#5e*0.55 E5e.*0.5 | rh | re C#5s*0.5 A5e*0.55 F#5e.*0.5",
+     "rh | rh | rh | B4e*0.5 A4s*0.45 E4e*0.45 C#5s*0.5 B4e*0.5",
+     "rh | rh | rh | rh",
+     "rh | rh | rh | rq B4s*0.45 G#4s*0.4 A4e*0.45"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Am | Bm7b5 | Am/E | Am",
+    "C | D7 | G7 | C7",
+    "F | Fm6 | C/G | A7",
+    "Dm6 | Am/E | B7 | E7"],
+   "who": ["maracas"],
+   "levels": {"far": 4.5},
+   "lines": {
+    "far": [
+     "C5q*0.65 E4e*0.55 A4e*0.6 | B4q*0.65 F5q*0.75 | E5h*0.7 | rh",
+     "E5q*0.68 G4e*0.57 C5e*0.62 | D5q*0.65 A5q*0.75 | G5h*0.7 | rh",
+     "A5q.*0.75 G5e*0.65 | G#5q*0.75 F5e*0.65 re | G5e*0.75 E5s*0.65 G5e*0.7 E5s*0.6 C5e*0.65 | C#5e*0.65 E5e*0.7 G5e.*0.75 rs",
+     "F5e*0.75 E5s*0.65 D5e*0.7 B4s*0.6 A4e*0.65 | C5q.*0.7 re | A4e*0.65 F#4e*0.6 A4e*0.65 D#5e*0.7 | E5q*0.65 rq"],
+    "prima": [
+     "rh | rh | rh | re B4s*0.76 F5e*0.75 E5e.*0.76",
+     "rh | rh | rh | re D4s*0.66 A4e*0.82 G4e.*0.43",
+     "rh | rh | rh | rh",
+     "rh | rh | rh | rq E4s*0.64 B4s*0.77 G#4s*0.57 D5s*0.69"],
+    "second": [
+     "rs E3s*0.58 A3s*0.85 C4s*0.83 rs A3s*0.76 C4s*0.76 A3s*0.76 | re F3s*0.57 A3s*0.85 D4e*1 A3e*0.76 | rs A3s*0.85 C4s*0.68 E4s*1 rs C4s*0.6 E4s*1 C4s*0.6 | rs E3s*0.58 A3s*0.85 C4s*0.76 rq",
+     "rs G3s*0.45 C4s*0.68 E4s*1 rs C4s*0.6 E4s*1 C4s*0.6 | re F#3s*0.49 C4s*0.68 D4e*1 C4e*0.6 | rs F3s*0.57 B3s*0.55 D4s*1 rs B3s*0.49 D4s*0.98 B3s*0.49 | rs G3s*0.45 A#3s*0.83 E4s*1 rq",
+     "rs F3s*0.57 A3s*0.85 C4s*0.83 rs A3s*0.76 C4s*0.76 A3s*0.76 | rs F3s*0.57 G#3s*0.54 D4s*1 rs G#3s*0.48 D4s*0.98 G#3s*0.48 | re G3s*0.45 C4s*0.68 E4e*1 C4e*0.6 | re G3s*0.45 A3s*0.85 C#4e*0.91 A3e*0.76",
+     "rs F3s*0.57 B3s*0.55 D4s*1 rs B3s*0.49 D4s*0.98 B3s*0.49 | re A3s*0.85 C4s*0.68 E4e*1 C4e*0.6 | re F#3s*0.49 A3s*0.85 D#4e*1 A3e*0.76 | rs G#3s*0.54 B3s*0.55 D4s*0.98 rq"],
+    "marimbula": [
+     "A2q.*0.42 E2e*0.7 | rq F2e*0.59 B2e*0.79 | E2q.*0.9 A2e*0.33 | A2q*0.42 E2e*0.7 A2e*0.3",
+     "rq. G2e*0.34 | rq A2e*0.33 F#2e*0.46 | G2q.*0.43 re | rq A#2e*0.51 G2e*0.34",
+     "F2q.*0.76 re | F2q*0.76 G#2e*0.26 F2e*0.59 | G2q.*0.43 re | A2q*0.42 re A2e*0.33",
+     "rq. A2e*0.33 | E2q*0.9 A2e*0.33 E2e*0.7 | rq. F#2e*0.46 | E2q*0.9 rq"],
+    "deep": [
+     "rq. re | B2q*0.4 re re | rq. re | rq re re",
+     "C3q.*0.54 re | D3q*0.61 re re | rq. D3e*0.48 | C3q*0.54 re re",
+     "rq. C3e*0.42 | rq re re | rq. C3e*0.42 | rq C#3e*0.56 re",
+     "D3q.*0.61 re | rq re re | B2q.*0.4 re | rq rq"]
+   }
+  },
+  "manners": {
+   "chords": "A | A | A | E7",
+   "lines": {
+    "prima": "C#5e*0.67 E4s*0.74 A4e*0.87 rs re | rh | C#5e*0.58 E4s*0.66 rs rq | rh",
+    "far": "C#5e*0.63 E4s*0.57 A4e*0.6 rs re | rh | C#5e*0.55 E4s*0.5 rs rq | rh",
+    "second": "re E3+A3s*0.57 C#4e*0.99 E3+A3s*0.52 C#4e*0.91 | rs E3s*0.58 A3s*0.85 C#4s*0.82 rq | rh | rh",
+    "thumb": "A2q.*0.69 E2e*0.45 | A2q*0.64 rq | A2e*0.53 re rq | E2e*0.54 F#2e*0.39 G#2e*0.52 B2e*0.76"
+   },
+   "levels": {"far": 3.5}
+  },
+  "duo": {
+   "chords": [
+    "A | A | F#7 | Bm",
+    "E7 | E7 | A | A7",
+    "D | D#dim7 | A/E F#7 | B7 E7"],
+   "who": ["maracas"],
+   "levels": {"far": 2.5},
+   "lines": {
+    "prima": [
+     "C#5e*0.71 E4s*0.69 A4e*0.82 B4s*0.76 F#5e*1 | E5q.*1 C#5e*0.54 | E5e*1 F#4s*0.55 A#4e*0.74 C#5s*0.54 G5e*1 | F#5q.*0.94 re",
+     "F#5e*0.94 E5s*0.82 D5e*0.72 B4s*0.76 G#4e*0.62 | B4e.*0.82 C#5s*0.5 D5e*0.77 B4e*0.76 | C#5e*0.63 E5s*0.88 D5e*0.67 C#5s*0.5 A4e*0.87 | C#5e*0.58 E5e*0.88 G5q*1",
+     "F#5e*0.94 D5s*0.67 C#5e*0.54 D5s*0.67 A4e*0.87 | C5e*0.69 D#5e*0.87 F#5q*0.94 | E5e*1 C#5e*0.58 E5e*0.94 C#5e*0.58 | D#5e*0.87 F#5s*0.77 D#5s*0.65 D5e*0.77 B4s*0.76 G#4s*0.53"],
+    "far": [
+     "A4e*0.6 C#4s*0.5 E4e*0.52 G#4s*0.5 D5e*0.65 | C#5q.*0.6 re | C#5e*0.6 C#4s*0.5 F#4e*0.52 A#4s*0.5 E5e*0.65 | D5q.*0.6 re",
+     "D5e*0.6 C#5s*0.5 B4e*0.55 G#4s*0.5 E4e*0.55 | G#4e.*0.55 A4s*0.5 B4e*0.6 re | A4e*0.55 C#5s*0.55 B4e*0.5 A4s*0.5 E4e*0.55 | A4e*0.55 C#5e*0.55 E5e.*0.65 rs",
+     "D5e*0.6 A4s*0.55 G4e*0.5 A4s*0.55 F#4e*0.55 | A4e*0.55 C5e*0.6 D#5e.*0.6 rs | C#5e*0.6 A4e*0.55 C#5e*0.6 A#4e*0.55 | B4e*0.6 D#5s*0.5 B4s*0.5 B4e*0.55 G#4s*0.5 E4s*0.45"],
+    "second": [
+     "re E3+A3s*0.57 C#4e*0.99 E3+A3s*0.52 E4e*1 | re E3+A3+C#4e*0.5 re A3+C#4e*0.66 | re E3+A#3s*0.57 C#4e*0.99 E3+A#3s*0.52 C#4e*0.91 | re F#3+B3+D4e*0.42 re B3+D4e*0.49",
+     "re G#3+B3s*0.53 D4e*1 G#3+B3s*0.48 D4e*1 | re G#3+B3+D4e*0.47 re B3+D4e*0.49 | re E3+A3s*0.57 E4e*1 E3+A3s*0.52 C#4e*0.91 | re G3+A3+C#4e*0.39 re A3+C#4e*0.66",
+     "re F#3s*0.6 A3e*1 F#3+A3s*0.44 D4e*1 | re F#3+A3+C4e*0.42 re A3+C4e*0.61 | re A3+C#4+E4e*0.64 re E3+A#3+C#4e*0.46 | re F#3+A3+D#4e*0.42 re G#3+B3+D4e*0.42"],
+    "marimbula": [
+     "A2q.*0.42 E2e*0.7 | A2q*0.42 re A2e*0.33 | F#2q.*0.59 re | rq A2e*0.33 F#2e*0.46",
+     "E2q.*0.9 B2e*0.79 | E2q*0.9 G#2e*0.26 B2e*0.87 | A2q.*0.42 E2e*0.7 | A2q*0.42 G2q*0.43",
+     "F#2q.*0.59 A2e*0.33 | rq re A2e*0.33 | E3q*0.94 F#2q*0.54 | rq E2q*0.9"],
+    "deep": [
+     "rq. re | rq C#3e*0.51 re | rq. C#3e*0.51 | B2q*0.4 re re",
+     "rq. re | rq re re | rq. re | rq rq",
+     "rq. re | D#3q*0.49 C3e*0.42 re | rq rq | B2q*0.4 rq"]
+   }
+  },
+  "adios": {
+   "chords": [
+    "A | E7 | A | E7",
+    "A | E7 | A | E7",
+    "A | A | A | A"],
+   "db": 0.8,
+   "levels": {"far": 4},
+   "lines": {
+    "prima": [
+     "E4+A4q.*0.61 re | rh | rh | re B4s*0.7 D5e*0.65 G#4e.*0.53",
+     "E4+A4q.*0.53 re | rh | rh | rq. G#4e*0.53",
+     "C#4+E4+A4h*0.36 | rh | rh | rh"],
+    "far": [
+     "rh | re B4s*0.5 D5e*0.55 G#4e.*0.5 | A4q.*0.5 re | rh",
+     "rh | rq. G#4e*0.45 | A4q.*0.45 re | rh",
+     "rh | rh | C#5e*0.53 E4s*0.43 A4e*0.48 B4s*0.48 F#5e*0.58 | E5q.*0.53 re"],
+    "thumb": [
+     "A2q.*0.66 E2e*0.45 | E2q.*0.58 B2e*0.55 | A2q.*0.69 re | E2q.*0.58 G#2e*0.42",
+     "A2q.*0.69 re | E2h*0.54 | A2h*0.64 | E2q.*0.49 E2e*0.4",
+     "A2h*0.64 | A2h*0.42 | rh | re E2e*0.38 F#2e*0.29 G#2e*0.42"],
+    "second": [
+     "re E3+A3s*0.57 C#4e*0.99 E3+A3s*0.52 C#4e*0.91 | re G#3s*0.54 B3s*0.55 D4e*1 B3e*0.49 | rs E3s*0.58 A3s*0.85 C#4s*0.82 rq | re G#3s*0.54 B3s*0.55 D4e*1 B3e*0.49",
+     "rs E3s*0.58 A3s*0.85 C#4s*0.82 rq | rh | rh | rh",
+     "rh | rh | rh | rh"],
+    "box": [
+     "rh | rh | rh | rh",
+     "rh | rh | rh | rh",
+     "rh | rq C4e*0.6 C4e*0.4 | rh | rh"]
+   }
+  }
+ }
+}

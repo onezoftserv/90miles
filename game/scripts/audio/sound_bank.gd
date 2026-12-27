@@ -78,8 +78,10 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 @export var fog_horn_db: Vector2 = Vector2(-10.0, -3.0)
 
 @export_group("Music")
-## la-musica: the loop under the title and every menu (lobby, Ajustes, Recuerdos...); never a run's.
+## la-musica: the loop under the title and every menu (Ajustes, Recuerdos...); never a run's.
 @export var title_music: StringName = &"music_title"
+## con-otra-melodia: the loop of a group's lobby, in the title's place: people wait there, and talk. Empty: the title's.
+@export var lobby_music: StringName = &"music_lobby_domino"
 ## la-musica, la-banda: each ending's own theme under the summary, by DataEnums.Ending (TODOS, LOS_QUE_LLEGAMOS,
 ## SOLO, DEVUELTO, EL_NINO, SE_QUEDARON); a missing one plays `lost_music`.
 @export var ending_music: Array[StringName] = [&"ending_todos", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"ending_nino", &"ending_quedaron"]
@@ -205,10 +207,10 @@ static func loops(stream: AudioStream, claimed: bool = false) -> bool:
 	return ogg.loop if ogg != null else claimed
 
 
-## la-musica: the shell's own loops (the title's and the endings'), which a run's end leaves alone.
+## la-musica: the shell's own loops (the title's, the lobby's and the endings'), which a run's end leaves alone.
 func shell_music() -> Array[StringName]:
 	var ids: Array[StringName] = []
-	for id: StringName in [title_music, lost_music] + ending_music:
+	for id: StringName in [title_music, lobby_music, lost_music] + ending_music:
 		if not id.is_empty() and not ids.has(id):
 			ids.append(id)
 	return ids

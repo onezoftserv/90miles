@@ -23,6 +23,9 @@ extends Node
 ##   patrol stems).
 ## - otra-conga: the danger and the patrol have more than one tune each, which take turns (TuneTurns). And while all
 ##   there is to fear is people who look for somebody, they are heard on tiptoe (`hunt_id`) in place of the danger's tune.
+## - con-otra-melodia: what was after somebody on an island stays there: as they push off the danger is over at once, and
+##   as they land the sea's is. Out there it ends as the fin goes (`sea_calm_after_s`), and the patrol is the coast guard's
+##   cutter, which has the march from its call until it has passed or lost them.
 ## A stem the sound bank does not have stays silent (AudioManager.set_music_level).
 
 ## How a threat stands to this peer's player: none, one somewhere on the island, one within reach.
@@ -53,6 +56,8 @@ var _island: Dictionary[StringName, bool] = {}
 # otra-conga: whether the hunt has the danger's place, and the seconds since anything was last after somebody.
 var _hunt: bool = false
 var _after_s: float = INF
+# con-otra-melodia: whether this player rode a crossing on the last step.
+var _at_sea: bool = false
 
 
 func _init() -> void:
@@ -76,11 +81,8 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 		tuning = load(DangerMusicTuning.STANDARD_PATH) as DangerMusicTuning
 	_index_states()
 	begin_with(-1)
-	state.reset()
-	_patrol_step = 0
-	_far_s = 0.0
-	_hunt = false
-	_after_s = INF
+	_start_calm()
+	_at_sea = _riding() != null
 	_bound = true
 	step(0.0)
 
@@ -95,8 +97,12 @@ func begin_with(first: int) -> void:
 func step(delta: float) -> void:
 	if not _bound or not is_instance_valid(session) or tuning == null:
 		return
+	var at_sea: bool = _riding() != null
+	if at_sea != _at_sea:
+		_at_sea = at_sea
+		_start_calm()
 	var threat: Threat = threat_kind()
-	state.step(threat != Threat.NONE, delta, tuning)
+	state.step(threat != Threat.NONE, delta, tuning, at_sea)
 	_step_hunt(threat, delta)
 	_far_s = 0.0 if threat == Threat.NEAR or not state.danger or _hunt else _far_s + delta
 	_step_patrol(delta)
@@ -106,6 +112,16 @@ func step(delta: float) -> void:
 	danger_turns.step(_out(), danger > 0.0, delta)
 	patrol_turns.step(_out(), patrol > 0.0, delta)
 	_send(danger, patrol, tuning.boss_level if boss else 0.0, 0.0 if boss else hunt_level())
+
+
+# As in the first moment of a run, but for whose turn it is among the tunes.
+func _start_calm() -> void:
+	state.reset()
+	_patrol_step = 0
+	_gone_s = 0.0
+	_far_s = 0.0
+	_hunt = false
+	_after_s = INF
 
 
 # otra-conga: to the danger's tune at once, and back on tiptoe only when nothing has been after anybody for a while. With
@@ -294,11 +310,15 @@ static func shark_near(crossing: Crossing, numbers: DangerMusicTuning) -> bool:
 
 
 ## The patrol layer's raw level (0 to 1) from the nearest patrol boat: growing over the horizon
-## warning, by distance while a boat is in sight, full while its squad's dinghy is out.
+## warning, by distance while a boat is in sight, full while its squad's dinghy is out. con-otra-melodia: on a crossing,
+## from its cutter.
 func patrol_raw() -> float:
 	var body: PlayerBody = _viewer()
-	if body == null or _riding() != null:
+	if body == null:
 		return 0.0
+	var crossing: Crossing = _riding()
+	if crossing != null:
+		return cutter_level(crossing, tuning)
 	var loudest: float = 0.0
 	for node: Node in session.entities.get_children():
 		var boat := node as Creature
@@ -307,6 +327,19 @@ func patrol_raw() -> float:
 		var tiles: float = boat.global_position.distance_to(body.global_position) / TILE_PX
 		loudest = maxf(loudest, boat_level(boat.state_id, boat.squad_state, boat.route_t, boat.data.patrol.horizon_warning_s, tiles, tuning))
 	return loudest
+
+
+## con-otra-melodia: the raw level of the cutter of `crossing`, as this peer has its pass: growing through its call, full
+## while it looks for them and while it chases, nothing the moment it has passed or lost them.
+static func cutter_level(crossing: Crossing, numbers: DangerMusicTuning) -> float:
+	var beat: CrossingBeat = crossing.cutter.beat(crossing)
+	match crossing.cutter.phase(crossing):
+		CrossingCutter.Phase.CALLED:
+			var left: float = (beat.time_s - crossing.elapsed_s) / maxf(crossing.cutter.tuning.lead_s, 0.001)
+			return numbers.patrol_cutter_level * clampf(1.0 - left, 0.0, 1.0)
+		CrossingCutter.Phase.SWEEP, CrossingCutter.Phase.CHASE, CrossingCutter.Phase.CAUGHT:
+			return numbers.patrol_cutter_level
+	return 0.0
 
 
 ## One boat's raw level.
