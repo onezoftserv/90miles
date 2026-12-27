@@ -629,7 +629,8 @@ func _ready() -> void:
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
 	floats.avoid = prompt_avoid_rects
-	floats.pointing = teammate_pointers.pointers
+	floats.pointing = edge_rects
+	floats.called = call_rects
 	floats.whose = metered_body
 	_dress()
 
@@ -1094,6 +1095,14 @@ func edge_mark_rects() -> Array[Rect2]:
 	if rag != null and rag.shown():
 		rects.append(rag.rag_rect())
 	return rects + pointer_rects()
+
+
+## lo-que-cambia-se-lee: and with the arrow to the raft and its picture.
+func edge_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = edge_mark_rects()
+	if site_arrow.shown():
+		rects.append(site_arrow.arrow_rect())
+	return rects
 
 
 ## What the arrow to a friend steps off for its own name too: the names over the heads, and the raft's arrow.

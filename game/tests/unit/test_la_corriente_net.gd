@@ -107,8 +107,9 @@ func test_both_peers_ride_the_stream_and_the_client_drifts_with_the_host() -> vo
 	assert_eq(on_client.route.current_tiles_per_s, 1.0)
 	var line: String = CrossingText.pick(text.stream_opening, "es")
 	assert_eq((on_host.get_node("Hud") as CrossingHud).current_line("es"), line, "the host's HUD opens with the Stream's line")
-	assert_eq((on_client.get_node("Hud") as CrossingHud).current_line("es"), line, "so does the client's")
+	# un-texto-a-la-vez: a client says nothing about the course until the host's word on who holds it has come.
 	assert_true(await wait_until(func() -> bool: return on_client.drift.mode == CrossingDrift.Mode.STEERED, TIMEOUT_S), "the client hears the riders steer")
+	assert_eq((on_client.get_node("Hud") as CrossingHud).current_line("es"), line, "so does the client's")
 	await wait_physics_frames(30)
 	assert_gt(on_host.drift.offset_tiles, 0.0, "the raft drifts east")
 	assert_gt(on_client.drift.offset_tiles, 0.0, "on the client too")
