@@ -14,7 +14,8 @@ One pull request, right after `el-amarillo`.
 - [ ] 2.2 `RestKeeper._input`: the two keys do not break the dominoes table while a vote is open. `touch_controls.gd`: a touch on a row, as a touch on a prompt is read today.
 - [ ] 2.3 From the vote's last state, on each peer: the minutes by `CoopSession.show_call` with the numbers as words, the row with the heading and its print, the line of who lost, the libreta. `RumboWords`' own handler of a turn stays as it is. The post's prompt.
 - [ ] 2.4 The lines of `lines.md`; the two of the libreta; the two of a run of one.
-- [ ] 2.5 Import, smoke and GUT pass.
+- [ ] 2.5 The drawings (`docs/v2/art/a-mano-alzada.md`): the hands by place, the arrow's little board, the time's bar and the card's measures at both sizes of letters and on a phone; `ui_kit.json`, `test_ui.py` and the two `License.txt`.
+- [ ] 2.6 Import, smoke and GUT pass.
 
 ## 3. Tests and documents
 

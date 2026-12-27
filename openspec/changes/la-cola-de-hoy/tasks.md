@@ -15,7 +15,8 @@
 
 - [ ] 3.1 `LineList`: friends, who set out, my place, around me, one's own; the texts of the spec.
 - [ ] 3.2 Every text in `en_menus.json`, `build_po.py`, the consts in `test_el_ingles.gd`'s list. `la_cola.tres`: "La cola del pozo".
-- [ ] 3.3 Import, smoke and GUT pass.
+- [ ] 3.3 The drawings (`docs/v2/art/lo-que-toca-hoy.md`): the tabs with their variation of the theme, the four stamps and today's ring at both sizes, the places of the line and the month, `ui_kit.json`, `test_ui.py`, `test_theme.gd` and the two `License.txt`.
+- [ ] 3.4 Import, smoke and GUT pass.
 
 ## 4. Tests
 

@@ -33,6 +33,9 @@ Drawn before anything is built, so that whoever builds a change of v2 decides no
 | `balsa-de-segunda-mano` | [balsa-de-segunda-mano.md](balsa-de-segunda-mano.md) | `hueco_balsa` |
 | `ya-tienes-expediente` | [ya-tienes-expediente.md](ya-tienes-expediente.md) | `medidas_foto_*` |
 | `el-encargo` | [el-encargo.md](el-encargo.md) | `encargo`, `encargo_soga`, `encargo_flota` |
+| `lo-que-toca-hoy`, `lo-que-toca-al-grupo`, `la-cola-de-hoy`, `el-sabado-con-medida` (one page of the game among the four) | [lo-que-toca-hoy.md](lo-que-toca-hoy.md) | `mes_sellos`, `mes_sellos_grandes`, `mes_hoy`, `mes_hoy_grande`, `tab_paper`, `tab_paper_shut`, `menu_hoy`, `menu_clave` |
+| `la-clave` | [la-clave.md](la-clave.md) | `clave_fichas`; `menu_clave`, from the page above |
+| `a-mano-alzada` | [a-mano-alzada.md](a-mano-alzada.md) | `manos`, `mano_flecha` |
 | `temporada-ciclonica`, `equipaje-de-mano` | [las-medidas.md](las-medidas.md): they need no drawing but their picture and their stamp | columns 2 and 3 of its sheets |
 
 Each page has its boards, a table of cells (where in the sheet, what it stands on, frames, what goes over and under, whether it may be flipped), the rows that copy it into the game, what the code has to give, what is easy to undo by mistake, and what was decided. A sheet's PNG is in `sheets/`, a person's heads and clothes in `sheets/people/`. `data/` has the `.tres` files, and `.txt` files with lines to paste into a file of the game (`structure_art.tres` or `crossing.tscn`): the first line of each says into which, and the lines that start with `;` stay out.

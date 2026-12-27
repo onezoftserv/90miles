@@ -18,7 +18,8 @@
 - [ ] 3.1 Run menu: the line and "Copiar la clave" (`copy: Callable`), alone and with friends.
 - [ ] 3.2 Summary: the line under the totals and the button in the row, also in `_show_doors` and `_hold_buttons`.
 - [ ] 3.3 Every text in `en_menus.json`, `build_po.py`, the consts in `test_el_ingles.gd`'s list. `test_el_ingles_parejo.gd`: `_english()` passes over the file of the 256 words, which are names and not pairs of Spanish and English (`lancha` and `planilla` would break its rules); the list itself is not touched.
-- [ ] 3.4 Import, smoke and GUT pass.
+- [ ] 3.4 The drawings (`docs/v2/art/la-clave.md`): the cells of the four words, the key on its three buttons, the window's one height, the run menu's width; `ui_kit.json`, `test_ui.py` and the two `License.txt`.
+- [ ] 3.5 Import, smoke and GUT pass.
 
 ## 4. The secret
 
