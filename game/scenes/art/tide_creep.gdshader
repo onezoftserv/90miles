@@ -32,7 +32,7 @@ void vertex() {
 	at = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy - origin;
 }
 
-// The height at `px`, the edge never a straight line.
+// The height at `px`, the edge never a straight line. TideCreep.height_at says the same to whoever lies there.
 float height_at(vec2 px, vec2 extent) {
 	vec2 bent = px + floor(1.5 * vec2(sin(px.y * 0.21) + sin(px.y * 0.083 + 1.7), sin(px.x * 0.19) + sin(px.x * 0.071 + 0.6)) + 0.5);
 	return texture(heights, bent / extent).r;

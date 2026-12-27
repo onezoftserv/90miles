@@ -771,13 +771,13 @@ func test_the_edge_tells_what_it_is_still_over() -> void:
 	ground.fill_rect(Rect2i(0, 0, 2, 5), DataEnums.Terrain.SHALLOWS)
 	var bare: Array[Vector2i] = [Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2)]
 	var creep := TideCreep.new()
-	assert_false(creep.still_over(bare[0]))
+	assert_false(creep.still_over(IslandLayout.cell_center(bare[0])))
 	creep.begin(TideCreep.Way.UNCOVER, bare, ground, Vector2i(8, 5))
 	var left: Array[float] = [INF, INF, INF]
 	var clock: float = 0.0
 	while clock < TideCreep.TURN_S + 1.0:
 		for index: int in bare.size():
-			if left[index] == INF and not creep.still_over(bare[index]):
+			if left[index] == INF and not creep.still_over(IslandLayout.cell_center(bare[index])):
 				left[index] = clock
 		creep.advance(0.1)
 		clock += 0.1

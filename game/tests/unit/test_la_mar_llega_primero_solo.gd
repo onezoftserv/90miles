@@ -472,20 +472,20 @@ func test_the_edge_tells_what_it_has_covered() -> void:
 	ground.fill_rect(Rect2i(0, 0, 2, 5), T.SHALLOWS)
 	var taken: Array[Vector2i] = [Vector2i(2, 2), Vector2i(3, 2), Vector2i(4, 2)]
 	var creep := TideCreep.new()
-	assert_false(creep.has_covered(taken[0]))
+	assert_false(creep.has_covered(IslandLayout.cell_center(taken[0])))
 	creep.begin(TideCreep.Way.COVER, taken, ground, Vector2i(8, 5))
 	var at: Array[float] = [INF, INF, INF]
 	for hundredth: int in 101:
 		creep.set_level(hundredth / 100.0)
 		for index: int in taken.size():
-			if at[index] == INF and creep.has_covered(taken[index]):
+			if at[index] == INF and creep.has_covered(IslandLayout.cell_center(taken[index])):
 				at[index] = creep.level
 	assert_gt(at[0], 0.0)
 	assert_lt(at[0], at[1], "the seaward one first")
 	assert_lt(at[1], at[2])
 	assert_lt(at[2], 1.0, "and the last before the edge stands")
 	creep.begin(TideCreep.Way.UNCOVER, taken, ground, Vector2i(8, 5))
-	assert_false(creep.has_covered(taken[0]))
+	assert_false(creep.has_covered(IslandLayout.cell_center(taken[0])))
 	creep.finish()
 
 

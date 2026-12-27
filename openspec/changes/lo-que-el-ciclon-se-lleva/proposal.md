@@ -8,11 +8,11 @@ Eight players filmed real runs (2026-12-23) and listed what happens without bein
 - **The press after the order is the site's when it lies within reach**, also when it was laid beside whoever ordered it and the bench is nearer.
 - **A sign hides nothing**, whatever its height: it turns see-through round people, fires and finds behind it.
 - **Whoever stands behind a building is seen from the first pixel past its foot.** `lo-que-quedaba-suelto` made it so; here every building the game draws is held to it by a test.
-- **The hurricane is seen to take what it takes**: an untied raft lifts, comes apart and its pieces are dragged over the sand into the sea; the rain catcher and the solar still tumble off; the family's boat drifts out and is gone. A second and a half or a little more, then the empty site shows. The storm's bar waits for it when it would cover it, the player's line while any of it is in the picture, and the joke of a first hurricane comes after that line. Out of the picture nothing is drawn.
+- **The hurricane is seen to take what it takes**: an untied raft lifts, comes apart and its pieces are dragged over the sand into the sea; the rain catcher and the solar still tumble off; the family's boat drifts out and is gone. Between one and two seconds each, then the empty site shows. The storm's bar waits for it when it would cover it, the player's line while any of it is in the picture, and the joke of a first hurricane comes after that line. Out of the picture nothing is drawn.
 - **A tied raft looks tied**: ropes from its corners to pegs in the ground, as long as the rule holds it tied.
 - **The family's boat gets the puff of finished work** as its tarp goes on.
 - **What the storm leaves comes out from under the sea**: each find is laid as the water leaves its ring, and is seen, and offered, as the water's edge passes it. Nothing is seen lying on the standing sea either, for whoever goes on with a run or joins in mid-storm. What lies farther in is laid while nobody has it in view, or is dropped there by the last gust.
-- **A storm's first gust is one that comes in** from the side, not one already in the middle of the view.
+- **A storm's first pale sheet and thick rain come in** from the side. A gust that is already half way over the view as the storm breaks shows only in its streaks and in the palms, and is heard.
 
 ## Impact
 

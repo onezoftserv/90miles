@@ -3,7 +3,7 @@
 ### Requirement: The sea takes what it reaches
 What lies on the ground that a rising sea takes for good (the hurricane's surge, the king tide, the high tide that takes a pool's catch back) SHALL be drawn where it lies, whole, for as long as the ground under it is drawn dry, and SHALL go under as the drawn edge of the water gets to it: three steps of 0.15 s, lower at each, with what is under the water line cut off, its foot on that line, in whole pixels, with no shadow and no sparkle. It SHALL NOT be gone in one frame, neither from dry sand nor from the open sea. A pool is water already: its catch goes down as the tide turns.
 A lamp or a torch that burns there SHALL go out with its first step down: its flame is gone in that frame, and its pool and the clear place it opens in the night close in steps as those of any light that goes out. None of them SHALL be drawn on the open sea, nor come on again when the host takes the thing. Every rule reads the light as before, until the host takes it.
-Each peer SHALL draw this by its own edge, with nothing sent, for the things that the rules' turn found there: those that do not float. A thing SHALL be offered to a player until it has gone under on their own screen, and not after; whoever picks it up before has it. What goes under and is not taken after all SHALL be seen again, whole. The everyday tide, which takes nothing from its band, and the final bar's flood leave things lying as before. The same with exactly 1 player, offline.
+Each peer SHALL draw this by its own edge, with nothing sent, for the things that the rules' turn found there: those that do not float. A thing SHALL be offered to a player until it has gone under on their own screen, and not after; whoever picks it up before has it. A guest's press is the host's to judge, by what lies there and not by its own drawing: a guest can still take a thing that has gone under on their screen until the host takes it, and only their prompt stops. What goes under and is not taken after all SHALL be seen again, whole. The everyday tide, which takes nothing from its band, and the final bar's flood leave things lying as before. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a rope on the second ring
 - **GIVEN** one offline player on the storm key in the hurricane, with a rope and a tied bundle lying on the second ring
@@ -17,7 +17,7 @@ Each peer SHALL draw this by its own edge, with nothing sent, for the things tha
 
 #### Scenario: Solo, the king tide's edge comes first
 - **GIVEN** one offline player on a king-tide run's sandbar, with a rope by the water and a cloth well up the sand
-- **WHEN** the edge of the king tide comes in over them, in the seconds before midday and after it
+- **WHEN** the edge of the king tide comes in over them, in the seconds before 15:00 and after it
 - **THEN** the rope goes under first and the cloth when the edge gets to it, and neither is seen lying whole on the sea
 
 #### Scenario: Solo, a tide that does not come

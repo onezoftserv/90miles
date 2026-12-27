@@ -102,10 +102,10 @@ func is_working() -> bool:
 	return _task >= 0 or _held != null
 
 
-## la-mar-llega-primero: whether the sea is drawn over the middle of `cell` now, on its way in or out or standing
-## there. The ground that the rules read may have turned before.
-func is_sea_over(cell: Vector2i) -> bool:
-	return paint != null and (TerrainQuery.is_water(paint.grid.terrain_at(cell)) or creep.has_covered(cell) or creep.still_over(cell))
+## la-mar-llega-primero: whether the sea is drawn over what lies at `point` (px of the ground) now, on its way in or out
+## or standing there. The ground that the rules read may have turned before.
+func is_sea_over(point: Vector2) -> bool:
+	return paint != null and (TerrainQuery.is_water(paint.grid.terrain_at(Vector2i((point / TideCreep.CELL).floor()))) or creep.has_covered(point) or creep.still_over(point))
 
 
 ## Waits for the change being worked out, if any, and draws it.

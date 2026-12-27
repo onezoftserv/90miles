@@ -36,6 +36,8 @@ class Grain extends RefCounted:
 ## How far it has been carried so far.
 var carried: Vector2 = Vector2.ZERO
 var _last: Vector2 = Vector2.INF
+# hasta-el-borde: PlayerNet.gone_s as of the last frame.
+var _gone_s: float = NAN
 # How much of the push it has not given way by yet; under 0, how far it was drawn ahead of it.
 var _owed_px: float = 0.0
 var _ahead_px: float = 0.0
@@ -57,6 +59,7 @@ func of_its_own(at: Vector2, body: PlayerBody, facing: Facing, delta: float) -> 
 	var push: Vector2 = push_on(body) * PlayerBody.TILE_SIZE
 	var gone: Vector2 = at - _last if _last != Vector2.INF else Vector2.ZERO
 	_last = at
+	var blown_s: float = _blown_s(body, delta)
 	_since_s += delta
 	_blew_s = 0.0 if push != Vector2.ZERO else _blew_s + delta
 	facing.still_tiles_s = Facing.DEAD_ZONE_TILES_S
@@ -71,15 +74,28 @@ func of_its_own(at: Vector2, body: PlayerBody, facing: Facing, delta: float) -> 
 		# despues-del-ciclon: in a long frame a figure is drawn on past the last word of it, and waits there until the wind
 		# has come as far.
 		_ahead_px = 0.0 if presses else push.length() * SnapshotInterpolator.CARRY_ON_S
-		_owed_px = minf(_owed_px + push.length() * delta, push.length() * (KNOWN_S + delta if presses else SLACK_S))
+		_owed_px = minf(_owed_px + push.length() * blown_s, push.length() * (blown_s + (KNOWN_S if presses else SLACK_S)))
 	# Only what it gave way by: one that a wall holds, or that walks against it, was not carried back.
 	var taken: float = clampf(gone.dot(_way), 0.0, maxf(_owed_px + _ahead_px, 0.0))
-	if taken > 0.0 and gone.length() <= Facing.TELEPORT_TILES * PlayerBody.TILE_SIZE:
+	if taken > 0.0:
 		_owed_px -= taken
-		carried += _way * taken
-		_gone_px += taken
-		_since_s = 0.0
+		# hasta-el-borde: a jump (the machine stopped a second and more) came that way with the wind too. It is left to look
+		# like a jump, but no step after it is taken for the wind's.
+		if gone.length() <= Facing.TELEPORT_TILES * PlayerBody.TILE_SIZE:
+			carried += _way * taken
+			_gone_px += taken
+			_since_s = 0.0
 	return at - carried
+
+
+# hasta-el-borde: how long the wind had it since the last frame. A figure that the network draws has come on by all the time
+# that this machine stopped, and the frame that follows says no more than eight of its steps.
+func _blown_s(body: PlayerBody, delta: float) -> float:
+	if body.net == null:
+		return delta
+	var before_s: float = _gone_s
+	_gone_s = body.net.gone_s()
+	return delta if is_nan(before_s) else maxf(delta, _gone_s - before_s)
 
 
 ## What carries `body` now, in tiles a second: the weather, and the current under one who has no strength to swim.

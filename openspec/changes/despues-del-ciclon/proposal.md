@@ -9,10 +9,10 @@
 - **The empty site shows once the raft has gone**, and not under the wreck halfway through.
 - **The family's boat sounds of its rope** as it is tied, without the knocks of something built on top.
 - **A tall sign stays whole for whoever stands past its top**, as the low ones did.
-- **The wind walks nobody in a long frame either.** Whenever a computer stopped for a third of a second, the friends that the hurricane was carrying turned down the wind and took a step, and went on looking that way.
+- **The wind walks nobody in a long frame either.** Whenever a computer stopped for a third of a second, the friends that the hurricane was carrying turned down the wind and took a step, and went on looking that way. Here it is so for a stop of up to 0.4 s; `hasta-el-borde` does the longer ones.
 - The sentences: which press is the site's, which water a wreck goes to, how long the bar waits, and which gusts are drawn when a storm breaks. They are put right in that change itself, which is not archived yet.
 
 ## Impact
 
-- Specs: weather-daynight ("What the storm leaves is uncovered" modified), art-pass ("The wind is not a walk" modified).
+- Specs: weather-daynight ("What the storm leaves is uncovered" modified), art-pass ("The wind is not a walk" modified). "What the storm leaves is uncovered" is added by `lo-que-el-ciclon-se-lleva`, which goes to the archive first: before it there is nothing here to modify.
 - Code: `StormFinds.in_view`, `PartyMark`, `GrowthView.thing_of`, `StormTaken`, `RouteSightingLook`, `SeeThrough.over_board`, `WindStance.of_its_own`. No rule but where the crab looks, no message, no text. With one player offline the same.

@@ -15,6 +15,9 @@ var states: SnapshotInterpolator = SnapshotInterpolator.new()
 ## camina-parejo: all the errors let go of so far. The drawing goes that way without anybody having walked it,
 ## so whoever reads a walk from where it is drawn takes this off first.
 var let_go: Vector2 = Vector2.ZERO
+## hasta-el-borde: how much of the host's time it has been drawn through so far, in seconds. Where this machine stopped it
+## goes on by all of the stop, and a frame's own seconds are never that many (Godot counts eight steps of them at most).
+var gone_s: float = 0.0
 
 # How far off its path it is drawn, and the host's time, this peer's and the place of the last drawing.
 var _off: Vector2 = Vector2.ZERO
@@ -46,7 +49,10 @@ func drawn(clock: HostClock, now_s: float, fallback: Vector2) -> Vector2:
 		host_s = states.newest_s()
 	var passed_s: float = maxf(now_s - _now_s, 0.0)
 	var path: Vector2 = states.sample(host_s, fallback)
-	if not is_nan(_host_s) and absf(host_s - _host_s - passed_s) > TIME_JUMP_S:
+	var jumped: bool = not is_nan(_host_s) and absf(host_s - _host_s - passed_s) > TIME_JUMP_S
+	if not jumped and not is_nan(_host_s):
+		gone_s += host_s - _host_s
+	if jumped:
 		# The clock went elsewhere at once (the host stood still a while): the drawing does not.
 		_set_off(_place - path)
 	elif _off != Vector2.ZERO:

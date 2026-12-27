@@ -151,6 +151,8 @@ var _ack_before: int = 0
 var _host_step_before: int = 0
 # camina-parejo: when the host last drew the figure.
 var _drew_at_s: float = 0.0
+# hasta-el-borde: how many seconds of steps the body has run through with its figure, after a cut.
+var _ran_s: float = 0.0
 
 # la-jaba-aparte: the synchronizer the bag goes in, and how often the host sends it.
 var _bag_sync: MultiplayerSynchronizer
@@ -253,6 +255,13 @@ func waits_for_host() -> bool:
 	return role == Role.PREDICTED and silent_s >= SILENCE_S
 
 
+## hasta-el-borde: how many seconds of the world this body's figure has been drawn through so far, for who wants to know what
+## the wind has done with it meanwhile: more than the frame's where this machine stopped. It stays as it is for a body
+## that this peer steps itself, which goes by the frame.
+func gone_s() -> float:
+	return motion.gone_s + _ran_s
+
+
 ## donde-ibas: whether this peer's player stands still because the line is cut, one way or both: nothing comes
 ## from the host, or nothing gets there. Never on the host nor solo.
 func is_cut_off() -> bool:
@@ -348,6 +357,7 @@ func _step_host(delta: float) -> void:
 		body.advance(delta)
 		return
 	var steps: int = 0
+	var ran_s: float = 0.0
 	while not _queue.is_empty() and steps < MAX_STEPS_PER_FRAME:
 		var pending: PendingIntent = _queue.pop_front()
 		_recover_press(pending, body)
@@ -355,9 +365,12 @@ func _step_host(delta: float) -> void:
 		body.advance(pending.delta)
 		net_ack_seq = pending.seq
 		steps += 1
+		ran_s += pending.delta
 	if steps > 0 and owner_peer != multiplayer.get_unique_id():
 		_stepped(clock.call(), _queue.is_empty())
-		if not _catching_up:
+		if _catching_up:
+			_ran_s += ran_s
+		else:
 			_take_step(body.position)
 
 

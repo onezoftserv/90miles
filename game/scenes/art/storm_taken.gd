@@ -2,7 +2,7 @@ class_name StormTaken
 extends Node2D
 ## lo-que-el-ciclon-se-lleva (art-pass "The hurricane is seen to take what it takes"): what the hurricane takes is
 ## seen going: a copy of the raft's picture, or of a rain catcher's or a still's, as it stood that frame, that the
-## wind lifts, breaks and drags over the ground into the nearest water, in about a second and a half. The thing
+## wind lifts, breaks and drags over the ground into water near it, the wind's way first, in one to two seconds. The thing
 ## itself has gone already and what comes in its place can be used at once: this is drawing only, made on every peer
 ## as its island hears that the storm is in, from the place alone, so all of them see the same wreck. Whole pixels,
 ## twelve steps a second, turned by quarters. Where it is off the screen nothing is made. It frees itself.
@@ -231,7 +231,7 @@ func _add(picture: Texture2D, part: Rect2, corner: Vector2, mirrored: bool = fal
 	return piece
 
 
-# Where each goes and when: into the water that is nearest, or off with the wind.
+# Where each goes and when: into water near it, the wind's way first, or off with the wind.
 func _send(session: CoopSession) -> void:
 	var middle := Rect2(pieces[0].from, Vector2.ZERO)
 	for piece: Piece in pieces:
