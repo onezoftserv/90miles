@@ -91,8 +91,14 @@ func _age_s() -> float:
 
 func _leave_the_hands() -> void:
 	var body := crossing.body_of(int(overboard.thing(thing_id)["owner"]))
-	if body != null:
-		_from = body.global_position + body.drawn_off + TakeFly.HANDS
+	if body == null:
+		return
+	_from = body.global_position + body.drawn_off
+	# por-donde-viene-la-ola: a swell has their body over the far side already, and the figure still where it stood.
+	var look := body.get_node_or_null(^"Look") as PlayerLook
+	if look != null and look.water.passage.drawn().distance_to(_from) <= look.water.tuning.far_px:
+		_from = look.water.passage.drawn()
+	_from += TakeFly.HANDS
 
 
 func _fall_in() -> void:

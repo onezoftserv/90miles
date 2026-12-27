@@ -124,6 +124,10 @@ var motion: NetMotion = NetMotion.new()
 ## lo-esquivaste (HOST): how late this player's answer to what they see comes; 0 for the host's own.
 var line: ReactionLine = ReactionLine.new()
 
+## por-donde-viene-la-ola (PREDICTED): what the place this player is in does with each step made here ahead of the host, as
+## the host does with its own: keep(body, from), the body where the step has taken it. A crossing's, for its hulls.
+var keep: Callable = Callable()
+
 ## vuelve-a-entrar (PREDICTED): seconds since the host's last word on this player.
 var silent_s: float = 0.0
 # donde-ibas (PREDICTED): seconds since the host last acknowledged something new.
@@ -482,7 +486,7 @@ func _predict(delta: float) -> void:
 		_whole_until_seq = buffer.last_seq
 	_send_intents(_next_message())
 	for step: int in steps:
-		body.advance(step_s, false)
+		_step_ahead(body, step_s)
 
 
 # The intents this frame's message carries; none for a frame that sends nothing.
@@ -512,8 +516,16 @@ func _reconcile() -> void:
 	body.model.set_state(net_model_state)
 	for pending: PendingIntent in buffer.pending():
 		body.intent = pending.intent
-		body.advance(pending.delta, false)
+		_step_ahead(body, pending.delta)
 	body.intent = current
+
+
+# Client: one step of this peer's own player, before the host has made it.
+func _step_ahead(body: PlayerBody, step_s: float) -> void:
+	var from: Vector2 = body.global_position
+	body.advance(step_s, false)
+	if keep.is_valid():
+		keep.call(body, from)
 
 
 func _take_drawn_state() -> void:

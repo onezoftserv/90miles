@@ -4,7 +4,7 @@ extends GutTest
 ## the cutter, the fisherman's boat, a waterspout and a bird that leaves pass the picture's edge, at any zoom,
 ## and never begin or end inside it; what the sea gives flies once from where it is drawn; the stern line is cast,
 ## runs out, comes back out after a fight and shows its bars at the feet; and a swell throws its rider to the
-## side it runs to. With company: test_por_donde_viene_la_ola_net.gd.
+## side it runs to, and what they held out of their hands. With company: test_por_donde_viene_la_ola_net.gd.
 
 const K := CrossingBeat.Kind
 const S := CrossingTroll.State
@@ -375,3 +375,29 @@ func test_any_other_fall_is_over_the_nearest_edge() -> void:
 	crossing.throw_in(1)
 	CrossingRig.run(crossing, STEP_S)
 	assert_lt(body.global_position.x, deck.position.x)
+
+
+func test_what_you_held_leaves_your_hands_where_you_are_seen() -> void:
+	for side: int in [WEST, EAST]:
+		for from: float in [0.1, 0.5, 0.9]:
+			var crossing := _at_sea([CrossingBeat.create(20.0, K.SWELL, 0, side)])
+			var body := crossing.body_of(1)
+			var look := body.get_node(^"Look") as PlayerLook
+			var deck: Rect2 = crossing.deck_rect()
+			body.inventory.add(&"coco", 1)
+			body.held_slot = 0
+			body.global_position = Vector2(lerpf(deck.position.x, deck.end.x, from), deck.position.y + 14.0)
+			crossing.elapsed_s = 19.95
+			look.step(STEP_S)
+			var seen: Vector2 = look.global_position
+			crossing.advance(STEP_S)
+			assert_eq(crossing.overboard.adrift.size(), 1, "it went in with them")
+			var point := _child(crossing, AdriftPoint) as AdriftPoint
+			var told: String = "side %d, from %s" % [side, from]
+			assert_almost_eq(point.drawn_at(), seen + TakeFly.HANDS, Vector2(1.0, 1.0), told + ": out of their hands")
+			# And on from there, whichever of the two is drawn first.
+			look.step(0.0)
+			point.step(0.0)
+			assert_almost_eq(point.drawn_at(), look.global_position + TakeFly.HANDS, Vector2(1.0, 1.0), told)
+			crossing.elapsed_s += AdriftPoint.FLY_S
+			assert_eq(point.drawn_at(), point.floats_at(), told + ": it falls in its lane, as before")

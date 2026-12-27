@@ -37,12 +37,22 @@ On every peer, whoever pays out the stern line SHALL be seen casting it, from th
 - **THEN** the client sees the same arm, the same float, the bars at the host's feet and the fish fly to the host's hands
 
 ### Requirement: Over the side they hung on
-Whoever climbs aboard, or is pulled, SHALL be drawn climbing over the side they hung on and walking from there to their place, on every peer, whichever of the host's messages comes first: their place or their state. A swimmer whose body already stands on a deck that floats SHALL be drawn as aboard. The same with exactly 1 player, offline.
+Whoever climbs aboard, or is pulled, SHALL be drawn climbing over the side they hung on and walking from there to their place, on every peer, whichever of the host's messages comes first: their place or their state. Whoever the host has on a deck that floats SHALL be drawn as aboard, whatever their state still says. Whoever it has in the water SHALL be drawn as a swimmer, however hard they swim at the hull and however late or bunched their steps reach the host: no climb SHALL begin, the way back aboard, their own prompt and a teammate's hold on them, SHALL stay offered, and on their own screen the hull SHALL hold them at its side. The same with exactly 1 player, offline.
 
 #### Scenario: The place comes first
 - **GIVEN** a client that sees a rider hang at the raft's east side
 - **WHEN** it is told their place on the deck some frames before it is told they are aboard
 - **THEN** they climb over the east side and walk in, and are in no frame a swimmer in the planks
+
+#### Scenario: A guest swims at the hull on a slow line
+- **GIVEN** a guest in the water at the raft's side whose steps take 0.15 s to reach the host
+- **WHEN** they keep the stick toward the raft
+- **THEN** on their own screen they stay in the water at its side, with the prompt to climb aboard, until the host has them aboard, and in no frame inside the planks
+
+#### Scenario: The third one watches a swimmer
+- **GIVEN** a host and two guests, the first in the water swimming at the hull, their steps reaching the host eight at a time
+- **WHEN** the second guest holds on to pull them in
+- **THEN** on the second guest's screen the first is in the water in every frame, and the hold is not broken off
 
 #### Scenario: Solo
 - **GIVEN** one offline rider at the raft's side
@@ -50,6 +60,19 @@ Whoever climbs aboard, or is pulled, SHALL be drawn climbing over the side they 
 - **THEN** they come over that side
 
 ## MODIFIED Requirements
+
+### Requirement: What goes over the side is seen to go
+What a rider throws over, or lets go of as they fall in, SHALL fly out of their hands in an arc to where it floats, in 0.36 s, over the deck and whoever stands on it, and throw up the water where it falls. It SHALL start at the hands where they are drawn in that frame, also when a swell has put the body over the far side already. Afloat it SHALL be drawn down to its water line with a ring round it. Through its last 2 s it SHALL go under in whole pixels until nothing is left, and never blink. It SHALL follow the crossing's clock, so every peer draws the same and one who comes later finds it afloat. When and by whom it can be taken does not change. Solo the same.
+
+#### Scenario: Solo, making room
+- **GIVEN** a solo player, offline, on the raft with a full bag
+- **WHEN** they throw a coconut over the side
+- **THEN** it flies astern, splashes, floats in a ring and, if nobody takes it, sinks little by little
+
+#### Scenario: Solo, thrown in with a coconut in hand
+- **GIVEN** a solo player, offline, on the west side of the raft with a coconut in hand
+- **WHEN** a swell from the west throws them over the east side
+- **THEN** the coconut leaves their hands on the west side, and not the water on the east
 
 ### Requirement: The big swell's crest
 The big swell SHALL be drawn as a breaking wave the whole height of the picture, foam behind it and its dark face the way it goes, with no gap along its lip. It SHALL come in from beyond the picture's edge on its side, whatever the window's size, the zoom or the phone, with no pixel of it in the picture in the frame it is called. Its lip SHALL be at the deck's near side as the swell lands. After that it SHALL roll on the same way at the same pace, under the vessel and thinner past it, until no part of it is in the picture, also when another is called meanwhile. The vessel rises on it, rolls over it and settles behind it ("The vessel rides the sea"), and the sea slides to where the shove has put the vessel in 0.6 s, not in one frame. Drawing only: when it lands and whom it throws are the crossing's. With exactly 1 player, offline, it is the same.

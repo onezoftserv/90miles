@@ -2,9 +2,10 @@ extends GutTest
 ## por-donde-viene-la-ola with company: a host and a client over ENet on localhost (NetHarness), and two riders of one
 ## crossing as this machine has them (CrossingRig). The client's sea never steps back when the host's word is
 ## a little late, and goes back when it is far off (crossing "A guest's sea never steps back"); a rider whose
-## place comes before their state climbs over the side they hung on (art-pass "Over the side they hung on"); what
-## one of them wins flies on both screens; a teammate's cast is seen; and a swell that throws two throws both to
-## the side it runs to, one beside the other.
+## place comes before their state climbs over the side they hung on, and whoever swims at the hull stays in the
+## water on every screen, however slow their line (art-pass "Over the side they hung on"); what one of them wins
+## flies on both screens; a teammate's cast is seen; and a swell that throws two throws both to the side it runs
+## to, one beside the other.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const TIMEOUT_S: float = 8.0
@@ -18,6 +19,7 @@ var rng := RandomNumberGenerator.new()
 
 
 func before_each() -> void:
+	FixtureRoutes.put_in()
 	net = NetHarness.new(self)
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
@@ -28,6 +30,7 @@ func after_each() -> void:
 	for island: SandbarIsland in islands:
 		island.free()
 	islands.clear()
+	FixtureRoutes.take_out()
 	WeatherManager.stop()
 
 
@@ -46,12 +49,14 @@ func _setup(session: CoopSession) -> void:
 		Crossing.launch(session, route, peers, float(route.vessel_integrity), DataEnums.DistanceBand.COAST, rng))
 
 
-# A host and a joiner at sea on one raft with nothing coming at it: the two crossings, the host's first.
-func _at_sea() -> Array[Crossing]:
+# A host and `joiners` more at sea on one raft with nothing coming at it: their crossings, the host's first.
+func _at_sea(joiners: int = 1) -> Array[Crossing]:
 	var none: Array[Crossing] = []
 	var host := net.add_host(_setup)
-	var client := await net.join(_setup)
-	assert_not_null(client)
+	var clients: Array[CoopSession] = []
+	for index: int in joiners:
+		clients.append(await net.join(_setup))
+		assert_not_null(clients[index])
 	assert_true(await net.settle())
 	net.silence_input()
 	var site := host.get_node("RaftSite") as BuildSite
@@ -63,19 +68,22 @@ func _at_sea() -> Array[Crossing]:
 	builder.inventory.add(&"rope", 3)
 	site.deposit(builder)
 	site.work(1.0)
-	assert_true(host.start_route_for(HOST, &"raft"), "the raft leaves with both")
+	assert_true(host.start_route_for(HOST, &"raft"), "the raft leaves with all")
 	var theirs_path := NodePath(Crossing.node_name_for(0))
 	var built := func() -> bool:
-		var found := client.get_node_or_null(theirs_path) as Crossing
-		return found != null and found.plan != null
-	assert_true(await wait_until(built, TIMEOUT_S), "the joiner builds the crossing")
+		return clients.all(func(client: CoopSession) -> bool:
+			var found := client.get_node_or_null(theirs_path) as Crossing
+			return found != null and found.plan != null)
+	assert_true(await wait_until(built, TIMEOUT_S), "the joiners build the crossing")
 	var ours := host.get_node_or_null("Crossing0") as Crossing
 	if ours == null or not built.call():
 		return none
-	var pair: Array[Crossing] = [ours, client.get_node(theirs_path) as Crossing]
-	for crossing: Crossing in pair:
+	var all: Array[Crossing] = [ours]
+	for client: CoopSession in clients:
+		all.append(client.get_node(theirs_path) as Crossing)
+	for crossing: Crossing in all:
 		crossing.plan = CrossingPlan.create(600.0)
-	return pair
+	return all
 
 
 func _flights(crossing: Crossing) -> int:
@@ -84,6 +92,61 @@ func _flights(crossing: Crossing) -> int:
 
 func _look(body: PlayerBody) -> PlayerLook:
 	return body.get_node(^"Look") as PlayerLook
+
+
+# From now on the steps `body`'s player makes reach the host `late` frames after they are made, `together` frames of them
+# at once.
+func _line(body: PlayerBody, late: int, together: int = 1) -> void:
+	var send: Callable = CoopSession.of(body).send_intents
+	var on_the_way: Array[Array] = []
+	var made: Array[int] = [0]
+	body.net._send = func(intents: Array[PendingIntent]) -> void:
+		made[0] += 1
+		if made[0] % together == 0:
+			on_the_way.append([made[0] + late, intents])
+		while not on_the_way.is_empty() and int(on_the_way[0][0]) <= made[0]:
+			send.call(on_the_way.pop_front()[1])
+
+
+# What `crossing`'s screen shows of `swimmer` for `steps` physics steps in which the host has them in the water: the
+# frames in which it takes them for aboard, their climbs, the frames in which their body stands on the deck, those in
+# which nobody is offered to pull them out, and the farthest their body went from one to the next. A `hitch` stops the
+# game a fifth of a second, three times.
+func _watch_a_swimmer(host: Crossing, crossing: Crossing, swimmer: int, steps: int, hitch: bool = false) -> Dictionary:
+	var body := crossing.body_of(swimmer)
+	var passage: WaterPassage = _look(body).water.passage
+	var pull := crossing._points[swimmer * 2 + 1] as RescuePoint
+	var deck: Rect2 = crossing.deck_rect().grow(-DeckEdge.INSIDE_PX * 0.5)
+	var seen: Dictionary = {"aboard": 0, "climbs": 0, "on_deck": 0, "no_hand": 0, "jump": 0.0}
+	var climbed: bool = false
+	var was: Vector2 = body.global_position
+	var from: int = Engine.get_physics_frames()
+	var frame: int = 0
+	while Engine.get_physics_frames() < from + steps:
+		frame += 1
+		if hitch and frame in [5, 15, 25]:
+			OS.delay_msec(200)
+		await wait_process_frames(1)
+		if host.rider_state(swimmer) != Crossing.Rider.IN_WATER:
+			fail_test("in the water all along")
+			break
+		seen["aboard"] += 1 if crossing.has_come_aboard(swimmer) else 0
+		seen["climbs"] += 1 if passage.boarding() and not climbed else 0
+		climbed = passage.boarding()
+		seen["on_deck"] += 1 if deck.has_point(body.global_position) else 0
+		seen["no_hand"] += 0 if pull.enabled else 1
+		seen["jump"] = maxf(seen["jump"], body.global_position.distance_to(was))
+		was = body.global_position
+	return seen
+
+
+# `swimmer` falls off the east side, and is seen in the water by everybody.
+func _thrown_in(all: Array[Crossing], swimmer: int) -> void:
+	all[0].throw_in(swimmer, 1.0)
+	var out := func() -> bool: return all.all(func(crossing: Crossing) -> bool:
+		return crossing.rider_state(swimmer) == Crossing.Rider.IN_WATER and not crossing.deck_rect().has_point(crossing.body_of(swimmer).global_position) \
+			and _look(crossing.body_of(swimmer)).water.passage.act == WaterPassage.Act.NONE)
+	assert_true(await wait_until(out, TIMEOUT_S), "in the water on every screen")
 
 
 # Two riders of one crossing, with everything stepped by hand.
@@ -99,28 +162,40 @@ func _two(beats: Array = []) -> Crossing:
 
 # --- the guest's clock ------------------------------------------------------------------------------
 
+# Both seas are stepped by hand, a sixtieth of a second a frame, so the word's own way over the line takes a frame or
+# two of them however busy the machine is.
 func test_the_joiners_sea_waits_for_a_word_that_is_a_little_late() -> void:
 	var pair := await _at_sea()
 	if pair.is_empty():
 		return
 	var theirs: Crossing = pair[1]
-	await wait_process_frames(5)
-	# The word that comes now was on its way a fifth of a second longer than the last one.
-	theirs.elapsed_s = pair[0].elapsed_s + 0.2
+	pair[0].set_physics_process(false)
+	theirs.set_process(false)
+	# Nothing of before is still on its way.
+	await wait_process_frames(10)
+	# The word that comes now was on its way a sixth of a second longer than the last one.
+	theirs.elapsed_s = pair[0].elapsed_s + 0.15
+	theirs._wait_s = 0.0
 	var was: float = theirs.elapsed_s
 	var stood: int = 0
 	pair[0].touch()
 	for frame: int in 60:
+		pair[0].advance(STEP_S)
 		await wait_process_frames(1)
+		theirs._process(STEP_S)
 		assert_gte(theirs.elapsed_s, was, "never back")
 		stood += 1 if theirs.elapsed_s == was else 0
 		was = theirs.elapsed_s
-	assert_gt(stood, 0, "it waited")
-	assert_lt(absf(theirs.elapsed_s - pair[0].elapsed_s), 0.2, "and goes on with the host's")
+	assert_between(stood, 8, 14, "it waited for as long as it was ahead")
+	assert_lt(absf(theirs.elapsed_s - pair[0].elapsed_s), 0.1, "and goes on with the host's")
 	# A word from a sea that is really elsewhere is taken at once.
 	theirs.elapsed_s = pair[0].elapsed_s + 5.0
 	pair[0].touch()
-	assert_true(await wait_until(func() -> bool: return absf(theirs.elapsed_s - pair[0].elapsed_s) < 0.3, TIMEOUT_S), "far off, it goes there")
+	for frame: int in 60:
+		pair[0].advance(STEP_S)
+		await wait_process_frames(1)
+		theirs._process(STEP_S)
+	assert_lt(absf(theirs.elapsed_s - pair[0].elapsed_s), 0.1, "far off, it goes there")
 
 
 func test_the_clock_moves_before_the_hits_are_looked_for() -> void:
@@ -196,8 +271,112 @@ func test_who_has_come_aboard_is_offered_no_hand() -> void:
 		var point := node as RescuePoint
 		if point != null and point.kind == RescuePoint.Kind.PULL:
 			assert_false(point.enabled, "nobody to pull in")
-	body.global_position = Vector2(crossing.deck_rect().end.x - 0.5, body.global_position.y)
-	assert_false(crossing.has_come_aboard(2), "at the edge they are still in the water")
+	# They may walk on before their state is told: on the planks up to the very edge, where whoever is aboard is kept.
+	body.global_position = Vector2(crossing.deck_rect().end.x + 1.0, body.global_position.y)
+	DeckEdge.keep_on(crossing.deck_rect(), body)
+	assert_true(crossing.has_come_aboard(2), "they have not fallen back in")
+	body.global_position = Vector2(crossing.deck_rect().end.x + Crossing.EDGE_GAP_PX, body.global_position.y)
+	assert_false(crossing.has_come_aboard(2), "beside it they are in the water")
+
+
+# The host makes a friend's steps in a heap when their line stutters, and puts the friend off the hull after them all.
+func test_the_place_the_host_tells_of_a_swimmer_is_never_in_a_hull() -> void:
+	for route: StringName in [&"raft", &"test_board"]:
+		var crossing := CrossingRig.make(self, route, 2, 100.0, 90.0)
+		var body := crossing.body_of(2)
+		body.net.attach(2, PlayerNet.Role.HOST, Callable())
+		var seq: int = 0
+		for way: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			crossing._states[2] = Crossing.Rider.ABOARD
+			crossing.throw_in(2)
+			for heap: int in 6:
+				var deck: Rect2 = crossing.deck_rect_of(2)
+				if heap == 0:
+					body.global_position = deck.get_center() - way * (deck.size * 0.5 + Vector2.ONE)
+				for step: int in PlayerNet.MAX_STEPS_PER_FRAME:
+					seq += 1
+					body.net.enqueue(seq, MoveIntent.create(way, true), STEP_S)
+				body.net._physics_process(STEP_S)
+				crossing._tick_rider(2, STEP_S)
+				assert_eq(body.net.net_position, body.position, "%s, %s: where they are after it all" % [route, way])
+				assert_false(deck.has_point(body.net.net_position), "off the hull")
+				assert_false(crossing.has_come_aboard(2))
+
+
+func test_the_joiner_who_swims_at_the_hull_stays_in_the_water_on_their_own_screen() -> void:
+	var pair := await _at_sea()
+	if pair.is_empty():
+		return
+	var joiner: int = net.peer_id(CoopSession.of(pair[1]))
+	var body := pair[1].body_of(joiner)
+	await _thrown_in(pair, joiner)
+	for late: int in [0, 4, 6, 9]:
+		for run: bool in [false, true]:
+			_line(body, late)
+			body.intent = MoveIntent.create(Vector2.LEFT, run)
+			var seen: Dictionary = await _watch_a_swimmer(pair[0], pair[1], joiner, 60, late == 6)
+			var how: String = "%d frames late, run %s: %s" % [late, run, seen]
+			assert_eq(seen["aboard"], 0, how)
+			assert_eq(seen["climbs"], 0, how)
+			assert_eq(seen["on_deck"], 0, how)
+			assert_lt(seen["jump"], 6.0, how)
+			assert_true((pair[1]._points[joiner * 2] as RescuePoint).enabled, "the way back aboard is offered, " + how)
+
+
+# The host's two words come apart on a real line: the place is on every state, the state itself may be lost and sent again.
+func test_the_joiner_who_climbs_aboard_stays_there_though_their_state_comes_late() -> void:
+	var pair := await _at_sea()
+	if pair.is_empty():
+		return
+	var joiner: int = net.peer_id(CoopSession.of(pair[1]))
+	var body := pair[1].body_of(joiner)
+	await _thrown_in(pair, joiner)
+	_line(body, 6)
+	body.intent = MoveIntent.create(Vector2.LEFT)
+	await wait_physics_frames(20)
+	pair[0].bring_aboard(joiner)
+	# And they walk on, to the edge they came over and against it.
+	body.intent = MoveIntent.create(Vector2.RIGHT)
+	var passage: WaterPassage = _look(body).water.passage
+	var climbs: int = 0
+	var boarded: bool = false
+	var back_in: int = 0
+	var off_deck: int = 0
+	var from: int = Engine.get_physics_frames()
+	while Engine.get_physics_frames() < from + 50:
+		# After this frame's messages, before anything is drawn.
+		await get_tree().process_frame
+		if Engine.get_physics_frames() < from + 24:
+			pair[1]._states[joiner] = Crossing.Rider.IN_WATER
+		if Engine.get_physics_frames() > from + 35:
+			body.intent = MoveIntent.new()
+		climbs += 1 if passage.boarding() and not boarded else 0
+		boarded = passage.boarding()
+		back_in += 1 if climbs > 0 and (passage.act == WaterPassage.Act.FALL or passage.act == WaterPassage.Act.PLUNGE) else 0
+		off_deck += 1 if climbs > 0 and not pair[1].deck_rect().has_point(body.global_position) else 0
+	assert_eq(pair[0].rider_state(joiner), Crossing.Rider.ABOARD)
+	assert_eq(climbs, 1, "one climb")
+	assert_eq(back_in, 0, "and not back in")
+	assert_eq(off_deck, 0, "they stop at the edge, as whoever is aboard does")
+
+
+func test_a_third_player_sees_a_friend_at_the_hull_stay_in_the_water() -> void:
+	var all := await _at_sea(2)
+	if all.is_empty():
+		return
+	var swimmer: int = net.peer_id(CoopSession.of(all[1]))
+	var body := all[1].body_of(swimmer)
+	await _thrown_in(all, swimmer)
+	for together: int in [1, 5, 8]:
+		for run: bool in [false, true]:
+			_line(body, 2, together)
+			body.intent = MoveIntent.create(Vector2.LEFT, run)
+			var seen: Dictionary = await _watch_a_swimmer(all[0], all[2], swimmer, 90)
+			var how: String = "%d steps at once, run %s: %s" % [together, run, seen]
+			assert_eq(seen["aboard"], 0, how)
+			assert_eq(seen["climbs"], 0, how)
+			assert_eq(seen["on_deck"], 0, how)
+			assert_eq(seen["no_hand"], 0, how)
 
 
 func test_a_swell_throws_two_to_its_far_side_one_beside_the_other() -> void:
@@ -213,6 +392,26 @@ func test_a_swell_throws_two_to_its_far_side_one_beside_the_other() -> void:
 			var x: float = crossing.body_of(peer).global_position.x
 			assert_true(x >= deck.end.x if side == CrossingBeat.Side.WEST else x <= deck.position.x, "both with the wave")
 		assert_gte(absf(crossing.body_of(1).global_position.y - crossing.body_of(2).global_position.y), Crossing.SWIM_APART_PX - 1.0, "two heads, not one")
+
+
+func test_two_thrown_at_once_each_let_go_from_their_own_hands() -> void:
+	var crossing := _two([CrossingBeat.create(20.0, K.SWELL, 0, CrossingBeat.Side.WEST)])
+	var hands: Dictionary[int, Vector2] = {}
+	for peer: int in [1, 2]:
+		var body := crossing.body_of(peer)
+		body.inventory.from_net([])
+		body.inventory.add(&"coco", 1)
+		body.held_slot = 0
+		_look(body).step(STEP_S)
+		hands[peer] = _look(body).global_position + TakeFly.HANDS
+	crossing.elapsed_s = 19.95
+	crossing.advance(0.1)
+	var points: Array[Node] = crossing.get_children().filter(func(node: Node) -> bool: return node is AdriftPoint)
+	assert_eq(points.size(), 2)
+	for node: Node in points:
+		var point := node as AdriftPoint
+		var owner: int = crossing.overboard.thing(point.thing_id)["owner"]
+		assert_almost_eq(point.drawn_at(), hands[owner], Vector2(1.0, 1.0), "where that one is still drawn")
 
 
 # --- what is won, and the line, on every screen ---------------------------------------------------------

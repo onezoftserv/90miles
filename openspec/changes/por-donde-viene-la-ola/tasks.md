@@ -8,3 +8,4 @@
 - [x] 6. The swell throws riders off on the side it runs to
 - [x] 7. `test_por_donde_viene_la_ola_solo.gd` (1 player), `test_por_donde_viene_la_ola_net.gd` (host and guest), and the tests of the pieces touched
 - [x] 8. Watched in the running game, before and after, frame by frame, alone and as a guest
+- [x] 9. On a slow line: whoever swims at the hull is in the water on every screen, and what a thrown rider held leaves their hands

@@ -9,11 +9,11 @@ Eight players filmed the game at normal speed and wrote down what went wrong for
 - **What is won at sea flies to the hands**, from where it is drawn: a landed fish off the hook at the stern with the water running off it, what a swimmer touches, the sargassum's fish, the bale, an encounter's gift, the bottle. On every screen.
 - **The stern line is worked by hand**: the arm goes back and out, the float flies, splashes and runs astern; after a fish it runs back out in half a second. The two bars of the fight lie at the feet of whoever holds the line, over everybody.
 - **A guest's sea never steps back**: when the host's word is a moment behind the guest's clock, the guest waits for it. What strikes the vessel is looked for after the clock has moved, so nothing blinks at the blow.
-- **Whoever climbs aboard climbs over the side they hung on**, whichever message comes first.
+- **Whoever climbs aboard climbs over the side they hung on**, whichever message comes first. Whoever only swims at the hull is a swimmer on every screen, however slow the line.
 - **A swell throws riders off on the side it runs to.** Who falls does not change.
 
 ## Impact
 
-- Specs: crossing ("Golpe de mar", "The cutter's sprite", "The fisherman's boat" modified; "A guest's sea never steps back" added), art-pass ("The big swell's crest", "What is won flies to the hands" modified; "What comes over the sea comes from outside the picture", "The stern line is worked by hand", "Over the side they hung on" added).
-- Code: `CrossingArt.picture`, the looks of the crossing, `TrollPoint`, `Crossing`, `CrossingSwell`; a new small file `SeaTakes` (`game/scripts/crossing`); a few lines in `FishingLook`, `BodyWater` and `Ambient`.
-- One rule moves: the side a swell throws a rider to. Everything else is drawing, or the time a guest shows. Nothing new is sent.
+- Specs: crossing ("Golpe de mar", "The cutter's sprite", "The fisherman's boat" modified; "A guest's sea never steps back" added), art-pass ("The big swell's crest", "What is won flies to the hands", "What goes over the side is seen to go" modified; "What comes over the sea comes from outside the picture", "The stern line is worked by hand", "Over the side they hung on" added).
+- Code: `CrossingArt.picture`, the looks of the crossing, `TrollPoint`, `Crossing`, `CrossingSwell`; a new small file `SeaTakes` (`game/scripts/crossing`); a few lines in `FishingLook`, `BodyWater`, `Ambient`, `AdriftPoint` and `PlayerNet`.
+- One rule moves: the side a swell throws a rider to. Everything else is drawing, or the time a guest shows. Nothing new is sent; the place told of a swimmer is the one at the end of the step, off the hull.
