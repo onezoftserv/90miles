@@ -1,6 +1,6 @@
 ## Context
 
-None of the five was a wrong rule: each sentence was written for the usual case and is read in another one. The bed was tried at noon, the hurricane from the beach, the newcomer alone on the shore, the pages with short hints, the wrecked raft with no raft of one's own yet.
+None of the six was a wrong rule: each sentence was written for the usual case and is read in another one. The bed was tried at noon, the hurricane from the beach, the newcomer alone on the shore, the pages with short hints, the wrecked raft with no raft of one's own yet, the sleeping tip on keys where no hurricane comes.
 
 ## Reference games
 
@@ -16,3 +16,4 @@ None of the five was a wrong rule: each sentence was written for the usual case 
 3. **One line for the newcomer and not two.** Asking how far each friend is would need a number for "beside you". "Por aquí" is true at one step and at forty.
 4. **`NoticePages.page_s(text)`** is the longer of 6 s and `HudNotice.read_s(text)`. The row already counts reading time for everything else, so there is one count and not two. Short pages keep their 6 s: players have learnt that pace.
 5. **"Chaleco vacío" and not "balsa ajena".** "Ajena" is right and cold. The empty vest is what the place's own text looks at, and no window of the HUD speaks of vests.
+6. **The sleeping tip asks for the storm by the same door as the sleep itself** (`_storm()`, which holds back the bed too). A hurricane warned is not a threat to whoever sleeps under a roof, so it is not added to `_threat()`, which would wake them.

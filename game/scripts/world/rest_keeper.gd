@@ -1548,7 +1548,11 @@ func _tip_due(body: PlayerBody) -> bool:
 		return false
 	if _bedless_s < tuning.night_tip_after_s or _bedless_s >= tuning.night_tip_after_s + tuning.night_tip_s:
 		return false
-	return SleepLines.night_left_s(body.climate.time_of_day_s) >= tuning.night_tip_left_s and not Objective.can_leave(_session) and not _threat()
+	# dicho-como-es: with a hurricane warned the goal says to tie the raft and find a roof, so nobody is
+	# told to sit by a fire and let the clock fly.
+	if _storm() or _threat():
+		return false
+	return SleepLines.night_left_s(body.climate.time_of_day_s) >= tuning.night_tip_left_s and not Objective.can_leave(_session)
 
 
 func _open_eyes() -> void:
