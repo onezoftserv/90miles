@@ -26,6 +26,9 @@ extends Resource
 ## los-bichos-de-nuevo: how much of the body shows through the water below the line, 0 (cut off) to 1: a
 ## shark is seen whole, a dark shape in the water under its fin.
 @export_range(0.0, 1.0) var under_water: float = 0.0
+## la-ultima-mirada: in these, which are its last, it goes for the deep: lower in the water and fainter, a step at a
+## time, until it is not seen.
+@export var deep_states: PackedStringArray = []
 ## A creature that is a tree (the manchineel, las-matas-de-verdad): see-through round whoever stands
 ## behind it, as the growth's trees are (SeeThrough).
 @export var see_through: bool = false

@@ -16,6 +16,8 @@ const PRIORITY: int = -20
 const JUMP_TILES: float = 0.7
 ## Seconds round a swell's landing in which such a jump is its shove.
 const JUMP_WINDOW_S: float = 1.5
+## Seconds round a swell's landing in which it may be under some hull: it takes three to run along four boards.
+const SWELL_WINDOW_S: float = 6.0
 ## The track kept: a place every so often, this many of them.
 const TRACK_STEP_S: float = 0.0625
 const TRACK_STEPS: int = 24
@@ -241,20 +243,28 @@ func windy(crossing: Crossing) -> bool:
 
 
 # The step of whatever big swell passes under a hull whose middle is at `x`, toward the side it goes to. It
-# reaches the boards one after another.
+# reaches the boards one after another, la-ultima-mirada: the first of the row as it lands.
 func _swell(crossing: Crossing, x: float) -> Vector2i:
 	if crossing.plan == null or crossing.swell == null:
 		return Vector2i.ZERO
 	for item: RefCounted in crossing.plan.events:
 		var beat := item as CrossingBeat
-		if beat.kind != CrossingBeat.Kind.SWELL or absf(crossing.elapsed_s - beat.time_s) > 4.0:
+		if beat.kind != CrossingBeat.Kind.SWELL or absf(crossing.elapsed_s - beat.time_s) > SWELL_WINDOW_S:
 			continue
 		var way: float = -1.0 if beat.side() == CrossingBeat.Side.EAST else 1.0
-		var late_s: float = (x - crossing.deck_center().x) * way / CrossingSwellLook.speed_px(crossing, beat) if crossing.is_board_route() else 0.0
+		var late_s: float = _from_first(crossing, x, way) / CrossingSwellLook.speed_px(crossing, beat) if crossing.is_board_route() else 0.0
 		var step_now: Vector2i = RideMotion.swell_step(crossing.elapsed_s - beat.time_s - late_s, tuning)
 		if step_now != Vector2i.ZERO:
 			return Vector2i(step_now.x, step_now.y * int(way))
 	return Vector2i.ZERO
+
+
+# How far a crest that runs `way` goes on from the first board of the row to the one whose middle is at `x`.
+static func _from_first(crossing: Crossing, x: float, way: float) -> float:
+	var first: float = x * way
+	for index: int in crossing.peers().size():
+		first = minf(first, hull_rect(crossing, index).get_center().x * way)
+	return x * way - first
 
 
 func _blow(index: int, now: float) -> Vector3:

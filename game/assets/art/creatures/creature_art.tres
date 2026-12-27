@@ -406,6 +406,7 @@ has_shadow = false
 water_line = true
 water_line_px = 7.0
 under_water = 0.6
+deep_states = PackedStringArray("off")
 head_px = 10.0
 death = 3
 
@@ -425,6 +426,7 @@ has_shadow = false
 water_line = true
 water_line_px = 10.0
 under_water = 0.6
+deep_states = PackedStringArray("gone")
 tell = 1
 tell_back_px = 0.0
 tell_low_px = 0.0
