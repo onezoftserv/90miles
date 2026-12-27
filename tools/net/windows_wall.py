@@ -137,11 +137,22 @@ def heard(ear):
             return count
 
 
+def docker_is_up(limit_s=180):
+    """Windows may be up before its Docker is, or with it stopped."""
+    shell("Start-Service docker", check=False)
+    until = time.time() + limit_s
+    while subprocess.run(["docker", "version"], capture_output=True).returncode != 0:
+        if time.time() > until:
+            raise SystemExit("Docker does not answer after %d s: %s" % (limit_s, shell("Get-Service docker | Format-List Status, StartType", check=False)))
+        time.sleep(3)
+
+
 def the_answer_gets_in():
     """The container calls all the time; this end, with a rule against it, only listens and then calls too."""
     me = getattr(sys, "_base_executable", None) or sys.executable
     slips = []
     folder = pathlib.Path(tempfile.mkdtemp()).resolve()
+    docker_is_up()
     run("docker", "pull", "-q", IMAGE)
     gateway = run("docker", "network", "inspect", "nat", "--format", "{{(index .IPAM.Config 0).Gateway}}")
     seconds = 40

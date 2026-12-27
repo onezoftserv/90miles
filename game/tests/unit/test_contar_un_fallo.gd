@@ -240,7 +240,7 @@ func test_the_run_in_the_file_opens_again() -> void:
 	var run: String = FileAccess.get_file_as_string(run_path)
 	assert_string_contains(run, "[viaje]")
 	assert_false(run.contains(shell.settings.identity.id))
-	assert_false(run.contains(shell.settings.identity.secret))
+	assert_false(run.contains(shell.settings.identity.key))
 	var saved: String = FaultReport.save("the report", run_path, where.path_join("fallos"))
 	assert_true(FileAccess.get_file_as_string(saved).ends_with(run))
 	shell._end_run()
