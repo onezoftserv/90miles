@@ -14,7 +14,7 @@ What a friend would tell you on the dock before you go. It doesn't give away the
 ## The first cay
 
 1. **Walk the shore and search the hut:** there's rope in both. The sea brings in wood and inner tubes. The yellow arrow on its own says where the raft gets built: put everything in there with E, and hold it to build. The one with the smoke says where there are people.
-2. **Drink before you're thirsty.** Climb coconut palms with E. Hold F to drink a coconut; with a knife you get more out of it.
+2. **Drink before you're thirsty,** all the more if you play on your own: thirst hits harder then, day and night. Climb coconut palms with E. Hold F to drink a coconut; with a knife you get more out of it.
 3. **At midday, find a roof.** While the bar says "Midday," the sun knocks anybody down. The hut gives shade, and the water cools you off. A coconut palm gives you coconuts, not shade.
 4. **Eat and rest.** Building the raft without help takes more energy than almost anybody can hold. When you have almost none left, stand still for a few seconds and a little comes back.
 5. **R is for lying down:** at night, under a roof or by a fire; by day, in the shade, at siesta time or once the raft is ready. Time flies while you sleep; with friends, only if everybody lies down.

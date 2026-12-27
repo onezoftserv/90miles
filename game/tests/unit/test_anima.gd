@@ -249,7 +249,7 @@ func test_the_keys_are_only_for_a_dead_coop_player_who_watches() -> void:
 	assert_true(keys.ask(A.POINT))
 	assert_eq(keys.asked.size(), 1)
 	var at: Vector2 = keys.asked[0][1]
-	assert_lte(at.distance_to(session.body(TITA).position), tuning.reach_tiles * Anima.TILE_PX + 0.01, "the spot keeps within reach of the watched")
+	assert_lte(at.distance_to(session.body(TITA).position), (tuning.reach_tiles - 0.4) * Anima.TILE_PX, "the spot keeps well within reach of the watched")
 	var line: String = keys.hint_text(InputLabels.Device.KEYBOARD, HudText.load_default(), "es")
 	assert_true(line.begins_with("Ánima:"))
 	assert_false(line.contains("%s"))

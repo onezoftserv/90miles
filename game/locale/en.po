@@ -580,9 +580,6 @@ msgstr "This one has seen la Yuma %d times."
 msgid "Este ya vio la Yuma una vez."
 msgstr "This one has seen la Yuma once."
 
-msgid "Estás con los datos del teléfono, y así pocas veces se entra. Conéctate a una Wi-Fi antes de mandar el «Toc, toc»."
-msgstr "You are on mobile data, and that way you seldom get in. Connect to Wi-Fi before you send the \"Knock, knock.\""
-
 msgid "Falta: %s. Puede entrar después."
 msgstr "Missing: %s. They can join later."
 
@@ -1389,6 +1386,9 @@ msgstr "Your router is behind another one: your provider's, or one that several 
 
 msgid "Tu router no contesta. No importa: con tu IP basta."
 msgstr "No answer from your router. No matter: your IP is enough."
+
+msgid "Tu teléfono no está en ninguna Wi-Fi, y con sus datos pocas veces se entra. Conéctate a una antes de mandar el «Toc, toc»."
+msgstr "Your phone isn't on Wi-Fi, and on its own data you seldom get in. Connect to one before you send the \"Knock, knock.\""
 
 msgid "Tu teléfono no está en ninguna Wi-Fi. Entra en una, o comparte la tuya y que los demás se conecten a ella."
 msgstr "Your phone isn't on any Wi-Fi. Join one, or share your own and have the others connect to it."

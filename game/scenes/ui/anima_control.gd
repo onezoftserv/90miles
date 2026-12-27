@@ -16,7 +16,12 @@ const ACTIONS: Array[StringName] = [&"interact", &"use_item", &"give_item"]
 ## de-cangrejo: the key that turns the ánima into a crab and back, and what the three keys ask as one.
 const CRAB_ACTION: StringName = &"attack"
 const CRAB_ASKS: Array[Cangrejos.Ask] = [Cangrejos.Ask.CARRY, Cangrejos.Ask.SNAP, Cangrejos.Ask.JOKE]
+## seguir-sin: the key that asks to go on without a friend who is away from the keyboard.
+const GO_ON_ACTION: StringName = &"rest"
 const WALK_AGAIN_S: float = 0.1
+## How far short of the host's reach a spot stays, in tiles: on the very edge the host, for whom the friend stands a
+## step further on, would refuse it without a word.
+const EDGE_TILES: float = 0.5
 ## The window's foot over the watching panel's top.
 const GAP_PX: float = 2.0
 ## quien-mira-se-entera: the notice's foot over this window's top; the two frames take 3 px of it.
@@ -94,7 +99,7 @@ func spot(wanted: Vector2) -> Vector2:
 	var watched: PlayerBody = hud.spectate.watched()
 	if watched == null:
 		return Vector2.ZERO
-	var reach_px: float = tuning.reach_tiles * Anima.TILE_PX
+	var reach_px: float = (tuning.reach_tiles - EDGE_TILES) * Anima.TILE_PX
 	var lean: Vector2 = (wanted - watched.global_position).limit_length(reach_px)
 	return hud.session.to_local(watched.global_position + lean)
 
@@ -143,6 +148,16 @@ func returns_text(text: HudText, locale: String) -> String:
 	return line + "  " + text.line(&"crab_come", locale) % InputLabels.label_for(CRAB_ACTION, hud.device, text, locale)
 
 
+## seguir-sin: what whoever waits on the next shore reads of going on without a friend who is away, or "".
+func go_on_text(locale: String) -> String:
+	return LunaCall.offer(SeguirSin.of(hud.session), hud.local_peer, HudText.load_default(), locale, hud.device)
+
+
+## seguir-sin: whether that key does anything now.
+func offers_go_on() -> bool:
+	return from_afar() and SeguirSin.of(hud.session).may_ask(hud.local_peer)
+
+
 func hint_shown() -> bool:
 	return panel.visible
 
@@ -161,8 +176,8 @@ func _process(delta: float) -> void:
 	if not on:
 		return
 	_hint.text = hint_text(hud.device, HudText.load_default(), CoopSession.locale_of(hud.session))
-	_returns.visible = not from_afar()
-	_returns.text = returns_text(HudText.load_default(), CoopSession.locale_of(hud.session))
+	_returns.text = go_on_text(CoopSession.locale_of(hud.session)) if from_afar() else returns_text(HudText.load_default(), CoopSession.locale_of(hud.session))
+	_returns.visible = not _returns.text.is_empty()
 	var under: Control = hud.watching_panel
 	panel.size = panel.get_combined_minimum_size()
 	panel.position = Vector2(under.position.x + (under.size.x - panel.size.x) / 2.0, under.position.y - GAP_PX - panel.size.y).round()
@@ -192,6 +207,11 @@ func _input(event: InputEvent) -> void:
 	if not active() or not hud.input_open():
 		return
 	var act: int = act_of(event)
+	# seguir-sin: whether anybody is away is the keeper's to say.
+	if from_afar() and not event is InputEventJoypadMotion and event.is_action_pressed(GO_ON_ACTION):
+		SeguirSin.of(hud.session).ask()
+		get_viewport().set_input_as_handled()
+		return
 	if act >= 0 and ask(act):
 		get_viewport().set_input_as_handled()
 
