@@ -391,6 +391,8 @@ func _hide_creature(crossing: Crossing, index: int, pass_shown: Shown, t: float)
 			drawn.visible = false
 	# What marks that animal (the bar of the notes taken on it) goes with the drawing.
 	var look := pass_shown.creature.get_node_or_null(^"Look") as CreatureLook
+	if look != null:
+		look.stands_in = pass_shown.sprite
 	if look != null and pass_shown.pass_look.part != SharkPass.Part.GONE:
 		look.motion.offset = pass_shown.pass_look.at - pass_shown.creature.global_position
 		# And what is left of it if it is killed lies where it was seen.

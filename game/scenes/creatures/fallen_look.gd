@@ -22,6 +22,8 @@ const BIG_HOLD_S: float = 0.4
 const BOB_S: float = 0.5
 const NO_CUT: float = 1000.0
 const BURSTS: Array[Vector2] = [Vector2(-10.0, 2.0), Vector2(9.0, -2.0), Vector2(0.0, 4.0)]
+## cada-golpe-a-su-tiempo: what a living one has over it (its warning or its sleep, a net, its blood).
+const MARKS: Array[NodePath] = [^"Tell", ^"Mood", ^"NetOver", ^"BleedDrops"]
 
 static var _laid: Array[FallenLook] = []
 
@@ -52,13 +54,19 @@ var _bursts: int = 0
 ## las-manos-en-la-obra D1: a creature killed by a swing is gone on the tick of the hit, before the stroke is
 ## seen: what is left of it stands as it was until the blow lands.
 var _waits: bool = true
+## cada-golpe-a-su-tiempo: where a swing at it was aimed (global pixels), which is not always where it is drawn; what it
+## wears from the blow on; and until then what was over it, drawn as it was.
+var _struck_at: Vector2 = Vector2.ZERO
+var _skin: ShaderMaterial = null
+var _marks: Array[Node2D] = []
 ## bicho-que-se-ve-venir: what it had stolen (CarriedLook), still on it until the blow lands and lets it fly out.
 var _haul: Node2D = null
 
 
 ## Lays what is left of the creature of `kind` that died at `at` (global pixels), one of `creatures`' children,
 ## beside it, and hides its own look for the frame it still has. `who` is its node name, if the host said it.
-## Null when there is none, or it leaves none.
+## Null when there is none, or it leaves none. One that only its dust is left of (`Death.PUFF`) stands there until the
+## blow too, and goes with it.
 static func lay(creatures: Node, at: Vector2, kind: StringName, who: String = "") -> FallenLook:
 	var dead: Creature = _find(creatures, at, kind, who)
 	if dead == null:
@@ -67,8 +75,6 @@ static func lay(creatures: Node, at: Vector2, kind: StringName, who: String = ""
 	if look == null or look.art == null or look.sprite == null or not look.sprite.visible or look.sprite.sprite_frames == null:
 		return null
 	var entry: CreatureArtEntry = look.art.entry(dead.data.id)
-	if entry.death == CreatureArtEntry.Death.PUFF:
-		return null
 	var made := FallenLook.new()
 	made.id = dead.data.id
 	made.death = entry.death
@@ -101,6 +107,11 @@ static func _find(creatures: Node, at: Vector2, kind: StringName, who: String) -
 	return best
 
 
+func _init() -> void:
+	# After the arms that swing (SwingArc), as a creature's own look: the blow is seen on it in the frame of its spark.
+	process_priority = 1
+
+
 func _enter_tree() -> void:
 	_laid.append(self)
 
@@ -113,15 +124,22 @@ func _process(delta: float) -> void:
 	step(delta)
 
 
+## cada-golpe-a-su-tiempo: the dead that are drawn now: what is see-through round the living (GrowthView, SeeThrough) stays
+## so round them, or it would shut over an animal before it is seen struck, and over its fall.
+static func laid() -> Array[FallenLook]:
+	return _laid
+
+
 ## Ages it by `delta` and draws it as it is then.
 func step(delta: float) -> void:
 	if _waits:
-		_waits = SwingArc.until_blow(self, global_position) > 0.0
+		_waits = SwingArc.until_blow(self, _struck_at) > 0.0
 		if _waits:
 			return
-		if _haul != null:
-			_haul.queue_free()
-			_haul = null
+		if death == CreatureArtEntry.Death.PUFF:
+			queue_free()
+			return
+		_take_blow()
 	age_s += delta
 	if age_s >= life_s():
 		queue_free()
@@ -151,6 +169,22 @@ func step(delta: float) -> void:
 	_draw_at(up)
 
 
+# cada-golpe-a-su-tiempo: it stood as it was until now: what was over it goes, what it had stolen flies out, and it takes
+# the first picture of its end.
+func _take_blow() -> void:
+	for mark: Node2D in _marks:
+		mark.queue_free()
+	_marks.clear()
+	if _haul != null:
+		_haul.queue_free()
+		_haul = null
+	_sprite.visible = true
+	_sprite.modulate = Color.WHITE
+	_sprite.material = _skin
+	if _frames.has_animation(DIE):
+		_sprite.texture = _frames.get_frame_texture(DIE, 0)
+
+
 ## Whether it comes down on dry ground, in dust: what lives in the water too, once it is ashore (a boa in the scrub,
 ## a stranded jellyfish). A sound asks the same.
 func on_ground() -> bool:
@@ -171,6 +205,8 @@ func thinned() -> int:
 
 # Everything of the dying creature this drawing keeps: its picture now, where it is drawn, its water line.
 func _take(dead: Creature, look: CreatureLook, entry: CreatureArtEntry) -> void:
+	var seen: AnimatedSprite2D = look.seen()
+	_struck_at = dead.global_position
 	_frames = look.sprite.sprite_frames
 	_place = dead.position + look.position
 	position = _place
@@ -184,11 +220,14 @@ func _take(dead: Creature, look: CreatureLook, entry: CreatureArtEntry) -> void:
 	_lie_s = _tuning.lie_in_water_s if entry.water_line else _tuning.lie_s if dead.data.loot.is_empty() else _tuning.lie_with_loot_s
 	_sprite = Sprite2D.new()
 	_sprite.name = &"Body"
-	_sprite.texture = _frames.get_frame_texture(look.sprite.animation, look.sprite.frame)
-	_sprite.flip_h = look.sprite.flip_h
-	_sprite.position = look.sprite.position
-	if _frames.has_animation(DIE):
-		_sprite.texture = _frames.get_frame_texture(DIE, 0)
+	# cada-golpe-a-su-tiempo: to the pixel as it was seen, crouched, under the water or pale, until the blow (`_take_blow`).
+	_sprite.texture = seen.sprite_frames.get_frame_texture(seen.animation, seen.frame)
+	_sprite.flip_h = seen.flip_h
+	_sprite.position = seen.position if seen == look.sprite else seen.global_position - look.global_position
+	_sprite.visible = seen.visible
+	_sprite.modulate = seen.modulate
+	_sprite.self_modulate = seen.self_modulate
+	_sprite.material = seen.material
 	if look.shadow.visible:
 		# Without its script: a plain picture on the ground.
 		_shadow = look.shadow.duplicate(0) as Sprite2D
@@ -203,14 +242,22 @@ func _take(dead: Creature, look: CreatureLook, entry: CreatureArtEntry) -> void:
 		if _haul.position.y < 0.0:
 			move_child(_haul, 0)
 		carried.visible = false
+	for path: NodePath in MARKS:
+		var mark := dead.get_node_or_null(path) as Node2D
+		if mark == null:
+			continue
+		mark.set_process(false)
+		dead.remove_child(mark)
+		mark.position -= look.position
+		add_child(mark)
+		_marks.append(mark)
 	# Its water line as the look had it, whatever else that skin says.
 	var worn := look.sprite.material as ShaderMaterial
-	var skin: ShaderMaterial = worn.duplicate() as ShaderMaterial if entry.water_line and worn != null else ShaderMaterial.new()
-	skin.shader = CreatureLook.WATERLINE_SHADER if entry.water_line else CUT_SHADER
+	_skin = worn.duplicate() as ShaderMaterial if entry.water_line and worn != null else ShaderMaterial.new()
+	_skin.shader = CreatureLook.WATERLINE_SHADER if entry.water_line else CUT_SHADER
 	if entry.water_line:
 		_line_y = entry.foot_px + entry.water_line_px - _tall_px
 	z_index = look.z_index
-	_sprite.material = skin
 
 
 # On its back: its sheet's last `die` picture, or the one it had upside down, lowered by what was empty over

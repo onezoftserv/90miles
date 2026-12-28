@@ -170,6 +170,9 @@ func points_behind() -> PackedVector3Array:
 		var body := node as Node2D
 		if body != null and hides.has_point(body.global_position) and body.is_visible_in_tree() and found.size() < GrowthView.POINTS and not body.is_in_group(BoatAfloat.RIDES):
 			found.append(Vector3(body.global_position.x, body.global_position.y, GrowthView.PLAYER_RADIUS))
+	for fallen: FallenLook in FallenLook.laid():
+		if hides.has_point(fallen.global_position) and fallen.is_visible_in_tree() and found.size() < GrowthView.POINTS:
+			found.append(Vector3(fallen.global_position.x, fallen.global_position.y, GrowthView.THING_RADIUS))
 	for thing: Variant in _everything(get_tree()):
 		if found.size() >= GrowthView.POINTS:
 			break

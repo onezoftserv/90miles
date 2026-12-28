@@ -119,10 +119,9 @@ func _process(delta: float) -> void:
 ## One frame of `delta` seconds of the flight.
 func step(delta: float) -> void:
 	_age_s += delta
-	var whole_s: float = flight_s()
-	if _age_s >= whole_s or target == null or not is_instance_valid(target):
+	if _is_over():
 		# el-rebote: the hands close on it, the body dips.
-		if _age_s >= whole_s and is_instance_valid(target):
+		if _age_s >= flight_s() and is_instance_valid(target):
 			var look := target.get_node_or_null(^"Look")
 			if look != null and look.has_method(&"bounce_take"):
 				# se-te-ve-en-el-cuerpo: a throw is taken from where it came.
@@ -143,6 +142,11 @@ func _lay(at: Vector2) -> void:
 	if is_instance_valid(_before) and is_instance_valid(target):
 		global_position.y = minf(_before.global_position.y - 1.0, maxf(at.y, target.global_position.y + 1.0))
 	_off = at - global_position
+
+
+# Whether it is there, or has nobody left to go to.
+func _is_over() -> bool:
+	return _age_s >= flight_s() or not is_instance_valid(target)
 
 
 ## Seconds the whole flight takes: longer from further off.

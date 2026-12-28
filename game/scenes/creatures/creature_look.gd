@@ -75,6 +75,10 @@ var _through: Node = null
 var looks_left: bool = false
 var _turned: bool = false
 
+## cada-golpe-a-su-tiempo: the sprite this peer draws the creature with instead of its own (a shark's pass at sea,
+## CrossingSharks), or null.
+var stands_in: AnimatedSprite2D = null
+
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shadow: DropShadow = $Shadow
 
@@ -189,6 +193,11 @@ func _tell_moments() -> void:
 		landed.emit()
 	if motion.flight.splashed:
 		splashed.emit()
+
+
+## cada-golpe-a-su-tiempo: the sprite the creature is seen as on this peer.
+func seen() -> AnimatedSprite2D:
+	return stands_in if is_instance_valid(stands_in) else sprite
 
 
 ## los-bichos-vivos: how far over its place the creature is drawn (a bird's height), for a mark that stands

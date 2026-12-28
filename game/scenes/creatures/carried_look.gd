@@ -32,6 +32,17 @@ func _process(_delta: float) -> void:
 	step()
 
 
+# cada-golpe-a-su-tiempo: one that steals beside its nest is home on the next tick, and can be gone before this peer has
+# drawn a frame of the theft (a long frame, a guest who hears of both at once).
+func _exit_tree() -> void:
+	var creature := get_parent() as Creature
+	if creature == null or creature.slain or _seen < 0 or creature.haul_count == _seen or creature.haul_from == 0:
+		return
+	_dress(creature.haul)
+	_seen = creature.haul_count
+	_fly_off(creature, true)
+
+
 ## Draws what the creature carries now.
 func step() -> void:
 	var creature := get_parent() as Creature
@@ -42,7 +53,7 @@ func step() -> void:
 	if creature.haul_count != _seen:
 		# One that carried something before this peer saw it: nobody saw that theft.
 		if _seen >= 0 and creature.haul_from != 0:
-			_fly_off(creature)
+			_fly_off(creature, false)
 		_seen = creature.haul_count
 	visible = false
 	if sprite.texture == null:
@@ -91,10 +102,22 @@ func _place(look: CreatureLook, entry: CreatureArtEntry) -> void:
 	sprite.position = (look.sprite.position + Vector2(0.0, size.y / 2.0) + at - Vector2(0.0, _foot_px + sort_px)).round()
 
 
-func _fly_off(creature: Creature) -> void:
+# `leaves`: the creature is leaving the tree, which takes in nobody meanwhile.
+func _fly_off(creature: Creature, leaves: bool) -> void:
 	var session := CoopSession.of(creature)
 	var body: PlayerBody = session.body(creature.haul_from) if session != null else null
 	if body == null or sprite.texture == null or not creature.is_visible_in_tree():
 		return
 	_fly = ThiefFly.off(body, creature, sprite.texture)
-	session.add_child(_fly)
+	if leaves:
+		_send_after.call_deferred(session.get_instance_id(), _fly)
+	else:
+		session.add_child(_fly)
+
+
+static func _send_after(session_id: int, fly: ThiefFly) -> void:
+	var session := instance_from_id(session_id) as Node
+	if session == null or not session.is_inside_tree() or session.is_queued_for_deletion():
+		fly.free()
+		return
+	session.add_child(fly)

@@ -132,6 +132,10 @@ func _ready() -> void:
 	_hand_was = low_hand
 	if low_hand.is_finite() or (fly_from.is_finite() and fly_from.distance_to(position) <= (THROW_MAX_PX if thrown else FLY_MAX_PX) and fly_from != position):
 		fly_left_s = flight_s()
+		if not low_hand.is_finite():
+			# cada-golpe-a-su-tiempo: after the arms that swing (SwingArc), as what is left of an animal (FallenLook): what
+			# a blow lets go of leaves the one in the frame in which it is seen on its way here.
+			process_priority = 1
 		if thrown:
 			_streak = ThrowStreak.trail(look, fly_from - position)
 	step(0.0)
@@ -276,10 +280,10 @@ func _asked_wait_s() -> float:
 # las-manos-en-la-obra D1: whether it is still in the hand, or in the creature, that the swing under way will
 # let it out of: the swing is drawn a moment after the hit, and what it frees comes with the blow.
 func _held_back(delta: float) -> bool:
-	if _wait_s < 0.0 and delta > 0.0:
+	# cada-golpe-a-su-tiempo: asked in each frame, as FallenLook asks: with a clock of its own it was seen later than the
+	# blow after a long frame, and sooner when a friend's blow beside it held the animal up.
+	if _wait_s != 0.0 and delta > 0.0:
 		_wait_s = _asked_wait_s()
-	else:
-		_wait_s = maxf(_wait_s - delta, 0.0) if _wait_s > 0.0 else _wait_s
 	look.visible = _wait_s <= 0.0
 	return _wait_s > 0.0
 

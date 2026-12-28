@@ -75,6 +75,9 @@ func seen_points() -> PackedVector3Array:
 		var body := node as Node2D
 		if body != null and body.is_visible_in_tree() and found.size() < POINTS:
 			found.append(Vector3(body.global_position.x, body.global_position.y, PLAYER_RADIUS))
+	for fallen: FallenLook in FallenLook.laid():
+		if fallen.is_visible_in_tree() and found.size() < POINTS:
+			found.append(Vector3(fallen.global_position.x, fallen.global_position.y, THING_RADIUS))
 	for thing: Node2D in _things:
 		if found.size() >= POINTS:
 			break
