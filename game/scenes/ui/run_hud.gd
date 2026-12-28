@@ -650,6 +650,8 @@ func _dress() -> void:
 	top_window.size = Vector2(CLOCK_SPAN[_letters].y, TOP_WINDOW_PX)
 	Letra.dress(weather_label, true)
 	Letra.dress(watching_label)
+	notice.dress()
+	note_label.dress()
 	# Large rows hang under their own line, so the friends stand as close and end over a phone's buttons.
 	_teammates.add_theme_constant_override(&"separation", -2 if Letra.is_large() else 2)
 	_dress_weather()
