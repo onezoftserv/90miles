@@ -7,7 +7,7 @@ On a jump or a cure, every peer SHALL float a line from just above that body's h
 
 A line over a body on the picture SHALL be moved in when an end of it would fall off the side, so it is read whole in both languages; for a body off the picture a line is written where all of it can be read, or not at all.
 
-The lines SHALL start above any speech bubble, any call's window, any interact prompt and any arrow or sign at the view's edge (to a friend, with the name beside it; to the raft, with its picture; the smoke and the rag inland) that stands where they would be drawn, so none is written over; where they would leave the picture there, or lie on a window of the HUD (the crossing's bar and its line among them), they SHALL rise from under the body to its feet, below a bubble or a prompt that is there; with no room there either they SHALL rise beside the body, on its right or else on its left, on the side where no other player stands if there is one; and with no room at all they stay over the body whose meters the HUD shows (the local player, or the friend whom a dead player watches), and any other's are not written: over those meters they would read as theirs. Those that stay with no room SHALL still have a row each, over the ones that are up, or under them where over them is off the picture, and fade in the same three steps as soon as the meters on show are another's. A bubble, a call, a prompt, an arrow, a sign or a window that comes over a line later SHALL find it fading: it goes in three steps within 0.15 s, where it is. When that happens in the first quarter of a second of its life, before anybody can have read it, it is born once more, in a place clear of what came.
+The lines SHALL start above any speech bubble, any call's window, any plate of what a friend points at or says, any interact prompt and any arrow or sign at the view's edge (to a friend, with the name beside it; to the raft, with its picture; the smoke and the rag inland) that stands where they would be drawn, so none is written over; where they would leave the picture there, or lie on a window of the HUD (the crossing's bar and its line among them), they SHALL rise from under the body to its feet, below a bubble or a prompt that is there; with no room there either they SHALL rise beside the body, on its right or else on its left, on the side where no other player stands if there is one; and with no room at all they stay over the body whose meters the HUD shows (the local player, or the friend whom a dead player watches), and any other's are not written: over those meters they would read as theirs. Those that stay with no room SHALL still have a row each, over the ones that are up, or under them where over them is off the picture, and fade in the same three steps as soon as the meters on show are another's. A bubble, a call, a friend's plate, a prompt, an arrow, a sign or a window that comes over a line later SHALL find it fading: it goes in three steps within 0.15 s, where it is. When that happens in the first quarter of a second of its life, before anybody can have read it, it is born once more, in a place clear of what came.
 
 Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same way with exactly 1 player, offline.
 
@@ -105,6 +105,11 @@ Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same 
 - **GIVEN** a solo player, offline, beside a companion whose call is up
 - **WHEN** they lose 5 energy
 - **THEN** "-5 Energía" is written over the call or beside it, and both are read whole
+
+#### Scenario: A friend points beside one
+- **GIVEN** a friend's plate "Papo: ¡Mira! Coco" where "-5 Energía" would be written
+- **WHEN** the player loses 5 energy
+- **THEN** the line is written over the plate or beside it, and is read for all of its time
 
 #### Scenario: Solo, a call comes over what changed
 - **GIVEN** a solo player over whose head "-5 Energía" has floated for a third of a second

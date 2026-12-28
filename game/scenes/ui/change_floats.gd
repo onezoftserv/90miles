@@ -43,7 +43,8 @@ var avoid: Callable = func() -> Array[Rect2]: return []
 ## a friend just past the edge rose in those same letters. lo-que-cambia-se-lee: and the raft's, the smoke and the rag
 ## (RunHud.edge_rects).
 var pointing: Callable = func() -> Array[Rect2]: return []
-## lo-que-cambia-se-lee: the windows of what is being called out (RunHud.call_rects): words like a bubble's.
+## lo-que-cambia-se-lee: the windows of what is being called out and the plates of what the friends point at and say
+## (RunHud.called_rects): words like a bubble's.
 var called: Callable = func() -> Array[Rect2]: return []
 ## tu-sed-es-tuya: the player whose meters this HUD shows (RunHud.metered_body), or null: what changed for them is
 ## written even with no room for it.
@@ -499,7 +500,7 @@ func written() -> Array[Rect2]:
 	return found
 
 
-# por-encima-de-lo-dicho: the bubbles, the prompt and the calls of it.
+# por-encima-de-lo-dicho: the bubbles, the prompt, the calls and the friends' plates of it.
 func _said() -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):

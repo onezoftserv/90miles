@@ -546,3 +546,29 @@ func test_a_far_call_whose_edge_is_taken_is_read_a_step_inside() -> void:
 	assert_true(shout.plate.has_area())
 	assert_false(shout.plate.intersects(taken))
 	assert_eq(shout.octant, 2, "still pointing down to Papo")
+
+
+# lo-que-cambia-se-lee: "Papo: ¡Mira! Coco" beside the player used to stand on "-5 Energía" for all of its time.
+func test_what_changes_is_not_written_under_a_friends_plate() -> void:
+	await _bind(CrossingRig.make_session(self, 2))
+	hud.set_process(false)
+	hud.floats.set_process(false)
+	var me: PlayerBody = session.body(CoopSession.HOST_ID)
+	_stand_at(me, MIDDLE)
+	for off: float in [-40.0, -20.0, 0.0, 20.0] as Array[float]:
+		hud.party_marks.shouts.clear()
+		session.party_pointed.emit(PAPO, me.position + Vector2(0.0, off))
+		hud.party_marks.tick()
+		var plate: Rect2 = hud.party_marks.plate_rects()[0]
+		hud.floats.float_over(me, "-5 Energía", Color.WHITE)
+		var read: int = 0
+		for _step: int in 60:
+			hud.party_marks.tick(1.0 / 60.0)
+			hud.floats.step(1.0 / 60.0)
+			plate = hud.party_marks.plate_rects()[0]
+			var row: Rect2 = hud.floats.rect_of(me, "-5 Energía")
+			read += 1 if row.has_area() else 0
+			assert_false(row.intersects(plate), "%s at %s under %s" % [off, row, plate])
+		assert_eq(read, 60, "and it is there to be read")
+		for _step: int in 60:
+			hud.floats.step(1.0 / 60.0)
