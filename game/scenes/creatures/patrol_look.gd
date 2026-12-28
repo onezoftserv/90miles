@@ -26,7 +26,8 @@ extends Node2D
 ## te-llevan-preso (art-pass "The launch comes from the open sea", "Whoever is in a guard's boat sits in it"): the rule
 ## has the boat there or gone from one instant to the next; drawn, it sails in from the open sea in the last seconds of
 ## its horizon and out to it from where it was last seen, its light and whoever is on its deck with it (`trip`). Whoever
-## it hauled aboard, or its dinghy brought, sits on the deck behind the near rail (BoatRider).
+## it hauled aboard, or its dinghy brought, sits on the deck behind the near rail (BoatRider). hasta-la-lancha: for a
+## peer that joins when they are there already, too.
 
 ## Every patrol look of the tree: the boats of an island ask each other who has called a level.
 const GROUP: StringName = &"patrol_looks"
@@ -111,6 +112,8 @@ var _was_in_sight: int = -1
 var _route_t: float = 0.0
 var _shone: bool = false
 var _seen_before: bool = false
+# hasta-la-lancha: this peer first saw the boat in sight with its squad gone, and it has not left or landed one since.
+var _came_late: bool = false
 var _unseated_s: float = 0.0
 var _turn: SideTurn = SideTurn.new()
 var _has_ends: bool = false
@@ -300,6 +303,7 @@ func _step_deck(creature: Creature, delta: float) -> void:
 			if made != null:
 				made.place = BoatRider.free_place(riders)
 				riders.append(made)
+		_seat_the_rowed(creature)
 		# Taken, and no boat this peer sees has them, not even the dinghy that is about to: nobody who is gone stands on
 		# the beach.
 		_unseated_s = _unseated_s + delta if waits != null else 0.0
@@ -314,6 +318,40 @@ func _step_deck(creature: Creature, delta: float) -> void:
 			# At the launch: whoever is taken watches somebody else from here on.
 			IslandArrival.out_of_sight(rider.body)
 	_show_near_side()
+
+
+# hasta-la-lancha: whoever the squad has rowed out sits on the deck, for a peer as well that did not see them come over
+# from the dinghy: it joined later, or players had stolen the dinghy.
+func _seat_the_rowed(creature: Creature) -> void:
+	_came_late = (_came_late or not _seen_before) and hull_visible and creature.squad_state == PatrolRoute.Squad.NONE
+	if not hull_visible or creature.squad_state != PatrolRoute.Squad.NONE:
+		return
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
+		var body := node as PlayerBody
+		if body == null or body.multiplayer != creature.multiplayer or not BoatRider.was_set_down(body, creature):
+			continue
+		if not ((body.captive and not body.captive_aboard and body.led_away) or (body.taken and _came_late)):
+			continue
+		if BoatRider.of(body) != null or not _is_theirs(creature, body):
+			continue
+		var made := BoatRider.board(body, self, false, true)
+		if made != null:
+			made.place = BoatRider.free_place(riders)
+			riders.append(made)
+
+
+# Whether `creature` is the boat whose squad set `body` down. While another's is out, a captive is that one's, led past
+# here, and so is whoever lies at its own landing. Of two that landed theirs at one place it is the nearer.
+static func _is_theirs(creature: Creature, body: PlayerBody) -> bool:
+	for node: Node in creature.get_tree().get_nodes_in_group(GROUP):
+		var other := node.get_parent() as Creature
+		if other == null or other == creature or other.multiplayer != creature.multiplayer or not other.is_patrol():
+			continue
+		if other.squad_state != PatrolRoute.Squad.NONE and (body.captive or other.landing == creature.landing):
+			return false
+		if other.landing == creature.landing and other.global_position.distance_to(body.global_position) < creature.global_position.distance_to(body.global_position):
+			return false
+	return true
 
 
 ## Where whoever has place `index` on the deck sits, from the boat's place, for the hull as it is drawn now.

@@ -10,7 +10,7 @@ extends Node2D
 ##   (Facing) as a player does. At night a flashlight's glint shows on the side it faces.
 ##   la-gente-tambien: what its body does (it runs, it bends to look, it saw you) is SoldierLife's.
 ## - A patrol boat whose squad is out draws its dinghy (art-guardacostas D3): a DinghyLook child of the
-##   boat's creature node at `dinghy_px`, on the line from the boat to the landing, `dinghy_t` of the way
+##   boat's creature node at `dinghy_px`, on its way from beside the boat to the landing (`_find_way`), `dinghy_t` of it
 ##   (synced at the creatures' 10 Hz), rowing on the way and beached on the landing with the squad ashore;
 ##   la-chalupa: not once players stole it (`Creature.dinghy_stolen`).
 ## - A patrol boat speaks its squad's calls: when its `squad_serial` changes, a call window
@@ -113,9 +113,12 @@ var _stood: Vector2 = Vector2.INF
 var _walked: Vector2 = Vector2.INF
 var _number: int = 0
 # The boat was seen with its squad aboard (so what it does next is seen from the start), and where beside its hull the
-# dinghy goes down (Vector2.INF: nobody saw it let down).
+# dinghy goes down (Vector2.INF: its squad is not out).
 var _seen_whole: bool = false
 var _beside: Vector2 = Vector2.INF
+# hasta-la-lancha: this peer has drawn the boat before, and it first saw it with its squad on the way out, still on it.
+var _seen_before: bool = false
+var _came_late: bool = false
 # se-ve-al-preso: the way from there to the landing (absolute px), and where the boat and the landing were for it.
 var _way: PackedVector2Array = []
 var _way_of: Rect2 = Rect2()
@@ -156,6 +159,8 @@ func step(delta: float) -> void:
 		# te-llevan-preso: nor before its launch has come where the host has it (PatrolLook).
 		out = out and (dinghy_visible or creature.has_come())
 		dinghy_visible = out
+		_came_late = (_came_late or not _seen_before) and creature.squad_state == PatrolRoute.Squad.ROWING_OUT
+		_seen_before = true
 		if out:
 			_seen_whole = false
 			_find_way(creature)
@@ -200,12 +205,7 @@ func _draw_soldier(creature: Creature, delta: float) -> void:
 	position = _out.round()
 	visible = _with == null or _with.crew == null
 	if life != null:
-		var captive: PlayerBody = null
-		if creature.state_id == SearchCapture.State.RETURN and is_instance_valid(_leads) and CaptiveLook.is_led(_leads) and CaptiveLook.is_dragged(_leads) and BoatRider.of(_leads) == null:
-			# The squad leaves with the one it holds: the rope stays till they sit in the boat.
-			captive = _leads
-		else:
-			captive = CaptiveLook.led_by(creature, LEASH_TILES)
+		var captive: PlayerBody = CaptiveLook.led_by(creature, LEASH_TILES)
 		_leads = captive
 		life.life.let_go = creature.let_go_px()
 		_wading.sink_in(life.life, creature, creature.global_position + position)
@@ -371,7 +371,7 @@ func _draw_dinghy(creature: Creature, out: bool, delta: float) -> void:
 	var leaves: bool = creature.squad_state == PatrolRoute.Squad.ROWING_OUT
 	dinghy.show_at(at, ashore or on_sand, leaves, _aloft_px(creature) > 0.0)
 	dinghy.modulate.a = minf(_hung_alpha(creature), _launch_alpha(creature))
-	dinghy.step_riders(delta, creature, not rowing or (leaves and creature.dinghy_t > 0.9))
+	dinghy.step_riders(delta, creature, not rowing or (leaves and creature.dinghy_t > 0.9), _came_late)
 	if leaves and _beside.is_finite() and creature.dinghy_t <= _lowering(creature):
 		_hand_over(creature)
 	dinghy.step_crew(delta, creature.data.patrol.squad_size if rowing or dinghy.is_deserted() else 0, on_sand)
@@ -436,16 +436,17 @@ static func _room_round(hull: Rect2, by: Vector2, landing: Vector2) -> Rect2:
 
 
 # How long the leg from `from` to `to` counts: whoever rows it has to haul the boat over every bit of land on it.
+# hasta-la-lancha: of the ground as built, or whoever joins after the tide has turned may find another way.
 static func _leg_px(creature: Creature, from: Vector2, to: Vector2) -> float:
 	var steps: int = ceili(from.distance_to(to) / LOOK_PX)
 	var px: float = 0.0
 	for index: int in steps:
-		px += from.distance_to(to) / steps * (1.0 if GroundLook.is_water(creature, from.lerp(to, (index + 0.5) / steps)) else LAND_TIMES)
+		px += from.distance_to(to) / steps * (1.0 if GroundLook.was_built_water(creature, from.lerp(to, (index + 0.5) / steps)) else LAND_TIMES)
 	return px
 
 
 static func _is_on_water(creature: Creature, at: Vector2) -> bool:
-	return GroundLook.is_water(creature, at) and GroundLook.is_water(creature, at + HALF) and GroundLook.is_water(creature, at - HALF)
+	return GroundLook.was_built_water(creature, at) and GroundLook.was_built_water(creature, at + HALF) and GroundLook.was_built_water(creature, at - HALF)
 
 
 # The seconds of the row the dinghy takes to go down, as a share of its way.

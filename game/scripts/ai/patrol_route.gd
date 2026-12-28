@@ -42,6 +42,7 @@ extends CreatureBrain
 ##
 ## te-llevan-preso (guardacostas-stealth "The launch waits for the scene"): while the captain's scene plays, the boat
 ## that has anybody it caught lies where it is: no lap, no squall, no hand-over. Its squad's own business goes on.
+## hasta-la-lancha: so does the one that a friend taken before still sits on.
 
 enum State {
 	AWAY,
@@ -156,6 +157,8 @@ var _reported: bool = false
 var _seen: PackedInt64Array = []
 # te-llevan-preso: the scene that plays is about somebody this boat has.
 var _in_the_scene: bool = false
+# hasta-la-lancha: whoever it took away and still has on its deck: until it is out of sight, or they are set ashore.
+var _on_deck: Array[PlayerBody] = []
 
 
 func names() -> Array[StringName]:
@@ -318,6 +321,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if not _build(creature, world):
 		return
 	_watch_vigilance()
+	_forget_the_gone()
 	var weather: WeatherData = world.weather()
 	if _waits_for_the_scene():
 		if squad_ashore():
@@ -383,14 +387,32 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 
 # te-llevan-preso: whether the captain's scene plays before the island and is about somebody this boat has: it hauled
 # them aboard, or its squad leads them, sits with them in the dinghy or has rowed them out to it since it began.
+# hasta-la-lancha: or before it, and they are still on its deck.
 func _waits_for_the_scene() -> bool:
 	var session := CoopSession.of(_creature)
-	if session == null or session.capture == null or not session.capture.playing or session.capture.backdrop != CaptureScene.Backdrop.ISLAND:
+	if session == null or session.capture == null or not session.capture.plays_ashore():
 		_in_the_scene = false
 		return false
-	_in_the_scene = _in_the_scene or not aboard.is_empty() or not seated.is_empty() or soldiers.any(func(soldier: Creature) -> bool:
+	_in_the_scene = _in_the_scene or not aboard.is_empty() or not seated.is_empty() or not _on_deck.is_empty() or soldiers.any(func(soldier: Creature) -> bool:
 		return is_instance_valid(soldier) and (soldier.brain as SearchCapture).escorting != null)
 	return _in_the_scene
+
+
+# hasta-la-lancha: `gone` have just been handed to the capture keeper: whoever it took, and not into the scene, sits on
+# this boat's deck from here on.
+func _keep_on_deck(gone: Array[PlayerBody]) -> void:
+	for body: PlayerBody in gone:
+		if is_instance_valid(body) and body.taken and not _on_deck.has(body):
+			_on_deck.append(body)
+
+
+# hasta-la-lancha: out of sight it has put them down somewhere: nobody sits on its deck when it comes round again.
+func _forget_the_gone() -> void:
+	if not in_sight():
+		_on_deck.clear()
+	for i: int in range(_on_deck.size() - 1, -1, -1):
+		if not is_instance_valid(_on_deck[i]) or not _on_deck[i].taken:
+			_on_deck.remove_at(i)
 
 
 # --- the vigilance (la-vigilancia) ----------------------------------------------------------------
@@ -806,6 +828,7 @@ func _leave_with_aboard() -> void:
 	aboard.clear()
 	_took = true
 	rowed_out.emit(leaving, IslandLayout.cell_center(ashore))
+	_keep_on_deck(leaving)
 
 
 # Host: carries the captives aboard with the boat.
@@ -1035,6 +1058,7 @@ func to_port() -> void:
 			soldier.queue_free()
 	soldiers.clear()
 	seated.clear()
+	_on_deck.clear()
 	plan = null
 	locked = null
 	_drop_chase()
@@ -1068,7 +1092,9 @@ func _row_out() -> void:
 			soldier.queue_free()
 	soldiers.clear()
 	_drop_freed()
-	rowed_out.emit(seated.duplicate(), IslandLayout.cell_center(_creature.landing))
+	var leaving: Array[PlayerBody] = seated.duplicate()
+	rowed_out.emit(leaving, IslandLayout.cell_center(_creature.landing))
+	_keep_on_deck(leaving)
 	_creature.squad_state = Squad.ROWING_OUT
 	_row_s = _row_total_s
 
@@ -1276,6 +1302,7 @@ func _release() -> void:
 			soldier.queue_free()
 	soldiers.clear()
 	seated.clear()
+	_on_deck.clear()
 	plan = null
 	_creature = null
 	_world = null

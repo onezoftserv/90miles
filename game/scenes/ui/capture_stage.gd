@@ -16,6 +16,8 @@ extends Control
 ## the boat's (`framed_px`), brought back towards this peer's own captive for as long as the boat is too far off to show
 ## both. A friend rowed away while the others play on is followed to the launch the same way, with no bars; then the view
 ## turns to a teammate behind a short fade. A party set down where it was caught comes out of the dark standing there.
+## hasta-la-lancha: the boat is the one that has somebody, found again when a better one shows, and only a captive holds
+## the view.
 
 const BAR_PX: float = 28.0
 const BAR_COLOR: Color = Color(0.0, 0.0, 0.0, 1.0)
@@ -59,6 +61,8 @@ var _was_out: bool = false
 var _seated: bool = false
 var _last_view: Vector2 = Vector2.INF
 var _seen_own: bool = false
+# hasta-la-lancha: whether this peer's own captive holds the view.
+var _holds: bool = false
 var _boat: Creature = null
 var _text: HudText = HudText.load_default()
 var _sea: CaptureSea = null
@@ -133,22 +137,39 @@ static func nearest_boat(run_session: CoopSession, body: PlayerBody) -> Creature
 			continue
 		if not PatrolRoute.is_in_sight_state(boat.state_id):
 			continue
-		var claim: int = _claim(boat, body)
-		var best_claim: int = _claim(best, body) if best != null else -1
+		var claim: int = _claim(run_session, boat, body)
+		var best_claim: int = _claim(run_session, best, body) if best != null else -1
 		if claim > best_claim or (claim == best_claim and boat.position.distance_to(body.global_position) < best.position.distance_to(body.global_position)):
 			best = boat
 	return best
 
 
-# te-llevan-preso: how much `boat` has to do with the capture: its squad is out, or somebody sits on its deck. Whoever
-# was hauled aboard is where their own boat is.
-static func _claim(boat: Creature, body: PlayerBody) -> int:
+# te-llevan-preso: how much `boat` has to do with the capture. Whoever was hauled aboard is where their own boat is.
+# hasta-la-lancha: their own boat before any; then the one whose squad has somebody, the one with somebody on its deck, and
+# last the one whose squad is out and has nobody.
+static func _claim(run_session: CoopSession, boat: Creature, body: PlayerBody) -> int:
+	var rider := BoatRider.of(body)
+	if rider != null and boat.is_ancestor_of(rider):
+		return 4
 	if body.captive_aboard:
 		return 0
-	if boat.squad_state != PatrolRoute.Squad.NONE:
-		return 2
+	var out: bool = boat.squad_state != PatrolRoute.Squad.NONE
+	if out and _squad_has_somebody(run_session, boat):
+		return 3
 	var deck := boat.get_node_or_null(^"PatrolLook") as PatrolLook
-	return 1 if deck != null and not deck.riders.is_empty() else 0
+	if deck != null and not deck.riders.is_empty():
+		return 2
+	return 1 if out else 0
+
+
+# hasta-la-lancha: whether the squad of `boat`, the only one ashore, leads somebody or has them in its dinghy.
+static func _squad_has_somebody(run_session: CoopSession, boat: Creature) -> bool:
+	var squad := boat.get_node_or_null(^"SquadLook") as SquadLook
+	if squad != null and squad.dinghy != null and not squad.dinghy.riders.is_empty():
+		return true
+	return run_session.peer_ids().any(func(peer_id: int) -> bool:
+		var caught := run_session.body(peer_id)
+		return caught != null and caught.captive and not caught.captive_aboard and BoatRider.of(caught) == null)
 
 
 ## What the scene frames of `boat`: itself, or the middle of it and its landing while its squad is out.
@@ -244,6 +265,11 @@ func _goal(base: Vector2) -> Vector2:
 		_with_landing = false
 	if _boat == null:
 		return base
+	# hasta-la-lancha: a guest hears that somebody was caught after the scene has begun, and by whom.
+	var better: Creature = nearest_boat(session, body)
+	if better != _boat and _claim(session, better, body) > _claim(session, _boat, body):
+		_boat = better
+		_with_landing = false
 	var framed: Vector2 = framed_px(_boat) + Vector2(0.0, FRAME_LIFT_PX)
 	if _boat.squad_state != PatrolRoute.Squad.NONE:
 		_with_landing = true
@@ -255,11 +281,17 @@ func _goal(base: Vector2) -> Vector2:
 	_framed_px = framed
 	var own: Vector2 = body.global_position + DragLook.off_of(body)
 	var rider := BoatRider.of(body)
+	# hasta-la-lancha: nobody takes who is only down there with the party, nor the dead: their body lies wherever it fell.
+	var holds: bool = rider != null or (body.led_away and (body.captive or body.taken) and body.is_visible_in_tree())
+	if holds != _holds:
+		_holds = holds
+		if view_px.is_finite():
+			_view_from = view_px
+			_frame_t = 0.0
+	if not holds:
+		return framed
 	if rider != null:
 		own = rider.global_position
-	elif not body.led_away or not body.is_visible_in_tree():
-		# Not taken here: a dead player's body lies wherever it fell.
-		return framed
 	return Vector2(clampf(framed.x, own.x - KEEP_SIDE_PX, own.x + KEEP_SIDE_PX), clampf(framed.y, own.y - KEEP_DOWN_PX, own.y + KEEP_UP_PX))
 
 

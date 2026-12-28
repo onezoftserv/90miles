@@ -130,6 +130,11 @@ func _ready() -> void:
 	_session.join_state_sent.connect(_tell_joiner)
 
 
+## hasta-la-lancha: whether it plays before the island, with the launch that made the capture in the picture.
+func plays_ashore() -> bool:
+	return playing and backdrop == Backdrop.ISLAND
+
+
 ## Whether the island's travel must wait: the scene plays, or (on the host) the whole party is caught
 ## and the scene is about to begin. IslandTravel.check asks first.
 func holds_travel() -> bool:
@@ -252,6 +257,8 @@ func skip() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if plays_ashore() and not _is_host():
+		_keep_the_captives_in_sight()
 	if not playing or not _is_host() or _index < 0:
 		return
 	_left_s -= delta
@@ -512,12 +519,22 @@ func begin_scene(at: int = Backdrop.ISLAND) -> void:
 		var body := _session.body(peer_id)
 		if body != null and not body.meters.dead:
 			# te-llevan-preso: whoever already waited unseen (a rider on the next shore) was not caught here. A joiner
-			# hears that everybody waits before it hears of the scene, and knows them by their ropes.
+			# hears that everybody waits before it hears of the scene, and knows them by their ropes
+			# (_keep_the_captives_in_sight).
 			var here: bool = at == Backdrop.ISLAND and (body.led_away or body.captive or not body.left_island)
 			IslandArrival.hold(body)
 			if here:
 				IslandArrival.keep_in_sight(body)
 	scene_started.emit()
+
+
+# hasta-la-lancha: who joins in the middle hears that everybody waits, and that the captain speaks, before the bodies and
+# their ropes have come. Whoever turns out to be a captive was caught here.
+func _keep_the_captives_in_sight() -> void:
+	for peer_id: int in _session.peer_ids():
+		var body := _session.body(peer_id)
+		if body != null and body.captive and body.left_island and not body.led_away:
+			IslandArrival.keep_in_sight(body)
 
 
 ## Every peer, from the host: line number `serial` of `scene_id` is `line_id`, said by `speaker_id`

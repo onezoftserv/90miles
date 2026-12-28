@@ -401,10 +401,12 @@ func _leave_with_body() -> void:
 
 
 # quien-mira-se-entera: the notices stay while the player watches a teammate; the run HUD holds their row beside this
-# strip, so they do not go away with it.
+# strip, so they do not go away with it. hasta-la-lancha: and while the guard rows this player away, before they watch
+# anybody: that a friend was taken with them is said then.
 func _show_notice() -> void:
-	notice.visible = _has_body() and not screen_shown and (watching or not body.left_island)
-	if watching:
+	var rowed: bool = _has_body() and body.taken and body.led_away
+	notice.visible = _has_body() and not screen_shown and (watching or rowed or not body.left_island)
+	if watching or rowed:
 		notice.show_rest("")
 
 

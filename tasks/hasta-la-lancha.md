@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `hasta-la-lancha`: the arrest is right to its last step for everybody (2026-12-27): the launch that has somebody lies still for the captain's scene on every screen, with a friend it took before too, there is one rope and it goes to the soldier who leads, whoever joins in the middle sees the captives seated in their boat, whoever is down or dead sees the launch that made the capture, and the rules say what is seen
