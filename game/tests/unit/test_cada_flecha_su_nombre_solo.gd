@@ -93,6 +93,7 @@ func test_solo_the_false_arrow_and_the_true_one_never_lie_across_each_other() ->
 				assert_eq(false_one, hud.site_arrow.arrow_rect(false), "%d degrees, octant %d" % [degree, octant])
 				assert_eq(hud.aparecidos.arrow_picture_rect(), hud.site_arrow.picture_rect())
 				assert_eq(SiteArrow.DIRECTIONS[octant], hud.site_arrow.direction())
+			assert_true(hud.aparecidos._arrow_places().is_typed(), "as it is drawn from, or nothing is: %d degrees, octant %d" % [degree, octant])
 
 
 func test_the_false_arrow_lies_on_nothing_at_the_edge() -> void:
