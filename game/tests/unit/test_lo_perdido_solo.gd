@@ -247,7 +247,7 @@ func test_a_file_that_holds_no_run_is_no_run() -> void:
 # The game that writes a file it cannot read back would lose the run without a word.
 func test_a_run_that_could_not_be_written_is_not_left() -> void:
 	_shell.start_solo()
-	_keeper().file.path = "user://no_such_folder/run.cfg"
+	_keeper().file.path = _path + ".no_such_folder/run.cfg"
 	assert_false(_keeper().leave())
 	assert_false(_keeper()._done, "the run goes on, and is asked again")
 
