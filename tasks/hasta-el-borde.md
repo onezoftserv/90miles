@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `hasta-el-borde`: the sea takes a thing at its drawn edge, wherever in its cell it lies (2026-12-27): a lamp set down by the water no longer burns on the open sea, what is let go of there comes down whole, no crab or nudge gets at what the sea covers, who comes in as a ring goes under sees go only what it takes, and the wind walks no friend however long a computer stops; the rules of the king tide and the hurricane say what the game does

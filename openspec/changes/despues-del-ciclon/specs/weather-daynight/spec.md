@@ -41,4 +41,4 @@ What the hurricane leaves on ground its surge covers SHALL be laid as the water 
 #### Scenario: A friend walks as a crab
 - **GIVEN** a friend who has died and walks as a crab 14 tiles from the last of the living
 - **WHEN** the surge falls and the storm lays its finds
-- **THEN** none appears on the ground that the friend has in view
+- **THEN** no find farther in than the surge comes out of nothing on the ground that the friend has in view: it is laid while they look elsewhere, or is seen dropped there by the last gust; what lies on the beach comes out from under the sea as its edge passes it, in their view too

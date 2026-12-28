@@ -128,7 +128,7 @@ func is_under(cell: Vector2i) -> bool:
 		return true
 	if _view == null or not is_instance_valid(_view) or _view.paint == null or TerrainQuery.is_water(_tide.live.terrain_at(cell)):
 		return false
-	return TerrainQuery.is_water(_view.paint.grid.terrain_at(cell)) or _view.creep.still_over(cell)
+	return TerrainQuery.is_water(_view.paint.grid.terrain_at(cell)) or _view.creep.still_over(IslandLayout.cell_center(cell))
 
 
 # A find that came to lie under the sea's edge: not what a player set down or laid from their hands, nor what flies there.

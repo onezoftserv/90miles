@@ -9,6 +9,7 @@ extends Node
 ## - Until it has gone under it is seen, and offered to this peer's own player (WorldItem.is_seen); then neither.
 ##   What the host does not take after all (a turn that never comes) is seen again.
 ## - A lamp or a torch that burns there goes out with its first step down (WorldItem.in_sea, LightSpot.drowned).
+## - hasta-el-borde: asked for the thing's own place, wherever in its cell it lies, once it has come down there.
 ## Drawing only. A session child under one name on every peer, gone with the island. Offline the same, with one player.
 
 const NAME: StringName = &"TideTakes"
@@ -40,7 +41,7 @@ static func of(session: CoopSession) -> TideTakes:
 
 ## Whether the sea is drawn over the ground at `point` (session space) on this peer.
 func is_over(point: Vector2) -> bool:
-	return is_instance_valid(_view) and _view.is_sea_over(CreatureNav.cell_of(point))
+	return is_instance_valid(_view) and _view.is_sea_over(point)
 
 
 # Nothing stays under without it.
@@ -71,6 +72,9 @@ func step(delta: float) -> void:
 			continue
 		if _under.has(id):
 			still[id] = _under[id] + delta
+		elif item.fly_left_s > 0.0:
+			# hasta-el-borde: on its way from a hand or a blow it is over the water, and may not be out of the hand yet.
+			continue
 		elif not item.under_sea and (is_over(item.position) or _tide.pools.has(CreatureNav.cell_of(item.position))):
 			# A pool is water already: what is in it goes as the tide turns.
 			still[id] = 0.0

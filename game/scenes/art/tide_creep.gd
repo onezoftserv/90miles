@@ -26,8 +26,9 @@ const CELL: float = 16.0
 const INTO: float = 0.25
 ## A foreseen edge this far in has arrived when its turn does; short of it, it runs on.
 const NEARLY: float = 0.9
-## How far round the middle of its cell a small thing lies, to its foot.
+## How far round its own point a small thing lies, to its foot. hasta-el-borde: the ground under it is read there.
 const LIES_PX: float = 5.0
+const LIES_ON: Array[Vector2] = [Vector2.ZERO, Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]
 ## The foam's own tiles are away while the edge is farther in than this.
 const FOAM_AWAY: float = 0.25
 const STEPS_8: Array[Vector2i] = [
@@ -57,6 +58,9 @@ var _brush: TileMapLayer = null
 var _bushes: Dictionary[Vector2i, Vector3i] = {}
 var _steps: Dictionary[Vector2i, int] = {}
 var _drowned: Dictionary[Vector2i, bool] = {}
+# hasta-el-borde: the heights as the shader has them, a byte a cell, and the ground's size.
+var _heights: PackedByteArray = PackedByteArray()
+var _size: Vector2i = Vector2i.ZERO
 
 
 ## `land`: the layers that are cut. `late`: those whose tiles wait (the foam). `brush`: the bushes.
@@ -88,7 +92,10 @@ func begin(next: Way, changed: Array[Vector2i], ground: GridTerrain, size: Vecto
 		_top = maxf(_top, float(_steps[cell]) + 1.0)
 		if _brush != null and _brush.get_cell_source_id(cell) >= 0:
 			_bushes[cell] = _tile_of(_brush, cell)
-	_material.set_shader_parameter(&"heights", ImageTexture.create_from_image(heights(_steps, ground, size, _top)))
+	var ground_heights: Image = heights(_steps, ground, size, _top)
+	_heights = ground_heights.get_data()
+	_size = size
+	_material.set_shader_parameter(&"heights", ImageTexture.create_from_image(ground_heights))
 	_material.set_shader_parameter(&"per_px", 1.0 / (_top * CELL))
 	_material.set_shader_parameter(&"wet", 0 if next == Way.COVER else WETS)
 	for layer: TileMapLayer in _land:
@@ -159,16 +166,45 @@ func finish() -> void:
 	cells = []
 
 
-## lo-que-el-ciclon-se-lleva: whether the sea that is going out is still drawn over the middle of `cell`, for what lies
-## there and comes out with it.
-func still_over(cell: Vector2i) -> bool:
-	return way == Way.UNCOVER and _steps.has(cell) and _is_past(cell, _pixels())
+## lo-que-el-ciclon-se-lleva: whether the sea that is going out is still drawn over `point` (px, as the layers have
+## them), for what lies there and comes out with it.
+func still_over(point: Vector2) -> bool:
+	return way == Way.UNCOVER and _has(point) and height_at(point) < _cut
 
 
-## la-mar-llega-primero: whether the edge of the sea that comes in has passed what lies in the middle of `cell`, which
-## goes under then.
-func has_covered(cell: Vector2i) -> bool:
-	return way == Way.COVER and _steps.has(cell) and _is_past(cell, _pixels() - LIES_PX)
+## la-mar-llega-primero: whether the edge of the sea that comes in has passed what lies at `point`, which goes under then.
+## hasta-el-borde: wherever in its cell that is, once none of the ground under it that this turn takes is drawn dry. What
+## stays dry beside it is not waited for: the edge only gets to it at its very end, and the host takes the thing soon after.
+func has_covered(point: Vector2) -> bool:
+	if way != Way.COVER or not _has(point):
+		return false
+	for way_out: Vector2 in LIES_ON:
+		var there: Vector2 = point + way_out * LIES_PX
+		if _has(there) and height_at(there) >= _cut:
+			return false
+	return true
+
+
+# Whether `point` is on the cells of this turn: what lies on the ground that stays is not the sea's.
+func _has(point: Vector2) -> bool:
+	return _steps.has(Vector2i((point / CELL).floor()))
+
+
+## hasta-el-borde: the height of the ground at `point` as tide_creep.gdshader has it (height_at): between the middles of
+## the cells it goes evenly from one to the other, and the edge is bent a little. What is under `cut` is the sea.
+func height_at(point: Vector2) -> float:
+	var px: Vector2 = point.floor() + Vector2(0.5, 0.5)
+	var bend := Vector2(sin(px.y * 0.21) + sin(px.y * 0.083 + 1.7), sin(px.x * 0.19) + sin(px.x * 0.071 + 0.6))
+	var at: Vector2 = (px + (bend * 1.5 + Vector2(0.5, 0.5)).floor()) / CELL - Vector2(0.5, 0.5)
+	var first := Vector2i(at.floor())
+	var share: Vector2 = at - at.floor()
+	var above: float = lerpf(_height_of(first), _height_of(first + Vector2i(1, 0)), share.x)
+	return lerpf(above, lerpf(_height_of(first + Vector2i(0, 1)), _height_of(first + Vector2i(1, 1)), share.x), share.y)
+
+
+func _height_of(cell: Vector2i) -> float:
+	var inside: Vector2i = cell.clamp(Vector2i.ZERO, _size - Vector2i.ONE)
+	return float(_heights[inside.y * _size.x + inside.x]) / 255.0
 
 
 # How far in from the sea the edge stands, in whole pixels, and whether that is past the middle of `cell`.

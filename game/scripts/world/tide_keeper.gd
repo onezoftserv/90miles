@@ -771,7 +771,10 @@ func _surge_to(level: int) -> void:
 		if rose:
 			_douse(reached)
 	if rose:
-		_sea_takes(_loose_on(reached), &"swept_count", surge.elapsed_s() - surge.tuning.rises_at_s(surge.weather, level))
+		# hasta-el-borde: whoever comes in as the last ring rises finds them all risen at once, and the sea takes only from
+		# that one: what lies in the shallows of an earlier ring was set down there (the band went under with the first).
+		var risen: Array[Vector2i] = reached if is_host() else reached.filter(func(cell: Vector2i) -> bool: return rings.get(cell, 1) == level)
+		_sea_takes(_loose_on(risen), &"swept_count", surge.elapsed_s() - surge.tuning.rises_at_s(surge.weather, level))
 	queue_redraw()
 	surged.emit(level)
 

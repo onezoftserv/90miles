@@ -114,13 +114,14 @@ func threat_near(session: CoopSession, at: Vector2) -> Node2D:
 
 
 ## The pick-up a nudge at `at` would move, or null: the nearest one in reach that lies loose (no
-## harvest hold, not concealed), is light, and is a small stack.
+## harvest hold, not concealed), is light, and is a small stack. hasta-el-borde: nor one that the sea is drawn over
+## on the host, whose word it is for a guest's crab too.
 func loose_item_near(session: CoopSession, at: Vector2) -> WorldItem:
 	var best: WorldItem = null
 	var best_distance: float = tuning.nudge_reach_tiles * TILE_PX
 	for child: Node in session.pickups.get_children():
 		var item := child as WorldItem
-		if item == null or item.is_queued_for_deletion() or item.concealed or item.harvest_hold_s > 0.0:
+		if item == null or item.is_queued_for_deletion() or item.concealed or item.under_sea or item.harvest_hold_s > 0.0:
 			continue
 		if item.count > tuning.nudge_max_count or not item.bundle.is_empty():
 			continue

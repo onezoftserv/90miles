@@ -54,20 +54,20 @@ By the time it passes (the trade wind comes in), the host has laid again every p
 - **THEN** the rope is theirs and the sea takes nothing from them
 
 ### Requirement: The king tide
-On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from midday to dusk (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, each pick-up as the edge of the water gets to it (art-pass "The sea takes what it reaches") and all of them for good four seconds after midday, except what floats (a tied bundle, a cooler), which stays where it lies. Each player ashore SHALL hear it coming once before each king tide, after any screen that is over the run, in words that are true at midday: the first time on an island the full moon was last night, and from the second on the tide comes again (`marea_viva_again`), with no word of last night. Any other island and any other run SHALL be unchanged.
+On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from 15:00 to 03:00 (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, each pick-up as the edge of the water gets to it (art-pass "The sea takes what it reaches") and all of them for good four seconds after 15:00, except what floats (a tied bundle, a cooler), which stays where it lies. Each player ashore SHALL hear it coming once before each king tide, after any screen that is over the run, in words that are true at that hour: the first time on an island the full moon was last night, and from the second on the tide comes again (`marea_viva_again`), with no word of last night; whoever is dead or down reads only that it comes (ui-shell "The clocks of the shore on show"). Any other island and any other run SHALL be unchanged.
 
 #### Scenario: A lone player keeps their things by the palms
 - **GIVEN** one offline player on a king-tide run on the sandbar, with a rope left on open sand and another by a palm
-- **WHEN** the king tide comes in at midday
+- **WHEN** the king tide comes in at 15:00
 - **THEN** the open sand is water, the rope on it has gone under as the edge got to it and is gone, and the rope by the palm is still there
 
 #### Scenario: The sand comes back
 - **GIVEN** the same island under the king tide
-- **WHEN** dusk comes
+- **WHEN** 03:00 comes
 - **THEN** the ground is as it was built
 
 #### Scenario: Solo, the moon was last night
-- **GIVEN** one offline player on that island, late in the morning
+- **GIVEN** one offline player on that island, early in the afternoon
 - **WHEN** the king tide is about to come in
 - **THEN** they say that the moon was full last night and that what is loose on the sand goes up by the palms
 
