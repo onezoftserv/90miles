@@ -6,6 +6,8 @@ extends Node2D
 
 const FLAME_FPS: float = 8.0
 const BLOWN_BY: float = 0.6
+## quien-cae-suelta: from the flame of the lamp on a beached raft (LightKind.flame_at) down to the lamp's own foot.
+const FOOT: Vector2 = Vector2(0.0, 1.0)
 
 var spot: LightSpot = null
 var _flame: Node2D = Node2D.new()
@@ -33,11 +35,11 @@ static func of(of_spot: LightSpot) -> LaidLight:
 	return laid
 
 
-## Where the lamp of a raft beached on `cell` of `terrain` hangs, from the raft's own spot: on its picture, which leans to
-## the land (StructureLook).
-static func on_raft(terrain: TerrainQuery, cell: Vector2i) -> Vector2:
+## Where the foot of the lamp of a raft beached on `cell` of `terrain` is, from the raft's own spot: on its picture, which
+## leans to the land (StructureLook). cada-cual-en-su-fila: and on that row it is among people, as the raft's box and stove.
+static func on_raft(terrain: TerrainQuery, cell: Vector2i, lamp: LightKind) -> Vector2:
 	var side: int = StructureArt.land_side(terrain, cell)
-	return StructureArtData.standard().look_offset(StructureArt.KIND_RAFT, side) + Vector2(0.0, StructureArt.land_drop(terrain, cell, side))
+	return StructureArtData.standard().look_offset(StructureArt.KIND_RAFT, side) + Vector2(0.0, StructureArt.land_drop(terrain, cell, side)) + lamp.flame_at + FOOT
 
 
 func _ready() -> void:
@@ -75,14 +77,14 @@ func _follow() -> void:
 		return
 	if on.has_method(&"fly_offset"):
 		position = on.call(&"fly_offset")
-	elif spot.source == LightSpot.Source.RAFT:
+	elif spot.source == LightSpot.Source.RAFT and spot.kind != null:
 		var session := CoopSession.of(on)
 		if session != null:
 			var cell := Vector2i((on.position / float(IslandLayout.TILE)).floor())
 			if session.terrain != _bed or cell != _bed_cell:
 				_bed = session.terrain
 				_bed_cell = cell
-				position = on_raft(_bed, cell)
+				position = on_raft(_bed, cell, spot.kind)
 
 
 func _draw() -> void:
@@ -90,7 +92,7 @@ func _draw() -> void:
 		return
 	# The raft's lamp has no picture of its own on the deck; a lamp set down is its item's icon.
 	if spot.source == LightSpot.Source.RAFT and spot.kind != null:
-		CandelaArt.draw(self, spot.kind.holder, 0, spot.kind.flame_at)
+		CandelaArt.draw(self, spot.kind.holder, 0, -FOOT)
 
 
 func _draw_flame() -> void:
@@ -99,6 +101,6 @@ func _draw_flame() -> void:
 	if spot.source == LightSpot.Source.RAFT:
 		var picture: Texture2D = PropLook.frame_of(LightSpot.FLAME_ART, &"flame_a" if flame_frame() == 0 else &"flame_b")
 		if picture != null:
-			_flame.draw_texture(picture, spot.kind.flame_at + Vector2(-2.0, -11.0), spot.glow)
+			_flame.draw_texture(picture, Vector2(-2.0, -11.0) - FOOT, spot.glow)
 	elif not spot.kind.flame.is_empty():
 		CandelaArt.draw_flame(_flame, spot.kind.flame, flame_frame(), spot.kind.flame_at, blown())

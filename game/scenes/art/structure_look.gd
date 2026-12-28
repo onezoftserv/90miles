@@ -25,7 +25,6 @@ const SURVIVAL_TUNING: SurvivalTuning = preload("res://resources/survival_tuning
 const UNDERFOOT_Z: int = -3
 ## a-la-primera: a fire somebody stands on is drawn before their body, so one laid at a player's own feet is
 ## seen the moment it catches. Their feet are on it within FEET_ACROSS_PX either side and FEET_BELOW_PX below.
-const OVER_FEET_Z: int = 1
 const FEET_ACROSS_PX: float = 10.0
 const FEET_BELOW_PX: float = 9.0
 
@@ -47,6 +46,9 @@ var _ease: LightEase = LightEase.new()
 var drops: CatcherRain = null
 ## The flame of a raft's stove, over its tin.
 var stove_flame: FlameOver = null
+## cada-cual-en-su-fila: a fire with the pot and the sticks on it, sorted past the feet of whoever stands on it; made
+## when somebody first does.
+var _front: FrontRow = null
 ## ultima-vuelta: how far behind its foot it is sorted, in px: a bench or a board with room behind it
 ## (DecorArtData.depth_at; the island sets it). Nobody is stopped by either, and whoever stood on its row was
 ## drawn behind it, head and all, as were the finds a row behind.
@@ -150,8 +152,7 @@ func step(delta: float = INF) -> void:
 			_play(data.fire, StructureArt.fire_frame((structure as Fire).lit))
 			_burn(structure as Fire, delta)
 			_light_fire((structure as Fire).lit, delta)
-			z_index = OVER_FEET_Z if _stood_on(structure as Node2D) else 0
-			_raise_what_cooks(structure as Fire)
+			_stand_before(structure as Fire)
 		StructureArt.KIND_RAIN_CATCHER:
 			_play(data.rain_catcher, StructureArt.catcher_frame((structure as RainCatcher).cups))
 			_rain_in(structure as RainCatcher, delta)
@@ -274,24 +275,40 @@ func _moor(raft: Raft) -> void:
 
 
 # que-se-vea-el-pescao: what roasts over the fire and the pot on it are on the side of whoever stands on it that the
-# flame is on, or the fish was behind the head of who had just put it there.
-func _raise_what_cooks(fire: Fire) -> void:
-	for over: Node2D in [fire.pot, fire.roast]:
-		if over != null:
-			over.z_index = z_index
+# flame is on, or the fish was behind the head of who had just put it there. cada-cual-en-su-fila: all of it goes one row
+# past their feet and no further, so whoever stands in front of them both is before it, as before anything.
+func _stand_before(fire: Fire) -> void:
+	var past_px: float = _past_feet_on(fire)
+	if _front == null:
+		if past_px <= 0.0:
+			return
+		_front = FrontRow.of(fire, [self, fire.pot, fire.roast] as Array[Node2D])
+	_front.stand(past_px)
 
 
-# a-la-primera: whether a player of this peer's world stands on `structure`, their feet at its middle or a
-# little under it.
-func _stood_on(structure: Node2D) -> bool:
+# a-la-primera: the players of this peer's world who stand on `structure`, their feet at its middle or a little under it:
+# how far below it the row just past the lowest of those feet is, in whole pixels, as the renderer sorts. 0: nobody does.
+func _past_feet_on(structure: Node2D) -> float:
+	var past_px: float = 0.0
 	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var player := node as PlayerBody
 		if player == null or player.multiplayer != structure.multiplayer:
 			continue
 		var off: Vector2 = player.global_position - structure.global_position
 		if absf(off.x) <= FEET_ACROSS_PX and off.y >= 0.0 and off.y <= FEET_BELOW_PX:
-			return true
-	return false
+			past_px = maxf(past_px, floorf(player.global_position.y + 0.5) - floorf(structure.global_position.y + 0.5) + 1.0)
+	return past_px
+
+
+## cada-cual-en-su-fila: the row (global y) the thing is on among people: that of its own place, and for a fire somebody
+## stands on the one past their feet.
+func row() -> float:
+	return (get_parent() as Node2D).global_position.y + (_front.px if _front != null else 0.0)
+
+
+# A canvas item that comes back into the tree hangs from its parent again, and not from the row.
+func _exit_tree() -> void:
+	_front = null
 
 
 ## The frame shown now: the animation's name, or the kind for a one-frame structure; empty when

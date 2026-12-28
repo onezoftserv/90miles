@@ -213,7 +213,7 @@ func test_solo_the_lamp_s_frame_stands_where_the_lamp_will_burn() -> void:
 	var burning := raft.get_node_or_null(^"LaidLight") as LaidLight
 	assert_not_null(burning, "it burns at night")
 	if burning != null:
-		assert_eq(burning.position + burning.spot.kind.flame_at + Raft.LAMP_FOOT, frame)
+		assert_eq(burning.position, frame)
 
 
 # Papo at the end of the raft that is farthest from its cell, below its picture, and the player there too.
