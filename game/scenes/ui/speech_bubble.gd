@@ -387,7 +387,7 @@ func _thin_out(delta: float) -> void:
 	if _thin_s < THIN_STEP_S - 0.001:
 		return
 	_thin_s = 0.0
-	_thin = clampi(_thin + (1 if covers_a_hunt() else -1), 0, THIN_STEPS)
+	_thin = clampi(_thin + (1 if covers_a_hunt() or covers_you() else -1), 0, THIN_STEPS)
 	# With so little behind them the words need an edge of their own.
 	label.add_theme_constant_override(&"outline_size", THIN_OUTLINE_PX if _thin > 0 else 0)
 
@@ -395,6 +395,19 @@ func _thin_out(delta: float) -> void:
 ## las-letras-en-su-sitio: whether it is drawn over an animal in a hunt or over a guard now.
 func covers_a_hunt() -> bool:
 	return is_visible_in_tree() and Hunt.is_under(CoopSession.of(self), plate_rect())
+
+
+## nada-te-tapa: whether a friend says it and it is drawn over this screen's own player, who works right under it: the
+## words are read and the hands are seen.
+func covers_you() -> bool:
+	if not is_visible_in_tree() or not _is_a_friends():
+		return false
+	var hud: InteractPrompt = _hud_prompt()
+	if not hud.body.is_visible_in_tree() or hud.body.left_island:
+		return false
+	var plate: Rect2 = plate_rect()
+	var from: Vector2 = hud.to_hud.call(plate.position)
+	return Rect2(from, (hud.to_hud.call(plate.end) as Vector2) - from).intersects(hud.body_rect(hud.body))
 
 
 # las-letras-en-su-sitio: a plate that has settled keeps its side and its rows. Only one that has been cut for a while,

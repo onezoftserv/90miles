@@ -220,7 +220,8 @@ func test_the_prompt_over_a_downed_teammate_sits_3_px_above_the_tag() -> void:
 	var papo: PlayerBody = _teammate(spot + Vector2(0.0, 6.0))
 	papo.set_downed(true)
 	_refresh(papo)
-	_stand(body, spot)
+	# nada-te-tapa: beside them, for on whoever stands right over them it would lie.
+	_stand(body, spot + Vector2(14.0, 8.0))
 	_refresh(papo)
 	var prompt := shell.hud.prompt
 	assert_same(prompt.target, papo.drag_handle)
@@ -238,7 +239,10 @@ func test_tag_prompt_and_bubble_over_a_downed_teammate_stack_upward() -> void:
 	var spot: Vector2 = IslandLayout.cell_center(OPEN_SAND)
 	var papo: PlayerBody = _teammate(spot + Vector2(0.0, 6.0))
 	papo.set_downed(true)
-	_stand(body, spot)
+	# nada-te-tapa: beside them, for on whoever stands right over them it would lie.
+	_stand(body, spot + Vector2(14.0, 8.0))
+	# With the page the run opens with out of the way, or the words hang under them.
+	shell.hud.prompt.words_avoid = func() -> Array[Rect2]: return [] as Array[Rect2]
 	var bubble: SpeechBubble = shell.session.show_bubble(papo, "¡Ayuda!")
 	_refresh(papo)
 	_refresh(papo)

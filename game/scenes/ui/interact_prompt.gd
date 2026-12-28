@@ -204,6 +204,8 @@ var _shown_on: Node2D = null
 var _motion: PromptMotion = PromptMotion.new()
 # las-letras-en-su-sitio: whether the prompt aboard has made way for whoever swims astern.
 var _off_a_swimmer: bool = false
+# nada-te-tapa: the player whose prompt stands under them now, for over them it would lie on somebody.
+var _under_player: PlayerBody = null
 # las-letras-en-su-sitio: what the picker chose on the last step with the button up, which a walker's prompt may not
 # name yet, and for how long that same thing has been its choice.
 var _nearest: Interactable = null
@@ -1200,8 +1202,9 @@ func _show(said: PackedStringArray) -> void:
 	var rect: Rect2
 	_mark_at = NO_MARK
 	if player != null:
-		rect = place(_over_player(player), box, 0.0, avoid.call())
+		rect = _by_the_player(player, box)
 	else:
+		_under_player = null
 		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas() * target.to_local(target.spot_for(body.global_position))) as Vector2).round()
 		var hull: Rect2 = _hull_rect()
 		var rises: Array[float] = [-(WORK_DROP_PX + box.y)]
@@ -1328,6 +1331,9 @@ func _show_waiting(point: Interactable) -> void:
 	var covered: PlayerBody = _covered_body(rect)
 	if covered != null:
 		rect = place(_over_head(covered), box, 0.0, avoid.call())
+	# nada-te-tapa: an empty rack beside a fire waits over its own sticks, not over the fish next to it.
+	if _covered_cooking(rect).has_area():
+		rect = _off_what_cooks(rect, box, null)
 	position = rect.position
 	size = rect.size
 	panel.position = Vector2.ZERO
@@ -1394,6 +1400,25 @@ func _over_player(player: PlayerBody) -> Vector2:
 	if is_instance_valid(marks) and marks.has_marker(player):
 		bottom = minf(bottom, marks.marker_rect(player).position.y - PLAYER_GAP_PX)
 	return Vector2(origin.x, bottom)
+
+
+# nada-te-tapa: the place of a prompt about `player`: over them, or, where somebody else or what cooks is drawn there
+# (whoever pulls a friend up the beach stands right over that friend), under them. Once there it goes back up only with
+# a little room over them, or it would hop at every step of the drag.
+func _by_the_player(player: PlayerBody, box: Vector2) -> Rect2:
+	var over: Rect2 = place(_over_player(player), box, 0.0, avoid.call())
+	var needs: Rect2 = over.grow(PANEL_GAP) if _under_player == player else over
+	if _covered_body(needs) == null and not _covered_cooking(needs).has_area():
+		_under_player = null
+		return over
+	var drawn: Rect2 = body_rect(player)
+	var under: Rect2 = _under_feet(place(Vector2(roundf(drawn.get_center().x), drawn.end.y + FEET_GAP_PX), box, -box.y, avoid.call()), box)
+	# With no room down there either (the picture's edge, a window of the HUD) it stays over them.
+	if _covered_body(under) != null or _covered_cooking(under).has_area():
+		_under_player = null
+		return over
+	_under_player = player
+	return under
 
 
 # letra-clara: the first player of this peer's run whose drawn body `rect` covers (the local one
@@ -1586,6 +1611,7 @@ func _set_lines(shown: PackedStringArray, indents: Array[float]) -> void:
 
 func _hide() -> void:
 	_mark_at = NO_MARK
+	_under_player = null
 	_press.reset()
 	target = null
 	_facts = PackedStringArray()

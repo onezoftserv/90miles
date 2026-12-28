@@ -163,7 +163,8 @@ func test_over_a_downed_teammate_it_sits_above_the_name_tag() -> void:
 	var tag := papo.get_node(^"NameTag") as NameTag
 	tag.refresh()
 	assert_true(tag.visible, "the name tag shows over a hurt teammate")
-	_stand(body, spot)
+	# nada-te-tapa: beside them, for on whoever stands right over them it would lie.
+	_stand(body, spot + Vector2(14.0, 8.0))
 	var prompt := shell.hud.prompt
 	assert_same(prompt.target, papo.drag_handle)
 	assert_eq(prompt.lines()[0], "[E] Arrastrar a Papo")
