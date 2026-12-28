@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `que-se-vea-el-pescao`: what is cooked, set down and stowed is seen all the way (2026-12-27): the sticks and the pot of a fire somebody stands on are before them with the flame, what is taken off comes from where it hung, what is set down on the way goes down by the feet and never over the face, the raft's box is on its own row and what goes in from below goes in over the head, and the prompt keeps clear of what cooks

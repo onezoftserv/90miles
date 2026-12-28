@@ -835,12 +835,12 @@ A flying gull SHALL be drawn from flight frames wider than its 16 px standing ce
 - **THEN** it plays a flight animation for its facing, its frame has no opaque pixel in its outer columns, and its feet are 14–16 px above its shadow on the ground
 
 ### Requirement: Lying pose
-A downed, dragged or dead player SHALL be drawn lying along the ground with the face upright, the eyes side by side, made by a pose rule from the walk frame so every look part follows with no hand-drawn lying cell, the head joined to the shoulders with no empty column between them for any body, hair, hat and clothes, and with a lying shadow about 22–24×5 px in place of the standing one. The downed pose keeps its breath frame and its eyes open; dead keeps no breath frame and shuts its eyes. A peer that first sees them already lying draws them to the right. A solo player sees their own lying pose.
+A downed, dragged or dead player SHALL be drawn lying on their back along the ground: the whole standing figure turned on its side, face and all, as long as it stands tall, with no pixel of it left out. It is made by a pose rule from the walk frame so every look part follows with no hand-drawn lying cell. The figure SHALL bend at the neck a pixel at a time, the head lower than the chest, and its far foot SHALL lie apart from the near one; what rests on the line the feet had is the head. There SHALL be no empty column between the feet and the crown for any body, hair, hat and clothes, and a lying shadow as long as the figure SHALL take the place of the standing one and show along its near side. The downed pose keeps its breath frame, which lifts the chest and not the head, and its eyes open; dead keeps no breath frame and shuts its eyes. Who sleeps on the ground sits with their own pose; a thing made to lie on may draw its sleeper lying. A peer that first sees them already lying draws them to the right. A solo player sees their own lying pose.
 
 #### Scenario: A solo player is downed
 - **GIVEN** a sandbar built for one offline player
 - **WHEN** the player is downed
-- **THEN** their body plays the lying downed frames, wider than tall, and the shadow under it is the lying size, not the 12×7 standing size
+- **THEN** their body plays the lying downed frames, wider than tall, the shadow under it is the lying size, not the 12×7 standing size, and it is seen below the figure
 
 #### Scenario: Every look part lies the same way
 - **GIVEN** every look part sheet
@@ -851,6 +851,11 @@ A downed, dragged or dead player SHALL be drawn lying along the ground with the 
 - **GIVEN** every body, with every outfit, hair and hat it is worn with
 - **WHEN** their lying cells are drawn over one another
 - **THEN** no column between the feet and the crown is empty
+
+#### Scenario: Nobody is a head in the sand
+- **GIVEN** a solo player, offline, on the beach, with any of the bodies
+- **WHEN** they are downed
+- **THEN** every pixel of their standing front picture is in the lying one, their eyes one over the other in a face that lies with the body
 
 ### Requirement: Land and water read apart by value
 The beach and the dune SHALL stand apart from the shallows by value, not by hue alone: the mean colour of the sand ground and of the dune ground SHALL each reach a contrast ratio of at least 1.45:1 with the mean colour of the shallows, and the coast itself SHALL be a line that parts them: the sand's last pixel is its tan lip, darker than the sand and the lagoon, and the first water pixel beside it carries white or pale foam in every frame; the shallows SHALL stay lighter than deep water and brackish water lie between them, every colour on the master palette. The sand's 1 px wet lip SHALL show at the water's edge below the foam. The threshold is art tuning data, and a solo player sees the same coast.
@@ -1510,7 +1515,7 @@ The storm key's standing POIs SHALL be drawn by own-work art in the master palet
 - **THEN** the family's house is drawn at the back of its roofed cells with its porch floor on them, the grove and the wreck field at their cells, each in master palette colours
 
 ### Requirement: Lightning on screen
-Each peer SHALL draw a marked strike as a crackle on the ground at its spot for the whole tell: crooked sparks on a ring that closes on the spot in three stages, more of them each time, over a lit patch that grows, and at the end sparks that climb from the spot. A fallen one SHALL be drawn as a jagged bolt from the top of the view down to the spot for a fifth of a second: a thick forked stroke, a dark gap, a thin second stroke, with a burst and a ring where it lands. After it a broken glow hangs for a quarter of a second, and on dry land the ground is left burnt for the tuning's `scorch_s`, with embers and two puffs of smoke at first; in the water and at sea nothing is burnt. The sparks, the jags, the forks and the burnt spot come from the strike, so every peer draws the same. The mark and the bolt are seen through the dark of the storm and the night. Drawing only.
+Each peer SHALL draw a marked strike as a crackle on the ground at its spot for the whole tell: crooked sparks on a ring that closes on the spot in three stages, more of them each time, over a lit patch that grows, and at the end sparks that climb from the spot. A fallen one SHALL be drawn as a jagged bolt from the top of the view down to the spot for a fifth of a second: a thick forked stroke, a dark gap, a thin second stroke, with a burst and a ring where it lands. After it a broken glow hangs for a quarter of a second, and on dry land the ground is left burnt for the tuning's `scorch_s`, with embers and two puffs of smoke at first; in the water and at sea nothing is burnt. A sea that comes in over a burnt spot, on the island where it is, SHALL wash it off as the drawn edge of the water passes it: its embers go out and the spot goes in three steps over 0.6 s, while the smoke goes on up. The sparks, the jags, the forks and the burnt spot come from the strike, so every peer draws the same. The mark and the bolt are seen through the dark of the storm and the night. Drawing only.
 
 #### Scenario: Marked and fallen
 - **GIVEN** one offline player out in the hurricane
@@ -1531,6 +1536,11 @@ Each peer SHALL draw a marked strike as a crackle on the ground at its spot for 
 - **GIVEN** "Reducir destellos" on and one offline player
 - **WHEN** a strike is marked and falls
 - **THEN** the mark is one steady ring that closes on the spot, the bolt is one steady pale stroke for a fifth of a second, and the ground is left burnt as before
+
+#### Scenario: Solo, the sea washes a burnt spot off
+- **GIVEN** one offline player on the storm key, a spot burnt on the first ring and another up the beach
+- **WHEN** the surge comes in over the first ring
+- **THEN** the first spot is whole while the sand under it is dry, goes in steps as the water runs over it and is not seen on the sea, and the other stays
 
 ### Requirement: The flash and the thunder
 When a bolt falls, each peer SHALL flash its whole screen white, from the same frame the bolt is first drawn in, for a tenth of a second, fading out, and play the thunder crack at once, loud within the view and softer away from it. With "Reducir destellos" on, no full-screen white is drawn: the bolt and the crackle still are. Sound and drawing only: neither changes the simulation.
@@ -2019,12 +2029,27 @@ The dominoes SHALL have their own hand-drawn 16×16 icon in the master palette: 
 - **THEN** a tile is over its head and no letters, and a sleeper's mark still reads "z z"
 
 ### Requirement: The grave's look
-A companion's open grave over a washed-up body SHALL draw the companion's own figure lying on its side, greyed, as a dead companion is drawn; over a body ashore the body itself is the figure. Once dug into, the open pit's look is drawn beside the body, fuller as the work grows. While the gulls have come, three gulls of the gull's flight frames circle over it. A closed grave SHALL draw the buried cache's mound under its cross. Drawing is client-side and never changes the simulation; no new art is added.
+A companion's open grave over a washed-up body SHALL draw the companion's own dead figure, lying as a dead companion lies, its eyes shut, greyed, on the line of the ground; over a body ashore the body itself is the figure. Once dug into, the open pit's look is drawn beside the body, fuller as the work grows, and no part of the body SHALL lie over it, wherever on its tile or beside it the body fell and to whichever side its head is. The pit SHALL be past one end of the body, on the side with the better ground, sand before rock and rock before water, on the right when both are as good, the same on every peer, whoever joins later too; where the body does not reach over the grave's own place, the pit is there. A washed-up body's head SHALL be away from the pit. While the gulls have come, three gulls of the gull's flight frames circle over it. A closed grave SHALL draw the buried cache's mound under its cross. Drawing is client-side and never changes the simulation; no new art is added.
 
 #### Scenario: The gulls drawn
 - **GIVEN** an open grave whose gulls have come
 - **WHEN** it is drawn
 - **THEN** three gull frames circle over the body, and none once the grave is closed
+
+#### Scenario: Solo, a companion washed up
+- **GIVEN** a solo run, offline, and a companion whose body has come ashore
+- **WHEN** their open grave is drawn
+- **THEN** the figure in it is the companion's own dead picture, greyed, with no turn
+
+#### Scenario: Solo, a companion who died ashore
+- **GIVEN** a solo player who digs for a companion who fell on the sand, with their head to the left or to the right
+- **WHEN** the pit is as wide as it gets
+- **THEN** it is beside them, and neither their head nor their feet are over it
+
+#### Scenario: Solo, a companion who fell by the sea
+- **GIVEN** a solo player, offline, who digs for a companion on a beach with the water one tile to the right
+- **WHEN** the pit is drawn
+- **THEN** it is in the sand to the left of the body, whether the sea brought them or they fell there
 
 ### Requirement: The crew in the water's look
 Each swimmer of an anchored boat's crew SHALL be drawn on every peer as one of the squad's soldier looks (`GuardacostasArt.soldier_looks`, dealt by the swimmer's number) composed as a player's and shown in the player's SWIM pose, lowered as a swimmer is, with the swimmer's ripple ring at the waterline, facing along its circle and animated while it swims. No new art is drawn: the boat is its own hull, still. The drawing reads the keeper and the clock and changes nothing.
@@ -2735,7 +2760,7 @@ Every building SHALL be drawn beside a grown person of 28 px and as tall as it i
 - **THEN** both pictures are one size and stand on one foot
 
 ### Requirement: Nobody is lost behind a building
-A picture of a building or of standing scenery 40 px tall or more SHALL turn see-through, down to about a third, in a hole with a hard edge ("What lies behind a big picture shows") at each player, creature, person and pick-up that stands behind it and that this peer may see, and SHALL be whole everywhere else and whenever nobody is behind it. A creature or a thing the rules hide stays hidden: the picture opens for nothing this peer is not shown. A lower picture never does for whoever is behind it, only for what lies on the ground. It is drawing only.
+A picture of a building or of standing scenery 40 px tall or more SHALL turn see-through, down to about a third, in a hole with a hard edge ("What lies behind a big picture shows") at each player, creature, person and pick-up that stands behind it and that this peer may see, and SHALL be whole everywhere else and whenever nobody is behind it. A creature or a thing the rules hide stays hidden: the picture opens for nothing this peer is not shown. A lower picture never does for whoever is behind it, only for what lies on the ground, but for a sign and the locker of a raft ashore, which open round them too. It is drawing only.
 
 #### Scenario: A solo player behind the hut
 - **GIVEN** a solo player on the sandbar one and a half tiles behind the hut
@@ -2922,12 +2947,17 @@ When the weather changes, or a norte's clouds close over, the screen's tint SHAL
 - **THEN** the sky is grey from the first frame
 
 ### Requirement: A storm's gusts are seen
-While a squall or a hurricane blows, its wind SHALL come in gusts: a front that crosses the island from east to west every few seconds, whose strength at a place and a moment is a pure function of the day clock and the place, so every peer sees the same gust with nothing sent. In a gust the rain thickens, a pale sheet with a leaning ragged edge goes by, wind streaks fly in bunches, the palms bend further, and leaves, sheaths and fronds are torn off land where something grows, never off the sea. Between gusts a streak or two fly alone. `StormOverlay.gust_rose` tells a gust's arrival over the viewer once. The rain keeps to its share of the view. Drawing only.
+While a squall or a hurricane blows, its wind SHALL come in gusts: a front that crosses the island from east to west every few seconds, whose strength at a place and a moment is a pure function of the day clock and the place, so every peer sees the same gust with nothing sent. In a gust the rain thickens, a pale sheet with a leaning ragged edge goes by, wind streaks fly in bunches, the palms bend further, and leaves, sheaths and fronds are torn off land where something grows, never off the sea. The pale sheet and the thick rain SHALL be drawn only of the gusts that came into the view since the storm broke; the streaks, the palms and the sound of one already in it are as ever. Between gusts a streak or two fly alone. `StormOverlay.gust_rose` tells a gust's arrival over the viewer once. The rain keeps to its share of the view. Drawing only.
 
 #### Scenario: One gust for everything
 - **GIVEN** one offline player on an island with palms in a squall
 - **WHEN** a gust crosses the view
 - **THEN** the thick rain, the bunch of streaks and the palms' deepest lean go west together
+
+#### Scenario: The storm breaks
+- **GIVEN** one offline player and a warned hurricane
+- **WHEN** it comes in while a gust is half way across the view
+- **THEN** that gust's sheet and thick rain are not drawn, the next one's come in from the east side, and the sea is no paler than it was the frame before
 
 #### Scenario: Nothing flies off the sea
 - **GIVEN** one offline player on a raft crossing in a squall
@@ -2974,7 +3004,7 @@ When the thunder of a storm rolls and no bolt of this island's or this crossing'
 - **THEN** the light of the screen does not change
 
 ### Requirement: The vessel rides the sea
-On a crossing every hull, the shared deck or each rider's board, SHALL be drawn riding the sea: it rises and sinks and rolls in whole pixels, in steps read from the crossing's clock and plan. It is a slow wave on an easy sea, a harder one while the weather has the sea up and in the 12 s before a squall's blow, and a faster and harder one in the blow; the count of waves SHALL never jump from one to the next. The big swell SHALL lift and roll it as it goes under, a row of boards one after another. A roll moves each column of the hull's picture by whole pixels round its middle while the water line stays where the sea is; the picture is never turned, scaled or repainted. How far each vessel moves is data: a car less than a raft, and a board does not roll.
+On a crossing every hull, the shared deck or each rider's board, SHALL be drawn riding the sea: it rises and sinks and rolls in whole pixels, in steps read from the crossing's clock and plan. It is a slow wave on an easy sea, a harder one while the weather has the sea up and in the 12 s before a squall's blow, and a faster and harder one in the blow; the count of waves SHALL never jump from one to the next. The big swell SHALL lift and roll it as it goes under, a row of boards one after another: the first as the swell lands, each of the others as the crest gets to it, and whoever swims beside one with it. A roll moves each column of the hull's picture by whole pixels round its middle while the water line stays where the sea is; the picture is never turned, scaled or repainted. How far each vessel moves is data: a car less than a raft, and a board does not roll.
 One answer, `CrossingRide.at(crossing, point)`, SHALL say how far a thing on the planks at a point is drawn from its place, and the deck, the boards, the mast and its sail, the stove, the fittings, the leaks, the fisherman, the companions, a creature on a rider's head and the riders aboard all take it. It works for any picture of any vessel. No body, node, rect or point of the crossing moves, nothing is sent, and a late joiner's hull is on the same step for the same clock. The ride is motion, not a flash: it stays with "Reducir destellos" on. A solo crossing rides the same.
 
 #### Scenario: A lone rider on an easy sea
@@ -2996,6 +3026,11 @@ One answer, `CrossingRide.at(crossing, point)`, SHALL say how far a thing on the
 - **GIVEN** a host and a client in a raft crossing
 - **WHEN** both draw it at the same plan time
 - **THEN** both show the deck on the same step and the same roll
+
+#### Scenario: Four boards and a swell
+- **GIVEN** four riders on a row of boards and a swell called from the west
+- **WHEN** it lands and runs on
+- **THEN** the westernmost board rises as it lands, alone as with one offline player, and each of the others with the crest under it, none before
 
 ### Requirement: Blows and what they throw up
 When something strikes a hull, or a wave breaks over it, every peer SHALL show it in the frame in which the crossing counts it. A rock: the hull is thrown back off it and settles in under half a second, a splash and splinters fly from where it struck, and the rock goes round the hull on the side nearer to it and on astern. Debris: a lighter blow, and it comes apart in two halves that go under. A squall's blow: spray over the windward side, water across the planks and the hull thrown to leeward. A waterspout: the hull is spun about in place with water over all of it. The big swell: water breaks over the side it comes from and runs across. A loss of integrity at once that none of these explains (a shark, the tiger, a boarding boat): the hull jolts away from it. The camera of a rider aboard shakes with each, by "Temblor", and by half for a blow on another's board.
@@ -3187,12 +3222,22 @@ A vessel's picture reaches past the deck of the rules, and what is in the water 
 - **THEN** it is drawn beside the hull and not under it, and it can be grabbed from where it could be before
 
 ### Requirement: A raft ashore is underfoot
-A raft, its build site and the other balseros' raft SHALL be drawn over the sand and under every person, creature, item and shadow, so nobody who walks by or over them is hidden. What is built on a beached raft lies on it and under people too. The other balseros' raft SHALL lie on five by three tiles of free ground of their camp with no palm in front of it when the camp has such a place, else as near to that as it has, with nobody standing on it and nothing growing through it. Drawing only; interaction and collisions do not move. The same holds with exactly 1 player, offline.
+A raft, its build site and the other balseros' raft SHALL be drawn over the sand and under every person, creature, item and shadow, so nobody who walks by or over them is hidden. What is built on a beached raft lies on it and under people too, but for what stands up on it: the locker, the stove, the lamp and a job under way SHALL each be drawn in its own row among people, by its foot, over who stands above it and under who stands below, and the locker SHALL open round whoever is behind it, as a tree does. The other balseros' raft SHALL lie on five by three tiles of free ground of their camp with no palm in front of it when the camp has such a place, else as near to that as it has, with nobody standing on it and nothing growing through it. Drawing only; interaction and collisions do not move. The same holds with exactly 1 player, offline.
 
 #### Scenario: A solo player walks behind their raft
 - **GIVEN** one offline player and a built raft on the sandbar
 - **WHEN** they stand north of it, where its picture is
 - **THEN** they are drawn whole, over its boards
+
+#### Scenario: A solo player at the raft's box
+- **GIVEN** one offline player and a beached raft with a locker
+- **WHEN** they stand right below the box, and then right above it
+- **THEN** they are drawn whole before it, and then it opens round them
+
+#### Scenario: A solo player at the raft's lamp
+- **GIVEN** one offline player at night and a beached raft whose lamp burns
+- **WHEN** they stand right below the lamp, and then right above it
+- **THEN** they are drawn whole before it, and then it burns before them
 
 ### Requirement: What other people sailed is told apart
 The rafts and gear left ashore SHALL be drawn at people's size and tell their story without a sign: the blue raft with a house door for a deck and something nailed to it (96×64), the empty raft with a white sheet of plywood and a mast's stump (96×64), the same raft with a wide orange cross sprayed on it, a bicycle bolted over two drums (72×56), a skiff's upturned bow under cut branches, tied to its stake, with an oar and a bailing tin (56×32), and three rollers with a coil of rope and a tin of tar (72×40). Drawing only, and the same for one offline player.
@@ -3366,12 +3411,17 @@ The almendrón SHALL have a picture for each step of its care: beached, a rusted
 - **THEN** the deck they walk on is the 64×32 it was, inside the car's picture, and the sea covers the car below its water row
 
 ### Requirement: What lies behind a big picture shows
-A picture that turns see-through round whoever stands behind it SHALL do the same round a sign, a chest, a box of dominoes and a heavy find, and round what lies on its own row inside its width. The hole SHALL be cut on the pixel grid in two hard steps, with no fade: three tenths of the picture left inside, and a closed edge of one pixel in the outline's tone where the picture is, one edge for holes that meet. Round a find it SHALL be no bigger than the find's own picture and its edge. What is concealed SHALL open nothing. A lower picture that still hides the ground behind it (24 to 40 px tall) SHALL open round loose items and those same things only, never round a person, who shows over it. The beached car, the shrine and the other Ánimo places, the comité's porch, a well that stands, the wedding's arch and a sign 40 px tall or more SHALL turn see-through as the places do, each sorted with the people by its foot; the comité's light lies on the ground under them, and the promise's candle is drawn before the shrine. Each peer reads its own screen, nothing hidden from a peer opens a circle, and it changes nothing of play.
+A picture that turns see-through round whoever stands behind it SHALL do the same round a sign, a chest, a box of dominoes and a heavy find, and round what lies on its own row inside its width. The hole SHALL be cut on the pixel grid in two hard steps, with no fade: three tenths of the picture left inside, and a closed edge of one pixel in the outline's tone where the picture is, one edge for holes that meet. Round a find it SHALL be no bigger than the find's own picture and its edge. What is concealed SHALL open nothing. A lower picture that still hides the ground behind it (24 to 40 px tall) SHALL open round loose items and those same things only, never round a person, who shows over it. A sign and the locker of a raft ashore are the exceptions: each SHALL open round people, creatures, what is built and what lies on the ground alike, whatever its height, from the first pixel behind where it is drawn, and not for whoever stands clear of its top. The beached car, the shrine and the other Ánimo places, the comité's porch, a well that stands, the wedding's arch and the signs SHALL turn see-through as the places do, each sorted with the people by its foot; the comité's light lies on the ground under them, and the promise's candle is drawn before the shrine. Each peer reads its own screen, nothing hidden from a peer opens a circle, and it changes nothing of play.
 
 #### Scenario: The bus stop's sign, solo
 - **GIVEN** one offline player and a sign one cell behind the bus stop
 - **WHEN** the island is drawn
 - **THEN** the bus stop is opened round the sign, by a hole as big as the sign's picture and one pixel more on each side
+
+#### Scenario: Solo behind a low sign
+- **GIVEN** one offline player, a lit fire and a loose fish behind a sign that has a palm beside it
+- **WHEN** the island is drawn
+- **THEN** the sign is opened round all three
 
 #### Scenario: Somebody behind the bird colony
 - **GIVEN** a person and a loose egg behind the bird colony
@@ -3382,6 +3432,11 @@ A picture that turns see-through round whoever stands behind it SHALL do the sam
 - **GIVEN** one offline player at the Virgencita's shrine who has made their promise
 - **WHEN** they walk round behind it
 - **THEN** the shrine is drawn over them and opened round them, and the burning candle is seen before its stones
+
+#### Scenario: Solo behind the raft's box
+- **GIVEN** one offline player and a beached raft with a locker
+- **WHEN** they stand 8 px behind the box, and then 8 px before it
+- **THEN** it is opened round them, and then it is whole
 
 ### Requirement: Ground one tile wide is a strip
 Where a cell's neighbour across a side counts for the cell's layer while neither corner of that side does (Land edges), the two SHALL still be drawn joined: the cell takes a thin piece, the tile of its own corners with an arm to each such neighbour, about half a tile wide, whose edge meets the neighbour's on the same pixels, and whose two banks never swell or draw in at the same place. The sand SHALL have a thin piece for each of the 31 ways a mask and such sides go together, and the foam a row for each, along the strip's sides and never across the way it goes on, and in every frame at least a quarter of the tile SHALL stay dry between the two banks. The rock, the shingle, the cliff, the hammock, the mangrove's mud and the buoy's deck SHALL have them too, cut to the sand under the cell so that no pixel of a ground hangs over the water, with the rim, the lip and the face over the water that their other tiles have. On whole sand such a ground SHALL end in a short nose that draws in, but for the deck. A cell with no such neighbour SHALL keep the tile it had, so a lone cell is still an islet; the scrub SHALL have no thin pieces, so a row of single bushes stays a row of bushes. A tide pool SHALL stand by itself: no arm leaves its cell and none reaches it. Drawing only: the grid, the steps, the tides and every roll are unchanged, and with exactly 1 player nothing differs.
@@ -3502,7 +3557,7 @@ The pelican and the frigatebird SHALL dive in four pictures: they fold, fall wit
 - **THEN** over the water its tail and its feet stand out of the splash, and over the beach no part of it goes into the sand
 
 ### Requirement: A swing, then its blow
-The swing of a player on their feet SHALL be drawn on every peer in three steps, in time with the body's own swing gesture: what they hold goes back, the stroke crosses at once with the tool at its far end, and a thin trail hangs while the arm comes down. The tool and its trail SHALL be seen only while the body that swings is: when a blow, a fall or anything else takes the body out of the swing, both end in that frame. A blade cuts, a spear thrusts and a bare hand jabs, the way the swinger faces or towards what is struck; the tool SHALL be its own icon drawn in quarter turns, with no blurred pixel. The hit itself SHALL be dealt on the host at the press, or, for a swing that found nobody then, as its stroke crosses (player-movement "The attack button"); such a stroke SHALL be turned toward what it struck on every peer whose drawing of that swing is still in its stroke; an arm already on its way down stays as it is. What is seen of it on the creature (its flash, its spark, its squash, the loot flying out, the puff of its death) SHALL wait until the stroke is seen to land, about a tenth of a second; a creature killed by a swing keeps its last frame there until then. A harm that comes from no swing SHALL show at once. A weapon thrown to land SHALL leave the hand once and be drawn flying to where it lies. The same with exactly 1 player, offline.
+The swing of a player on their feet SHALL be drawn on every peer in three steps, in time with the body's own swing gesture: what they hold goes back, the stroke crosses at once with the tool at its far end, and a thin trail hangs while the arm comes down. The tool and its trail SHALL be seen only while the body that swings is: when a blow, a fall or anything else takes the body out of the swing, both end in that frame. A blade cuts, a spear thrusts and a bare hand jabs, the way the swinger faces or towards what is struck; the tool SHALL be its own icon drawn in quarter turns, with no blurred pixel. The hit itself SHALL be dealt on the host at the press, or, for a swing that found nobody then, as its stroke crosses (player-movement "The attack button"); such a stroke SHALL be turned toward what it struck on every peer whose drawing of that swing is still in its stroke; an arm already on its way down stays as it is. What is seen of it on the creature (its flash, its spark, its squash, the loot flying out, the puff of its death) SHALL wait until the stroke is seen to land, about a tenth of a second; a creature killed by a swing stays as it was seen until then ("A death is seen"). A guest whose own screen showed a miss SHALL see the same as soon as the host says that it struck. A harm that comes from no swing SHALL show at once. A weapon thrown to land SHALL leave the hand once and be drawn flying to where it lies. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a knife on a shark
 - **GIVEN** a 1-player run, offline, with a reef shark in reach
@@ -3528,6 +3583,11 @@ The swing of a player on their feet SHALL be drawn on every peer in three steps,
 - **GIVEN** a solo player in the middle of a swing
 - **WHEN** a dog's bite bends their body
 - **THEN** the blade and its trail are gone in the same frame, and the swing's own hit still counts
+
+#### Scenario: A guest's copy was out of reach
+- **GIVEN** a client who swings at a dog that their own screen shows a step too far, and that the host has in reach
+- **WHEN** the host says that it was killed
+- **THEN** the dog stands on the client's screen until the client's own stroke lands, and then falls
 
 ### Requirement: Work leaves its chips
 The chips of a tick of work SHALL fly up and out from the thing worked, fall, land on the ground round it and lie there while the work goes on, so the work's litter grows; they SHALL be gone within half a second after it stops, and one still in the air then within half a second after it lands. No more than the tuning's cap SHALL be drawn on a peer. A thing worked that draws itself with no sprite (a buried cache, a chest, a palm) SHALL give by the same pixel as one with sprites, and its node SHALL NOT move. With "Reducir destellos" on nothing gives and no chip flies. The same with exactly 1 player, offline.
@@ -3615,7 +3675,7 @@ While a player holds the use of something they eat or drink, their own peer SHAL
 - **THEN** the mango is no longer drawn and is still whole in the bag
 
 ### Requirement: What is won flies to the hands
-What a player wins SHALL be drawn flying to their hands on every peer from where it came: a coconut from the crown of its palm, a catch out of the water, what a thing gives when it is used from that thing, what is made from the bench, and an item handed over from the giver's hands to the taker's, who both reach for it. At sea the same holds for what is grabbed from the deck, what a swimmer touches, a fish landed at the stern, the fish of a mat of sargassum, the bale, the bottle and what an encounter gives: each SHALL come from where it is drawn floating, off the hull it goes by, off the hook or out of the weed, and SHALL NOT lie on the head of the one who takes it. What is thrown to somebody SHALL find them already turned to it, unless they are on the move: they turn as it leaves the other's hand and reach for it as it comes. The ball caught for an out comes with no side. Each kind of thing SHALL be drawn once however many come, and the bag SHALL have it at once as before. A use that gives nothing SHALL show no flight, what had no room in the bag does not fly but floats, and what goes into no bag, as a plank lashed onto the vessel, does not fly. Solo alternative: nobody hands anything over; the rest is the same with exactly 1 player, offline.
+What a player wins SHALL be drawn flying to their hands on every peer from where it came: a coconut from the crown of its palm, a catch out of the water, what a thing gives when it is used from that thing (off a fire's sticks from where it hung, out of the pot from its mouth, off the rack from its line, never from the logs or the ground under them), what is made from the bench, and an item handed over from the giver's hand to the taker's, who both reach for it. That one SHALL leave from the very place where it was held out ("Giving is seen") and end in the taker's near hand, the one on the giver's side, on the ground and in the water: between the two, small from half of its way on, in every frame either in the hand or on its way, and never in both. While one is a tile or more to the side of the other, on dry ground or with only their heads out of the water, the eyes of both SHALL stay in sight, held out and on its way, also when one of them stands higher or lower in the picture: it goes under their eyes on the ground and over them in the water; nearer than that, or with the water up to the chest, it may cover a part of a face on its way. Whoever walks or runs on as it comes SHALL get it in one go all the same: it never turns back towards the giver, and never grows whole again. Handed to somebody behind the giver in the picture it SHALL go on the far side of the giver, by the side of their head on which it was held. What is thrown and caught SHALL leave the hand that goes back for the throw and end in that near hand too, and whoever catches it SHALL look for it and take it on one side, the one the thrower stands on. So SHALL a cup that is thrown to a friend with a full bag, who drinks it: it is a throw like any other on every peer, but for the call, and they SHALL be seen to drink only once it is in their hand. What is thrown to somebody who can't catch it lies at their feet, and still comes from the middle of the thrower. At sea the same holds for what is grabbed from the deck, what a swimmer touches, a fish landed at the stern, the fish of a mat of sargassum, the bale, the bottle and what an encounter gives: each SHALL come from where it is drawn floating, off the hull it goes by, off the hook or out of the weed, and SHALL NOT lie on the head of the one who takes it. What is thrown to somebody SHALL find them already turned to it, unless they are on the move or hold something out to somebody ("Giving is seen"): they turn as it leaves the other's hand and reach for it as it comes. The ball caught for an out comes with no side. What is taken again while it is still on its way to where it was put (onto the sticks, the rack or the fire) SHALL turn round in the air: it goes to the hands from where it is by then, or from the hands it has not left yet, nothing of it goes on to its place, and one is seen at every moment, on every peer, whichever comes to a client first, the flight or the state. Each kind of thing SHALL be drawn once however many come, and the bag SHALL have it at once as before. A use that gives nothing SHALL show no flight, what had no room in the bag does not fly but floats, and what goes into no bag, as a plank lashed onto the vessel, does not fly. Solo alternative: nobody hands anything over; the rest is the same with exactly 1 player, offline.
 
 #### Scenario: Solo, a coconut
 - **GIVEN** a 1-player run, offline, under a palm with coconuts
@@ -3625,7 +3685,17 @@ What a player wins SHALL be drawn flying to their hands on every peer from where
 #### Scenario: A gift
 - **GIVEN** a host and a client standing together
 - **WHEN** the host's player hands the client's a coconut
-- **THEN** on both peers it flies from hand to hand and the taker reaches for it
+- **THEN** on both peers it leaves the host's hand from where it was held out, ends in the client's hand on that side, and the taker reaches for it
+
+#### Scenario: Handed over on the run
+- **GIVEN** a host and a client who run side by side, the client ahead
+- **WHEN** the host's player hands the client's a fish and both run on
+- **THEN** on both peers it goes after the client and into their hand in one go, in no frame back towards the host
+
+#### Scenario: Two who swap
+- **GIVEN** a host and a client who hold something out to each other
+- **WHEN** one of the two things is handed over before the other
+- **THEN** on both peers more than half of each thing is seen while both are held out, the one goes from hand to hand, and the other stays in the hand that holds it
 
 #### Scenario: Taken once
 - **GIVEN** a solo player beside a coconut on the ground
@@ -3636,6 +3706,11 @@ What a player wins SHALL be drawn flying to their hands on every peer from where
 - **GIVEN** a host and a client three tiles apart, the client looking away
 - **WHEN** the host throws them a coconut
 - **THEN** on both peers the client's player turns to the host as it leaves the hand, and takes it from that side
+
+#### Scenario: A toss nearly on a diagonal
+- **GIVEN** the same two, the client a hair more to the side of the host than above
+- **WHEN** the host throws them a coconut
+- **THEN** the client's player looks to that side as it leaves, and still to that side as it lands in the hand there
 
 #### Scenario: Solo, a coconut out of the sea
 - **GIVEN** a solo player, offline, on a raft with a coconut going by past its side
@@ -3651,6 +3726,41 @@ What a player wins SHALL be drawn flying to their hands on every peer from where
 - **GIVEN** a host, a client and another client on one raft
 - **WHEN** the first client grabs a jug
 - **THEN** all three see it fly from the water to that client's hands
+
+#### Scenario: Solo, off the sticks
+- **GIVEN** a solo player beside a fire with two fish on its sticks
+- **WHEN** they take them off
+- **THEN** in the first frame the fish is where it hung, and goes from there to their hands
+
+#### Scenario: Side by side
+- **GIVEN** a host and a client one tile apart, side by side, on the beach or in deep water
+- **WHEN** one hands the other a coconut, a home-made serum or a fish
+- **THEN** on both peers the eyes of both are in sight while it is held out and while it goes from one to the other
+
+#### Scenario: Side by side, and one a little lower
+- **GIVEN** the same two, the taker half a tile lower or higher in the picture
+- **WHEN** one hands the other a coconut
+- **THEN** on both peers the eyes of both are in sight all the while
+
+#### Scenario: A cup thrown to a full bag
+- **GIVEN** a host and a client three tiles apart, the client with a full bag and thirsty
+- **WHEN** the host throws them a cup of water
+- **THEN** on both peers the host's arm goes back and over and the cup flies high from that hand to the client, in a throw's time, the client's player takes it and then drinks, and nobody calls out
+
+#### Scenario: Solo, nothing flies to a companion
+- **GIVEN** one offline player beside a companion
+- **WHEN** they hand the companion a coconut
+- **THEN** it is seen held out for its moment and then gone, and no flight is drawn
+
+#### Scenario: Solo, taken again in the air
+- **GIVEN** a solo player whose fish is still on its way to the sticks
+- **WHEN** they take it off again
+- **THEN** it comes back to their hands from where it was in the air, and no second fish is seen on the way there, on the sticks or on the way back
+
+#### Scenario: A guest takes it again in the air
+- **GIVEN** a host and two clients, one of whom has just put a fish on a fire's sticks
+- **WHEN** that one takes it off again before it lands
+- **THEN** on all three screens one fish is seen, which turns round where that screen has it
 
 ### Requirement: Feet mark the sand
 A player who walks, runs or crouches on beach or dune SHALL leave prints, left and right by turns, one a stride, which fade in steps and are gone after nine seconds, sooner beside the water. No other ground SHALL take one, and a player set down somewhere else SHALL leave none on the way. At most 48 prints a player are drawn. On every peer; the same with exactly 1 player, offline.
@@ -3771,6 +3881,7 @@ A creature that enters a state its entry names as a fright SHALL be drawn held w
 
 ### Requirement: A death is seen
 A killed creature, the very one the host killed and no neighbour of its kind, SHALL leave its picture on every peer: white for 0.05 s, knocked away from the nearest player with a hop, on its back on the ground, or as its own picture of a death has it lie ("Animals have a picture for their moments"), and gone in three steps within a second. A creature of the sea SHALL turn or float up and go under behind its water line, unless it dies on dry ground, where nothing splashes or floats; a boss SHALL take a second and a half to go down, with three bursts of dust or water; a nest, a swarm and a creature with no frames leave only the puff. The picture SHALL be nothing the rules can find, the loot SHALL lie where it always does, and at most eight SHALL lie at once. One killed by a swing stands as it was until the stroke is seen to land (las-manos-en-la-obra), and falls then.
+"As it was" is to the pixel (cada-golpe-a-su-tiempo): the picture it had, looking the same way, as low, as pale and as deep under the water, a shark's pass at sea as the pass drew it, with its warning, its mood, its net and its blood over it. The first picture of its end, its white and the puff SHALL come in one frame, the one in which the stroke lands, and what was over it goes in that frame. A swarm and any other that leaves only the puff SHALL stand there until then too. What is see-through round a living creature (leaves, a trunk, a wall) SHALL stay so round one that is still drawn. A swing whose swinger is gone, or a frame longer than the swing, lets it fall at once; one whose blade is hidden because its body was struck still lands in its time. One that no swing killed SHALL fall in the first frame.
 
 #### Scenario: Two crabs side by side on a client
 - **GIVEN** a client whose picture of two crabs is a tenth of a second old
@@ -3796,6 +3907,21 @@ A killed creature, the very one the host killed and no neighbour of its kind, SH
 - **GIVEN** a host and a client beside a crab
 - **WHEN** the host kills it
 - **THEN** the client sees it fall and fade too
+
+#### Scenario: Solo, a moray in its hole
+- **GIVEN** one offline player beside a moray that is under the water, with its last health
+- **WHEN** they swing at it
+- **THEN** nothing of it comes out of the water until the stroke lands, and then it is seen white and struck
+
+#### Scenario: Solo, a trap
+- **GIVEN** one offline player who does not swing
+- **WHEN** a rat bleeds to death
+- **THEN** it falls in the first frame
+
+#### Scenario: Solo, a rat behind a palm
+- **GIVEN** one offline player and a rat behind a palm that has opened round it
+- **WHEN** they kill it
+- **THEN** the palm stays open until nothing of the rat is drawn
 
 ### Requirement: Shore animals leave and come back
 A flyer of the ambient wildlife that gets away SHALL crouch and fly on until it is out of the picture, in place of fading in it, and SHALL come back by flying in from the picture's edge and landing on its spot. A burrower SHALL go into the ground, and come up, one picture after another. Each has a shadow and its own time. When it leaves, how long it stays away and what frightens it do not change ("Ambient wildlife scatters before a threat").
@@ -4510,12 +4636,17 @@ A companion on an island SHALL be drawn on every peer with the frames of the way
 - **THEN** it is drawn swimming, cut at the water line, with no shadow on the water
 
 ### Requirement: The party keeps apart
-Companions whose places are within a few pixels of each other SHALL be drawn beside each other, each in a slot that depends on its order in the party, so none hides another, on dry ground only, and at most 14 pixels from its place. They go to the slot and back a pixel at a time. The place itself, the talk point, the aura and every reach stay where the host has them.
+Companions whose places are within a few pixels of each other SHALL be drawn beside each other, each in a slot that depends on its order in the party, so none hides another, on dry ground only, and at most 14 pixels from its place. They go to the slot and back a pixel at a time. A dead companion SHALL lie at its own place, the same on every peer: it goes back there as it falls, and makes no room for whoever comes near. The place itself, the talk point, the aura and every reach stay where the host has them.
 
 #### Scenario: Three companions, one player
 - **GIVEN** one offline player who stands still with Papo, Dayana and Yusnavy in the party
 - **WHEN** the three have come as near as they come
 - **THEN** each of the three faces can be seen, and the prompt for each is at its own place
+
+#### Scenario: Solo, a friend's body
+- **GIVEN** one offline player with a companion who has died on the sand
+- **WHEN** another companion comes to stand there, and leaves
+- **THEN** the body does not move
 
 ### Requirement: Companions work beside you
 While a build moves on near a companion whose skill makes that build faster, the companion SHALL be drawn stepped up to it, at most 20 pixels, with its hands at work, on every peer. The raft, and a job on it, is near from anywhere along its picture, and the companion steps up to the nearest side of it, not along it and not onto it, and is turned to where the hands of whoever works there are turned. A mend, a fitting and a fire go on by themselves, so while whoever began one holds something else beside it, the companion stays at it. It stops within a second of the build stopping. A companion whose skill does nothing for the build, or reaches nobody who works at it, SHALL not be drawn working.
@@ -4604,15 +4735,25 @@ Every peer SHALL draw a shore soldier turned the way it really looks while it st
 - **THEN** the client also sees the hop, the mark and the run
 
 ### Requirement: The squad comes ashore in its boat
-While a squad's dinghy is on its way, every peer SHALL draw the squad in it, a figure a soldier, in the looks the soldiers will have: seated and pulling with the oars over water, out of it and hauling it over dry sand, with sand flying at the stern. The soldiers who come ashore SHALL be drawn stepping from the boat's side to their own places. When the boat leaves they haul it to the water, get in and row. A dinghy players stole is still drawn nowhere.
+While a squad's dinghy is on its way, every peer SHALL draw the squad in it, a figure a soldier, in the looks the soldiers will have: seated and pulling with the oars over water, out of it and hauling it over dry sand, with sand flying at the stern. The soldiers who come ashore SHALL be drawn stepping from the boat's side to their own places. When the boat leaves, each soldier SHALL walk round the hull, never through it, to a place of their own at its side and wait there; they haul it to the water with its bow where it lay, get in one after another and row it out, the way they came out, backwards. Where the tide has covered the landing meanwhile they get in the same way, one after another, from where each of them stood. No soldier is drawn standing in the hull while it lies on the sand, and none is drawn in two places or in none. A dinghy players stole is still drawn nowhere.
 
 #### Scenario: A solo player watches them land
 - **GIVEN** one offline player whose spot brings a squad
 - **WHEN** the dinghy comes in, reaches the sand and lands
 - **THEN** three soldiers row it, then haul it up the beach, then walk away from its side, and at no moment is the boat empty or does a soldier appear from nowhere
 
+#### Scenario: Solo, they leave
+- **GIVEN** exactly one offline player who watches a squad come back to its boat
+- **WHEN** the last soldier is there and the boat rows out
+- **THEN** each of the three stands at the hull's side, hauls it from there and then sits down in it, and from one frame to the next none of them, nor the bow, jumps
+
+#### Scenario: Solo, the tide has come up
+- **GIVEN** exactly one offline player who watches a squad whose landing the sea has covered since it came
+- **WHEN** the squad leaves
+- **THEN** the three get in one after another from the places where they stood at the hull, and from one frame to the next none of them jumps
+
 ### Requirement: Captives are led on their feet
-A captive who is not downed SHALL be drawn on every peer standing and walking with their hands before them, never as a body dragged on its back, with a rope from their hands to the soldier who leads them, and sitting in the squad's boat while they are held in it. The rope goes when they are freed or sit in the boat, and stays while a squad that leaves takes them there.
+A captive who is not downed SHALL be drawn on every peer standing and walking with their hands before them, never as a body dragged on its back, with a rope from their hands to the hand of the soldier who leads them, and sitting in the squad's boat while they are held in it. Whichever way they are led, down the picture as well, the figure SHALL be drawn so far from the soldier, behind him on the way or to one side of him, that he hides neither them nor the rope, in whole pixels and even steps, on the same side on every peer that saw the way so far; let go, it goes back to their own place, which the rules never moved. The rope goes when they are freed or sit in the boat, and stays while a squad that leaves takes them there. It is drawn from the soldier who leads them for whoever is caught, while the captain's scene plays as well.
 
 #### Scenario: A solo player is caught
 - **GIVEN** one offline player in good health whom a soldier catches
@@ -4623,6 +4764,21 @@ A captive who is not downed SHALL be drawn on every peer standing and walking wi
 - **GIVEN** a host and a client, the client's player caught
 - **WHEN** both draw them
 - **THEN** both show them on their feet with their hands tied, until they are freed
+
+#### Scenario: Solo, while the captain talks
+- **GIVEN** exactly one offline player whose capture scene has started
+- **WHEN** the soldier leads them over the sand under it
+- **THEN** they are drawn on their feet, on the rope, a step behind the soldier, to the boat
+
+#### Scenario: Solo, led down the beach
+- **GIVEN** exactly one offline player who was caught north of the landing
+- **WHEN** the soldier leads them south to the boat, toward the bottom of the picture
+- **THEN** their face, their tied hands and the rope are seen all the way, the mark of the rope is over their head and not over his, and from one frame to the next the figure never jumps
+
+#### Scenario: A guest is led
+- **GIVEN** a host and a client, the client's player led down the picture
+- **WHEN** both draw them
+- **THEN** they are on the same side of the soldier on both screens
 
 ### Requirement: What is dragged has weight
 A downed teammate who is dragged SHALL be drawn with a rope to whoever drags them, coming along in tugs, leaving a furrow and dust in dry sand. The dragged figure SHALL be drawn behind the one who drags, clear of their feet, and the one who drags in front of it; it is eased there and back in whole pixels, and only the drawing is. The rope SHALL stay between the same two for as long as the drag lasts, on every peer, however far ahead the one who drags has gone and whoever else stands by the way. What is said, written, marked or offered over the dragged one SHALL stand over their figure, not over their body's place. A heavy find carried by one SHALL be drawn low on the ground on such a rope, with the same tugs and furrow; carried by two it hangs between them and bobs with their steps; let go, it drops and the sand jumps. The furrow fades. Their real places and speeds do not change.
@@ -4780,7 +4936,7 @@ While the watched player has sunstroke, the blur over their screen SHALL be the 
 - **THEN** the second picture stays where it is
 
 ### Requirement: A theft is seen
-What a creature takes off a player SHALL be seen on every peer going from that player's hands to the thief, in the flight of "What is won flies to the hands" but lower, whole to the end and within 0.25 s, and what it carries off SHALL then be drawn on it, whole and in whole pixels: over the claws of a crab, in the mouth of a rat or a dog, in the beak of a bird, where its art entry says. It stays there until the thief is home, has eaten it or drops it; what it took off the ground is picked up where it lies, with no flight. A thief that is killed keeps it until the blow is seen to land, and then it flies out with the rest. A creature whose art entry gives no place for it (the pelican, whose bag shuts on the fish; the remora, under the water) SHALL show the flight only. Which thing it is and whom it came from SHALL come from the host with the creature, only when it changes, and to a friend who joins later too. The rules of the theft are unchanged. The same with exactly 1 player, offline.
+What a creature takes off a player SHALL be seen on every peer going from that player's hands to the thief, in the flight of "What is won flies to the hands" but lower, whole to the end and within 0.25 s. A thief that steals beside its nest is home before that: the thing SHALL fly on to where the thief went in, and be seen half in there for 0.08 s, also when the thief was gone before the theft was drawn. What a thief carries off SHALL from the flight on be drawn on it, whole and in whole pixels: over the claws of a crab, in the mouth of a rat or a dog, in the beak of a bird, where its art entry says. It stays there until the thief is home, has eaten it or drops it; what it took off the ground is picked up where it lies, with no flight. A thief that is killed keeps it until the blow is seen to land, and then it flies out with the rest; one killed while the thing is still in the air drops it with the blow, too. It SHALL leave the thief in the same frame in which it is first seen on its way to the ground, so that no frame shows two of it or none, whatever the length of the frames. A creature whose art entry gives no place for it (the pelican, whose bag shuts on the fish; the remora, under the water) SHALL show the flight only. Which thing it is and whom it came from SHALL come from the host with the creature, only when it changes, and to a friend who joins later too. The rules of the theft are unchanged. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a raid crab and a coconut
 - **GIVEN** one offline player with a coconut in the bag and a raid crab that pinches them
@@ -4790,17 +4946,32 @@ What a creature takes off a player SHALL be seen on every peer going from that p
 #### Scenario: Solo, the thief is killed
 - **GIVEN** one offline player and a raid crab that carries their coconut home
 - **WHEN** they kill it with a machete
-- **THEN** the coconut is over its claws until the stroke lands, and then flies out to the ground, and there is never one in both places
+- **THEN** the coconut is over its claws until the stroke lands, and then flies out to the ground, and in no frame are there two of it or none
 
 #### Scenario: Everybody sees it
 - **GIVEN** a host, a client and a raid crab that robs the client
 - **WHEN** it walks home
 - **THEN** both peers see the same thing over its claws, from the flight on
 
+#### Scenario: A friend's blow beside it
+- **GIVEN** a thief with a coconut that one player has just killed
+- **WHEN** a friend's blow at another one a hand's breadth away is still to land
+- **THEN** the dead thief stands with the coconut until that one lands too, and only then the coconut is seen to fly out
+
 #### Scenario: Solo, off the ground
 - **GIVEN** one offline player and a land crab that comes on a fish somebody left
 - **WHEN** it takes it
 - **THEN** nothing flies, and the fish goes with the crab
+
+#### Scenario: Solo, beside the nest
+- **GIVEN** one offline player with a coconut who runs past a crab nest
+- **WHEN** a crab pinches them within a step of the nest and is home at once
+- **THEN** the coconut is seen flying from the player's hands into the mouth of the nest, and is gone there
+
+#### Scenario: Everybody sees it go in
+- **GIVEN** a host, a client and a crab that robs the client beside its nest
+- **WHEN** the crab is gone on both screens
+- **THEN** on both the coconut flies on to the nest
 
 ### Requirement: The boa goes round the one it holds
 While a hidden ambusher that keeps to its hole holds a player (the boa), it SHALL be drawn round that player, who stands in its coils, sliding there from its hole in three whole-pixel steps within 0.25 s and back the same way when it lets go. Drawing only: its place, its reach and where a blow finds it are its hole's. Every peer draws it by the player it already sees held. One that drags its prey (the crocodile) moves itself and is drawn where it is. The same with exactly 1 player, offline.
@@ -4842,7 +5013,7 @@ From the moment he is pulled up until the crossing ends, the castaway SHALL be d
 - **THEN** Papo keeps his seat and the castaway takes the next
 
 ### Requirement: What comes over the sea comes from outside the picture
-On a crossing whatever comes over the sea or goes away over it, a swell, a cutter, a boat, a rock, driftwood, a mat, a waterspout, flotsam, a thing that floats by, a bird that flies off, SHALL enter over the edge of the picture and leave over it, and SHALL NOT appear or vanish inside it. The edge is the picture's own, for any window, zoom or phone, and not the sea's the rules count by; a kick of the camera does not move it. A fish that leaves the hull (the remora shooed off, the needlefish at daybreak) swims off a few tiles and is gone there: this does not hold for it. When it reaches the vessel, and what can be met, grabbed or touched, do not change. Drawing only; the same with exactly 1 player, offline.
+On a crossing whatever comes over the sea or goes away over it, a swell, a cutter, a boat, a rock, driftwood, a mat, a waterspout, flotsam, a thing that floats by, a bird that flies off, SHALL enter over the edge of the picture and leave over it, and SHALL NOT appear or vanish inside it. The edge is the picture's own, for any window, zoom or phone, and not the sea's the rules count by; a kick of the camera does not move it. A fish that leaves the hull (the remora shooed off, the needlefish at daybreak) goes down into the sea as it swims off: in 6 steps, 2 px lower and fainter at each, until nothing of it is seen, before it is gone. The sperm whale, once its flukes stand out of the water, goes under in 6 steps too, 3 px at each. When it reaches the vessel, and what can be met, grabbed or touched, do not change. Drawing only; the same with exactly 1 player, offline.
 
 #### Scenario: Solo, a wider window
 - **GIVEN** one offline player on a crossing whose picture is wider than another's
@@ -4858,6 +5029,16 @@ On a crossing whatever comes over the sea or goes away over it, a swell, a cutte
 - **GIVEN** one offline player with a booby on the raft
 - **WHEN** a squall sends it off
 - **THEN** it flies until it is out of the picture, and is not gone over open water
+
+#### Scenario: Solo, the remora is shooed off
+- **GIVEN** one offline player who shoos the remora off the hull
+- **WHEN** it swims away
+- **THEN** it sinks and pales a step at a time, and nothing of it shows in the frame in which it is gone
+
+#### Scenario: Solo, the whale dives
+- **GIVEN** one offline player on a far crossing beside a sperm whale that has breathed
+- **WHEN** it goes down
+- **THEN** its back goes, its flukes stand up, and they are under before it is gone
 
 ### Requirement: The stern line is worked by hand
 On every peer, whoever pays out the stern line SHALL be seen casting it, from the timed hold that peer already has: the arm goes back, the float flies out astern and splashes, and the line hangs from the hand. As the line is out the float SHALL run on astern from there to its trailing place in 0.4 s; let go before that and it comes back in. When a fight ends with the line still out, the float SHALL run back out from where it was in half a second. A landed fish SHALL come out of the water at the hook with a splash. While a fish is fought, how far in it is and how far the line is loaded SHALL be drawn over everybody aboard, under the feet of whoever holds the line, or held it last in that fight. Whoever joins finds the line where it is. The holds, their times and the odds do not change. The same with exactly 1 player, offline.
@@ -4919,7 +5100,7 @@ A speech bubble SHALL choose its side (over its speaker or under them) and the w
 - **THEN** within a little more than half a second the rider's line is whole in fewer rows, and keeps them until it ends
 
 ### Requirement: Thoughts wait while something hunts
-What a player thinks aloud in their turn (the weather, the island, the smell of the red tide, what a cave looks like) SHALL wait while something hunts them: an animal within 7 tiles that chases, circles, stalks, strikes, rises off its nest or stands at bay, the crabs of a raid that is out or guards who search or chase, wherever these are on their island, or a shark that was called at sea. Whoever has the news keeps it until the hunt is over: what is no longer so by then is not said, and which way a thing lies is worked out as it is said. What waited behind another line as the hunt began waits 15 s at most and is then not said; a talk opened meanwhile holds it back as well (ui-shell "Your own head waits its turn"). A line already up stays, and what is held back does not follow a player who leaves the island. What answers a deed or warns of a danger does not wait: the dangers of ui-shell "A danger does not wait for a talk" (the king tide, the way out of a flooding cave, the last tide, the hurricane's warning and its start, a hat that a squall takes within 15 s), that the hat is gone, and what a squall is good for while the guards are ashore. These are said in their turn, after the line that is up, but for the way out of a flooding cave, which is said at once, over it; and no hunt holds any of them back; that the hurricane has passed is a thought. With exactly 1 player, offline, the same.
+What a player thinks aloud in their turn (the weather, the island, the smell of the red tide, what a cave looks like) SHALL wait while something hunts them: an animal within 7 tiles that chases, circles, stalks, strikes, rises off its nest or stands at bay, the crabs of a raid that is out or guards who search or chase, wherever these are on their island, or a shark that was called at sea. Whoever has the news keeps it until the hunt is over: what is no longer so by then is not said, and which way a thing lies is worked out as it is said. What waited behind another line as the hunt began waits 15 s at most and is then not said; a talk opened meanwhile holds it back as well (ui-shell "Your own head waits its turn"). A line already up stays, but for one that does not warn as the hurricane comes in (ui-shell "Telling the hurricane"), and what is held back does not follow a player who leaves the island. What answers a deed or warns of a danger does not wait: the dangers of ui-shell "A danger does not wait for a talk" (the king tide, the way out of a flooding cave, the last tide, the hurricane's warning and its start, a hat that a squall takes within 15 s), that the hat is gone, and what a squall is good for while the guards are ashore. These are said in their turn, after the line that is up, but for the way out of a flooding cave, which is said at once, over it; and no hunt holds any of them back; that the hurricane has passed is a thought. With exactly 1 player, offline, the same.
 
 #### Scenario: Solo, a dog in the way of a thought
 - **GIVEN** a solo player, offline, chased by a wild dog
@@ -4949,7 +5130,7 @@ What a player thinks aloud in their turn (the weather, the island, the smell of 
 #### Scenario: Solo, the storm comes in on a hunt
 - **GIVEN** a solo player, offline, on the hurricane's key with a wild dog after them
 - **WHEN** the storm comes in
-- **THEN** they say so with the dog there, once what they were saying has been read
+- **THEN** they say so with the dog there, at once if what they were saying warned of nothing, and once it has been read if it did
 
 ### Requirement: What hunts is seen through a bubble
 A speech bubble that lies over an animal in a hunt, a guard, or a shark on its pass at sea SHALL be drawn see-through enough to see them, going there and back in steps, and stay readable; at night no more than leaves what is behind it as dark as the night beside it. The marks of "Speech bubbles keep clear of the marks beside them" and the bubble's place do not change by it. With exactly 1 player, offline, the same.
@@ -4986,7 +5167,7 @@ The float of a line thrown SHALL fall on the same water on every peer: it is mea
 - **THEN** the client's game goes on, with the float where the host has it
 
 ### Requirement: Whoever lies over water lies in it
-A player downed, dragged or dead over water, on an island or off a vessel, SHALL be drawn in it on every peer: the water line crosses the lying figure so that the legs and the lower rows are covered and the face is not, the shadow goes as soon as they lie in water, and once it is deep enough to float them a ring of foam goes round it and it rises and sinks one pixel as a swimmer does. Who was up when they went down there SHALL go in with one splash; a body first seen lying in the water SHALL not. On sand the tide comes over, the figure SHALL go under step by step as the water rises, and come out as it falls. Which water it is SHALL be read under the figure as it is drawn, also when it lies off its body's place, behind whoever dragged it. At sea there is no shore between the water and a deck: who is hauled aboard while down SHALL be drawn dry on the planks in the frame this peer first hears of it, by their place or by their state, whichever comes first. Getting up in the water is a swimmer's coming up from the first frame, wherever they last stood dry: nobody stands on the water, dives in again or makes another splash, also while the body's own state has not yet said that it swims. What the body does and where it is do not change. The same with exactly 1 player, offline.
+A player downed, dragged or dead over water, on an island or off a vessel, SHALL be drawn in it on every peer: the water line crosses the lying figure so that the legs, half the chest and no more than the near cheek are covered and both eyes are not, the shadow goes as soon as they lie in water, and once it is deep enough to float them a ring of foam goes round it and it rises and sinks one pixel as a swimmer does. Who was up when they went down there SHALL go in with one splash; a body first seen lying in the water SHALL not. On sand the tide comes over, the figure SHALL go under step by step as the water rises, and come out as it falls. Which water it is SHALL be read under the figure as it is drawn, also when it lies off its body's place, behind whoever dragged it. At sea there is no shore between the water and a deck: who is hauled aboard while down SHALL be drawn dry on the planks in the frame this peer first hears of it, by their place or by their state, whichever comes first. Getting up in the water is a swimmer's coming up from the first frame, wherever they last stood dry: nobody stands on the water, dives in again or makes another splash, also while the body's own state has not yet said that it swims. Afloat, nothing of the legs nor of a skirt over them SHALL show. Beside a vessel that floats, whoever lies in the water SHALL be drawn off its sides, the whole of them, drifting out to there from where a swimmer holds on, halfway between two boards that float side by side, whoever rides them, and clear of each where the one between them is gone; one who dies there stays there and SHALL not be drawn on the deck. Who died on a deck SHALL lie in the water once it has broken; and whoever a raft that floats again comes up under SHALL lie dry on it, wherever they died. A vessel that breaks lets go of whoever is in the water beside it little by little, with no jump. A companion who dies in water SHALL lie in it in the same way, with the same line, foam and bob and no shadow. What the body does and where it is do not change. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, downed off the beach
 - **GIVEN** one offline player swimming off the beach
@@ -4996,7 +5177,7 @@ A player downed, dragged or dead over water, on an island or off a vessel, SHALL
 #### Scenario: The tide comes in
 - **GIVEN** a solo player who lies on wet sand at low tide
 - **WHEN** the water rises over the sand
-- **THEN** the line comes up over the figure a pixel at a time, with no splash
+- **THEN** the water comes up over the figure step by step, with no splash
 
 #### Scenario: Seen by the other
 - **GIVEN** a host and a client, the client's player swimming
@@ -5023,8 +5204,33 @@ A player downed, dragged or dead over water, on an island or off a vessel, SHALL
 - **WHEN** both peers draw them, their figure still over the water
 - **THEN** both show it lying in the water, and dry once it has been dragged onto the sand
 
+#### Scenario: Solo, down beside the raft
+- **GIVEN** one offline player in the water who holds on to the side of the raft
+- **WHEN** they go down there, and then die
+- **THEN** they drift out until nothing of them is over the hull, with no jump, and are still there once dead, while their body has not moved
+
+#### Scenario: Solo, a companion who dies in the sea
+- **GIVEN** a solo player whose companion swims
+- **WHEN** the companion dies
+- **THEN** they lie in the water with foam round them, their legs under it, and no shadow lies on the sea
+
+#### Scenario: Beside a friend's board
+- **GIVEN** three riders on three boards, one of them swimming toward a friend's
+- **WHEN** they go down anywhere between two boards that float side by side
+- **THEN** every peer draws them in the middle of the water between the two, over neither
+
+#### Scenario: Dead aboard a raft that breaks
+- **GIVEN** two riders on a raft, one of them dead on its planks
+- **WHEN** it breaks
+- **THEN** the dead one lies in the water with foam round them and no shadow, also for a client who joins after it
+
+#### Scenario: A raft that comes up under somebody dead
+- **GIVEN** a raft that broke, and a rider who died in the water where its deck was
+- **WHEN** a friend makes it float again
+- **THEN** the dead one lies dry on its planks, on every peer
+
 ### Requirement: The wind is not a walk
-A body on its feet that presses nothing SHALL keep its pose and the side it faces while the wind carries it: it stands, crouches or works as it did. One who stands still, seen from the side, with free hands and no gesture running, has the feet apart and planted, and on loose ground (not on rock, coral or a deck) every few pixels a few grains run off under them, down the wind. One that walks SHALL be drawn walking the way it presses, against the wind or with it. Each peer SHALL tell the two apart from what it has: the motion it draws and the wind of the hour; nothing is sent. A roof, a wall or a lee that stops the wind stops this too. "Reducir destellos" changes nothing here. The same with exactly 1 player, offline.
+A body on its feet that presses nothing SHALL keep its pose and the side it faces while the wind carries it: it stands, crouches or works as it did. One who stands still, seen from the side, with free hands and no gesture running, has the feet apart and planted, and on loose ground (not on rock, coral or a deck) every few pixels a few grains run off under them, down the wind. One that walks SHALL be drawn walking the way it presses, against the wind or with it. Each peer SHALL tell the two apart from what it has: the motion it draws and the wind of the hour; nothing is sent. A frame that takes long does not change this: a figure that is drawn on past the last word of it, ahead of the wind, SHALL be drawn standing there until the wind has come as far, and the wind SHALL be counted for all the time that is drawn, also where the frame says that less has gone by. So it holds however long a computer stops, on its own screen and on everybody else's. A roof, a wall or a lee that stops the wind stops this too. "Reducir destellos" changes nothing here. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, standing in the hurricane
 - **GIVEN** one offline player on open sand in the hurricane, facing the sea, who presses nothing
@@ -5041,8 +5247,18 @@ A body on its feet that presses nothing SHALL keep its pose and the side it face
 - **WHEN** the wind carries both
 - **THEN** each peer draws both standing
 
+#### Scenario: A long frame
+- **GIVEN** the same two in the hurricane, both standing with their backs to us
+- **WHEN** one of the computers stops, for a third of a second or for two seconds, and goes on
+- **THEN** on both screens each is drawn farther down the wind, still with their back to us, and takes no step
+
+#### Scenario: A friend who walks after a stop
+- **GIVEN** a friend who walks with the wind
+- **WHEN** the other computer stops for a second and goes on
+- **THEN** they are drawn walking again on its screen within a tenth of a second
+
 ### Requirement: Giving is seen
-While a player holds the use of something on somebody else, or holds on to hand it over, every peer SHALL draw them turned to who it is for with the thing held out in their hand: on their feet with the arm out to one who stands, on a knee beside one who lies. The arm SHALL go out and back on a beat that starts with it stretched out, and the thing SHALL be drawn over whoever takes it, from the start of the hold until it ends or is let go. The giver's own peer SHALL draw it at once and tell the host in one short message; the host SHALL check that the thing and the person are there and within reach and tell the others, and it SHALL be over by itself when no hold can still last. The host tells of no two offers of one player in less than 0.15 s: one that comes sooner SHALL wait, and be told then if it has not been let go. Whoever walks off holds nothing out. What is handed to an animal goes at a press, and to a companion at the end of a short hold: once it is given every peer SHALL draw it held out to them for about half a second, on a knee beside an animal. So it is with the thing that a companion's favour takes, wherever in the bag it was. What an animal takes in its mouth to eat aside SHALL be drawn going to its mouth, and not in the hand. It SHALL be seen on every island of the run. It gives nothing and changes no time. With exactly 1 player there is no other player to give to, and what they hand to a companion or an animal is seen the same way, offline.
+While a player holds the use of something on somebody else, or holds on to hand it over, every peer SHALL draw them turned to who it is for with the thing held out in their hand: on their feet with the arm out to one who stands, on a knee beside one who lies, and in the water treading it with an arm out on it, whoever it is for: there the thing SHALL be held over the water line, never in it, and whoever faces us, of whom only the head shows, SHALL hold it out before the ring of foam, clear of their own face. Whoever has no energy left SHALL hold it out from where they crawl. Beside somebody who is closer than the arm is long it SHALL be held between the two, under the giver's own eyes, and beside a swimmer over the height of their eyes. Two who hold something out to each other side by side SHALL each hold it nearer to themselves, so that more than half of each thing is seen. Held out to somebody above in the picture it SHALL be beside the head of the giver, on the side of whoever it is for, with more than half of it in sight, on the ground and in the water. A swimmer who holds out the only inner tube they have, the one they swim in, SHALL no longer be drawn in it: not while it is held out, nor on its way, nor after. A swimmer who comes up, ducks, swims off or goes down holds nothing out. The arm SHALL go out and back on a beat that starts with it stretched out, and the thing SHALL be drawn over whoever takes it, from the start of the hold until it ends or is let go; what is handed over SHALL stay held out until the host has answered, so that it leaves the hand ("What is won flies to the hands") or, refused, is put away. What comes to somebody who holds something out, or what they drink from a friend's hand meanwhile, SHALL NOT hide it, and SHALL NOT turn them away from the one it is for, whoever it comes from. The giver's own peer SHALL draw it at once and tell the host in one short message; the host SHALL check that the thing and the person are there and within reach and tell the others, and it SHALL be over by itself when no hold can still last. The host tells of no two offers of one player in less than 0.15 s: one that comes sooner SHALL wait, and be told then if it has not been let go. Whoever walks off holds nothing out. What is handed to an animal goes at a press, and to a companion at the end of a short hold: once it is given every peer SHALL draw it held out to them for about half a second, on a knee beside an animal. So it is with the thing that a companion's favour takes, wherever in the bag it was. What an animal takes in its mouth to eat aside SHALL be drawn going to its mouth, and not in the hand. It SHALL be seen on every island of the run. It gives nothing and changes no time. With exactly 1 player there is no other player to give to, and what they hand to a companion or an animal is seen the same way, offline.
 
 #### Scenario: Water for a friend
 - **GIVEN** a host and a client standing together, the client bleeding and the host not
@@ -5064,6 +5280,26 @@ While a player holds the use of something on somebody else, or holds on to hand 
 - **WHEN** they hand food to one and then to the other
 - **THEN** each time the player is drawn turned to them with the food held out for about half a second, on a knee for the dog
 
+#### Scenario: Solo, bait for a shark
+- **GIVEN** one offline player who swims with the sleeping bait in hand and a shark that comes near
+- **WHEN** the shark takes it
+- **THEN** the player is drawn turned to it, an arm out on the water and the bait held over the water line, the ring of foam whole
+
+#### Scenario: Solo, a shark below
+- **GIVEN** the same player, and the shark comes from the lower side of the picture
+- **WHEN** it takes the bait
+- **THEN** the player is drawn facing us with the bait held out before the ring of foam, their eyes and their mouth in sight
+
+#### Scenario: A friend who is down in the sea
+- **GIVEN** a host and a client in deep water, the client's player down
+- **WHEN** the host holds the use of a home-made serum on them
+- **THEN** both peers draw the host treading water, turned to them, with the bottle held out over the water until they come up
+
+#### Scenario: Refused
+- **GIVEN** a client who hands the host a coconut, and a host who has just filled their bag
+- **WHEN** the host refuses it
+- **THEN** on every peer the coconut is held out until the answer and then put away, and flies nowhere
+
 #### Scenario: On the next island
 - **GIVEN** a host and a client who have landed on an island
 - **WHEN** one of them gives the other something
@@ -5084,8 +5320,38 @@ While a player holds the use of something on somebody else, or holds on to hand 
 - **WHEN** a fifth of a second has gone by
 - **THEN** every other peer draws the client with it held out
 
+#### Scenario: Solo, to somebody above
+- **GIVEN** one offline player with a hungry companion right above them in the picture
+- **WHEN** they hand the companion a coconut
+- **THEN** the player is drawn from behind with the coconut beside their head, more than half of it in sight
+
+#### Scenario: Solo, with no energy left
+- **GIVEN** one offline player with no energy, who crawls, and a stray dog beside them
+- **WHEN** they give the dog something to eat
+- **THEN** it is seen held out to the dog for the same half second, as low as from a crouch
+
+#### Scenario: A drink while giving
+- **GIVEN** a host with a full bag who holds a coconut out to a client, and the client hands them a cup
+- **WHEN** the host drinks it
+- **THEN** on both peers the coconut stays in sight in the host's hand, and the host turned to the client
+
+#### Scenario: Three in a row
+- **GIVEN** a host between two clients, holding a coconut out to the one on the right
+- **WHEN** the one on the left hands or throws them a fish
+- **THEN** on every peer the host stays turned to the right with the coconut held out, and the fish comes into their hand on the left
+
+#### Scenario: The tube they swim in
+- **GIVEN** a client who swims in the one inner tube they have, and a host who swims beside them
+- **WHEN** the client holds the tube out and hands it over
+- **THEN** on every peer it is in the client's hand, then on its way, and in no frame round the client too
+
+#### Scenario: One of two tubes
+- **GIVEN** a client who swims with two inner tubes in the hand
+- **WHEN** they give or throw one to the host
+- **THEN** on every peer the other stays round them in every frame
+
 ### Requirement: What is put in goes out of the hands
-What a player puts somewhere SHALL be drawn going out of their hands to the place where it will lie, on every peer: materials into a build site or a raft job, food onto a fire's sticks, the pot onto a fire and what goes into the pot, food onto the drying rack, a stack into the raft's locker, wood into a fire or into the raft's stove, bait into a nasa. Each kind SHALL be drawn once however many go in, one after another a tenth of a second apart, in whole pixels and at its own size, and the body of whoever puts it in SHALL bend, turned to the thing it goes into. The place SHALL show the thing only once it has landed, and only what is really in it, and what answers to it waits for it too: a low fire leaps, flames come round the pot on a stove and a nasa shows its bait when the thing is there, not while it is on its way; on a build site or a raft job it lands with a small puff of the ground's dust. From a player who faces away from us it SHALL come out from behind their figure, and it SHALL never pass behind what it goes into. A heavy find goes in from where it lies. The rules have the thing at once, as before, and nothing waits for the picture: what is taken back before it lands is not drawn there. A peer that was not there when it was put in sees it lying there with no flight. All of it is the same with exactly 1 player, offline.
+What a player puts somewhere SHALL be drawn going out of their hands to the place where it will lie, on every peer: materials into a build site or a raft job, food onto a fire's sticks, the pot onto a fire and what goes into the pot, food onto the drying rack, a stack into the raft's locker, wood into a fire or into the raft's stove, bait into a nasa. Each kind SHALL be drawn once however many go in, one after another a tenth of a second apart, in whole pixels and at its own size, and the body of whoever puts it in SHALL bend, turned to the thing it goes into. Whoever walks on meanwhile SHALL neither turn nor bend, and it leaves their hand on the side they go; one who crouches is bent already and only turns. The place SHALL show the thing only once it has landed, and only what is really in it, and what is seen to answer to it waits for it too, while its sound comes with the press: a low fire leaps, flames come round the pot on a stove and a nasa shows its bait when the thing is there, not while it is on its way; on a build site or a raft job it lands with a small puff of the ground's dust. From a player who faces away from us it SHALL come out from behind their figure; where what it goes into is drawn over them, as a fire they stand on is, it goes over them too, also when they step onto it or off it meanwhile; and where the place is no higher than their head, so that their back would hide the whole way, it SHALL go up over the head and down into its place. It SHALL never pass behind what it goes into. A heavy find goes in from where it lies, at the same moment as the first thing from the bag. The rack SHALL show one catch hanging for each thing on it, up to four, the same picture whatever it is. The rules have the thing at once, as before, and nothing waits for the picture: what is taken back before it lands is not drawn there. A peer that was not there when it was put in sees it lying there with no flight. All of it is the same with exactly 1 player, offline.
 
 #### Scenario: Solo, the first materials
 - **GIVEN** a 1-player run, offline, at the marked raft site with two tubes, four boards and three ropes in the bag
@@ -5131,6 +5397,16 @@ What a player puts somewhere SHALL be drawn going out of their hands to the plac
 - **WHEN** a client joins after materials went into the site
 - **THEN** they lie in it with no flight and no puff
 
+#### Scenario: Solo, cooking on the fire they stand on
+- **GIVEN** a solo player whose feet are on a lit fire
+- **WHEN** they put a fish on its sticks or in its pot
+- **THEN** the fish is before their body all the way, and hangs there before it
+
+#### Scenario: Solo, into the raft's box from below
+- **GIVEN** a solo player who stands right below the raft's locker, their back to us
+- **WHEN** they stow a coconut
+- **THEN** it goes up over their head and down into the mouth of the box, and the lid shows it once it is in
+
 ### Requirement: What a crab says stands over its name
 What a dead friend says as a crab SHALL stand over the name the crab wears, with a load on its back or without, so that both can be read and it is seen whose words they are. With exactly 1 player there is no such crab, and what signs and the coast guard say stays where it was.
 
@@ -5151,3 +5427,241 @@ The green cross that goes up beside a player a companion looks after SHALL start
 - **GIVEN** a client that draws a friend a few pixels from where the host has them
 - **WHEN** a companion looks after that friend
 - **THEN** the cross goes up beside the figure the client sees
+
+### Requirement: Whoever is in a guard's boat sits in it
+Whoever is in the squad's dinghy or on the launch's deck, a captive or a swimmer hauled aboard, SHALL be drawn on every peer as a figure in the boat's own drawing, in their own look and clothing colours: over the hull and behind its near side, moving with it to the pixel, seated. A swimmer the launch pulls out of the sea SHALL be seen lifted over its side from where they swam, in at least three pictures, and then sit. On every peer that has them seated, whoever is freed from the beached dinghy SHALL get out over a side of its hull in the steps the squad gets in by, a dry side when there is one and one where nobody stands (whoever sits in the boat stands on neither), whoever is down lifted over it as they sat, their eyes shut, and be drawn standing beside it for as long as their place is in it; when they walk they go round the hull to their own place, never through it, and from one frame to the next they never jump, also when they run off in the instant they are freed. Caught again beside it, they get in from where they stand. Whoever is in a boat keeps their place in it for as long as they are there, whoever else gets out. If the boat goes meanwhile they are at their own place. The boat never opens round them, as it does for whoever is hidden behind it; once they are clear of it, or it is gone, pictures open round them again as round anybody. It is drawing only.
+
+#### Scenario: Solo, in the dinghy
+- **GIVEN** exactly one offline player seated in the beached dinghy
+- **WHEN** the frame is drawn
+- **THEN** the hull has no hole, the player sits over it and behind its near side, and their own body is not drawn a second time
+
+#### Scenario: Solo, hurried off beside the hull
+- **GIVEN** exactly one offline player on the rope beside the beached dinghy, not in it yet
+- **WHEN** the scene is hurried to its end and the party lands on the next island
+- **THEN** they are seen through a house they walk behind there
+
+#### Scenario: Solo, hauled aboard
+- **GIVEN** exactly one offline player whom the launch hauls out of the water
+- **WHEN** it has them
+- **THEN** they are lifted from the water over its side, sit on its deck, and do not walk on the spot while it sails
+
+#### Scenario: A client sees the same
+- **GIVEN** a host and a client, the client's player hauled aboard
+- **WHEN** both draw the boat
+- **THEN** both show the client's figure on the deck in the client's colours
+
+#### Scenario: Solo, freed in the dinghy
+- **GIVEN** exactly one offline player seated in the beached dinghy, with dry sand on one side of it
+- **WHEN** they are freed, stand still, and then walk off past the other side
+- **THEN** they climb out over the dry side in several pictures, stand beside the hull with their own figure whole, go round it as they walk, and at no moment has the hull a hole
+
+#### Scenario: Solo, off at once
+- **GIVEN** exactly one offline player seated in the beached dinghy
+- **WHEN** they are freed and run off from that very instant, to whichever side
+- **THEN** they climb out over the side they began to, go round the hull when it lies between, are with their own place in a second or so, and from one frame to the next never jump
+
+#### Scenario: Solo, caught again beside it
+- **GIVEN** exactly one offline player who was freed from the beached dinghy and stands beside it
+- **WHEN** they are caught there again
+- **THEN** they climb back in from where they stand, on their feet or down, and sit in it once
+
+#### Scenario: Two captives in one boat
+- **GIVEN** a host and a client, both seated in the dinghy, or both on the launch's deck
+- **WHEN** one of them is freed, and caught again
+- **THEN** on both screens the other stays where they sit all the while, and nobody sits on anybody
+
+#### Scenario: Freed by a friend
+- **GIVEN** a host and a client, either of them seated in the dinghy
+- **WHEN** they are freed
+- **THEN** both screens show them climb out over the same side
+
+### Requirement: The launch comes from the open sea
+When a patrol boat begins its lap, ends it, or is sent home, every peer that watches SHALL draw it sail in from the open sea or out to it, over one to two seconds, in whole pixels and even steps, with its lamp and its light on the water. The boat's rule does not change: it is at its place when its lap begins, its light catches nobody on its way, and it is out of play from the instant it leaves. A launch that a raft's start calls from out of sight is at its place by its rule at once, and SHALL be drawn sailing in to it all the same, its dinghy coming with it at its side and showing no sooner than it. A peer that first sees a boat already there draws it there. Its dinghy SHALL be let down at a side of its hull, be taken up there again, and be at the landing when it always was. On neither way does it go through the launch: with the hull between them and the beach they row round an end of it, by the shortest way over water, whatever the tide is as one looks, out the way they came in, and a peer that first sees the dinghy half way sees it on that same way.
+
+#### Scenario: Solo, it comes and goes
+- **GIVEN** exactly one offline player on the beach, looking at the sea where the launch's lap begins
+- **WHEN** the lap begins, and when it ends
+- **THEN** the launch is seen to sail in and to sail out, and from one frame to the next it is never simply there or gone
+
+#### Scenario: Solo, called by a raft
+- **GIVEN** exactly one offline player on the beach by day, the launch away
+- **WHEN** it sees them start the raft, and docks
+- **THEN** it is seen to sail in from the open sea with its dinghy beside it, and the squad lands when it always did
+
+#### Scenario: Solo, a squall
+- **GIVEN** exactly one offline player who watches the launch as a squall breaks
+- **WHEN** its captain calls everybody back and it goes home
+- **THEN** it sails out to the open sea with its light, and its rule is out of sight from the instant it was before
+
+#### Scenario: Solo, the dinghy goes down
+- **GIVEN** exactly one offline player whose fire brings a squad
+- **WHEN** the launch lowers its dinghy
+- **THEN** it shows beside the hull, whole and dry, and rows from there
+
+#### Scenario: Solo, a beach north of the launch
+- **GIVEN** exactly one offline player on a beach whose launch lies off it to the south
+- **WHEN** its dinghy brings the squad in and takes it back, with the player in it or not
+- **THEN** it rows round an end of the launch both times, and nobody in it is ever hidden by the hull or drawn on its deck before they climb aboard
+
+#### Scenario: A guest looks up half way
+- **GIVEN** a host and a client who first sees the dinghy in the middle of its way
+- **WHEN** both draw it
+- **THEN** it is at the same place on both, its bow to the same side
+
+### Requirement: Soldiers stand in the water they are in
+Every peer SHALL draw a shore soldier, the squad's crew at its boat, and a captive led on their feet, sunk to the depth of the water where they stand, by the same rule as a player: wading in the shallows, swimming where it is deep, a ring on the water round them and no shadow on it. It is drawing only.
+
+#### Scenario: Solo, the bar under water
+- **GIVEN** exactly one offline player on a sandbar that a spring tide has covered, with a squad ashore
+- **WHEN** a soldier crosses the shallows
+- **THEN** its legs are under the water, a ring goes with it and it throws no shadow; on dry sand it stands on its shadow as before
+
+#### Scenario: Solo, led through the high water
+- **GIVEN** exactly one offline player, caught while the tide covers the sand
+- **WHEN** the soldier leads them to the dinghy
+- **THEN** they go through the water as deep as the soldier does, and never on top of it
+
+### Requirement: The hurricane is seen to take what it takes
+As the hurricane comes in, each thing it takes SHALL be seen going on every screen that has it in view, for between one and two seconds: an untied raft rises, comes apart and goes in pieces over the ground into water near it, a way with the wind counting as some tiles nearer than one across or against it (with none within 8 tiles they are blown off with the wind and thin away), with planks and splinters flying and spray where a piece meets the sea; a rain catcher and a solar still tumble the same way, turned by quarters; a boat lost to it drifts out and thins away. Pieces SHALL move in whole pixels, at most 12 steps a second. The site that takes the raft's place SHALL be drawn once the raft has gone. Drawing only: what is taken is taken, and the site can be used, at the same moment as ever. Off the screen nothing is drawn, and a peer whose screen comes to the island later sees it as it is. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, the raft that was not tied
+- **GIVEN** one offline player beside an untied raft on the storm key
+- **WHEN** the hurricane comes in
+- **THEN** the raft lifts, breaks and goes into the sea in pieces, and the empty site is seen after it
+
+#### Scenario: The family's boat
+- **GIVEN** a host and a client who have the family's untied boat in view
+- **WHEN** the hurricane comes in
+- **THEN** both see it drift out to sea and thin away within two seconds, and neither can use it from the first of them
+
+#### Scenario: Solo in the house, the raft out of view
+- **GIVEN** one offline player whose view does not reach the raft
+- **WHEN** the hurricane takes it
+- **THEN** nothing is drawn for it, and when they come back the empty site is there
+
+### Requirement: A tied raft looks tied
+A raft tied down against the hurricane SHALL be drawn with ropes from its corners to pegs on the land round it, under whoever walks there, for as long as it is tied, on every peer, a joiner's and a kept run's too. No peg SHALL stand in the sea. The same with exactly 1 player, offline.
+
+#### Scenario: Solo ties the raft
+- **GIVEN** one offline player who has just finished tying the raft down
+- **WHEN** they look back at it
+- **THEN** ropes hold it to pegs in the sand, and they are there until it sails
+
+### Requirement: The boat's tarp goes on in a puff
+When a carrier that lies in view changes its picture because the work on it is done (the family's boat tied down under its tarp), a puff of dust, the one of any finished work, SHALL open on it on every peer. One that is so already when the island is first drawn SHALL open none.
+
+#### Scenario: Solo ties the family's boat
+- **GIVEN** one offline player at the end of the hold on the family's boat
+- **WHEN** the tarp and the ropes are on it
+- **THEN** the puff opens on the boat in the same frame
+
+### Requirement: What is over a figure goes where the figure is
+What is written or marked over a player (the name tag, a speech bubble and its tail, the change floats, the marks over the head, the dots of one who sees what is not there, the chevron over one who is down, a prompt over them) SHALL stand over the figure as it is drawn, not over its place in the rules, wherever the two part: dragged, on the way over the side and back, held on to a hull, led on a rope, in a guard's boat or beside it, or swimming beside a hull whose picture is wider than its deck. What is written or marked over a creature (the scrap and the marks of a note, the window of a call) SHALL go with its figure by the same rule: over a soldier at the side of his boat, not over the middle of its hull. The rock of the sea is left out, so no words go up and down with it. Drawing only; the same with exactly 1 player, offline.
+
+#### Scenario: Solo, beside the raft
+- **GIVEN** one offline player in the water against the raft's side, drawn 12 px or more off their place
+- **WHEN** they say something
+- **THEN** the bubble's tail points at their head and not at the planks
+
+#### Scenario: Solo, a soldier waits at the dinghy
+- **GIVEN** exactly one offline player in hiding who watches a soldier stand at the side of the beached dinghy
+- **WHEN** they take notes of him, and when he calls out
+- **THEN** the scrap, the mark of his note and the tail of his window are over him, and nothing hangs over whoever sits in the boat
+
+### Requirement: A light on the sea goes with what it is on
+By night the pool of clear water round a rock, a piece of driftwood or flotsam SHALL be where that thing is drawn: one that has struck a hull and is pushed aside takes its pool along, driftwood that came apart has none once its halves are under, and a shove of the sea slides the pools with all the rest. Drawing only; the same with exactly 1 player, offline.
+
+#### Scenario: Solo, a rock at night
+- **GIVEN** one offline player on a night crossing whose raft a rock strikes
+- **WHEN** it is thrown aside and goes on astern
+- **THEN** the pool of clear water is round it all the way, and none runs beside it over empty water
+
+#### Scenario: Solo, driftwood at night
+- **GIVEN** one offline player on a night crossing whose raft a piece of driftwood strikes
+- **WHEN** its halves have gone under
+- **THEN** no pool of clear water is left over the empty sea
+
+### Requirement: The sea takes what it reaches
+What lies on the ground that a rising sea takes for good (the hurricane's surge, the king tide, the high tide that takes a pool's catch back) SHALL be drawn where it lies, whole, for as long as any of the ground under it that the sea takes is drawn dry, and SHALL go under as the drawn edge of the water gets to it, wherever in its cell it lies, by the water or by the land; ground beside it that stays dry SHALL NOT hold it back. It goes in three steps of 0.15 s, lower at each, with what is under the water line cut off, its foot on that line, in whole pixels, with no shadow and no sparkle. It SHALL NOT be gone in one frame, neither from dry sand nor from the open sea. A pool is water already: its catch goes down as the tide turns. What is on its way there from a hand, or still waits for the swing that throws it, comes down first and goes under after.
+A lamp or a torch that burns there SHALL go out with its first step down: its flame is gone in that frame, and its pool and the clear place it opens in the night close in steps as those of any light that goes out. None of them SHALL be drawn on the open sea, nor come on again when the host takes the thing. Every rule reads the light as before, until the host takes it.
+Each peer SHALL draw this by its own edge, with nothing sent, for the things that the rules' turn found there: those that do not float. One who comes in as a ring goes under SHALL see go what that ring takes, and what lies on the rings before it stay. A thing SHALL be offered to a player until it has gone under on their own screen, and not after; whoever picks it up before has it. A guest's press is the host's to judge, by what lies there and not by its own drawing: a guest can still take a thing that has gone under on their screen until the host takes it, and only their prompt stops. What goes under and is not taken after all SHALL be seen again, whole. The everyday tide, which takes nothing from its band, and the final bar's flood leave things lying as before. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, a rope on the second ring
+- **GIVEN** one offline player on the storm key in the hurricane, with a rope and a tied bundle lying on the second ring
+- **WHEN** the surge takes that ring
+- **THEN** the rope lies there whole, and can be picked up, until the edge of the sea is over it; then it goes down in three steps and is gone, and the bundle stays
+
+#### Scenario: Solo, a lamp on the second ring at night
+- **GIVEN** one offline player on the storm key in the hurricane at night, with a lit chismosa set down on the second ring
+- **WHEN** the surge takes that ring
+- **THEN** it burns until the edge of the sea is over it, its flame is out with its first step down, its light closes round it, and the open sea is dark there from then on
+
+#### Scenario: Solo, the king tide's edge comes first
+- **GIVEN** one offline player on a king-tide run's sandbar, with a rope by the water and a cloth well up the sand
+- **WHEN** the edge of the king tide comes in over them, in the seconds before 15:00 and after it
+- **THEN** the rope goes under first and the cloth when the edge gets to it, and neither is seen lying whole on the sea
+
+#### Scenario: Solo, a lamp by the water's side of its cell
+- **GIVEN** one offline player on the storm key in the hurricane at night, who sets a chismosa down with their feet almost in the water, on the second ring, and another two steps farther in
+- **WHEN** the surge takes that ring
+- **THEN** the first goes under as soon as no dry ground is drawn under it, though most of its cell is still dry, and the second burns on until the edge has got to it too
+
+#### Scenario: Solo, a rope beside the ground that stays
+- **GIVEN** one offline player on the storm key in the hurricane, with a rope set down on the landward side of the last cells that the second ring takes
+- **WHEN** the surge takes that ring, and the computer stops for a second while the edge runs in
+- **THEN** the rope begins to go under as the edge gets to where it lies, though the sand behind it stays dry, and is not gone whole from the sand when the host takes it
+
+#### Scenario: Solo, a rope let go of as the sea comes
+- **GIVEN** one offline player in the king tide, with the edge of the sea just over the sand before them
+- **WHEN** they let a rope go there
+- **THEN** it is seen whole on its way down, lies there, and goes under then
+
+#### Scenario: Solo, a tide that does not come
+- **GIVEN** the same player, with a rope that has gone under before the turn
+- **WHEN** the turn does not come after all
+- **THEN** the rope is seen again where it lay, whole
+
+#### Scenario: Two screens
+- **GIVEN** a host and a guest on the storm key, whose edges are not at the same place in the same frame
+- **WHEN** the surge takes a ring with a rope and a cloth on it, and the guest's player picks up the cloth before the water gets there
+- **THEN** each screen shows the rope going under, and a lamp beside it going out, as its own edge gets to them, the cloth is the guest's, and the rope is gone on both when the host takes it
+
+### Requirement: One rope, to the soldier who leads
+Whoever is led on a rope ("Captives are led on their feet") SHALL be drawn with one rope at most, and it goes to the soldier who has them: another of the squad who comes past, however near, gets none, and a soldier who leads somebody never holds the rope of another captive too. So it is from the catch to the dinghy, also while the squad goes back to its boat. A guest is not told who leads. It draws the rope to the one it saw lead them, else to the one who is as far from them as whoever is led follows, and never to two; when he walks off and another fits better, the rope is the other's. It is the same with exactly one player and with frames of any length.
+
+#### Scenario: Solo, another one comes past
+- **GIVEN** exactly one offline player just caught, and a second soldier who had run up to them too
+- **WHEN** the squad goes back to its boat and the second one, who drags nobody, walks past them
+- **THEN** there is one rope all the way, from their hands to the soldier who caught them
+
+#### Scenario: A guest who saw nothing of the catch
+- **GIVEN** a host and a client who first sees the squad on its way back, a soldier who leads nobody beside the captive
+- **WHEN** he goes on ahead
+- **THEN** the client has drawn one rope at every moment, and in the end it goes to the soldier who leads on the host's screen
+
+#### Scenario: Two in one file
+- **GIVEN** a host and a client who are both caught, a few pixels from each other, by two soldiers of one squad
+- **WHEN** they are led to the dinghy in one file, and the squad is called back on the way
+- **THEN** on both screens each captive has one rope at every step, each soldier holds one, and on the host's it goes to the soldier who leads them
+
+### Requirement: Nobody sits in a guard's boat in the colours of a blow
+Whoever gets into a guard's boat, or is hauled aboard, in the moment after a blow SHALL be drawn whole in it from the first picture ("Whoever is in a guard's boat sits in it"): the white, the blink and, with "Reducir destellos", the red of the blow stay with their own figure, which rests meanwhile, and end there. It is drawing only.
+
+#### Scenario: Solo, bitten just before
+- **GIVEN** exactly one offline player in the water whom a shark has bitten a quarter of a second ago
+- **WHEN** the launch hauls them aboard
+- **THEN** their figure is seen on the deck in every picture, in its own colours, with "Reducir destellos" on or off
+
+### Requirement: You are seen through a friend's words
+A speech bubble of another player that lies over the drawn body of the player whose screen it is SHALL be drawn as see-through as one over what hunts, going there and back in the same steps, and stay readable. In the dark it therefore stays as strong as the night is, so that no window of daylight opens round the words, and the figure shows only faintly. The player's own bubble, and what the people of the island say, do not change by it, nor does any bubble's place. With exactly 1 player, offline, no other player speaks and no bubble thins out by this.
+
+#### Scenario: A friend is hungry while you work
+- **GIVEN** two players by day, one three tiles below the other, who builds the raft
+- **WHEN** the one below says a line of three rows and it lies over the builder
+- **THEN** on the builder's screen the figure is seen through the plate within 0.15 s and the words are read; on the speaker's own screen the plate is whole
+
+#### Scenario: Solo, one's own words
+- **GIVEN** a solo player, offline
+- **WHEN** they say something and the bubble hangs over or under them
+- **THEN** its plate is whole

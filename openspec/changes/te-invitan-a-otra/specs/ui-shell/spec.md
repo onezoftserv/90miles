@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: What a stop costs
-"Guardar y salir" SHALL say first how many whole minutes this island has been played since it was reached or gone back to, or, under 3 minutes, that there is no better moment. A player who has played 25 minutes since they sat down, or since they last read it, SHALL read once, 8 seconds after an island begins, that it is a good moment to stop: the host and a solo player that everything up to there is saved, a guest that the host is who saves. It is not said while an invitation waits or is being asked about: the question ("An invitation during a run") says the same with something to choose.
+"Guardar y salir" SHALL say first how many whole minutes this island has been played since it was reached or gone back to, or, under 3 minutes, that there is no better moment. A player who has played 25 minutes since they sat down, or since they last read it, SHALL read once, 8 seconds after an island begins, that it is a good moment to stop: the host and a solo player that everything up to there is saved, a guest that the host is who saves. While another window's run is in the file, so that nothing of this one is kept, the host or the solo player of this window SHALL NOT be told so, and it stays owed until the next island. A guest's game does not know what the host's file holds, so a guest reads their own line as always. It is not said while an invitation waits or is being asked about: the question ("An invitation during a run") says the same with something to choose.
 
 #### Scenario: Solo, 22 minutes in
 - **GIVEN** exactly 1 player, offline, 22 minutes into an island
@@ -12,6 +12,11 @@
 - **GIVEN** a host whose party landed a minute ago
 - **WHEN** they pick "Guardar y salir"
 - **THEN** the window begins "Acaban de llegar a esta isla: es el mejor momento."
+
+#### Scenario: Solo, a second window
+- **GIVEN** exactly 1 player, offline, 25 minutes into a run whose file another window holds
+- **WHEN** an island begins
+- **THEN** nothing says that it is saved up to there; once the file is free, the next island says so
 
 #### Scenario: Landing with an invitation waiting
 - **GIVEN** exactly 1 player, offline, 30 minutes since they sat down, and an invitation that came at sea

@@ -118,11 +118,11 @@ While it blows:
 - **The dark.** The island is as dark as night under the storm's tint, whatever the clock says; the fire's pool and a player's own sight still light it.
 - **The wind** pushes every exposed player downwind (player-movement "The hurricane's wind").
 - **The harm.** Every exposed player loses health (survival-meters "The hurricane's harm").
-- **The surge.** The sea climbs the island's land by rings, a ring being the land cells at the same Chebyshev distance from the island's built water: ring 1 at 40 s, ring 2 at 80 s and ring 3 at 120 s into the storm ("water rises 3 tiles over 2 minutes"), and goes back down, ring 3 at 180 s, ring 2 at 210 s and ring 1 at 240 s, when the storm ends. A flooded cell is shallows on every peer for movement and drawing while it is under; a player on it wades or swims, a pit on it shelters no one, a lit fire on it goes out and a pick-up lying on it is swept away (gone, on every peer) unless it floats (a tied bundle, a cooler), which stays where it lies. When the water goes down the cell is the ground it was (the tide band follows the tide again).
+- **The surge.** The sea climbs the island's land by rings, a ring being the land cells at the same Chebyshev distance from the island's built water: ring 1 at 40 s, ring 2 at 80 s and ring 3 at 120 s into the storm ("water rises 3 tiles over 2 minutes"), and goes back down, ring 3 at 180 s, ring 2 at 210 s and ring 1 at 240 s, when the storm ends. A flooded cell is shallows on every peer for movement and drawing while it is under; a player on it wades or swims, a pit on it shelters no one, a lit fire on it goes out and a pick-up that lay on it as it flooded is swept away (gone, on every peer) four seconds later, or as the water goes down if that is sooner, unless it floats (a tied bundle, a cooler), which stays where it lies. Until the edge of the sea has got to it and it has gone under (art-pass "The sea takes what it reaches") it can be picked up. When the water goes down the cell is the ground it was (the tide band follows the tide again).
 - **What breaks.** When it comes in, every lit fire goes out (roofed or not), the host tears away every solar still and rain catcher (gone, on every peer, what they held with them), and smashes a raft that is not tied down (escape-routes "Tying the raft down"); a tied raft loses the hurricane's damage to a tied raft. Things lying on the ground stay unless the surge reaches them.
 - **Shelter.** A player standing on a roofed cell (the family's house) or in a pit that is not under water is sheltered: no wind, no harm.
 
-When it passes (the trade wind comes in), the host lays again every pick-up of the island that refills after a squall, as a squall's end does, and lays every pick-up that refills after the hurricane (the wreck field's) at three times its laid count. The sea is closed to launches from the landing until the hurricane has passed (escape-routes "The sea closed by the hurricane"). A run that reaches the storm key again by a restart of the island gets its hurricane again. With exactly 1 player, offline, the lone player is warned, shelters, and waits it out the same way; nothing needs a teammate.
+By the time it passes (the trade wind comes in), the host has laid again every pick-up of the island that refills after a squall, as a squall's end does, and every pick-up that refills after the hurricane (the wreck field's) at three times its laid count, each once and none before the surge's first fall ("What the storm leaves is uncovered"). The sea is closed to launches from the landing until the hurricane has passed (escape-routes "The sea closed by the hurricane"). A run that reaches the storm key again by a restart of the island gets its hurricane again. With exactly 1 player, offline, the lone player is warned, shelters, and waits it out the same way; nothing needs a teammate.
 
 #### Scenario: Sheltered behind the dune
 - **GIVEN** the hurricane night has started with players standing in pits dug in the dune
@@ -157,7 +157,12 @@ When it passes (the trade wind comes in), the host lays again every pick-up of t
 #### Scenario: Solo, a bundle on the first ring
 - **GIVEN** one offline player who left a rope and a tied bundle on the storm key's first ring
 - **WHEN** the surge floods it
-- **THEN** the rope is gone and the bundle is there
+- **THEN** the rope is gone within four seconds and the bundle is there
+
+#### Scenario: Solo, in time
+- **GIVEN** one offline player beside a rope on the first ring as the surge floods it
+- **WHEN** they pick the rope up before the edge of the sea has got to it
+- **THEN** the rope is theirs and the sea takes nothing from them
 
 ### Requirement: Weather sync
 Weather state and phase SHALL be host-authoritative and synced to clients on change and on join.
@@ -772,12 +777,12 @@ On about one run in five, decided by the run seed, the reef islands SHALL carry 
 - **THEN** they say it again, for this cay
 
 ### Requirement: The king tide
-On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from 15:00 to 03:00 (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, except what floats (a tied bundle, a cooler), which stays where it lies. Each player ashore SHALL hear it coming once before each king tide, after any screen that is over the run, in words that are true at that hour: the first time on an island the full moon was last night, and from the second on the tide comes again (`marea_viva_again`), with no word of last night; whoever is dead or down reads only that it comes (ui-shell "The clocks of the shore on show"). Any other island and any other run SHALL be unchanged.
+On about one run in four, decided by the run seed, the sandbar SHALL be under a king tide for the party's stay: each day from 15:00 to 03:00 (half of the day) every sand cell more than one tile from a palm, the hut, the bench, the raft's site, the chest, a drinking spot or a tide pool SHALL be shallow water on every peer, and the low tide SHALL not uncover the shore in that time. As it comes in, what lies on the flooded sand (pick-ups, a pit's stash) SHALL wash away, each pick-up as the edge of the water gets to it (art-pass "The sea takes what it reaches") and all of them for good four seconds after 15:00, except what floats (a tied bundle, a cooler), which stays where it lies. Each player ashore SHALL hear it coming once before each king tide, after any screen that is over the run, in words that are true at that hour: the first time on an island the full moon was last night, and from the second on the tide comes again (`marea_viva_again`), with no word of last night; whoever is dead or down reads only that it comes (ui-shell "The clocks of the shore on show"). Any other island and any other run SHALL be unchanged.
 
 #### Scenario: A lone player keeps their things by the palms
 - **GIVEN** one offline player on a king-tide run on the sandbar, with a rope left on open sand and another by a palm
 - **WHEN** the king tide comes in at 15:00
-- **THEN** the open sand is water, the rope on it is gone and the rope by the palm is still there
+- **THEN** the open sand is water, the rope on it has gone under as the edge got to it and is gone, and the rope by the palm is still there
 
 #### Scenario: The sand comes back
 - **GIVEN** the same island under the king tide
@@ -829,12 +834,12 @@ Only an island whose layout the king tide covers SHALL have flood ground, even w
 - **THEN** it has no flood ground and does not flood
 
 ### Requirement: Tide pools follow the tide
-Each time the tide turns low and no king tide holds the water in, each tide pool not already holding its catch SHALL roll `pool_catch_chance` (0.2) and, on a hit, hold one raw crab to pick up. When the tide turns high, every catch left in a pool SHALL be taken back.
+Each time the tide turns low and no king tide holds the water in, each tide pool not already holding its catch SHALL roll `pool_catch_chance` (0.2) and, on a hit, hold one raw crab to pick up. When the tide turns high, every catch left in a pool SHALL be taken back: it goes down in its pool (art-pass "The sea takes what it reaches") and is gone four seconds after the turn. A crab that a player set down in a pool is not a catch and stays.
 
 #### Scenario: A lone player at low tide
 - **GIVEN** one offline player on the sandbar, and every pool's roll a hit
 - **WHEN** the tide turns low
-- **THEN** each pool holds one raw crab, and when the tide turns high the ones not picked up are gone
+- **THEN** each pool holds one raw crab, and when the tide turns high the ones not picked up go down in their pools, in steps, and are gone
 
 #### Scenario: The king tide
 - **GIVEN** a king-tide run's sandbar while the flood is in
@@ -1125,3 +1130,51 @@ As a weather starts, the words over a player's head about what it is good for SH
 - **GIVEN** a player who died and watches a friend
 - **WHEN** a squall starts
 - **THEN** no bubble of theirs shows, and the window reads its name
+
+### Requirement: What the storm leaves is uncovered
+What the hurricane leaves on ground its surge covers SHALL be laid as the water leaves that ground, ring by ring, and drawn on each screen, and offered to that screen's own player, once the water's edge has passed it. What it leaves farther in SHALL be laid from the surge's first fall on, each find as soon as no player has its place in view (a crab from where it walks), and at the latest as the storm passes, when one that is still in view is seen dropped there by the last gust. Nothing is laid twice for one storm, also where a player has taken it before the storm is over. What the island lays while the surge stands over its place (a run gone on with, a friend who joins) SHALL be drawn and offered in the same way, once the water's edge has passed it, and never on the standing sea. While the sea is drawn over a find nothing tells of it: a pointed mark does not name it, no sign or palm opens round it, no crab lifts it and no nudge of the dead moves it: they reach only what the host has out of the water. What a player sets down, lays from their hands or lets fall where the water's edge still is SHALL be seen at once, and so SHALL every pick-up of an island they land on next. The same with exactly 1 player, offline.
+
+#### Scenario: Solo on the beach as the sea goes down
+- **GIVEN** one offline player in sight of a beach whose driftwood they had taken
+- **WHEN** the surge's last ring runs back into the sea
+- **THEN** the driftwood that comes back there is first seen as the water's edge passes it, and no prompt names it before
+
+#### Scenario: Solo in the house
+- **GIVEN** one offline player under the family's roof, who had taken the dry grass beyond their view
+- **WHEN** the surge has begun to fall
+- **THEN** the grass is there again before the storm is over, and nobody saw it come
+
+#### Scenario: Taken before the storm is over
+- **GIVEN** one offline player who takes a piece of driftwood that the falling sea has just uncovered
+- **WHEN** the storm passes
+- **THEN** no second one is laid there
+
+#### Scenario: Solo goes on in mid-storm
+- **GIVEN** one offline player who put the run away with the surge at its third ring
+- **WHEN** they go on with it
+- **THEN** nothing is seen lying on the flooded beach, and what lies there is seen ring by ring as the sea leaves it
+
+#### Scenario: A friend joins in mid-storm
+- **GIVEN** a host on the storm key with the surge at its third ring
+- **WHEN** a friend joins and their share of the island is laid
+- **THEN** neither screen shows any of it lying on the sea
+
+#### Scenario: Solo lays a torch on wet sand
+- **GIVEN** one offline player on sand that the surge has just left, with the water's edge still drawn over it
+- **WHEN** they lay a torch or a snare there
+- **THEN** it is seen going down from their hands, and they can take it up again
+
+#### Scenario: Solo, a find still under the sea
+- **GIVEN** one offline player on the beach as the surge goes down, and driftwood laid where the sea is still drawn
+- **WHEN** they stand by a sign that it lies behind
+- **THEN** the sign stays whole, and opens round the driftwood once the water has run off it
+
+#### Scenario: A friend walks as a crab
+- **GIVEN** a friend who has died and walks as a crab 14 tiles from the last of the living
+- **WHEN** the surge falls and the storm lays its finds
+- **THEN** no find farther in than the surge comes out of nothing on the ground that the friend has in view: it is laid while they look elsewhere, or is seen dropped there by the last gust; what lies on the beach comes out from under the sea as its edge passes it, in their view too
+
+#### Scenario: One who has died reaches for a thing in the sea
+- **GIVEN** a player who has died with a friend still alive, and walks as a crab beside a rope that the surge has covered and the host has not taken yet
+- **WHEN** they press to lift it, or nudge it as an ánima
+- **THEN** nothing comes out of the water, and a rope that lies dry beside it can be lifted and nudged as before

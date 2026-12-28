@@ -1909,7 +1909,7 @@ When island 3 of a run is the rocky key (`rock_colony`) instead of the first ree
 - **THEN** Ramón is not among them
 
 ### Requirement: Rosita and the bed
-Once the hurricane has passed, one of Rosita's chat lines SHALL offer her bed: "Si 'tás molío, acuéstate en mi cama. Duerme un día entero, que aquí nadie te apura. Mañana sales como nuevo." ("If you're worn out, lie down in my bed. Sleep a whole day, nobody's rushing you here. Tomorrow you'll leave good as new."). Once any player of the run has slept a whole day in the family's bed (the run flag `cama_familia_dormida`, set by the host and told to every peer), her talk SHALL say "¿Ves? Un día en mi cama y cualquiera sale como nuevo. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa." ("See? A day in my bed and anybody's good as new. Stay, mijo. No lines here, no ration book, no block committee. Just the hurricane, and that one warns you first."). It SHALL then end on the chair: "Esa silla de afuera no es de nadie. El que se sienta, se queda: aquí se le acaba el viaje. Y si vienen varios, se sientan to's o ninguno, que yo no parto familias." ("That chair outside is nobody's. Whoever sits, stays: the journey ends here. And if there's more than one of you, everybody sits or nobody does: I don't split up families."). Any of the party may have slept there, so she speaks of the bed and not of the one who hears her. Her words SHALL change nothing in the run: only the chair does ("The chair on the family's porch"). Solo: the one player hears the offer and, after their day in the bed, the invitation.
+Once the hurricane has passed, one of Rosita's chat lines SHALL offer her bed: "Si 'tás molío, acuéstate en mi cama. Duerme un día entero, que aquí nadie te apura. Mañana sales como nuevo." ("If you're worn out, lie down in my bed. Sleep a whole day, nobody's rushing you here. Tomorrow you'll leave good as new."). Once any player of the run has slept a whole day in the family's bed (the run flag `cama_familia_dormida`, set by the host and told to every peer), her talk SHALL say "¿Ves? Un día en mi cama y cualquiera sale como nuevo. Quédate, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese siempre se va." ("See? A day in my bed and anybody's good as new. Stay, mijo. No lines here, no ration book, no block committee. Just the hurricane, and that one always leaves."). It SHALL then end on the chair: "Esa silla de afuera no es de nadie. El que se sienta, se queda: aquí se le acaba el viaje. Y si vienen varios, se sientan to's o ninguno, que yo no parto familias." ("That chair outside is nobody's. Whoever sits, stays: the journey ends here. And if there's more than one of you, everybody sits or nobody does: I don't split up families."). Any of the party may have slept there, so she speaks of the bed and not of the one who hears her. Her words SHALL change nothing in the run: only the chair does ("The chair on the family's porch"). Solo: the one player hears the offer and, after their day in the bed, the invitation.
 
 #### Scenario: Solo, the offer and the invitation
 - **GIVEN** one offline player on the storm key after the hurricane, who has met Rosita
@@ -2831,6 +2831,8 @@ The run bot SHALL be able to travel with companions (`--companions=<id>[:<island
 ### Requirement: A joke has one owner
 A line that a person says SHALL be theirs: two people SHALL NOT end a line on the same four words, in Spanish or in English, unless the words are everyday ones (an order, a request, a year, a place) or belong to two crews of one trade; each exception is listed with its reason. A person MAY come back to a joke of their own.
 
+A joke that `docs/JOKES.md` gives to somebody SHALL be told by nobody else, in a talk, a notice, a sign, an item, a libreta line or the player's own thoughts: whoever told it second SHALL have a line of their own, which still tells the player what the old one told them (an order such as "into the water", what a place or a sky does). For the jokes that have words of their own, a check SHALL look for them in every text of the game and name whoever says them besides the owner.
+
 What a line says SHALL be true under the conditions it is said: nobody SHALL offer shade at a place that has none, and what a second capture in the same run says of the first SHALL NOT put days or weeks between them. A word a person uses to address others SHALL keep to that person's voice as `docs/CHARACTERS.md` gives it. Solo: the same with exactly 1 player, offline.
 
 #### Scenario: Solo, two people end on the same words
@@ -2847,6 +2849,11 @@ What a line says SHALL be true under the conditions it is said: nobody SHALL off
 - **GIVEN** a lone player who talks with the lady of the cay beside her palm, on a day of heat
 - **WHEN** she says what to do about the sun
 - **THEN** every way sends them under a roof, and none to the shade beside her
+
+#### Scenario: Solo, a joke with an owner
+- **GIVEN** a lone player, offline, whom Rodríguez may greet with "I know that face" and the patrol boat with a sea that is closed for inventory
+- **WHEN** they come back to Ramón, to Gary and to Tania, and stand under a grey sky with the heat on them and no roof on the cay
+- **THEN** each says something of their own, the player's own voice still sends them into the water, and no other text of the game says the words of those two jokes
 
 ### Requirement: Whoever talks is seen
 The host SHALL stand a person, a camp's mates and its pile where no palm's drawing hides a quarter or more of a figure (the cell behind its foot and the crown over the four rows behind) and not right beside a fixed thing that answers the interact button: a palm, the workbench, the raft's site, the arrow post, the chest, a sign, drinking water, a set piece, the manual, the place of Ánimo or a page by a POI. The same island and run SHALL give the same cells. Exactly 1 player, offline, the same.
@@ -3680,3 +3687,42 @@ Whoever greets the señora of the cay for the first time once the party has told
 - **GIVEN** a host who has told her the three stories and a client who has not talked to her
 - **WHEN** the client talks to her
 - **THEN** she says that the others already told her the three, and offers nothing
+
+### Requirement: What a text says of a rule is the rule
+The texts below SHALL say what the game does, in both languages; whoever changes the rule changes the words:
+- the norte: with no sun the still stops, and that is all the water that stops;
+- the crocodile, in the album and in the tip after a death: it hunts at night and in fog;
+- the iguana's page: on its tail side it sees little, and at midday next to nothing;
+- the needlefish: nobody can light the stove at sea or put it out, so its first sight speaks only of one that already burns, and its hint is to set off at night with none lit, or to hold a torch away from it;
+- the almendrón: a squall tears a good piece off it and does not sink it;
+- the storm cay's chair, in the ending not yet seen: there is one where the cay has the family's house;
+- the libreta among the mangroves: the guard does not see whoever hides in the roots;
+- the player's own voice at sea: a hide does not heal by itself there;
+- the quarry's pit: it holds old rainwater from the start;
+- whatever gets somebody up from the ground gets up whoever is down, a teammate or not.
+
+#### Scenario: Solo, a norte over the still
+- **GIVEN** exactly 1 player, offline, on the day the sky closes
+- **WHEN** the norte is announced
+- **THEN** they read that the still does not drip, and never that there is no water to be had
+
+#### Scenario: Solo, fog on the river
+- **GIVEN** exactly 1 player, offline, who died to a crocodile by day in fog
+- **WHEN** the summary gives its tip
+- **THEN** it says "De noche o con neblina"
+
+### Requirement: In the hurricane nobody sends the player to the ground
+While the island's hurricane blows, what a companion says of it SHALL never send the player to the ground or face down: lying down in the open protects from nothing. Whoever gives an order SHALL say a roof or inside, in words that hold for somebody in the open and for somebody already under cover.
+
+#### Scenario: Solo, eight who give an order
+- **GIVEN** exactly 1 player, offline, with a companion on the storm cay
+- **WHEN** they talk while the hurricane blows
+- **THEN** Papo, Dayana, Marisol, Yusnavy, Tania, Tomás, Alfredo and El Chino each say a roof or inside with their own joke, and Ramón and Yunior give no order
+
+### Requirement: Caridad's own light
+Whoever knows Caridad from another run SHALL hear of a lighthouse with no power, and not of one that is dark: she may have lit it by hand that very night. She SHALL offer the lesson for a night with stars, and put it off to wherever the sky clears.
+
+#### Scenario: Solo, the lamp is lit
+- **GIVEN** exactly 1 player, offline, who has known Caridad before, on a night when her lamp burns
+- **WHEN** they greet her
+- **THEN** no greeting says that the lighthouse is dark or has not been lit
