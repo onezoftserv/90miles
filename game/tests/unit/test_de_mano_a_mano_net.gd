@@ -30,7 +30,7 @@ class Watcher:
 			var look := session.body(giver).get_node(^"Look") as PlayerLook
 			var held: OfferLook = look.hands.offered
 			var in_hand: bool = held.visible and look.sprite.visible
-			var at: Vector2 = look.global_position + OfferLook.point(held._way, held._shown[3], held._shown[2]) if in_hand else Vector2.INF
+			var at: Vector2 = look.global_position + (held._shown[4] as Vector2) if in_hand else Vector2.INF
 			var flight: TakeFly = null
 			for node: Node in session.get_children():
 				if node is TakeFly and not node.is_queued_for_deletion():

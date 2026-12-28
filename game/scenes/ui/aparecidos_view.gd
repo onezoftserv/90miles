@@ -193,8 +193,9 @@ func _arrow_places() -> Array[Rect2]:
 	others.assign(marks.call())
 	var places: Array[Rect2] = arrow_source.places_of(usual, _shown.octant, others)
 	if arrow_source.shown() and places.any(arrow_source.arrow_rect().intersects):
-		var same: bool = arrow_source.direction() == SiteArrow.DIRECTIONS[_shown.octant]
-		return [arrow_source.arrow_rect(false), arrow_source.picture_rect()] if same else [Rect2(), Rect2()] as Array[Rect2]
+		if arrow_source.direction() != SiteArrow.DIRECTIONS[_shown.octant]:
+			return [Rect2(), Rect2()]
+		return [arrow_source.arrow_rect(false), arrow_source.picture_rect()]
 	return places
 
 

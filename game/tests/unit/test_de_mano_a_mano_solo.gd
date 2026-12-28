@@ -12,6 +12,8 @@ const PAPO: int = 7
 const WAYS: Array[Vector2i] = [Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2i.UP]
 ## Two who hand each other something stand this far apart.
 const APART_PX: float = 20.0
+## And as far as a hand reaches: nearer, the thing is held nearer too (la-mano-a-la-vista).
+const FAR_PX: float = 24.0
 
 var session: CoopSession = null
 var me: PlayerBody = null
@@ -71,7 +73,7 @@ func _held_at(whose: PlayerLook) -> Vector2:
 	var held: OfferLook = whose.hands.offered
 	if not held.visible or not whose.hands.visible:
 		return Vector2.INF
-	return OfferLook.point(held._way, held._shown[3], held._shown[2])
+	return held._shown[4]
 
 
 func _flights() -> Array[TakeFly]:
@@ -162,7 +164,7 @@ func test_one_place_says_where_a_hand_holds_it() -> void:
 	_start()
 	for low: bool in [false, true]:
 		for way: Vector2i in WAYS:
-			Giving.handed(me, me.global_position + Vector2(way) * APART_PX, &"fish_raw", low)
+			Giving.handed(me, me.global_position + Vector2(way) * FAR_PX, &"fish_raw", low)
 			_watch(0.2)
 			var beside: Vector2 = OfferLook.HELD[Vector2i.RIGHT if way.x != 0 else way][1 if look.hands.offered.reaches() else 0]
 			var there := Vector2(beside.x * (way.x if way.x != 0 else 1), beside.y + (OfferLook.KNEE_PX if low else 0.0))
@@ -170,7 +172,7 @@ func test_one_place_says_where_a_hand_holds_it() -> void:
 			assert_eq(OfferLook.hand_of(me, Vector2.DOWN), look.global_position + there, "it leaves from there, wherever it goes")
 	Giving.of(session)._process(Giving.HANDED_S)
 	_watch(0.2)
-	assert_eq(OfferLook.hand_of(me, Vector2(-APART_PX, 3.0)), look.global_position + OfferLook.point(Vector2i.LEFT, true, 0.0), "with nothing held out, from the arm put out to them")
+	assert_eq(OfferLook.hand_of(me, Vector2(-FAR_PX, 3.0)), look.global_position + OfferLook.point(Vector2i.LEFT, true, 0.0), "with nothing held out, from the arm put out to them")
 
 
 # Every frame of a gift from the hand that holds it to the one that takes it, on the ground and in the water.
@@ -356,7 +358,8 @@ func test_a_throw_is_looked_for_and_taken_on_one_side() -> void:
 			fly.free()
 
 
-# A drink thrown to a friend whose bag is full is drunk as it comes: that is no hand-over, and takes a throw's time.
+# Told late of a drink out of the hand, a guest may see the two far from each other: it takes the time the way asks. What is
+# thrown to be drunk is a throw (la-mano-a-la-vista).
 func test_what_is_drunk_from_afar_flies_as_far_as_it_is() -> void:
 	_start()
 	session._add_player(PAPO)

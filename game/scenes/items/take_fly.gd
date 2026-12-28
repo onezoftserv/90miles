@@ -20,11 +20,15 @@ const HANDS: Vector2 = Vector2(0.0, -12.0)
 ## de-mano-a-mano: what comes from somebody ends in the near one, on the side they are on: the hand of a body that
 ## reaches out there (gestures.txt `work`, down), from the feet.
 const NEAR_HAND: Dictionary[Vector2i, Vector2] = {
-	Vector2i.RIGHT: Vector2(5.0, -8.0),
-	Vector2i.LEFT: Vector2(-5.0, -8.0),
+	Vector2i.RIGHT: Vector2(5.0, -4.0),
+	Vector2i.LEFT: Vector2(-5.0, -4.0),
 	Vector2i.DOWN: Vector2(0.0, -4.0),
 	Vector2i.UP: Vector2(6.0, -9.0),
 }
+## la-mano-a-la-vista: and beside one who is in the water: half as big its foot is over the water line there. Before the face
+## of whoever swims, and lower than it before a wader's.
+const WET_HAND: Vector2 = Vector2(8.0, 0.0)
+const DEEP_HAND_Y: float = -4.0
 ## The hands close on it here: half its size for its last breath, never shrinking on the way, so it stays sharp.
 const HALF_FROM: float = 0.8
 const END_SCALE: float = 0.5
@@ -33,8 +37,15 @@ const HOP_PER_PX: float = 0.18
 const HOP_MAX_PX: float = 16.0
 ## de-mano-a-mano: from hand to hand it goes low, or it would cross both their faces, and gets there while whoever takes it
 ## still reaches for it (BodyGesture.TAKE).
-const HAND_HOP_PX: float = 2.0
+## la-mano-a-la-vista: whole it is as big as a face. So it dips on its way, but for the water, and is small from here on.
+const HAND_HOP_PX: float = -2.0
 const HAND_S: float = 0.16
+const HAND_HALF_FROM: float = 0.5
+## la-mano-a-la-vista: side by side it stays by the giver while it is whole. Whoever takes it may be higher or lower in the
+## picture: it keeps under the eyes of the two on the ground, and over them where only their heads are out of the water. So
+## towards that side of them it goes first, and away from it last.
+const HAND_EASE: float = 3.0
+const HAND_LAST_EASE: float = 6.0
 
 var from: Vector2 = Vector2.ZERO
 var target: Node2D = null
@@ -54,6 +65,8 @@ var _age_s: float = 0.0
 var _near: bool = false
 ## de-mano-a-mano: whoever hands it over with their back to us (null: nobody): it goes on the far side of them.
 var _before: PlayerBody = null
+## la-mano-a-la-vista: the side of that one's head it goes by, -1 left or 1 right (0: by none), into the hand on that side.
+var _aside: float = 0.0
 var _off: Vector2 = Vector2.ZERO
 
 
@@ -76,6 +89,7 @@ static func hand_over(session: Node, giver: PlayerBody, taker: PlayerBody, item_
 	fly.side = Facing.way_of(-toward)
 	if fly.side == Vector2i.DOWN:
 		fly._before = giver
+		fly._aside = -1.0 if fly.from.x < giver.global_position.x + giver.drawn_off.x else 1.0
 		fly.z_index = 0
 	fly.target = taker
 	fly.texture = PlantLooks.shown_icon(item, session) if item != null else null
@@ -83,6 +97,8 @@ static func hand_over(session: Node, giver: PlayerBody, taker: PlayerBody, item_
 	for pair: Array in [[giver, taker], [taker, giver]]:
 		var look := (pair[0] as PlayerBody).get_node_or_null(^"Look") as PlayerLook
 		if look != null:
+			if pair[0] == giver:
+				look.let_go_of(item_id)
 			var way: Vector2 = (pair[1] as PlayerBody).global_position - (pair[0] as PlayerBody).global_position
 			look.gesture.play(BodyGesture.TAKE, way)
 			# One who crouches or swims has no such gesture, and turns all the same.
@@ -104,7 +120,7 @@ func _ready() -> void:
 	if look != null and fished:
 		from = look.hands.fishing.caught(self, from)
 	_lay(from)
-	_near = side != Vector2i.ZERO and _gap_px() <= NEAR_PX
+	_near = side != Vector2i.ZERO and life_s <= 0.0 and _gap_px() <= NEAR_PX
 	if look != null and life_s > 0.0:
 		if side == Vector2i.ZERO:
 			side = Facing.way_of(from - _hands())
@@ -131,8 +147,11 @@ func step(delta: float) -> void:
 		return
 	var t: float = progress()
 	var to: Vector2 = _hands()
-	_lay((from.lerp(to, t * t) + Vector2(0.0, -sin(PI * t) * height_px())).round())
-	scale = Vector2.ONE * (END_SCALE if t >= HALF_FROM else 1.0)
+	var done := Vector2.ONE * t * t
+	if _near and side.x != 0:
+		done = Vector2(pow(t, HAND_EASE), 1.0 - pow(1.0 - t, HAND_EASE) if (to.y > from.y) != _is_deep() else pow(t, HAND_LAST_EASE))
+	_lay((from + (to - from) * done + Vector2(0.0, -sin(PI * t) * height_px())).round())
+	scale = Vector2.ONE * (END_SCALE if t >= (HAND_HALF_FROM if _near else HALF_FROM) else 1.0)
 	queue_redraw()
 
 
@@ -165,12 +184,21 @@ func drawn_at() -> Vector2:
 func height_px() -> float:
 	if hop_px > 0.0:
 		return hop_px
-	return HAND_HOP_PX if _near else clampf(_gap_px() * HOP_PER_PX, HOP_PX, HOP_MAX_PX)
+	if _near:
+		var look := target.get_node_or_null(^"Look") as PlayerLook if is_instance_valid(target) else null
+		return HAND_HOP_PX if side.x != 0 and (look == null or not look.water.in_water()) else 0.0
+	return clampf(_gap_px() * HOP_PER_PX, HOP_PX, HOP_MAX_PX)
 
 
 ## The share of its flight done, 0 to 1.
 func progress() -> float:
 	return clampf(_age_s / flight_s(), 0.0, 1.0)
+
+
+# Whether of whoever takes it only the head is out of the water.
+func _is_deep() -> bool:
+	var look := target.get_node_or_null(^"Look") as PlayerLook
+	return look != null and look.water.in_water() and OfferLook.is_deep(look.hands_drop())
 
 
 func _gap_px() -> float:
@@ -182,8 +210,18 @@ func _hands() -> Vector2:
 	var look := target.get_node_or_null(^"Look") as PlayerLook
 	var body := target as PlayerBody
 	var off: Vector2 = body.drawn_off if body != null else Vector2.ZERO
+	var hand: Vector2 = NEAR_HAND.get(side, HANDS)
+	if _aside != 0.0:
+		hand.x = OfferLook.HELD[Vector2i.UP][0].x * _aside
+	if look == null:
+		return target.global_position + off + hand
+	var low: float = look.hands_drop()
+	hand.y += low
+	if look.water.in_water() and (side.x != 0 or _aside != 0.0):
+		hand.x = WET_HAND.x * side.x if side.x != 0 else hand.x
+		hand.y = DEEP_HAND_Y if side.x != 0 and OfferLook.is_deep(low) else minf(hand.y, WET_HAND.y)
 	# por-donde-viene-la-ola: and moved with the planks they stand on, or beside the hull they swim at.
-	return target.global_position + off + NEAR_HAND.get(side, HANDS) + (look.ride_px + Vector2(0.0, look.hands_drop()) if look != null else Vector2.ZERO)
+	return target.global_position + off + look.ride_px + hand
 
 
 func _draw() -> void:

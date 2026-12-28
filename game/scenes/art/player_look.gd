@@ -24,6 +24,8 @@ const RIPPLE_ANIMATION: StringName = &"dive"
 const SWIM_RING_ANIMATION: StringName = &"swim"
 ## el-que-se-agarra: the float a player carries that is drawn round them in the water.
 const TUBE_ITEM: StringName = &"inner_tube"
+## la-mano-a-la-vista: a guest's bag has heard by then that the tube they gave is gone.
+const TUBE_GONE_S: float = 1.0
 ## art-sprite-polish D5 ("Cover over a crouched body"): the rows of a Brush tile that hold the bush's
 ## front, drawn over the body so a crouched player is covered to about the chin and a standing one
 ## to mid-thigh; the rows above stay behind it.
@@ -105,6 +107,12 @@ var _shown: StringName = &""
 var acts: PlayerActs = PlayerActs.new()
 var _shown_frame: int = -1
 var _was_moving: bool = false
+var _tube_gone_s: float = 0.0
+## la-mano-a-la-vista: how many tubes were in the hand when it was last drawn in the water.
+var _tubes_seen: int = 0
+## la-mano-a-la-vista: how long until a cup thrown to them is in their hand, and whether they have drunk it by the numbers.
+var _sip_in_s: float = 0.0
+var _sip_waits: bool = false
 ## la-balsa-se-mece: how far the planks under this body are drawn from their place (CrossingRide sets it, every
 ## frame of a crossing), so the figure stands on them. The body itself never moves.
 var ride_px: Vector2 = Vector2.ZERO
@@ -196,7 +204,7 @@ func step(delta: float) -> void:
 	if body.rest_state == PlayerBody.REST_BED:
 		sprite.visible = false
 		shadow.visible = false
-	_draw_tube(body)
+	_draw_tube(body, delta)
 	if _north_of_a_deck(body):
 		z_index = UNDER_DECK_Z
 	else:
@@ -264,7 +272,10 @@ func _step_gesture(body: PlayerBody, delta: float) -> void:
 	elif doing == BodyGesture.SWING:
 		gesture.asked_frame = 0
 	gesture.step(delta, upright, facing.moving(), doing, at)
-	if gesture.now != &"" and gesture.toward.length() >= FACE_PX:
+	if hands.offered.gift != null and gesture.now == BodyGesture.TAKE:
+		# la-mano-a-la-vista: whoever takes something keeps turned to the one they hold something out to.
+		facing.turn(hands.toward)
+	elif gesture.now != &"" and gesture.toward.length() >= FACE_PX:
 		facing.turn(gesture.toward)
 	elif hands.doing == BodyGesture.FISH and not facing.moving():
 		# In the shallows only the head shows: it looks at the water it fishes.
@@ -449,12 +460,32 @@ func _north_of_a_deck(body: PlayerBody) -> bool:
 # el-que-se-agarra: a swimmer on a broken raft's tube, or with an inner tube of their own in hand,
 # is drawn in it: its far side behind the body, its near side over the chest. It hides the dashed
 # ring the water draws round a plain swimmer.
-func _draw_tube(body: PlayerBody) -> void:
-	var shown: bool = PlayerPose.shows_swim_ring(pose) and on_a_tube(body)
+# la-mano-a-la-vista: not in the one they give away.
+func _draw_tube(body: PlayerBody, delta: float) -> void:
+	_tube_gone_s = maxf(_tube_gone_s - delta, 0.0)
+	var shown: bool = PlayerPose.shows_swim_ring(pose) and on_a_tube(body, not _gives_tube(body))
 	tube_back.visible = shown
 	tube_front.visible = shown
 	if shown:
 		swim_ring.visible = false
+
+
+## la-mano-a-la-vista: what they held out has gone to somebody (TakeFly). If it was the tube they swim in, a guest's bag
+## hears of it a moment later, and has it still. Of two one stays, also when the bag has heard before this is drawn.
+func let_go_of(item_id: StringName) -> void:
+	if item_id == TUBE_ITEM and not multiplayer.is_server() and _tubes_seen <= 1:
+		_tube_gone_s = TUBE_GONE_S
+
+
+# Whether the last tube in the hand of `body` goes to somebody else: held out to them, or already on its way.
+func _gives_tube(body: PlayerBody) -> bool:
+	var slot: int = ToolVerbs.held_slot(body)
+	_tubes_seen = body.inventory.slots[slot].count if slot != ToolVerbs.NO_SLOT and body.inventory.slots[slot].item_id == TUBE_ITEM else 0
+	if _tubes_seen != 1:
+		_tube_gone_s = 0.0
+		return false
+	var gift: Giving.Gift = hands.offered.gift
+	return _tube_gone_s > 0.0 or (gift != null and gift.to_peer != 0 and gift.item_id == TUBE_ITEM)
 
 
 ## la-ultima-mirada: how far from the place of `body` its figure is drawn, by all that takes it off it: whoever drags it,
@@ -471,9 +502,9 @@ static func off_of(body: PlayerBody) -> Vector2:
 	return off + look.beside_px + (look.water.lag() if look.water.passage.figure != WaterPassage.Figure.TOTTER else Vector2.ZERO)
 
 
-## Whether `body` floats on an inner tube: its own, or one of a broken raft's on its crossing.
-static func on_a_tube(body: PlayerBody) -> bool:
-	var own: ItemData = ToolVerbs.held_item(body)
+## Whether `body` floats on an inner tube: its own (`with_own`), or one of a broken raft's on its crossing.
+static func on_a_tube(body: PlayerBody, with_own: bool = true) -> bool:
+	var own: ItemData = ToolVerbs.held_item(body) if with_own else null
 	if own != null and own.id == TUBE_ITEM:
 		return true
 	var session := CoopSession.of(body)
@@ -625,6 +656,18 @@ func look_for(toward: Vector2) -> void:
 		facing.turn(toward)
 
 
+## la-mano-a-la-vista: a cup thrown to them is in their hand in `seconds`: they take it, and drink then and not before.
+func sip_comes(seconds: float) -> void:
+	_sip_in_s = seconds + BodyGesture.ONCE_S[BodyGesture.TAKE]
+
+
+# They lift it to the mouth. la-mano-a-la-vista: a hand that holds something out lifts nothing, or what it holds would be gone.
+func _drink() -> void:
+	bounce.kick(bounce.tuning.use_kick)
+	if hands.offered.gift == null:
+		gesture.play(BodyGesture.USE)
+
+
 ## el-rebote: a tick of work landed on what the body works (WorkFx calls this): a beat.
 func bounce_work() -> void:
 	bounce.kick(bounce.tuning.work_kick)
@@ -649,12 +692,13 @@ func holds_swing() -> bool:
 
 ## se-te-ve-en-el-cuerpo: whether it holds something out to somebody now (OfferLook): on its feet or crouched, and still.
 ## de-mano-a-mano: or in the water with its head out; and while it takes what comes the other way.
+## la-mano-a-la-vista: with no energy left it does so from where it crawls.
 func holds_out() -> bool:
 	if hands.offered.gift == null or facing.moving():
 		return false
 	if PlayerPose.shows_water_line(pose):
 		return water.passage.figure == WaterPassage.Figure.POSE
-	return pose == PlayerPose.Pose.CROUCH or (pose == PlayerPose.Pose.STANDING and gesture.now in [BodyGesture.WORK, BodyGesture.TAKE])
+	return pose in [PlayerPose.Pose.CROUCH, PlayerPose.Pose.CRAWL] or (pose == PlayerPose.Pose.STANDING and gesture.now in [BodyGesture.WORK, BodyGesture.TAKE])
 
 
 ## las-manos-en-la-obra: how much lower than on a standing body the hands are drawn, in px: a crouched one's,
@@ -685,8 +729,10 @@ func bounces() -> bool:
 # once: a drink or a meal), moves it on and scales the sprite about its feet line.
 func _draw_bounce(meters: SurvivalMeters, delta: float) -> void:
 	var moving: bool = facing.moving()
+	_sip_in_s = maxf(_sip_in_s - delta, 0.0)
 	if not bounces():
 		bounce.reset()
+		_sip_waits = false
 		_was_moving = moving
 		sprite.scale = Vector2.ONE
 		# The figure comes off its feet as it falls, or its head would land a step away from where it then lies.
@@ -699,9 +745,10 @@ func _draw_bounce(meters: SurvivalMeters, delta: float) -> void:
 	_was_moving = moving
 	if meters != null:
 		var used: bool = (_last_thirst >= 0.0 and meters.thirst - _last_thirst >= USE_JUMP) or (_last_hunger >= 0.0 and meters.hunger - _last_hunger >= USE_JUMP)
-		if used and not meters.dead:
-			bounce.kick(bounce.tuning.use_kick)
-			gesture.play(BodyGesture.USE)
+		if (used or _sip_waits) and not meters.dead:
+			_sip_waits = _sip_in_s > 0.0
+			if not _sip_waits:
+				_drink()
 		_last_thirst = meters.thirst
 		_last_hunger = meters.hunger
 	bounce.step(delta, pose == PlayerPose.Pose.STANDING and not moving)
