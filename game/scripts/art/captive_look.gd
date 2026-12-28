@@ -31,7 +31,8 @@ const ASIDE_ABOVE_PX: float = 14.0
 const ASIDE_BELOW_PX: float = 8.0
 const AT_HULL_PX: float = 14.0
 const HULL_NEAR_PX: float = 24.0
-## hasta-la-lancha: whoever is led is this near to the one who leads them: caught at a tile, they follow at half of one.
+## hasta-la-lancha: whoever is led is this near to the one who leads them (caught at a tile, they follow at half of one):
+## a guest does not ask again while they are.
 const LEADS_WITHIN_PX: float = 24.0
 ## They keep the side they are on until the way goes this much to the other one (the sideways part of it).
 const OTHER_SIDE: float = 0.35
@@ -210,52 +211,67 @@ static func is_led(body: PlayerBody) -> bool:
 	return body.captive and not body.captive_aboard and not body.taken and not body.downed and not (body.meters != null and body.meters.dead)
 
 
-## The captive `soldier` leads now: the nearest one within `reach` tiles while its state says it leads one;
-## null with none. te-llevan-preso: a squad that leaves says of all its soldiers alike that they go back: the captive
-## who is being led then goes with the nearest of them. hasta-la-lancha: unless one has them, whoever else comes past.
+## The captive `soldier` leads now, while his state says that he may lead one; null with none. te-llevan-preso: a squad
+## that leaves says of all its soldiers alike that they go back. hasta-la-lancha: so one captive has one soldier, and one
+## soldier one captive, however many come past or walk in one file. The host knows who has whom. A guest is not told: a
+## soldier keeps the one it saw him lead, and of the others the pair goes together that is as far apart as one who follows
+## is, the best pair first; the two within `reach` tiles of each other.
 static func led_by(soldier: Creature, reach: float) -> PlayerBody:
-	var returns: bool = soldier.state_id == SearchCapture.State.RETURN
-	if (soldier.state_id != SearchCapture.State.ESCORT and not returns) or not soldier.is_inside_tree():
+	if not soldier.is_inside_tree() or not _may_lead(soldier):
 		return null
-	var best: PlayerBody = null
-	var best_px: float = reach * IslandLayout.TILE
+	var soldiers: Array[Creature] = []
+	for node: Node in soldier.get_tree().get_nodes_in_group(FreeHandle.SOLDIER_GROUP):
+		var other := node as Creature
+		if other != null and other.multiplayer == soldier.multiplayer and _may_lead(other):
+			soldiers.append(other)
+	var bodies: Array[PlayerBody] = []
 	for node: Node in soldier.get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as PlayerBody
-		if body == null or body.multiplayer != soldier.multiplayer or not is_led(body) or BoatRider.of(body) != null:
+		if body == null or body.multiplayer != soldier.multiplayer or not is_led(body) or not is_dragged(body):
 			continue
-		var gap: float = body.global_position.distance_to(soldier.global_position)
-		if gap > best_px or (returns and not _takes_along(soldier, body, gap)):
-			continue
-		best = body
-		best_px = gap
-	return best
+		var known: Creature = _known_leader(body)
+		var sits: bool = BoatRider.of(body) != null
+		if known == soldier:
+			return null if sits else body
+		soldiers.erase(known)
+		if known == null and not sits:
+			bodies.append(body)
+	while not bodies.is_empty():
+		var leads: Creature = null
+		var led_one: PlayerBody = null
+		var least: float = INF
+		for by: Creature in soldiers:
+			for body: PlayerBody in bodies:
+				var px: float = _unlikely_px(by, body, reach)
+				if px < least:
+					least = px
+					leads = by
+					led_one = body
+		if leads == null or leads == soldier:
+			return led_one
+		soldiers.erase(leads)
+		bodies.erase(led_one)
+	return null
+
+
+static func _may_lead(soldier: Creature) -> bool:
+	return soldier.state_id == SearchCapture.State.ESCORT or soldier.state_id == SearchCapture.State.RETURN
+
+
+# How little it looks as if `soldier` had `body` on his rope: least for the one he is drawn with, until they are not near
+# him any more, else how far they are from where one who follows him is. INF: he cannot have them.
+static func _unlikely_px(soldier: Creature, body: PlayerBody, reach: float) -> float:
+	var gap: float = body.global_position.distance_to(soldier.global_position)
+	var look := soldier.get_node_or_null(^"SquadLook") as SquadLook
+	var had: bool = look != null and look.leads(body)
+	if had and gap <= LEADS_WITHIN_PX:
+		return -1.0
+	return absf(gap - MovementModel.DRAG_STOP_DISTANCE * IslandLayout.TILE) if had or gap <= reach * IslandLayout.TILE else INF
 
 
 ## Whether somebody leads `body` now (they do not stand or sit where they were left).
 static func is_dragged(body: PlayerBody) -> bool:
 	return body.movement_state == MovementStep.Move.DRAGGED
-
-
-## hasta-la-lancha: whether `soldier`, who goes back to the boat with `body` on his rope, is still the one who leads them.
-## The host knows; a guest is not told, and lets go of one who walks off while another is nearer.
-static func still_leads(soldier: Creature, body: PlayerBody) -> bool:
-	if not is_dragged(body):
-		return false
-	var known: Creature = _known_leader(body)
-	if known != null:
-		return known == soldier
-	var gap: float = body.global_position.distance_to(soldier.global_position)
-	return gap <= LEADS_WITHIN_PX or _is_nearest(soldier, body, gap)
-
-
-# Whether `soldier`, who goes back to the boat, is the one to take `body` along: nobody else has them on his rope.
-static func _takes_along(soldier: Creature, body: PlayerBody, gap: float) -> bool:
-	if not is_dragged(body):
-		return false
-	var known: Creature = _known_leader(body)
-	if known != null:
-		return known == soldier
-	return leader_of(body) == null and _is_nearest(soldier, body, gap)
 
 
 # The soldier who leads `body` by the host's rule; null on a guest.
@@ -264,14 +280,6 @@ static func _known_leader(body: PlayerBody) -> Creature:
 		return null
 	var by := body.drag_handle.dragger as Creature
 	return by if by != null and by.is_in_group(FreeHandle.SOLDIER_GROUP) else null
-
-
-static func _is_nearest(soldier: Creature, body: PlayerBody, gap: float) -> bool:
-	for node: Node in soldier.get_tree().get_nodes_in_group(FreeHandle.SOLDIER_GROUP):
-		var other := node as Creature
-		if other != null and other != soldier and other.multiplayer == soldier.multiplayer and other.global_position.distance_to(body.global_position) < gap:
-			return false
-	return true
 
 
 ## Where the rope is tied, in absolute pixels.

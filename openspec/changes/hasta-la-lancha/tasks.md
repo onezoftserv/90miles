@@ -2,7 +2,7 @@
 
 - [x] 1. In the captain's scene a launch on its lap lies, or sails, where the host has it on every screen (`PatrolView.runs`, `CaptureScene.plays_ashore`)
 - [x] 2. The launch waits with a friend it took before on its deck as well (`PatrolRoute`)
-- [x] 3. One rope, to the soldier who leads (`CaptiveLook`, `SquadLook`)
+- [x] 3. One rope for each captive, to the soldier who leads, with two in one file too (`CaptiveLook`, `SquadLook`)
 - [x] 4. Whoever joins in the middle sees the captives, and the friends who were taken, seated in the right boat (`CaptureScene`, `DinghyLook`, `PatrolLook`, `BoatRider`)
 - [x] 5. The view goes to the boat that has somebody, and only a captive holds it (`CaptureStage`)
 - [x] 6. A seated figure starts with no mark of a blow (`BoatRider`)

@@ -572,6 +572,55 @@ func test_there_is_one_rope_on_both_screens_and_in_the_end_the_right_ones() -> v
 		assert_true(await wait_until(func() -> bool: return not theirs.captive, TIMEOUT_S))
 
 
+# Two caught side by side walk in one file, where the second soldier is the nearer one to the first captive: each captive
+# has one rope, to their own soldier, on the way and once the squad is called back.
+func test_two_who_are_led_in_one_file_have_a_rope_each_on_both_screens() -> void:
+	var pair := await _pair(_beach)
+	var peers: Array[int] = [net.peer_id(pair[1]), CoopSession.HOST_ID]
+	for apart_px: float in [0.0, 2.0, 8.0, 14.0] as Array[float]:
+		# By screen: the soldier of the first captive, and of the second.
+		var soldiers: Array[Array] = []
+		var at := Vector2(-60.0, 40.0)
+		for session: CoopSession in pair:
+			soldiers.append([_made(session, &"shore_soldier", 71, at), _made(session, &"shore_soldier", 72, at - Vector2(apart_px, 0.0))])
+			for soldier: Creature in soldiers.back():
+				_squad(soldier).set_process(false)
+		for which: int in 2:
+			var captive := pair[0].body(peers[which])
+			var by := soldiers[0][which] as Creature
+			captive.global_position = by.global_position - Vector2(8.0, 0.0)
+			CaptureRules.capture(captive, by, patrol)
+		for peer: int in peers:
+			var theirs := pair[1].body(peer)
+			assert_true(await wait_until(func() -> bool: return theirs.captive and CaptiveLook.is_dragged(theirs) and theirs.global_position.distance_to(pair[0].body(peer).global_position) < 1.0, TIMEOUT_S), "led on the guest's screen too")
+		for state: SearchCapture.State in [SearchCapture.State.ESCORT, SearchCapture.State.RETURN] as Array[SearchCapture.State]:
+			for i: int in 30:
+				for screen: Array in soldiers:
+					for soldier: Creature in screen:
+						soldier.state_id = state
+						soldier.position.x += 0.6
+				await wait_physics_frames(1)
+				for index: int in 2:
+					# Whichever of them is drawn first.
+					for turn: int in 2:
+						_squad(soldiers[index][(i + turn) % 2]).step(STEP_S)
+					for which: int in 2:
+						var where: String = "%d px apart, screen %d, state %d, step %d, captive %d" % [apart_px, index, state, i, which]
+						var own := soldiers[index][which] as Creature
+						assert_ne(_squad(own).rope_to, Vector2.INF, "one rope each: " + where)
+						if apart_px == 0.0 and index == 1:
+							# Caught at one time on one spot: nothing tells a guest which is whose.
+							assert_not_null(CaptiveLook.leader_of(pair[index].body(peers[which])), "somebody has them: " + where)
+						else:
+							assert_same(CaptiveLook.leader_of(pair[index].body(peers[which])), own, "to the one who leads them: " + where)
+		for peer: int in peers:
+			CaptureRules.release(pair[0].body(peer))
+		for screen: Array in soldiers:
+			for soldier: Creature in screen:
+				soldier.free()
+		assert_true(await wait_until(func() -> bool: return not pair[1].body(peers[0]).captive and not pair[1].body(peers[1]).captive, TIMEOUT_S))
+
+
 # --- the view --------------------------------------------------------------------------------------------
 
 func test_whoever_is_down_sees_the_arrest_and_not_the_place_where_they_lie() -> void:

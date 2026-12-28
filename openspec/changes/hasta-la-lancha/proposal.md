@@ -6,7 +6,7 @@
 
 - **The launch lies still on every screen.** While the captain talks, the launch that has somebody waited on the host's screen only. On a guest's it sailed 20 px on and jumped back, twice a second, its light and the captives on its deck with it.
 - **It waits with a friend it took before, too.** With one friend already on its deck and the last free one lost some other way, it sailed off with them in the middle of the scene.
-- **One rope.** A second soldier who walked past the captive on the way back to the boat got a rope of his own, and it followed him across the beach.
+- **One rope.** A second soldier who walked past the captive on the way back to the boat got a rope of his own, and it followed him across the beach. And of two captives led in one file, one had both ropes and the other none.
 - **Whoever joins in the middle sees them seated.** In the dinghy or on the deck, in the scene or while the others play on. They were drawn standing on the empty landing, or nowhere.
 - **The view goes to the boat that has somebody.** Whoever was down far away looked at the place where they lay for the whole scene. With two launches the dead watched the one whose squad was still searching.
 - **Nobody rides in the colours of a blow.** Bitten just before the haul, they sat on the deck unseen, white or red to the end.

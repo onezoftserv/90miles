@@ -205,12 +205,7 @@ func _draw_soldier(creature: Creature, delta: float) -> void:
 	position = _out.round()
 	visible = _with == null or _with.crew == null
 	if life != null:
-		var captive: PlayerBody = null
-		if creature.state_id == SearchCapture.State.RETURN and is_instance_valid(_leads) and CaptiveLook.is_led(_leads) and CaptiveLook.still_leads(creature, _leads) and BoatRider.of(_leads) == null:
-			# The squad leaves with the one it holds: the rope stays till they sit in the boat.
-			captive = _leads
-		else:
-			captive = CaptiveLook.led_by(creature, LEASH_TILES)
+		var captive: PlayerBody = CaptiveLook.led_by(creature, LEASH_TILES)
 		_leads = captive
 		life.life.let_go = creature.let_go_px()
 		_wading.sink_in(life.life, creature, creature.global_position + position)
