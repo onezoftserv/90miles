@@ -170,3 +170,34 @@ func _sleep_awake(seconds: float) -> void:
 	for i: int in roundi(seconds / STEP_S):
 		mates._physics_process(STEP_S)
 		rest.step(STEP_S)
+
+
+# mientras-duerme: what he lacked while they were up was on his badge, not told: whoever lies down on it is shaken once.
+func test_solo_who_lies_down_on_a_dry_flask_is_told_all_the_same() -> void:
+	await _night_with_him()
+	state.thirst = 0.0
+	for i: int in 5:
+		mates._physics_process(STEP_S)
+		rest.step(STEP_S)
+	assert_eq(rest.last_note, N.NONE, "up, nobody shakes them")
+	assert_eq(rest.rest_for(1), N.NONE)
+	_sleep(1.0)
+	assert_eq(rest.state_of(1), S.AWAKE)
+	assert_eq(rest.last_note, N.MATE_DRY)
+
+
+# mientras-duerme: with a friend up to see it (moved by hand, no second peer), his death gets nobody out of their sleep.
+func test_a_death_that_a_friend_was_up_to_see_wakes_nobody() -> void:
+	await _night_with_him()
+	shell.session._add_player(2)
+	var friend := shell.session.body(2)
+	friend.player_input.enabled = false
+	friend.set_physics_process(false)
+	friend.global_position = player.global_position
+	assert_eq(rest.rest_for(1), N.NONE)
+	rest.step(STEP_S)
+	assert_false(rest.all_asleep(), "the friend is up")
+	state.alive = false
+	rest.step(STEP_S)
+	assert_eq(rest.state_of(1), S.SLEEP)
+	assert_eq(rest.last_note, N.NONE)
