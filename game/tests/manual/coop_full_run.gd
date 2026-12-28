@@ -706,6 +706,7 @@ func _compare(label: String) -> void:
 ## quick pace meanwhile: a patrol's clock runs on by itself on a client and each state brings it back to
 ## the host's stopped one, so at a resting creature's pace (sin-brincos) a jet-ski ran 100 px ahead.
 func _hold_creatures(on: bool) -> void:
+	_hold_stove(on)
 	if on:
 		for creature: Creature in _creatures():
 			if not _held_creatures.has(creature):
@@ -721,6 +722,15 @@ func _hold_creatures(on: bool) -> void:
 		if is_instance_valid(creature):
 			(creature as Creature).process_mode = _held_creatures[creature]
 	_held_creatures.clear()
+
+
+## Host: nor does the raft's stove burn down meanwhile. It is told that it went out in that very step, but the ask for a
+## view goes by file and the word by the net: a client that read the ask first still had it lit (2026-12-28, the two
+## views of island4_crab_again, which its last second of burning falls between).
+func _hold_stove(on: bool) -> void:
+	var raft: Raft = _raft()
+	if raft != null and is_instance_valid(raft.stove):
+		raft.stove.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
 
 
 # A patrol on its loop is drawn from its clock, and between two of the host's words each client's runs on by
