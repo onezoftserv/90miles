@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `mientras-duerme` (2026-12-28): Rules nobody guarded, found by breaking the code one line at a time: sleep, a siesta, the storm waited out, a friend's sleep on one's own screen, and landing on an island (the raft in tow and what she brings, what one landing leaves to the next, the patrol, the dark, who came back, the car that floats). Tests only; no rule of the game was false.

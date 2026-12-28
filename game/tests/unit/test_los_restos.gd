@@ -232,3 +232,42 @@ func test_the_cells_are_land_next_to_the_site() -> void:
 		last = walk.get(cell, 0)
 		assert_ne(cell, island.built.raft_site, "never the site's own cell")
 	assert_eq(island.salvage_cells(0), [] as Array[Vector2i])
+
+
+# mientras-duerme: what one landing leaves is that landing's own.
+func test_the_salvage_of_one_landing_is_not_laid_again_on_the_next() -> void:
+	var shell := _shell()
+	shell.travel._results = [_result(20.0, 50.0)] as Array[CrossingResult]
+	await _land(shell)
+	assert_eq(_site(shell).deposited, KIT)
+	shell.travel.restart()
+	await wait_process_frames(2)
+	assert_eq(_site(shell).deposited, {} as Dictionary[StringName, int], "the sandbar's site is bare")
+	assert_eq(told, 1, "and nobody is told of a raft again")
+
+
+func test_a_raft_beaches_once() -> void:
+	var shell := _shell()
+	shell.travel._results = [_result(90.0, 100.0)] as Array[CrossingResult]
+	await _land(shell)
+	assert_not_null(shell.session.get_node_or_null(^"Raft"))
+	assert_eq(shell.travel.landed_results.size(), 1, "the crossing that brought them")
+	assert_eq(shell.travel.arrival_integrity(), 0.0, "and it brings no raft to the island after")
+	var old: SandbarIsland = shell.island
+	shell.travel.restart()
+	await wait_process_frames(3)
+	assert_false(is_instance_valid(old), "the island left behind is gone")
+	assert_eq(shell.travel.landed_results.size(), 0)
+	assert_null(shell.session.get_node_or_null(^"Raft"))
+
+
+func test_only_a_raft_comes_in_pieces() -> void:
+	for route_id: StringName in [&"raft", &"tabla"]:
+		var shell := _shell()
+		var result := _result(0.0, 100.0, true)
+		result.route_id = route_id
+		shell.travel._results = [result] as Array[CrossingResult]
+		await _land(shell)
+		assert_eq(shell.travel.came_in_pieces, route_id == &"raft", String(route_id))
+		shell.queue_free()
+		await wait_process_frames(2)

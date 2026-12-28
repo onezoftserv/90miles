@@ -164,3 +164,26 @@ func test_every_boat_tows_and_nothing_else_does() -> void:
 	for id: StringName in GameState.content.list_ids(&"routes"):
 		var route := GameState.content.get_entry(&"routes", id) as RouteData
 		assert_eq(route.tows_raft, route.vessel == DataEnums.Vessel.BOAT, String(route.id))
+
+
+# mientras-duerme: what was on her and beside her comes along too.
+func test_solo_the_raft_in_tow_keeps_her_fire_and_the_heavy_find_beside_her() -> void:
+	var wreck := await _ashore(90.0)
+	_raft().refit([&"raft_fogon"] as Array[StringName])
+	_raft().stove.lit = true
+	_raft().stove.burn_left_s = 100.0
+	var heavy := HeavyLoads.of(shell.session)
+	var motor := heavy.lay(&"wreck_motor", heavy.to_local(_raft().work_point.global_position))
+	assert_not_null(motor)
+	assert_true(heavy.cargo_for(_raft()).has(motor), "near enough to sail with her")
+	var crossing := _set_off(wreck)
+	CrossingRig.run(crossing, 60.0)
+	await wait_frames(2)
+	assert_eq(shell.island.layout.id, &"coast_cay")
+	assert_not_null(_raft())
+	if _raft() == null:
+		return
+	assert_true(_raft().stove.lit, "still burning")
+	assert_between(_raft().stove.burn_left_s, 1.0, 100.0)
+	var brought: Array = HeavyLoads.of(shell.session).loads.filter(func(find: HeavyLoad) -> bool: return find.brought and not find.consumed)
+	assert_eq(brought.map(func(find: HeavyLoad) -> StringName: return find.item_id), [&"wreck_motor"], "and the motor lies by her")

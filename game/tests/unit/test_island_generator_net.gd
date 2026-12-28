@@ -176,6 +176,7 @@ func test_a_mismatched_client_takes_the_hosts_island() -> void:
 	assert_eq(asks.size(), 1, "one request")
 	assert_eq(IslandSource.hash_of(_layout(client)), island.island_hash, "the host's hash in the end")
 	assert_eq(IslandLayoutWriter.write(_layout(client)), IslandLayoutWriter.write(_layout(host)), "the host's text")
+	assert_eq(_layout(client).name_es, _layout(host).name_es, "and it goes by the same name")
 	assert_eq(_travel(client)._received.size(), 1)
 	client.request_island.rpc_id(CoopSession.HOST_ID, String(REEF), 3)
 	await wait_frames(10)
