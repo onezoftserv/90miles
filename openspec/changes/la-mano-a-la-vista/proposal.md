@@ -11,11 +11,11 @@
 
 ## What Changes
 
-- **Between the two, not on them.** Beside somebody close by the thing is held as near as they are, lower on dry ground and over the eyes in deep water, and it goes low into the near hand, small from half of its way on. Between two who stand or swim a tile or more apart the eyes of both stay in sight.
+- **Between the two, not on them.** Beside somebody close by the thing is held nearer to oneself, lower on dry ground and over the eyes in deep water, and it goes into the near hand, small from half of its way on. While one is a tile or more to the side of the other the eyes of both stay in sight. When two hold something out to each other, both things are seen.
 - **Upwards it is beside the head**, on the side of whoever it is for, and goes by that side. More than half of it is in sight, for a wader and a swimmer as well.
 - **What comes the other way hides nothing.** Whoever holds something out keeps it in sight and stays turned to the one it is for, whether they drink meanwhile, take something from a third player or have something thrown to them.
 - **With no energy left** they hold it out from where they crawl.
-- **A cup that is thrown is a throw**, with the arm that goes back, the time and the height, also when it is drunk because the bag is full.
+- **A cup that is thrown is a throw**, with the arm that goes back, the time and the height, also when it is drunk because the bag is full. Whoever drinks it does so once it is in their hand.
 - **The one tube is drawn once.** Held out or on its way to somebody it is no longer round the giver.
 
 ## Impact

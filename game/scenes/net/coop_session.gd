@@ -1876,6 +1876,9 @@ func show_sipped(from_peer: int, to_peer: int, item_id: String, thrown: bool = f
 	if thrown and giver != null and to != null:
 		_swing_at(giver, to, StringName(item_id))
 		_draw_caught(StringName(item_id), giver, to)
+		var look := to.get_node_or_null(^"Look") as PlayerLook
+		if look != null:
+			look.sip_comes(TossTuning.standard().fly_s(giver.global_position.distance_to(to.global_position)))
 	else:
 		TakeFly.hand_over(self, giver, to, StringName(item_id))
 

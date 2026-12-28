@@ -41,6 +41,11 @@ const HOP_MAX_PX: float = 16.0
 const HAND_HOP_PX: float = -2.0
 const HAND_S: float = 0.16
 const HAND_HALF_FROM: float = 0.5
+## la-mano-a-la-vista: side by side it stays by the giver while it is whole. Whoever takes it may be higher or lower in the
+## picture: it keeps under the eyes of the two on the ground, and over them where only their heads are out of the water. So
+## towards that side of them it goes first, and away from it last.
+const HAND_EASE: float = 3.0
+const HAND_LAST_EASE: float = 6.0
 
 var from: Vector2 = Vector2.ZERO
 var target: Node2D = null
@@ -142,7 +147,10 @@ func step(delta: float) -> void:
 		return
 	var t: float = progress()
 	var to: Vector2 = _hands()
-	_lay((from.lerp(to, t * t) + Vector2(0.0, -sin(PI * t) * height_px())).round())
+	var done := Vector2.ONE * t * t
+	if _near and side.x != 0:
+		done = Vector2(pow(t, HAND_EASE), 1.0 - pow(1.0 - t, HAND_EASE) if (to.y > from.y) != _is_deep() else pow(t, HAND_LAST_EASE))
+	_lay((from + (to - from) * done + Vector2(0.0, -sin(PI * t) * height_px())).round())
 	scale = Vector2.ONE * (END_SCALE if t >= (HAND_HALF_FROM if _near else HALF_FROM) else 1.0)
 	queue_redraw()
 
@@ -185,6 +193,12 @@ func height_px() -> float:
 ## The share of its flight done, 0 to 1.
 func progress() -> float:
 	return clampf(_age_s / flight_s(), 0.0, 1.0)
+
+
+# Whether of whoever takes it only the head is out of the water.
+func _is_deep() -> bool:
+	var look := target.get_node_or_null(^"Look") as PlayerLook
+	return look != null and look.water.in_water() and OfferLook.is_deep(look.hands_drop())
 
 
 func _gap_px() -> float:

@@ -108,6 +108,11 @@ var acts: PlayerActs = PlayerActs.new()
 var _shown_frame: int = -1
 var _was_moving: bool = false
 var _tube_gone_s: float = 0.0
+## la-mano-a-la-vista: how many tubes were in the hand when it was last drawn in the water.
+var _tubes_seen: int = 0
+## la-mano-a-la-vista: how long until a cup thrown to them is in their hand, and whether they have drunk it by the numbers.
+var _sip_in_s: float = 0.0
+var _sip_waits: bool = false
 ## la-balsa-se-mece: how far the planks under this body are drawn from their place (CrossingRide sets it, every
 ## frame of a crossing), so the figure stands on them. The body itself never moves.
 var ride_px: Vector2 = Vector2.ZERO
@@ -466,16 +471,17 @@ func _draw_tube(body: PlayerBody, delta: float) -> void:
 
 
 ## la-mano-a-la-vista: what they held out has gone to somebody (TakeFly). If it was the tube they swim in, a guest's bag
-## hears of it a moment later, and has it still.
+## hears of it a moment later, and has it still. Of two one stays, also when the bag has heard before this is drawn.
 func let_go_of(item_id: StringName) -> void:
-	if item_id == TUBE_ITEM and not multiplayer.is_server():
+	if item_id == TUBE_ITEM and not multiplayer.is_server() and _tubes_seen <= 1:
 		_tube_gone_s = TUBE_GONE_S
 
 
 # Whether the last tube in the hand of `body` goes to somebody else: held out to them, or already on its way.
 func _gives_tube(body: PlayerBody) -> bool:
 	var slot: int = ToolVerbs.held_slot(body)
-	if slot == ToolVerbs.NO_SLOT or body.inventory.slots[slot].item_id != TUBE_ITEM or body.inventory.slots[slot].count > 1:
+	_tubes_seen = body.inventory.slots[slot].count if slot != ToolVerbs.NO_SLOT and body.inventory.slots[slot].item_id == TUBE_ITEM else 0
+	if _tubes_seen != 1:
 		_tube_gone_s = 0.0
 		return false
 	var gift: Giving.Gift = hands.offered.gift
@@ -650,6 +656,18 @@ func look_for(toward: Vector2) -> void:
 		facing.turn(toward)
 
 
+## la-mano-a-la-vista: a cup thrown to them is in their hand in `seconds`: they take it, and drink then and not before.
+func sip_comes(seconds: float) -> void:
+	_sip_in_s = seconds + BodyGesture.ONCE_S[BodyGesture.TAKE]
+
+
+# They lift it to the mouth. la-mano-a-la-vista: a hand that holds something out lifts nothing, or what it holds would be gone.
+func _drink() -> void:
+	bounce.kick(bounce.tuning.use_kick)
+	if hands.offered.gift == null:
+		gesture.play(BodyGesture.USE)
+
+
 ## el-rebote: a tick of work landed on what the body works (WorkFx calls this): a beat.
 func bounce_work() -> void:
 	bounce.kick(bounce.tuning.work_kick)
@@ -711,8 +729,10 @@ func bounces() -> bool:
 # once: a drink or a meal), moves it on and scales the sprite about its feet line.
 func _draw_bounce(meters: SurvivalMeters, delta: float) -> void:
 	var moving: bool = facing.moving()
+	_sip_in_s = maxf(_sip_in_s - delta, 0.0)
 	if not bounces():
 		bounce.reset()
+		_sip_waits = false
 		_was_moving = moving
 		sprite.scale = Vector2.ONE
 		# The figure comes off its feet as it falls, or its head would land a step away from where it then lies.
@@ -725,11 +745,10 @@ func _draw_bounce(meters: SurvivalMeters, delta: float) -> void:
 	_was_moving = moving
 	if meters != null:
 		var used: bool = (_last_thirst >= 0.0 and meters.thirst - _last_thirst >= USE_JUMP) or (_last_hunger >= 0.0 and meters.hunger - _last_hunger >= USE_JUMP)
-		if used and not meters.dead:
-			bounce.kick(bounce.tuning.use_kick)
-			# la-mano-a-la-vista: a hand that holds something out lifts nothing to the mouth, or what it holds would be gone.
-			if hands.offered.gift == null:
-				gesture.play(BodyGesture.USE)
+		if (used or _sip_waits) and not meters.dead:
+			_sip_waits = _sip_in_s > 0.0
+			if not _sip_waits:
+				_drink()
 		_last_thirst = meters.thirst
 		_last_hunger = meters.hunger
 	bounce.step(delta, pose == PlayerPose.Pose.STANDING and not moving)

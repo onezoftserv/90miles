@@ -277,46 +277,96 @@ func test_alone_a_broken_rafts_tube_stays_round_them() -> void:
 
 # --- side by side (762-1) -----------------------------------------------------------------------------------
 
-# From the hold to the hand, it lies over the eyes of neither.
+# From the hold to the hand, it lies over the eyes of neither, also when one of them stands higher or lower in the picture.
 func test_side_by_side_it_goes_over_nobodys_eyes() -> void:
 	for ground: DataEnums.Terrain in [BEACH, DEEP]:
 		_start(ground)
-		for step_s: float in [STEP_S, 0.05]:
-			for way: float in [1.0, -1.0]:
-				for apart: float in [16.0, 18.0, 20.0, 24.0]:
-					for thing: StringName in THINGS:
-						var papo := _still(PAPO, HERE + Vector2(way * apart, 0.0))
-						_still(CoopSession.HOST_ID, HERE)
-						me.inventory.add(thing, 1)
-						_watch(0.6, 0.1)
-						Giving.of(session).offer(0, PAPO)
-						_watch(STEP_S)
-						var told: String = "%s, %s px apart on the side %s, %s, frames of %s s" % [thing, apart, way, DataEnums.Terrain.keys()[ground], step_s]
-						# A thing as big as a face can hide a corner of an eye, and no more, where they stand a tile apart.
-						var spare: int = 1 if apart < 20.0 else 0
-						_eyes_are_seen(_icon(thing, _held_at(look)), papo, spare, "held out: " + told)
-						Giving.of(session)._gifts.clear()
-						assert_eq(session.give_for(CoopSession.HOST_ID, 0, PAPO), HandOver.Reason.OK, told)
-						var fly := _flight()
-						var small: bool = false
-						while not fly.is_queued_for_deletion():
-							fly.step(step_s)
-							_watch(step_s, step_s)
-							if fly.is_queued_for_deletion():
-								break
-							small = small or fly.scale.x < 1.0
-							var icon := _icon(thing, fly.drawn_at(), fly.scale.x)
-							_eyes_are_seen(icon, papo, spare if fly.scale.x == 1.0 else 0, "%s of the way: %s" % [fly.progress(), told])
-							if ground == DEEP:
-								assert_lte(fly.drawn_at().y + 8.0 * fly.scale.x, look.global_position.y + look.swim_ring.position.y + 1.0, "over the water: " + told)
-						assert_true(small, "the hands close on it: " + told)
-						fly.free()
+		for way: float in [1.0, -1.0]:
+			for apart: float in [16.0, 18.0, 20.0, 24.0]:
+				for lower: float in [0.0, 4.0, -4.0, 8.0, -8.0, 14.0, -14.0]:
+					# Further off nobody hands anything over.
+					if Vector2(apart, lower).length() > PlayerBody.HOLD_REACH_PX:
+						continue
+					# Frames as long as these skip most of the way: only where the two are level.
+					for step_s: float in ([STEP_S, 0.05] if lower == 0.0 else [STEP_S]) as Array[float]:
+						for thing: StringName in THINGS:
+							_pass_beside(Vector2(way * apart, lower), thing, step_s, ground)
 
 
-func _eyes_are_seen(icon: Dictionary[Vector2i, bool], papo: PlayerBody, spare: int, told: String) -> void:
-	var theirs := _figure(_look(papo), true)
+# One hands `thing` to another who stands `toward` from them, and every frame of it is looked at.
+func _pass_beside(toward: Vector2, thing: StringName, step_s: float, ground: DataEnums.Terrain) -> void:
+	var papo := _still(PAPO, HERE + toward)
+	_still(CoopSession.HOST_ID, HERE)
+	me.inventory.add(thing, 1)
+	_watch(0.6, 0.1)
+	# Whoever takes it looks at us until then.
+	_look(papo).facing.turn(Vector2.DOWN)
+	Giving.of(session).offer(0, PAPO)
+	var told: String = "%s to one %s from them, %s, frames of %s s" % [thing, toward, DataEnums.Terrain.keys()[ground], step_s]
+	# The arm out, and drawn back.
+	for held_s: float in [STEP_S, 0.4]:
+		_watch(held_s, held_s)
+		for body: PlayerBody in [papo, me]:
+			_eyes_are_seen(_icon(thing, _held_at(look)), body, 0, "held out: " + told)
+	Giving.of(session)._gifts.clear()
+	assert_eq(session.give_for(CoopSession.HOST_ID, 0, PAPO), HandOver.Reason.OK, told)
+	var fly := _flight()
+	var small: bool = false
+	while not fly.is_queued_for_deletion():
+		fly.step(step_s)
+		_watch(step_s, step_s)
+		if fly.is_queued_for_deletion():
+			break
+		small = small or fly.scale.x < 1.0
+		var icon := _icon(thing, fly.drawn_at(), fly.scale.x)
+		for body: PlayerBody in [papo, me]:
+			_eyes_are_seen(icon, body, 0, "%s of the way: %s" % [fly.progress(), told])
+		if ground == DEEP and toward.y <= 0.0:
+			assert_lte(fly.drawn_at().y + 8.0 * fly.scale.x, look.global_position.y + look.swim_ring.position.y + 1.0, "over the water: " + told)
+	assert_true(small, "the hands close on it: " + told)
+	fly.free()
+
+
+func _eyes_are_seen(icon: Dictionary[Vector2i, bool], body: PlayerBody, spare: int, told: String) -> void:
+	var theirs := _figure(_look(body), true)
 	assert_gt(theirs.size(), 1, "eyes to be seen")
-	assert_lte(_in_both(icon, theirs), spare, "the eyes of whoever takes it, " + told)
+	assert_lte(_in_both(icon, theirs), spare, "the eyes of player %d, %s" % [session.peer_of(body), told])
+
+
+# Two who swap hold both things out at once: each is seen, more than half of it.
+func test_side_by_side_the_things_of_two_who_swap_are_both_seen() -> void:
+	for ground: DataEnums.Terrain in [BEACH, DEEP]:
+		_start(ground)
+		for toward: Vector2 in [Vector2(16.0, 0.0), Vector2(18.0, 0.0), Vector2(20.0, 4.0), Vector2(22.0, 0.0), Vector2(-24.0, 0.0), Vector2(-16.0, 0.0), Vector2(0.0, 18.0), Vector2(0.0, -18.0)] as Array[Vector2]:
+			var papo := _still(PAPO, HERE + toward)
+			var nena := _still(NENA, HERE + Vector2(0.0, 64.0))
+			_still(CoopSession.HOST_ID, HERE)
+			_watch(0.6, 0.1)
+			_look(papo).facing.turn(Vector2.DOWN)
+			var giving := Giving.of(session)
+			giving._show(CoopSession.HOST_ID, PAPO, COCO)
+			_watch(STEP_S)
+			var alone: Vector2 = _held_at(look)
+			giving._show(PAPO, CoopSession.HOST_ID, FISH)
+			for beat: int in 3:
+				_watch(0.3, 0.1)
+				var told: String = "for one %s from them, %s, beat %d" % [toward, DataEnums.Terrain.keys()[ground], beat]
+				var mine := _icon(COCO, _held_at(look))
+				var theirs := _icon(FISH, _held_at(_look(papo)))
+				assert_lt(_in_both(mine, theirs) * 2, mini(mine.size(), theirs.size()), "neither hides the other: " + told)
+				if toward.x != 0.0:
+					for body: PlayerBody in [me, papo]:
+						_eyes_are_seen(mine, body, 0, "the coconut, " + told)
+						_eyes_are_seen(theirs, body, 0, "the fish, " + told)
+			# One who holds something out to somebody else is no reason.
+			giving._show(PAPO, NENA, FISH)
+			_watch(STEP_S)
+			giving._gifts[CoopSession.HOST_ID].left_s = 1.0
+			look.hands.offered._age_s = 0.0
+			_watch(STEP_S)
+			assert_eq(_held_at(look), alone, "held as to anybody: %s" % toward)
+			assert_not_null(nena)
+			giving._gifts.clear()
 
 
 # Close by it is held nearer to oneself, and never behind oneself; it goes on from there and not back.
@@ -458,6 +508,7 @@ func test_a_cup_thrown_to_a_full_bag_flies_as_anything_thrown() -> void:
 				assert_almost_eq(fly.flight_s(), tuning.fly_s(toward.length()), 0.001, told)
 				assert_eq(fly.height_px(), tuning.hop_px, told)
 				_watch(STEP_S)
+				assert_ne(_look(papo).gesture.now, BodyGesture.USE, "nor drinks from an empty hand: " + told)
 				assert_eq([look.gesture.now, Facing.way_of(look.facing_way())], [BodyGesture.SWING, way], "with a throw's stroke: " + told)
 				assert_ne(_look(papo).gesture.now, BodyGesture.TAKE, "nobody reaches for it before it is there: " + told)
 				assert_eq(Facing.way_of(_look(papo).facing_way()), -way, "but they look at it: " + told)
@@ -468,6 +519,60 @@ func test_a_cup_thrown_to_a_full_bag_flies_as_anything_thrown() -> void:
 				fly.free()
 				_watch(1.0)
 			assert_eq(flown[0], flown[1], "one throw is as the other")
+
+
+# They lifted their hands to the mouth as it left the other's, and reached for it once it had come.
+func test_a_thrown_cup_is_drunk_once_it_is_in_the_hand() -> void:
+	_start()
+	for step_s: float in [STEP_S, 0.2]:
+		for holds: bool in [false, true]:
+			var papo := _still(PAPO, HERE + Vector2(48.0, 0.0))
+			var theirs := _look(papo)
+			_still(CoopSession.HOST_ID, HERE)
+			_full_bag(papo)
+			papo.meters.thirst = 20.0
+			me.inventory.add(CUP, 1)
+			_watch(1.0)
+			if holds:
+				Giving.of(session)._show(PAPO, CoopSession.HOST_ID, FISH)
+				_watch(0.4)
+			assert_eq(session.toss_for(CoopSession.HOST_ID, 0, PAPO), HandOver.Reason.OK)
+			assert_gt(papo.meters.thirst, 40.0, "by the numbers it is drunk at once")
+			var fly := _flight()
+			var told: String = "frames of %s s, holds something out %s" % [step_s, holds]
+			var seen: Array[StringName] = []
+			while not fly.is_queued_for_deletion():
+				_watch(step_s, step_s)
+				assert_false(theirs.gesture.now in [BodyGesture.USE, BodyGesture.TAKE], "on its way: " + told)
+				fly.step(step_s)
+			for i: int in ceili(1.4 / step_s):
+				_watch(step_s, step_s)
+				if theirs.gesture.now != &"" and (seen.is_empty() or seen.back() != theirs.gesture.now):
+					seen.append(theirs.gesture.now)
+			fly.free()
+			if holds:
+				assert_false(seen.has(BodyGesture.USE), "the fish stays in the hand: " + told)
+			else:
+				var taken: int = seen.find(BodyGesture.TAKE)
+				# A frame of a fifth of a second can be all there is of the taking.
+				assert_true(taken == 0 or step_s >= BodyGesture.ONCE_S[BodyGesture.TAKE], "taken first: %s %s" % [seen, told])
+				assert_eq(seen.count(BodyGesture.USE), 1, "and drunk once: %s %s" % [seen, told])
+			Giving.of(session)._gifts.clear()
+			_watch(1.0)
+	# Knocked down before it comes, they do not drink it later on.
+	var hit := _still(PAPO, HERE + Vector2(48.0, 0.0))
+	hit.meters.thirst = 20.0
+	me.inventory.add(CUP, 1)
+	_full_bag(hit)
+	_watch(0.5)
+	assert_eq(session.toss_for(CoopSession.HOST_ID, 0, PAPO), HandOver.Reason.OK)
+	_watch(STEP_S)
+	hit.downed = true
+	_watch(1.5)
+	hit.downed = false
+	for i: int in 60:
+		_watch(STEP_S)
+		assert_ne(_look(hit).gesture.now, BodyGesture.USE)
 
 
 func test_a_cup_held_out_is_no_throw() -> void:

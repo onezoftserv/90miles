@@ -38,6 +38,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	get_tree().multiplayer_poll = true
 	all.clear()
 	net.teardown()
 	WeatherManager.stop()
@@ -133,6 +134,47 @@ func test_a_guest_who_swims_gives_the_tube_away_and_there_is_one_of_it() -> void
 	# Given back, it is round them as ever.
 	await _carries(all[1], giver, TUBE)
 	assert_true(await wait_until(knows, TIMEOUT_S), "another tube in that hand is one to float in")
+
+
+# Whoever has two swims on in the other: also when the word that one is gone and the new bag come in one frame.
+func test_a_guest_with_two_tubes_swims_on_in_the_other() -> void:
+	ground = DataEnums.Terrain.DEEP
+	var peers := await _party([Vector2(200.0, 200.0), Vector2(218.0, 200.0), Vector2(200.0, 280.0)])
+	var giver: int = peers[1]
+	var theirs := _look(all[1], giver)
+	for thrown: bool in [false, true]:
+		var bag: Inventory = all[0].body(giver).inventory
+		all[0].body(HOST).inventory.slots[0].clear()
+		bag.add(TUBE, 2 - bag.count_id(TUBE))
+		all[0].body(giver).position = Vector2(248.0 if thrown else 218.0, 200.0)
+		all[1].body(giver).held_slot = 0
+		all[1].hold_slot(0)
+		assert_true(await wait_until(func() -> bool: return theirs._tubes_seen == 2 and theirs.tube_front.visible and not theirs.facing.moving() \
+			and all[1].body(giver).global_position.distance_to(all[0].body(giver).global_position) < 1.0, TIMEOUT_S), "in one of two")
+		# The guest's line stands still for as long as the host needs to send both.
+		var line: MultiplayerAPI = all[1].multiplayer
+		get_tree().multiplayer_poll = false
+		var reason: HandOver.Reason = all[0].toss_for(giver, 0, HOST) if thrown else all[0].give_for(giver, 0, HOST)
+		assert_eq(reason, HandOver.Reason.OK)
+		var at_ms: int = Time.get_ticks_msec()
+		for i: int in 600:
+			await wait_process_frames(1)
+			all[0].multiplayer.poll()
+			all[2].multiplayer.poll()
+			if i > 20 and Time.get_ticks_msec() - at_ms > 700:
+				break
+		assert_eq(all[1].body(giver).inventory.slots[0].count, 2, "they have not heard")
+		var gone: Array[int] = [0]
+		var watcher := Watcher.new()
+		watcher.look_at_it = func() -> void: gone[0] += 0 if theirs.tube_front.visible else 1
+		add_child_autofree(watcher)
+		line.poll()
+		assert_eq(all[1].body(giver).inventory.slots[0].count, 1, "both came at once, thrown %s" % thrown)
+		get_tree().multiplayer_poll = true
+		await wait_process_frames(10)
+		watcher.set_process(false)
+		assert_eq(gone[0], 0, "the other tube stays round them, thrown %s" % thrown)
+		await wait_seconds(0.5)
 
 
 # 762-6: the host's throw to a guest, and a guest's to the host: thrown on every screen.
