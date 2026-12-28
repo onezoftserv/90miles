@@ -249,3 +249,16 @@ func test_a_history_entry_that_is_no_island_of_the_journey_is_dropped() -> void:
 	theirs.follow({"history": PackedStringArray(["0|sandbar", "99|sandbar", "x|sandbar", "2|", "sandbar", "1|sandbar", "2|" + String(CAY)])})
 	assert_eq(_stood(late), ["1:sandbar:false", "2:%s:true" % CAY])
 	assert_eq(_travel(host).history.entries.size(), 1, "the host's own is untouched")
+
+
+# mientras-duerme: how sound the raft on the beach is, too.
+func test_a_joiner_finds_the_raft_as_worn_as_it_is() -> void:
+	var host := net.add_host(_setup)
+	host.travel_to.rpc(String(COAST), 2, "", {1: {"health": 100.0, "energy": 100.0}}, 42.0)
+	await wait_process_frames(3)
+	assert_eq((host.get_node("Raft") as Raft).integrity, 42.0)
+	var late := await _come(host)
+	var raft := late.get_node_or_null(^"Raft") as Raft
+	assert_not_null(raft)
+	if raft != null:
+		assert_eq(raft.integrity, 42.0)

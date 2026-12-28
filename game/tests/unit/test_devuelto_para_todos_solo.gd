@@ -100,3 +100,17 @@ func test_solo_an_uncaught_final_crossing_still_lands() -> void:
 	await _summary_shown(shell)
 	assert_true(shell.travel.landed, "landed")
 	assert_false(shell.travel.devuelto)
+
+
+# mientras-duerme: whoever died on the way is no captive, and the dead stay where they lie.
+func test_solo_one_who_died_aboard_is_nobody_to_return() -> void:
+	var shell := _shell()
+	shell.travel.travel(COAST)
+	await wait_process_frames(2)
+	var rammed := CrossingResult.new()
+	rammed.route_id = &"raft"
+	rammed.caught = true
+	for dead: bool in [false, true]:
+		rammed.riders[1] = {"dead": dead}
+		shell.travel._results = [rammed] as Array[CrossingResult]
+		assert_eq(shell.travel.caught_whole_party(), not dead)

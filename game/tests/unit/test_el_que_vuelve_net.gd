@@ -114,9 +114,12 @@ func test_a_release_brings_him_and_a_restart_does_not() -> void:
 	host.travel.restart()
 	await wait_seconds(0.5)
 	assert_true(_on_host().meters.dead, "back on the previous island, nobody returns")
+	var back: Array[int] = []
+	host.session.friends_back.connect(func(peers: Array[int]) -> void: back.append_array(peers))
 	host.travel.release()
 	assert_true(await shells.wait(func() -> bool: return not _own().meters.dead, SYNC_S))
 	assert_eq(host.travel.history.current_index(), 2)
+	assert_eq(back, [shells.peer_id(papo)] as Array[int], "and the others are told who came back")
 
 
 func test_the_host_comes_back_too() -> void:

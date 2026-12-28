@@ -145,3 +145,16 @@ func test_closing_the_window_as_it_gets_dark_keeps_the_crossing() -> void:
 			ropes += (locker as RaftLocker).contents.count_id(&"rope")
 	assert_eq(ropes, 2, "and what it carried")
 	await wait_process_frames(4)
+
+
+# mientras-duerme: the second landing waits for the dark as the first did.
+func test_every_landing_waits_for_the_dark() -> void:
+	var shell := _run()
+	var dark := _darkness(shell)
+	for index: int in [2, 3]:
+		dark[0] = -1.0
+		shell._on_crossing_ended(_result(), Crossing.new())
+		assert_true(await wait_until(func() -> bool: return dark[0] >= 0.0, 30.0), "island %d" % index)
+		assert_eq(dark[0], 1.0, "island %d is built once the screen is covered" % index)
+		assert_eq(shell.travel.history.current_index(), index)
+		assert_true(await wait_until(func() -> bool: return not shell.fade.is_busy(), 6.0), "and it clears")

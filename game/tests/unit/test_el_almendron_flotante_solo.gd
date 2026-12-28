@@ -94,6 +94,8 @@ func test_a_whole_car_lies_off_the_next_landing() -> void:
 	await _land_after(shell, _result(CAR, 90.0))
 	assert_eq(shell.island.layout.id, &"coast_cay")
 	assert_true(_offers_car(shell), "the car that brought the party is offered here")
+	assert_false(shell.session.run_record.has_flag(SUNK), "she is afloat")
+	assert_null(shell.travel.spent_carrier(), "and goes on from here")
 	assert_true(_routes(shell).discovered.get(CAR, false), "and known")
 	var sighting := _routes(shell).sightings.get(CAR) as RouteSighting
 	assert_not_null(sighting, "it floats off the landing")
@@ -143,6 +145,9 @@ func test_what_the_sea_took_nobody_else_sinks() -> void:
 	shell.travel._results.clear()
 	shell.travel.crossing_ended(_result(&"raft", 0.0, true))
 	assert_false(record.has_flag(SUNK), "a raft is no car")
+	shell.travel._results.clear()
+	shell.travel.crossing_ended(_result(CAR, 90.0))
+	assert_false(record.has_flag(SUNK), "one that comes ashore whole is afloat")
 	shell.travel._results.clear()
 	shell.travel.crossing_ended(_result(CAR, 0.0, true))
 	assert_true(record.has_flag(SUNK), "on the bottom")

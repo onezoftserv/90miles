@@ -183,6 +183,7 @@ func test_a_crossing_landing_closes_the_acta() -> void:
 	await wait_physics_frames(3)
 	assert_eq(shell.island.layout.id, COAST)
 	assert_false(session.run_record.has_flag(CaptureScene.ACTA_FLAG), "a crossing's landing is a fresh visit")
+	assert_eq(_spawner().patrol_in_port_s(), 0.0, "and its patrol is out as on any other")
 	await _capture()
 	await _play_out()
 	assert_true(_said("captura_return_singular"), "sent back again, in other words (otra-planilla)")

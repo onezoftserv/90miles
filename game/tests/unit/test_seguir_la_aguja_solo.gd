@@ -101,6 +101,9 @@ func test_a_turned_away_departure_stays_on_the_journey() -> void:
 	assert_true(travel.turn_heading(1))
 	assert_true(travel.needle_declined.get(3, false), "the departure from island 3 is turned away")
 	assert_eq(travel.declined_text(), PackedInt32Array([3]))
+	travel.needle_declined[1] = true
+	assert_eq(travel.declined_text(), PackedInt32Array([1, 3]), "told in the order of the islands")
+	travel.needle_declined.erase(1)
 	travel.travel(travel.next_id())
 	await wait_process_frames(2)
 	assert_eq(travel.history.current_id(), onward, "the journey's island")
