@@ -167,6 +167,25 @@ func test_a_client_dropped_mid_paddle_stops_paddling() -> void:
 	assert_true(await wait_until(back, 15.0), "with the client gone the current takes the raft back to the line")
 
 
+func test_a_client_sees_the_raft_slide_between_two_words_of_the_host() -> void:
+	var pair := await _pair()
+	var host_crossing := _raft_for_both(pair[0])
+	var theirs := await _crossing_on(pair[1])
+	if host_crossing == null or theirs == null:
+		fail_test("no crossing")
+		return
+	await wait_physics_frames(10)
+	theirs.steer.velocity = 1.0
+	var at: float = theirs.steer.position
+	theirs._process(0.1)
+	assert_almost_eq(theirs.steer.position, at + 0.1, 0.001, "it goes on at the speed it was told")
+	# Everything else is quiet: only where the raft goes is told.
+	host_crossing._resync_left_s = 500.0
+	host_crossing.steer.position = -4.0
+	assert_true(await wait_until(func() -> bool: return theirs.steer.position < -2.0, TIMEOUT_S), "and hears where it went")
+	assert_gt(host_crossing._resync_left_s, 400.0)
+
+
 func test_a_snapshot_without_the_steer_is_refused() -> void:
 	NetManager.start_solo()
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)

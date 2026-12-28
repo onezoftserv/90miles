@@ -1,0 +1,2 @@
+## 9. Milestone G
+- [x] `en-la-mar-cada-cosa` (2026-12-28): Rules nobody guarded, found by breaking the code one line at a time: the crossing (what the host puts together as the raft leaves, what a broken vessel leaves, who a fin, a piece or a call goes by, what a rider who rejoins was at, what is told to the others and when, how it ends) and the profile kept between runs. Tests only; no rule of the game was false.

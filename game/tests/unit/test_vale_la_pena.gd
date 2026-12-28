@@ -232,6 +232,7 @@ func test_solo_papo_plugs_a_leak_by_himself() -> void:
 	assert_eq(crossing.leaks.list.size(), 1, "he is at it")
 	CrossingRig.run(crossing, 1.0)
 	assert_eq(crossing.leaks.list.size(), 0, "and it is plugged, nobody pressing")
+	assert_true(crossing._plug_points.is_empty(), "with nothing left there to press")
 
 
 func test_solo_the_raft_lands_better_with_papo() -> void:

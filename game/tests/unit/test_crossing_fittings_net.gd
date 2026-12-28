@@ -61,6 +61,7 @@ func test_a_client_learns_the_rafts_maximum_and_fittings() -> void:
 	assert_eq(theirs.integrity.maximum, 120.0, "and the raised maximum")
 	assert_eq(theirs.integrity.value, 90.0)
 	assert_true(theirs.deck_shaded(), "its deck is shaded")
+	assert_true(theirs.sea.is_shaded(Vector2i((theirs.deck_center() / Crossing.TILE_PX).floor())), "for whoever stands on it too")
 	mine.hit_vessel(mine.tuning.rock_hit * mine.hazard_factor())
 	assert_eq(mine.integrity.value, 60.0, "the host's rock takes three quarters of 40")
 	assert_true(await wait_until(func() -> bool: return is_equal_approx(theirs.integrity.value, 60.0), TIMEOUT_S), "the client shows 60")
