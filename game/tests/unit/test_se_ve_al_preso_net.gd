@@ -2,7 +2,7 @@ extends GutTest
 ## se-ve-al-preso for a host and a client over ENet on localhost (NetHarness): the client draws all of it from what the
 ## host's state says, with nothing new sent, and a step behind it.
 ## - art-pass "Captives are led on their feet": the captive is off the soldier on both screens, on the same side.
-## - art-pass "The squad's boat never goes through the launch": who first sees the dinghy half way sees it on the way it
+## - art-pass "The launch comes from the open sea": who first sees the dinghy half way sees it on the way it
 ##   has on the host's screen.
 ## - art-pass "Whoever is in a guard's boat sits in it": a friend who is freed gets out over the same side on both.
 ## - art-pass "The squad comes ashore in its boat": over a covered landing the crew gets in one by one on both, also
@@ -213,6 +213,10 @@ func test_two_in_the_dinghy_keep_their_seats_when_one_is_freed() -> void:
 			sat.append(BoatRider.of(session.body(stays)).position)
 		CaptureRules.release(pair[0].body(freed))
 		assert_true(await wait_until(func() -> bool: return not pair[1].body(freed).captive, TIMEOUT_S))
+		_draw(boats)
+		for session: CoopSession in pair:
+			# hasta-la-lancha: whoever sits in it stands on neither side.
+			assert_eq(BoatRider.of(session.body(freed)).out_by, Vector2i.DOWN, "over the near side")
 		for i: int in 16:
 			_draw(boats)
 			for index: int in 2:

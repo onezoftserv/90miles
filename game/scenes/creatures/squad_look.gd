@@ -10,7 +10,7 @@ extends Node2D
 ##   (Facing) as a player does. At night a flashlight's glint shows on the side it faces.
 ##   la-gente-tambien: what its body does (it runs, it bends to look, it saw you) is SoldierLife's.
 ## - A patrol boat whose squad is out draws its dinghy (art-guardacostas D3): a DinghyLook child of the
-##   boat's creature node at `dinghy_px`, on the line from the boat to the landing, `dinghy_t` of the way
+##   boat's creature node at `dinghy_px`, on its way from beside the boat to the landing (`_find_way`), `dinghy_t` of it
 ##   (synced at the creatures' 10 Hz), rowing on the way and beached on the landing with the squad ashore;
 ##   la-chalupa: not once players stole it (`Creature.dinghy_stolen`).
 ## - A patrol boat speaks its squad's calls: when its `squad_serial` changes, a call window
@@ -436,16 +436,17 @@ static func _room_round(hull: Rect2, by: Vector2, landing: Vector2) -> Rect2:
 
 
 # How long the leg from `from` to `to` counts: whoever rows it has to haul the boat over every bit of land on it.
+# hasta-la-lancha: of the ground as built, or whoever joins after the tide has turned may find another way.
 static func _leg_px(creature: Creature, from: Vector2, to: Vector2) -> float:
 	var steps: int = ceili(from.distance_to(to) / LOOK_PX)
 	var px: float = 0.0
 	for index: int in steps:
-		px += from.distance_to(to) / steps * (1.0 if GroundLook.is_water(creature, from.lerp(to, (index + 0.5) / steps)) else LAND_TIMES)
+		px += from.distance_to(to) / steps * (1.0 if GroundLook.was_built_water(creature, from.lerp(to, (index + 0.5) / steps)) else LAND_TIMES)
 	return px
 
 
 static func _is_on_water(creature: Creature, at: Vector2) -> bool:
-	return GroundLook.is_water(creature, at) and GroundLook.is_water(creature, at + HALF) and GroundLook.is_water(creature, at - HALF)
+	return GroundLook.was_built_water(creature, at) and GroundLook.was_built_water(creature, at + HALF) and GroundLook.was_built_water(creature, at - HALF)
 
 
 # The seconds of the row the dinghy takes to go down, as a share of its way.

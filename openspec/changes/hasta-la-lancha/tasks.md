@@ -8,5 +8,6 @@
 - [x] 6. A seated figure starts with no mark of a blow (`BoatRider`)
 - [x] 7. The word about a friend while being rowed, no arrow over the empty landing, no bubble over the dead in the scene (`InventoryStrip`, `BodyTells`, `SpeechBubble`)
 - [x] 8. The rules: "Taken captives" and "Words from out of view", and what `te-llevan-preso` says of whoever is down and of the boat in the picture
+- [x] 11. Seven finds of a third reader on `se-ve-al-preso`: the side they get out over, whoever is down, the way of the dinghy, and what the rules and tests say (`DinghyLook`, `BoatRider`, `SquadLook`, `GroundLook`)
 - [x] 9. `test_hasta_la_lancha_solo.gd` (1 player) and `test_hasta_la_lancha_net.gd` (host and guests)
 - [x] 10. Seen on film on a guest's screen: the launch in the scene, with both captives and with a friend taken before, the rope with a second soldier who walks past, and a player who joins while the dinghy is on its way

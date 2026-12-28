@@ -4,7 +4,7 @@ extends GutTest
 ## - art-pass "Captives are led on their feet": whichever way a soldier leads them, the captive is drawn off that
 ##   soldier, in whole pixels and even steps, with the rope from hand to hand of the two figures and the rope mark over
 ##   them.
-## - art-pass "The squad's boat never goes through the launch": from wherever it lies to wherever it lands, its dinghy
+## - art-pass "The launch comes from the open sea": from wherever it lies to wherever it lands, its dinghy
 ##   goes round the hull, in and out the same way, and one who first sees it half way sees it there too.
 ## - art-pass "Whoever is in a guard's boat sits in it": freed ashore, they get out over a dry side, stand beside the
 ##   hull and go round it once they walk, and no hull opens round them meanwhile.
@@ -234,6 +234,31 @@ func test_solo_the_dinghy_never_goes_through_the_launch() -> void:
 	assert_gt(tried, 100, "all round it")
 
 
+# hasta-la-lancha: the tide on the ground of this moment is no reason to row another way than whoever saw it before.
+func test_solo_the_tide_does_not_turn_the_dinghys_way() -> void:
+	await _start()
+	_land_squad()
+	brain.to_port()
+	var built := _all_ground(DataEnums.Terrain.DEEP)
+	boat.facing = Vector2.RIGHT
+	boat.landing = Vector2i(((boat.position + Vector2.UP * 7.0 * TILE) / TILE).floor())
+	squad._way_of = Rect2()
+	squad._find_way(boat)
+	var way: Array = Array(squad._way)
+	var side: float = signf(squad._beside.x + squad._way[1].x - boat.global_position.x)
+	assert_ne(side, 0.0, "round an end of it")
+	var now := GridTerrain.new()
+	now.default_terrain = DataEnums.Terrain.DEEP
+	now.built = built
+	for x: int in range(1, 12):
+		for y: int in range(-12, 13):
+			now.set_cell(Vector2i((boat.position / TILE).floor()) + Vector2i(x * int(side), y), DataEnums.Terrain.BEACH)
+	session.terrain = now
+	squad._way_of = Rect2()
+	squad._find_way(boat)
+	assert_eq(Array(squad._way), way, "the same way for whoever comes at low tide")
+
+
 # The dinghy let down, rowed to the landing and back again: never through the hull, and from no frame to the next jumping.
 func _row_in_and_out(what: String) -> void:
 	boat.squad_state = PatrolRoute.Squad.NONE
@@ -376,6 +401,32 @@ func test_solo_freed_in_the_dinghy_you_get_out_over_a_dry_side_and_stand_beside_
 		assert_eq(look.position, Vector2.ZERO, "and they are where their body is")
 		assert_false(body.is_in_group(BoatAfloat.RIDES), "nobody's rider any more")
 		assert_eq(look.z_index, 0)
+
+
+# hasta-la-lancha.
+func test_solo_freed_while_down_you_are_lifted_out_as_you_sat() -> void:
+	await _start()
+	_land_squad()
+	_seat_in_the_dinghy(Vector2i.DOWN)
+	var head := body.get_node(^"BodyLook") as BodyLook
+	for down: bool in [false, true] as Array[bool]:
+		body.downed = down
+		_draw()
+		var sits := BoatRider.of(body)
+		var over_it: float = body.global_position.y + sits.off().y + head.head_anchor_y()
+		assert_almost_eq(over_it, sits.global_position.y - sits.lift_px + look.composed.head_anchor(&"crouch"), 0.01, "what is written is over their head, down: %s" % down)
+	CaptureRules.release(body)
+	var climbing: int = 0
+	for i: int in 30:
+		_draw(0.03)
+		var rider := BoatRider.of(body)
+		if rider == null:
+			break
+		climbing += 1
+		assert_eq(String(rider.life.animation), "sit_down", "nobody who is down gets up")
+		assert_eq(rider.life.frame, 1, "nor opens their eyes")
+	assert_gt(climbing, 5, "over the side in steps")
+	body.downed = false
 
 
 func test_solo_freed_in_long_frames_and_with_the_boat_gone_half_way() -> void:

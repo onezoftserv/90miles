@@ -263,9 +263,13 @@ func way_out(who: PlayerBody) -> Vector2i:
 	return best
 
 
+# hasta-la-lancha: whoever sits in the boat is in nobody's way beside it.
 func _is_taken(at: Vector2, who: PlayerBody) -> bool:
 	for node: Node in get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var other := node as PlayerBody
+		var rider := BoatRider.of(other)
+		if rider != null and rider.out_by == Vector2i.ZERO:
+			continue
 		if other != null and other != who and other.multiplayer == who.multiplayer and other.is_visible_in_tree() and (other.global_position + PlayerLook.off_of(other)).distance_to(at) < ELBOW_PX:
 			return true
 	return false

@@ -11,10 +11,12 @@
 - **The view goes to the boat that has somebody.** Whoever was down far away looked at the place where they lay for the whole scene. With two launches the dead watched the one whose squad was still searching.
 - **Nobody rides in the colours of a blow.** Bitten just before the haul, they sat on the deck unseen, white or red to the end.
 - **Small ones.** Whoever is rowed away reads that a friend was taken with them. No arrow over the beach a friend who is down was rowed away from. What the dead say in the scene is read once.
+- **Out over the near side.** With a second captive still in the dinghy, whoever was freed went lengthwise across them and out over its end. Whoever was freed unconscious stood up, stepped out with open eyes and then lay down in one frame: they are lifted out as they sat. And what is written over a captive who is down is over their head, and not on their face.
+- **One way for the dinghy.** Whoever joined after the tide had turned could see it leave round the other end of the launch.
 - **The rules say so.** "Taken captives" still hid whoever is taken, and "Words from out of view" gave a reason that was no longer true.
 
 ## Impact
 
-- Specs: guardacostas-stealth ("Taken captives", "Capture staging", "The launch waits for the scene" modified, "Whoever the squad took is in its boat for every peer" new), art-pass ("One rope, to the soldier who leads", "Nobody sits in a guard's boat in the colours of a blow" new), ui-shell ("Words from out of view" modified). Two sentences of `te-llevan-preso`, which is not archived yet, are put right in its own files.
-- Code: `PatrolRoute`, `PatrolView`, `CaptureScene`; `SquadLook`, `DinghyLook`, `PatrolLook`, `BoatRider`, `CaptiveLook`; `CaptureStage`, `BodyTells`, `SpeechBubble`, `InventoryStrip`.
+- Specs: guardacostas-stealth ("Taken captives", "Capture staging", "The launch waits for the scene" modified, "Whoever the squad took is in its boat for every peer" new), art-pass ("One rope, to the soldier who leads", "Nobody sits in a guard's boat in the colours of a blow" new), ui-shell ("Words from out of view" modified). Two sentences of `te-llevan-preso` and five of `se-ve-al-preso`, which are not archived yet, are put right in their own files.
+- Code: `PatrolRoute`, `PatrolView`, `CaptureScene`; `SquadLook`, `DinghyLook`, `PatrolLook`, `BoatRider`, `CaptiveLook`, `GroundLook`; `CaptureStage`, `BodyTells`, `SpeechBubble`, `InventoryStrip`.
 - One rule changes, on the host: which boat waits for the scene. The rest is drawing. No number, message or line changes, and nothing new is sent. With one player offline: the rope, the blow, and the rest as it was.

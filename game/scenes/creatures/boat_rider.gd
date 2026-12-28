@@ -155,7 +155,7 @@ func sit(delta: float, seat: Vector2, lift: float, faces: Vector2 = Vector2.ZERO
 	life.rest_in(&"sit_down")
 	if over < 1.0:
 		if not _from_water:
-			life.rest_in(&"idle_down")
+			life.rest_in(&"sit_down" if body.downed else &"idle_down")
 		elif over < KNEES_FROM:
 			life.asked = BodyGesture.CHEER
 			life.asked_frame = floori(_age_s * FLAIL_FPS) % 2
@@ -166,9 +166,8 @@ func sit(delta: float, seat: Vector2, lift: float, faces: Vector2 = Vector2.ZERO
 		at = _from.lerp(seat, clampf(over / KNEES_FROM, 0.0, 1.0))
 		_drip(at)
 	life.step(delta, Vector2.ZERO)
-	if body.downed and over >= 1.0:
-		# Their eyes are shut, their head on their chest.
-		life.frame = 1
+	if body.downed and (over >= 1.0 or not _from_water):
+		_nod()
 	var ground: float = at.y
 	if _from_water:
 		# Lifted past the hull whichever side of it they swam on.
@@ -197,6 +196,11 @@ func change_to(boat: Node2D) -> void:
 	_changing = false
 
 
+# Whoever is down in it: their eyes are shut, their head on their chest.
+func _nod() -> void:
+	life.frame = 1
+
+
 # Over a side from where they are drawn now.
 func _start_over() -> void:
 	_from = global_position - life.rise
@@ -208,7 +212,7 @@ func _start_over() -> void:
 
 
 ## se-ve-al-preso: one frame on the way out over the side `by`, to `to` beside the hull (absolute px), on their feet
-## there. True once they are out.
+## there. hasta-la-lancha: whoever is down is lifted over it as they sat. True once they are out.
 func get_out(delta: float, by: Vector2i, to: Vector2) -> bool:
 	if out_by == Vector2i.ZERO:
 		_start_over()
@@ -219,8 +223,10 @@ func get_out(delta: float, by: Vector2i, to: Vector2) -> bool:
 	lift_px = roundf(lerpf(_from_lift, 0.0, over) + DinghyCrew.OVER_PX * 4.0 * over * (1.0 - over))
 	life.heed = Vector2.ZERO
 	life.asked = &""
-	life.rest_in(&"idle_down")
+	life.rest_in(&"sit_down" if body.downed else &"idle_down")
 	life.step(delta, Vector2.ZERO)
+	if body.downed:
+		_nod()
 	# In the hull they are before its far side, and past half way behind it.
 	var ground: float = maxf(at.y, _from.y) if over < 0.5 else at.y
 	lift_px = roundf(lift_px + ground - at.y)
@@ -230,11 +236,14 @@ func get_out(delta: float, by: Vector2i, to: Vector2) -> bool:
 
 
 ## se-ve-al-preso: how far from the place of their body the figure is drawn, and as much higher or lower as its head is
-## than one's who stands: what is written over them goes along.
+## than what is written over their body reckons with (hasta-la-lancha: a body that lies, wades or is worn out has it lower
+## than one that stands): that goes along.
 func off() -> Vector2:
 	var lower: float = 0.0
-	if is_instance_valid(_look) and (String(life.animation).begins_with("sit") or String(life.animation).begins_with("crouch")):
-		lower = float(_look.composed.head_anchor(&"crouch") - _look.composed.head_anchor(&"walk"))
+	var head := body.get_node_or_null(^"BodyLook") as BodyLook
+	if is_instance_valid(_look) and head != null:
+		var low: bool = String(life.animation).begins_with("sit") or String(life.animation).begins_with("crouch")
+		lower = float(_look.composed.head_anchor(&"crouch" if low else &"walk")) - head.head_anchor_y()
 	return global_position - Vector2(0.0, lift_px - lower) - body.global_position
 
 

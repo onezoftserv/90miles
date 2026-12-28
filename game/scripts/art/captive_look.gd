@@ -158,7 +158,8 @@ func _behind_the_soldier(body: PlayerBody, here: Vector2) -> Vector2:
 	if absf(_away.x) > OTHER_SIDE:
 		_side = signf(_away.x)
 	elif _side == 0.0:
-		# The same side on every screen.
+		# The same side on every screen; one who first sees them on a way that is straight up or down may see them on the
+		# other until it turns.
 		_side = 1.0 if body.look_slot % 2 == 0 else -1.0
 	var free: float = clampf(_hull_gap(body, here) / HULL_NEAR_PX, 0.0, 1.0)
 	var below: bool = _away.y > 0.0
