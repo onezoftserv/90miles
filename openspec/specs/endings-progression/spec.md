@@ -638,7 +638,7 @@ When the party lands at the end of the journey (`IslandTravel.journey_landed`, `
 #### Scenario: Solo, the tenth landing
 - **GIVEN** exactly one player, offline, whose profile counts nine landings
 - **WHEN** they land again
-- **THEN** the card says "Décima vez. El de la gasolinera me hizo una tarjeta: a las diez llegadas, el café va gratis. Sigue aguao."
+- **THEN** the card says "Décima vez. Alguien llegó detrás de mí y el café se lo brindé yo. Aguao: mejor que se entere por mí."
 
 #### Scenario: Solo, nothing read in the white
 - GIVEN a 1-player offline run that lands, its landing fade still covering the screen

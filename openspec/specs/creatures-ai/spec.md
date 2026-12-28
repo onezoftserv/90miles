@@ -373,7 +373,7 @@ The crossing's reef shark SHALL be a host-run creature like the island's: every 
 - **THEN** the host shoos it, and it is gone from both screens before the strike time
 
 ### Requirement: Crossing creature roll
-When a crossing launches, the host SHALL roll creatures from every CROSSING spawn rule that matches the departing island's chain family, the distance band, the day phase and the weather. Chance-1.0 rules are always placed within `max_per_run`; at most 2 rolled ones are placed. The plan's beats are rolled first and are unchanged. Clients never roll, and a crossing with 1 player rolls the same way.
+When a crossing launches, the host SHALL roll creatures from every CROSSING spawn rule that matches the departing island's chain family, the distance band, the day phase and the weather. Chance-1.0 rules are always placed within `max_per_run`; at most 2 rolled ones are placed. On a route that no shark comes near (`shark_multiplier` 0, the dolphins') no creature tagged SHARK is rolled. The plan's beats are rolled first and are unchanged. Clients never roll, and a crossing with 1 player rolls the same way.
 
 #### Scenario: Solo crossing places a matching bird
 - **GIVEN** a 1-player crossing out of a coast-family island, and a booby with a CROSSING rule for that family at chance 1.0
@@ -394,6 +394,11 @@ When a crossing launches, the host SHALL roll creatures from every CROSSING spaw
 - **GIVEN** a 1-player run with a creature whose crossing rule has chance 1.0 and `max_per_run` 1
 - **WHEN** two such crossings launch, one after the other
 - **THEN** it is placed on the first crossing only
+
+#### Scenario: Solo, the dolphins' own sea
+- **GIVEN** a 1-player crossing with the dolphins, and a hammerhead and a whale whose crossing rules have chance 1.0
+- **WHEN** the crossing launches
+- **THEN** the whale is placed and the hammerhead is not
 
 ### Requirement: Crossing creatures leave with the crossing
 A crossing's creatures SHALL keep to the vessel's sea and are passing creatures: the island's phases, fires and counts never touch them. When the crossing ends, the host removes them and they leave every peer's screen. With exactly 1 player, offline, they go when the crossing ends.
@@ -2549,7 +2554,7 @@ While the cell of the crab nest is under water, the night raid SHALL NOT start: 
 - **THEN** no raid crab is left 9 s later
 
 ### Requirement: A first sight in the rain names no fire
-A creature whose first sight tells the player to go to a fire SHALL have another line for the rain, in both languages and under 70 characters, which does not. The player SHALL say that one while it rains. The needlefish's first sight SHALL speak of a stove only if one gets lit. Solo, offline, the same.
+A creature whose first sight tells the player to go to a fire SHALL have another line for the rain, in both languages and under 70 characters, which does not. The player SHALL say that one while it rains. The needlefish's first sight SHALL speak only of a stove that already burns, since nobody can light one at sea. Solo, offline, the same.
 
 #### Scenario: Solo, mosquitoes in a squall
 - **GIVEN** exactly one player, offline, who meets their first mosquitoes while it rains

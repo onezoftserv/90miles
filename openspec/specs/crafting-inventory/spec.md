@@ -275,7 +275,7 @@ An effect with a delay SHALL apply on the host that many seconds after its sourc
 - THEN the effect lands after the rest of its 30 s, not before
 
 ### Requirement: Placing a build site
-When a player places a build-site recipe at a workbench in their reach, the host SHALL put an empty site of that recipe on the free cell nearest the player within 1 tile whose terrain the recipe allows (any land when it lists none): not the bench's cell and not one holding a structure or a site. The cells the bench's picture hides (beside it, behind it and the corners behind) SHALL be taken only when no other cell within 2 tiles is free. An island holds at most one unfinished site per recipe; a second request, or one with no free cell, changes nothing. A solo player places and builds sites alone.
+When a player places a build-site recipe at a workbench in their reach, the host SHALL put an empty site of that recipe on the free cell nearest the player within 1 tile whose terrain the recipe allows (any land when it lists none): not the bench's cell and not one holding a structure or a site. The cells the bench's picture hides (beside it, behind it and the corners behind), those on or behind the picture of a sign, a palm, a building or a piece of scenery that stands, and those right behind or right before something built or being built SHALL be taken only when no other cell within 2 tiles is free. An island holds at most one unfinished site per recipe; a second request, or one with no free cell, changes nothing. A solo player places and builds sites alone.
 
 #### Scenario: One unfinished fire
 - **GIVEN** one offline player who placed a fire site and has not built it
@@ -291,6 +291,16 @@ When a player places a build-site recipe at a workbench in their reach, the host
 - **GIVEN** one offline player standing right behind the workbench
 - **WHEN** they choose the fire
 - **THEN** its site lies on a cell the bench does not hide
+
+#### Scenario: Solo, the first fire on the first cay
+- **GIVEN** one offline player on either shape of the first cay, standing between the workbench and the sign south of it
+- **WHEN** they choose the fire
+- **THEN** its site lies beside that cell and not on it, and neither the site nor the fire is behind the sign or over it
+
+#### Scenario: Solo at the rental shack
+- **GIVEN** one offline player anywhere in reach of the bench in the rental shack
+- **WHEN** they choose the fire
+- **THEN** its site lies outside the shack's picture
 
 ### Requirement: Placed sites on every peer
 A site placed at a workbench, its deposits of items and of tags, its progress and the structure it becomes SHALL reach every player in the session, and players who join later get the current state. The structure exists once on every peer and its build effects apply once, on the host. Solo the same.
@@ -2455,7 +2465,7 @@ A trap, a drying line, a rain catcher and a solar still with nothing to give SHA
 - **THEN** it reads "Te robaron la carnada. Al cangrejo lo aguanta una candela; a la gaviota, la noche."
 
 ### Requirement: Setting a stack down
-A player on an island and on their feet SHALL be able to set down the whole stack of one slot: it leaves their inventory and lies beside their feet, on the side they face where there is room, on the same kind of ground, clear of what already lies there, where any player takes it like anything else and crabs, gulls and raids find it. On every peer their body SHALL bend and the thing go down to the ground from their low hands on the side they face, never across the head or the face: beside them, before them, or behind their figure when they face away from us. Where it lies is the host's, by the way they last walked; a figure that its work has turned another way since SHALL turn to the side it lies on, so that hand, body and place agree on every peer. What a full bag lets fall goes down the same way. It lies as it was carried: its count, the uses left, its freshness, and what is tied up in a sealed bundle, which goes back in a bag whole or not at all. Food set down goes on spoiling at the pace it had in the bag. Taking back what was set down has none of the item's pick-up effects. The host checks and lays it; the request names a slot only. On a crossing, a rider aboard a deck that still floats (not tied down, not in the water) SHALL throw the stack over the side the same way, and it floats beside the deck (crossing "What the sea takes"); what never leaves a falling rider's hand (an item whose data sets `kept_overboard`: the knife, a sealed bundle) stays in the bag. Nothing is set down in deep water, by a player who is down, dead or captive, or who waits on the next shore, and never a keepsake or something worn. With exactly one player, offline, all of this is the same.
+A player on an island and on their feet SHALL be able to set down the whole stack of one slot: it leaves their inventory and lies beside their feet, on the side they face where there is room, on the same kind of ground, clear of what already lies there, where any player takes it like anything else and crabs, gulls and raids find it. On every peer their body SHALL bend and the thing go down to the ground from their low hands on the side they face, never across the head or the face: beside them, before them, or behind their figure when they face away from us. Who walks on takes that hand with them: the thing SHALL leave the hand where the figure is in each frame, as low as the hand is in the water, and go down before it goes across. Of who wades little more than the head is out: what would lie over their face there goes by behind them until they are past it or stand still. Where it lies is the host's, by the way they last walked; a figure that its work has turned another way since SHALL turn to the side it lies on, so that hand, body and place agree on every peer. What a full bag lets fall goes down the same way; that, a torch and a trap lie at their very feet, and one who faces away from us SHALL turn to their right to lay it. A bait goes down the same way into its nasa, and whoever faces the nasa SHALL go on facing it. Whoever walks on SHALL neither turn nor bend, and one who crouches only turns. It lies as it was carried: its count, the uses left, its freshness, and what is tied up in a sealed bundle, which goes back in a bag whole or not at all. Food set down goes on spoiling at the pace it had in the bag. Taking back what was set down has none of the item's pick-up effects. The host checks and lays it; the request names a slot only. On a crossing, a rider aboard a deck that still floats (not tied down, not in the water) SHALL throw the stack over the side the same way, and it floats beside the deck (crossing "What the sea takes"); what never leaves a falling rider's hand (an item whose data sets `kept_overboard`: the knife, a sealed bundle) stays in the bag. Nothing is set down in deep water, by a player who is down, dead or captive, or who waits on the next shore, and never a keepsake or something worn. With exactly one player, offline, all of this is the same.
 
 #### Scenario: Solo makes room
 - **GIVEN** one offline player whose bag is at its weight limit with driftwood
@@ -2496,6 +2506,16 @@ A player on an island and on their feet SHALL be able to set down the whole stac
 - **GIVEN** a solo player facing right with no room in the bag
 - **WHEN** something they made does not fit
 - **THEN** they bend and it goes down from their right hand
+
+#### Scenario: Solo, on the way
+- **GIVEN** one offline player who walks or runs on, in any of the four ways, on the sand or in the shallows
+- **WHEN** they set a fish down without stopping
+- **THEN** it leaves the low hand that goes on with them, is never drawn over their head or face, and lies where the host put it
+
+#### Scenario: A guest on the way
+- **GIVEN** a host and two clients, one of whom walks
+- **WHEN** the one who walks sets a fish down
+- **THEN** on all three screens it leaves that player's hand where that screen has them, and lies in one place on all three
 
 ### Requirement: Hot food heals a little
 Food that comes off a fire SHALL give health to whoever eats it, at once, besides its hunger: 5 for a small bite (cooked crab, cooked turtle eggs, the grapefruit steak), 10 for a roast (cooked fish, hutía, iguana) and 15 for a pot dish (sancocho, salted or seasoned too). Food eaten raw, dried, canned or off the tree gives none, and neither do the pot's compota, which is left to cool, and its bad dish; noni and sábila keep their own. Turned food gives its share as it does of every gain ("Spoilage"). A hurt player may eat hot food on a full stomach for the health alone. The numbers are in each item's file. One offline player eats alone.

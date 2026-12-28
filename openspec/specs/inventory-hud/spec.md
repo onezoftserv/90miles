@@ -342,7 +342,7 @@ While the local player can act and holds no interact press, the HUD SHALL show o
 - **AND** when the player presses interact, it names the one that the press goes to
 
 ### Requirement: Prompt placement
-The prompt SHALL sit centred over its target at whole pixels, its bottom edge just above the target, or above the name tag when the target is a player. Over a raft or the site of one it SHALL stand over the raft's picture, over the awning or the flag it carries too, so the raft and what has been put in it are seen while the words are read. Where the windows at the top leave no room for all of it over the awning it stands over the deck, and where there is none there either, just above the target. It stands still while somebody works on the raft. It is at most 240 px wide, plus a long hold's seconds, a longer line going on under itself, broken at its words, so no word of what a press does or costs is lost, and it stays inside x 4 to 636 and y 22 to 302 without covering the meters, the day phase, the teammate list, the secret-cay needle and note, or the strip and its lines. Solo the same.
+The prompt SHALL sit centred over its target at whole pixels, its bottom edge just above the target, or above the name tag when the target is a player, unless somebody else is drawn there ("The prompt never covers a player"). Over a raft or the site of one it SHALL stand over the raft's picture, over the awning or the flag it carries too, so the raft and what has been put in it are seen while the words are read. Where the windows at the top leave no room for all of it over the awning it stands over the deck, and where there is none there either, just above the target. It stands still while somebody works on the raft. It is at most 240 px wide, plus a long hold's seconds, a longer line going on under itself, broken at its words, so no word of what a press does or costs is lost, and it stays inside x 4 to 636 and y 22 to 302 without covering the meters, the day phase, the teammate list, the secret-cay needle and note, or the strip and its lines. Solo the same.
 
 #### Scenario: Over a downed teammate
 - **GIVEN** a co-op player within 1 tile of a downed teammate whose name tag shows
@@ -1178,7 +1178,7 @@ A raft's launch prompt SHALL add the line "Entera: las amarras aguantan." ("Whol
 - **THEN** the line shows at 100 and at 90 and not at 89 or 40
 
 ### Requirement: The prompt steps aside while the player works
-While the local player holds a timed interaction on a target that is not a player, or builds at a site whose inputs are all in, the interact prompt SHALL show only its first line (at a staged build, the stage's line, since the bar beside it is that stage's), "Sin fuerzas: come o descansa." for whoever builds with no energy left (in the name's place where the build has no stages), and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds, except aboard a vessel and where it would lie on a player ("The prompt never covers a player"). What the player's own hand does where they stand (a line, a net, a spear, a trap) keeps its prompt over their head, so the water or the sand in front of them is seen. On release it returns over the target with all its lines.
+While the local player holds a timed interaction on a target that is not a player, or holds at a staged site whose inputs are all in, the interact prompt SHALL show only its first line (at a staged build, the stage's line, since the bar beside it is that stage's), "Sin fuerzas: come o descansa." for whoever builds with no energy left (in the name's place where the build has no stages), and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds, except aboard a vessel and where it would lie on a player ("The prompt never covers a player"). What the player's own hand does where they stand (a line, a net, a spear, a trap) keeps its prompt over their head, so the water or the sand in front of them is seen. A site that goes on by itself after a tap (a fire, a mend, something added to the raft) SHALL keep its prompt where it was, with its bar, at the tap and after it. On release it returns over the target with all its lines.
 
 #### Scenario: One player climbs a palm
 - **GIVEN** one player offline at a palm, the prompt over the palm
@@ -1200,6 +1200,11 @@ While the local player holds a timed interaction on a target that is not a playe
 - **GIVEN** the same player with no energy left
 - **WHEN** they hold interact
 - **THEN** "Sin fuerzas: come o descansa." stands between the two for as long as they work so
+
+#### Scenario: Solo, a job that goes on by itself
+- **GIVEN** one offline player at a raft's job with its materials in, the prompt over it
+- **WHEN** they tap interact and the work begins
+- **THEN** the prompt shows the bar and does not move
 
 ### Requirement: The launch names who stays
 A launch prompt SHALL add one line naming each friend (escape-routes "A launch that leaves a friend ashore") and then each companion who joined the party whom the launch would leave on the island. This covers a built raft's launch prompt and the prompt of a carrier ready to take riders. A companion stays when it stands beyond the route's boarding radius of the launch point, or when the vessel would have no room for it after the players who would ride and the companions before it (the boarding rule). The line comes from the HUD text file and fits one line of the prompt:
@@ -1265,7 +1270,7 @@ The highlighted row of the crafting list (bench or raft) SHALL stand a couple of
 - **THEN** its row shakes, "Te faltan materiales." shows, and the list stays open
 
 ### Requirement: The prompt never covers a player
-An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, or, for a crossing's rescue point read by whoever is in the water, under that body, and a small sun-yellow chevron SHALL then mark the target. Whoever rides a vessel at sea, loose or tied down, reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider. While the stern line is out, a fish on it or none, that place is at the same height with its right edge 16 px west of the line, for every job, so the float, the fight and the fish that comes out of the water are seen. Where it would lie on a player who swims there, as they are drawn, it goes right under them, and back once there is room again: to cover no player goes before keeping one place. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
+An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, or, for a crossing's rescue point read by whoever is in the water, under that body, and a small sun-yellow chevron SHALL then mark the target, unless it would land on the words of a speech bubble. Ashore it SHALL give way to what lies on a fire as it does to a body: a prompt whose place would cover the sticks or the pot with something on them, or those of the fire it offers to put something on, SHALL go over them, and over each player and each other fire's sticks or pot that it would cover there, or under them and the local player where a window of the HUD or the edge of the screen leaves no room up there. The chevron SHALL mark the target then as well, but not on what cooks: what hangs on the bar, and the pot. The words of what waits for something (an empty rack, a dry rain catcher) SHALL give way to what cooks beside it in the same way. A prompt about another player (to drag, to help, to free) goes over them, and where somebody else's body or what cooks is there, under them, back over them once there is a little room; with no room under them either it stays over them. Whoever rides a vessel at sea, loose or tied down, reads every job aboard in one place, whatever the job and wherever on the deck it is: in the middle, under the drawn hull, with the chevron over the job unless it would land on a rider or on the words of a speech bubble. While the stern line is out, a fish on it or none, that place is at the same height with its right edge 16 px west of the line, for every job, so the float, the fight and the fish that comes out of the water are seen. Where it would lie on a player who swims there, as they are drawn, it goes right under them, and back once there is room again: to cover no player goes before keeping one place. A prompt shown while the local player works keeps its place under its target, but where it would lie on that player it goes under their feet.
 
 #### Scenario: Wood at the feet
 - **WHEN** the local player stands by a piece of wood and its prompt shows
@@ -1303,6 +1308,36 @@ An interact prompt SHALL NOT be drawn over the drawn body of any player of the r
 #### Scenario: Solo
 - **WHEN** one player offline reaches anything that shows a prompt
 - **THEN** the prompt does not cover that player's body
+
+#### Scenario: Solo, a thought over the job
+- **GIVEN** a solo rider whose speech bubble lies over the job they are offered
+- **WHEN** the prompt names it under the raft
+- **THEN** no chevron is drawn on the words, and it is over the job again once they are gone
+
+#### Scenario: Solo, a fish on the fire from below
+- **GIVEN** a solo player who stands right below a lit fire with raw fish in hand
+- **WHEN** the prompt offers to put one on, and offers the next while the first roasts
+- **THEN** it stands over the sticks both times and does not move between them, clear of the fish and of the player
+
+#### Scenario: Solo, wood right below the fire
+- **GIVEN** a solo player, a fish on a lit fire and a piece of wood less than a tile below it
+- **WHEN** they walk up to the wood from below
+- **THEN** the words that offer it stand over the fish, and the chevron marks the wood all the way until it would be on their own head
+
+#### Scenario: Solo, two fires side by side
+- **GIVEN** a solo player who stands right below a fire with a fish on it, and a pot on another fire two tiles to the side and one up
+- **WHEN** the prompt offers to take the fish and they walk the last steps up to it
+- **THEN** it stands over the fish and the pot all the while, and never drops under their feet
+
+#### Scenario: Solo, an empty rack beside the fire
+- **GIVEN** a solo player, offline, with nothing to hang, at an empty rack one or two tiles below a fire with a fish on it
+- **WHEN** the rack's words show
+- **THEN** no part of them is on the fish nor on the player
+
+#### Scenario: Pulling a friend up the beach
+- **GIVEN** a friend who lies downed right below the player who pulls them
+- **WHEN** the player reads the prompt to drag them, takes hold and pulls upwards
+- **THEN** the prompt is under the friend all the while, and the player is seen whole; when the player stands beside the friend it is over the friend
 
 ### Requirement: A long notice shows in two rows
 A line on the notice row wider than the row SHALL show whole, broken at its spaces into two rows, the row growing up one row so its bottom stays where one row's is. The row SHALL still report the whole line as shown. A short line keeps the one row.
@@ -1802,12 +1837,53 @@ When a player presses at a build site or a raft's job that has no work ready and
 - **THEN** the row reads "No traes na' de lo que falta." and the refuse sound is heard
 
 ### Requirement: No prompt for who rests
-The HUD SHALL show no interact prompt while the local player rests (a siesta, the night, a bed, the wait in the shade) or sits at the dominoes table: any key gets them up, E among them, so E does nothing else. The prompt is back as soon as they are on their feet. Each peer decides this for its own player, and solo is the same.
+The HUD SHALL show no interact prompt while the local player rests (a siesta, the night, a bed, the wait in the shade) or sits at the dominoes table: any key gets them up, and the press that does SHALL do nothing else, E among them. What its button begins with the hands or the voice (interact, use, give, attack, the item's card, the quick chat, a slot, a crouch, a run) waits until it is let go and pressed again; a second press while they still lie there gets them up too, and no more. A direction gets them up and walks, because it is held to go somewhere, and the keys of the menu, the map and the window keep their work. A window of the run that was left open (the list of a bench or a raft, a locker, a trade, a choice, a talk, a sign's note) SHALL close as its player lies down, so none of them answers that press in the dark, and a page of the libreta is not put away by it. The host SHALL keep to it for every player, a guest too: who rests takes, holds and strikes nothing, and an interact that is down as they get up is spent until it is let go. Work that went on by itself before they lay down (a craft at a bench, a build that asks for no holding) goes on beside them, as the offer to lie down counts it (survival-meters "What goes on beside a sleeper is in the offer"). The prompt and its button are back as soon as they are on their feet; it is drawn once the picture is clear (ui-shell "No words over closed eyes"). Each peer decides what it draws for its own player, and solo is the same.
 
 #### Scenario: Solo, at the dominoes table
 - **GIVEN** a solo player at the dominoes table with a companion, within 1 tile of the box
 - **WHEN** the HUD is drawn
 - **THEN** no prompt shows, and it shows again once they are on their feet
+
+#### Scenario: Solo, the pot on the fire
+- **GIVEN** one offline player asleep beside a lit fire with the pot on it
+- **WHEN** they press interact, hold it for a second and let go
+- **THEN** they are on their feet and the pot is still on the fire
+- **AND** the next press takes it
+
+#### Scenario: Solo, with something in the hand
+- **GIVEN** one offline player asleep with food selected, hungry, and a crab in reach
+- **WHEN** use, give, attack, or the key of another slot gets them up
+- **THEN** nothing is eaten, set down or struck, and the same slot is selected
+
+#### Scenario: Solo, asleep by the workbench
+- **GIVEN** one offline player asleep under the hut's roof, beside its workbench
+- **WHEN** interact gets them up
+- **THEN** its list does not open, and opens at the next press
+
+#### Scenario: Solo, the bench's list left open
+- **GIVEN** one offline player under the hut's roof at night, the bench's list open on a rope that they have everything for
+- **WHEN** they lie down with the rest button, and then press interact
+- **THEN** the list closes as they lie down, the press gets them up, and no rope is begun
+
+#### Scenario: Solo, a page half read
+- **GIVEN** one offline player at the dominoes table with a companion, a page of the libreta on show
+- **WHEN** interact gets them up
+- **THEN** the page is still there for the time it has left, and the next press with nothing else to do puts it away
+
+#### Scenario: Solo, a rope already begun
+- **GIVEN** one offline player who has just begun a rope at the bench
+- **WHEN** they lie down beside it for as long as it takes
+- **THEN** the rope is in their bag, and they still lie there
+
+#### Scenario: A guest with the list open
+- **GIVEN** a guest by a bench with its list open on a rope that they have everything for
+- **WHEN** the host lets them lie down, and interact gets them up
+- **THEN** the host begins no rope for them
+
+#### Scenario: A guest's press that was on its way
+- **GIVEN** a guest asleep beside a thing that can be picked up, whose interact reaches the host while they still lie there
+- **WHEN** the host gets them up with that button still down
+- **THEN** the thing stays where it is on both screens until they let go and press again
 
 ### Requirement: What the hands are making at the bench
 While this peer's own player makes something at a workbench, a small window at their feet SHALL show the recipe's name, a bar and its percentage, with the crafting list closed or open. When the work ends with the player out of the bench's reach, the notice row SHALL say "Te fuiste del banco: eso se empieza de nuevo.". A finished work says nothing of that. Exactly 1 player, offline, the same.
@@ -1850,12 +1926,27 @@ While the beached raft is at its maximum its work point SHALL read "Ponerle algo
 - **THEN** the row highlighted is one the raft does not have
 
 ### Requirement: A fire underfoot is seen
-A fire a player stands on SHALL be drawn over that player's body, on every peer. In front of it (nearer the bottom of the screen) the player covers it, as they cover anything. Exactly 1 player, offline, the same.
+A fire a player stands on SHALL be drawn over that player's body, on every peer, and what is on it with it: the sticks and what hangs on them, and the pot. It is there one row past the feet of whoever stands on it, of the lowest of them when they are more, and no nearer to us: whoever and whatever stands in front of it and of them (nearer the bottom of the screen), another player, a palm or another fire, SHALL cover it as they cover anything, while whoever stands on it is still behind the flame. Only the order changes: the fire, its light, its smoke and its reach stay where they are. Exactly 1 player, offline, the same.
 
 #### Scenario: Solo, lighting one where they stand
 - **GIVEN** one offline player who lights a small fire where they stand
 - **WHEN** it catches
 - **THEN** its flames are seen before they take a step
+
+#### Scenario: Solo, a fish on the fire they stand on
+- **GIVEN** one offline player who stands on a lit fire and faces away from us
+- **WHEN** a fish roasts on its sticks
+- **THEN** the sticks and the fish are drawn over their head and not behind it
+
+#### Scenario: Two at one fire
+- **GIVEN** a host and a client, one with their feet on a fire with a fish on its sticks
+- **WHEN** the other stands 12 px below that fire
+- **THEN** on both screens the flame, the sticks and the fish are before the one who stands on it and behind the one in front
+
+#### Scenario: Solo, another fire in front
+- **GIVEN** one offline player who stands on a lit fire, with another fire a tile below
+- **WHEN** they are drawn
+- **THEN** the fire they stand on is before them, and the other one is before that
 
 ### Requirement: A long use says its seconds
 The item line SHALL add the seconds of the use it offers when the use takes 4 seconds or more: "Coco · [F] Beber (6 s)". A shorter use says none.
@@ -1874,7 +1965,7 @@ While the player lies on the ground the item line SHALL NOT offer to hit with a 
 - **THEN** it names the machete and offers no blow
 
 ### Requirement: On the ground the bag shows what gets you up
-While the player lies on the ground with nobody to help, every slot whose item would not stand them up SHALL be dimmed and no slot SHALL be marked as a cure. Trying to use such an item SHALL say that only a drink gets them up.
+While the player lies on the ground with nobody to help, every slot whose item would not stand them up SHALL be dimmed and no slot SHALL be marked as a cure. Trying to use such an item SHALL say what does: clean water, a suero or a coconut they can open. Rum, beer, sea water and dirty water are drinks too, and get nobody up.
 
 #### Scenario: Solo, a sábila and a cup
 - **GIVEN** one offline player on the ground, bleeding, with a sábila and a cup of rainwater
@@ -1883,7 +1974,7 @@ While the player lies on the ground with nobody to help, every slot whose item w
 
 #### Scenario: Solo, the sábila tried anyway
 - **WHEN** that player tries to use the sábila
-- **THEN** the notice reads "En el suelo na' más te levanta algo de tomar."
+- **THEN** the notice reads "En el suelo na' más te levanta agua limpia, un suero o un coco que puedas abrir."
 
 ### Requirement: A notice waits for the picture
 While the shell's fade covers a player's screen (an arrival's black, a sleeper's closed eyes), the time of the line on their notice row, and of the line that waits behind it, SHALL not run, nor SHALL a line of several pages turn its page. A theft's tip SHALL stay with the line of the next theft by the same kind of animal while the line that first carried it is on the row or waiting, and SHALL not be said again in the run after that. This holds the same with exactly 1 player, offline.
@@ -2022,12 +2113,12 @@ A page waiting for the notice row SHALL NOT go over news that is on show (a leve
 - **THEN** the row says so at once, and then the rest
 
 ### Requirement: The prompt walks to its place
-When the interact prompt goes to another place over the same thing (from over the head to under the work as a hold starts, and back as it ends), its drawing SHALL walk there in about a tenth of a second instead of jumping. A prompt that appears, or that names another thing, SHALL rise 2 px into its place. A camera or a target that moves, and a prompt that gains or loses a line, are no jump. The prompt's rect SHALL be the final one from the first frame, so clicks, the pieces that keep clear of it and the press itself wait for nothing. A speech bubble that has to give way to the prompt SHALL walk to its new place too, and the change floats over a player SHALL start above a prompt that stands in their way. Drawing only. Solo the same.
+When the interact prompt goes to another place over the same thing (from over the head to under the work as a hold starts, and back as it ends), its drawing SHALL walk there in about a tenth of a second instead of jumping, unless its straight way lies over a player's body: then it SHALL be there at once, as a bubble that changes side is. A prompt that appears, or that names another thing, SHALL rise 2 px into its place. A camera or a target that moves, and a prompt that gains or loses a line, are no jump. The prompt's rect SHALL be the final one from the first frame, so clicks, the pieces that keep clear of it and the press itself wait for nothing. A speech bubble that has to give way to the prompt SHALL walk to its new place too, and the change floats over a player SHALL start above a prompt that stands in their way. Drawing only. Solo the same.
 
 #### Scenario: Solo, a hold starts
-- **GIVEN** a solo player, offline, beside a palm with the prompt over it
+- **GIVEN** a solo player, offline, beside a palm with the prompt over it, nobody between that place and the one under it
 - **WHEN** they hold interact
-- **THEN** the prompt's drawing goes down past the player to its place under the work within 0.1 s, and the hold counts from the press
+- **THEN** the prompt's drawing walks to its place under the work within 0.1 s, and the hold counts from the press
 
 #### Scenario: Solo, walking past two things
 - **WHEN** a solo player, offline, walks from one pick-up to the next
@@ -2037,6 +2128,11 @@ When the interact prompt goes to another place over the same thing (from over th
 - **GIVEN** a solo player, offline, with the prompt over their head
 - **WHEN** "-5 Energía" floats over them
 - **THEN** it rises from above the prompt and no part of it is behind the prompt
+
+#### Scenario: Solo, standing between the two places
+- **GIVEN** a solo player, offline, below a palm, whose body lies between the prompt's place over it and the one under it
+- **WHEN** they hold interact, and when they let go
+- **THEN** the prompt is at its other place from one frame to the next, and no frame has its plate on the body
 
 ### Requirement: A hold ends with a finish
 When a timed hold is seen through, its full ring SHALL show in cream and 1 px bigger for 0.1 s where it was, even when the prompt goes with the work. With "Reducir destellos" on it keeps its sun yellow. A ring let go before its end SHALL drain in 0.1 s. The hold's own count SHALL not change: it is empty the moment the press is let go. Drawing only. Solo the same.

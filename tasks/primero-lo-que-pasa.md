@@ -1,2 +1,0 @@
-## 9. Milestone G
-- [x] `primero-lo-que-pasa`: what is happening goes before what is written, and the press that wakes only wakes (2026-12-27): the button that gets a sleeper up takes, uses and strikes nothing, for a guest too, and a window left open closes as they lie down; the prompt walks over nobody; no bubble is drawn over closed eyes; what changed is not written on the eye over the head; and as the hurricane comes in the jokes end, the wreck is seen and the order comes right after it

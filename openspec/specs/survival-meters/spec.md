@@ -526,8 +526,7 @@ On a jump or a cure, every peer SHALL float a line from just above that body's h
 - a cure: "Sin " and the status ("Sin sangrado").
 
 A line over a body on the picture SHALL be moved in when an end of it would fall off the side, so it is read whole in both languages; for a body off the picture a line is written where all of it can be read, or not at all.
-
-The lines SHALL start above any speech bubble, any interact prompt and any arrow at the view's edge that points at a friend, with the name beside it, that stands where they would be drawn, so none is written over; where they would leave the picture there, or lie on a window of the HUD (the crossing's bar and its line among them), they SHALL rise from under the body to its feet, below a bubble or a prompt that is there; with no room there either they SHALL rise beside the body, on its right or else on its left, on the side where no other player stands if there is one; and with no room at all they stay over the body. A bubble, a prompt, an arrow or a window that comes over a line later SHALL find it fading: it goes in three steps within 0.15 s, where it is. When that happens in the first quarter of a second of its life, before anybody can have read it, it is born once more, in a place clear of what came.
+The lines SHALL start above any speech bubble, any call's window, any plate of what a friend points at or says, any interact prompt, any mark over a player's head (the eye that fills as somebody sees them, the rope, a friend's ring) and any arrow or sign at the view's edge (to a friend, with the name beside it; to the raft, with its picture; the smoke and the rag inland) that stands where they would be drawn, so none is written over; where they would leave the picture there, or lie on a window of the HUD (the crossing's bar and its line among them), they SHALL rise from under the body to its feet, below a bubble or a prompt that is there; with no room there either they SHALL rise beside the body, on its right or else on its left, on the side where no other player stands if there is one; and with no room at all they stay over the body whose meters the HUD shows (the local player, or the friend whom a dead player watches), and any other's are not written: over those meters they would read as theirs. Those that stay with no room SHALL still have a row each, over the ones that are up, or under them where over them is off the picture, and fade in the same three steps as soon as the meters on show are another's. A bubble, a call, a friend's plate, a prompt, a mark, an arrow, a sign or a window that comes over a line later SHALL find it fading: it goes in three steps within 0.15 s, where it is. When that happens in the first quarter of a second of its life, before anybody can have read it, it is born once more, in a place clear of what came.
 
 Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same way with exactly 1 player, offline.
 
@@ -590,6 +589,61 @@ Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same 
 - **GIVEN** a friend 4 px past the left edge of the picture, with an arrow and their name there
 - **WHEN** "-1 Cuchillo" floats over them
 - **THEN** it is written whole on the picture, on neither the arrow nor the name
+
+#### Scenario: A friend under one's own meters
+- **GIVEN** a co-op run, and a friend who stands where this player's meters are drawn, with no room for a line over them, under them or beside them
+- **WHEN** they drink, or hand something over
+- **THEN** nothing is written over this player's meters, and the friend reads their own line on their own screen
+
+#### Scenario: Solo, under a window of the HUD
+- **GIVEN** a solo player who has walked to a corner of the island, under a window of the HUD
+- **WHEN** they drink a coconut
+- **THEN** their lines are written over them all the same
+
+#### Scenario: Watching a friend
+- **GIVEN** a dead player who watches a friend standing under the meters window, which shows that friend's meters
+- **WHEN** the friend drinks, with no room for a line over them, under them or beside them
+- **THEN** "+9 Sed" is written over them
+
+#### Scenario: Solo, seen while they are cured
+- **GIVEN** a solo player with a soldier's eye filling over their head
+- **WHEN** "Sin veneno" floats for them
+- **THEN** it rises from over the eye, and no letter of it is drawn on the mark
+
+#### Scenario: Solo, three changes and no room
+- **GIVEN** a solo player, offline, with words over them, under them and at both sides
+- **WHEN** they hand something over, eat and drink within a second
+- **THEN** each change floats over them in a row of its own, and none is written on another
+
+#### Scenario: Solo, three changes under the meters
+- **GIVEN** a solo player, offline, in the corner of the island, where the picture stops and they stand under their own meters' window
+- **WHEN** three things change for them, a sixth of a second apart
+- **THEN** each line has a row of its own, one under the other, and all of each row is inside the picture
+
+#### Scenario: Somebody else is watched
+- **GIVEN** a dead player who watches a friend over whom "+9 Sed" is written with no room for it
+- **WHEN** they turn to watch another friend
+- **THEN** the line is gone 0.15 s later
+
+#### Scenario: Solo, a companion calls out
+- **GIVEN** a solo player, offline, beside a companion whose call is up
+- **WHEN** they lose 5 energy
+- **THEN** "-5 Energía" is written over the call or beside it, and both are read whole
+
+#### Scenario: A friend points beside one
+- **GIVEN** a friend's plate "Papo: ¡Mira! Coco" where "-5 Energía" would be written
+- **WHEN** the player loses 5 energy
+- **THEN** the line is written over the plate or beside it, and is read for all of its time
+
+#### Scenario: Solo, a call comes over what changed
+- **GIVEN** a solo player over whose head "-5 Energía" has floated for a third of a second
+- **WHEN** a companion's call comes over it
+- **THEN** the line is gone 0.15 s later
+
+#### Scenario: Solo, under the arrow to the raft
+- **GIVEN** a solo player at the foot of the picture, where the camera stops, with the arrow to the raft over their head
+- **WHEN** something changes for them
+- **THEN** the line lies neither on the arrow nor on the picture beside it
 
 ### Requirement: Hurt cue on the body
 On a hit, every peer SHALL draw the hurt body white for 0.05 s, at any frame rate, then whole until 0.2 s after the hit so the blow is seen, then blink it until 0.6 s. A body that falls or lies SHALL never be hidden by the blink, and nor SHALL one in the middle of a swing: it is drawn white where it would have been hidden. The white and the red edge of the screen SHALL come for every hit, the small ones too, and so SHALL the flinch of a body on its feet. A drain shows nothing on the body. The cue is drawing only: it writes no position, meter, synced value or input, and a run with every art node stripped plays the same. With "Reducir destellos" on, the blink is a steady red tint for the same 0.6 s, which stands in for the white, and the edge does not flash. Solo shows it the same way with exactly 1 player, offline.
@@ -992,9 +1046,9 @@ A player SHALL be able to lie down for a siesta with the rest button, on the gro
 - **THEN** they are still in a siesta, energy is 32 and thirst is 73.4 (3.6 from the shade's drain, a fifth faster alone, and 3 from the siesta)
 
 #### Scenario: Refused in the sun
-- **GIVEN** one offline player at 12:40 on an unshaded cell
+- **GIVEN** one offline player at 12:40 on an unshaded cell of an island that has a roof
 - **WHEN** they press rest
-- **THEN** they stay on their feet and read "Al sol no hay siesta: busca un techo."
+- **THEN** they stay on their feet and read "Al sol no hay siesta: busca un techo."; on an island with no roof the line names the shade there is, or that there is none (ui-shell "Where the island has its shade")
 
 #### Scenario: A hit ends it and a slow drain does not
 - **GIVEN** one offline player in a siesta who is bleeding

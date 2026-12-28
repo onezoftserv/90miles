@@ -273,7 +273,7 @@ While the hurricane blows (weather-daynight "Hurricane boss"), every player who 
 - **THEN** the client's predicted position and the host's position for that player differ by no more than the movement sync's usual tolerance
 
 ### Requirement: The attack button
-A press of `attack` (Space, the right trigger) SHALL ask the host to swing what the player holds. The host picks the nearest creature that can be struck within the weapon's reach, from where the player stands. When it finds none at the press it SHALL look once more, by the same rule, as the stroke is drawn across (a third of the swing's time, 0.08 s), with the same weapon still in hand and the player still able to swing: one that came into reach meanwhile is struck by that swing, and every peer is told so and draws the stroke toward it, where its drawing of that swing is still in the stroke; an arm already on its way down stays as it is, and the blow counts all the same. A swing that struck at the press does not look again, so no swing strikes twice; the energy, the noise of the swing and the wait for the next one are the press's, once. The hit SHALL do the weapon's damage (a bare hand's without a weapon) times the background's melee factor, times the sneak multiplier when the creature is asleep, tangled or after nobody. A swing SHALL cost energy and make noise, and the noise of a swing and of a landed hit SHALL carry its tuning radius times the background's noise factor (the Ex-militar's 0.5; 1 for anyone else). A landed hit SHALL spend a use of the weapon, and no swing SHALL be possible again until the weapon's period has passed. A downed, captive or diving player SHALL not swing; one held by a boa or a crocodile still can (creatures-ai "A creature that is gone holds nobody": alone, it is a way out). Solo: works with exactly one offline player.
+A press of `attack` (Space, the right trigger) SHALL ask the host to swing what the player holds. The host picks the nearest creature that can be struck within the weapon's reach, from where the player stands. When it finds none at the press it SHALL look once more, by the same rule, as the stroke is drawn across (a third of the swing's time, 0.08 s), with the same weapon still in hand and the player still able to swing: one that came into reach meanwhile is struck by that swing, and every peer is told so and draws the stroke toward it, where its drawing of that swing is still in the stroke; an arm already on its way down stays as it is, and the blow counts all the same. A swing that struck at the press does not look again, so no swing strikes twice; the energy, the noise of the swing and the wait for the next one are the press's, once. The hit SHALL do the weapon's damage (a bare hand's without a weapon) times the background's melee factor, times the sneak multiplier when the creature is asleep, tangled or after nobody. A swing SHALL cost energy and make noise, and the noise of a swing and of a landed hit SHALL carry its tuning radius times the background's noise factor (the Ex-militar's 0.5; 1 for anyone else). A landed hit SHALL spend a use of the weapon, and no swing SHALL be possible again until the weapon's period has passed. A downed, captive, resting or diving player SHALL not swing, and the press that gets a sleeper up is no swing (inventory-hud "No prompt for who rests"); one held by a boa or a crocodile still can (creatures-ai "A creature that is gone holds nobody": alone, it is a way out). Solo: works with exactly one offline player.
 
 #### Scenario: Too soon
 - **GIVEN** a player who just swung a spear
@@ -314,6 +314,11 @@ A press of `attack` (Space, the right trigger) SHALL ask the host to swing what 
 - **GIVEN** a host and a client, and a crab that comes into the client's reach just after their swing reaches the host
 - **WHEN** 0.1 s pass on the host
 - **THEN** the crab is struck once by the client's swing, and both peers see its flash
+
+#### Scenario: Solo, woken with the attack button
+- **GIVEN** one offline player asleep with a machete selected, a crab in reach
+- **WHEN** they press attack
+- **THEN** they get up, the crab loses nothing and the machete no use
 
 ### Requirement: The camera shakes on a big hit
 The local player's camera SHALL shake when their health drops by 12 or more at once, harder the bigger the hit, and settle within half a second at full shake. "Temblor de pantalla" sets how much of it shows: all, 0.4 of it, or none.
@@ -617,3 +622,24 @@ Where "Delivering a heavy find" says within 2 tiles of any part of the built raf
 - **GIVEN** one offline player whose raft lies on the beach and who rolled a battery to the cell just past her far end
 - **WHEN** they stand at her launch and set off
 - **THEN** the prompt named the battery, and it lies beside the raft on the next island
+
+### Requirement: A site goes before its bench
+With a workbench's press due by "Interaction", a site ordered at a bench that lies within reach and that the player can put something in or build SHALL get the press instead, the nearest of several, so that the press after an order is the site's wherever within reach it was laid. One laid two cells off (ordered from right behind a bench under a roof) has to be walked to first, and until then the bench answers. With nothing the player can do there, and once it is built, the bench answers. The host and every client pick alike. The same with exactly 1 player, offline.
+
+#### Scenario: Solo right against the first bench
+- **GIVEN** one offline player with the fire's wood, right against the south side of the first cay's bench, who has just ordered a fire that was laid beside them
+- **WHEN** they press interact again
+- **THEN** the wood goes into the site and the crafting list stays shut
+
+#### Scenario: Solo with nothing for the site
+- **GIVEN** the same player with empty hands
+- **WHEN** they press interact
+- **THEN** the crafting list opens
+
+### Requirement: What is taken away under a hold
+When the thing a player holds interact on is taken out of the world (a raft the hurricane breaks, a person who leaves), the hold SHALL end in that same tick and SHALL use nothing, also when it was about to be complete. The button still held, a new hold MAY start from 0 s on whatever is in reach then.
+
+#### Scenario: Solo, the hurricane takes the raft from their hands
+- **GIVEN** one offline player on the storm key with an untied raft, one hundredth of a second from the end of the launch hold
+- **WHEN** the hurricane comes in and breaks the raft
+- **THEN** no crossing starts, no error is written and the hold is over
