@@ -104,21 +104,26 @@ func show_text(text: String) -> void:
 	# la-pantalla-responde: a new note pops into its place.
 	if text != shown_text():
 		HudPop.play(self, HudPop.POP, Vector2.DOWN)
-	Letra.dress(label)
 	label.text = text
 	time_left_s = tuning.note_base_s + tuning.note_per_char_s * text.length()
 	visible = true
+	dress()
+	shown.emit(text)
+
+
+## la-letra-al-momento: the note in the letters picked now, for a player who changes them while it is up.
+func dress() -> void:
+	Letra.dress(label)
 	# The label wraps at the panel's inner width, so it is measured at that width before the panel
 	# fits its height round it. lo-justo: no wider than its rows need, about the same middle.
 	var edges: float = get_theme_stylebox(&"panel").get_minimum_size().x
-	var wide: float = Letra.label_px(text, WIDTH - edges) + edges
+	var wide: float = Letra.label_px(label.text, WIDTH - edges) + edges
 	custom_minimum_size.x = wide
 	label.size = Vector2(wide - edges, label.size.y)
 	label.update_minimum_size()
 	update_minimum_size()
 	size = Vector2(wide, get_combined_minimum_size().y)
 	position = Vector2(POSITION.x + floorf((WIDTH - wide) / 2.0), POSITION.y + ObjectiveRow.drop_px())
-	shown.emit(text)
 
 
 ## lo-justo: whether another window (a sign being read) lies over the label: it is not drawn and its time

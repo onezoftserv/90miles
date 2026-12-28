@@ -321,6 +321,12 @@ func _place() -> void:
 	line.modulate.a = alpha
 
 
+## la-letra-al-momento: the line on show in the letters picked now, for a player who changes them while it is up.
+func dress() -> void:
+	_set_text(_text)
+	_place()
+
+
 func _set_text(text: String) -> void:
 	_text = text
 	var broken: PackedStringArray = rows_of(text)

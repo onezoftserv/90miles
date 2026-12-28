@@ -1,0 +1,2 @@
+- [x] 1.1 `HudNotice.dress()` and `NoteLabel.dress()`, from `RunHud._dress`
+- [x] 1.2 `test_la_letra_al_momento_solo.gd`, with exactly one player offline, to large letters and back
