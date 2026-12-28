@@ -374,7 +374,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 		party_marks.to_hud = world_to_hud
 		party_marks.avoid = shout_avoid_rects
 		party_marks.spare = shout_spare_rects
-		prompt.plates = func() -> Array[Rect2]: return party_marks.plate_rects() + call_rects()
+		prompt.plates = called_rects
 		party_marks.bind(session, local_peer_id)
 		party_marks.said_elsewhere.connect(func(line: String) -> void: notice.show_line(line, PartyMarks.SHOUT_S, HudNotice.Priority.ALERT))
 		wheel.can_point = party_marks.can_point
@@ -629,7 +629,8 @@ func _ready() -> void:
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
 	floats.avoid = prompt_avoid_rects
-	floats.pointing = teammate_pointers.pointers
+	floats.pointing = edge_rects
+	floats.called = called_rects
 	floats.whose = metered_body
 	_dress()
 
@@ -1096,6 +1097,14 @@ func edge_mark_rects() -> Array[Rect2]:
 	return rects + pointer_rects()
 
 
+## lo-que-cambia-se-lee: and with the arrow to the raft and its picture.
+func edge_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = edge_mark_rects()
+	if site_arrow.shown():
+		rects.append(site_arrow.arrow_rect())
+	return rects
+
+
 ## What the arrow to a friend steps off for its own name too: the names over the heads, and the raft's arrow.
 func mate_read_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = name_rects(true)
@@ -1210,6 +1219,11 @@ func call_rects() -> Array[Rect2]:
 		for index: int in call_windows.count():
 			rects.append(call_windows.rect_of(index))
 	return rects
+
+
+## lo-que-cambia-se-lee: and what the friends point at and say with the wheel, on a plate.
+func called_rects() -> Array[Rect2]:
+	return call_rects() if party_marks == null else party_marks.plate_rects() + call_rects()
 
 
 ## no-ha-pasado: every speech bubble on show in this session, in HUD pixels: the player's own, a friend's and what somebody

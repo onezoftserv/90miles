@@ -39,9 +39,13 @@ var session: CoopSession = null
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## cada-letrero-en-su-sitio: the HUD's windows, which a float is not drawn over (RunHud.panel_rects).
 var avoid: Callable = func() -> Array[Rect2]: return []
-## las-letras-en-su-sitio: the arrows at the view's edge that point at the friends, with their names
-## (TeammatePointers.pointers): what floats over a friend just past the edge rose in those same letters.
-var pointing: Callable = func() -> Array[TeammatePointers.Mark]: return [] as Array[TeammatePointers.Mark]
+## las-letras-en-su-sitio: the arrows at the view's edge that point at the friends, with their names, for what floats over
+## a friend just past the edge rose in those same letters. lo-que-cambia-se-lee: and the raft's, the smoke and the rag
+## (RunHud.edge_rects).
+var pointing: Callable = func() -> Array[Rect2]: return []
+## lo-que-cambia-se-lee: the windows of what is being called out and the plates of what the friends point at and say
+## (RunHud.called_rects): words like a bubble's.
+var called: Callable = func() -> Array[Rect2]: return []
 ## tu-sed-es-tuya: the player whose meters this HUD shows (RunHud.metered_body), or null: what changed for them is
 ## written even with no room for it.
 var whose: Callable = func() -> PlayerBody: return null
@@ -496,7 +500,7 @@ func written() -> Array[Rect2]:
 	return found
 
 
-# por-encima-de-lo-dicho: the bubbles and the prompt of it.
+# por-encima-de-lo-dicho: the bubbles, the prompt, the calls and the friends' plates of it.
 func _said() -> Array[Rect2]:
 	var found: Array[Rect2] = []
 	for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
@@ -509,16 +513,14 @@ func _said() -> Array[Rect2]:
 		var prompt := node as InteractPrompt
 		if prompt != null and prompt.is_visible_in_tree():
 			found.append(prompt.prompt_rect())
+	found.append_array(called.call())
 	return found
 
 
-# las-letras-en-su-sitio: every arrow at the view's edge that points at a friend, and the name beside it.
+# las-letras-en-su-sitio: every arrow and sign at the view's edge, and what is beside it.
 func _pointed() -> Array[Rect2]:
 	var found: Array[Rect2] = []
-	for mark: TeammatePointers.Mark in pointing.call():
-		found.append(mark.rect)
-		if mark.name_rect.has_area():
-			found.append(mark.name_rect)
+	found.append_array(pointing.call())
 	return found
 
 
