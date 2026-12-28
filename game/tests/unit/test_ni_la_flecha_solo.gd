@@ -59,6 +59,7 @@ func test_the_arrow_and_its_picture_step_off_a_friends_name() -> void:
 				var arrow: Rect2 = hud.site_arrow._rect
 				assert_true(hud.site_arrow.shown(), "the way to the raft is always told")
 				assert_false(arrow.intersects(words), "the arrow, towards %s, the name at %s" % [to, words])
+				assert_true(hud.site_arrow.picture_rect().has_area(), "with its picture")
 				assert_false(hud.site_arrow.picture_rect().intersects(words), "its picture, towards %s" % to)
 				assert_true(arrow.position.x == usual.position.x or arrow.position.y == usual.position.y, "along the same edge")
 				assert_lt(arrow.position.distance_to(usual.position), 60.0, "near where the way leaves the picture")
@@ -72,6 +73,7 @@ func test_with_no_place_beside_the_name_the_arrow_stays() -> void:
 	await wait_process_frames(2)
 	assert_true(hud.site_arrow.shown())
 	assert_eq(hud.site_arrow._rect, usual)
+	assert_false(hud.site_arrow.picture_rect().has_area(), "and its picture, which would lie on the name too, goes")
 
 
 func _watch(alone: bool) -> void:

@@ -73,6 +73,8 @@ var avoid: Callable = func() -> Array[Rect2]: return []
 ## ni-la-flecha: the names over the friends' heads that are drawn (RunHud.name_rects). The arrow steps off them along its
 ## edge where it has a place to, and never goes for one.
 var over_heads: Callable = func() -> Array[Rect2]: return []
+## cada-flecha-su-nombre: and the strips of health under those names (RunHud.strip_rects), while there is a place without them.
+var strips: Callable = func() -> Array[Rect2]: return []
 ## la-pantalla-responde: whether a fade is over the screen (RunHud.screen_covered): on a new island
 ## the nudge waits for a clear one, where it can be seen.
 var covered: Callable = func() -> bool: return false
@@ -103,7 +105,7 @@ func tick() -> void:
 	if leads:
 		point = to_hud.call(session.get_canvas_transform() * shelter if sheltering else target.get_global_transform_with_canvas().origin)
 	_see_leave(leads and not VIEW.has_point(point))
-	if not held and leads and not session.has_left(local_peer):
+	if not away() and leads:
 		var over := Rect2((point - Vector2(ARROW_SIZE.x / 2.0, MARK_RISE + ARROW_SIZE.y)).floor(), ARROW_SIZE)
 		var marked: bool = sheltering and marks and frame.encloses(over)
 		# A roof behind the top windows is in the view and nobody sees it yet: the arrow still says which way.
@@ -113,20 +115,15 @@ func tick() -> void:
 		elif marked:
 			rect = over
 			octant = DOWN
-		if octant >= 0:
-			var windows: Array[Rect2] = []
-			windows.assign(avoid.call())
-			if windows.any(rect.intersects):
-				# On the glass the written sounds stand at the arrows' height: it steps aside, as a teammate's does. Over a roof
-				# it would then stand over something else.
-				var steps: bool = TouchNames.glass() and not marked
-				rect = TeammatePointers.clear_place(rect, windows, GLASS_STEP_PX, GLASS_TRIES) if steps else Rect2()
-				octant = octant if rect.has_area() else -1
-			if octant >= 0 and not marked:
-				var read: Array[Rect2] = []
-				read.assign(over_heads.call())
-				rect = _clear_of(read, rect, DIRECTIONS[octant], windows)
-				picture = picture_beside(rect, DIRECTIONS[octant], windows + read)
+		if marked:
+			# Out of a window's way it would stand over something else.
+			if (avoid.call() as Array).any(rect.intersects):
+				rect = Rect2()
+		elif octant >= 0:
+			var places: Array[Rect2] = places_of(rect, octant)
+			rect = places[0]
+			picture = places[1]
+		octant = octant if rect.has_area() else -1
 	if rect != _rect or octant != _octant or picture != _picture:
 		_rect = rect
 		_picture = picture
@@ -139,18 +136,48 @@ func tick() -> void:
 		arrow_appeared.emit()
 
 
+## Whether no arrow shows wherever the site is: a list or a screen is open, or the player is at sea.
+func away() -> bool:
+	return held or (is_instance_valid(session) and session.has_left(local_peer))
+
+
+## Where an arrow of octant `octant` whose own place is `usual` stands now, and its picture: both empty where a window or
+## somebody's words take the arrow away, and the second where they take only that. cada-flecha-su-nombre: the false arrow
+## of whoever sees things asks it too (AparecidosView), or it would say which of the two is false. That one steps off the
+## `marks` at the edge as well, which know nothing of it, and with no place clear of them it is not there.
+func places_of(usual: Rect2, octant: int, marks: Array[Rect2] = []) -> Array[Rect2]:
+	var windows: Array[Rect2] = []
+	windows.assign(avoid.call())
+	var rect: Rect2 = usual
+	if windows.any(rect.intersects):
+		# On the glass the written sounds stand at the arrows' height: it steps aside, as a teammate's does.
+		rect = TeammatePointers.clear_place(rect, windows, GLASS_STEP_PX, GLASS_TRIES) if TouchNames.glass() else Rect2()
+	if not rect.has_area():
+		return [Rect2(), Rect2()]
+	var names: Array[Rect2] = []
+	names.assign(over_heads.call())
+	var health: Array[Rect2] = []
+	health.assign(strips.call())
+	var way: Vector2i = DIRECTIONS[octant]
+	for read: Array[Rect2] in [names + health, names] as Array[Array]:
+		var aside: Rect2 = _clear_of(read + marks, rect, way, windows)
+		if aside.has_area():
+			return [aside, picture_beside(aside, way, windows)]
+	if marks.any(rect.intersects):
+		return [Rect2(), Rect2()]
+	return [rect, picture_beside(rect, way, windows + names + marks)]
+
+
 # ni-la-flecha: the nearest place to `rect` along its edge, clear of `windows`, where neither the arrow that points `way`
-# nor its picture lies on any of `names`; `rect` where there is none: the way to the raft is worth more than a letter.
-static func _clear_of(names: Array[Rect2], rect: Rect2, way: Vector2i, windows: Array[Rect2]) -> Rect2:
-	if names.is_empty():
-		return rect
-	var taken: Array[Rect2] = windows + names
-	# The picture goes with the arrow, always as far from it: a name moved back that much is where the arrow may not be.
-	var off: Vector2 = picture_place(rect, way).position - rect.position
-	for words: Rect2 in names:
-		taken.append(Rect2(words.position - off, words.size))
-	var aside: Rect2 = TeammatePointers.clear_place(rect, taken, GLASS_STEP_PX, NAME_TRIES)
-	return aside if aside.has_area() else rect
+# nor its picture lies on any of `read`; an empty rect where there is none, and the arrow stays: the way to the raft is
+# worth more than a letter.
+static func _clear_of(read: Array[Rect2], rect: Rect2, way: Vector2i, windows: Array[Rect2]) -> Rect2:
+	for n: int in NAME_TRIES * 2 + 1:
+		var moved: Rect2 = TeammatePointers.stepped(rect, n, GLASS_STEP_PX, frame)
+		# In a corner the picture changes sides on the way.
+		if moved.has_area() and not (windows + read).any(moved.intersects) and not read.any(picture_place(moved, way).intersects):
+			return moved
+	return Rect2()
 
 
 func _see_leave(away: bool) -> void:
@@ -178,9 +205,9 @@ func shown() -> bool:
 	return _octant >= 0
 
 
-## The arrow's rect in HUD pixels, with its picture; empty while hidden.
-func arrow_rect() -> Rect2:
-	return _rect.merge(_picture) if _picture.has_area() else _rect
+## The arrow's rect in HUD pixels, with its picture unless `whole` is false; empty while hidden.
+func arrow_rect(whole: bool = true) -> Rect2:
+	return _rect.merge(_picture) if whole and _picture.has_area() else _rect
 
 
 ## Where the arrow's picture is; empty while it has none.

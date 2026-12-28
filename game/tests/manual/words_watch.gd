@@ -210,6 +210,10 @@ func _note(item: CanvasItem, in_world: bool, layer: int) -> void:
 	elif item is SiteArrow:
 		if (item as SiteArrow).shown():
 			_boxes.append({"order": order, "rect": (item as SiteArrow).arrow_rect(), "what": "SiteArrow", "node": item})
+	elif item is EdgeSign:
+		var whole: Rect2 = (item as SmokeSigns).smoke_rect() if item is SmokeSigns else (item as InlandSign).rag_rect()
+		if whole.has_area():
+			_boxes.append({"order": order, "rect": EdgeSign.window_in(whole), "what": "EdgeSign", "node": item})
 	elif item is PartyMarks:
 		for plate: Rect2 in (item as PartyMarks).plate_rects():
 			_words.append({"order": order, "rect": plate.grow(-AIR_PX), "what": "PartyMarks", "text": "(a friend's mark)", "node": item})

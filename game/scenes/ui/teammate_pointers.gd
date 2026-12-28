@@ -34,7 +34,10 @@ var held: bool = false
 var avoid: Callable = func() -> Array[Rect2]: return []
 ## ningun-nombre-tapao: the names over the friends' heads that are drawn (RunHud.name_rects). No name of an arrow is
 ## written on them, and an arrow steps off them, or to where its own name does (ni-la-flecha), if it has a place to.
+## cada-flecha-su-nombre: the raft's arrow is one of these (RunHud.mate_read_rects).
 var over_heads: Callable = func() -> Array[Rect2]: return []
+## cada-flecha-su-nombre: and the strips of health under those names (RunHud.strip_rects), while there is a place without them.
+var strips: Callable = func() -> Array[Rect2]: return []
 ## sin-fiarse-del-color: whether the raft's arrow shows with no picture: then a lone friend's says whose it is, or only
 ## their colours would tell one from the other.
 var unsaid: Callable = func() -> bool: return false
@@ -95,11 +98,15 @@ func tick(delta: float = 0.0) -> void:
 		blocked.assign(avoid.call())
 		var read: Array[Rect2] = []
 		read.assign(over_heads.call())
+		var health: Array[Rect2] = []
+		health.assign(strips.call())
+		# cada-flecha-su-nombre: where the first letters of each arrow placed go.
+		var letters_at: Array[Rect2] = []
 		var party: Array[int] = targets()
 		var named: PackedStringArray = PackedStringArray(party.map(func(peer_id: int) -> String: return session.player_name(peer_id)))
 		var downed_names: PackedStringArray = ShortNames.starts_of(named, tuning.name_glyphs)
 		var names_all: bool = party.size() >= 2 or unsaid.call()
-		var standing_names: PackedStringArray = ShortNames.starts_of(named, tuning.standing_glyphs)
+		var letters: PackedStringArray = ShortNames.letters_of(named)
 		for peer_id: int in party:
 			var player := session.body(peer_id)
 			var point: Vector2 = to_hud.call(player.get_global_transform_with_canvas().origin)
@@ -113,8 +120,9 @@ func tick(delta: float = 0.0) -> void:
 			var mark := Mark.new()
 			mark.peer_id = peer_id
 			mark.octant = SiteArrow.octant_of(point)
-			var says: String = (downed_names if player.meters.downed else standing_names)[party.find(peer_id)] if player.meters.downed or names_all else ""
-			var rect: Rect2 = _place_of(SiteArrow.place(point, SiteArrow.frame, size), mark.direction(), says, blocked, read)
+			var named_now: bool = player.meters.downed or names_all
+			var letter: String = letters[party.find(peer_id)] if named_now else ""
+			var rect: Rect2 = _place_of(SiteArrow.place(point, SiteArrow.frame, size), mark.direction(), letter, blocked, read, health, letters_at)
 			if not rect.has_area():
 				continue
 			mark.rect = rect
@@ -123,15 +131,25 @@ func tick(delta: float = 0.0) -> void:
 			mark.downed = player.meters.downed
 			mark.emphasised = large
 			blocked.append(rect)
-			if mark.downed:
-				mark.player_name = downed_names[party.find(peer_id)]
-				mark.ink = tuning.downed_name_color
-				var beside: Rect2 = name_place(rect, mark.direction(), name_width(mark.player_name), tuning.name_gap_px)
-				if not _touches(beside, blocked + read):
+			if named_now:
+				letters_at.append(_beside(mark, letter))
+			marks.append(mark)
+		# After every arrow has its place, so no name pushes another's arrow away: whoever is down first, whole where that
+		# lies on no other arrow's letters.
+		for mark: Mark in marks:
+			if not mark.downed:
+				continue
+			mark.ink = tuning.downed_name_color
+			var at: int = party.find(mark.peer_id)
+			var own: Rect2 = _beside(mark, letters[at])
+			var others_at: Array[Rect2] = letters_at.filter(func(letter_at: Rect2) -> bool: return letter_at != own)
+			for text: String in [downed_names[at], letters[at]] as Array[String]:
+				var beside: Rect2 = _beside(mark, text)
+				if not _touches(beside, blocked + read + others_at):
+					mark.player_name = text
 					mark.name_rect = beside
 					blocked.append(beside)
-			marks.append(mark)
-		# After every arrow has its place, so no name pushes another's arrow away.
+					break
 		if names_all:
 			_name_the_standing(marks, blocked + read, party, named)
 	var any_downed: bool = false
@@ -149,23 +167,30 @@ func tick(delta: float = 0.0) -> void:
 		queue_redraw()
 
 
-# Where the arrow at `usual` that points `way` and will say `says` goes: clear of all that is `blocked`, and of the names
-# over the heads (`read`) where it can be. ni-la-flecha: and one step more where only what it says would lie on one of
-# those: whoever is down was left with an arrow and no name, beside a friend who had theirs.
-func _place_of(usual: Rect2, way: Vector2i, says: String, blocked: Array[Rect2], read: Array[Rect2]) -> Rect2:
-	var rect: Rect2 = clear_place(usual, blocked + read, tuning.slide_step_px, tuning.slide_tries)
-	if not rect.has_area():
-		return clear_place(usual, blocked, tuning.slide_step_px, tuning.slide_tries)
-	if says.is_empty() or read.is_empty():
-		return rect
-	var wide: float = name_width(says)
-	if not _touches(name_place(rect, way, wide, tuning.name_gap_px), read):
-		return rect
-	for n: int in tuning.slide_tries * 2 + 1:
-		var moved: Rect2 = _stepped(usual, n, tuning.slide_step_px, SiteArrow.frame)
-		if moved.has_area() and not _touches(moved, blocked + read) and not _touches(name_place(moved, way, wide, tuning.name_gap_px), blocked + read):
-			return moved
-	return rect
+# Where the arrow at `usual` that points `way`, and will say its short `letter` at the least, goes: the nearest place clear
+# of all that is `blocked`, and of the names (`read`) and the `health` over the heads where it can be. ni-la-flecha: a place
+# for both: whoever is down was left with an arrow and no name, beside a friend who had theirs. cada-flecha-su-nombre: and
+# off the letters of the arrows placed before it (`letters_at`): of two who fell in one place, one arrow was nobody's. It
+# steps for the letter alone: steps as wide as a name would each say a way that is not theirs. With no place for both, the
+# nearest for the arrow.
+func _place_of(usual: Rect2, way: Vector2i, letter: String, blocked: Array[Rect2], read: Array[Rect2], health: Array[Rect2], letters_at: Array[Rect2]) -> Rect2:
+	if not letter.is_empty():
+		for kept: Array[Rect2] in [read + health, read] as Array[Array]:
+			var taken: Array[Rect2] = blocked + kept + letters_at
+			for n: int in tuning.slide_tries * 2 + 1:
+				var moved: Rect2 = stepped(usual, n, tuning.slide_step_px, SiteArrow.frame)
+				if moved.has_area() and not _touches(moved, taken) and not _touches(_said_at(moved, way, letter), taken):
+					return moved
+	var none: Array[Rect2] = []
+	for kept: Array[Rect2] in [read + health + letters_at, read + letters_at, read, none] as Array[Array]:
+		var rect: Rect2 = clear_place(usual, blocked + kept, tuning.slide_step_px, tuning.slide_tries)
+		if rect.has_area():
+			return rect
+	return Rect2()
+
+
+func _said_at(rect: Rect2, way: Vector2i, text: String) -> Rect2:
+	return name_place(rect, way, name_width(text), tuning.name_gap_px)
 
 
 # por-donde-anda: whose arrow each is, for the teammates on their feet: the start of the name, or its first
@@ -194,7 +219,7 @@ func _name_the_standing(marks: Array[Mark], blocked: Array[Rect2], party: Array[
 
 
 func _beside(mark: Mark, text: String) -> Rect2:
-	return name_place(mark.rect, mark.direction(), name_width(text), tuning.name_gap_px)
+	return _said_at(mark.rect, mark.direction(), text)
 
 
 ## The peers a pointer may point at, the downed first, then by peer id: every other player who is
@@ -254,14 +279,14 @@ func pointer_of(peer_id: int) -> Mark:
 ## `frame` and touches none; an empty rect where there is no such place.
 static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: int, frame: Rect2 = SiteArrow.frame) -> Rect2:
 	for n: int in tries * 2 + 1:
-		var moved: Rect2 = _stepped(rect, n, step, frame)
+		var moved: Rect2 = stepped(rect, n, step, frame)
 		if moved.has_area() and not _touches(moved, blocked):
 			return moved
 	return Rect2()
 
 
-# The `n`th place to look at along the edge `rect` is on, the nearest first; an empty rect where it is out of `frame`.
-static func _stepped(rect: Rect2, n: int, step: float, frame: Rect2) -> Rect2:
+## The `n`th place to look at along the edge `rect` is on, the nearest first; an empty rect where it is out of `frame`.
+static func stepped(rect: Rect2, n: int, step: float, frame: Rect2) -> Rect2:
 	var on_side: bool = rect.position.x <= frame.position.x or rect.end.x >= frame.end.x
 	var along: Vector2 = Vector2.DOWN if on_side else Vector2.RIGHT
 	# 0, +1, -1, +2, -2, ...
