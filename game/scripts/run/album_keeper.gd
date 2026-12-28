@@ -200,6 +200,7 @@ func _see(data: CreatureData, watcher: PlayerBody) -> void:
 
 func _say(line: String, watcher: PlayerBody, warns: bool) -> void:
 	_bubble = session.show_bubble(watcher, line, null, show_s_for(line))
+	_bubble.warns = warns
 	_line_shown = line
 	_line_warns = warns
 	_line_left_s = show_s_for(line)

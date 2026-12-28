@@ -8,7 +8,7 @@ extends Control
 ## (owner, Q3). Each float starts just above the head, or above the name tag while it shows, and rises
 ## float_rise_px over float_s while fading; those born together stand one over the other, float_stack_px
 ## apart. las-letras-en-su-sitio: a float is born where it stays: its place is chosen once and kept from the feet of
-## its body, later ones find a place of their own, and one that a bubble, a prompt or a window comes over goes. Drawn in the HUD layer like the hidden
+## its body, later ones find a place of their own, and one that a bubble, a prompt, a mark or a window comes over goes. Drawn in the HUD layer like the hidden
 ## mark, so the night tint and the Suave filter leave it alone; nothing shows while a screen is over
 ## the run. Drawing only.
 
@@ -49,6 +49,9 @@ var called: Callable = func() -> Array[Rect2]: return []
 ## tu-sed-es-tuya: the player whose meters this HUD shows (RunHud.metered_body), or null: what changed for them is
 ## written even with no room for it.
 var whose: Callable = func() -> PlayerBody: return null
+## primero-lo-que-pasa: the marks over the players' heads (BodyMarks.marker_rects): the eye that fills as somebody sees
+## them, the rope, a friend's ring. What changed is written over them, and goes where one comes up under it.
+var marked: Callable = func() -> Array[Rect2]: return [] as Array[Rect2]
 ## Nothing shows while a screen is over the run.
 var screen_shown: bool = false:
 	set(value):
@@ -310,7 +313,7 @@ func _settle(followed: _Followed) -> void:
 	block.stack_px = _stack_px()
 	block.rise_px = _tuning.float_rise_px
 	block.rows = born.size()
-	block.words = _said() + _pointed() + _names(followed)
+	block.words = _said() + _pointed() + _names(followed) + _marks()
 	for item: _Float in born:
 		block.wide = maxf(block.wide, item.label.size.x)
 		block.row_px = maxf(block.row_px, item.label.size.y)
@@ -439,7 +442,7 @@ func _give_way() -> void:
 		if followed.floats.is_empty():
 			continue
 		if words.is_empty():
-			words = written() + _pointed()
+			words = written() + _pointed() + _marks()
 		var again: bool = false
 		var a_friends: bool = _is_a_friends(followed.player)
 		for item: _Float in followed.floats:
@@ -497,6 +500,12 @@ static func _left_at(side: int, x: float, wide: float) -> float:
 func written() -> Array[Rect2]:
 	var found: Array[Rect2] = _said()
 	found.append_array(avoid.call())
+	return found
+
+
+func _marks() -> Array[Rect2]:
+	var found: Array[Rect2] = []
+	found.assign(marked.call())
 	return found
 
 

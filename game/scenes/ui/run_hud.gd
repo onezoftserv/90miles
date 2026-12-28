@@ -632,6 +632,7 @@ func _ready() -> void:
 	floats.pointing = edge_rects
 	floats.called = called_rects
 	floats.whose = metered_body
+	floats.marked = marks.marker_rects
 	_dress()
 
 
@@ -1364,9 +1365,11 @@ func refresh() -> void:
 	# under way goes on.
 	if not staged:
 		# con-un-ojo-abierto: nor over somebody lying down, whose every key gets them up. las-letras-en-su-sitio: alone
-		# too, where there is no dial: it stood in the picture that darkens as they fall asleep.
+		# too, where there is no dial: it stood in the picture that darkens as they fall asleep. primero-lo-que-pasa: nor
+		# while the light comes back, with the sleeper still drawn through its letters; its button works from the start.
 		var dials: bool = wheel != null and wheel.visible
-		prompt.modulate.a = 0.0 if dials or (_local_body != null and _local_body.rest_state != 0) else 1.0
+		var lies: bool = _local_body != null and (_local_body.rest_state != 0 or eyes_shut())
+		prompt.modulate.a = 0.0 if dials or lies else 1.0
 	# lo-prometido: a note waits under the libreta too (with friends the run goes on behind it).
 	note_label.cover(sign_note.is_open() or (pause_menu != null and pause_menu.visible and pause_menu.view != null))
 	# en-alta-mar, el-aviso-primero: while a danger is called at sea its warning is the one thing to read.
@@ -1609,6 +1612,11 @@ func viewer_in_trouble() -> bool:
 	return at_sea != null and at_sea.has_method(&"viewer_swims") and at_sea.call(&"viewer_swims") == true
 
 
+## primero-lo-que-pasa: whether the viewer's eyes are closed, closing or opening (the libreta's card asks it by name).
+func eyes_shut() -> bool:
+	return is_instance_valid(session) and RestKeeper.eyes_shut(session)
+
+
 ## lo-justo: the top of the notice row and what lies on it now, which a page at the foot of the view stands over
 ## (asked by name).
 func foot_y() -> float:
@@ -1638,9 +1646,9 @@ func opened_over(place: Rect2) -> bool:
 
 ## la-primera-pagina: whether an interact press now has something to do: what the prompt names, or a note
 ## or a window that takes it, the run menu too (asked by name: a page of the libreta is not put away by such a
-## press).
+## press). primero-lo-que-pasa: nor by the one that gets a sleeper up.
 func press_is_taken() -> bool:
-	return not input_open() or list_open or prompt.offers_press() or (is_instance_valid(_local_body) and _local_body.hud_holds_interact)
+	return not input_open() or list_open or prompt.offers_press() or (is_instance_valid(_local_body) and (_local_body.hud_holds_interact or _local_body.rest_state != 0))
 
 
 ## The crossing HUD of the crossing the local player rides now, or null ashore.

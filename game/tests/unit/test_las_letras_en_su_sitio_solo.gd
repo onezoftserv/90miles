@@ -531,8 +531,9 @@ func test_the_storm_is_told_though_a_dog_hunts() -> void:
 	assert_eq(watch.told, [HurricaneWatch.WARNED] as Array[StringName])
 	assert_eq(_said(), watch.last_line, "it is coming: said with a dog after them")
 	_bubble().free()
-	# What they are saying is read first, as ever; the hunt does not hold what comes after it, and holds the rest.
-	session.show_bubble(me, "¡Corre!")
+	# What they are saying is read first where it warns too (primero-lo-que-pasa: anything else ends as the storm comes in);
+	# the hunt does not hold what comes after it, and holds the rest.
+	session.show_bubble(me, "¡Corre!").warns = true
 	HurricaneKeeper.of(session).came = true
 	watch.step()
 	session.say_in_turn(me, LINE)
@@ -568,7 +569,8 @@ func test_the_storm_that_waited_its_turn_is_told_though_the_hunt_begins_meanwhil
 	var dog: Creature = _dog(Vector2(3.0, 0.0), PackHunt.State.DEN)
 	session.say_in_turn(me, LINE)
 	session.say_in_turn(me, "Va a llover.")
-	var watch: HurricaneWatch = _storm(true)
+	# Its warning: as it comes in it waits for no thought (primero-lo-que-pasa).
+	var watch: HurricaneWatch = _storm(false)
 	watch.step()
 	assert_eq(_said(), LINE)
 	dog.state_id = PackHunt.State.STALK

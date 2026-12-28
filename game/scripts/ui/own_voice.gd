@@ -3,16 +3,17 @@ extends RefCounted
 ## un-texto-a-la-vez (ui-shell "Your own head waits its turn"): whether what this peer's own player has to say
 ## must wait. While their talk panel is open, or a bubble is already over their head, one more text is one too
 ## many: whatever is no danger waits (the landing's line, the weather, a harmless animal, a meter that can still
-## wait), and each watch drops what is stale by then. A danger never asks. Drawing only, the same alone and with friends.
+## wait), and each watch drops what is stale by then. A danger never asks. primero-lo-que-pasa: so does the storm that has
+## just come in and is still to be told (HurricaneWatch.owes): what it takes is seen first. Drawing only, the same alone and with friends.
 
 ## Where the talk panel answers from (NpcTalkPanel): `session`, and `is_open()`. A group, because the panel
 ## knows the HUD, and the HUD the watches that ask here.
 const TALK_GROUP: StringName = &"own_talk_panel"
 
 
-## Whether `peer_id`'s player on this screen has a talk open or a bubble over their head.
+## Whether `peer_id`'s player on this screen has a talk open, a bubble over their head or the storm before their eyes.
 static func busy(session: CoopSession, peer_id: int) -> bool:
-	return in_talk(session) or has_bubble(session, peer_id)
+	return in_talk(session) or has_bubble(session, peer_id) or HurricaneWatch.owes(session)
 
 
 ## las-letras-en-su-sitio (art-pass "Thoughts wait while something hunts"): whether a thought of `peer_id`'s player must

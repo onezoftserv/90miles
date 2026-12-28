@@ -750,7 +750,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	tick(delta)
-	_motion.follow(self, _shown_on, _hud_place(_shown_on))
+	_motion.follow(self, _shown_on, _hud_place(_shown_on), func(rect: Rect2) -> bool: return _covered_body(rect) != null)
 
 
 # Where `on` stands in the HUD now.
@@ -776,7 +776,8 @@ func tick(delta: float) -> void:
 	var held: bool = is_instance_valid(body) and body.intent.interact_held
 	var fresh: bool = held and not _was_held
 	var let_go: bool = _was_held and not held
-	_was_held = held
+	# primero-lo-que-pasa: as on the host, a press that is down as they get up is spent: it opens no bench and reads no sign.
+	_was_held = held or (is_instance_valid(body) and body.rest_state != 0)
 	_tapped_ago_s += delta
 	_offered_ago_s = 0.0 if visible else _offered_ago_s + delta
 	if fresh:
@@ -903,7 +904,10 @@ func tick(delta: float) -> void:
 	# prompt steps out of the way: its first line, and the bar when there is one, under the target,
 	# so the work and its animation are in plain sight (owner's playtest, 2026-12-11).
 	# a-la-primera: what the hand does in the water in front of the player stays in sight over their head.
-	_working = held and target.prompt_player() == null and not target is HandWork and (_bar_value != NO_BAR or (site == null and _has_ring(target)))
+	# primero-lo-que-pasa: nor for a site that goes on by itself after a tap (a mend, a fire): it threw the prompt down and
+	# back up around the player at one tap, and stands over them all the rest of the work.
+	var held_work: bool = _has_ring(target) if site == null else _bar_value != NO_BAR and site.stage_count() > 0
+	_working = held and target.prompt_player() == null and not target is HandWork and held_work
 	if _working and shown.size() > 1:
 		# a-la-primera: a staged build's bar is its stage's, not the whole build's, so its stage is named by it.
 		var staged: bool = site != null and site.stage_count() > 0

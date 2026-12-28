@@ -14,6 +14,8 @@ extends Node
 ## still waits its turn behind another bubble as the raft gets tied.
 ## lo-que-el-ciclon-se-lleva: the line that says the storm is in waits while the storm is seen taking something
 ## (StormTaken), under two seconds, and the joke about the storm waits for it (`owes`, AlbumKeeper).
+## primero-lo-que-pasa: so does everything else this player has to say, and what they were saying as it came in ends,
+## unless it warns: it lay over the raft the storm took, and the order to take cover waited behind it.
 
 const WARNED: StringName = &"warned"
 const STARTED: StringName = &"started"
@@ -41,6 +43,8 @@ var _moment: StringName = &""
 # a-su-hora: the way the last moment was said in.
 var _way: StringName = &""
 var _keeper_id: int = 0
+# primero-lo-que-pasa: whether the storm that is still to be told has had the player's head cleared.
+var _cleared: bool = false
 
 
 func _init() -> void:
@@ -84,6 +88,8 @@ func moment() -> StringName:
 
 ## Whether the line that the storm is in is still to be said on `of_session`'s screen.
 static func owes(of_session: CoopSession) -> bool:
+	if not is_instance_valid(of_session) or not of_session.is_inside_tree():
+		return false
 	for node: Node in of_session.get_tree().get_nodes_in_group(GROUP):
 		var watch := node as HurricaneWatch
 		if watch != null and watch.session == of_session:
@@ -113,11 +119,16 @@ func step() -> void:
 	var now: StringName = moment()
 	if now == PASSED and _moment != PASSED and OwnVoice.must_wait(session, local_peer):
 		return
-	if now == STARTED and now != _moment and _sees_a_loss(keeper):
-		return
+	if now == STARTED and now != _moment:
+		if not _cleared:
+			_cleared = true
+			_clear_their_head()
+		if _sees_a_loss(keeper):
+			return
 	if now != _moment and not now.is_empty():
 		_announce(keeper, now)
 	_moment = now
+	_cleared = false
 	if _way == WARNED and now == WARNED and _raft_tied():
 		_leave_the_raft_out(keeper)
 
@@ -146,6 +157,24 @@ func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
 			up.set_meta(SpeechBubble.ORDER, true)
 	elif is_instance_valid(notice):
 		notice.show_line(tuning.hint(now, locale), tuning.line_s, HudNotice.Priority.ALERT)
+
+
+# primero-lo-que-pasa: what this peer's player was saying as the storm comes in gives way to it; what was still to be
+# said waits until the storm's line is (HeldThoughts). A line that warns stays its time, and so does what warns behind
+# it; a thought that waits there comes after the storm's line like any other.
+func _clear_their_head() -> void:
+	var player: PlayerBody = session.body(local_peer)
+	var up := (player.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) if player != null else null) as SpeechBubble
+	if up == null or up.is_queued_for_deletion():
+		return
+	var later: Array[SpeechBubble.Waiting] = []
+	if up.warns:
+		later = up.after.filter(func(line: SpeechBubble.Waiting) -> bool: return not line.warns)
+		up.after = up.after.filter(func(line: SpeechBubble.Waiting) -> bool: return line.warns)
+	else:
+		later = up.give_way()
+	if not later.is_empty():
+		HeldThoughts.of(player, true).lines.append_array(later)
 
 
 # a-su-hora: the raft was tied with the warning still behind another bubble: it goes on without that order, or not at all

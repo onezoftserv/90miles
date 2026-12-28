@@ -25,8 +25,13 @@ static var toggles_pace: bool = false
 const RUN_REST_S: float = 0.5
 ## The buttons of the intent, which a window may take a press of.
 const INTENT_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact"]
+## primero-lo-que-pasa: these and the rest of what one press begins with the hands or the voice, which the press that
+## gets a sleeper up takes with it.
+const WAKING_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"attack", &"use_item", &"give_item", &"item_card", &"quick_chat"]
 # el-mando-a-la-mano: the buttons whose press a window took: they do nothing until let go.
 static var _taken: Array[StringName] = []
+# primero-lo-que-pasa: the last event that got this peer's player up, by its instance id.
+static var _woke: int = 0
 var _interact: PressLatch = PressLatch.new()
 var _crouch: PressLatch = PressLatch.new()
 var _run: PressLatch = PressLatch.new()
@@ -57,6 +62,31 @@ static func take(event: InputEvent) -> void:
 			_taken.append(action)
 
 
+## primero-lo-que-pasa: `event` gets this peer's player up, and that is all it does: what its button would begin waits
+## until it is let go and pressed again, in the intent (so a guest's host never hears of it) and in the HUD.
+static func take_waking(event: InputEvent) -> void:
+	_woke = event.get_instance_id()
+	for action: StringName in WAKING_ACTIONS:
+		if InputMap.has_action(action) and event.is_action_pressed(action) and not _taken.has(action):
+			_taken.append(action)
+
+
+## primero-lo-que-pasa: whether `event` presses one of WAKING_ACTIONS.
+static func is_for_the_hands(event: InputEvent) -> bool:
+	return WAKING_ACTIONS.any(func(action: StringName) -> bool: return InputMap.has_action(action) and event.is_action_pressed(action))
+
+
+## primero-lo-que-pasa: whether `event` is the press that got this peer's player up, for what a key does at once.
+static func woke_by(event: InputEvent) -> bool:
+	return event.get_instance_id() == _woke
+
+
+## primero-lo-que-pasa: whether `event` comes to get `body`, this peer's player, up: they still rest, or it has just done
+## it (the island may hear it before or after the window that asks). A window that is open takes no such press.
+static func is_to_get_up(event: InputEvent, body: PlayerBody) -> bool:
+	return woke_by(event) or (is_instance_valid(body) and body.rest_state != 0)
+
+
 ## la-b-no-agacha: the same for whatever was pressed this very frame, for a window that closes without the
 ## press in its hands (a page of the menu says "back", not which button said it). What was already down
 ## stays the player's: a crouch held since before the menu goes on after it.
@@ -66,8 +96,8 @@ static func take_new() -> void:
 			_taken.append(action)
 
 
-# Whether `action` is held for the intent: down, and not a press some window took.
-static func _held(action: StringName) -> bool:
+## Whether `action` is held for the player: down, and not a press that some window or a waking took.
+static func held(action: StringName) -> bool:
 	var down: bool = Input.is_action_pressed(action)
 	if not _taken.has(action):
 		return down
@@ -103,7 +133,7 @@ func keeps_crouch() -> bool:
 
 
 func _interact_wanted(body: PlayerBody) -> bool:
-	var down: bool = _held(&"interact")
+	var down: bool = held(&"interact")
 	var held_by_hud: bool = body != null and body.hud_holds_interact
 	var gripped: bool = body != null and body.gripped
 	if held_by_hud or (_was_gripped and not gripped):
@@ -119,7 +149,7 @@ func _interact_wanted(body: PlayerBody) -> bool:
 
 
 func _crouch_wanted(body: PlayerBody) -> bool:
-	var down: bool = _held(&"crouch")
+	var down: bool = held(&"crouch")
 	# con-los-dedos: on a phone a tap crouches whatever is chosen, and it is the stick that says run.
 	return _crouch.read(toggles_pace or TouchNames.glass(), down, _stays_low(body))
 
@@ -140,7 +170,7 @@ static func _stays_low(body: PlayerBody) -> bool:
 
 
 func _run_wanted(direction: Vector2) -> bool:
-	var down: bool = _held(&"run")
+	var down: bool = held(&"run")
 	_stood_s = 0.0 if down or direction != Vector2.ZERO else _stood_s + get_physics_process_delta_time()
 	return _run.read(toggles_pace and not TouchNames.glass(), down, _stood_s < RUN_REST_S)
 
@@ -172,7 +202,18 @@ func _physics_process(delta: float) -> void:
 	if body != null:
 		body.intent = build_intent()
 		count_let_go(body, delta)
-		if not body.menu_holds_input and InputMap.has_action(ATTACK_ACTION) and Input.is_action_just_pressed(ATTACK_ACTION):
-			var session := CoopSession.of(body)
-			if session != null:
-				session.attack()
+		_attack(body)
+
+
+# primero-lo-que-pasa: nobody swings lying down, nor with the press that got them up. A tap that came and went within
+# one long frame is asked about before it is forgotten.
+func _attack(body: PlayerBody) -> void:
+	if not InputMap.has_action(ATTACK_ACTION):
+		return
+	var pressed: bool = Input.is_action_just_pressed(ATTACK_ACTION) and not _taken.has(ATTACK_ACTION)
+	held(ATTACK_ACTION)
+	if not pressed or body.menu_holds_input or body.rest_state != 0:
+		return
+	var session := CoopSession.of(body)
+	if session != null:
+		session.attack()

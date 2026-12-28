@@ -271,6 +271,8 @@ var _dirty: bool = false
 ## This peer: whether its player's eyes are closed by us, and the hint's clock.
 var _holding_fade: bool = false
 var _shown_state: int = State.AWAKE
+# primero-lo-que-pasa: whether the eyes were closing on the last frame too.
+var _shut_before: bool = false
 var _hint_left_s: float = 0.0
 ## el-sueno-que-paga: this peer: the seconds of this night its player had slept when the host last said,
 ## and the hour it said so; whether it was night a frame ago, and the seconds awake in it with no bed.
@@ -352,7 +354,12 @@ func _input(event: InputEvent) -> void:
 	if local_state() != State.AWAKE:
 		# Any press gets them up, except the one that only resizes the window.
 		var is_button: bool = event is InputEventKey or event is InputEventJoypadButton or event is InputEventMouseButton
+		# primero-lo-que-pasa: so is whatever else presses one of the hands' buttons: a gamepad's trigger, or an action by
+		# its name.
+		is_button = is_button or PlayerInput.is_for_the_hands(event)
 		if is_button and not event.is_action(&"toggle_fullscreen"):
+			# primero-lo-que-pasa: and it does nothing else.
+			PlayerInput.take_waking(event)
 			ask_wake()
 		return
 	if InputMap.has_action(ACTION) and event.is_action_pressed(ACTION) and not body.menu_holds_input:
@@ -501,6 +508,21 @@ func waiting_text() -> String:
 func waits_for_friends() -> bool:
 	var state: State = local_state()
 	return state != State.AWAKE and state != State.DOMINO and needed > 1 and asleep < needed
+
+
+## primero-lo-que-pasa: whether this peer's own player has their eyes closed, or the dark is still coming over them or
+## going: not at the dominoes, nor with one eye open for a friend who is up.
+func shuts_eyes() -> bool:
+	var state: State = local_state()
+	if state != State.AWAKE:
+		return state != State.DOMINO and not waits_for_friends()
+	return _holding_fade or (is_instance_valid(overlay) and overlay.is_leaving())
+
+
+## The same of `session`'s island, for whatever is drawn on it.
+static func eyes_shut(session: CoopSession) -> bool:
+	var keeper := session.get_node_or_null(NodePath(NODE_NAME)) as RestKeeper if session != null else null
+	return keeper != null and keeper.shuts_eyes()
 
 
 ## quien-fue, every peer: whether this peer's own player lies down and nobody of the party on the island is up any
@@ -1373,7 +1395,8 @@ func _clear_mark(body: PlayerBody) -> void:
 	if mark == null:
 		return
 	var says := body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as CanvasItem
-	mark.visible = says == null or not says.visible
+	# primero-lo-que-pasa: nor does it come up in their place in the frame that they go before the dark.
+	mark.visible = says == null or not (says.visible or shuts_eyes())
 
 
 # la-ficha-en-alto: the corner, in whole pixels, of the tile over `body`, clear of the hair and of a hurt teammate's name.
@@ -1412,7 +1435,8 @@ func _draw_local(delta: float) -> void:
 	elif state != State.AWAKE:
 		var screen := _fade()
 		# las-letras-en-su-sitio: what darkens is the last picture drawn, so the prompt and the hint get one frame to go.
-		if screen != null and (_shown_state != State.AWAKE or screen.is_busy()):
+		# primero-lo-que-pasa: and what is being said, also when it was one eye open until now.
+		if screen != null and (_shut_before or screen.is_busy()):
 			# Asked again every frame: the fade's safety time never opens a sleeper's eyes.
 			screen.fade_out(tuning.siesta_color if state == State.SIESTA or state == State.WAIT else tuning.sleep_color, tuning.close_eyes_s)
 			_holding_fade = true
@@ -1429,6 +1453,7 @@ func _draw_local(delta: float) -> void:
 	elif _shown_state != State.AWAKE:
 		_open_eyes()
 	_shown_state = state
+	_shut_before = state != State.AWAKE and shuts_eyes()
 	if state != State.AWAKE or overlay == null:
 		return
 	_hint_left_s -= delta

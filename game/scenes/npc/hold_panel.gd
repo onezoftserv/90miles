@@ -7,7 +7,7 @@ extends Control
 ## under the row in hand, as in the crafting list. It never pauses and nothing
 ## in it changes the game: a choice is an intent sent to the host. Like the craft list it closes on
 ## pause (taken before the pause menu), when the player walks out of reach of what it is open at,
-## goes down or leaves, when a screen or the capture scene takes the HUD, or when that thing goes.
+## goes down, lies down to rest or leaves, when a screen or the capture scene takes the HUD, or when that thing goes.
 ## While it is open, and until interact is let go after it closes, the player's intent carries no
 ## interact press (`PlayerBody.hud_holds_interact`).
 
@@ -298,7 +298,7 @@ func step(delta: float) -> void:
 
 # Pause first, before the pause menu; then the window's own keys.
 func _input(event: InputEvent) -> void:
-	if not _open or event.is_echo():
+	if not _open or event.is_echo() or PlayerInput.is_to_get_up(event, _body()):
 		return
 	if not event.is_action_pressed(INTERACT_ACTION) and InputLabels.closes(event):
 		close()
@@ -386,7 +386,8 @@ func _may_stay_open() -> bool:
 	var body := _body()
 	if body == null:
 		return hud == null
-	if body.downed or body.left_island or body.meters.dead:
+	# primero-lo-que-pasa: it closes as they lie down, or the press that gets them up would choose in the dark.
+	if body.downed or body.left_island or body.meters.dead or body.rest_state != 0:
 		return false
 	if not is_instance_valid(anchor) or not anchor.is_inside_tree() or anchor.is_queued_for_deletion():
 		return false

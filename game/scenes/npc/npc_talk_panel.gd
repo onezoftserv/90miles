@@ -6,7 +6,7 @@ extends Control
 ## is sent: the keeper hands it the lines the host chose and it paces them here. Each line stays
 ## the capture scene's hold (1 s plus 1 s per 15 characters, never less than its reveal plus 2 s);
 ## an interact press shows the whole line, and a second goes to the next. It closes after the last
-## line, on pause, when the player walks more than LEAVE_PX away, is hit, goes down or leaves, when a
+## line, on pause, when the player walks more than LEAVE_PX away, is hit, goes down, lies down to rest or leaves, when a
 ## screen or the capture scene takes the HUD, or when the NPC goes. While it is open, and until
 ## interact is let go after it closes, the player's intent carries no interact press
 ## (`PlayerBody.hud_holds_interact`), as under a sign note. Its bottom sits above the inventory band.
@@ -142,7 +142,9 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
-	HudGhost.leave(self, Vector2.DOWN)
+	# primero-lo-que-pasa: not as they lie down: the picture that darkens would keep the copy half way.
+	if _body() == null or _body().rest_state == 0:
+		HudGhost.leave(self, Vector2.DOWN)
 	visible = false
 	_lines = []
 	_index = -1
@@ -248,7 +250,7 @@ func step(delta: float) -> void:
 
 # Pause and interact first, before the pause menu and before anything else takes the press.
 func _input(event: InputEvent) -> void:
-	if not _open or event.is_echo():
+	if not _open or event.is_echo() or PlayerInput.is_to_get_up(event, _body()):
 		return
 	if not event.is_action_pressed(INTERACT_ACTION) and InputLabels.closes(event):
 		close()
@@ -319,7 +321,8 @@ func _may_stay_open() -> bool:
 	var body := _body()
 	if body == null:
 		return hud == null
-	if body.downed or body.left_island or body.meters.dead:
+	# primero-lo-que-pasa: nor over closed eyes, where it would take the press that gets them up.
+	if body.downed or body.left_island or body.meters.dead or body.rest_state != 0:
 		return false
 	if _is_here.is_valid():
 		return _is_here.call() == true and _read_from.distance_to(body.global_position) <= LEAVE_PX

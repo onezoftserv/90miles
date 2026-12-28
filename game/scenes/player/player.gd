@@ -262,7 +262,12 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 			interaction_hold.update(false, delta, self, null)
 		result = _dragged_step(delta)
 	else:
-		if with_interaction:
+		if with_interaction and rest_state != 0:
+			# primero-lo-que-pasa: who rests holds nothing, and a press that is down as they get up is spent. (What goes on by
+			# itself after a tap, at a bench or on a fire, goes on beside them: RestForecast counts it.)
+			_interact_was_held = true
+			interaction_hold.update(false, delta, self, null)
+		elif with_interaction:
 			_update_interaction(delta)
 		var cell := cell()
 		stepped_from = cell
