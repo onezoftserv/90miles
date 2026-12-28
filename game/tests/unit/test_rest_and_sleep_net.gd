@@ -199,3 +199,37 @@ func test_the_day_goes_by_only_when_both_wait() -> void:
 	assert_true(await wait_until(func() -> bool: return rates == ([tuning.sleep_rate] as Array[float]), TIMEOUT_S), "both wait: the faster day")
 	clients.ask_wake()
 	assert_true(await wait_until(func() -> bool: return rates == ([tuning.sleep_rate, 1.0] as Array[float]), TIMEOUT_S), "one up: the ordinary pace")
+
+
+## mientras-duerme: the client is told what it had slept of this night as it lies down and as it gets up, and while it
+## sleeps its own clock counts on from there; and the moment the fast night slows down the host sends everybody its hour.
+func test_a_client_knows_what_it_slept_and_takes_the_hosts_hour_when_the_night_slows_down() -> void:
+	var host := net.add_host(_setup)
+	var client := await net.join(_setup)
+	assert_not_null(client)
+	if client == null:
+		return
+	net.silence_input()
+	var peer: int = net.peer_id(client)
+	var hosts := _keeper(host)
+	var clients := _keeper(client)
+	hosts._slept_s[peer] = 60.0
+	clients.ask_rest()
+	assert_true(await wait_until(func() -> bool: return clients.local_state() == S.SLEEP, TIMEOUT_S))
+	assert_between(clients.night_slept_s(), 60.0, 65.0, "what it slept before it got up counts")
+	client.climate.time_of_day_s += 20.0
+	assert_between(clients.night_slept_s(), 80.0, 85.0, "and goes on with its own clock")
+	hosts.ask_rest()
+	assert_true(await wait_until(func() -> bool: return rates == ([tuning.sleep_rate] as Array[float]), TIMEOUT_S))
+	host.sky = WorldSky.from_catalog(GameState.content)
+	host._resync_left_s = 1.0
+	hosts.ask_wake()
+	assert_eq(rates.back(), tuning.sleep_rate)
+	assert_true(await wait_until(func() -> bool: return rates.back() == 1.0, TIMEOUT_S))
+	assert_gt(host._resync_left_s, 1.0, "the hour went out with it, before its turn")
+	clients.ask_wake()
+	assert_true(await wait_until(func() -> bool: return clients.local_state() == S.AWAKE, TIMEOUT_S))
+	var slept: float = hosts.slept_s(peer)
+	assert_almost_eq(clients.night_slept_s(), slept, 0.01)
+	client.climate.time_of_day_s += 20.0
+	assert_almost_eq(clients.night_slept_s(), slept, 0.01, "awake, no more of it is slept")
