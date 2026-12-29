@@ -33,6 +33,11 @@ func limit() -> int:
 	return by_hand if by_hand > 0 else EVEN if saves or _slow or _untouched_s >= UNTOUCHED_S else FULL
 
 
+## Whether it was found that it cannot draw 60, whatever else asks for 30.
+func is_slow() -> bool:
+	return _slow
+
+
 ## `delta` more; `held` while a finger, a key or a gamepad steers.
 func pass_time(delta: float, held: bool) -> void:
 	_untouched_s = 0.0 if held else minf(_untouched_s + delta, UNTOUCHED_S)
