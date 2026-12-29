@@ -1449,9 +1449,11 @@ func _drive(agent: Agent, raid: bool) -> void:
 		agent.arrived = false
 		agent.path = _path(body.global_position, agent.goal, body.meters.energy)
 	if policy != Policy.IDLE and _boat_near(body):
-		if agent.task != &"cover":
+		# donde-no-hay-monte: out of the light on open ground, it moves on when the light comes after it.
+		if agent.task != &"cover" or (agent.arrived and not _hidden_at(_cell(body.global_position)) and game_s >= agent.check_at_s):
 			_clear(agent)
 			_start_cover(agent)
+			agent.check_at_s = game_s + LIE_LOW_CHECK_S
 		_run_task(agent)
 		return
 	if agent.task == &"cover":
@@ -1500,8 +1502,9 @@ func _slip(agent: Agent) -> bool:
 	var body := agent.body
 	var hunter: Creature = _hunter(body)
 	if hunter != null:
-		if agent.task != &"slip":
+		if agent.task != &"slip" or (agent.arrived and not _hidden_at(_cell(body.global_position)) and game_s >= agent.check_at_s):
 			_clear(agent)
+			agent.check_at_s = game_s + LIE_LOW_CHECK_S
 			_begin_run_to(agent, &"slip", _cover_near(body, body.global_position, 0.0))
 			_note("peer %d: slips from a soldier" % agent.peer)
 			agent.other = int(hunter.data.patrol.track_tiles + SLIP_MARGIN_TILES) if hunter.data.patrol != null else 0
@@ -1518,13 +1521,16 @@ func _slip(agent: Agent) -> bool:
 	return false
 
 
-# Cover (scrub or mangrove) nearest `body` by walking that is at least `away_tiles` from `from`; where
-# it stands when there is none.
+# Cover (scrub or mangrove) nearest `body` by walking that is at least `away_tiles` from `from`; with none,
+# shade or open ground out of the soldiers' sight (donde-no-hay-monte).
 func _cover_near(body: PlayerBody, from: Vector2, away_tiles: float) -> Vector2:
 	var at: Vector2 = _nearest_cell(body, func(cell: Vector2i) -> bool:
 		var terrain: DataEnums.Terrain = _built.terrain.terrain_at(cell)
 		return (terrain == DataEnums.Terrain.SCRUB or terrain == DataEnums.Terrain.MANGROVE) and _center(cell).distance_to(from) >= away_tiles * TILE)
-	return at if at != Vector2.INF else body.global_position
+	if at != Vector2.INF:
+		return at
+	var squad: PatrolRoute = _squad_out()
+	return _open_refuge(body, func(cell: Vector2i) -> bool: return squad != null and not _squad_at(_center(cell), squad, true))
 
 
 # los-cuatro (2026-12-12): with a squad rowing in or ashore (its landing call shows to every player,
@@ -1555,7 +1561,7 @@ func _lie_low(agent: Agent) -> bool:
 		if not replan:
 			# Arrived in cover the squad will search: sneak on. On the way to a place chosen clear that is
 			# clear no more: choose again. On the way to the nearest cover, out of sight first: keep going.
-			var clear: bool = _hides(_cell(agent.goal), avoid, squad)
+			var clear: bool = _hides(_cell(agent.goal), avoid, squad) or (not _hidden_at(_cell(agent.goal)) and not _squad_at(agent.goal, squad, true))
 			replan = (agent.arrived and not clear) or (not agent.arrived and agent.other == 1 and not clear)
 		if replan:
 			var was: Vector2 = agent.goal
@@ -1589,12 +1595,14 @@ func _hide_from(agent: Agent, avoid: Array[Vector3], squad: PatrolRoute) -> void
 		var found: Array[Vector2i] = _cover_ahead(here, avoid, squad)
 		if not found.is_empty():
 			spot = found[0]
+		else:
+			spot = _cell(_open_refuge(body, func(cell: Vector2i) -> bool: return not _squad_at(_center(cell), squad, true)))
 	_clear(agent)
 	agent.task = &"lie_low"
 	agent.goal = _center(spot)
 	agent.sneaking = sneak
 	agent.running = not sneak and _squad_near(body, squad, false)
-	agent.other = 1 if _hides(spot, avoid, squad) else 0
+	agent.other = 1 if _hides(spot, avoid, squad) or (not _hidden_at(spot) and not _squad_at(agent.goal, squad, true)) else 0
 	agent.check_at_s = game_s + LIE_LOW_CHECK_S
 	agent.path = _path_through_cover(here, spot) if sneak else _path(body.global_position, agent.goal, body.meters.energy)
 	if trace:
@@ -1657,13 +1665,17 @@ func _nearest_through_cover(from: Vector2i, fits: Callable) -> Vector2i:
 # and LIE_LOW_NEAR_TILES of `body`; twice that margin for a body already hiding, so it does not bob up
 # and down at the edge.
 func _squad_near(body: PlayerBody, squad: PatrolRoute, hiding: bool) -> bool:
+	return _squad_at(body.global_position, squad, hiding)
+
+
+func _squad_at(at: Vector2, squad: PatrolRoute, hiding: bool) -> bool:
 	var patrol: PatrolData = squad.get(&"_patrol")
 	var reach: float = ((patrol.soldier_day_sight_tiles if patrol != null else 8.0) + LIE_LOW_NEAR_TILES * (2.0 if hiding else 1.0)) * TILE
 	if squad.plan == null:
 		var landing: Vector2i = squad.landing_cell()
-		return landing != SquadPlan.NO_CELL and _center(landing).distance_to(body.global_position) <= reach
+		return landing != SquadPlan.NO_CELL and _center(landing).distance_to(at) <= reach
 	for soldier: Creature in squad.soldiers:
-		if is_instance_valid(soldier) and soldier.position.distance_to(body.global_position) <= reach:
+		if is_instance_valid(soldier) and soldier.position.distance_to(at) <= reach:
 			return true
 	return false
 
@@ -2612,25 +2624,45 @@ func _begin_use(agent: Agent, slot: int, use: int) -> void:
 			_note("peer %d: %s eaten out of the gulls' sight, %.1f tiles off" % [agent.peer, item.id, safe.distance_to(agent.body.global_position) / TILE])
 
 
+# donde-no-hay-monte: where a body goes on an island with neither scrub nor mangrove (the rocky key): the
+# nearest cell by walking in the shade, which hides a body (a roof, a pit), or far enough for `far` (out of the light's reach, away from the
+# soldiers), as the patrol's own hints say. Where it stands when there is none.
+func _open_refuge(body: PlayerBody, far: Callable) -> Vector2:
+	var at: Vector2 = _nearest_cell(body, func(cell: Vector2i) -> bool:
+		if TerrainQuery.is_water(_built.terrain.terrain_at(cell)):
+			return false
+		return _built.terrain.is_shaded(cell) or far.call(cell))
+	return at if at != Vector2.INF else body.global_position
+
+
+# donde-no-hay-monte: whether a crouched body on `cell` is hidden: cover or shade.
+func _hidden_at(cell: Vector2i) -> bool:
+	return _covers(cell) or _built.terrain.is_shaded(cell)
+
+
 # A patrol boat with its light on within the light's reach plus a margin.
 func _boat_near(body: PlayerBody) -> bool:
+	return _boat_reaches(body.global_position)
+
+
+func _boat_reaches(at: Vector2) -> bool:
 	for boat: Creature in LaunchSight.boats_of(session):
 		if not boat.light_on or boat.data.patrol == null:
 			continue
 		# la-vigilancia: the reach the player sees drawn, at the boat's vigilance level.
 		var reach: float = (boat.data.patrol.vigil_range_tiles(boat.vigilance) + COVER_MARGIN_TILES) * TILE
-		if boat.position.distance_to(body.global_position) <= reach:
+		if boat.position.distance_to(at) <= reach:
 			return true
 	return false
 
 
-# Cover from the light: the nearest scrub (crouched) or mangrove.
+# Cover from the light: the nearest scrub (crouched) or mangrove; with neither, shade or out of its reach.
 func _start_cover(agent: Agent) -> void:
 	var at: Vector2 = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
 		var terrain: DataEnums.Terrain = _built.terrain.terrain_at(cell)
 		return terrain == DataEnums.Terrain.SCRUB or terrain == DataEnums.Terrain.MANGROVE)
 	if at == Vector2.INF:
-		at = agent.body.global_position
+		at = _open_refuge(agent.body, func(cell: Vector2i) -> bool: return not _boat_reaches(_center(cell)))
 	agent.task = &"cover"
 	agent.target = null
 	agent.goal = at
