@@ -1,0 +1,3 @@
+- [x] 1.1 With no scrub and no mangrove to reach, the bot hides in the shade or goes out of the light and away from the soldiers; tests with 4 players and with exactly 1 player, offline.
+- [x] 1.2 The same seeds with the old and the new rule, for one, two and four players.
+- [x] 1.3 `openspec validate donde-no-hay-monte --strict`; the full suite in the pull request's CI.
