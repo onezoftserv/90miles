@@ -78,6 +78,8 @@ var framed: bool = false
 ## phone takes seconds over it (PhoneWait), and a-oscuras-se-carga: so does an old computer. The next island is then
 ## built once the screen is dark. Off for a shell that is not the game itself (a test's), and with no window.
 var covers_loads: bool = false
+## computadora-que-no-da: what a computer that cannot draw what its screen shows is spared. A phone has its own.
+var spare: ComputerThrift = ComputerThrift.new()
 ## Shown after the host goes away, or null.
 var host_lost_screen: HostLostScreen
 ## me-estan-llamando: the window while the host's phone is away, or null.
@@ -198,6 +200,7 @@ func _init() -> void:
 # la-experiencia: a shell freed mid-run takes its run's level with it, so nothing after it
 # (another shell, a test) starts on a level it never chose.
 func _exit_tree() -> void:
+	spare.end()
 	get_tree().node_added.disconnect(_on_node_added)
 	IslandSource.give_up()
 	Habla.woman = false
@@ -2240,7 +2243,17 @@ func _on_libreta_line(entry: Dictionary) -> void:
 	fade.set_line(Libreta.header(entry, locale), Libreta.text(entry, locale))
 
 
-func _process(_delta: float) -> void:
+## computadora-que-no-da: whether somebody plays a run and looks at it, so that how fast it draws says how fast this
+## computer is. A load, a fade and a night slept through take what they take.
+func is_played() -> bool:
+	return flow == Flow.RUN and is_instance_valid(hud) and not hud.pause_menu.visible and not _looks_away \
+			and not load_wait.is_up() and not fade.is_busy() and Engine.time_scale <= 1.0
+
+
+func _process(delta: float) -> void:
+	# With no screen nothing is drawn.
+	if not framed and DisplayServer.get_name() != "headless":
+		spare.picture(self, delta, Time.get_ticks_usec(), is_played())
 	# In a party's run menu, which stops nothing, the pointer stays as it does in every other menu.
 	pointer.in_run = flow == Flow.RUN and not (is_instance_valid(hud) and hud.pause_menu.visible)
 	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
