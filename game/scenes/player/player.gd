@@ -563,10 +563,7 @@ func _departed() -> bool:
 		return false
 	if session.has_left(session.peer_of(self)):
 		return true
-	for child: Node in session.get_children():
-		if child.has_method(&"body_of") and child.get(&"sea") == terrain and not child.get(&"finished"):
-			return true
-	return false
+	return Crossing.sails_on(session, terrain)
 
 
 ## Another player who is not dead (downed counts) and not waiting out of play, within `within_px`.

@@ -60,6 +60,10 @@ const LINE_PX: float = 400.0
 const LARGE_LINE_PX: float = 600.0
 const MIDDLE_PX: float = 320.0
 
+# lo-mismo-con-menos: the ids of the fades made and not freed yet (over): there is one in a whole program, and it was
+# looked for among every node beside whoever asked and beside all that holds them, several times a frame.
+static var _made: Array[int] = []
+
 var tuning: FadeTuning = TUNING
 ## Whether anybody can see it: false in a run with no display.
 var draws: bool = DisplayServer.get_name() != "headless"
@@ -102,6 +106,11 @@ var _reach_px: float = 0.0
 @onready var text_label: Label = $Text
 
 
+func _init() -> void:
+	_made = _made.filter(func(id: int) -> bool: return is_instance_id_valid(id))
+	_made.append(get_instance_id())
+
+
 func _ready() -> void:
 	# The run menu pauses a solo game; a fade never stops half way under it.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -128,13 +137,18 @@ func _input(event: InputEvent) -> void:
 ## The fade over `node`'s screen: the first one that is a child of `node` or of one of its ancestors (the
 ## shell's), or null in a bare test.
 static func over(node: Node) -> ScreenFade:
-	var at: Node = node
-	while at != null:
-		for child: Node in at.get_children():
-			if child is ScreenFade:
-				return child as ScreenFade
-		at = at.get_parent()
-	return null
+	if node == null:
+		return null
+	var found: ScreenFade = null
+	for id: int in _made:
+		var fade := instance_from_id(id) as ScreenFade
+		var holder: Node = fade.get_parent() if fade != null else null
+		if holder == null or (holder != node and not holder.is_ancestor_of(node)):
+			continue
+		# The nearest one: beside the node before beside whatever holds it.
+		if found == null or found.get_parent().is_ancestor_of(holder) or (found.get_parent() == holder and fade.get_index() < found.get_index()):
+			found = fade
+	return found
 
 
 ## cada-cosa-a-su-hora: whether that fade hides `node`'s screen, wholly or in part: what would be shown or heard there

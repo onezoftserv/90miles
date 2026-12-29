@@ -127,9 +127,10 @@ func _follow_cave(keeper: TideKeeper) -> void:
 			_get_out_said = true
 			_say(player, text.line(&"cave_get_out", locale), &"", true)
 		return
-	if OwnVoice.must_wait(session, local_peer):
-		return
 	if keeper.cache.opened or player.position.distance_to(keeper.cache.position) > CAVE_TILES * float(IslandLayout.TILE):
+		return
+	# lo-mismo-con-menos: asked last, since it looks at every creature of the island.
+	if OwnVoice.must_wait(session, local_peer):
 		return
 	if keeper.low and not _cave_open_said:
 		_cave_open_said = true
