@@ -542,8 +542,12 @@ func _studied() -> Vector2:
 	for row: Apunte in keeper.table.rows:
 		if row == null or keeper.apuntes.has(row.creature_id):
 			continue
+		# lo-mismo-con-menos: nearly all of them nobody has watched.
+		var share: float = keeper.apuntes.progress(row.creature_id)
+		if share <= 0.0:
+			continue
 		var takes_s: float = keeper.apuntes.watch_s_for(row.creature_id)
-		var watched_s: float = keeper.apuntes.progress(row.creature_id) * takes_s
+		var watched_s: float = share * takes_s
 		if watched_s > best.x:
 			best = Vector2(watched_s, takes_s - watched_s)
 	return best

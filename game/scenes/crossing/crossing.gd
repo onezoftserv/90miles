@@ -346,6 +346,16 @@ static func _in(session: Node) -> Array[Crossing]:
 	return found
 
 
+## lo-mismo-con-menos: whether a crossing of `session` that is not over has `ground` for its sea. A body asks it several
+## times a step.
+static func sails_on(session: Node, ground: TerrainQuery) -> bool:
+	for id: int in _made:
+		var crossing := instance_from_id(id) as Crossing
+		if crossing != null and crossing.sea == ground and not crossing.finished and crossing.get_parent() == session:
+			return true
+	return false
+
+
 ## noche-con-cuatro: whether there is any crossing at all, of whichever session.
 static func is_any() -> bool:
 	while not _made.is_empty() and not is_instance_id_valid(_made[0]):

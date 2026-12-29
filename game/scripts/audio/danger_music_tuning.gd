@@ -99,6 +99,9 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 ## again within this many seconds.
 @export var patrol_hold_s: float = 12.0
 
+# lo-mismo-con-menos: by behavior, the key of each of its states asked for so far.
+static var _keys: Dictionary = {}
+
 
 ## otra-conga: the danger's tunes, in turn.
 func danger_tunes() -> Array[StringName]:
@@ -125,9 +128,13 @@ func patrol_first_s(warning_s: float) -> float:
 	return warning_s * patrol_first_level() / patrol_horizon_level if patrol_horizon_level > patrol_first_level() else INF
 
 
-## The key a creature's state is listed under.
+## The key a creature's state is listed under. lo-mismo-con-menos: written out once and remembered, since the music and
+## whoever is about to speak ask it of every creature in every frame.
 static func state_key(behavior: CreatureData.Behavior, state_name: StringName) -> StringName:
-	return StringName("%s.%s" % [CreatureData.Behavior.find_key(behavior), state_name])
+	var known: Dictionary = _keys.get_or_add(behavior, {})
+	if not known.has(state_name):
+		known[state_name] = StringName("%s.%s" % [CreatureData.Behavior.find_key(behavior), state_name])
+	return known[state_name]
 
 
 ## What is wrong with the numbers, one line each; empty when they are sound.
