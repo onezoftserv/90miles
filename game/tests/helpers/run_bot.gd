@@ -203,7 +203,8 @@ const ROAST_FIRE_TILES: float = 20.0
 const SHELTER_MARGIN_S: float = 20.0
 const SHELTER_LEAD_S: float = 40.0
 ## la-cama D9: a careful bot lies in the family's bed below this share of its maximum health, or with
-## thirst, hunger or energy below this; after a no (a raid on), it tries again this much later.
+## thirst, hunger or energy below this; after a no (a raid on) or a hit in the bed, it tries again this
+## much later.
 const BED_HEALTH_SHARE: float = 0.6
 const BED_METER_BELOW: float = 50.0
 const BED_AGAIN_S: float = 30.0
@@ -268,7 +269,7 @@ class Agent extends RefCounted:
 	## el-hotel, la-pesca-del-bot: what a task is for (a fire lit to boil water or to roast rather than to
 	## distil, fishing for spares rather than a need).
 	var purpose: StringName = &""
-	## la-cama: the game second the family's bed may be tried again after the keeper said no.
+	## la-cama: the game second the family's bed may be tried again after the keeper said no or a hit.
 	var bed_again_s: float = -100.0
 	## The recipe the raft job under way was opened for (a mend unless it is a fitting).
 	var job_recipe: StringName = MEND
@@ -4582,7 +4583,8 @@ func _family_bed() -> Bed:
 # la-cama D9: after the storm key's hurricane has passed and before the raft puts to sea, a careful (or
 # veteran) bot lies in the family's bed when its health is under 60% of its maximum or its thirst,
 # hunger or energy is under 50, and sleeps until the keeper gets it up. The novice and the rusher never
-# do: they do not know the family's offer. Each bot of a party decides for itself. True when it set out.
+# do: they do not know the family's offer. todos-a-la-cama: with friends, only when nobody would stand
+# waiting for it (`_nobody_waits`). True when it set out.
 func _bed_errand(agent: Agent) -> bool:
 	if policy != Policy.ATTENTIVE or game_s < agent.bed_again_s:
 		return false
@@ -4593,11 +4595,26 @@ func _bed_errand(agent: Agent) -> bool:
 	if bed == null or not bed.usable_by(agent.body):
 		return false
 	_beds[bed.get_instance_id()] = true
-	var meters := agent.body.meters
-	var worn: bool = meters.health < BED_HEALTH_SHARE * meters.health_max or meters.thirst < BED_METER_BELOW or meters.hunger < BED_METER_BELOW or meters.energy < BED_METER_BELOW
-	if not worn:
+	if not _worn_for_bed(agent.body.meters) or not _nobody_waits(agent):
 		return false
 	_begin(agent, &"bed", bed, bed.global_position)
+	return true
+
+
+# la-cama D9: whether a body is worn enough for a day in the family's bed.
+static func _worn_for_bed(meters: SurvivalMeters) -> bool:
+	return meters.health < BED_HEALTH_SHARE * meters.health_max or meters.thirst < BED_METER_BELOW or meters.hunger < BED_METER_BELOW or meters.energy < BED_METER_BELOW
+
+
+# todos-a-la-cama: the raft takes everybody or nobody, and a day in the bed costs whoever waits for it a
+# day of thirst and hunger; then it is their turn, and the raft never leaves. So `agent` may lie down
+# only when every friend on their feet lies in the bed already or is worn too. True for a lone player.
+func _nobody_waits(agent: Agent) -> bool:
+	for other: Agent in agents:
+		if other == agent or not _acting(other) or other.body.rest_state == PlayerBody.REST_BED:
+			continue
+		if not _worn_for_bed(other.body.meters):
+			return false
 	return true
 
 
@@ -4784,8 +4801,12 @@ func _rested(agent: Agent) -> bool:
 	return up
 
 
-# la-cama: a bot got up from the bed; a whole day slept is a restore.
+# la-cama: a bot got up from the bed; a whole day slept is a restore. todos-a-la-cama: after a hit it
+# leaves the bed alone for a while: what hurt it goes on. (A sting's slow loss reads as a hit at the bot's
+# steps of 0.2 s; at the game's own, 0.1 s at most, a sleeper sleeps through it.)
 func _on_rest_woke(peer: int, why: int) -> void:
+	if why == RestKeeper.Note.WOKE_HIT:
+		_agent_of(peer).bed_again_s = game_s + BED_AGAIN_S
 	if why == RestKeeper.Note.WOKE_BED:
 		_cama_counts[&"restored"] += 1
 	if why == RestKeeper.Note.WOKE_LOW:
