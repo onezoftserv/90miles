@@ -1,0 +1,3 @@
+- [x] 1.1 The bot goes to the family's bed only when no friend would stand waiting for it, and leaves the bed alone for 30 s after a hit in it; tests with 4 players and with exactly 1 player, offline.
+- [x] 1.2 The same seeds with the old and the new rule, for one and four players.
+- [x] 1.3 `openspec validate todos-a-la-cama --strict`; the full suite in the pull request's CI.
