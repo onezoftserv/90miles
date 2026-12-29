@@ -86,7 +86,7 @@ func test_a_screen_that_shows_thirty_is_not_a_slow_computer() -> void:
 
 func test_only_a_run_that_is_played_is_measured() -> void:
 	var shell := SHELL.instantiate() as GameShell
-	shell.settings_path = "user://test_no_da_%d.cfg" % OS.get_process_id()
+	shell.settings_path = UserTmp.path("no_da.cfg")
 	add_child_autofree(shell)
 	assert_false(shell.is_played(), "the title")
 	shell.start_solo()
