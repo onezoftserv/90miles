@@ -124,6 +124,38 @@ func test_over_many_runs_the_net_brings_what_its_weights_say() -> void:
 		assert_almost_eq(brought[count] / 2000.0, float(tuning.cast_weights[count]) / total, 0.03, "%d fish" % count)
 
 
+# The hands of four games between two who never choose one.
+func _hands(run_seed: int, machine: int) -> Array:
+	var session := _session(run_seed, [1, 900] as Array[int])
+	seed(machine)
+	var ground := GridTerrain.new()
+	ground.default_terrain = T.BEACH
+	for body: PlayerBody in session.bodies_by_seat():
+		body.terrain = ground
+		body.position = Vector2(200.0, 200.0)
+	var hands := Suertes.of(session)
+	hands.set_physics_process(false)
+	# A clock the test turns: a second dare is refused within `dare_every_s`.
+	var now: Array[float] = [100.0]
+	session.clock = func() -> float: return now[0]
+	var shown: Array = []
+	hands.hands_shown.connect(func(_one: int, _other: int, hand: int, other_hand: int) -> void: shown.append([hand, other_hand]))
+	for game: int in 4:
+		now[0] += hands.tuning.dare_every_s
+		assert_true(hands.answer_dare(1, 900))
+		assert_true(hands.answer_dare(900, 1))
+		while hands.game_of(1) != null:
+			hands.step(hands.tuning.choose_s + hands.tuning.show_s)
+	return shown
+
+
+func test_the_hand_nobody_chose_is_the_runs() -> void:
+	var first: Array = _hands(7, 1)
+	assert_gte(first.size(), 4)
+	assert_eq(_hands(7, 2), first, "one number")
+	assert_ne(_hands(8, 1), first, "another number")
+
+
 # --- what comes out with an hour -------------------------------------------------------------------------
 
 func test_two_evenings_of_one_number_are_the_same_however_they_walked() -> void:
