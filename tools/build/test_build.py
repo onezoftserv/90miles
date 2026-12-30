@@ -1,5 +1,6 @@
 """tools/build without Godot and without the network (el-paquete)."""
 import contextlib
+import datetime
 import io
 import json
 import os
@@ -22,6 +23,7 @@ import check_android  # noqa: E402
 import log_pictures  # noqa: E402
 import measure_android  # noqa: E402
 import opening  # noqa: E402
+import serie  # noqa: E402
 import stranger  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -692,6 +694,114 @@ class Opening(unittest.TestCase):
         self.assertIn('\ncustom_template/release=""\n', build.android_presets(presets, "0.1.9", 9, "android-store", False).split('name="Android"')[1])
 
 
+CARD = "serie 1\nland 3 aaaaaaaaaaaaaaaa\nseas 100 bbbbbbbbbbbbbbbb\ndates 10 cccccccccccccccc\nwords 1 dddddddddddddddd\n"
+DAY = datetime.date(2027, 3, 13)
+
+
+class Series(unittest.TestCase):
+    """la-serie: the number, the card and what is made of them."""
+
+    @contextlib.contextmanager
+    def checkout(self, number: int = 1, card: str | None = None):
+        with tempfile.TemporaryDirectory() as held:
+            root = Path(held)
+            (root / serie.NUMBER_FILE).parent.mkdir(parents=True)
+            source = serie.with_number((ROOT / serie.NUMBER_FILE).read_text(encoding="utf-8"), number, 20261230)
+            (root / serie.NUMBER_FILE).write_text(source, encoding="utf-8", newline="\n")
+            (root / serie.CARD).parent.mkdir(parents=True)
+            if card is not None:
+                (root / serie.CARD).write_text(card, encoding="utf-8", newline="\n")
+            yield root
+
+    def now_of(self, root: Path) -> tuple[int, int]:
+        source = (root / serie.NUMBER_FILE).read_text(encoding="utf-8")
+        return serie.number_in(source), int(serie.SINCE_LINE.search(source).group(1))
+
+    def test_one_changed_line_names_its_part(self):
+        other = CARD.replace("bbbb", "eeee")
+        self.assertEqual(serie.moved(CARD, other), ["seas"])
+        said = serie.verdict(CARD, other)
+        self.assertIn("the seas moved", said)
+        self.assertNotIn("the land", said)
+        self.assertIn("the next release is series 2", said)
+        self.assertIn("deals what the last release dealt", serie.verdict(CARD, CARD))
+        self.assertEqual(serie.moved(CARD, CARD + "oficios 10 ffffffffffffffff\n"), [], "a new part moved nothing")
+        self.assertEqual([line.split(":")[0] for line in serie.differences(CARD, other)], ["seas"])
+        self.assertEqual(serie.differences(CARD, CARD), [])
+
+    def test_the_first_card_only_dates_the_number(self):
+        with self.checkout() as root:
+            self.assertEqual(serie.write(CARD, "1a2b", root, raised=True, today=DAY), 1)
+            self.assertEqual(self.now_of(root), (1, 20270313))
+            self.assertEqual(serie.last_card(root), CARD.replace("serie 1\n", "serie 1\ncommit 1a2b\n"))
+
+    def test_write_raises_the_number_only_when_it_must(self):
+        with self.checkout(card=CARD) as root:
+            serie.write(CARD, "1a2b", root, today=DAY)
+            self.assertEqual(self.now_of(root), (1, 20261230), "nothing moved")
+        for now, raised in ((CARD.replace("bbbb", "eeee"), False), (CARD, True), (CARD.replace("seas 100 bbbbbbbbbbbbbbbb\n", ""), False)):
+            with self.checkout(card=CARD) as root:
+                self.assertEqual(serie.write(now, "1a2b", root, raised=raised, today=DAY), 2)
+                self.assertEqual(self.now_of(root), (2, 20270313))
+                self.assertTrue(serie.last_card(root).startswith("serie 2\ncommit 1a2b\n"))
+
+    def test_the_dates_numbers_and_the_words_may_not_move(self):
+        for part in ("cccc", "dddd"):
+            with self.checkout(card=CARD) as root:
+                with self.assertRaisesRegex(serie.SerieError, "refused"):
+                    serie.write(CARD.replace(part, "eeee"), "1a2b", root, raised=True, today=DAY)
+                self.assertEqual((self.now_of(root), serie.last_card(root)), ((1, 20261230), CARD))
+
+    def test_a_card_is_read_from_what_a_program_or_a_phone_wrote(self):
+        said = "Godot Engine\nI/godot: SERIE-CARD serie 1\nI/godot: SERIE-CARD land 3 ab\n03-13 I/godot( 12): SERIE-CARD end\n"
+        self.assertEqual(serie.card_in(said), "serie 1\nland 3 ab\n")
+        for cut in (said.replace("SERIE-CARD end", ""), "SERIE-CARD serie 1\nSERIE-CARD end\n"):
+            with self.assertRaises(serie.SerieError):
+                serie.card_in(cut)
+
+    def test_the_phone_has_to_write_the_sources_card(self):
+        with tempfile.TemporaryDirectory() as held:
+            source = check_android.card_beside(Path(held) / "90-millas-1.0.9-android-emulator.apk")
+            self.assertEqual(source.name, "90-millas-1.0.9-serie.txt")
+            self.assertIn("no card", check_android.same_deal(lambda: "", source, 0.0)[0])
+            source.write_text(CARD, encoding="utf-8")
+            said = "".join(f"I/godot: SERIE-CARD {line}\n" for line in [*CARD.splitlines(), "end"])
+            self.assertEqual(check_android.same_deal(lambda: said, source, 0.0), [])
+            self.assertIn("seas", check_android.same_deal(lambda: said.replace("bbbb", "eeee"), source, 0.0)[0])
+            self.assertIn("no whole card", check_android.same_deal(lambda: "", source, 0.0)[0])
+        self.assertEqual(check.card_beside(Path("build/90-millas-1.0.9-linux.zip")).name, "90-millas-1.0.9-serie.txt")
+
+    def test_the_emulators_copy_loads_the_card_after_the_games_autoloads(self):
+        project = (ROOT / "game/project.godot").read_text(encoding="utf-8")
+        with_it = build.with_card_autoload(project)
+        added = 'SerieCard="*res://serie_card.gd"'
+        self.assertEqual(with_it.replace("\n" + added, ""), project, "one line and nothing else")
+        section = with_it[with_it.index("[autoload]"):].split("\n[")[0]
+        self.assertEqual(section.strip().splitlines()[-1], added)
+
+    def test_a_release_of_another_series_or_of_none_is_not_named(self):
+        with Versions.repository(self, "1.0") as (root, git, commit):
+            def series(number: int) -> None:
+                path = root / serie.NUMBER_FILE
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f"const NUMBER: int = {number}\n", encoding="utf-8")
+                commit("1.0", f"series {number}")
+
+            series(1)
+            series(2)
+            # main: 1.0.3 had no series, 1.0.4 has series 1 and 1.0.5 series 2.
+            build.check_series("HEAD", ["1.0.5"], root)
+            for other in ("1.0.3", "1.0.4"):
+                with self.assertRaisesRegex(build.BuildError, f"series 2.*{other}"):
+                    build.check_series("HEAD", ["1.0.5", other], root)
+            # serie.py write has already put the new series on the card: the commit of the release still says its own.
+            (root / "docs/release").mkdir(parents=True)
+            (root / serie.CARD).write_text(CARD.replace("serie 1", "serie 2"), encoding="utf-8")
+            with self.assertRaises(build.BuildError):
+                build.check_series("HEAD", ["1.0.4"], root)
+            build.check_series("HEAD~2", ["1.0.3"], root)
+
+
 class Workflow(unittest.TestCase):
     def setUp(self):
         self.ci = CI.read_text(encoding="utf-8")
@@ -722,7 +832,7 @@ class Workflow(unittest.TestCase):
         # el-remiendo: what is written in the box reaches the programs as text, never as part of a command.
         self.assertEqual(self.build.count("inputs.meets }}"), 1)
         self.assertIn("MEETS: ${{ inputs.meets }}\n", self.build)
-        for said in ('older+=(--with "$zip")', '--window "${older[@]}"'):
+        for said in ('older+=(--with "$zip")', '--window --card "build/$CARD" "${older[@]}"'):
             self.assertIn(said, self.build)
         self.assertEqual(self.build.count("build.outputs.older != '0'"), 2)
 
@@ -734,6 +844,7 @@ class Workflow(unittest.TestCase):
             folder = Path(held)
             (folder / "build").mkdir()
             (folder / "build/90-millas-1.0.9-windows.zip").touch()
+            (folder / "build/90-millas-1.0.9-serie.txt").touch()
             stub = folder / "python3"
             stub.write_text('#!/bin/bash\necho "${*:3}" >> calls\n')
             stub.chmod(0o755)
@@ -744,7 +855,7 @@ class Workflow(unittest.TestCase):
 
     def test_what_is_in_the_box(self):
         for empty in ("", " "):
-            self.assertEqual(self.box(empty), (0, ["--for windows --for linux"], "older=0\nzip=90-millas-1.0.9-windows.zip\n"))
+            self.assertEqual(self.box(empty), (0, ["--for windows --for linux"], "older=0\nzip=90-millas-1.0.9-windows.zip\ncard=90-millas-1.0.9-serie.txt\n"))
         code, calls, output = self.box("1.0.7  1.0.8 ")
         self.assertEqual((code, output.splitlines()[0]), (0, "older=2"))
         self.assertEqual(calls, ["--which 1.0.7", "--which 1.0.8", "--for windows --for linux --meets 1.0.7 --meets 1.0.8",

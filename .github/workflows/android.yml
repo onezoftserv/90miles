@@ -34,6 +34,8 @@ on:
       - "tools/build/log_pictures.py"
       - "tools/build/opening.py"
       - "tools/build/pictures-requirements.txt"
+      - "tools/build/serie.py"
+      - "tools/build/serie_card.gd"
 
 permissions:
   contents: read
@@ -151,7 +153,7 @@ jobs:
           if [ "$MEASURE" = true ]; then
             python3 -I tools/build/measure_android.py --emulator build/*-android-measure-trial.apk
           else
-            python3 -I tools/build/check_android.py --emulator --leaves "$LEAVES" build/*-android-emulator.apk
+            python3 -I tools/build/check_android.py --emulator --leaves "$LEAVES" --card build/*-serie.txt build/*-android-emulator.apk
           fi
 
       # A cloud session cannot fetch an artifact: it reads them here (tools/build/log_pictures.py).
@@ -172,5 +174,6 @@ jobs:
           name: android-check${{ inputs.measure && format('-{0}', matrix.android) || '' }}
           path: |
             build/check-android
+            build/*-serie.txt
             emulator.log
           retention-days: 7

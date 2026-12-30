@@ -4,7 +4,8 @@
     python3 -I tools/build/check_android.py --emulator build/90-millas-0.1.900-android-emulator.apk
 
 Installs it over nothing, then plays its first minute with fingers: the name window, a run, the stick, the
-phone's back, leaving the app and coming back, and going on with the run after the phone ended it. The copy
+phone's back, leaving the app and coming back, and going on with the run after the phone ended it. The copy writes its card at the first start (serie_card.gd, la-serie), which has to be the one build.py made from the
+source beside the APK, or the one --card names. The copy
 must be a --trial one: it writes what is on screen, the player's name and how far east they stand in the
 phone's log ("PHONE RUN PLAY · Yunior @ 312 ..."), which is what this reads. Pictures of each step and the whole log go to build/check-android/. Everything the app kept on
 that phone is erased first, so never point it at a phone somebody plays on.
@@ -27,6 +28,9 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import NamedTuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import serie  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/check-android"
@@ -87,6 +91,8 @@ class Screen(NamedTuple):
     height: int
 
 
+# How long the phone may take to write its card.
+CARD_S = 600.0
 # What a trial copy writes when it hosts (PhoneFrame._log_network).
 NET_LINE = re.compile(r"PHONE NET (.*)")
 # How it says that the time before ended (PhoneFrame, from the log the game keeps on the phone).
@@ -390,7 +396,30 @@ def leaves(phone: Phone, times: int) -> None:
         print(f"PHONE CHECK the lost picture was made again {surfaces_made(phone.log())} times", flush=True)
 
 
-def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
+def card_beside(apk: Path) -> Path:
+    """Where build.py leaves the card of the source the APK was made of."""
+    return apk.with_name(re.sub(r"-android-emulator\.apk$", "-serie.txt", apk.name))
+
+
+def same_deal(read: Callable[[], str], source: Path, seconds: float, pause: float = 2.0) -> list[str]:
+    """What went wrong with the card the phone writes to its log: it has to be the one the source made."""
+    if not source.is_file():
+        return [f"no card from the source at {source}"]
+    end = time.monotonic() + seconds
+    while True:
+        try:
+            written = serie.card_in(read())
+            break
+        except serie.SerieError:
+            if time.monotonic() >= end:
+                return [f"the phone wrote no whole card in {seconds:.0f} s"]
+            time.sleep(pause)
+    wrong = serie.differences(source.read_text(encoding="utf-8"), written)
+    print("PHONE CHECK " + ("the phone deals otherwise than the source" if wrong else "it deals what the source deals"), flush=True)
+    return [f"the phone deals otherwise than the source: {'; '.join(wrong)}"] if wrong else []
+
+
+def play(phone: Phone, apk: Path, leave: int = 0, card: Path | None = None) -> list[str]:
     """Plays the first minute; what went wrong without stopping it."""
     wrong: list[str] = []
     if phone.pid() or PACKAGE in phone.shell("pm", "list", "packages", PACKAGE):
@@ -423,6 +452,9 @@ def play(phone: Phone, apk: Path, leave: int = 0) -> list[str]:
     phone.keep_film(filming)
     time.sleep(3.0)
     phone.shot("title")
+    # Before the first tap: the phone works on its card a slice a frame.
+    if card is not None:
+        wrong += same_deal(phone.log, card, CARD_S)
     phone.tap(NAME)
     if phone.keyboard(20.0):
         time.sleep(2.0)
@@ -592,7 +624,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("apk", type=Path)
     parser.add_argument("--emulator", action="store_true", help="it is an emulator, whose own keyboard is taken away first")
     parser.add_argument("--leaves", type=int, default=0, help="leave the run and come back this many times more")
+    parser.add_argument("--card", type=Path, help="the card made from the source (default: the one beside the APK)")
     asked = parser.parse_args(argv)
+    # An APK made before there was a series, or on a real phone, writes none; one that was named has to be there.
+    card = asked.card or (card_beside(asked.apk) if asked.emulator and card_beside(asked.apk).is_file() else None)
     OUT.mkdir(parents=True, exist_ok=True)
     phone = Phone()
     problem = ""
@@ -602,7 +637,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if asked.emulator:
             phone.take_keys_away()
-        wrong = play(phone, asked.apk, asked.leaves)
+        wrong = play(phone, asked.apk, asked.leaves, card)
         if asked.emulator:
             wrong += dies(phone)
             wrong += new_phone(phone, asked.apk)
