@@ -1,6 +1,6 @@
 # v2: the daily run, shared seeds and challenges
 
-Plan of 2026-12-22. Nothing here is built (v2 comes after v1 on Windows and 1.5 on Android). The daily, the clave and the score list are written as ten OpenSpec changes, in the order of `docs/v2/README.md`, and so are the challenges, as ten more; this plan was brought up to date with them, "What writing them settled" says where they moved from the first idea, and where the two still differ the change is right.  Steam's side, score tables included, is planned in `docs/v2/steam.md` (its own pull request); the two plans agree on where scores live.
+Plan of 2026-12-22. Of what is new here only `la-misma-suerte` is built (2026-12-30, on v2's own branch). The daily, the clave and the score list are written as ten OpenSpec changes, in the order of `docs/v2/README.md`, and so are the challenges, as ten more; this plan was brought up to date with them, "What writing them settled" says where they moved from the first idea, and where the two still differ the change is right.  Steam's side, score tables included, is planned in `docs/v2/steam.md` (its own pull request); the two plans agree on where scores live.
 
 **In short.** The daily needs no server and works alone and offline: every copy of the game turns the date into the same islands. The work that mattered most was the sea, which came out different for every player even with the same seed; since `la-misma-mar` (2026-12-22, in v1) the seed deals it too. Nothing has to change in v1.
 
@@ -112,9 +112,9 @@ Read in the code at `f48d70dc`, checked by a second reader, and run (logs and th
 What v2 adds:
 
 1. **Built in v1 (`la-misma-mar`): seed each crossing** from the run seed, the island left and the vessel (not from the count of crossings, which restarts when a kept run goes on), with separate dice for length, squall, sharks and pacing. `TASKS.md` ticked "Seed crossings and islands", and crossings were not.
-2. **Give island spawns their own dice** (`own_dice` already does it for four creatures) and leave the shared ones to movement. In a group, start them when the trip starts: the first island already runs while the lobby waits.
-3. **Deal the loose rolls** by run seed, seat, action and count, so your third cast on this island answers the same for everybody. Fishing and food poisoning first.
-4. **Use the seat, never the network id**, wherever players are put in order before a roll (lightning, the plane, the drone and five more): the ids are new on every connection.
+2. **Built in v2 (`la-misma-suerte`), in part: give island spawns their own dice** (`own_dice` already did it for four creatures) and leave the shared ones to movement. What comes out with an hour has the hour's dice, and in a group the first island waits for the trip. What stands on an island at landing still rolls from the shared ones, which nothing has spent by then.
+3. **Built in v2 (`la-misma-suerte`): deal the loose rolls** by run seed, island, seat, action and count, so your third cast on this island answers the same for everybody. All of them, not fishing and food poisoning alone, and a test refuses a new one that nobody seeded.
+4. **Built in v2 (`la-misma-suerte`): use the seat, never the network id**, wherever players are put in order before a roll (lightning, the plane, the drone, a scattered landing and the bird that picks a rider): the ids are new on every connection.
 5. **A seed version** ("serie"), one whole number in one file, raised when an island, a crossing, a number that changes the difficulty or the version of Godot changes. A card keeps the hashes of a fixed list of seeds. It is compared when a release is made and not in every pull request, because islands change every week and ten open pull requests must not fight over one file. Linux, Windows and Android each make theirs, and it covers the set pieces and the other places (about 45) that seed their dice with Godot's own `hash()`, not only the land. Neither half of `NetVersion` can do this: the stamp ignores number changes on purpose, and the version number changes with every build even when no island moved.
 6. **A run knows its kind** (normal, counted daily, "por amor al arte", clave), its date, its medidas and an id of its own. The host decides them, they travel in `world_state` and stay in the kept run, and every write to the profile asks the kind first. Today the seed is the run's identity (`Perfil.run_key`), so two windows playing the same daily would count as one run.
 7. **The kept daily holds** the furthest mile, the clock when it was gained and the number of sittings.
@@ -190,7 +190,7 @@ Four things were worth doing in v1 because they were cheap, and all four are in 
 
 | # | Change | Size |
 | --- | --- | --- |
-| 1 | The rest of the same seed: `la-misma-suerte` (the crossings are in v1, `la-misma-mar`) | S |
+| 1 | The rest of the same seed: `la-misma-suerte`, built 2026-12-30 (the crossings are in v1, `la-misma-mar`) | S |
 | 2 | La clave: `la-serie`, `que-viaje-es`, `la-clave` | M |
 | 3 | Lo que toca hoy: `soltar-no-es-llevar`, `el-oficio-que-te-toque`, `la-cuenta-del-viaje`, `lo-que-toca-hoy`, `lo-que-toca-al-grupo` | L |
 | 4 | La cola and the month's page: `la-cola-de-hoy`; Steam's row goes with the Steam change | M |

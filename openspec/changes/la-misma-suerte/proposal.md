@@ -28,7 +28,7 @@ None.
 
 ### Modified Capabilities
 
-- `core-services`: ADDED "Loose rolls belong to the run", "No roll without a seed".
+- `core-services`: ADDED "Loose rolls belong to the run", "The loose rolls of what a player does", "The loose rolls of what a thing does", "The counts are kept with the run", "No roll without a seed".
 - `creatures-ai`: ADDED "What comes out with an hour".
 - `coop-networking`: ADDED "Players in seat order before a die", "The first island waits for the trip".
 - `crossing`: MODIFIED "Arrival scatter" (in the order of the seats and not of the peers).
