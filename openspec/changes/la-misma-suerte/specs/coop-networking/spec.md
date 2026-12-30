@@ -21,6 +21,11 @@ With a lobby open, the first island's creatures SHALL not be placed nor move unt
 - **WHEN** the trip starts
 - **THEN** all of that food is there
 
+#### Scenario: Boats for the party
+- **GIVEN** a lobby of 4 players
+- **WHEN** the trip starts
+- **THEN** the sandbar has the patrol boats of a party of 4, which is 3, and not those of an empty lobby
+
 #### Scenario: Solo
 - **GIVEN** one offline player who picks "Jugar a solas"
 - **WHEN** the run starts
