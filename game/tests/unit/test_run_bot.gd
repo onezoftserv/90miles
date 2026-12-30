@@ -155,7 +155,8 @@ func test_an_idle_solo_player_dies() -> void:
 
 func test_the_same_seed_plays_the_same_run() -> void:
 	var first: Dictionary = await _play(RunBot.Policy.IDLE)
-	var second: Dictionary = await _play(RunBot.Policy.IDLE)
+	# la-misma-suerte: under other dice of the machine's, or this would not see a loose roll.
+	var second: Dictionary = await _play(RunBot.Policy.IDLE, 1, 0, 0, 2)
 	assert_eq(RunBotTable.run_line(_no_wall(first)), RunBotTable.run_line(_no_wall(second)), "the bot is deterministic")
 
 
