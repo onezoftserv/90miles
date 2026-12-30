@@ -72,6 +72,7 @@ func _plants() -> PackedStringArray:
 
 # A veteran's profile: something of everything a run could take in.
 func _full(more: Callable = Callable()) -> void:
+	_close()
 	_forget()
 	var perfil := Perfil.new(Perfil.path_beside(_path))
 	perfil.runs = 7
@@ -81,11 +82,13 @@ func _full(more: Callable = Callable()) -> void:
 	perfil.best_island = 4
 	perfil.best_mile = 40
 	perfil.puntos = 5
-	for keepsake: KeepsakeData in Recuerdos.all().slice(0, 2):
+	# Not the one that gets a lone player up again: the deaths below are deaths.
+	var plain: Array = Recuerdos.all().filter(func(each: KeepsakeData) -> bool: return each.free_revives_per_run == 0)
+	for keepsake: KeepsakeData in plain.slice(0, 2):
 		perfil.keepsakes.append(String(keepsake.id))
 		perfil.chosen_keepsakes.append(String(keepsake.id))
 	perfil.carried_xp = {int(DataEnums.Skill.FISHING): 30}
-	perfil.boost_ranks = {String(Puntos.tuning().boosts.keys()[0]): 1}
+	perfil.boost_ranks = {String(Puntos.tuning().boosts[0]): 1}
 	perfil.plants = _plants().slice(0, 9)
 	perfil.album_seen = ["land_crab"]
 	perfil.album_noted = ["land_crab"]
@@ -145,7 +148,8 @@ func _die() -> void:
 	_body().meters.thirst = 0.0
 	_body().meters.health = 2.0
 	_body().meters.tick(1.0, MeterContext.new())
-	_body().meters.tick(12.0, MeterContext.new())
+	# Long enough for the level and the bought help of a veteran's normal run.
+	_body().meters.tick(600.0, MeterContext.new())
 	await wait_process_frames(2)
 	assert_eq(_shell.flow, GameShell.Flow.SUMMARY)
 
@@ -198,10 +202,7 @@ func test_solo_what_each_kind_takes_in() -> void:
 		assert_eq(RunDice.number_of(session), SEED)
 		assert_eq(GameState.experiencia_level, 3 if brings else 0, name)
 		assert_eq(Practica.of(_body()).xp(DataEnums.Skill.FISHING) >= 30, brings, "%s: practice" % name)
-		var held: int = 0
-		for slot: InventorySlot in _body().inventory.slots:
-			held += int(slot.count > 0 and String(slot.item_id).begins_with("keepsake"))
-		assert_eq(not _body().keepsakes.is_empty(), brings, "%s: keepsakes" % name)
+		assert_eq(not _body().keepsake_ids.is_empty(), brings, "%s: keepsakes" % name)
 		assert_eq(_body().boosts_applied, brings, "%s: boosts" % name)
 		assert_eq(not IdentifyKeeper.of(session).known_list().is_empty(), brings, "%s: plants" % name)
 		assert_eq(ApuntesKeeper.of(session).apuntes.known.has("land_crab"), brings, "%s: quicker notes" % name)
@@ -263,7 +264,7 @@ func test_solo_a_kind_this_copy_does_not_know_takes_nothing_and_counts_for_nothi
 	var before := _perfil()
 	_start(9)
 	assert_eq(GameState.experiencia_level, 0)
-	assert_true(_body().keepsakes.is_empty())
+	assert_true(_body().keepsake_ids.is_empty())
 	await _die()
 	for field: StringName in _changed(before):
 		assert_eq(RULES[field], Rule.WORDS, "%s changed" % field)

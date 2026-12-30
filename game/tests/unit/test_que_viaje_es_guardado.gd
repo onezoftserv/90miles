@@ -119,7 +119,7 @@ func test_solo_a_clave_over_a_kept_run_leaves_no_older_one_to_fall_back_on() -> 
 	await _put_down_on_the_third_island()
 	_start(Kind.CLAVE)
 	var save := _shell.run_save()
-	_shell._keep_run(save)
+	assert_eq(save.read()["format"], RunSave.KIND_FORMAT, "the clave took the file")
 	assert_false(_v1_offers(save), "nor the run that was given up, out of the backup")
 
 

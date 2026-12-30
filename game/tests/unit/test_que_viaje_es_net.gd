@@ -49,7 +49,7 @@ func _fill(guest: GameShell) -> Perfil:
 		perfil.keepsakes.append(String(keepsake.id))
 		perfil.chosen_keepsakes.append(String(keepsake.id))
 	perfil.carried_xp = {int(DataEnums.Skill.FISHING): 30}
-	perfil.boost_ranks = {String(Puntos.tuning().boosts.keys()[0]): 1}
+	perfil.boost_ranks = {String(Puntos.tuning().boosts[0]): 1}
 	perfil.plants = [_plant()]
 	perfil.album_noted = ["land_crab"]
 	perfil.counts = {Conocidos.COUNT_KEY % "ramon": 3}
@@ -65,7 +65,7 @@ func _guests_body(host: GameShell, guest: GameShell) -> PlayerBody:
 func _check_the_guest_brought_no_thing(host: GameShell, guest: GameShell) -> void:
 	var body := _guests_body(host, guest)
 	assert_true(await wait_until(func() -> bool: return body.known_by.get(&"ramon", 0) == 3, 5.0), "a friend is a friend")
-	assert_true(body.keepsakes.is_empty())
+	assert_true(body.keepsake_ids.is_empty())
 	assert_false(body.boosts_applied)
 	assert_lt(Practica.of(body).xp(DataEnums.Skill.FISHING), 30)
 	assert_false(IdentifyKeeper.of(host.session).known_list().has(_plant()), "the plants stay unknown to the party")
