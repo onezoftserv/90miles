@@ -158,3 +158,16 @@ func test_the_kept_run_says_which_game_wrote_it() -> void:
 	assert_true(save.write({"state": {}}, {}, false))
 	assert_eq(save.read().get("version"), NetVersion.version())
 	save.forget()
+
+
+# que-viaje-es: the run's number is kept beside its name.
+func test_the_log_keeps_the_runs_number() -> void:
+	var perfil := Perfil.new(UserTmp.path("test_la_bitacora_seed_perfil.cfg"))
+	perfil.run_key = 11
+	perfil.log_run(2, 3, false, "", {"seed": 4294967295})
+	assert_true(perfil.save())
+	var kept := Perfil.load_from(perfil.path)
+	assert_eq(kept.run_log[0]["run"], 11)
+	assert_eq(kept.run_log[0]["seed"], 4294967295)
+	for end: String in SafeConfig.ALL_ENDS:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(perfil.path + end))

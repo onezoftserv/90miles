@@ -9,6 +9,9 @@ extends RefCounted
 const FILE_NAME: String = "viaje.cfg"
 const SECTION: String = "viaje"
 const FORMAT: int = 1
+## que-viaje-es: of a run that is not normal. A copy from before kinds does not read it, and so never pays for a
+## clave as if it were a normal run.
+const KIND_FORMAT: int = 2
 ## What is good to have much of: the least of the two is kept. Energy has its own rule (`_own_worst`).
 const GOOD_METERS: Array[StringName] = [&"thirst", &"hunger", &"morale", &"health", &"health_max", &"morale_ceiling", &"free_revives"]
 ## la-obra-perdida: what the work of a stay is paid with, of a player's and of a companion's.
@@ -27,6 +30,9 @@ static var _on_the_way: Dictionary[String, int] = {}
 
 var path: String = ""
 var tuning: RunSaveTuning = RunSaveTuning.standard()
+## que-viaje-es: what is said of the run beside it, written with every save: its kind, date and name (RunKind).
+## Empty reads as a normal run.
+var about: Dictionary = {}
 
 
 func _init(profile_path: String) -> void:
@@ -67,8 +73,13 @@ func in_use(kept: Dictionary) -> bool:
 ## last save on (the log keeps whole seconds). One marked `cut` is a guest's who lost the host: that run may
 ## go on.
 func has_ended(kept: Dictionary, log: Array[Dictionary]) -> bool:
-	return not kept.is_empty() and log.any(func(entry: Dictionary) -> bool:
-		return entry.get("run", 0) == kept["arrival"]["seed"] and entry.get("at", -1) >= int(kept["at"]) and not entry.get("cut", false))
+	if kept.is_empty():
+		return false
+	var key: int = kept.get("about", {}).get(RunKind.ID_KEY, 0)
+	if key == 0:
+		key = kept["arrival"]["seed"]
+	return log.any(func(entry: Dictionary) -> bool:
+		return entry.get("run", 0) == key and entry.get("at", -1) >= int(kept["at"]) and not entry.get("cut", false))
 
 
 ## Keeps the run. `open`: it goes on being played. False when the disk refuses.
@@ -100,7 +111,8 @@ static func settle(of_path: String) -> void:
 
 func _text(arrival: Dictionary, now: Dictionary, open: bool) -> String:
 	var config := ConfigFile.new()
-	config.set_value(SECTION, "run", {"format": FORMAT, "arrival": arrival, "now": now, "writer": writer(),
+	var format: int = FORMAT if about.get(RunKind.KIND_KEY, RunKind.Kind.NORMAL) == RunKind.Kind.NORMAL else KIND_FORMAT
+	config.set_value(SECTION, "run", {"format": format, "arrival": arrival, "now": now, "about": about, "writer": writer(),
 			"open": open, "at": Time.get_unix_time_from_system(), "version": NetVersion.version()})
 	return config.encode_to_text()
 
@@ -126,6 +138,7 @@ func forget() -> void:
 func worst(kept: Dictionary) -> Dictionary:
 	var run: Dictionary = (kept["arrival"] as Dictionary).duplicate(true)
 	var now: Dictionary = kept["now"]
+	run["about"] = (kept.get("about", {}) as Dictionary).duplicate()
 	_own_worst(run["state"], now)
 	var left: Dictionary = (now["items"] as Dictionary).duplicate(true)
 	run["bag"] = _still_there(run["bag"], left, left)
@@ -303,4 +316,4 @@ static func _companions(members: Dictionary, now: Dictionary, flags: Dictionary)
 
 static func _reads(config: ConfigFile) -> bool:
 	var kept: Variant = config.get_value(SECTION, "run", null)
-	return kept is Dictionary and kept.get("format") == FORMAT and kept.get("arrival") is Dictionary and kept.get("now") is Dictionary
+	return kept is Dictionary and kept.get("format") in [FORMAT, KIND_FORMAT] and kept.get("about", {}) is Dictionary and kept.get("arrival") is Dictionary and kept.get("now") is Dictionary

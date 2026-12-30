@@ -97,6 +97,9 @@ var points_spent: bool = false
 ## cada-cosa-a-su-hora: seconds the bells of the last death still ring on this peer as its summary comes up (0: long
 ## over, or nobody died).
 var bells_s: float = 0.0
+## que-viaje-es: false for a run that does not count (RunKind): the summary says so in one line, and nothing of it
+## is measured against earlier runs.
+var counted: bool = true
 var entries: Array[Dictionary] = []
 ## la-travesia "The story: la libreta", filled by LibretaKeeper.close_run on each peer for itself.
 ## The party landed at the end of the journey.

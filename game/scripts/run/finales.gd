@@ -152,6 +152,10 @@ static func close_run(perfil: Perfil, summary: RunSummary) -> void:
 		return
 	var id: StringName = EndingScene.IDS[summary.ending_id]
 	summary.ending_name = title(id, null, summary.told_to_a_woman())
+	# que-viaje-es: in a run that does not count the scene plays, and nothing is listed as read.
+	if not summary.counted:
+		summary.ending_new = not perfil.endings.has(String(id))
+		return
 	summary.ending_new = perfil.keep_ending(String(id), summary.ending_telling)
 	summary.endings_seen = seen(perfil)
 	summary.endings_total = ids().size()

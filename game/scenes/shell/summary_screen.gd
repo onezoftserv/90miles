@@ -92,6 +92,8 @@ const LANDING_TUNE: StringName = &"landing_tune"
 ## la-experiencia: what the next run is like: the points, the skills, the world's level.
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
+## que-viaje-es: in place of all of it, for a run that does not count.
+const NOT_COUNTED: String = "Este viaje no suma. Pero lo bailao no te lo quita nadie."
 const EXPERIENCIA_UP: String = "Ayuda del mar: %d (antes %d). %s"
 ## una-meta-a-tu-alcance: a landing's, for a player who had died before the party landed.
 const EXPERIENCIA_DOWN_WITHOUT: String = "Ayuda del mar: %d (antes %d). Tu gente llegó, y el mar se picó: eso es respeto."
@@ -865,19 +867,26 @@ func experiencia_lines() -> Array[String]:
 
 # la-experiencia: "Para el próximo viaje" and what is said under it.
 func _show_experiencia(shown: RunSummary) -> void:
-	var text: String = experiencia_text(shown)
-	if text.is_empty():
+	if shown.counted and experiencia_text(shown).is_empty():
 		return
 	var box := VBoxContainer.new()
 	box.name = EXPERIENCIA_BOX
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override(&"separation", 3)
 	_rows.add_child(box)
-	box.add_child(_heading(EXPERIENCIA_HEADING))
+	if shown.counted:
+		box.add_child(_heading(EXPERIENCIA_HEADING))
 	_fill_experiencia(box, shown)
 
 
 func _fill_experiencia(box: Node, shown: RunSummary) -> void:
+	# que-viaje-es: nothing goes on to the next one, so one line says it.
+	if not shown.counted:
+		var only := _libreta_label(Habla.t(NOT_COUNTED))
+		only.set_meta(&"experiencia_row", true)
+		only.set_meta(&"experiencia_text", true)
+		box.add_child(only)
+		return
 	var lines: Array[String] = won_lines(shown, _died)
 	var other: BackgroundData = other_oficio()
 	var dare: String = Habla.field(other, "dare") if other != null else ""

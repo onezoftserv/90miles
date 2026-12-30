@@ -58,6 +58,8 @@ const ABANDON_LINE_LAST: String = "No queda nadie más en pie. Tu cuerpo te espe
 const ABANDON_LINE_END: String = "No queda nadie más en pie. Si te vas ahora, el viaje se acaba."
 ## aunque-se-caiga: the same for a guest whose player is dead: they leave with what they won.
 const ABANDON_LINE_DEAD: String = "Sales de la partida y te llevas lo que ganaste hasta aquí."
+## que-viaje-es: a dead guest's in a run that does not count.
+const ABANDON_LINE_UNCOUNTED: String = "Sales de la partida. Este viaje no suma."
 ## palabra-de-balsero: what the host reads as well while the run can be left for later.
 const SAVE_INSTEAD: String = "Para seguirlo otro día: «Guardar y salir»."
 ## el-que-se-va-primero: a guest gives nothing up, they leave.
@@ -372,7 +374,7 @@ func _guest_line(counted: bool) -> String:
 	if own == null:
 		return ABANDON_LINES[Role.CLIENT]
 	if own.meters.dead:
-		return ABANDON_LINE_DEAD
+		return ABANDON_LINE_DEAD if RunKind.counts(session) else ABANDON_LINE_UNCOUNTED
 	var line: String = ABANDON_LINES[Role.CLIENT]
 	var down: bool = own.meters.downed or own.meters.last_stand
 	if not session.others_play_on(session.peer_of(own)):

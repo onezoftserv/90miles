@@ -34,6 +34,8 @@ var _was_caught: bool = false
 var _health: Dictionary[int, float] = {}
 ## The run is over, or left for later, or another copy of the game has the file: nothing more is written.
 var _done: bool = false
+# que-viaje-es: the file has been looked at for a run of another format.
+var _cleared: bool = false
 # The run ended, and its file goes with this keeper once this profile, which has its end, is saved.
 var _ended_in: Perfil = null
 # The things lying about when the island was reached are the island's: only what was put down since counts.
@@ -230,6 +232,13 @@ func save(open: bool = true, behind: bool = false) -> bool:
 		_health[body.get_instance_id()] = body.meters.health
 	if waits():
 		return false
+	file.about = RunKind.facts_of(travel.session)
+	# que-viaje-es: saving moves the file before to the backup, and a copy from before kinds, unable to read this
+	# run's, would fall back on that one and offer a trip that was given up.
+	if not _cleared:
+		_cleared = true
+		if RunKind.of(travel.session) != RunKind.Kind.NORMAL and file.read().get("format") == RunSave.FORMAT:
+			file.forget()
 	if behind:
 		file.write_behind(_arrival, _cost())
 		return true

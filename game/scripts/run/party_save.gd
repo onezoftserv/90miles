@@ -36,6 +36,7 @@ static func key_of(id: String) -> int:
 func worst(kept: Dictionary) -> Dictionary:
 	var run: Dictionary = (kept["arrival"] as Dictionary).duplicate(true)
 	var now: Dictionary = kept["now"]
+	run["about"] = (kept.get("about", {}) as Dictionary).duplicate()
 	var left: Dictionary = (now["items"] as Dictionary).duplicate(true)
 	var aboard: Array = now["players"].keys().filter(func(id: String) -> bool: return run["players"].has(id))
 	_share_out(run["players"], now["players"], aboard, left)

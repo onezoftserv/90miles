@@ -148,6 +148,10 @@ func standing() -> String:
 		STANDS + _party(), "seed %d" % shell.travel.run_seed(), "island %d %s" % [shell.travel.journey_index(), _island()],
 		"day %d %02d:%02d %s" % [clock.day, clock.hour(), clock.minute(), session.sky.weather.current.id],
 	])
+	# que-viaje-es: whoever reads this would otherwise look for that island at their own level, with their own bag.
+	if RunKind.of(session) != RunKind.Kind.NORMAL:
+		var kind: int = RunKind.of(session)
+		parts.append("kind %s date %d" % [RunKind.Kind.keys()[kind] if kind >= 0 and kind < RunKind.Kind.size() else str(kind), RunKind.date(session)])
 	for crossing: Node in shell.crossings:
 		if is_instance_valid(crossing):
 			parts.append("at sea on %s, %d %%" % [(crossing as Crossing).route.id, roundi((crossing as Crossing).progress() * 100.0)])

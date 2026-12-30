@@ -3,7 +3,7 @@ extends RefCounted
 ## tu-parte-del-viaje (endings-progression "A guest's own part of a run"): what a run holds of a guest that only
 ## the guest's own game knows: the libreta, the apuntes, and what it has counted toward their profile. The host
 ## keeps their body and their bag, but none of this; before it, a dropped connection or a run left for another
-## day gave the body back and lost the rest. It waits in the guest's own profile, under the run's seed, as plain
+## day gave the body back and lost the rest. It waits in the guest's own profile, under the run's name (RunKind), as plain
 ## values, and goes back on when they come back into that run. Solo and the host never use it: their run is kept
 ## whole (RunSaveKeeper).
 
@@ -26,7 +26,7 @@ const STALE_S: float = 30.0 * 24.0 * 3600.0
 static func take(travel: IslandTravel) -> Dictionary:
 	if travel.run_seed() == 0:
 		return {}
-	var out: Dictionary = {RUN: travel.run_seed(), ISLAND: travel.history.current_index(),
+	var out: Dictionary = {RUN: RunKind.run_id(travel.session), ISLAND: travel.history.current_index(),
 			HOST: travel.session.player_name(CoopSession.HOST_ID), AT: Time.get_unix_time_from_system()}
 	for part: StringName in PARTS:
 		var thing: Object = _part(travel, part)
@@ -37,7 +37,7 @@ static func take(travel: IslandTravel) -> Dictionary:
 
 ## Whether `kept` is this peer's part of the run `travel` is on.
 static func fits(travel: IslandTravel, kept: Dictionary) -> bool:
-	return not kept.is_empty() and travel.run_seed() != 0 and kept.get(RUN) is int and kept[RUN] == travel.run_seed()
+	return not kept.is_empty() and travel.run_seed() != 0 and kept.get(RUN) is int and kept[RUN] == RunKind.run_id(travel.session)
 
 
 ## el-que-se-va-primero: {host, island} of the run in `kept`, for a title to speak of; empty with none, with one

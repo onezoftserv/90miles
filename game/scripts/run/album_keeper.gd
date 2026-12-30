@@ -67,7 +67,9 @@ static func attach(keeper: LibretaKeeper) -> AlbumKeeper:
 	if notes == null:
 		notes = keeper.travel.get_node_or_null(NodePath(ApuntesKeeper.NODE_NAME)) as ApuntesKeeper
 	if notes != null and made.perfil != null:
-		notes.apuntes.known = made.perfil.album_noted
+		made._quicken(notes)
+		# que-viaje-es: a client learns which trip it is after this.
+		made.session.world_state_received.connect(func(_state: Dictionary) -> void: made._quicken(notes))
 		notes.noted.connect(made._on_noted)
 	return made
 
@@ -78,6 +80,11 @@ static func of(of_session: CoopSession) -> AlbumKeeper:
 	if keeper == null or keeper.travel == null:
 		return null
 	return keeper.travel.get_node_or_null(NodePath(NODE_NAME)) as AlbumKeeper
+
+
+# que-viaje-es: a kind already noted takes half the watching only in a run that takes things in.
+func _quicken(notes: ApuntesKeeper) -> void:
+	notes.apuntes.known = perfil.album_noted if RunKind.brings(session) else PackedStringArray()
 
 
 ## How long a line of `text` is held over the speaker.
@@ -211,7 +218,7 @@ func _say(line: String, watcher: PlayerBody, warns: bool) -> void:
 func close_run(summary: RunSummary) -> void:
 	if perfil == null:
 		return
-	if is_instance_valid(session):
+	if is_instance_valid(session) and (summary == null or summary.counted):
 		var killed: Array[StringName] = []
 		for id: StringName in session.run_record.kills:
 			killed.append(id)
