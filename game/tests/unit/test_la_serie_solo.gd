@@ -87,6 +87,94 @@ func test_the_same_card_after_a_run_and_with_other_settings() -> void:
 	AudioServer.set_bus_volume_db(0, volume)
 
 
+func test_each_island_of_a_number_has_the_weather_of_its_own_dice() -> void:
+	var maker: Node = _card.new()
+	maker.call(&"_weather", SEED)
+	var read: PackedStringArray = maker.get(&"_values")
+	maker.free()
+	var sky: WorldSky = WorldSky.from_catalog(GameState.content)
+	sky.weather.seed_rolls(SEED)
+	var at: int = 0
+	# Every island: on the first ones only the calm may fall, whose dice cannot be told apart.
+	for index: int in range(1, Journey.island_count() + 1):
+		var id: StringName = Journey.island_id(index)
+		var chain := GameState.content.get_entry(&"chains", id) as ChainData if GameState.content.has_entry(&"chains", id) else null
+		var family: int = chain.family if chain != null else WeatherCycle.NO_FAMILY
+		sky.weather.family_source = func() -> int: return family
+		sky.weather.islands_source = func() -> int: return index
+		for day: int in range(1, 5):
+			for phase: int in DataEnums.DayPhase.values():
+				sky.weather.apply(WeatherCycle.DEFAULT_ID, 0.0, &"", -1.0)
+				sky.weather.on_phase_started(phase as DataEnums.DayPhase, day)
+				var fell: WeatherData = sky.weather.pending if sky.weather.pending != null else sky.weather.current
+				assert_eq(read[at], "%d %s" % [WeatherCycle.roll_seed(SEED, day, phase as DataEnums.DayPhase, index), fell.id],
+						"island %d, day %d, phase %d" % [index, day, phase])
+				at += 1
+
+
+func test_the_card_reads_every_act_the_code_passes() -> void:
+	var maker: Node = _card.new()
+	var listed: Array = maker.call(&"acts")
+	maker.free()
+	var passed: Dictionary[String, String] = _acts_passed()
+	assert_gt(passed.size(), 10, "the code was read")
+	for act: String in passed:
+		assert_has(listed, act, "%s passes the act '%s': add it to acts() in tools/build/serie_card.gd" % [passed[act], act])
+
+
+# Every act the game passes to RunDice.next, next_of_nobody and step_of, as {act: the file that passes it}. An act
+# that names a thing has "x" for the thing. What cannot be read fails the test.
+func _acts_passed() -> Dictionary[String, String]:
+	var passed: Dictionary[String, String] = {}
+	var call := RegEx.create_from_string("RunDice\\.(?:next|next_of_nobody|step_of)\\(.*")
+	for path: String in _scripts("res://scripts") + _scripts("res://scenes"):
+		var source: String = FileAccess.get_file_as_string(path)
+		if call.search(source) == null:
+			continue
+		var owner: GDScript = load(path)
+		for found: RegExMatch in call.search_all(source):
+			var line: String = found.get_string()
+			var named: Array[String] = _act_names(line, owner)
+			if named.is_empty():
+				# The act is handed in: read what every caller of this function hands it.
+				var before: String = source.substr(0, found.get_start())
+				var function: String = before.substr(before.rfind("\nfunc ") + 6).get_slice("(", 0)
+				for caller: RegExMatch in RegEx.create_from_string("(?<!func )\\b%s\\(.*" % function).search_all(source):
+					var handed: Array[String] = _act_names(caller.get_string(), owner)
+					if handed.is_empty():
+						fail_test("%s: no act can be read in '%s'" % [path, caller.get_string()])
+					named.append_array(handed)
+			if named.is_empty():
+				fail_test("%s: no act can be read in '%s'" % [path, line])
+			for act: String in named:
+				passed[act] = path
+	return passed
+
+
+# The acts written in `line`: constants of `owner` whose names end in _ACT, and literals.
+func _act_names(line: String, owner: GDScript) -> Array[String]:
+	var names: Array[String] = []
+	var constants: Dictionary = owner.get_script_constant_map()
+	for found: RegExMatch in RegEx.create_from_string("\\b\\w+_ACT\\b|&\"([^\"]+)\"").search_all(line):
+		var act: String = found.get_string(1)
+		if act.is_empty():
+			if not constants.has(found.get_string()):
+				continue
+			act = str(constants[found.get_string()])
+		names.append(act.replace("%s", "x"))
+	return names
+
+
+func _scripts(folder: String) -> PackedStringArray:
+	var found := PackedStringArray()
+	for file: String in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			found.append(folder.path_join(file))
+	for inner: String in DirAccess.get_directories_at(folder):
+		found.append_array(_scripts(folder.path_join(inner)))
+	return found
+
+
 func test_the_logs_first_line_names_the_series() -> void:
 	var lines: PackedStringArray = []
 	_shell = SHELL.instantiate() as GameShell

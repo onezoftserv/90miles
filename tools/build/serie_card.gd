@@ -21,6 +21,12 @@ const SLICE_MS: int = 250
 const DAYS: int = 4
 const SQUALLS: int = 4
 const LAUNCHES: int = 2
+## The hours a fishing boat is asked in (IslandRoutes.ask_key), and the slots of the Aparecidos, that the card reads.
+const ASK_KEYS: PackedInt32Array = [32, 60]
+const PHANTOM_SLOTS: int = 8
+## Who floats by a crossing is picked among the riders' peers.
+const RIDERS: Array[int] = [1, 2, 3, 4]
+const Sights: GDScript = preload("res://scenes/crossing/crossing_sights.gd")
 
 var _tree: SceneTree = null
 var _since_ms: int = 0
@@ -52,7 +58,7 @@ func make(land_numbers: Array, rest_numbers: Array, tree: SceneTree = null) -> P
 	var land: PackedStringArray = PackedStringArray()
 	var lies: PackedStringArray = PackedStringArray()
 	await _islands(land_numbers, land, lies)
-	_draws(rest_numbers, land)
+	_draws(rest_numbers, land, lies)
 	var parts: Array = [["land", land_numbers.size(), land], ["lies", land_numbers.size(), lies]]
 	for part: Array in [["pieces", _pieces], ["people", _people], ["weather", _weather], ["seas", _seas], ["loose", _loose]]:
 		_values = PackedStringArray()
@@ -101,22 +107,52 @@ func _islands(numbers: Array, land: PackedStringArray, lies: PackedStringArray) 
 				lies.append(var_to_str(InlandPieces.standing(built, number, index)))
 				lies.append(var_to_str(SetPieceSites.standing(layout, number, index)))
 				lies.append(var_to_str(SetPieceSites.ashore(built, number, index)))
+				_more_lies(built, layout, number, index, lies)
 				await _breathe()
 		lies.append(var_to_str(PlantLooks.draw(number)))
+# The rest of what is put on a generated island. Where the game makes a seed inside a keeper, which wants a session,
+# the same seed is made here: the dice are the game's, but a change of the keeper's own line is not seen.
+func _more_lies(built: IslandLayout, layout: IslandLayoutData, number: int, index: int, lies: PackedStringArray) -> void:
+	var buried: Array[Vector2i] = BuriedCaches.pick_cells(built, BuriedCacheTable.standard(), BuriedCaches.layout_seed(layout, index))
+	lies.append(var_to_str(HeavyLoads.pick(built, HeavyTable.standard(), HeavyLoads.layout_seed(layout, index), buried)))
+	var salt := RandomNumberGenerator.new()
+	salt.seed = BuriedCaches.layout_seed(layout, index) ^ FoodSpots.SEED_SALT
+	lies.append(var_to_str(FoodSpots.salt_cells(built, FoodTuning.standard(), salt)))
+	lies.append(var_to_str(Entierro.shore_cell(built, number, index, &"x")))
+	lies.append(var_to_str(BotellaKeeper.pick_cell(built, number ^ (index * 7919) ^ BotellaKeeper.SEED_SALT, buried)))
+	var kept: int = hash(Vector2i(number, index))
+	lies.append(var_to_str(DominoKeeper.spots(built, DominoBoxTable.standard(), kept)))
+	lies.append(var_to_str(ConsignaKeeper.spots(built, ConsignaTable.standard(), kept)))
+	for id: StringName in _ids(&"routes"):
+		var route := GameState.content.get_entry(&"routes", id) as RouteData
+		lies.append("%s %s" % [id, IslandRoutes.nest_rolls(route, IslandRoutes.nest_seed(layout, index))])
+
+
 # Which drawing of each island on offer comes up, and where the secret lies: cheap to ask, so of every number of the
 # rest, not only of those whose land is generated.
-func _draws(numbers: Array, land: PackedStringArray) -> void:
+func _draws(numbers: Array, land: PackedStringArray, lies: PackedStringArray) -> void:
 	var content: ContentCatalog = GameState.content
+	var boxes: DominoBoxTable = DominoBoxTable.standard()
 	for number: int in numbers:
+		lies.append(str(ManualPuzzle.island_for(ManualTuning.standard(), number)))
 		for index: int in range(1, Journey.island_count() + 1):
 			for id: StringName in Journey.offers(index, number):
 				var drawn: ChainVariantData = null
 				if content.has_entry(&"chains", id):
 					drawn = ChainVariants.pick(content.get_entry(&"chains", id) as ChainData, index, number)
+					var shape: IslandShapeRow = IslandShapes.row(id, number, index)
+					land.append("%s %d %s" % [shape.id if shape != null else &"", IslandShapes.facing(id, number, index),
+							",".join(ParajeDeck.dealt(id, number, index, content))])
 				else:
 					drawn = ChainVariants.pick_layout(content.get_entry(&"islands", id) as IslandLayoutData, index, number)
 				land.append("%d %s %s" % [index, id, drawn.id if drawn != null else &""])
 			land.append(var_to_str(SecretRun.piece_at(number, index, SecretTuning.standard())))
+			for page: FoundPage in FoundPageTable.standard().pages:
+				lies.append("%s %s" % [page.item_id, FoundPages.comes_up(page, number, index)])
+			var box: int = hash(Vector2i(number, index))
+			lies.append(var_to_str(DominoCode.roll(box, boxes.dials)))
+			lies.append(var_to_str(boxes.contents(box, content)))
+			lies.append(str(FavourLays.lay_seed(number, index, &"x", &"x")))
 
 
 func _pieces(number: int) -> void:
@@ -127,6 +163,18 @@ func _pieces(number: int) -> void:
 			if SetPieceSites.rolled(content.get_entry(SetPieceSites.SET_PIECES, id) as SetPieceData, number, index):
 				standing.append(id)
 		_values.append("%d %s %s %s" % [index, ",".join(standing), InlandPieces.piece_id(number, index, true), InlandPieces.piece_id(number, index, false)])
+		var chain := _chain_of(index)
+		if chain != null:
+			_values.append("%s %s %s %s %s" % [
+					Chalupa.stands(Chalupa.piece_of(ChalupaTuning.standard()), chain.family, number, index),
+					Chapuzon.stands(Chapuzon.piece_of(ChapuzonTuning.standard()), chain.family, number, index),
+					Humareda.stands(Humareda.piece_of(HumaredaTuning.standard()), chain.family, number, index),
+					ConcursoKeeper.stands(ConcursoKeeper.piece_of(ConcursoTuning.standard()), chain, number, index),
+					DroneKeeper.stands(DroneKeeper.piece_of(DroneTuning.standard()), chain, number, index)])
+		_values.append("%s %s %s" % [DominoNight.stands(DominoNight.piece(), number, index, index == Journey.island_count()),
+				var_to_str(DroneKeeper.come_after_s(DroneTuning.standard(), number, index)),
+				var_to_str(Humareda.light_after(HumaredaTuning.standard(), number, index))])
+	_values.append(var_to_str(SecretPlan.roll(number, SecretTuning.standard())))
 
 
 func _people(number: int) -> void:
@@ -140,6 +188,21 @@ func _people(number: int) -> void:
 				for index: int in range(1, Journey.island_count() + 1):
 					stands.append("1" if NpcPlacement.rolls_in(id, rule, number, index) else "0")
 		_values.append("%s %d %d %s" % [id, plan.get(id, -1), CompanionLot.own_island(number, npc), "".join(stands)])
+		var boats: SmugglersData = SmugglersData.of(id)
+		if boats != null:
+			var deals := PackedStringArray()
+			for index: int in range(1, Journey.island_count() + 1):
+				deals.append(str(boats.rolls_deal(number, id, index)))
+			_values.append("%s %s %s" % [id, boats.turns_up(number, id), ",".join(deals)])
+		var inspector: InspectorData = InspectorData.of(id)
+		if inspector != null:
+			_values.append("%s %s" % [id, inspector.turns_up(number, id)])
+		var crew: BalserosData = BalserosData.of(id)
+		if crew != null:
+			var camps := PackedStringArray()
+			for index: int in range(1, Journey.island_count() + 1):
+				camps.append(str(BalserosKeeper.camps(crew, number, index, &"")))
+			_values.append("%s %s %s" % [id, ",".join(crew.mates(number, id)), ",".join(camps)])
 
 
 func _weather(number: int) -> void:
@@ -150,14 +213,22 @@ func _weather(number: int) -> void:
 		var chain := _chain_of(index)
 		var family: int = chain.family if chain != null else WeatherCycle.NO_FAMILY
 		sky.weather.family_source = func() -> int: return family
+		# As the game does (GameShell, travel.islands_reached): the dice of a phase are each island's own.
+		sky.weather.islands_source = func() -> int: return index
 		for day: int in range(1, DAYS + 1):
 			for phase: int in DataEnums.DayPhase.values():
 				sky.weather.apply(WeatherCycle.DEFAULT_ID, 0.0, &"", -1.0)
 				sky.weather.on_phase_started(phase as DataEnums.DayPhase, day)
 				var fell: WeatherData = sky.weather.pending if sky.weather.pending != null else sky.weather.current
-				_values.append("%d %s" % [WeatherCycle.roll_seed(number, day, phase as DataEnums.DayPhase, index), fell.id])
+				_values.append("%d %s" % [WeatherCycle.roll_seed(number, day, phase as DataEnums.DayPhase, sky.weather.islands_reached()), fell.id])
 	for nth: int in SQUALLS:
 		_values.append(var_to_str(SquallPressure.goal_for(sky.weather.pressure.tuning, number, nth)))
+	var red: MareaRoja = MareaRoja.standard()
+	var spring: MareaViva = MareaViva.standard()
+	_values.append("%s %s %s %s" % [red.strikes(number), var_to_str(red.families), spring.strikes(number), var_to_str(spring.layout_ids)])
+	# The sky of the night lesson.
+	for day: int in range(1, DAYS + 1):
+		_values.append(var_to_str(PolarisSky.turn_at(LeccionTuning.standard(), number, day, DayClock.HOUR_S)))
 
 
 func _seas(number: int) -> void:
@@ -176,21 +247,38 @@ func _seas(number: int) -> void:
 		var dice: RandomNumberGenerator = SeaDice.for_launch(record, number, left, id)
 		var plan: CrossingPlan = CrossingPlan.roll(route, band, sky, dice, tuning, 1, Journey.stage(left), left == last, left)
 		_values.append(var_to_str(plan.to_array()))
+		for sight: Dictionary in Sights.roll(plan, number, left, RIDERS, SeaSightTable.standard()):
+			_values.append("%s %s %s %d" % [(sight["sight"] as SeaSightData).id, var_to_str(sight["time_s"]), var_to_str(sight["lane"]), sight["peer"]])
+		for route_id: StringName in routes:
+			for key: int in ASK_KEYS:
+				_values.append(str(IslandRoutes.carrier_stops(content.get_entry(&"routes", route_id) as RouteData, number, key)))
 		for before: int in LAUNCHES:
 			for route_id: StringName in routes:
 				_values.append(str(SeaDice.seed_for(number, left, route_id, before)))
 
 
+## Every act of RunDice the card reads, an act that names a thing with "x" for the thing. test_la_serie_solo.gd reads
+## the code for the acts it passes and fails on one that is missing here.
+func acts() -> Array[String]:
+	return [String(CatchThief.THEFT_ACT), String(HiddenAmbush.GRAB_ACT), String(HandWork.CAST_ACT),
+		String(HandWork.SPEAR_ACT), String(HandWork.LINE_ACT), EffectApplier.EFFECT_ACT % "x", EffectApplier.GROUP_ACT % "x",
+		Lectura.PAGE_ACT % "x", String(TrapKeeper.TRAP_ACT), String(Suertes.HAND_ACT), String(LeccionRole.LESSON_ACT),
+		String(Chest.CHEST_ACT), String(Nasa.NASA_ACT)]
+
+
 func _loose(number: int) -> void:
 	var content: ContentCatalog = GameState.content
-	var acts: Array[String] = [String(CatchThief.THEFT_ACT), String(HiddenAmbush.GRAB_ACT), String(HandWork.CAST_ACT),
-		String(HandWork.SPEAR_ACT), String(HandWork.LINE_ACT), EffectApplier.EFFECT_ACT % "x", EffectApplier.GROUP_ACT % "x",
-		Lectura.PAGE_ACT % "x", String(TrapKeeper.TRAP_ACT), String(Suertes.HAND_ACT), String(LeccionRole.LESSON_ACT)]
+	var every: Array[String] = acts()
+	var animo: AnimoTuning = AnimoTuning.load_default()
+	for slot: int in PHANTOM_SLOTS:
+		var seen: Aparecidos.Phantom = Aparecidos.in_slot(number, 1, slot, animo)
+		_values.append("-" if seen == null else "%d %s %d %s %s" % [seen.kind, var_to_str(seen.offset), seen.octant, var_to_str(seen.band), var_to_str(seen.start_s)])
 	for index: int in range(1, Journey.island_count() + 1):
-		for act: String in acts:
+		for act: String in every:
 			_values.append(str(RunDice.seed_for(number, index, "0", act, 1)))
 	var layout_id: StringName = Journey.island_id(1)
 	_values.append("%d %d %d" % [CreatureSpawner.patrol_stream(number, layout_id).randi(), RaidDirector.raid_stream(number, layout_id).randi(), CreaturePosts.stream(number, layout_id).randi()])
+	_values.append(str(CreatureSpawner.own_patrol_stream(number, layout_id, &"x").randi()))
 	for id: StringName in _ids(&"creatures"):
 		var creature := content.get_entry(&"creatures", id) as CreatureData
 		_values.append("%s %d" % [id, CreatureSpawner.own_stream(number, layout_id, id).randi()])
