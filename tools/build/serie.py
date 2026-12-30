@@ -6,9 +6,11 @@
 
 The number is Serie.NUMBER in game/scripts/run/serie.gd; the card of the last release is docs/release/serie.txt. The
 card is made by serie_card.gd, which asks the game's own dice, so the checkout has to be imported (CLAUDE.md,
-Testing). `write` raises the number by one when a part that was on the last card moved, or with --raise (the maker finds
-the trip clearly easier or harder), and leaves it alone otherwise. It refuses to write a card where a part that may
-never move did. With no card yet the number stays and only the date is set.
+Testing). `write` compares with the card and the number of the last release: those in the commit where this branch left main, not
+the working tree's, so writing again in one release gives the same number and never a higher one. It raises the number
+by one when a part that was on that card moved, or with --raise (the maker finds the trip clearly easier or harder: say
+it again every time you write), and leaves it alone otherwise. It refuses to write a card where a part that may never
+move did, and a number raised by hand above its own. With no card yet the number stays and only the date is set.
 """
 import argparse
 import datetime
@@ -177,26 +179,41 @@ def last_card(root: Path = ROOT) -> str | None:
     return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
+def released(commit: str, path: str, root: Path = ROOT) -> str | None:
+    """The file at `path` as `commit` holds it, or None where it has none."""
+    if not git(root, "ls-tree", "--name-only", commit, "--", path):
+        return None
+    return git(root, "show", f"{commit}:{path}") + "\n"
+
+
 def write(now: str, commit: str, root: Path = ROOT, raised: bool = False, today: datetime.date | None = None) -> int:
-    """Writes the card `now`, made on `commit`, as the last release's, raising and dating the number when it must.
-    Returns the series written."""
-    last = last_card(root)
+    """Writes the card `now`, made on `commit` of main, raising and dating the number when it must: against the card
+    of `commit`, which is the last release's, whatever this release has written since. Returns the series written."""
+    last = released(commit, CARD, root)
     source_path = root / NUMBER_FILE
     source = source_path.read_text(encoding="utf-8")
-    number = number_in(source)
+    mine = number_in(source)
     day = int((today or datetime.datetime.now(datetime.timezone.utc).date()).strftime("%Y%m%d"))
     goes_up = False
+    number = mine
     if last is not None:
         parts = moved(last, now)
         for name in parts:
             if name in KEPT:
                 raise SerieError(f"refused: {KEPT[name]}")
         goes_up = bool(parts) or raised
-        number = parse(last)[0] + 1 if goes_up else parse(last)[0]
-    if last is None or goes_up:
+        number = parse(last)[0] + goes_up
+    if mine > number:
+        why = "one above the last release's" if goes_up else "the last release's, with nothing moved and no --raise"
+        raise SerieError(f"refused: {NUMBER_FILE} says series {mine}, above the {number} of this release ({why}). "
+                         f"Put NUMBER and SINCE back as on main{'' if goes_up else ', or write with --raise'}")
+    if mine < number and not goes_up:
+        raise SerieError(f"{NUMBER_FILE} says series {mine} and the last release's card says {number}, with nothing moved")
+    # An earlier write of this release dated this number: it keeps its date.
+    mine_written = last_card(root)
+    dated = mine == number and mine_written is not None and parse(mine_written)[0] == number
+    if (last is None or goes_up) and not dated:
         source_path.write_text(with_number(source, number, day), encoding="utf-8", newline="\n")
-    elif number != number_in(source):
-        raise SerieError(f"{NUMBER_FILE} says series {number_in(source)} and {CARD} says {number}, with nothing moved")
     lines = [line for line in now.splitlines() if line.split(" ")[0] not in ("serie", "commit")]
     (root / CARD).write_text("\n".join([f"serie {number}", f"commit {commit}", *lines]) + "\n", encoding="utf-8", newline="\n")
     return number
@@ -211,7 +228,9 @@ def main(argv: list[str] | None = None) -> int:
     asked = parser.parse_args(argv)
     try:
         now = card_of(asked.godot, ROOT / "game")
-        last = last_card()
+        # `write` compares with the last release's card, which an earlier write of this release has replaced here.
+        base = main_commit() if asked.what == "write" else ""
+        last = released(base, CARD) if base else last_card()
         if asked.what == "card":
             print(now, end="")
             if asked.out:
@@ -223,7 +242,7 @@ def main(argv: list[str] | None = None) -> int:
             print("data files changed since the last card:\n" + "\n".join(f"  {name}" for name in changed))
         if asked.what == "check":
             return 1 if last is not None and moved(last, now) else 0
-        print(f"{CARD}: series {write(now, main_commit(), raised=asked.raised)}")
+        print(f"{CARD}: series {write(now, base, raised=asked.raised)}")
     except (SerieError, subprocess.TimeoutExpired) as error:
         print(f"serie: {error}", file=sys.stderr)
         return 1

@@ -696,6 +696,7 @@ class Opening(unittest.TestCase):
 
 CARD = "serie 1\nland 3 aaaaaaaaaaaaaaaa\nseas 100 bbbbbbbbbbbbbbbb\ndates 10 cccccccccccccccc\nwords 1 dddddddddddddddd\n"
 DAY = datetime.date(2027, 3, 13)
+NEXT_DAY = datetime.date(2027, 3, 14)
 
 
 class Series(unittest.TestCase):
@@ -703,14 +704,16 @@ class Series(unittest.TestCase):
 
     @contextlib.contextmanager
     def checkout(self, number: int = 1, card: str | None = None):
-        with tempfile.TemporaryDirectory() as held:
-            root = Path(held)
+        """A checkout whose main holds the last release: `number` in the source and its `card`, if it had one."""
+        with Versions.repository(self, "1.0") as (root, git, commit):
             (root / serie.NUMBER_FILE).parent.mkdir(parents=True)
             source = serie.with_number((ROOT / serie.NUMBER_FILE).read_text(encoding="utf-8"), number, 20261230)
             (root / serie.NUMBER_FILE).write_text(source, encoding="utf-8", newline="\n")
             (root / serie.CARD).parent.mkdir(parents=True)
             if card is not None:
                 (root / serie.CARD).write_text(card, encoding="utf-8", newline="\n")
+            commit("1.0", "the last release")
+            git("switch", "-q", "-c", "release")
             yield root
 
     def now_of(self, root: Path) -> tuple[int, int]:
@@ -729,27 +732,57 @@ class Series(unittest.TestCase):
         self.assertEqual([line.split(":")[0] for line in serie.differences(CARD, other)], ["seas"])
         self.assertEqual(serie.differences(CARD, CARD), [])
 
+    def write(self, root: Path, now: str, raised: bool = False, today: datetime.date = DAY) -> int:
+        return serie.write(now, serie.main_commit(root), root, raised=raised, today=today)
+
     def test_the_first_card_only_dates_the_number(self):
         with self.checkout() as root:
-            self.assertEqual(serie.write(CARD, "1a2b", root, raised=True, today=DAY), 1)
+            self.assertEqual(self.write(root, CARD, raised=True), 1)
             self.assertEqual(self.now_of(root), (1, 20270313))
-            self.assertEqual(serie.last_card(root), CARD.replace("serie 1\n", "serie 1\ncommit 1a2b\n"))
+            written = serie.last_card(root)
+            self.assertEqual(written, CARD.replace("serie 1\n", f"serie 1\ncommit {serie.main_commit(root)}\n"))
+            self.assertEqual(self.write(root, CARD, today=NEXT_DAY), 1)
+            self.assertEqual(self.now_of(root), (1, 20270313), "written again")
 
     def test_write_raises_the_number_only_when_it_must(self):
         with self.checkout(card=CARD) as root:
-            serie.write(CARD, "1a2b", root, today=DAY)
+            self.write(root, CARD)
             self.assertEqual(self.now_of(root), (1, 20261230), "nothing moved")
         for now, raised in ((CARD.replace("bbbb", "eeee"), False), (CARD, True), (CARD.replace("seas 100 bbbbbbbbbbbbbbbb\n", ""), False)):
             with self.checkout(card=CARD) as root:
-                self.assertEqual(serie.write(now, "1a2b", root, raised=raised, today=DAY), 2)
+                self.assertEqual(self.write(root, now, raised), 2)
                 self.assertEqual(self.now_of(root), (2, 20270313))
-                self.assertTrue(serie.last_card(root).startswith("serie 2\ncommit 1a2b\n"))
+                self.assertTrue(serie.last_card(root).startswith(f"serie 2\ncommit {serie.main_commit(root)}\n"))
+
+    def test_writing_again_in_one_release_never_raises_it_again(self):
+        other = CARD.replace("bbbb", "eeee")
+        for first, then, raised in ((other, other, False), (other, CARD.replace("bbbb", "ffff"), False), (CARD, CARD, True)):
+            with self.checkout(card=CARD) as root:
+                self.assertEqual(self.write(root, first, raised), 2)
+                self.assertEqual(self.write(root, then, raised, NEXT_DAY), 2)
+                self.assertEqual(self.now_of(root), (2, 20270313), "the number and its date stay")
+                self.assertIn(then.split("\n")[2], serie.last_card(root))
+
+    def test_a_part_moved_only_before_the_second_write_raises_it_then(self):
+        with self.checkout(card=CARD) as root:
+            self.assertEqual(self.write(root, CARD), 1)
+            self.assertEqual(self.write(root, CARD.replace("bbbb", "eeee"), today=NEXT_DAY), 2)
+            self.assertEqual(self.now_of(root), (2, 20270314))
+
+    def test_a_number_raised_by_hand_is_refused(self):
+        for now, number in ((CARD, 2), (CARD.replace("bbbb", "eeee"), 3)):
+            with self.checkout(card=CARD) as root:
+                path = root / serie.NUMBER_FILE
+                path.write_text(serie.with_number(path.read_text(encoding="utf-8"), number, 20270101), encoding="utf-8", newline="\n")
+                with self.assertRaisesRegex(serie.SerieError, f"refused: .*says series {number}, above"):
+                    self.write(root, now)
+                self.assertEqual((self.now_of(root), serie.last_card(root)), ((number, 20270101), CARD))
 
     def test_the_dates_numbers_and_the_words_may_not_move(self):
         for part in ("cccc", "dddd"):
             with self.checkout(card=CARD) as root:
                 with self.assertRaisesRegex(serie.SerieError, "refused"):
-                    serie.write(CARD.replace(part, "eeee"), "1a2b", root, raised=True, today=DAY)
+                    self.write(root, CARD.replace(part, "eeee"), raised=True)
                 self.assertEqual((self.now_of(root), serie.last_card(root)), ((1, 20261230), CARD))
 
     def test_a_card_is_read_from_what_a_program_or_a_phone_wrote(self):
