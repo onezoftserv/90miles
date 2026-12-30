@@ -1378,6 +1378,26 @@ func peers_by_place() -> Array[int]:
 	return ids
 
 
+## la-misma-suerte (coop-networking "Players in seat order before a die"): the bodies in this session by their
+## seats (look slots, the host's first), and between two who hold one seat, who joined first. The number of a
+## connection is new every time, so whatever is ordered before a die is rolled over it is ordered by this.
+func bodies_by_seat() -> Array[PlayerBody]:
+	var found: Array[PlayerBody] = []
+	for peer_id: int in _bodies:
+		if is_instance_valid(_bodies[peer_id]):
+			found.append(_bodies[peer_id])
+	return in_seat_order(found)
+
+
+## `bodies` in that order. A body keeps its place among its parent's children when it changes hands, so whoever
+## joined first comes first there.
+static func in_seat_order(bodies: Array[PlayerBody]) -> Array[PlayerBody]:
+	var ordered: Array[PlayerBody] = bodies.duplicate()
+	ordered.sort_custom(func(a: PlayerBody, b: PlayerBody) -> bool:
+		return a.look_slot < b.look_slot or a.look_slot == b.look_slot and a.get_index() < b.get_index())
+	return ordered
+
+
 ## Sends one message of this peer's own player's intents to the host (PlayerNet calls it with the
 ## unacknowledged ones, oldest first). Unreliable: a lost message's intents come again with the next.
 func send_intents(intents: Array[PendingIntent]) -> void:

@@ -15,6 +15,8 @@ signal opened_with(entry_id: StringName)
 const NAME: StringName = &"Chest"
 const INTERACTABLE_NAME: StringName = &"Interactable"
 const PROMPT_ID: StringName = &"open_chest"
+## la-misma-suerte: what picking the note's entry is called in the run's dice (RunDice).
+const CHEST_ACT: StringName = &"chest"
 const HOST_ID: int = 1
 ## art-objetos: its look, `closed` or `open`.
 const ART: SpriteFrames = preload("res://assets/art/structures/chest_frames.tres")
@@ -28,8 +30,8 @@ var opened: bool = false
 ## The note entry picked when it opened, or empty.
 var entry_id: StringName = &""
 var interactable: Interactable = Interactable.new()
-## Host: picks the note's entry (seeded by tests).
-var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Host: picks the note's entry when a test sets one; else the run's dice do (la-misma-suerte).
+var rng: RandomNumberGenerator = null
 
 
 func _init() -> void:
@@ -111,7 +113,8 @@ func _pick_entry() -> StringName:
 	var total: float = 0.0
 	for candidate: TextEntryData in note.entries:
 		total += maxf(candidate.weight, 0.0)
-	var roll: float = rng.randf() * total
+	var dice: RandomNumberGenerator = rng if rng != null else RunDice.next_of_nobody(CoopSession.of(self), CHEST_ACT)
+	var roll: float = dice.randf() * total
 	for candidate: TextEntryData in note.entries:
 		roll -= maxf(candidate.weight, 0.0)
 		if roll < 0.0:

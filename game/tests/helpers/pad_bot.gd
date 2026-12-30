@@ -185,7 +185,6 @@ func _start() -> void:
 	Engine.physics_ticks_per_second = roundi(FRAMES_PER_S * speed)
 	Engine.max_fps = roundi(FRAMES_PER_S * speed)
 	Engine.max_physics_steps_per_frame = 8
-	seed(run_seed)
 	_dice.seed = hash([run_seed, "run-bot", int(policy), players])
 	_settings_path = UserTmp.path("pad_run_%d.cfg" % run_seed)
 	for path: String in [_settings_path, Perfil.path_beside(_settings_path)]:

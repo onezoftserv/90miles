@@ -62,6 +62,11 @@ static func hunts(creature: Creature) -> bool:
 	return creature.brain is PatrolCircleStrike or creature.brain is EscortStrike
 
 
+func _init() -> void:
+	# la-misma-suerte: drawn only, and still its dice are seeded, each by itself.
+	_rng.seed = get_instance_id()
+
+
 ## One frame of `creature` in `state`, drawn by `entry` under `look`. `stands` is how far from its place it is
 ## drawn without this (the push of a blow): the rush starts there and ends on its prey.
 func step(creature: Creature, entry: CreatureArtEntry, state: StringName, look: Node2D, stands: Vector2, delta: float) -> void:

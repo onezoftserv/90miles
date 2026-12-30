@@ -306,18 +306,11 @@ func _seed_dice() -> void:
 	pick_dice.seed = hash([base, journey_index, PICK_SALT])
 
 
-# The players of the session, in peer order.
+# The players of the session, in the order of their seats (la-misma-suerte): the dice pick among them.
 func _bodies() -> Array[PlayerBody]:
-	var found: Array[PlayerBody] = []
 	if _session == null or not is_instance_valid(_session):
-		return found
-	var peers: Array[int] = _session.peer_ids()
-	peers.sort()
-	for peer: int in peers:
-		var body: PlayerBody = _session.body(peer)
-		if body != null:
-			found.append(body)
-	return found
+		return []
+	return _session.bodies_by_seat()
 
 
 # Host: the clients with a player in this run.

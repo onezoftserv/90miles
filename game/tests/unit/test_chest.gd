@@ -43,6 +43,7 @@ func before_each() -> void:
 	hud.needle.set_process(false)
 	chest = session.get_node_or_null(NodePath(Chest.NAME)) as Chest
 	if chest != null:
+		chest.rng = RandomNumberGenerator.new()
 		chest.rng.seed = 7
 		# West of the chest, in its reach and out of the reach of the note laid south of it.
 		body.position = chest.position + Vector2(-TILE, 0.0)

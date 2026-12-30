@@ -19,7 +19,7 @@ const PLANTS: StringName = &"plants"
 
 const KEPT: Dictionary[StringName, Array] = {
 	WALK: [&"islands_reached", &"headings", &"needle_declined"],
-	RECORD: [&"flags", &"creature_counts", &"kills", &"launches", &"claims"],
+	RECORD: [&"flags", &"creature_counts", &"kills", &"launches", &"rolls", &"claims"],
 	PLAYER: [&"falls", &"background_id", &"keepsake_ids", &"keepsakes_heard", &"known_by", &"landed_with", &"heard_before", &"boosts_applied", &"boost_downed_s"],
 	# In this order: the dictionaries before the flags they explain, the ceilings before what they hold down.
 	METERS: [&"_status_left_s", &"_status_drain_per_s", &"_status_drain_left_s", &"_drain_boosts", &"_poison_boosts", &"_vision_doses",
@@ -54,7 +54,7 @@ const KEPT: Dictionary[StringName, Array] = {
 	&"Npcs/Leccion": [&"_progress", &"_charts_given"],
 	&"Npcs/Choices": [],
 	&"FoundPages": [&"_laid_on"],
-	&"Lectura": [&"read_by", &"_reads"],
+	&"Lectura": [&"read_by"],
 	&"Botella": [&"owed", &"found_count", &"wreck_index", &"wreck_layout", &"wreck_cell", &"_noted_index", &"_read_letter"],
 	&"Rumbos": [],
 	&"Libreta": [],

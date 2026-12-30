@@ -342,6 +342,8 @@ Survivors are the players and companions who reach land. The first match wins, i
 
 Permadeath per run: a solo death ends it, and in co-op it ends when everybody is dead (a friend can come back once, above). A solo run can be left and gone on with another day from the shore of its island; the health and the things lost there stay lost, most of the thirst, hunger and energy spent there comes back (`la-obra-perdida`), and a death takes the run with it. Between runs you unlock **memories**: keepsakes you can start with.
 
+**The same number, the same answers** (`la-misma-suerte`, v2): a run's number deals its islands, weather and seas, and also each loose roll (a cast, a spear, a line, a bad can, a snare's dawn, a second in the boa's coils), by the island's place, the seat, the act and which time it is. So the third cast on an island answers the same for whoever has that number and that seat, and leaving and going on is no second roll. What comes out with an hour (sand flies, mosquitoes, the night's crabs) is dealt by the day and the hour. No chance changes. It is not a promise of the same luck: two people walk differently, meet things in another order and arrive at another hour. The animals an island has at landing are still nearly the same in every run.
+
 | Keepsake | Effect | Unlock |
 | --- | --- | --- |
 | Foto de la familia | Morale drains 30% slower | Finish any run |

@@ -65,6 +65,8 @@ static func of(body: PlayerBody) -> BodyWater:
 
 
 func _init(look: PlayerLook) -> void:
+	# la-misma-suerte: drawn only, and still its dice are seeded, each by itself.
+	_rng.seed = get_instance_id()
 	_look = look
 	tuning = WaterTuning.standard()
 	passage = WaterPassage.new(tuning)

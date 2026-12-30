@@ -29,6 +29,9 @@ const DIVE_S: float = 0.6
 const FLEE_RADIUS_TILES: float = 10.0
 const DEFAULT_FLEE_S: float = 30.0
 
+## la-misma-suerte: what a snatch is called in the run's dice (RunDice): the fisher's own.
+const THEFT_ACT: StringName = &"theft"
+
 ## The dice of a snatch, 0 to 1; a test replaces it.
 static var roll: Callable = Callable()
 
@@ -67,7 +70,7 @@ static func snatch(body: PlayerBody, item_id: StringName) -> bool:
 		var thief := creature.brain as CatchThief
 		if thief == null or not thief.ready_for(creature, body):
 			continue
-		if _roll() >= creature.data.steal_chance:
+		if _roll(body) >= creature.data.steal_chance:
 			# It missed this one; the next wait starts the count again.
 			thief.watched_s = 0.0
 			continue
@@ -224,5 +227,5 @@ func _find_fisher(creature: Creature, world: CreatureWorld) -> PlayerBody:
 	return best
 
 
-static func _roll() -> float:
-	return roll.call() as float if roll.is_valid() else randf()
+static func _roll(body: PlayerBody) -> float:
+	return roll.call() as float if roll.is_valid() else RunDice.next(CoopSession.of(body), body, THEFT_ACT).randf()

@@ -50,6 +50,8 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _init() -> void:
+	# la-misma-suerte: drawn only, and still its dice are seeded, each by itself.
+	_rng.seed = get_instance_id()
 	name = &"WindStance"
 	show_behind_parent = true
 

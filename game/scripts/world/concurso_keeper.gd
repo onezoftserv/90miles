@@ -219,8 +219,8 @@ func called(body: PlayerBody) -> void:
 	calls_won += 1
 	if _session != null and _session.run_record != null:
 		_session.run_record.set_flag(SetPieceSites.flag_of(piece.id, choice.id))
-	for effect: EffectData in EffectApplier.rolled(choice.effects):
-		EffectApplier.apply(effect, body, body)
+	for effect: EffectData in EffectApplier.rolled(choice.effects, body, piece.id):
+		EffectApplier.apply(effect, body, body, piece.id)
 	for peer: int in _peers_in_run():
 		receive_over.rpc_id(peer, true)
 		sent_count += 1

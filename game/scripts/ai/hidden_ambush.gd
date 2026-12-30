@@ -37,6 +37,8 @@ enum State {
 const BITE_SHOW_S: float = 0.4
 ## Fallback windup when its data has none.
 const DEFAULT_WINDUP_S: float = 0.6
+## la-misma-suerte: what a second of pulling out is called in the run's dice (RunDice).
+const GRAB_ACT: StringName = &"grab"
 ## el-cocodrilo: how far ahead of the one it drags its body is drawn, in px.
 const JAWS_PX: float = 10.0
 ## How far a drag with no time limit looks for deep water, in tiles.
@@ -53,7 +55,7 @@ var struck_free: int = 0
 ## la-boa-suelta: how many holds it let go of because the next squeeze would pass the grab's
 ## `spare_health` (tests read it).
 var spared: int = 0
-## Tests: a roll in [0, 1) in place of randf().
+## Tests: a roll in [0, 1) in place of the run's dice.
 var roll: Callable = Callable()
 
 ## el-cocodrilo: drags that ended in the death roll, and pieces of food it rose at and ate (tests read
@@ -218,8 +220,7 @@ func _hold(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		_drag(creature, grab.drag_speed_tiles_s * CreatureNav.TILE * delta)
 	while _tick_s >= 1.0 - 0.0001:
 		_tick_s -= 1.0
-		var dice: float = float(roll.call()) if roll.is_valid() else randf()
-		if _mashed and dice < grab.solo_escape_chance_per_s:
+		if _mashed and _roll(quarry) < grab.solo_escape_chance_per_s:
 			mashed_free += 1
 			_let_go(creature)
 			return
@@ -239,6 +240,11 @@ func _hold(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		_let_go(creature)
 	elif over:
 		_let_go(creature)
+
+
+# la-misma-suerte: one second of `body` pulling out of the grip.
+func _roll(body: PlayerBody) -> float:
+	return float(roll.call()) if roll.is_valid() else RunDice.next(CoopSession.of(body), body, GRAB_ACT).randf()
 
 
 # The held player loses `amount`; false when it let go: in place of a loss that would pass the grab's

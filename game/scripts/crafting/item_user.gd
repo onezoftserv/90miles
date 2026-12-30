@@ -78,8 +78,8 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 	var medicine: bool = item.tags.has(DataEnums.ItemTag.MEDICINE)
 	var was_down: bool = subject.meters.downed or subject.meters.last_stand
 	# efecto-entero: each roll group of the use is rolled once (the beach mushroom: visions or a meal).
-	for effect: EffectData in EffectApplier.rolled(action.effects):
-		EffectApplier.apply(_practised(effect, actor) if medicine else effect, actor, subject)
+	for effect: EffectData in EffectApplier.rolled(action.effects, actor, item.id):
+		EffectApplier.apply(_practised(effect, actor) if medicine else effect, actor, subject, item.id)
 	if action_revives(action) and was_down and not (subject.meters.downed or subject.meters.last_stand or subject.meters.dead):
 		Practica.award(actor, DataEnums.Skill.MEDICINE, PracticaTuning.REVIVE)
 		# los-nombretes: whoever drinks in their own last stand picked nobody up.

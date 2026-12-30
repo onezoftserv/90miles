@@ -58,6 +58,11 @@ const IDLE_PRIORITY: int = -1
 ## that wait (a cross, a cave's cache); only the ground craft, which yields to the hand, is with it.
 const LINE_PRIORITY: int = -2
 
+## la-misma-suerte: what its rolls are called in the run's dice (RunDice).
+const CAST_ACT: StringName = &"cast"
+const SPEAR_ACT: StringName = &"spear"
+const LINE_ACT: StringName = &"line"
+
 ## The dice of a cast, 0 to 1; a test replaces it.
 static var roll: Callable = Callable()
 
@@ -277,7 +282,7 @@ func _land(body: PlayerBody, count: int) -> void:
 func _cast(body: PlayerBody, slot: int) -> void:
 	var net: ItemData = ToolVerbs.held_item(body)
 	body.meters.spend_energy(tuning.cast_energy)
-	var caught: int = mini(_rolled_count(), maxi(net.catch_per_use, 0))
+	var caught: int = mini(_rolled_count(body), maxi(net.catch_per_use, 0))
 	body.inventory.spend_use(slot)
 	if caught > 0:
 		_land(body, caught)
@@ -292,7 +297,7 @@ func _cast(body: PlayerBody, slot: int) -> void:
 func _strike(body: PlayerBody, slot: int) -> void:
 	body.meters.spend_energy(tuning.spear_energy)
 	body.inventory.spend_use(slot)
-	if _roll() < tuning.spear_chance:
+	if _roll(body, SPEAR_ACT) < tuning.spear_chance:
 		_land(body, 1)
 		# la-practica: a catch by hand in the shallows is Pesca practice, like the net's.
 		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.CAST_CATCH)
@@ -303,7 +308,7 @@ func _strike(body: PlayerBody, slot: int) -> void:
 # la-pesquera: one wait at the line from the shore: on the tuning's share a fish bit, one fish and
 # one use of the line; no bite costs nothing.
 func _wait_line(body: PlayerBody, slot: int) -> void:
-	if _roll() >= tuning.line_chance:
+	if _roll(body, LINE_ACT) >= tuning.line_chance:
 		body.fished.emit(NO_BITE)
 		return
 	body.inventory.spend_use(slot)
@@ -334,18 +339,18 @@ func _set_trap(body: PlayerBody, slot: int) -> void:
 	TrapKeeper.of(session).add_trap(laid, Practica.fishing_factor(body))
 
 
-# The dice, 0 to 1 (a test's `roll` when it set one).
-func _roll() -> float:
-	return roll.call() as float if roll.is_valid() else randf()
+# The dice of `act` by `body`, 0 to 1 (a test's `roll` when it set one).
+func _roll(body: PlayerBody, act: StringName) -> float:
+	return roll.call() as float if roll.is_valid() else RunDice.next(CoopSession.of(body), body, act).randf()
 
 
-func _rolled_count() -> int:
+func _rolled_count(body: PlayerBody) -> int:
 	var total: int = 0
 	for weight: int in tuning.cast_weights:
 		total += maxi(weight, 0)
 	if total <= 0:
 		return 0
-	var at: float = (roll.call() as float if roll.is_valid() else randf()) * total
+	var at: float = _roll(body, CAST_ACT) * total
 	for count: int in tuning.cast_weights.size():
 		at -= maxi(tuning.cast_weights[count], 0)
 		if at < 0.0:

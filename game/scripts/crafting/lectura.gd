@@ -27,6 +27,8 @@ const MORALE_CAUSE: StringName = &"lectura"
 const MAX_PAGES: int = 16
 const PAPER_NAME: StringName = &"ReadingPaper"
 const PAUSE_ACTION: StringName = &"pause"
+## la-misma-suerte: what a read of a text that shows one page by chance is called in the run's dice (RunDice).
+const PAGE_ACT: String = "page:%s"
 
 var travel: IslandTravel
 var session: CoopSession
@@ -38,8 +40,6 @@ var sent_count: int = 0
 ## means the player has read that text this run, so its Ánimo is spent.
 var read_by: Dictionary[int, Dictionary] = {}
 
-# Host: peer id -> {text id -> reads so far}, the random page's dice.
-var _reads: Dictionary[int, Dictionary] = {}
 # This peer's pages still to open, in order, already in this peer's language.
 var _queue: Array[String] = []
 var _paper: IslandSign = null
@@ -156,7 +156,7 @@ func read(reader: PlayerBody, text: TextData) -> Array[TextEntryData]:
 	var memory: Dictionary = read_by.get(peer, {})
 	var first: bool = not memory.has(text.id)
 	var seen: Array = memory.get(text.id, [])
-	shown = pages_for(text, reader, seen, _dice(peer, text))
+	shown = pages_for(text, reader, seen, _dice(reader, text))
 	# NEXT_UNREAD: every page read, so the text starts over from its first.
 	if text.pick_mode == TextData.PickMode.NEXT_UNREAD and not shown.is_empty() and seen.has(shown[0].id):
 		seen.clear()
@@ -176,7 +176,6 @@ func read(reader: PlayerBody, text: TextData) -> Array[TextEntryData]:
 # effects are not theirs twice, and a text read page by page goes on from the next.
 func _on_player_rebound(old_peer: int, new_peer: int, _rebound: PlayerBody) -> void:
 	PeerBook.move(read_by, old_peer, new_peer)
-	PeerBook.move(_reads, old_peer, new_peer)
 
 
 ## Whether `peer`'s player has read `text_id` this run (host).
@@ -271,16 +270,10 @@ func _first_read(reader: PlayerBody, text: TextData) -> void:
 			EffectApplier.apply(effect, reader, reader)
 
 
-# Host: the dice of `peer`'s next read of `text` (only a RANDOM_ONE text rolls them): the run seed,
-# the text, the reader and how many times they have read it.
-func _dice(peer: int, text: TextData) -> RandomNumberGenerator:
-	var counts: Dictionary = _reads.get(peer, {})
-	var count: int = int(counts.get(text.id, 0))
-	counts[text.id] = count + 1
-	_reads[peer] = counts
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([travel.run_seed() if travel != null else 0, String(text.id), peer, count])
-	return rng
+# Host: the dice of `reader`'s next read of `text`, the run's (RunDice). Null for a text that rolls none (only
+# a RANDOM_ONE does), so that reading it counts nothing.
+func _dice(reader: PlayerBody, text: TextData) -> RandomNumberGenerator:
+	return RunDice.next(session, reader, StringName(PAGE_ACT % text.id)) if text.pick_mode == TextData.PickMode.RANDOM_ONE else null
 
 
 # Host: `peer`'s player reads `ids` of `item_id`: on this peer at once, on a client by message.

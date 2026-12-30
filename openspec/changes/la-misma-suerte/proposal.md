@@ -1,4 +1,4 @@
-> v2. Not to be built before 1.5 is out. First of the daily's ten changes (`docs/v2/daily-seeds-challenges.md`; the order is in `docs/v2/README.md`). Needs `la-misma-mar` (#541), which deals the seas. Written on 2026-12-22 against main `1ff7d80b`; check the file names again before starting.
+> v2, built on the branch `v2` from 2026-12-30. First of the daily's ten changes (`docs/v2/daily-seeds-challenges.md`; the order is in `docs/v2/README.md`). Needs `la-misma-mar` (#541), which deals the seas. Written on 2026-12-22 against main `1ff7d80b`; check the file names again before starting.
 
 ## Why
 
@@ -28,7 +28,7 @@ None.
 
 ### Modified Capabilities
 
-- `core-services`: ADDED "Loose rolls belong to the run", "No roll without a seed".
+- `core-services`: ADDED "Loose rolls belong to the run", "The loose rolls of what a player does", "The loose rolls of what a thing does", "The counts are kept with the run", "No roll without a seed".
 - `creatures-ai`: ADDED "What comes out with an hour".
 - `coop-networking`: ADDED "Players in seat order before a die", "The first island waits for the trip".
 - `crossing`: MODIFIED "Arrival scatter" (in the order of the seats and not of the peers).
@@ -36,6 +36,6 @@ None.
 ## Impact
 
 - New: `game/scripts/run/run_dice.gd` (static; no autoload).
-- Changed: `scripts/run/run_record.gd` and `run_snapshot.gd` (the counts), `scripts/crafting/hand_work.gd`, `effect_applier.gd`, `trap_keeper.gd`, `lectura.gd`, `scenes/structures/nasa.gd`, `chest.gd`, `scripts/ai/catch_thief.gd`, `hidden_ambush.gd`, `creature_spawner.gd`, `scripts/npc/leccion_role.gd`, `scripts/crossing/crossing_encounter.gd`, `scenes/net/coop_session.gd`, `scripts/world/lightning_keeper.gd`, `avioneta_keeper.gd`, `drone_keeper.gd`, `scripts/levels/arrival_scatter.gd`, `island_travel.gd`, `scripts/ai/perch_ride.gd`, `scripts/net/suertes.gd`, `scripts/run/party_save_keeper.gd`, `scripts/crafting/item_user.gd`, `scripts/world/concurso_keeper.gd`, `scenes/structures/set_piece_site.gd`, `tests/helpers/run_bot.gd`, `pad_bot.gd`.
+- Changed: `scripts/run/run_record.gd` and `run_snapshot.gd` (the counts), `scripts/crafting/hand_work.gd`, `effect_applier.gd`, `trap_keeper.gd`, `lectura.gd`, `scenes/structures/nasa.gd`, `chest.gd`, `scripts/ai/catch_thief.gd`, `hidden_ambush.gd`, `creature_spawner.gd`, `scripts/npc/leccion_role.gd`, `scripts/crossing/crossing_encounter.gd`, `scenes/net/coop_session.gd`, `scripts/world/lightning_keeper.gd`, `avioneta_keeper.gd`, `drone_keeper.gd`, `scripts/levels/arrival_scatter.gd`, `island_travel.gd`, `scripts/ai/perch_ride.gd`, `scripts/net/suertes.gd`, `scripts/run/party_save_keeper.gd`, `scripts/crafting/item_user.gd`, `scripts/world/concurso_keeper.gd`, `scenes/structures/set_piece_site.gd`, `tests/helpers/run_bot.gd`, `pad_bot.gd`. Four that only draw get a seed of their own: `scenes/art/wind_stance.gd`, `scenes/crossing/crossing_sharks.gd`, `scripts/art/body_water.gd`, `scripts/art/hunter_swim.gd`.
 - No number a player can see changes. Two things change in play. On the first evening of the sandbar the sand flies come six times in ten, as their file says; until now they nearly always came. And the night's crabs come out of other holes in each run: until now whoever landed by night met them in the same ones in every run, because the island's die starts at 90 and nothing had spent it (design D3).
 - About 1,150 lines: 260 of code, 760 of tests (the draft of 2026-12-23), 130 of documents.
