@@ -114,6 +114,20 @@ func _a_gull_sees(spawner: CreatureSpawner, food: Array[Vector2]) -> bool:
 	return false
 
 
+# guardacostas-stealth "Patrol count": one more boat per 2 players, counted as the trip starts.
+func test_a_lobby_of_four_that_begins_has_the_boats_of_four() -> void:
+	shells = ShellHarness.new(self)
+	NetManager.start_solo()
+	WeatherManager.stop()
+	var host := shells.add_host("Yuni", func() -> int: return SEED)
+	for friend: String in ["Papo", "Dayana", "Chino"]:
+		assert_not_null(await shells.join_lobby(friend))
+	assert_true(await shells.begin_run())
+	var spawner := host.session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+	assert_eq(host.session.peer_ids().size(), 4)
+	assert_eq(spawner.creatures(&"patrol_boat").size(), 3, "the sandbar's own and two for the party")
+
+
 func test_however_long_the_lobby_the_sandbar_is_as_its_number_laid_it() -> void:
 	shells = ShellHarness.new(self)
 	NetManager.start_solo()

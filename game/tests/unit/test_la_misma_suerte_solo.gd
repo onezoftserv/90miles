@@ -223,6 +223,118 @@ func test_solo_two_openings_of_the_sky_never_share_a_spot() -> void:
 	assert_eq(views[1], views[0])
 
 
+# --- each roll through its own use, in two trips with one number --------------------------------------
+
+# `use` in a trip with `run_seed`, under other dice of the machine's each time.
+func _trip(run_seed: int, machine: int, use: Callable) -> Array:
+	_run(run_seed)
+	seed(machine)
+	return use.call()
+
+
+func _one_number_and_another(use: Callable) -> void:
+	var first: Array = _trip(SEED, 1, use)
+	assert_eq(_trip(SEED, 2, use), first, "one number")
+	assert_ne(_trip(SEED + 1, 1, use), first, "another number")
+
+
+func test_solo_the_gift_at_sea_is_the_runs() -> void:
+	_one_number_and_another(func() -> Array:
+		var gifts: Array = []
+		for launch: int in 6:
+			var session := _shell.session
+			var crossing := CrossingRig.launch_on(session, &"raft", [1] as Array[int], 100.0, 60.0)
+			# As the game's launch deals it (GameShell, Crossing.launch).
+			crossing.sea_seed = SeaDice.for_launch(session.run_record, _shell.travel.run_seed(), 1, &"raft").seed
+			for slot: InventorySlot in _body().inventory.slots:
+				slot.clear()
+			assert_true(crossing.encounter_of(&"naufrago").take(crossing, 1))
+			gifts.append(_body().inventory.slots[0].item_id)
+			crossing.free()
+		return gifts)
+
+
+func test_solo_a_texts_random_page_is_the_runs() -> void:
+	_one_number_and_another(func() -> Array:
+		var note := GameState.content.get_entry(&"items", &"nota_llegaste_tarde") as TextData
+		assert_eq(note.pick_mode, TextData.PickMode.RANDOM_ONE)
+		var pages: Array = []
+		for reading: int in 8:
+			var shown: Array[TextEntryData] = Lectura.of(_shell.session).read(_body(), note)
+			assert_eq(shown.size(), 1)
+			pages.append(shown[0].id)
+		return pages)
+
+
+func test_solo_the_sky_of_the_lesson_is_the_runs() -> void:
+	_one_number_and_another(func() -> Array:
+		var leccion := NpcKeeper.of(_shell.session).leccion
+		var views: Array = []
+		for opening: int in 3:
+			leccion._open_sky(_body(), LeccionTuning.SkyMode.TEACHER)
+			views.append(leccion.offered["view"])
+		return views)
+
+
+func test_solo_the_fish_trap_at_dawn_is_the_runs() -> void:
+	_one_number_and_another(func() -> Array:
+		var trap := Nasa.new()
+		_shell.session.add_child(trap)
+		trap.set_physics_process(false)
+		var dawns: Array = []
+		for dawn: int in 10:
+			trap.state = Nasa.State.BAITED
+			trap.bait_id = CRAB_RAW
+			trap.settle()
+			dawns.append([trap.state, trap.catch_count])
+		return dawns)
+
+
+func test_solo_the_chests_note_is_the_runs() -> void:
+	_one_number_and_another(func() -> Array:
+		var entries: Array = []
+		for opening: int in 6:
+			var chest := Chest.new()
+			chest.note_id = &"nota_llegaste_tarde"
+			_shell.session.add_child(chest)
+			chest._on_interacted(_body())
+			assert_true(chest.opened)
+			entries.append(chest.entry_id)
+			chest.free()
+		return entries)
+
+
+# coop-networking "Players in seat order before a die", solo: the one player is the one picked, and the dice are the
+# ones the lightning had before this change.
+func test_solo_the_lightning_falls_where_it_did_for_the_number_and_the_place() -> void:
+	var storm := func() -> Array:
+		var session := _shell.session
+		var keeper := LightningKeeper.new()
+		session.add_child(keeper)
+		keeper.setup(session, GameState.content.get_entry(&"weather", &"rayos") as WeatherData, [], Vector2i(40, 30), 5)
+		keeper.set_process(false)
+		keeper.view.set_process(false)
+		var ground := GridTerrain.new()
+		ground.default_terrain = T.SCRUB
+		_body().terrain = ground
+		_body().position = IslandLayout.cell_center(Vector2i(14, 10))
+		var bolts: Array = []
+		for bolt: int in 3:
+			bolts.append(keeper.next_gap())
+			assert_eq(keeper.aim(), _body().position)
+		assert_eq(keeper.pick_dice.seed, hash([_shell.travel.run_seed(), 5, LightningKeeper.PICK_SALT]))
+		keeper.free()
+		return bolts
+	_one_number_and_another(storm)
+
+
+func test_solo_the_sandbar_has_one_patrol_boat() -> void:
+	_run()
+	await wait_process_frames(2)
+	var spawner := _shell.session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+	assert_eq(spawner.creatures(&"patrol_boat").size(), 1)
+
+
 func test_solo_the_sandbar_is_alive_from_the_first_frame() -> void:
 	_run()
 	await wait_process_frames(2)
