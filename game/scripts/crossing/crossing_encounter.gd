@@ -10,6 +10,8 @@ extends RefCounted
 const LOST: int = -1
 ## la-ultima-lectura: how long how it ended may wait for the row. It is news of somebody, as true half a minute later.
 const ENDING_WAIT_S: float = 45.0
+## la-misma-suerte: the part of the crossing's dice (SeaDice) its gift comes from.
+const GIFT_PART: String = "gift_%s"
 
 var tuning: EncounterTuning
 ## The rider who took it, LOST, or 0; and when (crossing time).
@@ -65,7 +67,7 @@ func take(crossing: Crossing, peer: int) -> bool:
 	var body := crossing.body_of(peer)
 	var gifts: Array[StringName] = now.gifts if now != null else tuning.gifts
 	if body != null and not gifts.is_empty():
-		var gift: StringName = gifts[posmod(hash([crossing.elapsed_s, peer, crossing.plan.length_s]), gifts.size())]
+		var gift: StringName = gifts[SeaDice.part(crossing.sea_seed, StringName(GIFT_PART % tuning.piece_id)).randi_range(0, gifts.size() - 1)]
 		# lo-que-dice-la-mar: with no room for it, it floats beside the deck.
 		if body.inventory.add(gift, 1) < 1:
 			body.inventory.overflowed.emit(gift, 1, -1, -1.0)

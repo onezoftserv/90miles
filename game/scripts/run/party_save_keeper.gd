@@ -150,8 +150,7 @@ func _reached(landing: Dictionary) -> Dictionary:
 		# Somebody with no player id can't be known again; nor may another body be taken for theirs.
 		var key: int = PartySave.key_of(id if not id.is_empty() else str(travel.session.peer_of(body)).sha256_text())
 		state = RunSnapshot._under_new_key(state, body.get_instance_id(), key)
-		for book: StringName in [&"read_by", &"_reads"]:
-			PeerBook.move(state[&"Lectura"][book], travel.session.peer_of(body), key)
+		PeerBook.move(state[&"Lectura"][&"read_by"], travel.session.peer_of(body), key)
 		if not id.is_empty() and _has_come(id, body):
 			rows[id] = _row(body)
 	var host: String = _id(_body())
@@ -264,7 +263,6 @@ func _meet_book(key: int, peer_id: int) -> void:
 	var lectura := travel.get_node_or_null(^"Lectura") as Lectura
 	if lectura != null:
 		PeerBook.move(lectura.read_by, key, peer_id)
-		PeerBook.move(lectura._reads, key, peer_id)
 
 
 # Somebody who dropped and did not come back is taken out of the run. The dead stay dead in the file. Whoever

@@ -35,6 +35,9 @@ const CREATURES: StringName = &"creatures"
 ## Where a catch lands from the trap (pixels), turned a sixth of a circle for each more piece.
 const CATCH_THROW_PX: Vector2 = Vector2(10.0, 4.0)
 
+## la-misma-suerte: what a dawn's roll is called in the run's dice (RunDice): a trap nobody holds.
+const TRAP_ACT: StringName = &"trap"
+
 ## The dice of a dawn, 0 to 1; a test replaces it.
 static var roll: Callable = Callable()
 
@@ -155,9 +158,12 @@ func dawn() -> void:
 		var long_enough: bool = trap.night_s >= tuning.trap_min_night_s
 		trap.night_s = 0.0
 		trap.seen.clear()
-		if not long_enough or noted.is_empty() or _roll() >= tuning.trap_chance * trap.luck:
+		if not long_enough or noted.is_empty():
 			continue
-		_catch(trap, noted[mini(int(_roll() * noted.size()), noted.size() - 1)])
+		# la-misma-suerte: one dawn of one trap: whether, then which.
+		var dice: RandomNumberGenerator = RunDice.next_of_nobody(session, TRAP_ACT)
+		if _roll(dice) < tuning.trap_chance * trap.luck:
+			_catch(trap, noted[mini(int(_roll(dice) * noted.size()), noted.size() - 1)])
 
 
 # The creature's loot thrown out beside the trap, each piece a pick-up with the take hold; then the
@@ -199,5 +205,5 @@ func _drop_gone() -> void:
 			_traps.remove_at(i)
 
 
-func _roll() -> float:
-	return roll.call() as float if roll.is_valid() else randf()
+func _roll(dice: RandomNumberGenerator) -> float:
+	return roll.call() as float if roll.is_valid() else dice.randf()

@@ -82,7 +82,12 @@ extends GutTest
 ## then dies of thirst there. Of seeds 1 to 24 on that tree 14 win; seed 7 passes this whole file: 6 islands in 3,368
 ## game s, 5 long stays, 8 mends, lowest health 79 (seed 10 has more water, but its bot never gives Papo a drink). It
 ## was 3.
-const SEED: int = 7
+## Re-pinned 2026-12-23 (la-misma-suerte: the bot no longer seeds the machine's dice, and the night's crabs come
+## out of other holes in every run, where a landing by night had met them in the same ones): seed 3 then dies of
+## thirst on island 5. Of seeds 1 to 20 on that tree 17 win, as many as before; 1, 10, 12, 13 and 19 meet every
+## band, but none keeps Papo ashore long enough to ask for water. Seed 27 meets them all: 6 islands in 2,634 game
+## s, 4 long stays, 8 mends, lowest thirst 45, and Papo watered. It was 3.
+const SEED: int = 27
 
 
 func before_each() -> void:
@@ -96,7 +101,9 @@ func after_each() -> void:
 	NetManager.leave()
 
 
-func _play(policy: RunBot.Policy, players: int = 1, islands_limit: int = 0, another_sea: int = 0) -> Dictionary:
+func _play(policy: RunBot.Policy, players: int = 1, islands_limit: int = 0, another_sea: int = 0, machine: int = 1) -> Dictionary:
+	# la-misma-suerte: the machine's own dice, which nothing in a run may ask.
+	seed(machine)
 	var host := Node.new()
 	add_child_autofree(host)
 	var bot := RunBot.new()
@@ -154,10 +161,11 @@ func test_the_same_seed_plays_the_same_run() -> void:
 
 
 # la-misma-mar: with two seas between the islands. The bot brings no dice for them: the game deals them from the
-# run's seed, so a seed in a bug report brings its crossings back too.
+# run's seed, so a seed in a bug report brings its crossings back too. la-misma-suerte: whatever
+# the machine's own dice say.
 func test_the_same_seed_meets_the_same_seas_and_another_sea_changes_the_run() -> void:
 	var first: Dictionary = await _play(RunBot.Policy.ATTENTIVE, 1, 2)
-	var second: Dictionary = await _play(RunBot.Policy.ATTENTIVE, 1, 2)
+	var second: Dictionary = await _play(RunBot.Policy.ATTENTIVE, 1, 2, 0, 2)
 	assert_eq([first["islands"], first["cause"]], [2, "stopped"], "it left two islands and reached the third: two crossings sailed")
 	assert_eq(RunBotTable.run_line(_no_wall(first)), RunBotTable.run_line(_no_wall(second)), "the same run, seas and all")
 	var other: Dictionary = await _play(RunBot.Policy.ATTENTIVE, 1, 2, 1)

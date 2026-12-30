@@ -21,6 +21,8 @@ const PROMPT_TAKE: StringName = &"nasa_take"
 ## art-objetos: its look, one frame per state (`empty`, `baited`, `full`, `full_2`, `robbed`).
 const ART: SpriteFrames = preload("res://assets/art/structures/nasa_frames.tres")
 const ART_FOOT_PX: float = 1.0
+## la-misma-suerte: what a dawn's roll is called in the run's dice (RunDice): a trap nobody holds.
+const NASA_ACT: StringName = &"nasa"
 
 ## The dice of the dawn (the row's odds, then the count), 0 to 1; a test replaces it.
 static var roll: Callable = Callable()
@@ -133,12 +135,14 @@ func settle() -> void:
 	bait_id = &""
 	var luck: float = bait_luck
 	bait_luck = 1.0
-	if row == null or row.catch_id.is_empty() or _roll() >= row.chance * luck:
+	# la-misma-suerte: one dawn of one trap: whether, then how many.
+	var dice: RandomNumberGenerator = RunDice.next_of_nobody(CoopSession.of(self), NASA_ACT) if row != null and not row.catch_id.is_empty() else null
+	if dice == null or _roll(dice) >= row.chance * luck:
 		state = State.EMPTY
 		return
 	var low: int = mini(row.count_min, row.count_max)
 	var high: int = maxi(row.count_min, row.count_max)
-	catch_count = low + mini(int(_roll() * (high - low + 1)), high - low)
+	catch_count = low + mini(int(_roll(dice) * (high - low + 1)), high - low)
 	if bait_spoiled:
 		catch_count += tuning.nasa_spoiled_bait_extra
 	catch_id = row.catch_id
@@ -205,8 +209,8 @@ func _clear_bait() -> void:
 	_bait = null
 
 
-func _roll() -> float:
-	return roll.call() as float if roll.is_valid() else randf()
+func _roll(dice: RandomNumberGenerator) -> float:
+	return roll.call() as float if roll.is_valid() else dice.randf()
 
 
 func _item(id: StringName) -> ItemData:

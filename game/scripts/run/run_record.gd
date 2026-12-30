@@ -27,6 +27,8 @@ var creature_counts: Dictionary[StringName, int] = {}
 var kills: Dictionary[StringName, int] = {}
 ## la-misma-mar: "island index|route id" -> how many crossings left there by it (SeaDice).
 var launches: Dictionary[String, int] = {}
+## la-misma-suerte: "island index|seat|action" -> how many times that seat rolled that there (RunDice).
+var rolls: Dictionary[String, int] = {}
 ## Claim key to the day it was last claimed.
 var claims: Dictionary[String, int] = {}
 
@@ -88,6 +90,12 @@ func count_launch(left_index: int, route_id: StringName) -> int:
 	var before: int = launches.get(key, 0)
 	launches[key] = before + 1
 	return before
+
+
+## la-misma-suerte: `key` ("island index|seat|action") is rolled now. Returns which time it is, from 1.
+func count_roll(key: String) -> int:
+	rolls[key] = rolls.get(key, 0) + 1
+	return rolls[key]
 
 
 ## la-misma-mar: how many crossings the run has launched.

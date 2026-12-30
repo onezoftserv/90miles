@@ -29,8 +29,11 @@ signal line_said(moment: StringName)
 const NODE_NAME: StringName = &"Leccion"
 ## A sanity bound on a client's message (a star id; a moment's name from the host).
 const MAX_ID_LENGTH: int = 32
-## One player's openings are numbered from a base under this, from the run seed and their body.
+## One player's openings on an island are numbered from a base under this, which the run deals their seat, so
+## two in a row never put the pole in one spot (PolarisSky.view_pole).
 const VIEW_BASE: int = 100000
+## la-misma-suerte: what an opening is called in the run's dice (RunDice).
+const LESSON_ACT: StringName = &"lesson"
 ## Her answer to a find, and the player's line with her charts, by the count reached.
 const FOUND_MOMENTS: Array[StringName] = [&"found_1", &"found_2", &"found_3"]
 const ASK: StringName = &"ask"
@@ -48,7 +51,7 @@ var panel: SkyPanel
 ## This peer: the sky it may answer, {field, view, turn, mode, at_ms}, or {}.
 var offered: Dictionary = {}
 # Host: body instance id -> {finds: int, last_s: float, held_until_s: float, told: bool,
-# hinted: bool, opened: int, sky: {mode, night, view} or {}}.
+# hinted: bool, sky: {mode, night, view} or {}}.
 var _progress: Dictionary[int, Dictionary] = {}
 var _charts_given: bool = false
 # Host: the talker of the talk being worded, whether they had met her before it, and whether it
@@ -81,7 +84,7 @@ func open(hud: RunHud) -> void:
 func progress_of(player: PlayerBody) -> Dictionary:
 	var key: int = player.get_instance_id()
 	if not _progress.has(key):
-		_progress[key] = {"finds": 0, "last_s": -INF, "held_until_s": -INF, "told": false, "hinted": false, "opened": 0, "sky": {}}
+		_progress[key] = {"finds": 0, "last_s": -INF, "held_until_s": -INF, "told": false, "hinted": false, "sky": {}}
 	return _progress[key]
 
 
@@ -192,8 +195,7 @@ func _on_looked_up(player: PlayerBody) -> void:
 # Host: a sky opens for `player`: noted as the one they may answer tonight and sent to their peer.
 func _open_sky(player: PlayerBody, mode: LeccionTuning.SkyMode) -> void:
 	var progress: Dictionary = progress_of(player)
-	progress["opened"] = int(progress["opened"]) + 1
-	var view: int = absi(hash([_field_seed(), player.get_instance_id()])) % VIEW_BASE + int(progress["opened"])
+	var view: int = RunDice.step_of(session(), player, LESSON_ACT, VIEW_BASE)
 	var world: WorldSky = sky()
 	var turn: float = PolarisSky.turn_at(tuning, _field_seed(), world.clock.day, world.clock.time_of_day_s)
 	progress["sky"] = {"mode": mode, "night": _night_id(), "view": view}

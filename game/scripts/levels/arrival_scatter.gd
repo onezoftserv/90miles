@@ -4,10 +4,9 @@ extends RefCounted
 ## vessel-car-board design D7). Pure: the host picks the cells on the next island's built layout
 ## from each rider's route scatter and a seed, and sends them with the arrivals, so every peer lands
 ## everyone on the same cells. Riders of a route with the default scatter take the landing cells
-## in peer order, as IslandArrival.landing_positions does. Every rider of a wider route lands, in
-## peer order, on a beach cell reachable on foot from the first landing cell, within its range of
-## every rider already placed; the first one placed takes the first landing cell, so a lone rider
-## always does.
+## in the order of their seats. Every rider of a wider route lands, in that order, on a beach cell
+## reachable on foot from the first landing cell, within its range of every rider already placed;
+## the first one placed takes the first landing cell, so a lone rider always does.
 
 ## A route's default arrival scatter in tiles (RouteData.arrival_scatter_tiles): the landing cells.
 const DEFAULT_TILES: Vector2i = Vector2i(0, 5)
@@ -20,11 +19,11 @@ const ATTEMPTS: int = 16
 ## maximum in tiles) on `built`, the wider routes' cells rolled from `seed_value`. Peers in
 ## `unanchored` (the dead) keep their landing cell but no wider rider is placed by its distance to
 ## them; with nobody else placed, the first wider rider takes the first landing cell nobody holds.
+## `scatter` is in the order they are placed, the party's seats (la-misma-suerte, CoopSession.bodies_by_seat).
 static func pick(built: IslandLayout, scatter: Dictionary[int, Vector2i], seed_value: int, unanchored: Array[int] = []) -> Dictionary[int, Vector2i]:
 	var peers: Array[int] = []
 	for peer: int in scatter:
 		peers.append(peer)
-	peers.sort()
 	var landing: Array[Vector2i] = built.landing_cells().duplicate()
 	if landing.is_empty():
 		landing = [built.solo_spawn]

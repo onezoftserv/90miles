@@ -328,7 +328,7 @@ func _take(picked: ChoiceData, player: PlayerBody, session: CoopSession) -> void
 	last_vessel = VesselLay.Result.NONE
 	if session != null:
 		session.run_record.set_flag(SetPieceSites.flag_of(piece.id, picked.id))
-	for effect: EffectData in EffectApplier.rolled(picked.effects):
+	for effect: EffectData in EffectApplier.rolled(picked.effects, player, piece.id):
 		# el-ahogado: an effect that names conditions is done only while they hold for the picker, as a
 		# favour's reward is (NpcKeeper._pay); a nearby-players one is read for each of them by the applier.
 		if not EffectApplier.reaches_players_nearby(effect) and not ConditionCheck.all_hold(effect.conditions, player):
@@ -338,14 +338,14 @@ func _take(picked: ChoiceData, player: PlayerBody, session: CoopSession) -> void
 				if effect.target == EffectData.Target.POSITION:
 					lay(effect.ref_id, effect.count)
 				else:
-					EffectApplier.apply(effect, player, player)
+					EffectApplier.apply(effect, player, player, piece.id)
 			EffectData.Kind.ALERT_PATROL:
 				last_reported = true
 				InformerKeeper.hurry(session)
 			EffectData.Kind.LAY_VESSEL:
 				last_vessel = VesselLay.lay(session, effect, lay)
 			_:
-				EffectApplier.apply(effect, player, player)
+				EffectApplier.apply(effect, player, player, piece.id)
 	# To the clients in the run (one still joining has no island yet and hears it once it has), then
 	# here: straight, not through receive_state, whose sender check would read the asker of the RPC
 	# this pick came in on.

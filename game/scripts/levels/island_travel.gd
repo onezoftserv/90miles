@@ -1145,8 +1145,9 @@ func _beached_result() -> CrossingResult:
 # Every player's arrival scatter: their crossing's route's, the default for anyone else.
 func _scatter_by_peer() -> Dictionary[int, Vector2i]:
 	var scatter: Dictionary[int, Vector2i] = {}
-	for peer_id: int in session.peer_ids():
-		scatter[peer_id] = ArrivalScatter.DEFAULT_TILES
+	# la-misma-suerte: by seats, which is the order they are placed in.
+	for player: PlayerBody in session.bodies_by_seat():
+		scatter[session.peer_of(player)] = ArrivalScatter.DEFAULT_TILES
 	for result: CrossingResult in _results:
 		var route := GameState.content.get_entry(&"routes", result.route_id) as RouteData
 		if route == null:

@@ -36,6 +36,11 @@ const INTERPRETED: Array[EffectData.Kind] = [
 	EffectData.Kind.DRAIN_MULTIPLIER, EffectData.Kind.REVEAL_ROUTES,
 ]
 
+## la-misma-suerte: what they are called in the run's dice (RunDice), with the thing's id: the chance of an
+## effect, and which of several outcomes.
+const EFFECT_ACT: String = "effect:%s"
+const GROUP_ACT: String = "group:%s"
+
 ## animo-tiers: the dice of a chance-gated APPLY_STATUS (and efecto-entero's roll groups), 0 to 1;
 ## a test replaces it.
 static var roll: Callable = Callable()
@@ -48,14 +53,18 @@ static var _warned: Dictionary[int, bool] = {}
 ## positive `roll_group` are exclusive outcomes weighted by their `chance`: one roll picks at most
 ## one of them (the weights' rest picks none). Effects with group 0 pass through in order; the kept
 ## outcome stands where the group's first effect stood.
-static func rolled(effects: Array[EffectData]) -> Array[EffectData]:
+## la-misma-suerte: `actor` does it with `thing` (an item's id, a piece's), whose dice are the run's (RunDice).
+static func rolled(effects: Array[EffectData], actor: PlayerBody = null, thing: StringName = &"") -> Array[EffectData]:
 	var picked: Dictionary[int, EffectData] = {}
 	var rolled_groups: Dictionary[int, bool] = {}
+	var of_thing: RandomNumberGenerator = null
 	for effect: EffectData in effects:
 		if effect == null or effect.roll_group <= 0 or rolled_groups.has(effect.roll_group):
 			continue
 		rolled_groups[effect.roll_group] = true
-		var dice: float = _dice()
+		if of_thing == null and not roll.is_valid():
+			of_thing = RunDice.next(CoopSession.of(actor), actor, StringName(GROUP_ACT % thing))
+		var dice: float = float(roll.call()) if roll.is_valid() else of_thing.randf()
 		var reach: float = 0.0
 		for other: EffectData in effects:
 			if other == null or other.roll_group != effect.roll_group:
@@ -78,11 +87,13 @@ static func rolled(effects: Array[EffectData]) -> Array[EffectData]:
 	return out
 
 
-static func _dice() -> float:
-	return float(roll.call()) if roll.is_valid() else randf()
+# la-misma-suerte: the chance of one effect of `thing`, which `actor` used.
+static func _dice(actor: PlayerBody, thing: StringName) -> float:
+	return float(roll.call()) if roll.is_valid() else RunDice.next(CoopSession.of(actor), actor, StringName(EFFECT_ACT % thing)).randf()
 
 
-static func apply(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> void:
+## `thing`: what the effect is of (an item's id, a piece's), which names its dice.
+static func apply(effect: EffectData, actor: PlayerBody, target: PlayerBody, thing: StringName = &"") -> void:
 	if reaches_players_nearby(effect):
 		_apply_to_players_nearby(effect, actor)
 		return
@@ -94,7 +105,7 @@ static func apply(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> 
 	if effect.delay_s > 0.0:
 		subject.meters.delay_effect(effect, effect.delay_s)
 		return
-	apply_now(effect, actor, target)
+	apply_now(effect, actor, target, thing)
 
 
 ## la-botija (crafting-inventory "A meter effect for the players nearby"): whether `effect` is a meter
@@ -211,7 +222,7 @@ static func _named(effect: EffectData) -> String:
 
 
 ## Applies `effect` at once, whatever its delay (the meters call it when the delay is up).
-static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> void:
+static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody, thing: StringName = &"") -> void:
 	var subject: PlayerBody = _subject(effect, actor, target)
 	match effect.kind:
 		EffectData.Kind.METER_ADD:
@@ -222,7 +233,7 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 		EffectData.Kind.CURE_STATUS:
 			subject.meters.set_status(effect.status, false)
 		EffectData.Kind.APPLY_STATUS:
-			_apply_status(effect, subject)
+			_apply_status(effect, subject, actor, thing)
 		EffectData.Kind.REVIVE:
 			subject.meters.revive()
 		EffectData.Kind.GIVE_ITEM:
@@ -309,14 +320,14 @@ const DRAINING: Array[DataEnums.Status] = [DataEnums.Status.POISON, DataEnums.St
 # draining `amount` health over it when the effect's meter is HEALTH. The effect's own conditions must
 # hold for the subject (the oysters cut only bare hands) and its chance is rolled here. Every other
 # status is still skipped with the one warning.
-static func _apply_status(effect: EffectData, subject: PlayerBody) -> void:
+static func _apply_status(effect: EffectData, subject: PlayerBody, actor: PlayerBody, thing: StringName) -> void:
 	if effect.status != DataEnums.Status.HALLUCINATING and not DRAINING.has(effect.status):
 		_warn(effect.kind)
 		return
 	if not effect.conditions.is_empty() and not ConditionCheck.all_hold(effect.conditions, subject):
 		return
 	# A grouped outcome was rolled already, by `rolled`; its chance is its weight there.
-	if effect.roll_group <= 0 and effect.chance < 1.0 and _dice() >= effect.chance:
+	if effect.roll_group <= 0 and effect.chance < 1.0 and _dice(actor, thing) >= effect.chance:
 		return
 	if effect.status == DataEnums.Status.HALLUCINATING:
 		subject.meters.take_vision_dose(effect.count, effect.duration_s)

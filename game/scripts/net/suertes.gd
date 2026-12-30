@@ -21,6 +21,8 @@ enum Moment { DARE, ROUND, HANDS, LOST, DRAW }
 const NODE_NAME: StringName = &"Suertes"
 const TILE_PX: float = 16.0
 const NONE: int = -1
+## What a hand nobody chose is called in the run's dice (RunDice).
+const HAND_ACT: StringName = &"hand"
 
 
 ## Host: two players at it.
@@ -199,7 +201,8 @@ func _goes_on(game: Game) -> bool:
 func _show_hands(game: Game) -> void:
 	for peer_id: int in game.players:
 		if not game.hands.has(peer_id):
-			game.hands[peer_id] = randi() % Hand.size()
+			# la-misma-suerte: the hand of whoever chose none is the run's.
+			game.hands[peer_id] = RunDice.next(session, session.body(peer_id), HAND_ACT).randi_range(0, Hand.size() - 1)
 	game.shown = true
 	game.left_s = tuning.show_s
 	show_hands.rpc(game.players[0], game.players[1], game.hands[game.players[0]], game.hands[game.players[1]])

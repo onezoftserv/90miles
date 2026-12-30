@@ -366,18 +366,11 @@ static func _valid(at: Vector2, angle: float, way: int) -> bool:
 	return at.is_finite() and absf(at.x) <= MAX_POINT_PX and absf(at.y) <= MAX_POINT_PX and is_finite(angle) and (way == 1 or way == -1)
 
 
-# The players of the session, in peer order.
+# The players of the session, in the order of their seats (la-misma-suerte): the dice pick among them.
 func _bodies() -> Array[PlayerBody]:
-	var found: Array[PlayerBody] = []
 	if _session == null or not is_instance_valid(_session):
-		return found
-	var peers: Array[int] = _session.peer_ids()
-	peers.sort()
-	for peer: int in peers:
-		var body: PlayerBody = _session.body(peer)
-		if body != null:
-			found.append(body)
-	return found
+		return []
+	return _session.bodies_by_seat()
 
 
 # Whether any player of the session is on the island (with no session, a test's host: yes).

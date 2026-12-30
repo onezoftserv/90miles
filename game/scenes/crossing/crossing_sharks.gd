@@ -70,6 +70,8 @@ var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _init() -> void:
+	# la-misma-suerte: drawn only, and still its dice are seeded, each by itself.
+	_rng.seed = get_instance_id()
 	add_to_group(&"art_view")
 	# After the creatures' looks, which it hides.
 	process_priority = 3

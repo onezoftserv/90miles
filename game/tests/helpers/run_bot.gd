@@ -655,7 +655,6 @@ func _apply_policy() -> void:
 # --- the run ------------------------------------------------------------------------------------
 
 func _start() -> void:
-	seed(run_seed)
 	_dice.seed = hash([run_seed, "run-bot", int(policy), players])
 	_settings_path = UserTmp.path("run_bot_%d_%d_%d.cfg" % [run_seed, int(policy), players])
 	var perfil: Perfil = null

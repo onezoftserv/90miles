@@ -118,6 +118,7 @@ func pick(world: CreatureWorld, exclude: PlayerBody) -> PlayerBody:
 			tied.append(body)
 	if tied.size() == 1:
 		return tied[0]
+	tied = CoopSession.in_seat_order(tied)
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash([world.run_seed(), world.crossing.sea_seed])
 	return tied[dice.randi_range(0, tied.size() - 1)]

@@ -69,6 +69,8 @@ var _patrol_stream: RandomNumberGenerator = null
 var _replaced: Dictionary[StringName, bool] = {}
 var _own_streams: Dictionary[StringName, RandomNumberGenerator] = {}
 var _own_missed: Dictionary[String, bool] = {}
+## la-misma-suerte: the hour's dice made since it began, by [creature id, rule, day, phase].
+var _hour_streams: Dictionary[Array, RandomNumberGenerator] = {}
 ## la-moto: the dice of the patrols that name their own stream, by that name.
 var _patrol_streams: Dictionary[StringName, RandomNumberGenerator] = {}
 # el-desembarco-ligero: the cells a creature may spawn on, in the grid's order, with each one's terrain
@@ -123,8 +125,8 @@ func spawn_permanent() -> void:
 			posts.append(creature)
 
 
-## Follows the day from now on. Deferred: the island is set up before the session's peer is
-## connected, and only then is it known whether this peer is the host.
+## Follows the day from now on, or from the start of the trip while its lobby is open. Deferred: the island is set
+## up before the session's peer is connected, and only then is it known whether this peer is the host.
 func start() -> void:
 	_begin.call_deferred()
 
@@ -132,6 +134,13 @@ func start() -> void:
 func _begin() -> void:
 	if not is_inside_tree() or not session.multiplayer.is_server():
 		return
+	if session.phase == CoopSession.Phase.LOBBY:
+		# la-misma-suerte: the first island waits for the trip, so nobody finds it eaten by a long lobby.
+		set_physics_process(false)
+		if not session.run_started.is_connected(_begin):
+			session.run_started.connect(_begin, CONNECT_ONE_SHOT)
+		return
+	set_physics_process(true)
 	# islas-grandes: the patrol's landing grace runs on islands reached by a crossing (2 on); the
 	# first island is where the run starts, nobody lands there.
 	world.island_age_s = 0.0 if _island_index() > 1 else INF
@@ -209,6 +218,7 @@ func apply_phase(phase: DataEnums.DayPhase) -> void:
 		if _data(id).despawn_phases.has(phase):
 			world.thief_pinches.erase(id)
 	_fire_seen = not world.lit_fires().is_empty()
+	_hour_streams.clear()
 	_spawn_rules(phase)
 	raid.on_phase(phase)
 
@@ -354,7 +364,8 @@ func _replace(data: CreatureData) -> void:
 			_live[key] = []
 
 
-# The dice a rule rolls from: a patrol's stream, a rule's own stream, or the island's shared one.
+# The dice a rule rolls from: a patrol's stream, a rule's own stream, the hour's for a rule that names a phase, or
+# the island's shared one. The same for a rule's chance, its count and its places.
 func _dice_for(data: CreatureData, rule: CreatureSpawnRuleData) -> RandomNumberGenerator:
 	if data.creature_tags.has(DataEnums.CreatureTag.PATROL):
 		return _patrol_dice(data)
@@ -363,7 +374,28 @@ func _dice_for(data: CreatureData, rule: CreatureSpawnRuleData) -> RandomNumberG
 			var run_seed: Variant = session.world_state.get("run_seed", 0)
 			_own_streams[data.id] = own_stream(run_seed if run_seed is int else 0, layout.id, data.id)
 		return _own_streams[data.id]
+	if not rule.phases.is_empty():
+		return _hour_dice(data, rule)
 	return world.rng
+
+
+# la-misma-suerte: the dice of what `rule` brings at this hour: one for its day and its phase, never the one the
+# island's creatures walk by, so an evening is the same for everybody with the run's number.
+func _hour_dice(data: CreatureData, rule: CreatureSpawnRuleData) -> RandomNumberGenerator:
+	var day: int = session.sky.clock.day if session.sky != null else WeatherManager.sky.clock.day
+	var hour: Array = [data.id, data.spawn_rules.find(rule), day, world.phase]
+	if not _hour_streams.has(hour):
+		_hour_streams[hour] = hour_stream(RunDice.number_of(session), layout.id, data.id, hour[1], day, world.phase)
+	return _hour_streams[hour]
+
+
+## la-misma-suerte: the dice of rule `index` of the creature `creature_id` on `day` at `phase`, on the island
+## `layout_id` of the run `run_seed`: seeded with the first 15 hex digits of
+## sha256("<run seed>|<layout id>|<creature id>|<index>|<day>|<phase>").
+static func hour_stream(run_seed: int, layout_id: StringName, creature_id: StringName, index: int, day: int, phase: DataEnums.DayPhase) -> RandomNumberGenerator:
+	var stream := RandomNumberGenerator.new()
+	stream.seed = ("%d|%s|%s|%d|%d|%d" % [run_seed, layout_id, creature_id, index, day, phase]).sha256_text().substr(0, 15).hex_to_int()
+	return stream
 
 
 ## ladrones-de-pesca: a rule's own dice for `run_seed` on the island `layout_id` for the creature
@@ -399,7 +431,7 @@ func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData, boats: int = -
 				spots.append(IslandLayout.cell_center(built.palms[palm]))
 	elif rule.per_beach:
 		for group: PackedVector2Array in nav.beach_groups():
-			spots.append_array(_beach_spots(data, group, each))
+			spots.append_array(_beach_spots(data, group, each, dice))
 	else:
 		spots.append_array(_offshore_spots(data, rule, each, dice))
 	for index: int in spots.size():
@@ -452,7 +484,7 @@ func _count(data: CreatureData, rule: CreatureSpawnRuleData, rolled: int) -> int
 
 # The beach is the island's as it was built. la-balsa-es-refugio: nothing comes out where it would not set foot as
 # things are now: on sand under the king tide, or under a beached raft.
-func _beach_spots(data: CreatureData, group: PackedVector2Array, count: int) -> Array[Vector2]:
+func _beach_spots(data: CreatureData, group: PackedVector2Array, count: int, dice: RandomNumberGenerator) -> Array[Vector2]:
 	var cells: Array[Vector2] = []
 	for point: Vector2 in group:
 		var center := CreatureNav.center_of(Vector2i(point))
@@ -462,7 +494,7 @@ func _beach_spots(data: CreatureData, group: PackedVector2Array, count: int) -> 
 			cells.append(center)
 	var picked: Array[Vector2] = []
 	for i: int in mini(count, cells.size()):
-		picked.append(cells.pop_at(world.rng.randi_range(0, cells.size() - 1)))
+		picked.append(cells.pop_at(dice.randi_range(0, cells.size() - 1)))
 	return picked
 
 
