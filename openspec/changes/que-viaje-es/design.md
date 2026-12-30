@@ -37,6 +37,18 @@ Read in the code at `5f42786b`; the table of every read and write of the profile
 - **D11. The summary says it once.** With a run that does not count, the box "Para el próximo viaje" holds one line and nothing else: no level, no points, no prizes, no "closest thing to win". Its heading goes too, since nothing goes on to the next one. The Recuerdos button stays. The mile strip (`JourneyStrip`) of such a run compares with nothing: it keeps the mile and the words about this trip (landed, stayed, near land), and has no words about earlier ones (`FIRST`, `RECORD`, `SAME`, `SHORT_OF_IT`, `BEHIND`), no flag and no record sound; with none of those words left its line ends at «Milla 52 de 90.» It asks `RunSummary.counted`: `best_mile_before` stays 0 here, because `keep_mile` is skipped, and 0 reads today as a first run (a veteran would be told «Primera marca» after every clave).
 - **D12. The log says the kind.** `RunTrail.standing()` (`contar-un-fallo`, #551) writes how a run stands with its seed; for a run that is not normal it writes the kind and the date too, or whoever reads a report would look for that island at level 5 with a veteran's bag.
 
+## Built (2026-12-30): what the code of that day added
+
+- **`QuienSigue` is not in yet** (`quien-es-el-ultimo`). When it comes: it chooses a number only for a normal run that `next_run` gave none, and its book (what has not come out for a long time) is words, so it is read and written in every kind.
+- **The goal in turn** (`algo-que-querer`): `Recuerdos.turn_goal` writes the profile after a run, so a run that does not count skips it and names no goal.
+- **Whoever was met** (`en-la-cosa`): a run given up or kept and replaced counts its meetings apart from `close_run`. `keep_people` and `people` ask the kind, so a kept clave has nobody to count.
+- **The medals a run can tell of** (`la-medalla-avisa`): `goal_lines` and `completed` are empty in a run that does not count, or they would announce a keepsake that will not open.
+- **A guest's own part** (`tu-parte-del-viaje`) is told apart by the run's name, not its number, or a clave of the same number would take a normal run's libreta and counts. A run that does not count writes its own part only where no other run's waits.
+- **Pages of a run that does not count, given up:** `counts_now` is false, so it is never closed; `give_up` keeps its pages.
+- **The older run in the backup.** Saving moves the file before to the backup, and a copy from before kinds would fall back on it past a file of format 2. The first save of a run that is not normal deletes a format 1 file first.
+- **The log's end** (`RunSave.has_ended`) looks for the run's name. A clave writes no entry, so one whose game died on the summary is offered again; it counts for nothing either way.
+- **The quicker notes** are set by `AlbumKeeper`, which hears the world state itself; `GameShell._on_world_state` does not change.
+
 ## References
 
 - **Shattered Pixel Dungeon** (`Dungeon.daily`, `dailyReplay`, `customSeedText`; `Bones.leave`, `Bones.get`; `Badges.isUnlocked` and its `validate…` functions; `Rankings.submit`; `GamesInProgress.Info`): the closest there is. Borrowed: a typed seed opens no badge and touches no bones, a repeated daily is not ranked, and the list of kept games says which each is. Rejected: three flags read one by one in a dozen files, where forgetting one is a hole (ours is one question in one file); and its journal badges, which a typed seed does open.

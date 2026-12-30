@@ -344,6 +344,8 @@ Permadeath per run: a solo death ends it, and in co-op it ends when everybody is
 
 **The same number, the same answers** (`la-misma-suerte`, v2): a run's number deals its islands, weather and seas, and also each loose roll (a cast, a spear, a line, a bad can, a snare's dawn, a second in the boa's coils), by the island's place, the seat, the act and which time it is. So the third cast on an island answers the same for whoever has that number and that seat, and leaving and going on is no second roll. What comes out with an hour (sand flies, mosquitoes, the night's crabs) is dealt by the day and the hour. No chance changes. It is not a promise of the same luck: two people walk differently, meet things in another order and arrive at another hour. The animals an island has at landing are still nearly the same in every run.
 
+**What kind of trip it is** (`que-viaje-es`, v2). A run is **normal**, the **daily**, a daily **repeated** ("por amor al arte") or a **clave** (a number somebody gave). Only a normal run takes in what was won before: the sea's help, the keepsakes, the practice, the recipes, the bought help, the known plants, the quicker notes and the cross. A normal run and a daily count for everything; the other two count for nothing, and their summary says so in one line: «Este viaje no suma. Pero lo bailao no te lo quita nadie.» In every kind you keep what you know by having played: who greets you as an old friend, the lines heard, the animals and places seen, the pages read. The host says which it is, alone too, and a run put down goes on as what it was. Nothing a player can reach starts a daily or a clave yet.
+
 | Keepsake | Effect | Unlock |
 | --- | --- | --- |
 | Foto de la familia | Morale drains 30% slower | Finish any run |
