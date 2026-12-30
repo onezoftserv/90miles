@@ -23,6 +23,18 @@ Builds are made by hand (`tools/build/build.py`, workflow *Build*), and the prog
 - **D9. The first card is written by the release that brings the clave**, the first thing that says the number to a player. Until then the constant is 1 and the file does not exist.
 - **D10. The game's log says it.** The first line `RunTrail` writes (`contar-un-fallo`, #551) names the version; it names the series too, because the seed in somebody's report opens the island they were on only in a copy with that series.
 
+## Built (2026-12-30)
+
+Every deal function the text names is in today's code under the same name. What differs from the text:
+
+- `v2-specs/facts/d1-loose-dice.md` is not in the repository; the functions were found in the code.
+- **What each part reads** beyond D3's list: the land also the variant drawn and the secret's piece for every number of the rest; what lies on it also the buried caches, the nailons, the inland piece, the set pieces standing on the drawing and by a ship, and the plants' looks; the seas one route a crossing by turns, launched with `SeaDice.for_launch`, and every route's seed; the loose rolls also the patrols', raids', posts' and own streams of `CreatureSpawner`, `RaidDirector` and `CreaturePosts`. A value never carries the run number, except where the number goes into a seed that is itself the value, so a part that dealt nothing by it would hash the same.
+- **Not on the card:** which heavy find lies on its cell, the salt crusts and nets, the found pages, what floats by a crossing and who is met on it, and where people and creatures stand (their functions want a session). D3's "a net, not a proof".
+- **Time:** about 35 s on the owner's kind of PC, engine start included, not D3's 18 s.
+- **The phone** (D6) works a 250 ms slice a frame, so the game goes on; `check_android.py` waits for the card on the title, before the first tap.
+- **`check.py` and `check_android.py`** take `--card`, which the workflows pass, so a missing card fails there; without it they read the one beside the zip or the APK, and say so when there is none (an older zip).
+- **D7, a consequence:** no release made before this change has `serie.gd`, so no copy of this code can name one with `--meets`.
+
 ## References
 
 - **Brogue CE** (`SeedCatalog.c`, `printSeedCatalog`; `test/compare_seed_catalog.py`, `test/seed_catalogs/`; `.github/workflows/test.yml`; `gameConst->patchVersion` against `versionString` in `Recordings.c`): what 25 seeds hold, through all 40 floors, is written in a file, CI compares it only in pull requests into the `release` branch, and the "dungeon version" is a number apart from the program's. Borrowed: the list of what a seed deals, compared by a machine at the release and not on every push (D2); a version of the deal apart from the program's.
