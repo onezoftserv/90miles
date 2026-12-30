@@ -69,6 +69,10 @@ var _patrol_stream: RandomNumberGenerator = null
 var _replaced: Dictionary[StringName, bool] = {}
 var _own_streams: Dictionary[StringName, RandomNumberGenerator] = {}
 var _own_missed: Dictionary[String, bool] = {}
+## la-misma-suerte: whether the island waited for the trip in its lobby. Its boats are then those of one player, as
+## they were when it was laid out before anybody was in it: a party's second boat would be on its lap beside the beach
+## in the trip's first second, and the first island gives no landing grace.
+var _from_lobby: bool = false
 ## la-misma-suerte: the hour's dice made since it began, by [creature id, rule, day, phase].
 var _hour_streams: Dictionary[Array, RandomNumberGenerator] = {}
 ## la-moto: the dice of the patrols that name their own stream, by that name.
@@ -117,7 +121,7 @@ func setup(for_session: CoopSession, layout_data: IslandLayoutData, catalog: Con
 func spawn_permanent() -> void:
 	if session.multiplayer.is_server():
 		if auto_party:
-			party_size = session.island_difficulty().players
+			party_size = 1 if _from_lobby else session.island_difficulty().players
 		_spawn_rules(null)
 		raid.place_nest()
 		# noisy-nests, perro-flaco: the colony, the tied dog and the stray, rolled for this island.
@@ -137,6 +141,7 @@ func _begin() -> void:
 	if session.phase == CoopSession.Phase.LOBBY:
 		# la-misma-suerte: the first island waits for the trip, so nobody finds it eaten by a long lobby.
 		set_physics_process(false)
+		_from_lobby = true
 		if not session.run_started.is_connected(_begin):
 			session.run_started.connect(_begin, CONNECT_ONE_SHOT)
 		return
