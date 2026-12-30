@@ -86,7 +86,7 @@ func _enter_tree() -> void:
 	if not _on:
 		return
 	_live = self
-	_say("%s %s %s" % [OPENED, ProjectSettings.get_setting("application/config/version", ""), Time.get_datetime_string_from_system(true)])
+	_say("%s %s series %d %s" % [OPENED, ProjectSettings.get_setting("application/config/version", ""), Serie.NUMBER, Time.get_datetime_string_from_system(true)])
 	_say("computer: " + machine())
 
 

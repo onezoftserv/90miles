@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 60
     outputs:
       zip: ${{ steps.build.outputs.zip }}
+      card: ${{ steps.build.outputs.card }}
       older: ${{ steps.build.outputs.older }}
     steps:
       # The whole history: the version counts its commits.
@@ -91,12 +92,13 @@ jobs:
           for version in "${older[@]}"; do named+=(--meets "$version"); done
           python3 -I tools/build/build.py --for windows --for linux "${named[@]}"
           echo "zip=$(basename build/*-windows.zip)" >> "$GITHUB_OUTPUT"
+          echo "card=$(basename build/*-serie.txt)" >> "$GITHUB_OUTPUT"
           for version in "${older[@]}"; do python3 -I tools/build/build.py --ref "$version" --out build/older; done
 
       # The Linux copy holds the same game data and is not kept: it finds a broken export before a
       # Windows machine is asked for.
       - name: Play the Linux copy
-        run: python3 -I tools/build/check.py build/*-linux.zip --quick
+        run: python3 -I tools/build/check.py build/*-linux.zip --quick --card build/*-serie.txt
 
       - name: Keep the zip
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -106,6 +108,16 @@ jobs:
           archive: false
           if-no-files-found: error
           # As long as GitHub keeps one.
+          retention-days: 90
+
+      # la-serie: what this commit deals, made from the source. The Windows job asks the program for the same.
+      - name: Keep the card
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          path: build/*-serie.txt
+          # archive: false takes one file, so the card is an artifact of its own.
+          archive: false
+          if-no-files-found: error
           retention-days: 90
 
       - name: Hand over the older copies
@@ -134,6 +146,13 @@ jobs:
           path: build
           skip-decompress: true
 
+      - name: Take the card
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: ${{ needs.build.outputs.card }}
+          path: build
+          skip-decompress: true
+
       - name: Take the older copies
         if: needs.build.outputs.older != '0'
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
@@ -145,12 +164,13 @@ jobs:
       - name: Play the Windows copy
         env:
           ZIP: ${{ needs.build.outputs.zip }}
+          CARD: ${{ needs.build.outputs.card }}
         shell: bash
         run: |
           shopt -s nullglob
           older=()
           for zip in build/older/*.zip; do older+=(--with "$zip"); done
-          python -I tools/build/check.py "build/$ZIP" --window "${older[@]}"
+          python -I tools/build/check.py "build/$ZIP" --window --card "build/$CARD" "${older[@]}"
 
       - name: Keep the logs and the picture
         if: always()

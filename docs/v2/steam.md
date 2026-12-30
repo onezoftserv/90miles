@@ -304,7 +304,7 @@ Trading cards (offered only after a sales threshold Valve does not publish, and 
 - **A release that names nobody meets only itself, as today.** So forgetting is safe, and a wrong name is taken off in the next release.
 - **Why not compare only a stamp, even a wider one.** Each friend's game works out a lot by itself from the seed and its own files, and says nothing when it comes out different: the islands each fork offers and which one is the last, what appears by chance (the plane, the drone, the cooler), which use, offer or floating thing a number stands for. Only the ground of an island is checked and asked for again (`IslandTravel._ask_for`). A stamp that covered all of it would change with nearly every fix, and the one inside v1 could never be corrected.
 - **When a release may name an older one** (change 0b): the messages, the synced properties and the names of the content are the same; nothing a guest works out by itself has changed (the journey, the islands and their variants, what appears by chance, lists sent by position, how fast they walk and swim, the version of Godot); and the two have played a whole run together, each hosting once. The wording of a text, a sound, a screen or a number only the host uses (a crab's health) can change freely. So small fixes keep everybody together, and a big release like 1.5 will probably still ask everybody to download it.
-- **A group always has one serie**, because a release with another serie names nobody before it.
+- **A group always has one serie**, because a release with another serie names nobody before it (built, `la-serie`: `Serie.NUMBER`, and `build.py --meets` refuses a release whose commit has another number or none).
 
 The rest is already right. Five rules keep it so:
 

@@ -6,6 +6,8 @@ An export breaks in ways the editor never shows, so nothing here runs from the s
 of the zip is started as a player would start it, in a folder and with saves of its own.
 
 - it opens and closes with no error;
+- it deals what the source said it would: its card (serie_card.gd) is the one build.py left beside the zip, or the
+  one --card names (la-serie);
 - a solo run is started and walked with the keyboard, and the settings changed there (player.gd);
 - another launch finds the name and the settings as they were left;
 - a solo run is cut by killing the program, over and over, and goes on each time with nothing given
@@ -31,6 +33,9 @@ import tempfile
 import time
 import zipfile
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import serie  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -96,13 +101,13 @@ class Copy:
         saves.mkdir(parents=True, exist_ok=True)
         logs.mkdir(parents=True, exist_ok=True)
 
-    def follow(self, on: bool) -> None:
-        """Puts player.gd in charge (project settings read from beside the program), or takes it away."""
+    def follow(self, on: bool, script: str = "player.gd") -> None:
+        """Puts `script` in charge (project settings read from beside the program), or takes it away."""
         settings = self.program.parent / "override.cfg"
         settings.unlink(missing_ok=True)
         if on:
-            player = (HERE / "player.gd").as_posix()
-            settings.write_text('[autoload]\nPlayer="*%s"\n' % player, encoding="utf-8")
+            player = (HERE / script).as_posix()
+            settings.write_text('[autoload]\nPlayer="*%s"\n' % player, encoding="utf-8", newline="\n")
 
     def start(self, name: str, *options: str, headless: bool = True, before: tuple[str, ...] = ()) -> tuple[str, subprocess.Popen]:
         env = dict(os.environ, APPDATA=str(self.saves), LOCALAPPDATA=str(self.saves), XDG_DATA_HOME=str(self.saves))
@@ -207,6 +212,28 @@ def goes_on(name: str, said: str, last: tuple[str, float] | None) -> tuple[str, 
     return lines[-1][1], float(lines[-1][2])
 
 
+def card_beside(zipped: Path) -> Path:
+    """Where build.py leaves the card of the source the zip was made of."""
+    return zipped.with_name(re.sub(r"-[a-z]+\.zip$", "-serie.txt", zipped.name))
+
+
+def same_deal(copy: Copy, source: Path) -> None:
+    """The program out of the zip deals what the source said it would (build-verification "Every machine deals the same")."""
+    if not source.is_file():
+        raise CheckError(f"no card from the source at {source}")
+    copy.follow(True, "serie_card.gd")
+    try:
+        said = copy.finish(copy.start("card"), 600)
+    finally:
+        copy.follow(False)
+    try:
+        wrong = serie.differences(source.read_text(encoding="utf-8"), serie.card_in(said))
+    except serie.SerieError as error:
+        raise CheckError(f"card: {error}") from error
+    if wrong:
+        raise CheckError("card: the program deals otherwise than the source:\n" + "\n".join(wrong))
+
+
 def together(host: Copy, guest: Copy, shared: Path, mount: str, name: str, whole: bool = False) -> None:
     """A co-op run, `host` hosting and `guest` joining: two islands, or the whole journey."""
     shared.mkdir()
@@ -225,7 +252,7 @@ def together(host: Copy, guest: Copy, shared: Path, mount: str, name: str, whole
                 process.kill()
 
 
-def check(zipped: Path, logs: Path, window: bool, quick: bool, older: list[Path]) -> None:
+def check(zipped: Path, logs: Path, window: bool, quick: bool, older: list[Path], card: Path | None = None) -> None:
     with tempfile.TemporaryDirectory(prefix="90 millas ", ignore_cleanup_errors=True) as held:
         folder = Path(held)
         copy = Copy(unpack(zipped, folder / "amigo"), folder / "saves", logs.resolve())
@@ -235,6 +262,13 @@ def check(zipped: Path, logs: Path, window: bool, quick: bool, older: list[Path]
 
         copy.finish(copy.start("open", before=("--quit-after", "120")), 120)
         print("PASS it opens and closes", flush=True)
+
+        # A zip made before there was a series has no card beside it; one that was named has to be there.
+        if card is not None or card_beside(zipped).is_file():
+            same_deal(copy, card or card_beside(zipped))
+            print("PASS it deals what the source deals", flush=True)
+        else:
+            print("no card beside the zip: what it deals is not compared", flush=True)
 
         copy.follow(True)
         shot = ["--shot=" + (copy.logs / "window.png").as_posix()] if window else []
@@ -276,9 +310,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--window", action="store_true", help="play the solo run in a window and keep a picture of it")
     parser.add_argument("--quick", action="store_true", help="leave out the bot's run and the co-op run")
     parser.add_argument("--with", dest="older", type=Path, action="append", default=[], help="an older release's zip: its saves and a co-op run with it; may be given again")
+    parser.add_argument("--card", type=Path, help="the card made from the source (default: the one beside the zip)")
     asked = parser.parse_args(argv)
     try:
-        check(asked.zip, asked.logs, asked.window, asked.quick, asked.older)
+        check(asked.zip, asked.logs, asked.window, asked.quick, asked.older, asked.card)
     except CheckError as error:
         print(f"FAIL {error}", file=sys.stderr)
         return 1

@@ -14,7 +14,11 @@ commit players have (el-remiendo), and its builds are named like main's.
 
 Two builds play together only when they are the same one, unless the newer names the older (OpenSpec
 change nos-entendemos): --meets 0.1.863 lets this build play with that release. Name only a release that
-was played with this build, each hosting once: check.py new.zip --with old.zip.
+was played with this build, each hosting once: check.py new.zip --with old.zip. A release of another series
+(la-serie: it deals other islands for the same number) is refused.
+
+Beside the zip it leaves build/90-millas-<version>-serie.txt, the card of what the commit deals (serie.py), and says
+how it compares with the card of the last release.
 
 --ref takes a version too, so --ref 0.1.863 makes that release again, and --which 0.1.863 only says which
 commit it was made of: what to look for when a player's report names its version.
@@ -56,6 +60,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bundle  # noqa: E402
 import opening  # noqa: E402
+import serie  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 NAME = "90 Millas"
@@ -348,6 +353,35 @@ def pack(target: Path, folder: str, program: Path, texts: dict[str, str]) -> Non
             made.writestr(entry, text.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8-sig"))
 
 
+def series_at(commit: str, root: Path = ROOT) -> int | None:
+    """Serie.NUMBER in `commit`, or None in one from before there was a series."""
+    try:
+        return serie.number_in(git("show", f"{commit}:{serie.NUMBER_FILE}", root=root))
+    except (BuildError, serie.SerieError):
+        return None
+
+
+def check_series(commit: str, meets: list[str], root: Path = ROOT) -> None:
+    """la-serie: a release of another series deals other islands for the same number, so no copy names it. The card
+    of the last release can't tell: `serie.py write` has already put the new series on it."""
+    mine = series_at(commit, root)
+    if mine is None:
+        return
+    other = [name for name in meets if BUILD_VERSION.fullmatch(name) and series_at(commit_of(name, root), root) != mine]
+    if other:
+        raise BuildError(f"this copy deals series {mine}, so it cannot name a release of another one, or of none: {', '.join(other)}")
+
+
+def with_card_autoload(project: str) -> str:
+    """The emulator's copy writes its card to the log (serie_card.gd): an APK has no folder to put an override.cfg in.
+    Last of the autoloads, after the ones it asks."""
+    changed, times = re.subn(r"^(\[autoload\]\n.*?)(?=\n*^\[|\n*\Z)", lambda found: f'{found.group(1).rstrip()}\nSerieCard="*res://serie_card.gd"', project,
+                             count=1, flags=re.M | re.S)
+    if times != 1:
+        raise BuildError("game/project.godot has no [autoload]")
+    return changed
+
+
 def run_godot(godot: str, args: list[str], folder: Path, step: str, strict: bool = True, minutes: int = 10,
               env: dict[str, str] | None = None) -> str:
     done = subprocess.run([godot, "--headless", *args], cwd=folder, capture_output=True, check=False, timeout=minutes * 60, env=env)
@@ -361,6 +395,7 @@ def run_godot(godot: str, args: list[str], folder: Path, step: str, strict: bool
 def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str], trial: bool = False, debug: bool = False) -> list[Path]:
     version, commit = commit_version(ref)
     print(f"{NAME} {version} ({commit[:10]})" + (f", meets {', '.join(meets)}" if meets else ""), flush=True)
+    check_series(commit, meets)
     out.mkdir(parents=True, exist_ok=True)
     made: list[Path] = []
     with tempfile.TemporaryDirectory(prefix="90-millas-") as held:
@@ -378,6 +413,18 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
         # The first import of a fresh copy always prints load errors (CLAUDE.md, Testing); the second is clean.
         run_godot(godot, ["--path", "game", "--import"], folder, "the first import", strict=False)
         run_godot(godot, ["--path", "game", "--import"], folder, "the import")
+        card = None
+        if series_at(commit) is not None:
+            # The commit's own script: it asks the functions that commit has.
+            asks = folder / "serie_card.gd"
+            asks.write_bytes(git("show", f"{commit}:tools/build/serie_card.gd", binary=True))
+            try:
+                card = serie.card_of(godot, game, asks)
+            except serie.SerieError as error:
+                raise BuildError(str(error)) from error
+            beside = out / f"90-millas-{version}-serie.txt"
+            beside.write_text(card, encoding="utf-8", newline="\n")
+            print(beside, flush=True)
         texts = our_texts(version, commit)
         for script, name in WRITTEN_BY_THE_GAME.items():
             shutil.copy(Path(__file__).parent / script, folder)
@@ -393,7 +440,13 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
                 asked = presets.read_text(encoding="utf-8")
                 own = None if target == "android-store" else own_template(godot, asked, folder, target, debug)
                 presets.write_text(android_presets(asked, version, android_code(commit), target, trial, own), encoding="utf-8", newline="\n")
+            plain = project.read_text(encoding="utf-8")
+            if target == "android-emulator" and card is not None:
+                shutil.copy(asks, game / "serie_card.gd")
+                project.write_text(with_card_autoload(plain), encoding="utf-8", newline="\n")
             run_godot(godot, ["--path", "game", *export_mode(target, debug), preset, str(program)], folder, f"the {preset} export", minutes=30, env=env)
+            project.write_text(plain, encoding="utf-8", newline="\n")
+            (game / "serie_card.gd").unlink(missing_ok=True)
             if not program.is_file():
                 raise BuildError(f"the {preset} export wrote no program")
             if target in phones:
@@ -411,6 +464,8 @@ def build(godot: str, ref: str, out: Path, targets: list[str], meets: list[str],
             pack(zipped, f"{NAME} {version}", program, texts)
             print(f"{zipped} ({zipped.stat().st_size / 1e6:.0f} MB)", flush=True)
             made.append(zipped)
+    if card is not None:
+        print(serie.verdict(serie.last_card(), card), flush=True)
     return made
 
 
