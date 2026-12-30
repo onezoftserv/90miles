@@ -32,7 +32,9 @@ const MAY: Dictionary[String, Array] = {
 # A call by its bare name (`dice.randf()` is a die somebody made), or a list shuffled by the machine.
 var _loose := RegEx.create_from_string("(?<![\\w.])(randf|randi|randfn|randf_range|randi_range|randomize|seed)\\(|\\.(randomize|pick_random|shuffle)\\(")
 var _made := RegEx.create_from_string("RandomNumberGenerator\\.new\\(")
-var _seeded := RegEx.create_from_string("\\.seed = |\\.randomize\\(")
+# The name a new generator is put under: `var a :=`, `var a: RandomNumberGenerator =`, `a.b =`, `a[key] =`.
+var _named := RegEx.create_from_string("(\\w+)(?:\\[[^\\]]*\\])?\\s*(?::\\s*RandomNumberGenerator\\s*)?:?=\\s*RandomNumberGenerator\\.new\\(")
+var _seeded := RegEx.create_from_string("(\\w+)(?:\\[[^\\]]*\\])?\\.(?:seed = |randomize\\()")
 
 
 func _scripts_under(root: String) -> PackedStringArray:
@@ -45,11 +47,12 @@ func _scripts_under(root: String) -> PackedStringArray:
 	return found
 
 
-# The lines of `source` that ask the machine's dice; and, when it makes more dice than it seeds, those that make them.
+# The lines of `source` that ask the machine's dice; and those that make a die whose own name is seeded fewer times
+# than it is made (a die put under no name is one of them).
 func _rolls_in(source: String) -> Array[int]:
 	var lines: Array[int] = []
-	var makes: Array[int] = []
-	var seeds: int = 0
+	var makes: Dictionary[String, Array] = {}
+	var seeds: Dictionary[String, int] = {}
 	var number: int = 0
 	for line: String in source.split("\n"):
 		number += 1
@@ -59,11 +62,18 @@ func _rolls_in(source: String) -> Array[int]:
 		if _loose.search(code) != null:
 			lines.append(number)
 		if _made.search(code) != null:
-			makes.append(number)
-		if _seeded.search(code) != null:
-			seeds += 1
-	if makes.size() > seeds:
-		lines.append_array(makes.slice(seeds))
+			var named: RegExMatch = _named.search(code)
+			var die: String = named.get_string(1) if named != null else ""
+			if not makes.has(die):
+				makes[die] = []
+			makes[die].append(number)
+		var seeded: RegExMatch = _seeded.search(code)
+		if seeded != null:
+			seeds[seeded.get_string(1)] = seeds.get(seeded.get_string(1), 0) + 1
+	for die: String in makes:
+		for line: int in makes[die].slice(seeds.get(die, 0)):
+			lines.append(line)
+	lines.sort()
 	return lines
 
 
@@ -96,4 +106,8 @@ func test_somebody_forgets() -> void:
 	assert_eq(_rolls_in("var at: int = spots.pick_random()"), [1] as Array[int])
 	assert_eq(_rolls_in("var dice := RandomNumberGenerator.new()\nvar x: float = dice.randf()"), [1] as Array[int])
 	assert_eq(_rolls_in("var dice := RandomNumberGenerator.new()\ndice.seed = 7\ndice.randi_range(0, 1)"), [] as Array[int])
+	# One die seeded twice does not stand for another nobody seeded.
+	assert_eq(_rolls_in("var a := RandomNumberGenerator.new()\na.seed = 1\na.seed = 2\nvar b := RandomNumberGenerator.new()"), [4] as Array[int])
+	assert_eq(_rolls_in("return RandomNumberGenerator.new()"), [1] as Array[int])
+	assert_eq(_rolls_in("streams[id] = RandomNumberGenerator.new()\nstreams[id].seed = 3"), [] as Array[int])
 	assert_eq(_rolls_in("stove.seed(crossing, state)\n## randf() in a comment\nfunc seed(crossing: Crossing) -> void:"), [] as Array[int])
