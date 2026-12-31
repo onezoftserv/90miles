@@ -72,6 +72,9 @@ func _script_texts() -> PackedStringArray:
 		PauseMenu.TAKE_LINE, PauseMenu.SAVE_INSTEAD, SummaryScreen.LEFT_LAST_NOTE, SummaryScreen.CALLED_OFF_HEADING, SummaryScreen.CALLED_OFF_NOTE, RecuerdosKeeper.CALLED_OFF_CAUSE,
 		HostLostScreen.CALLED_OFF_TITLE, HostLostScreen.CALLED_OFF, HostLostScreen.CALLED_OFF_NEXT, JoinScreen.NOT_OPEN_YET, JoinScreen.PORT_AGAIN, JoinScreen.SAME_NET, LibretaEnding.HINT, LibretaEnding.HINT_KNOWN, LibretaEnding.PHONE_BACK,
 		SummaryScreen.SETS_OUT_AS, SummaryScreen.NEVER_LANDED, SummaryScreen.SETS_OUT_WITH, OficioScreen.LANDED_ONCE, OficioScreen.LANDED_TIMES, OficioScreen.NEVER_LANDED,
+		OficioScreen.CLAVE_TEXT, OficioScreen.DROP_TEXT, OficioScreen.CLAVE_LINE, ClaveScreen.HEADING, ClaveScreen.PASTE_TEXT, ClaveScreen.USE_TEXT, ClaveScreen.BACK_TEXT,
+		ClaveScreen.NOT_COUNTED, ClaveScreen.HINT, ClaveScreen.WHOLE, ClaveScreen.OTHER_SERIES, ClaveScreen.PHRASE, ClaveScreen.SLIP_GUESS, ClaveScreen.SLIP, ClaveScreen.NOTHING_COPIED,
+		LobbyScreen.TRIP_LINE, PauseMenu.CLAVE_LINE, PauseMenu.COPY_CLAVE_TEXT, PauseMenu.COPIED_CLAVE_TEXT, SummaryScreen.CLAVE_LINE,
 	]))
 	var word := RegEx.create_from_string("(?m)^(?:label|word)_text = \"([^\"]+)\"")
 	for found: RegExMatch in word.search_all(FileAccess.get_file_as_string(HUD_METERS)):

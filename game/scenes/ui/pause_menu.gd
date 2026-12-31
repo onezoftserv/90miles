@@ -13,6 +13,8 @@ extends CanvasLayer
 
 ## "Abandonar" was confirmed: the shell ends this player's run and goes to the title.
 signal abandon_confirmed
+## la-clave: writes to the clipboard. Tests replace it.
+var copy: Callable = DisplayServer.clipboard_set
 ## la-pausa-larga: "Guardar y salir" was confirmed: the shell keeps the run and goes to the title.
 signal leave_confirmed
 ## Ajustes changed the display or "Reducir destellos": the shell applies it, as on the title.
@@ -66,6 +68,10 @@ const SAVE_INSTEAD: String = "Para seguirlo otro día: «Guardar y salir»."
 const GO_QUESTION: String = "¿Salir de la partida?"
 const GO_ACTION: String = "Salir"
 const ABANDON_TEXT: String = "Abandonar viaje"
+## la-clave (ui-shell "The words to give a friend"): the run's four words and the button that copies them.
+const CLAVE_LINE: String = "Clave: %s"
+const COPY_CLAVE_TEXT: String = "Copiar la clave"
+const COPIED_CLAVE_TEXT: String = "Copiada"
 const GO_TEXT: String = "Salir de la partida"
 const LEAVE_QUESTION: String = "¿Dejar el viaje pa' después?"
 const LEAVE_LINE: String = "Cuando vuelvas, empiezas en la orilla de esta isla, sin lo que hiciste ni encontraste en ella. La salud y las cosas que perdiste no vuelven; la sed, el hambre y la energía quedan casi como cuando empezaste en ella, y lo dormido no se pierde."
@@ -118,6 +124,8 @@ var _held_before: bool = false
 @onready var controls_button: Button = %Controls
 @onready var leave_button: Button = %Leave
 @onready var abandon_button: Button = %Abandon
+@onready var clave_line: Label = %ClaveLine
+@onready var copy_button: Button = %CopyClave
 @onready var views: Control = %Views
 
 
@@ -132,6 +140,7 @@ func _ready() -> void:
 	controls_button.pressed.connect(open_controls)
 	leave_button.pressed.connect(ask_leave)
 	abandon_button.pressed.connect(ask_abandon)
+	copy_button.pressed.connect(copy_clave)
 	Input.joy_connection_changed.connect(_on_joy_connection_changed)
 
 
@@ -198,6 +207,7 @@ func open() -> bool:
 	abandon_button.text = GO_TEXT if role() == Role.CLIENT else ABANDON_TEXT
 	invite_button.visible = role() == Role.HOST and info != null and info.port > 0
 	_show_practica()
+	_show_clave()
 	# la-pantalla-responde: the menu comes up as the dark does; the focus is its own from the first frame.
 	if not visible:
 		HudPop.play(frame, HudPop.SLIDE, Vector2.DOWN)
@@ -206,6 +216,21 @@ func open() -> bool:
 	_hold(not frozen)
 	resume_button.grab_focus()
 	return true
+
+
+## la-clave: puts the message with this run's words where the player can paste it.
+func copy_clave() -> void:
+	copy.call(ShareText.clave(RunDice.number_of(session)))
+	copy_button.text = COPIED_CLAVE_TEXT
+
+
+# la-clave: the same words for everybody in the party, host or guest.
+func _show_clave() -> void:
+	var number: int = RunDice.number_of(session)
+	clave_line.visible = number != 0
+	copy_button.visible = clave_line.visible
+	copy_button.text = COPY_CLAVE_TEXT
+	clave_line.text = Habla.t(CLAVE_LINE) % Clave.words_of(number) if number != 0 else ""
 
 
 # la-practica: the row of this peer's player's levels ("Pesca 1 · Constr. 2 · ..."), read from the

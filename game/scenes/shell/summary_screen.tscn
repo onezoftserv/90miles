@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/mark_knows.png" id="4_oficio"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_pinta.png" id="5_pinta"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_quit.png" id="6_home"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_clave.png" id="9_clave"]
 
 [sub_resource type="StyleBoxEmpty" id="room_under"]
 content_margin_bottom = 1.0
@@ -153,6 +154,13 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_type_variation = &"PanelLabel"
 
+[node name="ClaveLine" type="Label" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+horizontal_alignment = 1
+
 [node name="Note" type="Label" parent="Panel/Box"]
 unique_name_in_owner = true
 visible = false
@@ -213,6 +221,13 @@ visible = false
 layout_mode = 2
 text = "Otra vez"
 icon = ExtResource("2_go")
+
+[node name="CopyClave" type="Button" parent="Panel/Box/Buttons"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Copiar la clave"
+icon = ExtResource("9_clave")
 
 [node name="Recuerdos" type="Button" parent="Panel/Box/Buttons"]
 unique_name_in_owner = true

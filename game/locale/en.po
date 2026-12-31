@@ -271,6 +271,12 @@ msgstr "Closes the game."
 msgid "Clara"
 msgstr "Light"
 
+msgid "Clave completa: %s."
+msgstr "That's a whole code: %s."
+
+msgid "Clave: %s"
+msgstr "Code: %s"
+
 msgid "Co-op de prueba"
 msgstr "Test co-op"
 
@@ -328,6 +334,9 @@ msgstr "Copy"
 msgid "Copiar invitación"
 msgstr "Copy invitation"
 
+msgid "Copiar la clave"
+msgstr "Copy the code"
+
 msgid "Copiar toc, toc"
 msgstr "Copy knock, knock"
 
@@ -351,6 +360,9 @@ msgstr "When the host reopens the run, you can join and watch."
 
 msgid "Cuando vuelvas, empiezas en la orilla de esta isla, sin lo que hiciste ni encontraste en ella. La salud y las cosas que perdiste no vuelven; la sed, el hambre y la energía quedan casi como cuando empezaste en ella, y lo dormido no se pierde."
 msgstr "When you come back, you start on this island's shore, without what you did or found on it. The health and the things you lost stay lost; your thirst, hunger and energy are almost what you last started here with, and the sleep you got still counts."
+
+msgid "Cuatro palabras, el mensaje entero de un socio o la frase que se te ocurra."
+msgstr "Four words, a friend's whole message, or any phrase you like."
 
 msgid "Cuerpo: %s"
 msgstr "Body: %s"
@@ -384,6 +396,9 @@ msgstr "Give or drop item"
 
 msgid "De Cuba a la Florida: 90 millas de mar."
 msgstr "From Cuba to Florida: 90 miles of sea."
+
+msgid "De esa frase sale un viaje. Quien la escriba igual cae en el mismo."
+msgstr "That phrase makes a run. Whoever types it the same way gets the same one."
 
 msgid "De lo aprendido, te llevas: %s."
 msgstr "Of what you learned, you keep: %s."
@@ -528,6 +543,9 @@ msgstr "That house has the same address as yours. If it is yours, send the first
 
 msgid "Esa casa tiene tu misma dirección. Si es la tuya, que escriban %s en «Unirse»."
 msgstr "That house has the same address as yours. If it is yours, have them type %s under \"Join.\""
+
+msgid "Esa clave es de la serie %d y tu juego va por la %d: las palabras son las mismas, las islas no."
+msgstr "That code is from series %d and your game is on %d. Same words, different islands."
 
 msgid "Esa dirección no está bien escrita. Son cuatro números con puntos, como 203.0.113.5."
 msgstr "That address isn't written right. It is four numbers with dots, like 203.0.113.5."
@@ -739,6 +757,9 @@ msgstr "The Virgencita had already gotten you up once this run. Miracles are rat
 msgid "La balsa"
 msgstr "The raft"
 
+msgid "La clave de este viaje: %s"
+msgstr "This run's code: %s"
+
 msgid "La conexión no ha vuelto. Si la partida sigue abierta, dale a «Conectar» otra vez: entras por donde mismo entraste."
 msgstr "Still no connection. If the game is still open, press \"Connect\" again: you get back in the way you came."
 
@@ -927,6 +948,9 @@ msgstr "None"
 
 msgid "Nadie contesta. Que allá le den a «Volver», revisen su IP, le pregunten a su router y te manden otro «Toc, toc». Si ni así, que hospede alguien más."
 msgstr "Nobody answers. Have them go back, check their IP, ask their router and send you another \"Knock, knock.\" If that fails, let somebody else host."
+
+msgid "No hay nada copiado."
+msgstr "There's nothing copied."
 
 msgid "No hay ninguna dirección copiada. Copia la invitación que te mandaron."
 msgstr "No address has been copied. Copy the invitation the host sent you."
@@ -1174,6 +1198,9 @@ msgstr "The host called it off. What you earned is yours."
 msgid "Quien hospeda no contesta. Si la partida sigue abierta, dale a «Conectar» otra vez ya. Si se cerró, espera a que la abra."
 msgstr "The host isn't answering. If the game is still open, press \"Connect\" again right away. If it closed, wait for them to open it."
 
+msgid "Quitar la clave"
+msgstr "Drop the code"
+
 msgid "Quién hizo el arte y las fuentes del juego, y con qué licencias."
 msgstr "Who made the game's art and fonts, and under which licenses."
 
@@ -1363,6 +1390,9 @@ msgstr "Keyboard"
 msgid "Temblor de pantalla"
 msgstr "Screen shake"
 
+msgid "Tengo una clave"
+msgstr "I have a code"
+
 msgid "Textos: %s"
 msgstr "Texts: %s"
 
@@ -1465,11 +1495,17 @@ msgstr "One press: the game asks it for your IP and to open to the other house w
 msgid "Un toque: señalar"
 msgstr "Quick press: point"
 
+msgid "Un viaje con clave no suma: se va por gusto."
+msgstr "A run with a code doesn't count. You go for the fun of it."
+
 msgid "Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla."
 msgstr "One person, offline: nobody waits for anybody. Survive and find a way off the island."
 
 msgid "Unirse"
 msgstr "Join"
+
+msgid "Usar"
+msgstr "Use it"
 
 msgid "Usar objeto"
 msgstr "Use item"
@@ -1524,6 +1560,9 @@ msgstr "Run %d for this party. Farthest: Cuba is still in sight."
 
 msgid "Viaje %d de este grupo. Ya llegaron %d veces."
 msgstr "Run %d for this party. They've made it %d times."
+
+msgid "Viaje con clave: %s. No suma, pero se goza."
+msgstr "Run with a code: %s. It doesn't count, but you'll enjoy it."
 
 msgid "Viaje guardado"
 msgstr "Run saved"
@@ -1771,6 +1810,12 @@ msgstr "Your first landing with somebody from the cays!"
 msgid "¡Tu viaje más rápido! Antes: %s."
 msgstr "Your fastest run to la Yuma! Before: %s."
 
+msgid "«%s» no está en la lista. Pregunta otra vez, que por teléfono se oye cualquier cosa."
+msgstr "\"%s\" isn't on the list. Ask again. Over the phone you can hear anything."
+
+msgid "«%s» no está en la lista. ¿Será «%s»?"
+msgstr "\"%s\" isn't on the list. Could it be \"%s\"?"
+
 msgid "«Atrás» del teléfono"
 msgstr "the phone's Back"
 
@@ -1785,6 +1830,9 @@ msgstr "Abandon the run?"
 
 msgid "¿Cerrar la partida?"
 msgstr "Close the game?"
+
+msgid "¿Cuál es la clave?"
+msgstr "What's the code?"
 
 msgid "¿Cómo te llamas?"
 msgstr "What's your name?"

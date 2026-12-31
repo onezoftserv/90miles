@@ -93,6 +93,8 @@ const LANDING_TUNE: StringName = &"landing_tune"
 const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
 const EXPERIENCIA_HEADING: String = "Para el próximo viaje"
 ## que-viaje-es: in place of all of it, for a run that does not count.
+## la-clave (ui-shell "The words to give a friend").
+const CLAVE_LINE: String = "La clave de este viaje: %s"
 const NOT_COUNTED: String = "Este viaje no suma. Pero lo bailao no te lo quita nadie."
 const EXPERIENCIA_UP: String = "Ayuda del mar: %d (antes %d). %s"
 ## una-meta-a-tu-alcance: a landing's, for a player who had died before the party landed.
@@ -191,6 +193,8 @@ var settings: GameSettings = null:
 			_refill_experiencia()
 ## The oficio or look window while it is open over the summary, else null.
 var window: Control = null
+## la-clave: writes to the clipboard. Tests replace it.
+var copy: Callable = DisplayServer.clipboard_set
 ## The landing card while it plays, else null.
 var ending: LibretaEnding
 ## hasta-donde-llegaste: how far the run got of the 90 miles, under the heading.
@@ -227,6 +231,8 @@ var _slot: int = 0
 @onready var album: Label = %Album
 @onready var note: Label = %Note
 @onready var restart_button: Button = %Restart
+@onready var copy_button: Button = %CopyClave
+@onready var clave_line: Label = %ClaveLine
 @onready var home_button: Button = %Home
 @onready var recuerdos_button: Button = %Recuerdos
 @onready var oficio_button: Button = %Oficio
@@ -266,6 +272,7 @@ func _ready() -> void:
 	(%Flag as TextureRect).texture = ART.marks[&"next"]
 	home_button.pressed.connect(_on_home)
 	restart_button.pressed.connect(_on_restart)
+	copy_button.pressed.connect(copy_clave)
 	ReadOn.hold(scroll, _reads_on)
 	recuerdos_button.pressed.connect(open_recuerdos)
 	oficio_button.pressed.connect(open_oficio)
@@ -282,10 +289,18 @@ func _ready() -> void:
 func _reads_on() -> bool:
 	if not _let_go or recuerdos != null or window != null or ending != null:
 		return false
-	var row: Array[Button] = [restart_button, home_button]
+	var row: Array[Button] = [restart_button, home_button, copy_button]
 	if recuerdos_button.get_parent() == restart_button.get_parent():
 		row.append_array([recuerdos_button, oficio_button, pinta_button])
 	return scroll.has_focus() or row.any(func(button: Button) -> bool: return button.has_focus())
+
+
+## la-clave: puts the message with this run's words where the player can paste it.
+func copy_clave() -> void:
+	if summary == null or summary.number == 0:
+		return
+	copy.call(ShareText.clave(summary.number))
+	copy_button.text = PauseMenu.COPIED_CLAVE_TEXT
 
 
 ## Whether the buttons take presses yet (ACCEPT_DELAY_S after the summary showed).
@@ -535,7 +550,7 @@ func _unhandled_input(event: InputEvent) -> void:
 # The pointer passes through the buttons during the gate; the focus stays where it is.
 func _hold_buttons(held: bool) -> void:
 	var filter: Control.MouseFilter = Control.MOUSE_FILTER_IGNORE if held else Control.MOUSE_FILTER_STOP
-	for button: Button in [home_button, restart_button, recuerdos_button, oficio_button, pinta_button]:
+	for button: Button in [home_button, restart_button, copy_button, recuerdos_button, oficio_button, pinta_button]:
 		button.mouse_filter = filter
 
 
@@ -579,6 +594,10 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	companions.text = Habla.t("Compañeros: %s") % format_companions(shown.companions_saved, shown.companions_lost)
 	texts.text = Habla.t("Textos: %s") % format_texts(shown.texts_found)
 	# endings-progression "Run summary totals": each shows only once there is something to count.
+	clave_line.visible = shown.number != 0
+	clave_line.text = Habla.t(CLAVE_LINE) % Clave.words_of(shown.number) if shown.number != 0 else ""
+	copy_button.visible = clave_line.visible
+	copy_button.text = PauseMenu.COPY_CLAVE_TEXT
 	companions.visible = shown.companions_saved > 0 or shown.companions_lost > 0
 	texts.visible = shown.texts_found > 0
 	_show_album(shown)

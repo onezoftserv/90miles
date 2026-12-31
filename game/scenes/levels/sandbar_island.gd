@@ -816,7 +816,9 @@ func place_pickups(session: CoopSession) -> void:
 # Host, el-cayo-real: lays the map or the compass when the run's secret puts one on this journey island.
 func _lay_secret_piece(session: CoopSession) -> void:
 	var hunt := session.get_node_or_null(NodePath(SecretHunt.NAME)) as SecretHunt
-	if hunt == null or layout.off_graph:
+	# la-clave (secret-cay "Existence roll"): a run started from a clave never holds the secret, whatever its number
+	# rolls, or a friend's lucky trip would be passed round. The secret has dice of its own: nothing else moves.
+	if hunt == null or layout.off_graph or RunKind.of(session) == RunKind.Kind.CLAVE:
 		return
 	var run_seed_value: Variant = session.world_state.get("run_seed", 0)
 	var piece: StringName = SecretRun.piece_at(run_seed_value if run_seed_value is int else 0, journey_index, hunt.tuning)

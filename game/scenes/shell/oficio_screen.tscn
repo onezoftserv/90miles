@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/shell/oficio_screen.gd" id="1_oficio"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_clave.png" id="8_clave"]
 [ext_resource type="Script" path="res://scenes/shell/oficio_scene.gd" id="2_scene"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/mark_skill.png" id="3_skill"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/mark_knows.png" id="4_knows"]
@@ -50,6 +51,14 @@ layout_mode = 2
 theme_type_variation = &"PanelHeading"
 text = "Tu oficio"
 horizontal_alignment = 1
+
+[node name="ClaveLine" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Rule" type="HSeparator" parent="Panel/Rows"]
 layout_mode = 2
@@ -208,8 +217,19 @@ size_flags_vertical = 4
 theme_type_variation = &"PanelQuiet"
 autowrap_mode = 3
 
-[node name="Back" type="Button" parent="Panel/Rows"]
-unique_name_in_owner = true
+[node name="Foot" type="HBoxContainer" parent="Panel/Rows"]
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_constants/separation = 6
+
+[node name="Clave" type="Button" parent="Panel/Rows/Foot"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Tengo una clave"
+icon = ExtResource("8_clave")
+
+[node name="Back" type="Button" parent="Panel/Rows/Foot"]
+unique_name_in_owner = true
+layout_mode = 2
 text = "Volver"

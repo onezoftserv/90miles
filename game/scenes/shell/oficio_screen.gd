@@ -17,6 +17,8 @@ extends Control
 signal closed
 ## oficio-cierto: `id` was picked (just before `closed`); a closed window with no pick sends nothing.
 signal picked(id: StringName)
+## la-clave: a clave was put in (`number`) or dropped (0) in this window.
+signal clave_changed(number: int)
 
 const HEADING: String = "Tu oficio"
 ## oficio-cierto: the heading when the window opens before a solo run.
@@ -27,6 +29,11 @@ const KIT_NOTHING: String = "Lleva: lo que tiene puesto"
 const KIT_COUNT: String = "%s ×%d"
 const ITEMS: StringName = &"items"
 const BACK_TEXT: String = "Volver"
+## la-clave (ui-shell "Tengo una clave"): the button before a solo run, and the line of the words kept.
+const CLAVE_TEXT: String = "Tengo una clave"
+const DROP_TEXT: String = "Quitar la clave"
+const CLAVE_LINE: String = "Clave: %s"
+const CLAVE_SCENE: PackedScene = preload("res://scenes/shell/clave_screen.tscn")
 ## con-los-dedos: on a phone, what the heading says once a tap shows an oficio that is not the one kept.
 const AGAIN_HEADING: String = "Toca otra vez para elegirlo"
 const KNOWS: String = "Sabe hacer: %s"
@@ -67,6 +74,13 @@ var heading_text: String = HEADING
 ## antes-de-zarpar: the oficio the window opens on, when it is not the saved one (one just won). Set
 ## before `ask`.
 var open_on: StringName = &""
+## la-clave: true where a clave can be put in (the title, before a solo run). Set before `ask`.
+var takes_clave: bool = false
+## la-clave: the number the run will have, or 0 for one of its own. Set before `ask`.
+var clave: int = 0
+## la-clave: the window the button opens, while it is open; else null.
+var clave_screen: ClaveScreen = null
+
 # On a phone, the oficio on show, which the next tap on it picks.
 var _touched: StringName = &""
 
@@ -79,6 +93,8 @@ var _touched: StringName = &""
 ## antes-de-zarpar: the landings made with the focused oficio.
 @onready var landings: Label = %Landings
 @onready var back_button: Button = %Back
+@onready var clave_button: Button = %Clave
+@onready var clave_line: Label = %ClaveLine
 @onready var place: OficioScene = %Place
 @onready var _list: VBoxContainer = %List
 @onready var _kit_items: HBoxContainer = %KitItems
@@ -144,6 +160,7 @@ func _ready() -> void:
 	heading.text = heading_text
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(close)
+	clave_button.pressed.connect(_on_clave_pressed)
 
 
 ## Shows the backgrounds, the one `source` keeps marked and focused, to whoever sits in look slot `slot`. With no look
@@ -154,6 +171,7 @@ func ask(source: GameSettings, slot: int = 0, dealt: String = "") -> void:
 	_worn = settings.pinta if settings != null and not settings.pinta.is_empty() else dealt
 	_her = Pinta.is_woman(_worn, seat)
 	heading.text = heading_text
+	_show_clave()
 	perfil = Perfil.load_from(Perfil.path_beside(source.path)) if source != null else null
 	# With no settings (a title on its own), the fresh install's background is the one marked.
 	var saved: StringName = settings.background_id if settings != null else GameSettings.DEFAULT_BACKGROUND
@@ -377,6 +395,46 @@ func pick(id: StringName) -> void:
 		settings.save()
 	picked.emit(id)
 	close()
+
+
+## la-clave: opens the window where a clave is typed, over this one.
+func ask_clave() -> void:
+	if clave_screen != null:
+		return
+	clave_screen = CLAVE_SCENE.instantiate() as ClaveScreen
+	add_child(clave_screen)
+	MenuLook.hold_behind(%Panel as Control, true)
+	clave_screen.chosen.connect(_take_clave)
+	clave_screen.closed.connect(_on_clave_closed)
+
+
+func _on_clave_pressed() -> void:
+	if clave == 0:
+		ask_clave()
+	else:
+		_take_clave(0)
+
+
+func _take_clave(number: int) -> void:
+	clave = number
+	_show_clave()
+	clave_changed.emit(clave)
+
+
+func _on_clave_closed() -> void:
+	if clave_screen == null:
+		return
+	clave_screen.queue_free()
+	clave_screen = null
+	MenuLook.hold_behind(%Panel as Control, false)
+	clave_button.grab_focus()
+
+
+func _show_clave() -> void:
+	clave_button.visible = takes_clave
+	clave_button.text = DROP_TEXT if clave != 0 else CLAVE_TEXT
+	clave_line.visible = takes_clave and clave != 0
+	clave_line.text = Habla.t(CLAVE_LINE) % Clave.words_of(clave) if clave != 0 else ""
 
 
 ## Closes keeping the background as it is.
