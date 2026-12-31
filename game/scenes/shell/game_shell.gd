@@ -113,7 +113,8 @@ var seed_source: Callable
 ## la-misma-mar: 0, or a number the run bot and tests put here to play the run's islands with other seas.
 var another_sea: int = 0
 ## que-viaje-es: the next run's `kind`, `date` and `seed` (RunKind), said by whoever starts a trip and empty
-## otherwise. `_build_run` reads and empties it, so a kind never sticks to the run after.
+## otherwise. `_build_run` reads and empties it, and a start that never gets that far empties it too, so a kind
+## never sticks to the run after.
 var next_run: Dictionary = {}
 ## The death one-liners the summary picks from (the content's unless a test sets others).
 var death_lines: DeathLines
@@ -763,6 +764,7 @@ func go_on_group() -> bool:
 	var save := group_save()
 	var kept: Dictionary = _kept_in(save)
 	if kept.is_empty() or save.in_use(kept) or NetManager.pending_request() != null:
+		next_run = {}
 		return false
 	_going_on = save.worst(kept)
 	_open_host()
@@ -916,6 +918,7 @@ func _stop_joining() -> void:
 ## join screen, which opens if it is not showing.
 func _join_target(target: NetJoinTarget) -> void:
 	_going_on = {}
+	next_run = {}
 	# irse-tambien-cuenta: the run they go into reads the profile from the disk.
 	_save_cut()
 	# The old run goes before the peer is swapped.
@@ -1022,6 +1025,7 @@ func _on_joining() -> void:
 
 # The title's line for a failed host: the reason's line, or ENet's own wording.
 func _show_host_failure() -> void:
+	next_run = {}
 	if flow != Flow.TITLE:
 		show_title()
 	var title := screen as TitleScreen
@@ -1288,6 +1292,7 @@ func go_on_solo() -> bool:
 	var save := run_save()
 	var kept: Dictionary = _kept_in(save)
 	if kept.is_empty() or save.in_use(kept):
+		next_run = {}
 		return false
 	var run: Dictionary = save.worst(kept)
 	_begin_solo(run)
@@ -1470,6 +1475,8 @@ func back_to_title() -> void:
 	_party_mile = 0
 	_party_landings = 0
 	_going_on = {}
+	# Salir while the session still opens never reached `_build_run`.
+	next_run = {}
 	if session != null:
 		session.hang_up()
 	_end_run()
