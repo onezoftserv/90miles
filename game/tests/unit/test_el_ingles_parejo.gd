@@ -65,7 +65,8 @@ func _english() -> Dictionary[String, String]:
 	# A crossing's calls keep several pairs in one array: Spanish, English, Spanish, English.
 	var pairs := RegEx.create_from_string("PackedStringArray\\(((?:\"(?:[^\"\\\\]|\\\\.)*\"(?:, )?){4,})\\)")
 	# la-clave: the 256 words are names, the same in both languages, and not pairs of Spanish and English.
-	var paths := _files(RESOURCE_ROOT, PackedStringArray([CREDITS, ClaveWords.PATH]))
+	var paths := _files(RESOURCE_ROOT, PackedStringArray([CREDITS]))
+	paths.remove_at(paths.find(ClaveWords.PATH))
 	for path: String in paths:
 		var source: String = FileAccess.get_file_as_string(path)
 		for hit: RegExMatch in field.search_all(source):

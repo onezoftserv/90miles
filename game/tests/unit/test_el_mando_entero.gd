@@ -151,3 +151,39 @@ func test_the_pixel_filter_leaves_the_window_alone() -> void:
 	assert_eq(shell._display_wanted(), fitted, "a filter is no reason to size the window")
 	shell.settings.ui_scale = 1
 	assert_ne(shell._display_wanted(), fitted, "a scale is")
+
+
+# la-clave (ui-shell "Tengo una clave"): the clave's window with a gamepad and no keyboard.
+func test_the_dpad_reaches_the_clave_and_start_takes_it() -> void:
+	(shell.screen as TitleScreen).focus_button(&"Solo")
+	await _tap(JOY_BUTTON_A)
+	var title := shell.screen as TitleScreen
+	var oficio: OficioScreen = title.oficio_screen
+	assert_not_null(oficio)
+	if oficio == null:
+		return
+	assert_has(_reached(), oficio.clave_button, "the D-pad gets to it")
+	oficio.clave_button.grab_focus()
+	await _tap(JOY_BUTTON_A)
+	var window: ClaveScreen = oficio.clave_screen
+	assert_eq(_focused(), window.field)
+	var reached := _reached()
+	for button: Button in [window.paste_button, window.back_button]:
+		assert_has(reached, button)
+	assert_true(reached.all(func(at: Control) -> bool: return window.is_ancestor_of(at)), "and stays in the window")
+	await _tap(JOY_BUTTON_A)
+	var letters: PadKeyboard = null
+	for child: Node in window.get_children():
+		if child is PadKeyboard:
+			letters = child as PadKeyboard
+	assert_not_null(letters, "A on the field opens the letters")
+	if letters == null:
+		return
+	for letter: String in "guagua mango chancleta bolero":
+		letters.write(letter)
+	await _tap(JOY_BUTTON_START)
+	assert_eq(title.clave, 1922252571, "Start is Enter")
+	assert_null(oficio.clave_screen)
+	assert_eq(_focused(), oficio.clave_button)
+	await _tap(JOY_BUTTON_A)
+	assert_eq(oficio.clave, 0, "and the same button drops it")

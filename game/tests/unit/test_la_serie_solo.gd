@@ -53,7 +53,8 @@ func _made(land: Array = [1], rest: Array = [1, 2, 3]) -> Dictionary:
 func test_the_card_names_the_series_and_every_part() -> void:
 	var card: Dictionary = await _made()
 	assert_eq(card.get("serie"), str(Serie.NUMBER))
-	assert_eq(card.keys(), ["serie"] + Array(PARTS))
+	# la-clave: "words" is the list every clave is said with: it is on the card and no number decides it.
+	assert_eq(card.keys(), ["serie"] + Array(PARTS) + ["words"])
 	assert_gt(Serie.SINCE, 20261229, "a date")
 
 
