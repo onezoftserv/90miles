@@ -247,6 +247,9 @@ const MAX_ARRIVALS: int = 2 * MAX_PLAYERS
 ## The highest island index a travel message may carry (island-generator design §6): a run's chain
 ## is far shorter, and a chain's island is generated from its index.
 const MAX_ISLAND_INDEX: int = 8
+## la-clave: the ranges of a trip the host says (`receive_trip`): a date as 99991231, a run's number of 32 bits.
+const MAX_DATE: int = 99991231
+const MAX_RUN_NUMBER: int = 0xFFFFFFFF
 ## lo-que-se-perdio: the most islands in a `history` entry, each counted once: every stop and detour
 ## several times over.
 const MAX_HISTORY: int = 32
@@ -312,6 +315,9 @@ var before_the_rest: Callable = Callable()
 ## seguir-juntos: the run the lobby goes on with, {island, day, mine, arrival} (`mine`: this player was in it;
 ## `arrival`: what KeptIsland reads, so every peer has its island made meanwhile); empty for a new one.
 var kept_run: Dictionary = {}
+## la-clave, client in a lobby: which trip is coming, {kind, date, number} (`receive_trip`); empty until the host
+## says it. The host reads its own world state (`trip_kind`, `trip_number`).
+var trip: Dictionary = {}
 ## los-viajes-del-grupo: the runs this group has ended with its host (x), the furthest mile it got to (y) and how many
 ## of them landed (z), for its lobby to say; the host tells whoever joins there.
 var group: Vector3i = Vector3i.ZERO
@@ -665,6 +671,9 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	if phase == Phase.LOBBY and not kept_run.is_empty():
 		var landing: Dictionary = kept_run["arrival"]["landing"]
 		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)), kept_run["arrival"]["seed"], landing.get("to", &""))
+	# la-clave: and which trip it is, before the lobby shows.
+	if phase == Phase.LOBBY:
+		receive_trip.rpc_id(sender, RunKind.of(self), RunKind.date(self), RunDice.number_of(self))
 	if phase == Phase.LOBBY and group.x > 0:
 		receive_group.rpc_id(sender, group.x, group.y, group.z)
 	# la-balsa-con-nombre: the lobby says which raft they are getting on.
@@ -822,6 +831,24 @@ func receive_kept_run(island_index: int, day: int, mine: bool, run_seed: int, to
 		var island: int = clampi(island_index, 1, MAX_ISLAND_INDEX)
 		var landing: Dictionary = {"to": to, "index": island} if not to.is_empty() else {}
 		kept_run = {"island": island, "day": maxi(day, 1), "mine": mine, "arrival": {"seed": run_seed, "landing": landing}}
+
+
+# la-clave (coop-networking "The party's clave"): from the host alone, and only a trip there can be.
+@rpc("authority", "call_remote", "reliable")
+func receive_trip(kind: int, date: int, number: int) -> void:
+	if _is_from_host() and kind >= 0 and kind < RunKind.Kind.size() and date >= 0 and date <= MAX_DATE \
+			and number > 0 and number <= MAX_RUN_NUMBER:
+		trip = {"kind": kind, "date": date, "number": number}
+
+
+## The kind of the trip this peer's lobby is waiting for.
+func trip_kind() -> int:
+	return RunKind.of(self) if multiplayer.is_server() else int(trip.get("kind", RunKind.Kind.NORMAL))
+
+
+## The number of the trip this peer's lobby is waiting for, or 0 while a client has not heard it.
+func trip_number() -> int:
+	return RunDice.number_of(self) if multiplayer.is_server() else int(trip.get("number", 0))
 
 
 @rpc("authority", "call_remote", "reliable")

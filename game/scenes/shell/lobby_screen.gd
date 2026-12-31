@@ -60,8 +60,11 @@ const MAX_OTHER_ADDRESSES: int = 2
 const NOBODY_COMES: String = "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión."
 const ALONE_S: float = 45.0
 const OFICIO_TEXT: String = "Tu oficio: %s"
+## la-clave (coop-networking "The party's clave"): the line everybody in the lobby reads.
+const TRIP_LINE: String = "Viaje con clave: %s. No suma, pero se goza."
 ## la-pinta: loaded when the button is pressed, never preloaded.
 const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
+const CLAVE_SCENE: String = "res://scenes/shell/clave_screen.tscn"
 ## al-bote: loaded when the button is pressed too.
 const RECUERDOS_SCENE: String = "res://scenes/shell/recuerdos_screen.tscn"
 ## al-bote: beside a friend still on the summary of the run before (the host's lobby only).
@@ -79,6 +82,8 @@ var rematch: bool = false:
 		rematch = value
 		if is_node_ready():
 			rematch_line.visible = value
+## la-clave: the window the host's button opens, while it is open; else null.
+var clave_screen: ClaveScreen = null
 ## The host's close question while it is open, else null.
 var confirm: ConfirmBox = null
 ## oficio-cierto: the install's settings (the shell sets them); without them there is no oficio row.
@@ -151,6 +156,12 @@ var _usual_note: String = ""
 @onready var oficio_button: Button = %Oficio
 @onready var pinta_button: Button = %Pinta
 @onready var recuerdos_button: Button = %Recuerdos
+@onready var trip_line: Label = %TripLine
+@onready var clave_button: Button = %Clave
+
+# la-clave: the trip coming, and whether the line under the title is a kept trip's, which stays under the trip's.
+var _trip_number: int = 0
+var _kept_line: bool = false
 
 
 func _ready() -> void:
@@ -166,6 +177,7 @@ func _ready() -> void:
 	oficio_button.pressed.connect(ask_oficio)
 	pinta_button.pressed.connect(ask_pinta)
 	recuerdos_button.pressed.connect(ask_recuerdos)
+	clave_button.pressed.connect(_on_clave_pressed)
 	_refresh_oficio()
 	_refresh_role()
 
@@ -205,7 +217,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _window_open() -> bool:
-	return oficio_screen != null or pinta_screen != null or invite_screen != null or recuerdos != null
+	return oficio_screen != null or pinta_screen != null or invite_screen != null or recuerdos != null or clave_screen != null
 
 
 ## mijo-y-mija: this player's own seat, as far as the roster has said.
@@ -392,7 +404,52 @@ func show_party(trip: int, mile: int, landings: int = 1) -> void:
 ## seguir-juntos: `text` under the heading.
 func show_line(text: String) -> void:
 	rematch_line.text = text
-	rematch_line.visible = true
+	rematch_line.visible = _trip_number == 0 or _kept_line
+
+
+## la-clave: the line of a kept trip, which shows under the trip's line too; that trip's number is its own.
+func show_kept_line(text: String) -> void:
+	_kept_line = true
+	show_line(text)
+	_refresh_role()
+
+
+## la-clave: which trip is coming. Only a clave is told.
+func show_trip(kind: int, number: int) -> void:
+	_trip_number = number if kind == RunKind.Kind.CLAVE else 0
+	trip_line.visible = _trip_number != 0
+	trip_line.text = Habla.t(TRIP_LINE) % Clave.words_of(_trip_number) if _trip_number != 0 else ""
+	if _trip_number != 0 and not _kept_line:
+		rematch_line.visible = false
+	_refresh_role()
+
+
+## la-clave: the host's button: a clave goes in, or the one that is in goes out.
+func _on_clave_pressed() -> void:
+	if _trip_number != 0:
+		clave_chosen.emit(0)
+	else:
+		ask_clave()
+
+
+## la-clave: opens the window where a clave is typed, over the lobby.
+func ask_clave() -> void:
+	if _window_open():
+		return
+	clave_screen = (load(CLAVE_SCENE) as PackedScene).instantiate() as ClaveScreen
+	add_child(clave_screen)
+	MenuLook.hold_behind(panel, true)
+	clave_screen.chosen.connect(func(number: int) -> void: clave_chosen.emit.call_deferred(number))
+	clave_screen.closed.connect(_on_clave_closed)
+
+
+func _on_clave_closed() -> void:
+	if clave_screen == null:
+		return
+	clave_screen.queue_free()
+	clave_screen = null
+	MenuLook.hold_behind(panel, false)
+	clave_button.grab_focus()
 
 
 # The host's "Cerrar partida" asks first while anyone else is aboard; a client's (or an opening
@@ -443,6 +500,10 @@ func _add_row(text: String, free: bool = false) -> void:
 		row.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	HudStyle.keep_rows(row)
 	_rows.add_child(row)
+
+
+## la-clave: the host put in the clave of `number`, or took the one there was out (0).
+signal clave_chosen(number: int)
 
 
 ## la-pinta: the player picked a new look in the lobby (already saved); the shell tells the host.
@@ -540,6 +601,8 @@ func _refresh_role() -> void:
 		return
 	var host_view: bool = is_host and not _opening
 	start_button.visible = host_view
+	clave_button.visible = host_view and not _kept_line
+	clave_button.text = OficioScreen.DROP_TEXT if _trip_number != 0 else OficioScreen.CLAVE_TEXT
 	note.visible = host_view
 	address_row.visible = host_view and not addresses.text.is_empty()
 	other_addresses.visible = host_view and _has_others

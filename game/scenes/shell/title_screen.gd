@@ -130,6 +130,8 @@ var _group_waits: String = ""
 # el-que-se-va-primero: what "Unirse" says of the run left as a guest, and whether hosting still has to ask.
 var _guest_waits: String = ""
 var _guest_line: String = ""
+## la-clave: the number of the clave put in before a solo run, or 0; the shell gives it to the trip.
+var clave: int = 0
 # oficio-cierto: the open oficio window had a pick, so its closing asks for the solo run.
 var _oficio_picked: bool = false
 # aunque-se-vaya-la-luz: the kept run (its last save) the player has said may go.
@@ -404,6 +406,9 @@ func ask_oficio() -> void:
 	_show_menu(false)
 	oficio_screen = OFICIO_SCENE.instantiate() as OficioScreen
 	oficio_screen.heading_text = OficioScreen.START_HEADING
+	oficio_screen.takes_clave = true
+	oficio_screen.clave = clave
+	oficio_screen.clave_changed.connect(func(number: int) -> void: clave = number)
 	add_child(oficio_screen)
 	oficio_screen.picked.connect(_on_oficio_picked)
 	oficio_screen.closed.connect(_on_oficio_closed)

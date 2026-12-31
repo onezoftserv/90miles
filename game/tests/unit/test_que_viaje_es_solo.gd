@@ -351,3 +351,41 @@ func test_solo_no_cross_stands_in_a_clave_and_a_friends_line_is_written() -> voi
 	_full(lay)
 	_start(Kind.NORMAL)
 	assert_not_null(AnimoPlaces.of(_shell.session)._own_cross, "and the normal run finds it")
+
+
+func test_solo_a_start_that_never_begins_leaves_no_trip_for_the_next() -> void:
+	_start(Kind.NORMAL)
+	_shell.back_to_title()
+	var fake := FakeNetBackend.make()
+	NetManager.use_backend(fake)
+	var asked: Dictionary = {"kind": Kind.CLAVE, "seed": SEED + 1}
+	var starts: Array[Callable] = [
+		# Hosting that fails after a wait, one that is refused at once, and Salir while it still opens.
+		func() -> void:
+			fake.refuse_host = NetFailure.Reason.NOT_SIGNED_IN
+			fake.defer_frames = 2
+			_shell.start_host()
+			assert_true(await wait_until(func() -> bool: return _shell.flow == GameShell.Flow.TITLE, 3.0)),
+		func() -> void:
+			fake.refuse_host = NetFailure.Reason.NOT_SIGNED_IN
+			fake.defer_frames = 0
+			_shell.start_host(),
+		func() -> void:
+			fake.refuse_host = NetFailure.Reason.NONE
+			fake.answer = false
+			_shell.start_host()
+			_shell.back_to_title(),
+		# Nothing kept to go on with.
+		func() -> void: assert_false(_shell.go_on_solo()),
+	]
+	for start: Callable in starts:
+		_shell.next_run = asked.duplicate()
+		await start.call()
+		assert_eq(_shell.next_run, {}, "emptied")
+		_shell.start_solo()
+		assert_eq(RunKind.of(_shell.session), Kind.NORMAL)
+		assert_eq(RunDice.number_of(_shell.session), SEED)
+		_shell.back_to_title()
+	NetManager.leave()
+	NetManager.use_backend(null)
+	FakeNetBackend.reset()

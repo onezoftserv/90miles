@@ -31,6 +31,8 @@ var best_mile_before: int = 0
 ## la-balsa-con-nombre: the raft's name with its number, "" for none.
 var raft_name: String = ""
 var days: int = 1
+## la-clave: the run's number, which the summary says in four words; 0 for none.
+var number: int = 0
 var length_s: float = 0.0
 ## tu-mejor-viaje: for a landing this peer's player lived, their shortest one before it (0: none), and whether it is
 ## their first with somebody picked up on a cay, after landing without.
@@ -154,6 +156,7 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	made.length_s = run_length_s
 	made._told = session.world_state.get(CoopSession.TOLD_KEY, PackedStringArray()).duplicate()
 	var run_seed: int = session.world_state["run_seed"] if session.world_state.get("run_seed") is int else 0
+	made.number = run_seed
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	var travel := IslandTravel.of(session)
 	for peer_id: int in session.peer_ids():

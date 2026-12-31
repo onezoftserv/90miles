@@ -72,6 +72,9 @@ func make(land_numbers: Array, rest_numbers: Array, tree: SceneTree = null) -> P
 			push_error("serie: the part '%s' read nothing" % part[0])
 			return PackedStringArray()
 		lines.append("%s %d %s" % [part[0], part[1], "\n".join(values).sha256_text().substr(0, HASH_DIGITS)])
+	# la-clave: the list every clave is said with. No number decides it; serie.py refuses a card in which it moved.
+	var words: PackedStringArray = ClaveWords.standard().words
+	lines.append("words %d %s" % [words.size(), " ".join(words).sha256_text().substr(0, HASH_DIGITS)])
 	return lines
 
 

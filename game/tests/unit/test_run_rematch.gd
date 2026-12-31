@@ -25,7 +25,7 @@ func _rematch_beside(session: CoopSession) -> Array:
 	rematch.name = "Rematch"
 	session.get_parent().add_child(rematch)
 	var calls: Array[int] = [0]
-	rematch.called.connect(func() -> void: calls[0] += 1)
+	rematch.called.connect(func(_again: bool) -> void: calls[0] += 1)
 	return [rematch, calls]
 
 
@@ -33,9 +33,9 @@ func test_offline_sends_nothing() -> void:
 	var rematch := RunRematch.new()
 	add_child_autofree(rematch)
 	var calls: Array[int] = [0]
-	rematch.called.connect(func() -> void: calls[0] += 1)
+	rematch.called.connect(func(_again: bool) -> void: calls[0] += 1)
 	assert_false(rematch.call_party(), "solo has no rematch")
-	rematch.begin()
+	rematch.begin(true)
 	assert_eq(calls[0], 0, "and acts on no call")
 
 
@@ -65,8 +65,8 @@ func test_a_call_not_from_the_host_is_ignored() -> void:
 	var host_side := _rematch_beside(host)
 	var client_side := _rematch_beside(client)
 	# A local call has no sender: not the host's.
-	(client_side[0] as RunRematch).begin()
-	(host_side[0] as RunRematch).begin()
+	(client_side[0] as RunRematch).begin(true)
+	(host_side[0] as RunRematch).begin(true)
 	assert_eq((client_side[1] as Array[int])[0], 0, "a client acts only on the host's call")
 	assert_eq((host_side[1] as Array[int])[0], 0, "the host never acts on a call")
 

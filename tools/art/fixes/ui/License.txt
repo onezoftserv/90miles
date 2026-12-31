@@ -11,3 +11,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: app_icon.png (64x64: the raft under a patched sail with a 90 on it, a balsero in a straw hat, the low sun and a fin; painted by tools/art/app_icon.py from palette colours alone; a re-run writes the same bytes), copied to game/assets/art/ui/
+
+Work: 90 Millas clave (la-clave)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: menu_clave.png (11x11) and clave_fichas.png (6 cells of 11x9), painted by clave.py and hoy.py of docs/v2/art/painters from palette colours alone, copied to game/assets/art/ui/

@@ -354,7 +354,7 @@ func _watch_network() -> void:
 		return
 	var lobby := shell.screen as LobbyScreen
 	# A window over the lobby keeps its focus, and what is being written in it: later, then.
-	if lobby != null and (lobby.invite_screen != null or lobby.pinta_screen != null or lobby.oficio_screen != null or lobby.confirm != null):
+	if lobby != null and (lobby.invite_screen != null or lobby.pinta_screen != null or lobby.oficio_screen != null or lobby.clave_screen != null or lobby.confirm != null):
 		return
 	info.addresses = now
 	if lobby != null:

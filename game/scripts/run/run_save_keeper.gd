@@ -234,11 +234,15 @@ func save(open: bool = true, behind: bool = false) -> bool:
 		return false
 	file.about = RunKind.facts_of(travel.session)
 	# que-viaje-es: saving moves the file before to the backup, and a copy from before kinds, unable to read this
-	# run's, would fall back on that one and offer a trip that was given up.
-	if not _cleared:
+	# run's, would fall back on that one and offer a trip that was given up. So the first save of a run that is not
+	# normal is waited for, and the older ones go only once it is on the disk: with a disk that refuses, the run
+	# kept before stays.
+	if not _cleared and RunKind.of(travel.session) != RunKind.Kind.NORMAL:
+		if not file.write(_arrival, _cost(), open):
+			return false
+		file.forget_older()
 		_cleared = true
-		if RunKind.of(travel.session) != RunKind.Kind.NORMAL and file.read().get("format") == RunSave.FORMAT:
-			file.forget()
+		return true
 	if behind:
 		file.write_behind(_arrival, _cost())
 		return true

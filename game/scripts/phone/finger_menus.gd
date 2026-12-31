@@ -71,7 +71,7 @@ static var _themes: Dictionary[float, Theme] = {}
 
 ## Whether `node` is a window that is laid out for fingers.
 static func knows(node: Node) -> bool:
-	return node is NamePrompt or node is ConfirmBox or node is OficioScreen or node is PintaScreen or node is InviteScreen or node is TocTocScreen \
+	return node is NamePrompt or node is ConfirmBox or node is ClaveScreen or node is OficioScreen or node is PintaScreen or node is InviteScreen or node is TocTocScreen \
 			or node is RecuerdosScreen or node is SummaryScreen or node is LibretaEnding or node is ReportScreen \
 			or node is SettingsScreen or node is SoundScreen or node is ComfortScreen or node is JoinScreen \
 			or node is CreditsScreen or node is HostLostScreen \
@@ -89,6 +89,8 @@ static func lay_out(screen: Node) -> void:
 		_name(screen as NamePrompt)
 	elif screen is ConfirmBox:
 		_question(screen as ConfirmBox)
+	elif screen is ClaveScreen:
+		_clave(screen as ClaveScreen)
 	elif screen is OficioScreen:
 		_oficio(screen as OficioScreen)
 	elif screen is PintaScreen:
@@ -216,6 +218,12 @@ static func _question(screen: ConfirmBox) -> void:
 		_foot(button)
 
 
+static func _clave(screen: ClaveScreen) -> void:
+	_middle(screen.panel, ClaveScreen.WIDTH_LARGE)
+	for button: Button in [screen.paste_button, screen.use_button, screen.back_button]:
+		_foot(button)
+
+
 static func _oficio(screen: OficioScreen) -> void:
 	_page(screen.get_node(^"%Panel") as Control)
 	var list := screen.get_node(^"%List") as Control
@@ -223,6 +231,7 @@ static func _oficio(screen: OficioScreen) -> void:
 	scrolled(list)
 	scrolled(screen.get_node(^"%About") as Control, true)
 	_foot(screen.back_button)
+	_foot(screen.clave_button)
 
 
 static func _pinta(screen: PintaScreen) -> void:
@@ -352,7 +361,8 @@ static func _summary(screen: SummaryScreen) -> void:
 	if not TouchNames.on:
 		# The doors stand one over another here, so up and down go to them.
 		_read_on(screen.scroll)
-	var buttons: Array[Button] = [screen.recuerdos_button, screen.oficio_button, screen.pinta_button]
+	# la-clave: "Copiar la clave" with them: beside "Otra vez" and the goal there is no room for it.
+	var buttons: Array[Button] = [screen.copy_button, screen.recuerdos_button, screen.oficio_button, screen.pinta_button]
 	# With none of them the list has that room too.
 	var shows := func() -> void: doors.visible = buttons.any(func(door: Button) -> bool: return door.visible)
 	for door: Button in buttons:
@@ -549,7 +559,7 @@ static func _pause(menu: PauseMenu) -> void:
 	box.add_theme_constant_override(&"separation", GAP * 2)
 	for doors: Array in [
 		[menu.libreta_button, menu.map_button, menu.invite_button], [menu.settings_button, menu.controls_button],
-		[menu.leave_button, menu.abandon_button],
+		[menu.copy_button], [menu.leave_button, menu.abandon_button],
 	]:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override(&"separation", GAP * 2)
@@ -565,7 +575,7 @@ static func _lobby(screen: LobbyScreen) -> void:
 	if not TouchNames.on:
 		# A host alone, with three friends to call for and the words about Windows, filled more than the picture.
 		(screen.get_node(^"Panel/Box") as BoxContainer).add_theme_constant_override(&"separation", GAP)
-	for button: Button in [screen.copy_button, screen.invite_button, screen.oficio_button, screen.pinta_button, screen.recuerdos_button, screen.start_button, screen.leave_button]:
+	for button: Button in [screen.copy_button, screen.invite_button, screen.oficio_button, screen.pinta_button, screen.recuerdos_button, screen.start_button, screen.leave_button, screen.clave_button]:
 		_foot(button)
 	# The other addresses beside the button too, in the height it has anyway: with a journey to go on with and three
 	# friends who still read what they won, the window was taller than the picture.
@@ -581,9 +591,13 @@ static func _lobby(screen: LobbyScreen) -> void:
 	_move(screen.knock, screen.note_row)
 	screen.note_row.move_child(screen.knock, 0)
 	screen.knock.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# la-clave: and the clave's button in the row of "Empezar viaje", for a row of its own is taller than the picture.
+	_move(screen.clave_button, screen.start_button.get_parent())
+	screen.start_button.get_parent().move_child(screen.clave_button, 1)
 	var journey_waits: Array[bool] = [false]
 	var one: Callable = func() -> void:
-		screen.note.visible = screen.start_button.visible and not screen.knock.visible
+		# la-clave: the note also gives its place to the trip's line.
+		screen.note.visible = screen.start_button.visible and not screen.knock.visible and not (TouchNames.on and screen.trip_line.visible)
 		# A computer's rows leave room for both.
 		if TouchNames.on and screen.knock.visible and screen.rematch_line.visible:
 			journey_waits[0] = true
@@ -591,7 +605,7 @@ static func _lobby(screen: LobbyScreen) -> void:
 		elif journey_waits[0] and not screen.knock.visible:
 			journey_waits[0] = false
 			screen.rematch_line.show()
-	for line: Label in [screen.knock, screen.note, screen.rematch_line]:
+	for line: Label in [screen.knock, screen.note, screen.rematch_line, screen.trip_line]:
 		line.visibility_changed.connect(one)
 
 

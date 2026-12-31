@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_quit.png" id="5_leave"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_pinta.png" id="9_pinta"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_recuerdos.png" id="10_recuerdos"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_clave.png" id="11_clave"]
 
 [node name="LobbyScreen" type="Control"]
 layout_mode = 3
@@ -39,6 +40,16 @@ layout_mode = 2
 theme_type_variation = &"PanelHeading"
 text = "A bordo"
 horizontal_alignment = 1
+
+[node name="TripLine" type="Label" parent="Panel/Box"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(368, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PanelLabel"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="RematchLine" type="Label" parent="Panel/Box"]
 unique_name_in_owner = true
@@ -163,6 +174,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Recuerdos"
 icon = ExtResource("10_recuerdos")
+
+[node name="Clave" type="Button" parent="Panel/Box/Choices"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 26)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Tengo una clave"
+icon = ExtResource("11_clave")
 
 [node name="Buttons" type="HBoxContainer" parent="Panel/Box/Choices"]
 unique_name_in_owner = true

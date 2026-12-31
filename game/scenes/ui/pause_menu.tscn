@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_settings.png" id="k_menu_settings"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_controls.png" id="k_menu_controls"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_leave.png" id="k_menu_leave"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/menu_clave.png" id="k_menu_clave"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/menu_abandon.png" id="k_menu_abandon"]
 
 [node name="PauseMenu" type="CanvasLayer"]
@@ -73,6 +74,12 @@ layout_mode = 2
 theme_type_variation = &"HudQuiet"
 horizontal_alignment = 1
 
+[node name="ClaveLine" type="Label" parent="Frame/Window/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+
 [node name="Resume" type="Button" parent="Frame/Window/Box"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -114,6 +121,14 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Controles"
 icon = ExtResource("k_menu_controls")
+alignment = 0
+
+[node name="CopyClave" type="Button" parent="Frame/Window/Box"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "Copiar la clave"
+icon = ExtResource("k_menu_clave")
 alignment = 0
 
 [node name="Leave" type="Button" parent="Frame/Window/Box"]

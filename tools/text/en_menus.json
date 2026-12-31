@@ -606,5 +606,21 @@
 "Si %s guardó el viaje que llevan juntos (isla %d), que lo abra en su juego. Tú entras por aquí.": "If %s saved the run you share (island %d), have them open it in their game. You join from here.",
 "¿Hospedar otro viaje?": "Host another run?",
 "¿No entra nadie? Busca en Windows «Permitir una aplicación a través del Firewall» y marca 90 Millas. Y tengan todos la misma versión.": "Nobody getting in? Search Windows for \"Allow an app through Windows Firewall\" and check 90 Millas. And make sure you all have the same version.",
-"¿Salir de la partida?": "Leave the game?"
+"¿Salir de la partida?": "Leave the game?",
+"Tengo una clave": "I have a code",
+"Quitar la clave": "Drop the code",
+"Clave: %s": "Code: %s",
+"¿Cuál es la clave?": "What's the code?",
+"Usar": "Use it",
+"Un viaje con clave no suma: se va por gusto.": "A run with a code doesn't count. You go for the fun of it.",
+"Cuatro palabras, el mensaje entero de un socio o la frase que se te ocurra.": "Four words, a friend's whole message, or any phrase you like.",
+"Clave completa: %s.": "That's a whole code: %s.",
+"Esa clave es de la serie %d y tu juego va por la %d: las palabras son las mismas, las islas no.": "That code is from series %d and your game is on %d. Same words, different islands.",
+"De esa frase sale un viaje. Quien la escriba igual cae en el mismo.": "That phrase makes a run. Whoever types it the same way gets the same one.",
+"«%s» no está en la lista. ¿Será «%s»?": "\"%s\" isn't on the list. Could it be \"%s\"?",
+"«%s» no está en la lista. Pregunta otra vez, que por teléfono se oye cualquier cosa.": "\"%s\" isn't on the list. Ask again. Over the phone you can hear anything.",
+"No hay nada copiado.": "There's nothing copied.",
+"Viaje con clave: %s. No suma, pero se goza.": "Run with a code: %s. It doesn't count, but you'll enjoy it.",
+"Copiar la clave": "Copy the code",
+"La clave de este viaje: %s": "This run's code: %s"
 }

@@ -113,7 +113,8 @@ var seed_source: Callable
 ## la-misma-mar: 0, or a number the run bot and tests put here to play the run's islands with other seas.
 var another_sea: int = 0
 ## que-viaje-es: the next run's `kind`, `date` and `seed` (RunKind), said by whoever starts a trip and empty
-## otherwise. `_build_run` reads and empties it, so a kind never sticks to the run after.
+## otherwise. `_build_run` reads and empties it, and a start that never gets that far empties it too, so a kind
+## never sticks to the run after.
 var next_run: Dictionary = {}
 ## The death one-liners the summary picks from (the content's unless a test sets others).
 var death_lines: DeathLines
@@ -431,7 +432,10 @@ func show_title() -> void:
 	apply_own_look()
 	# oficio-cierto: "Jugar a solas" asks the oficio first and keeps it in these settings.
 	title.settings = settings
-	title.solo_requested.connect(_load.bind(start_solo))
+	title.solo_requested.connect(func() -> void:
+		# la-clave: the trip the player brought words for, if they did.
+		next_run = _clave_run(title.clave)
+		_load(start_solo))
 	title.host_requested.connect(_load.bind(start_host))
 	title.join_requested.connect(show_join)
 	title.recuerdos_requested.connect(show_recuerdos)
@@ -763,6 +767,7 @@ func go_on_group() -> bool:
 	var save := group_save()
 	var kept: Dictionary = _kept_in(save)
 	if kept.is_empty() or save.in_use(kept) or NetManager.pending_request() != null:
+		next_run = {}
 		return false
 	_going_on = save.worst(kept)
 	_open_host()
@@ -800,6 +805,7 @@ func show_lobby(is_host: bool) -> void:
 			session.change_pinta(_own_pinta()))
 	lobby.raft_changed.connect(_on_raft_changed)
 	lobby.follow_raft(session.run_record)
+	lobby.show_trip(session.trip_kind(), session.trip_number())
 	lobby.own_id = session.multiplayer.get_unique_id()
 	lobby.show_roster(session.roster, CoopSession.HOST_ID, session.looks_aboard(), session.reading)
 	apply_own_look()
@@ -815,7 +821,17 @@ func show_lobby(is_host: bool) -> void:
 		if not note.is_empty() and not TouchNames.on:
 			lobby.note.text = note
 		lobby.start_requested.connect(_begin_party_run)
+		lobby.clave_chosen.connect(_on_lobby_clave)
 	lobby.back_requested.connect(back_to_title)
+
+
+# la-clave (coop-networking "The party's clave"): the host's lobby put a clave in, or took it out (0). The lobby is
+# made again with the new number, on the connections there are.
+func _on_lobby_clave(number: int) -> void:
+	if flow != Flow.LOBBY or not _going_on.is_empty():
+		return
+	next_run = _clave_run(number)
+	_rematch()
 
 
 # quien-toca: the lobby is where the host waits for friends, so that is where it reads who could not come in.
@@ -863,7 +879,7 @@ func _show_kept_run(lobby: LobbyScreen) -> void:
 		KeptIsland.make(session.kept_run["arrival"])
 	if session.kept_run["mine"]:
 		lobby.settings = null
-	lobby.show_line(line)
+	lobby.show_kept_line(line)
 	lobby.start_button.text = LobbyScreen.GO_ON
 
 
@@ -916,6 +932,7 @@ func _stop_joining() -> void:
 ## join screen, which opens if it is not showing.
 func _join_target(target: NetJoinTarget) -> void:
 	_going_on = {}
+	next_run = {}
 	# irse-tambien-cuenta: the run they go into reads the profile from the disk.
 	_save_cut()
 	# The old run goes before the peer is swapped.
@@ -1022,6 +1039,7 @@ func _on_joining() -> void:
 
 # The title's line for a failed host: the reason's line, or ENet's own wording.
 func _show_host_failure() -> void:
+	next_run = {}
 	if flow != Flow.TITLE:
 		show_title()
 	var title := screen as TitleScreen
@@ -1288,6 +1306,7 @@ func go_on_solo() -> bool:
 	var save := run_save()
 	var kept: Dictionary = _kept_in(save)
 	if kept.is_empty() or save.in_use(kept):
+		next_run = {}
 		return false
 	var run: Dictionary = save.worst(kept)
 	_begin_solo(run)
@@ -1311,6 +1330,19 @@ func group_save() -> PartySave:
 	return PartySave.new(Perfil.path_beside(settings_path))
 
 
+# la-clave: what `next_run` says for the trip of a clave's `number`; nothing for 0, a run of its own.
+static func _clave_run(number: int) -> Dictionary:
+	return {"kind": RunKind.Kind.CLAVE, "seed": number} if number != 0 else {}
+
+
+# la-clave (design D8): what "Otra vez" starts after the run there is: the same trip when it was a clave. (A run
+# given up leaves a summary only when it counts, so no clave is started again with no session.)
+func _trip_again() -> Dictionary:
+	if session == null:
+		return {}
+	return _clave_run(RunDice.number_of(session) if RunKind.of(session) == RunKind.Kind.CLAVE else 0)
+
+
 # Straight into a solo run: a new one, or (`going_on`) the kept one's first moment.
 func _begin_solo(going_on: Dictionary) -> void:
 	_request = null
@@ -1328,8 +1360,10 @@ func _begin_solo(going_on: Dictionary) -> void:
 
 ## "Otra vez": a clean solo run from the summary. The old run ends before the peer is swapped.
 func _restart_solo() -> void:
+	var again: Dictionary = _trip_again()
 	_close_cut()
 	_end_run()
+	next_run = again
 	start_solo()
 
 
@@ -1341,13 +1375,18 @@ func _restart_solo() -> void:
 func _rematch() -> void:
 	if session == null or not session.multiplayer.is_server():
 		return
-	turn_page()
-	var kept_looks: Dictionary[int, int] = session.look_slots()
+	# la-clave (design D7): a lobby is made again when its host puts a clave in or takes it out. Nobody has a body
+	# there, so the seats are the ones the lobby kept; and a party that has not played is not told of another trip.
+	var again: bool = flow != Flow.LOBBY
+	if again:
+		turn_page()
+		next_run = _trip_again()
+		_rematch_lobby = true
+	var kept_looks: Dictionary[int, int] = session.look_slots() if again else session.carried_looks.duplicate()
 	# cual-es-cual: and by player, for whoever left at the summary or whose line drops on the way.
 	var kept_places: Dictionary[String, int] = session.looks_away.duplicate()
 	_end_run()
-	_rematch_lobby = true
-	rematch.call_party()
+	rematch.call_party(again)
 	_on_hosting(kept_looks, kept_places)
 
 
@@ -1356,14 +1395,15 @@ func _rematch() -> void:
 # on the Rematch node, not on the session being freed. The new session joins again on the same
 # connection, with the same name and player id. The lobby shows at once, its list empty until the
 # host answers; that also leaves Flow.RUN, so a run the host starts at once is entered with its HUD.
-func _on_rematch_called() -> void:
+func _on_rematch_called(again: bool) -> void:
 	if session == null or session.multiplayer.is_server():
 		return
-	_rematch_lobby = true
-	MenuSounds.say(MenuSoundTuning.Said.CALLED)
+	if again:
+		_rematch_lobby = true
+		MenuSounds.say(MenuSoundTuning.Said.CALLED)
 	# al-bote: whoever is still reading how it went keeps their summary up, and goes when they are done.
 	var reading: SummaryScreen = screen as SummaryScreen if flow == Flow.SUMMARY else null
-	if reading == null:
+	if reading == null and again:
 		turn_page()
 	_on_joining()
 	if reading == null:
@@ -1470,6 +1510,8 @@ func back_to_title() -> void:
 	_party_mile = 0
 	_party_landings = 0
 	_going_on = {}
+	# Salir while the session still opens never reached `_build_run`.
+	next_run = {}
 	if session != null:
 		session.hang_up()
 	_end_run()

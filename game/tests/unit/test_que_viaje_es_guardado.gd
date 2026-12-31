@@ -123,6 +123,26 @@ func test_solo_a_clave_over_a_kept_run_leaves_no_older_one_to_fall_back_on() -> 
 	assert_false(_v1_offers(save), "nor the run that was given up, out of the backup")
 
 
+func test_solo_a_clave_the_disk_refuses_leaves_the_run_kept_before() -> void:
+	_start(Kind.NORMAL)
+	await _put_down_on_the_third_island()
+	var save := _shell.run_save()
+	# A folder where the save is written first, with something in it: the disk takes nothing.
+	var blocked: String = ProjectSettings.globalize_path(save.path + SafeConfig.TMP)
+	DirAccess.make_dir_absolute(blocked)
+	FileAccess.open(blocked.path_join("lleno"), FileAccess.WRITE).store_string("x")
+	_start(Kind.CLAVE)
+	await wait_process_frames(3)
+	var keeper := RunSaveKeeper.of(_shell.session)
+	assert_false(keeper.save(true, true), "refused")
+	assert_eq(save.read().get("format"), RunSave.FORMAT, "the run kept before is still there")
+	DirAccess.remove_absolute(blocked.path_join("lleno"))
+	DirAccess.remove_absolute(blocked)
+	assert_true(keeper.save(true, true))
+	assert_eq(save.read().get("format"), RunSave.KIND_FORMAT, "once the disk takes it")
+	assert_false(_v1_offers(save), "and nothing older is left to fall back on")
+
+
 func test_a_partys_clave_is_kept_as_a_clave() -> void:
 	NetManager.start_solo()
 	_parties = ShellHarness.new(self)

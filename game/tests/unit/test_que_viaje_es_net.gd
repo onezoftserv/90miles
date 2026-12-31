@@ -123,3 +123,19 @@ func test_whoever_joins_half_way_knows_the_trip() -> void:
 		return late.flow == GameShell.Flow.RUN and late.session != null and late.session.body(shells.peer_id(late)) != null, ShellHarness.LOAD_S))
 	assert_eq(RunKind.of(late.session), Kind.DAILY)
 	assert_eq(RunKind.date(late.session), DATE)
+
+
+func test_a_dead_guest_of_a_clave_is_told_it_does_not_count() -> void:
+	var host := _host(Kind.CLAVE)
+	var guest := await shells.join_lobby("Papo")
+	assert_not_null(guest)
+	if guest == null:
+		return
+	assert_true(await shells.begin_run())
+	_guests_body(host, guest).meters.dead = true
+	var own: PlayerBody = guest.session.body(shells.peer_id(guest))
+	assert_true(await shells.wait(func() -> bool: return own.meters.dead))
+	var menu: PauseMenu = guest.hud.pause_menu
+	menu.open()
+	menu.ask_abandon()
+	assert_eq((menu.view as ConfirmBox).line.text, Habla.t(PauseMenu.ABANDON_LINE_UNCOUNTED))

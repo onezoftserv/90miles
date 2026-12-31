@@ -1,0 +1,110 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/shell/clave_screen.gd" id="1_clave"]
+
+[node name="ClaveScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_clave")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.4)
+
+[node name="Panel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(358, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -179.0
+offset_right = 179.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelHeading"
+text = "¿Cuál es la clave?"
+horizontal_alignment = 1
+
+[node name="Rule" type="HSeparator" parent="Panel/Rows"]
+layout_mode = 2
+
+[node name="Inset" type="MarginContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_right = 6
+
+[node name="Written" type="VBoxContainer" parent="Panel/Rows/Inset"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Field" type="LineEdit" parent="Panel/Rows/Inset/Written"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Read" type="HBoxContainer" parent="Panel/Rows/Inset/Written"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Cells" type="HBoxContainer" parent="Panel/Rows/Inset/Written/Read"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 2
+
+[node name="Line" type="Label" parent="Panel/Rows/Inset/Written/Read"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PanelLabel"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Paste" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "Pegar"
+
+[node name="Use" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "Usar"
+
+[node name="Back" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+text = "Volver"
+
+[node name="Quiet" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelQuiet"
+text = "Un viaje con clave no suma: se va por gusto."
+horizontal_alignment = 1
+autowrap_mode = 3
