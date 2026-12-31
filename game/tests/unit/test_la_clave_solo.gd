@@ -6,6 +6,7 @@ extends GutTest
 const SHELL: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const CLAVE: PackedScene = preload("res://scenes/shell/clave_screen.tscn")
 const SUMMARY: PackedScene = preload("res://scenes/shell/summary_screen.tscn")
+const OFICIO: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
 const LOBBY: PackedScene = preload("res://scenes/shell/lobby_screen.tscn")
 const SEED: int = 7
 const NAMED: String = "guagua mango chancleta bolero"
@@ -375,8 +376,57 @@ func test_solo_the_summary_fits_with_every_button() -> void:
 			screen.perfil = Perfil.new(Perfil.path_beside(_path))
 			screen.settings = GameSettings.new(_path)
 			screen.show_summary(made, "Otra vez")
+			assert_eq(screen.copy_button.mouse_filter, Control.MOUSE_FILTER_IGNORE, "held with the others as it comes up")
 			await wait_process_frames(30)
 			assert_true(VIEW.encloses(screen.panel.get_global_rect()), "%s summary: %s" % [what, screen.panel.get_global_rect()])
 			for button: Button in [screen.restart_button, screen.copy_button, screen.home_button]:
 				assert_true(button.is_visible_in_tree() and VIEW.encloses(button.get_global_rect()), "%s %s: %s" % [what, button.name, button.get_global_rect()])
 			screen.free()
+
+
+func test_solo_the_oficio_window_and_the_fullest_lobbies_fit() -> void:
+	var friends: Dictionary[int, String] = {1: "Wwwwwwwwwwwwwwww", 5: "Wwwwwwwwwwwwwwww 2", 6: "Dayana", 7: "Yoel"}
+	for phone: bool in [false, true]:
+		TouchNames.on = phone
+		for language: String in ["es", "en"]:
+			Habla.set_locale(language)
+			var what: String = "%s %s" % ["phone" if phone else "computer", language]
+			var oficio := OFICIO.instantiate() as OficioScreen
+			oficio.heading_text = OficioScreen.START_HEADING
+			oficio.takes_clave = true
+			oficio.clave = Clave.read(WIDEST)["number"]
+			if phone:
+				oficio.ready.connect(FingerMenus.lay_out.bind(oficio), CONNECT_ONE_SHOT)
+			add_child_autofree(oficio)
+			oficio.ask(GameSettings.new(_path))
+			for id: StringName in oficio.ids:
+				oficio.describe(id)
+				await wait_process_frames(3)
+				var paper: Rect2 = (oficio.get_node(^"%Panel") as Control).get_global_rect()
+				assert_true(VIEW.encloses(paper), "%s oficio %s: %s" % [what, id, paper])
+			oficio.free()
+			# A party that goes again, with everybody still reading; and a kept trip with two who have not come.
+			for kept: bool in [false, true]:
+				var lobby := _add(LOBBY) as LobbyScreen
+				lobby.settings = GameSettings.new(_path)
+				lobby.perfil_source = func() -> Perfil: return Perfil.load_from(Perfil.path_beside(_path))
+				lobby.rematch = true
+				var reading: Dictionary[int, bool] = {5: true, 6: true, 7: true}
+				# A kept trip's lobby is new: nobody in it is reading, and two have still to come.
+				var aboard: Dictionary[int, String] = friends.duplicate()
+				if kept:
+					aboard.erase(6)
+					aboard.erase(7)
+					reading.clear()
+					# And its host picked long ago what they play (GameShell._show_kept_run).
+					lobby.settings = null
+				lobby.show_roster(aboard, 1, {} as Dictionary[int, Array], reading)
+				lobby.set_addresses(PackedStringArray(["192.168.100.200", "10.100.200.230"]))
+				lobby.show_party(12, 90, 7)
+				if kept:
+					lobby.show_trip(Kind.CLAVE, Clave.read(WIDEST)["number"])
+					lobby.show_kept_line("%s\n%s" % [Habla.t(LobbyScreen.KEPT_LINE) % [6, 12], Habla.t(LobbyScreen.MISSING_LINE) % "Wwwwwwwwwwwwwwww, Dayana"])
+				else:
+					lobby.show_trip(Kind.NORMAL, SEED)
+				await _inside(lobby, lobby.panel, "%s lobby, kept %s" % [what, kept])
+				lobby.free()

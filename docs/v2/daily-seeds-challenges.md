@@ -1,6 +1,6 @@
 # v2: the daily run, shared seeds and challenges
 
-Plan of 2026-12-22. Of what is new here only `la-misma-suerte`, `la-serie` and `que-viaje-es` are built (2026-12-30, on v2's own branch). The daily, the clave and the score list are written as ten OpenSpec changes, in the order of `docs/v2/README.md`, and so are the challenges, as ten more; this plan was brought up to date with them, "What writing them settled" says where they moved from the first idea, and where the two still differ the change is right.  Steam's side, score tables included, is planned in `docs/v2/steam.md` (its own pull request); the two plans agree on where scores live.
+Plan of 2026-12-22. Of what is new here only `la-misma-suerte`, `la-serie`, `que-viaje-es` (2026-12-30) and `la-clave` (2026-12-31) are built, on v2's own branch. The daily, the clave and the score list are written as ten OpenSpec changes, in the order of `docs/v2/README.md`, and so are the challenges, as ten more; this plan was brought up to date with them, "What writing them settled" says where they moved from the first idea, and where the two still differ the change is right.  Steam's side, score tables included, is planned in `docs/v2/steam.md` (its own pull request); the two plans agree on where scores live.
 
 **In short.** The daily needs no server and works alone and offline: every copy of the game turns the date into the same islands. The work that mattered most was the sea, which came out different for every player even with the same seed; since `la-misma-mar` (2026-12-22, in v1) the seed deals it too. Nothing has to change in v1.
 
@@ -191,7 +191,7 @@ Four things were worth doing in v1 because they were cheap, and all four are in 
 | # | Change | Size |
 | --- | --- | --- |
 | 1 | The rest of the same seed: `la-misma-suerte`, built 2026-12-30 (the crossings are in v1, `la-misma-mar`) | S |
-| 2 | La clave: `la-serie` (built 2026-12-30), `que-viaje-es` (built 2026-12-30), `la-clave` | M |
+| 2 | La clave: `la-serie` (built 2026-12-30), `que-viaje-es` (built 2026-12-30), `la-clave` (built 2026-12-31) | M |
 | 3 | Lo que toca hoy: `soltar-no-es-llevar`, `el-oficio-que-te-toque`, `la-cuenta-del-viaje`, `lo-que-toca-hoy`, `lo-que-toca-al-grupo` | L |
 | 4 | La cola and the month's page: `la-cola-de-hoy`; Steam's row goes with the Steam change | M |
 | 5 | Las medidas: the mechanism, `las-medidas`, and with it `operativo-nacional` | L |
