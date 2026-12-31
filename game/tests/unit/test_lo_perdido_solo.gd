@@ -237,7 +237,7 @@ func test_a_file_that_holds_no_run_is_no_run() -> void:
 	var config := ConfigFile.new()
 	config.set_value(RunSave.SECTION, "run", run)
 	assert_true(RunSave._reads(config))
-	for wrong: Dictionary in [{"format": RunSave.FORMAT + 1}, {"format": null}, {"arrival": null}, {"now": []}] as Array[Dictionary]:
+	for wrong: Dictionary in [{"format": RunSave.KIND_FORMAT + 1}, {"format": null}, {"arrival": null}, {"now": []}] as Array[Dictionary]:
 		config.set_value(RunSave.SECTION, "run", run.merged(wrong, true))
 		assert_false(RunSave._reads(config), str(wrong))
 	config.set_value(RunSave.SECTION, "run", "a word")

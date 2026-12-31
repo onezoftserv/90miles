@@ -117,7 +117,7 @@ func test_a_guest_who_leaves_on_their_feet_sees_what_they_won() -> void:
 	assert_eq(_perfil(papo).runs, 1)
 	assert_eq(_perfil(papo).puntos, _per_island(2))
 	assert_eq(_perfil(papo).run_log[0]["end"], RecuerdosKeeper.LEFT_CAUSE)
-	assert_eq(_perfil(papo).guest_run.get("run"), 7, "their part of the run waits")
+	assert_eq(_perfil(papo).guest_run.get("run"), _perfil(papo).run_log[0].get("run"), "their part of the run waits")
 	papo.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
 	assert_eq(_perfil(papo).runs, 1, "the window closed on the summary pays nothing more")
 	assert_eq(host.flow, GameShell.Flow.RUN)
@@ -261,7 +261,7 @@ func test_a_host_who_gives_the_run_up_is_paid_and_nobody_twice() -> void:
 
 # On the first island there is nothing to count, and still nothing to wait for.
 func test_a_run_called_off_on_the_first_island_leaves_nothing_behind() -> void:
-	assert_eq(_perfil(papo).guest_run.get("run"), 7, "his part of it was kept as he went in")
+	assert_eq(_perfil(papo).guest_run.get("run"), RunKind.run_id(host.session), "his part of it was kept as he went in")
 	papo._request = NetRequest.new(NetRequest.Kind.JOIN, 0, NetJoinTarget.at_address("127.0.0.1", 1))
 	host._abandon()
 	assert_true(await shells.wait(func() -> bool: return host.flow == GameShell.Flow.TITLE, SYNC_S))

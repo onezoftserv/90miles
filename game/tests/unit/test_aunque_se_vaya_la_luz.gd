@@ -93,7 +93,9 @@ func _another_run(save: RunSave, open: bool = false) -> void:
 	assert_eq(DirAccess.copy_absolute(ProjectSettings.globalize_path(_sample(save)), ProjectSettings.globalize_path(save.path)), OK)
 	var arrival: Dictionary = save.read()["arrival"]
 	arrival["seed"] = OTHER_SEED
-	_rewrite(save, {"writer": "another window", "arrival": arrival, "open": open, "at": Time.get_unix_time_from_system()})
+	# que-viaje-es: and a name of its own, which the log tells runs apart by.
+	var about: Dictionary = RunKind.facts(RunKind.Kind.NORMAL, 0, OTHER_SEED)
+	_rewrite(save, {"writer": "another window", "arrival": arrival, "about": about, "open": open, "at": Time.get_unix_time_from_system()})
 
 
 # A kept run set aside while one was in the file, to make another window's of.

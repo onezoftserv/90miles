@@ -82,7 +82,7 @@ func test_what_the_run_was_worth_is_counted_and_shown() -> void:
 	assert_eq(kept.puntos, _per_island(2))
 	assert_eq(kept.count_of(RAFT), 2)
 	assert_eq(kept.run_log[0]["end"], RecuerdosKeeper.CUT_CAUSE)
-	assert_eq(kept.guest_run.get("run"), 7, "their part of the run still waits")
+	assert_eq(kept.guest_run.get("run"), kept.run_log[0].get("run"), "their part of the run still waits")
 	summary.home_requested.emit()
 	assert_eq(papo.flow, GameShell.Flow.TITLE)
 
@@ -147,7 +147,7 @@ func test_the_way_back_costs_nothing_and_hides_nothing() -> void:
 	await _lose_the_host()
 	assert_eq(_perfil().count_of(DID_IT), 1, "lo-vivido-cuenta: what the party did counts with the rest")
 	await _try_the_way_back()
-	assert_eq(_perfil().guest_run.get("run"), 7)
+	assert_eq(_perfil().guest_run.get("run"), _perfil().run_log[0].get("run"))
 	var learned: int = _perfil().carried_xp.get(int(S.BUILDING), 0)
 	assert_gt(learned, 0)
 	# The host's game opens the run again, and they are in it.
@@ -190,6 +190,7 @@ func test_a_way_back_that_fails_costs_nothing() -> void:
 func test_another_run_with_the_same_host_counts_the_one_that_was_lost() -> void:
 	await _to_island(2)
 	await _learn(40)
+	var first: int = RunKind.run_id(papo.session)
 	await _lose_the_host()
 	await _try_the_way_back()
 	var learned: int = _perfil().carried_xp.get(int(S.BUILDING), 0)
@@ -200,7 +201,7 @@ func test_another_run_with_the_same_host_counts_the_one_that_was_lost() -> void:
 	assert_true(await shells.wait(func() -> bool: return papo._cut == null, SYNC_S))
 	assert_true(await shells.wait(func() -> bool: return _xp() == learned, SYNC_S), "with what he had learned")
 	assert_eq(_perfil().runs, 1)
-	assert_eq(_perfil().run_log[0].get("run"), 7)
+	assert_eq(_perfil().run_log[0].get("run"), first)
 	assert_true(await shells.end_run())
 	assert_eq(_perfil().runs, 2)
 	assert_eq(_perfil().puntos, _per_island(3), "two islands and one")
