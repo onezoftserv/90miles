@@ -134,6 +134,21 @@ func forget() -> void:
 	SafeConfig.let_go(path)
 
 
+## que-viaje-es: deletes the copies beside the file that a copy of the game from before kinds could read
+## (FORMAT), and so fall back on.
+func forget_older() -> void:
+	settle(path)
+	SafeConfig.hold(path)
+	for end: String in [SafeConfig.BACKUP, SafeConfig.SESSION, SafeConfig.TMP]:
+		var config := ConfigFile.new()
+		if not FileAccess.file_exists(path + end) or config.load(path + end) != OK:
+			continue
+		var kept: Variant = config.get_value(SECTION, "run", null)
+		if kept is Dictionary and kept.get("format") == FORMAT:
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + end))
+	SafeConfig.let_go(path)
+
+
 ## The run to go on with: `kept["arrival"]` with everything the stay on the island cost.
 func worst(kept: Dictionary) -> Dictionary:
 	var run: Dictionary = (kept["arrival"] as Dictionary).duplicate(true)
