@@ -277,6 +277,9 @@ func raise_cross(at: Vector2, line_id: StringName, kind: CrossKind) -> AnimoPlac
 func place_remembered(perfil: Perfil) -> AnimoPlace:
 	if _remembered_placed or perfil == null or not perfil.has_cruz() or not is_inside_tree() or not multiplayer.is_server():
 		return null
+	# que-viaje-es: the cross waits for a normal run.
+	if not RunKind.brings(_session):
+		return null
 	if perfil.cruz_layout != layout_id or perfil.cruz_index != index or _built == null:
 		return null
 	_remembered_placed = true
@@ -324,7 +327,7 @@ static func visited(libreta: LibretaKeeper, sign_node: Node) -> Dictionary:
 		ids.append(each.id)
 	var from: int = book.run_seed + book.slot + keeper.index + maxi(keeper.crosses.find(cross), 0)
 	var entry: Dictionary = libreta.note_fresh(cross.visit_key, ids, func(at: int) -> DialogueLineData: return found[at], from)
-	if cross == keeper._own_cross and libreta.perfil != null and libreta.perfil.has_cruz():
+	if cross == keeper._own_cross and RunKind.brings(libreta.session) and libreta.perfil != null and libreta.perfil.has_cruz():
 		libreta.perfil.clear_cruz()
 	return entry
 
@@ -456,6 +459,9 @@ func fell_cell(fallen: PlayerBody) -> Vector2i:
 # Host, a run of exactly one player: the cross goes to this peer's profile (through the libreta's
 # keeper, which holds it), with the island, the cell and the epitaph's id. It never holds a name.
 func _remember(fallen: PlayerBody, cell: Vector2i, line_id: StringName) -> void:
+	# que-viaje-es: only a normal run leaves one.
+	if not RunKind.brings(_session):
+		return
 	if _session.peer_ids().size() != 1 or not _session.removed_names().is_empty():
 		return
 	if _session.body(multiplayer.get_unique_id()) != fallen:

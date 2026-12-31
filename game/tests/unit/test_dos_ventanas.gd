@@ -300,3 +300,15 @@ func test_every_kept_field_is_named() -> void:
 		var field: String = property["name"]
 		if property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE and not field.begins_with("_") and not apart.has(field):
 			assert_has(Perfil.FIELDS, StringName(field))
+
+
+# que-viaje-es: two runs of one number have a name each, so the log holds both.
+func test_two_runs_of_one_number_are_two_runs() -> void:
+	_start()
+	var one := Perfil.load_from(_path)
+	var two := Perfil.load_from(_path)
+	_end_run(one, RunKind.new_id(), 2, "medusa")
+	_end_run(two, RunKind.new_id(), 3, "tiburon")
+	var kept := Perfil.load_from(_path)
+	assert_eq(kept.runs, 6)
+	assert_eq(kept.run_log.size(), 2)

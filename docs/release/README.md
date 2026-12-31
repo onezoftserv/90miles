@@ -98,6 +98,7 @@ Rehearsed on 2026-12-23 with two real copies, one with a fault put in on purpose
 
 - **The player** sees on the title that the game closed suddenly, and the text of "Contar un fallo" names the line of our script it was on. (A mistake that does not close the game leaves no line: then somebody has to open the same island, step 2 of the section above.)
 - **Their run and their Recuerdos** stay. The new copy, opened on the same computer, reads the same profile and goes on with the kept run: same island, same day, same bag. Going back to the old copy works too.
+- **The first release that carries `que-viaje-es` names no older copy.** An older guest would not know what kind of trip it is, and would count a clave in their own Recuerdos.
 - **A friend with the old copy** can join when the fix names their version, whoever hosts, also in a party's kept run. When it does not name it, nobody loses anything: the join screen says who has the older one and that they need the new download.
 - **Nobody is told.** The game calls no server, and itch.io gives no notice to whoever downloaded from the browser. They find out on the page, in a post if they follow it, or when a friend cannot get in.
 - **Windows warns again** with each new zip, as the first time.

@@ -187,6 +187,10 @@ const MAX_LANDED: int = 64
 ## World-state keys a joiner accepts, with their types; anything else is dropped. The sky keys
 ## are WorldSky.to_state().
 const WORLD_STATE_TYPES: Dictionary[String, int] = {
+	# que-viaje-es: which trip it is (RunKind).
+	RunKind.KIND_KEY: TYPE_INT,
+	RunKind.DATE_KEY: TYPE_INT,
+	RunKind.ID_KEY: TYPE_INT,
 	"island_seed": TYPE_INT,
 	# The run's seed (endings-progression "One-liner picked by the run seed") and how many
 	# islands the party has stood on (run summary totals).
@@ -1635,10 +1639,12 @@ func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: Pac
 	var holder := body(multiplayer.get_remote_sender_id())
 	if holder == null or _returned.has(multiplayer.get_remote_sender_id()):
 		return
-	Recuerdos.equip(holder, Recuerdos.checked(Array(ids)))
-	Herencia.apply(holder, row, recipes)
-	# los-puntos: the boosts the client's profile bought.
-	Puntos.apply(holder, Puntos.checked(boosts))
+	# que-viaje-es: what the profile won stays home unless the run takes it, whatever the client's copy believes.
+	if RunKind.brings(self):
+		Recuerdos.equip(holder, Recuerdos.checked(Array(ids)))
+		Herencia.apply(holder, row, recipes)
+		# los-puntos: the boosts the client's profile bought.
+		Puntos.apply(holder, Puntos.checked(boosts))
 	# te-conozco: the people the client's profile has met greet them so.
 	if holder.known_by.is_empty():
 		holder.known_by = Conocidos.checked(people, times)
@@ -1649,7 +1655,7 @@ func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: Pac
 		holder.heard_before = YaDicho.places(heard)
 	# fruta-roja: the plants the client's profile knows, known to the party (unknown plants only).
 	var keeper := IdentifyKeeper.of(self)
-	if keeper != null:
+	if keeper != null and RunKind.brings(self):
 		keeper.bring(plants)
 
 

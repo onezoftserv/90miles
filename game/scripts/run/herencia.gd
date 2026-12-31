@@ -42,8 +42,9 @@ static func carries(id: StringName) -> bool:
 ## this run raised, {skill, level} with the level the next run starts at, in the tuning's order
 ## (el-premio-en-la-mano: a level carried before is no news; `carried_levels` has them all).
 ## aunque-se-caiga: `paid` is the XP by skill this same run left carried when it was counted as it stood: the
-## run is weighed again whole, without it, and takes nothing away.
-static func keep(perfil: Perfil, body: PlayerBody, landed: bool, paid: Dictionary = {}) -> Array[Dictionary]:
+## run is weighed again whole, without it, and takes nothing away. que-viaje-es: `brought` is whether the run began
+## with what the profile carries; in one that did not, all it earned from the oficio's own start is new.
+static func keep(perfil: Perfil, body: PlayerBody, landed: bool, paid: Dictionary = {}, brought: bool = true) -> Array[Dictionary]:
 	var kept: Array[Dictionary] = []
 	var oficio := Oficio.of(body)
 	if perfil == null or oficio == null or oficio.practica == null or oficio.practica.tuning == null:
@@ -54,7 +55,7 @@ static func keep(perfil: Perfil, body: PlayerBody, landed: bool, paid: Dictionar
 	for skill: DataEnums.Skill in practica.tuning.skills:
 		var had: int = perfil.carried_xp.get(int(skill), 0)
 		var before: int = maxi(had - paid.get(int(skill), 0), 0)
-		var earned: int = maxi(practica.xp(skill) - practica.start_xp(skill, before, tuning.carry_cap_level), 0)
+		var earned: int = maxi(practica.xp(skill) - practica.start_xp(skill, before if brought else 0, tuning.carry_cap_level), 0)
 		var after: int = maxi(mini(before + int(floor(earned * share)), practica.tuning.xp_for(tuning.carry_cap_level)), had)
 		if after > 0:
 			perfil.carried_xp[int(skill)] = after

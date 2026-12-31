@@ -50,10 +50,11 @@ const MAX_LOG: int = 100
 ## numbers from 0 up and short texts:
 ##   at: when it ended (seconds since 1970, UTC); version: the game's; oficio: this peer's player's;
 ##   party: how many players the summary listed; level: the Experiencia level it was played at;
-##   seconds: how long it lasted; mile: the furthest from Cuba the party got.
+##   seconds: how long it lasted; mile: the furthest from Cuba the party got;
+##   seed: the run's number (que-viaje-es: "run" is its name since then).
 ## la-bitacora-en-tu-idioma: died_of: the id of what ended this peer's player (DeathCause), so the page names
 ##   it in the language of now; "end" stays the word of then, for a run written before and an id since gone.
-const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile"]
+const LOG_NUMBERS: Array[String] = ["at", "party", "level", "seconds", "mile", "seed"]
 const LOG_TEXTS: Array[String] = ["version", "oficio", "died_of", "raft"]
 ## aunque-se-caiga, irse-tambien-cuenta: the run may go on without this player, who was counted as it stood (the line
 ## fell, they left it, or its host left it for later; never a run given up). Should they come back into it and see
@@ -171,7 +172,7 @@ var endings: PackedStringArray = []
 var unseen: PackedStringArray = []
 ## guardado-entero: the last save could not be written (a full disk): what was won is only in memory.
 var unsaved: bool = false
-## dos-ventanas: the run being closed (its seed), so two copies of the game that played it together count
+## dos-ventanas: the run being closed (its name, RunKind.run_id), so two copies of the game that played it together count
 ## it once; 0 before any.
 var run_key: int = 0
 ## tu-parte-del-viaje: see GUEST_SECTION; empty with none.
@@ -655,7 +656,7 @@ func log_run(islands_reached: int, days: int, landed: bool, cause: String, detai
 		run_log.resize(MAX_LOG)
 
 
-## otra-conga: which of this install's runs the one being played, `key` (its seed), is, from 1: the number it was logged
+## otra-conga: which of this install's runs the one being played, `key` (its name, RunKind.run_id), is, from 1: the number it was logged
 ## with if it was counted as it stood before and goes on, else the next. One hardly begun and given up counts as none.
 func run_number(key: int) -> int:
 	for entry: Dictionary in run_log:

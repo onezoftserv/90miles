@@ -75,7 +75,7 @@ func test_a_drop_costs_the_guest_nothing_of_theirs() -> void:
 	var old_peer: int = shells.peer_id(papo)
 	shells.go_home(papo)
 	assert_true(await shells.wait(func() -> bool: return host.session.is_dropped(old_peer), SYNC_S), "Papo drops")
-	assert_eq(_perfil(papo).guest_run.get("run"), 7, "his part waits in his own profile")
+	assert_eq(_perfil(papo).guest_run.get("run"), RunKind.run_id(host.session), "his part waits in his own profile")
 	shells.rejoin(papo)
 	assert_true(await _back_in_the_run(papo), "and he is back")
 	shells.silence_input()
@@ -165,7 +165,7 @@ func test_a_run_for_another_day_waits_with_the_guests_part() -> void:
 	shells.go_on_group()
 	shells.rejoin(papo)
 	assert_true(await shells.wait(func() -> bool: return papo.flow == GameShell.Flow.LOBBY and host.session.roster.has(shells.peer_id(papo)), SYNC_S), "in the lobby")
-	assert_eq(_perfil(papo).guest_run.get("run"), 7, "a lobby changes nothing")
+	assert_eq(_perfil(papo).guest_run.get("run"), RunKind.run_id(host.session), "a lobby changes nothing")
 	assert_true(await shells.begin_run(), "in the run again")
 	assert_true(await shells.wait(func() -> bool: return papo.travel.history.current_index() == 2, SYNC_S))
 	await wait_seconds(0.5)
@@ -184,4 +184,4 @@ func test_another_run_does_not_take_it() -> void:
 	assert_eq(RecuerdosKeeper.of(papo.session).run_counts.get(RAFT, 0), 0, "another run's part stays out of this one")
 	# From here on this is the run whose part waits.
 	host.travel.travel(host.travel.next_id())
-	assert_true(await shells.wait(func() -> bool: return _perfil(papo).guest_run.get("run") == 7, SYNC_S))
+	assert_true(await shells.wait(func() -> bool: return _perfil(papo).guest_run.get("run") == RunKind.run_id(host.session), SYNC_S))

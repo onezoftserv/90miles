@@ -66,6 +66,8 @@ var mile: int = -1
 var best_before: int = 0
 ## tu-mejor-viaje: this landing beat every one before it.
 var shortest: bool = false
+## que-viaje-es: false for a run that does not count: no flag.
+var compares: bool = true
 ## Where the raft is on its way to `mile`.
 var shown_mile: float = 0.0
 ## Seconds the raft may not be there yet, and its record not cheered: bells ring.
@@ -123,10 +125,11 @@ func show_run(shown: RunSummary) -> void:
 	mile = shown.mile
 	best_before = shown.best_mile_before
 	shortest = is_shortest(shown)
+	compares = shown.counted
 	shown_mile = 0.0
 	ringing_s = 0.0
 	visible = mile >= 0
-	_cheer_due = visible and ((is_record() and best_before > 0) or shortest)
+	_cheer_due = visible and compares and ((is_record() and best_before > 0) or shortest)
 	words.text = words_for(shown)
 	strip.queue_redraw()
 
@@ -151,8 +154,9 @@ static func words_for(shown: RunSummary) -> String:
 	if shown.mile < 0:
 		return ""
 	if not shown.raft_name.is_empty():
-		return Habla.t(ABOARD) % [shown.raft_name, shown.mile, Journey.total_miles(), _remark(shown)]
-	return Habla.t(HERE) % [shown.mile, Journey.total_miles(), _remark(shown)]
+		return (Habla.t(ABOARD) % [shown.raft_name, shown.mile, Journey.total_miles(), _remark(shown)]).strip_edges()
+	# que-viaje-es: with no remark the line ends at the miles.
+	return (Habla.t(HERE) % [shown.mile, Journey.total_miles(), _remark(shown)]).strip_edges()
 
 
 static func _remark(shown: RunSummary) -> String:
@@ -171,6 +175,9 @@ static func _remark(shown: RunSummary) -> String:
 		return Habla.t(STAYED)
 	if left <= NEAR_LAND_MILES:
 		return Habla.t(NEAR_LAND_ONE) if left == 1 else Habla.t(NEAR_LAND) % left
+	# que-viaje-es: a run that does not count is compared with no earlier one.
+	if not shown.counted:
+		return ""
 	if shown.best_mile_before <= 0:
 		return Habla.t(FIRST)
 	if short_by < 0:
@@ -201,7 +208,7 @@ func mile_x(miles: float) -> float:
 ## The mile the flag stands at now: the best before this run, or the raft's own once it has passed it.
 ## 0 or less: no flag (a first run's raft has not left yet).
 func flag_mile() -> float:
-	return maxf(float(best_before), shown_mile)
+	return maxf(float(best_before), shown_mile) if compares else 0.0
 
 
 func _draw_strip() -> void:

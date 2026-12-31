@@ -592,7 +592,7 @@ func test_a_guest_who_came_back_and_gives_up_counts_once() -> void:
 	var key: String = Conocidos.COUNT_KEY % RAMON
 	recuerdos.met(RAMON)
 	recuerdos.perfil.add_count(key)
-	recuerdos.perfil.run_log.push_front({"run": shell.travel.run_seed(), Perfil.LOG_CUT: true, Perfil.LOG_PAID: {Perfil.PAID_COUNTS: {key: 1}}})
+	recuerdos.perfil.run_log.push_front({"run": RunKind.run_id(shell.session), Perfil.LOG_CUT: true, Perfil.LOG_PAID: {Perfil.PAID_COUNTS: {key: 1}}})
 	recuerdos.keep_people()
 	assert_eq(recuerdos.perfil.count_of(key), 1)
 

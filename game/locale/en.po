@@ -589,6 +589,9 @@ msgstr "This computer is not on any network: nobody can join."
 msgid "Este todavía no ha visto la Yuma."
 msgstr "This one hasn't seen la Yuma yet."
 
+msgid "Este viaje no suma. Pero lo bailao no te lo quita nadie."
+msgstr "This run doesn't count. But nobody can take the good times away from you."
+
 msgid "Este viaje se pierde."
 msgstr "This run is lost."
 
@@ -1200,6 +1203,9 @@ msgstr "You set out as %s."
 
 msgid "Sales de la partida y te llevas lo que ganaste hasta aquí."
 msgstr "You leave the game and keep what you earned so far."
+
+msgid "Sales de la partida. Este viaje no suma."
+msgstr "You leave the game. This run doesn't count."
 
 msgid "Salir"
 msgstr "Exit"

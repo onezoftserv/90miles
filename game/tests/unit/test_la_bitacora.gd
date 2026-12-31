@@ -123,7 +123,7 @@ func test_solo_a_finished_run_is_logged_with_its_cause() -> void:
 	assert_almost_eq(float(entry["at"]), Time.get_unix_time_from_system(), 60.0, "la-bitacora-larga: when it ended")
 	entry.erase("at")
 	assert_eq(entry, {"number": 1, "islands": 2, "days": 3, "landed": false, "end": "Tiburón de arrecife", "died_of": "reef_shark", "run": read.run_key,
-			"version": NetVersion.version(), "oficio": String(shell.session.body(1).background_id), "party": 1, "level": 2, "seconds": 755, "mile": 13})
+			"version": NetVersion.version(), "seed": RunDice.number_of(shell.session), "oficio": String(shell.session.body(1).background_id), "party": 1, "level": 2, "seconds": 755, "mile": 13})
 	# la-bitacora-en-tu-idioma: played in Spanish, read in each language, and back.
 	var shark := GameState.content.get_entry(&"creatures", &"reef_shark") as CreatureData
 	assert_string_ends_with(RecuerdosScreen.log_text(read), " · " + shark.name_es)
@@ -158,3 +158,16 @@ func test_the_kept_run_says_which_game_wrote_it() -> void:
 	assert_true(save.write({"state": {}}, {}, false))
 	assert_eq(save.read().get("version"), NetVersion.version())
 	save.forget()
+
+
+# que-viaje-es: the run's number is kept beside its name.
+func test_the_log_keeps_the_runs_number() -> void:
+	var perfil := Perfil.new(UserTmp.path("test_la_bitacora_seed_perfil.cfg"))
+	perfil.run_key = 11
+	perfil.log_run(2, 3, false, "", {"seed": 4294967295})
+	assert_true(perfil.save())
+	var kept := Perfil.load_from(perfil.path)
+	assert_eq(kept.run_log[0]["run"], 11)
+	assert_eq(kept.run_log[0]["seed"], 4294967295)
+	for end: String in SafeConfig.ALL_ENDS:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(perfil.path + end))

@@ -112,6 +112,9 @@ var clock: Callable
 var seed_source: Callable
 ## la-misma-mar: 0, or a number the run bot and tests put here to play the run's islands with other seas.
 var another_sea: int = 0
+## que-viaje-es: the next run's `kind`, `date` and `seed` (RunKind), said by whoever starts a trip and empty
+## otherwise. `_build_run` reads and empties it, so a kind never sticks to the run after.
+var next_run: Dictionary = {}
 ## The death one-liners the summary picks from (the content's unless a test sets others).
 var death_lines: DeathLines
 ## endings-progression "Survivor one-liners": one line set per route id.
@@ -1482,9 +1485,15 @@ func back_to_title() -> void:
 func _build_run(as_client: bool = false) -> void:
 	_end_run()
 	var solo: bool = not as_client and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
-	var run_seed: Variant = seed_source.call() if not as_client else 0
+	# que-viaje-es: the kept run first, then what was said for this one, then the dice.
+	var asked: Dictionary = next_run
+	next_run = {}
+	var run_seed: Variant = 0
 	if not _going_on.is_empty():
 		run_seed = _going_on["seed"]
+	elif not as_client:
+		# Never 0, which RunDice reads as no run.
+		run_seed = asked["seed"] if asked.get("seed", 0) != 0 else seed_source.call()
 	island = ISLAND_SCENE.instantiate() as SandbarIsland
 	# los-parajes: the first island is the run's own, its far ground dressed from the run seed. A
 	# client builds it as drawn until the host's world state names the seed; IslandTravel.follow
@@ -1507,11 +1516,15 @@ func _build_run(as_client: bool = false) -> void:
 		# with a seed of its own (endings-progression "A fresh run starts clean").
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
 		session.world_state = {"run_seed": run_seed}
+		# que-viaje-es: which trip it is, before the first island is made. A kept run is the one it was.
+		var about: Dictionary = _going_on.get("about", {}) if not _going_on.is_empty() else \
+				RunKind.facts(asked.get(RunKind.KIND_KEY, RunKind.Kind.NORMAL), asked.get(RunKind.DATE_KEY, 0), RunKind.new_id())
+		session.world_state.merge(RunKind.facts(about.get(RunKind.KIND_KEY, RunKind.Kind.NORMAL), about.get(RunKind.DATE_KEY, 0), about.get(RunKind.ID_KEY, 0)))
 		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
 		var host_perfil := Perfil.load_from(Perfil.path_beside(settings_path))
 		# ese-ya-me-lo-se: the jokes its player has read, so no screen says them again while there are others.
 		session.world_state[CoopSession.TOLD_KEY] = RunSummary.jokes_in(host_perfil.read_lines, GameState.content)
-		GameState.experiencia_level = host_perfil.experiencia_level
+		GameState.experiencia_level = host_perfil.experiencia_level if RunKind.brings(session) else 0
 		GameState.experiencia_level = _going_on.get("experiencia", GameState.experiencia_level)
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
 		session.world_state[Finales.TELLINGS_KEY] = Finales.next_tellings(host_perfil)
@@ -1722,7 +1735,7 @@ func _enter_run() -> void:
 # otra-conga: which run of this install's this is, from 1, by its own profile.
 func _run_number() -> int:
 	var libreta := LibretaKeeper.of(session)
-	return libreta.perfil.run_number(travel.run_seed()) if libreta != null else 1
+	return libreta.perfil.run_number(RunKind.run_id(session)) if libreta != null else 1
 
 
 # Host, una-sola-cuenta: seconds since the run began, under 0 with no run under way: nothing to tell.
@@ -2036,10 +2049,13 @@ func _check_run_over(fell: PlayerBody = null) -> void:
 	var libreta := LibretaKeeper.of(session)
 	var run_perfil: Perfil = libreta.perfil if libreta != null else Perfil.load_from(Perfil.path_beside(settings_path))
 	Finales.close_run(run_perfil, made)
-	# algo-que-querer: whose turn it is, once all this run won is known.
-	Recuerdos.turn_goal(run_perfil)
+	# que-viaje-es: a run that does not count moves no goal and names none; its words are saved all the same.
+	if made.counted:
+		# algo-que-querer: whose turn it is, once all this run won is known.
+		Recuerdos.turn_goal(run_perfil)
 	run_perfil.save()
-	made.name_next(Recuerdos.closest(run_perfil))
+	if made.counted:
+		made.name_next(Recuerdos.closest(run_perfil))
 	made.unsaved = run_perfil.unsaved
 	# la-pausa-larga: a run that ended is not one to go on with (aunque-se-vaya-la-luz: said only now that
 	# the profile has it).
@@ -2195,7 +2211,7 @@ func _put_cut_by() -> void:
 	if _cut != null and counted and GuestBook.fits(travel, libreta.perfil.guest_run):
 		libreta.unread = _cut
 	# Another run will not pay it.
-	if _cut_perfil != null and _cut_perfil.run_key != travel.run_seed():
+	if _cut_perfil != null and _cut_perfil.run_key != RunKind.run_id(session):
 		_save_cut()
 	_cut = null
 	_cut_perfil = null

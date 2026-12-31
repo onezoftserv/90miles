@@ -94,11 +94,14 @@ func bring(body: PlayerBody) -> void:
 	if known.is_empty() and landed.is_empty() and heard.is_empty() and ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
 		return
 	if session.multiplayer.is_server():
-		Recuerdos.equip(body, Recuerdos.checked(ids))
-		# la-herencia: the skills and recipes a run before left.
-		Herencia.apply(body, row, perfil.taught_recipes)
-		# los-puntos: the boosts bought with Experiencia points.
-		Puntos.apply(body, Puntos.checked(boosts))
+		# que-viaje-es: the things come along only in a run that takes them in; the words below, in every one.
+		var brings: bool = RunKind.brings(session)
+		if brings:
+			Recuerdos.equip(body, Recuerdos.checked(ids))
+			# la-herencia: the skills and recipes a run before left.
+			Herencia.apply(body, row, perfil.taught_recipes)
+			# los-puntos: the boosts bought with Experiencia points.
+			Puntos.apply(body, Puntos.checked(boosts))
 		# te-conozco: the people this profile has met greet this player so.
 		body.known_by = known
 		body.landed_with = landed
@@ -106,7 +109,7 @@ func bring(body: PlayerBody) -> void:
 		body.heard_before = YaDicho.places(heard)
 		# fruta-roja: the plants this profile knows, known to the party, unsaid.
 		var keeper := IdentifyKeeper.of(session)
-		if keeper != null:
+		if keeper != null and brings:
 			keeper.bring(perfil.plants)
 	else:
 		session.ask_carried(Recuerdos.checked(ids), row, perfil.taught_recipes, boosts, perfil.plants, known, heard, landed)
@@ -130,12 +133,15 @@ func own_body() -> PlayerBody:
 
 ## la-medalla-avisa: what this peer's player can win in this run, for their libreta page (which asks by name).
 func goal_lines() -> PackedStringArray:
-	return Recuerdos.goal_lines(perfil, _so_far())
+	# que-viaje-es: nothing is won in a run that does not count.
+	return Recuerdos.goal_lines(perfil, _so_far()) if RunKind.counts(session) else PackedStringArray()
 
 
 ## recien-llegao: the closed keepsakes whose record this run has completed, for their sound (AlarmSounds).
 func completed() -> Array[StringName]:
 	var ids: Array[StringName] = []
+	if not RunKind.counts(session):
+		return ids
 	for keepsake: KeepsakeData in Recuerdos.completed(perfil, _so_far()):
 		ids.append(keepsake.id)
 	return ids
@@ -192,10 +198,10 @@ func keep_words() -> void:
 ## en-la-cosa: this peer gives the run up: whoever they met was met all the same, so those counts go to the profile
 ## now, and once, whether or not a guest comes back into the run and it is closed later. Does not save.
 func keep_people() -> void:
-	if _closed or perfil == null:
+	if _closed or perfil == null or not RunKind.counts(session):
 		return
 	# aunque-se-caiga: a guest whose host went counted the run as it stood, and came back into it.
-	var paid: Dictionary = perfil.counts_paid(LibretaKeeper.of(session).travel.run_seed())
+	var paid: Dictionary = perfil.counts_paid(RunKind.run_id(session))
 	for id: StringName in _people:
 		var key: String = Conocidos.COUNT_KEY % id
 		if not run_counts.has(key):
@@ -210,6 +216,8 @@ func keep_people() -> void:
 ## gone on with (GameShell).
 func people() -> PackedStringArray:
 	var found := PackedStringArray()
+	if not RunKind.counts(session):
+		return found
 	for id: StringName in _people:
 		if run_counts.has(Conocidos.COUNT_KEY % id):
 			found.append(String(id))
@@ -296,6 +304,11 @@ func close_run(summary: RunSummary) -> void:
 	if _closed or perfil == null:
 		return
 	_closed = true
+	# nadie-empieza-de-cero: what people said this run is the last to be said again.
+	perfil.keep_heard(_heard)
+	# que-viaje-es: a run that does not count leaves the words and nothing else.
+	if not summary.counted:
+		return
 	# lo-vivido-cuenta: what nothing reads yet, and could not be counted afterwards.
 	# aunque-se-caiga: by the body, since a lost host leaves no connection to ask who this peer was.
 	for key: String in LifetimeCounts.of_run(summary, session.peer_of(own_body()), session.run_record.kills, GameState.content):
@@ -319,15 +332,13 @@ func close_run(summary: RunSummary) -> void:
 	var counts_paid: Dictionary = summary.paid.get(Perfil.PAID_COUNTS, {})
 	for key: String in run_counts:
 		perfil.add_count(key, run_counts[key] - counts_paid.get(key, 0))
-	# nadie-empieza-de-cero: what people said this run is the last to be said again.
-	perfil.keep_heard(_heard)
 	var plants_before: int = perfil.plants.size()
 	var recipes_before: int = perfil.taught_recipes.size()
 	# la-herencia: what this peer's player learned goes to the profile.
 	if _body != null and is_instance_valid(_body):
 		var carried_before: Dictionary = perfil.carried_xp.duplicate()
 		var xp_paid: Dictionary = summary.paid.get(Perfil.PAID_XP, {})
-		var raised: Array[Dictionary] = Herencia.keep(perfil, _body, summary.landed, xp_paid)
+		var raised: Array[Dictionary] = Herencia.keep(perfil, _body, summary.landed, xp_paid, RunKind.brings(session))
 		# la-ultima-lectura: it says what the next run starts with, so with one raised it names those carried before too.
 		summary.carried = Herencia.raised_line(Herencia.carried_levels(perfil)) if not raised.is_empty() else ""
 		if summary.cut:
@@ -440,6 +451,8 @@ func log_details(summary: RunSummary) -> Dictionary:
 		"level": GameState.experiencia_level,
 		"seconds": floori(summary.length_s),
 		"mile": summary.mile,
+		# que-viaje-es: the run is told apart by its name, so its number is kept beside it, to be given to a friend.
+		"seed": RunDice.number_of(session),
 	}
 	if _body != null and is_instance_valid(_body):
 		details["oficio"] = String(_body.background_id)

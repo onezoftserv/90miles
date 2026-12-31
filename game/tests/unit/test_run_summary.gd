@@ -232,3 +232,13 @@ func test_the_inset_fits_a_wrapped_one_liner() -> void:
 	assert_gte(screen.scroll.size.y, rows.get_combined_minimum_size().y - 0.5, "the inset shows every row line inside its border")
 	assert_almost_eq(screen.inset.size.y, rows.get_combined_minimum_size().y + border, 1.0, "and no more")
 	assert_true(screen.row(0).line.get_line_count() >= 2, "the line wrapped")
+
+
+# que-viaje-es: a run that does not count is compared with no earlier one; its line ends at the miles.
+func test_the_strip_of_a_run_that_does_not_count_compares_with_nothing() -> void:
+	var shown := RunSummary.new()
+	shown.mile = 52
+	shown.counted = false
+	assert_eq(JourneyStrip.words_for(shown), "Milla 52 de 90.")
+	shown.counted = true
+	assert_string_ends_with(JourneyStrip.words_for(shown), JourneyStrip.FIRST)

@@ -316,7 +316,9 @@ func party_landed() -> bool:
 func put_aside() -> void:
 	if not _guest or not _taken_up or _closed or perfil == null:
 		return
-	perfil.guest_run = GuestBook.take(travel) if not session.called_off else {}
+	# que-viaje-es: a run that does not count leaves where it is the part of another run, which may still be gone back to.
+	if RunKind.counts(session) or perfil.guest_run.is_empty() or GuestBook.fits(travel, perfil.guest_run):
+		perfil.guest_run = GuestBook.take(travel) if not session.called_off else {}
 	give_up()
 
 
@@ -328,6 +330,9 @@ func give_up() -> void:
 	var recuerdos := RecuerdosKeeper.of(session)
 	if recuerdos != null:
 		recuerdos.keep_words()
+	# que-viaje-es: a run that does not count is never closed as it stood, so its pages are kept here.
+	if not RunKind.counts(session) and libreta != null:
+		perfil.keep_read(libreta.read_ids())
 	perfil.save()
 
 
@@ -347,13 +352,13 @@ func _take_up() -> void:
 		arrive()
 	# aunque-se-caiga: only the host knows whose body this is.
 	if perfil != null and session.world_state.get(CoopSession.OWN_BODY_KEY, 0) == 0:
-		perfil.forget_counted_body(travel.run_seed())
+		perfil.forget_counted_body(RunKind.run_id(session))
 	taken_up.emit()
 
 
 ## irse-tambien-cuenta: whether the run would count for this peer's player if they left it now.
 func counts_now() -> bool:
-	return not _closed and _local_body() != null and (travel.islands_reached >= COUNTS_FROM_ISLAND or _local_dead())
+	return not _closed and RunKind.counts(session) and _local_body() != null and (travel.islands_reached >= COUNTS_FROM_ISLAND or _local_dead())
 
 
 ## The run is over: `summary` gets the libreta (its lines so far; after a landing also the line on
@@ -363,9 +368,14 @@ func close_run(summary: RunSummary) -> void:
 	if _closed:
 		return
 	_closed = true
-	perfil.run_key = travel.run_seed()
-	# aunque-se-caiga: a run counted as it stood and closed again now is one run.
-	var counted: Dictionary = perfil.recount_cut_run()
+	# que-viaje-es: a run that does not count writes the words and nothing else.
+	var counts: bool = RunKind.counts(session)
+	summary.counted = counts
+	var counted: Dictionary = {}
+	if counts:
+		perfil.run_key = RunKind.run_id(session)
+		# aunque-se-caiga: a run counted as it stood and closed again now is one run.
+		counted = perfil.recount_cut_run()
 	summary.paid = counted.get(Perfil.LOG_PAID, {})
 	# An entry written before the points were: all its islands.
 	summary.points_paid = summary.paid.get(Perfil.PAID_POINTS, counted.get("islands", 0) * Puntos.tuning().points_per_island)
@@ -379,7 +389,7 @@ func close_run(summary: RunSummary) -> void:
 	if summary.landed:
 		land()
 		# el-recomendado: a run that landed opens the hard background on this install, for good.
-		if perfil.keep_win():
+		if counts and perfil.keep_win():
 			summary.prizes.append_array(_opened_backgrounds())
 	var kept: Libreta = book()
 	# lo-prometido-es-deuda: whoever did not come out of it reads first what they left promised. a-las-claras: so does
@@ -418,15 +428,16 @@ func close_run(summary: RunSummary) -> void:
 		said.append(String(opened_on.id))
 	perfil.keep_read(kept.read_ids() + said)
 	var last: Dictionary = kept.last_told()
-	if not last.is_empty():
+	if counts and not last.is_empty():
 		perfil.keep_line(last["es"], last["en"])
-	# hasta-donde-llegaste: how far it got, against the best run before it.
-	summary.best_mile_before = perfil.keep_mile(summary.mile)
-	if not summary.paid.is_empty() and summary.best_mile_before == counted.get("mile", -1):
-		summary.best_mile_before = summary.paid[Perfil.PAID_BEST]
-	# la-experiencia: the run is counted in this peer's profile and the world's level moves.
-	summary.experiencia_before = perfil.experiencia_level
-	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed or summary.cut)
+	if counts:
+		# hasta-donde-llegaste: how far it got, against the best run before it.
+		summary.best_mile_before = perfil.keep_mile(summary.mile)
+		if not summary.paid.is_empty() and summary.best_mile_before == counted.get("mile", -1):
+			summary.best_mile_before = summary.paid[Perfil.PAID_BEST]
+		# la-experiencia: the run is counted in this peer's profile and the world's level moves.
+		summary.experiencia_before = perfil.experiencia_level
+		summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached, summary.stayed or summary.cut)
 	summary.landings = perfil.landings
 	summary.nth_landing = perfil.landings_seen()
 	# el-premio-en-la-mano: the album first, so a creature killed this run opens its keepsake tonight.
@@ -436,6 +447,8 @@ func close_run(summary: RunSummary) -> void:
 	var recuerdos := RecuerdosKeeper.of(session)
 	if recuerdos != null:
 		recuerdos.close_run(summary)
+	if not counts:
+		perfil.save()
 	if unread != null:
 		summary.take_in(unread)
 		unread = null
