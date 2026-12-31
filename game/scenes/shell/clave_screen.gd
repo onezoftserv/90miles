@@ -23,6 +23,8 @@ const SLIP_GUESS: String = "«%s» no está en la lista. ¿Será «%s»?"
 const SLIP: String = "«%s» no está en la lista. Pregunta otra vez, que por teléfono se oye cualquier cosa."
 const NOTHING_COPIED: String = "No hay nada copiado."
 const MOST_LETTERS: int = 200
+## The most letters of a word off the list that the line shows: a stranger's "word" can be as long as the field.
+const WORD_SHOWN: int = 20
 const WIDTH: float = 358.0
 const WIDTH_LARGE: float = 442.0
 ## The rows the line keeps, whatever it says.
@@ -155,9 +157,12 @@ static func line_for(read: Dictionary) -> String:
 		Clave.State.PHRASE:
 			return Habla.t(PHRASE)
 		Clave.State.SLIP:
+			var word: String = read["word"]
+			if word.length() > WORD_SHOWN:
+				word = word.left(WORD_SHOWN) + "…"
 			if String(read["guess"]).is_empty():
-				return Habla.t(SLIP) % read["word"]
-			return Habla.t(SLIP_GUESS) % [read["word"], read["guess"]]
+				return Habla.t(SLIP) % word
+			return Habla.t(SLIP_GUESS) % [word, read["guess"]]
 	return Habla.t(HINT)
 
 

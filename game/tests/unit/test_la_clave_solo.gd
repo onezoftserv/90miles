@@ -323,7 +323,8 @@ func test_solo_the_windows_fit_on_a_computer_and_a_phone() -> void:
 			await wait_process_frames(10)
 			var tall: float = window.panel.size.y
 			for text: String in ["", WIDEST, "servilleta telescopio ventanilla guayaberas", "%s serie 99" % WIDEST,
-					"una frase muy larga que no dice nada de nada"]:
+					"una frase muy larga que no dice nada de nada",
+					"guagua mango %s bolero" % "w".repeat(170)]:
 				_type(window, text)
 				await _inside(window, window.panel, "%s clave '%s'" % [what, text])
 				assert_eq(window.panel.size.y, tall, "%s: one height, whatever it says" % what)
